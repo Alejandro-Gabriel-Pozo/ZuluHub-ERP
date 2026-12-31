@@ -28,6 +28,7 @@ describe("entradaDeMovimiento", () => {
         ...base,
         costoUnitario: undefined,
         detalle: undefined,
+        fecha: undefined,
         loteCodigo: undefined,
         loteVence: undefined,
         confirmar: false,

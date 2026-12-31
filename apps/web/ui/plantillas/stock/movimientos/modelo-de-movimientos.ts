@@ -42,6 +42,7 @@ export type MovimientosDeLaComposicion = Readonly<{
     clase: string;
     motivo: string;
     hechoEn: string;
+    registradoConFechaPasada: string | null;
     quien: string | null;
     nombre: string;
     unidadId: string;
@@ -64,7 +65,7 @@ type TarjetaDeMovimiento = Readonly<{
   cantidad: string;
   /** «Harina · Compra · ana@ejemplo.com» sin los que faltan. */
   detalle: string;
-  /** «25/11/2026 12:30», hora de Argentina. */
+  /** «25/11/2026 12:30», hora de Argentina; con fecha pasada, «20/11/2026 · Cargado con fecha pasada · 25/11/2026 12:30». */
   cuando: string;
 }>;
 
@@ -77,6 +78,19 @@ export type VistaDeMovimientos = Readonly<{
 /** La cantidad ya formateada, con «+» si no es negativa (el «-» ya viene del texto). */
 const conSigno = (formateada: string): string =>
   formateada.startsWith("-") ? formateada : `+${formateada}`;
+
+/** Las dos fechas de una carga con fecha pasada: el día del movimiento y cuándo se registró. */
+const cuandoDe = (
+  m: Readonly<{ hechoEn: string; registradoConFechaPasada: string | null }>,
+  textoDe: (clave: ClaveDeTexto) => string,
+): string =>
+  m.registradoConFechaPasada === null
+    ? fechaYHoraParaMostrar(m.hechoEn)
+    : [
+        fechaYHoraParaMostrar(m.hechoEn).split(" ")[0],
+        textoDe("stock.carga_a_mano.fecha_pasada"),
+        fechaYHoraParaMostrar(m.registradoConFechaPasada),
+      ].join(" · ");
 
 export function armarLosMovimientos(
   dato: MovimientosDeLaComposicion,
@@ -101,7 +115,7 @@ export function armarLosMovimientos(
       detalle: [m.nombre, rotulo(CLAVE_DE_TEXTO_DEL_MOTIVO, m.motivo), m.quien]
         .filter((x): x is string => x !== null)
         .join(" · "),
-      cuando: fechaYHoraParaMostrar(m.hechoEn),
+      cuando: cuandoDe(m, textoDe),
     })),
     hrefDeSiguiente:
       dato.siguiente === null

@@ -25,8 +25,18 @@ const TEXTOS = {
   lote: "Lote",
   vence: "Vence",
   detalle: "Detalle",
+  fecha: "Fecha",
   enviar: "Registrar",
   cancelar: "Cancelar",
+};
+const AVISO = {
+  sumanSolos: "Recibir la compra y anular el ticket ya suman solos.",
+  corregirLaFecha: "Corregir la fecha",
+  confirmar: "Cargar igual",
+  accesos: [
+    { href: "/compras/recepciones/recibir", etiqueta: "Recibir" },
+    { href: "/ventas/tickets-del-dia", etiqueta: "Tickets del día" },
+  ],
 };
 const ok: AccionDeFormulario = () => Promise.resolve({ error: null });
 const DEPOSITOS = [
@@ -65,6 +75,7 @@ const formulario = (
     sentidos={SENTIDOS}
     hrefDeCancelar="/stock/movimientos"
     puedeEnviar={puedeEnviar}
+    aviso={AVISO}
   />
 );
 const existe = (nombre: string) => page.getByLabelText(nombre).elements().length > 0;
@@ -277,5 +288,47 @@ describe("FormularioDeMovimiento", () => {
     await vi.waitFor(() => expect(accion).toHaveBeenCalledTimes(3));
     expect(accion.mock.calls[2]?.[1].get("confirmarVencido")).toBe("1");
     expect(accion.mock.calls[2]?.[1].get("loteVence")).toBe("2026-12-01");
+  });
+
+  it("los avisos de la carga a mano se confirman por separado y el primero se sigue mandando con el segundo (DEC-STK-036 y 042)", async () => {
+    const respuestas = [
+      { error: errorDeCodigo("STOCK_FECHA_PASADA_AVISA") },
+      {
+        error: {
+          ...errorDeCodigo("STOCK_FECHA_PASADA_AVISA"),
+          codigo: "STOCK_ENTRADA_PARECIDA_AVISA" as const,
+          parametros: { cantidadDeStock: "6", fecha: "10/11/2026" },
+        },
+      },
+      { error: null },
+    ];
+    const accion = vi.fn((_previo: unknown, datos: FormData) => {
+      void datos;
+      return Promise.resolve(respuestas[accion.mock.calls.length - 1] ?? { error: null });
+    });
+    await render(formulario("ENTRADA", accion));
+    await userEvent.fill(page.getByLabelText("Fecha"), "2026-11-01");
+    await userEvent.fill(page.getByLabelText("Cantidad"), "6");
+    tocar(page.getByRole("button", { name: "Registrar" }));
+    const cuadro = page.getByRole("dialog");
+    await expect
+      .element(cuadro.getByRole("heading", { name: "Cargado con fecha pasada" }))
+      .toBeVisible();
+    expect(accion.mock.calls[0]?.[1].get("confirmarFecha")).toBeNull();
+    await new Promise((r) => setTimeout(r, ESPERA_AL_ABRIR_EL_COBRO_MS + 50));
+    tocar(cuadro.getByRole("button", { name: "Cargar igual" }));
+    await expect
+      .element(
+        cuadro.getByRole("heading", { name: "Ya hay una entrada parecida: 6 el 10/11/2026." }),
+      )
+      .toBeVisible();
+    await expect.element(cuadro.getByText(AVISO.sumanSolos)).toBeVisible();
+    expect(await violacionesDeAccesibilidad()).toEqual([]);
+    await new Promise((r) => setTimeout(r, ESPERA_AL_ABRIR_EL_COBRO_MS + 50));
+    tocar(cuadro.getByRole("button", { name: "Cargar igual" }));
+    await vi.waitFor(() => expect(accion).toHaveBeenCalledTimes(3));
+    const ultimo = accion.mock.calls[2]?.[1] as FormData;
+    expect([ultimo.get("confirmarFecha"), ultimo.get("confirmarParecida")]).toEqual(["1", "1"]);
+    expect(ultimo.get("fecha")).toBe("2026-11-01");
   });
 });

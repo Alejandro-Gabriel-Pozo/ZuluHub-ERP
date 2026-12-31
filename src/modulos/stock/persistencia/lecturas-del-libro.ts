@@ -110,6 +110,9 @@ export type FilaDeMovimientoDeDeposito = Readonly<{
   anulaA: string | null;
   /** El movimiento que anuló a este, si lo hay. */
   anuladoPor: string | null;
+  registradoEn: Date;
+  /** Cargado a mano con un día de negocio anterior al del momento en que se registró (DEC-STK-042). */
+  fechaPasada: boolean;
 }>;
 
 export type DiferenciaDeSaldo = Readonly<{
@@ -252,14 +255,23 @@ export function crearLecturasDelLibro(db: Kysely<StockDb>): LecturasDelLibro {
         cantidad: string;
         anula_a: string | null;
         anulado_por: string | null;
+        registrado_en: Date;
+        fecha_pasada: boolean;
       }>`
         select r.movimiento_id, r.numero, m.clase, m.motivo, m.origen_tipo, r.hecho_en, m.registrado_por, r.articulo_id,
                a.producto_id, p.nombre, a.unidad_de_stock_id, r.cantidad::text as cantidad, m.anula_a,
-               (select x.id from movimiento_de_stock x where x.empresa_id = m.empresa_id and x.anula_a = m.id) as anulado_por
+               (select x.id from movimiento_de_stock x where x.empresa_id = m.empresa_id and x.anula_a = m.id) as anulado_por,
+               m.registrado_en,
+               (m.origen_tipo = 'MANUAL' and m.clase in ('ENTRADA', 'SALIDA')
+                 and public.fecha_de_negocio(r.hecho_en, e.zona_horaria, s.hora_de_corte)
+                     < public.fecha_de_negocio(m.registrado_en, e.zona_horaria, s.hora_de_corte)) as fecha_pasada
           from renglon_de_movimiento r
           join movimiento_de_stock m on m.id = r.movimiento_id and m.empresa_id = r.empresa_id
           join articulo_de_stock a on a.id = r.articulo_id and a.empresa_id = r.empresa_id
           join producto p on p.id = a.producto_id and p.empresa_id = a.empresa_id
+          join deposito d on d.id = r.deposito_id and d.empresa_id = r.empresa_id
+          join sucursal s on s.id = d.sucursal_id and s.empresa_id = d.empresa_id
+          join empresa e on e.id = s.empresa_id
          where r.empresa_id = ${empresa} and r.deposito_id = ${filtro.depositoId}::uuid ${despues}
          order by r.hecho_en desc, r.movimiento_id desc, r.numero desc
          limit ${filtro.limite}
@@ -279,6 +291,8 @@ export function crearLecturasDelLibro(db: Kysely<StockDb>): LecturasDelLibro {
         cantidad: f.cantidad,
         anulaA: f.anula_a,
         anuladoPor: f.anulado_por,
+        registradoEn: f.registrado_en,
+        fechaPasada: f.fecha_pasada,
       }));
     },
     async libroDeArticulo(empresa, filtro) {
