@@ -102,11 +102,7 @@ async function emitir(
     (await tx.documentos.delTicket(empresaId, actual.id)).length > 0;
   if (deCuenta) {
     if (dependencias.cuentaCorriente === undefined) return err("CUENTA_CORRIENTE_NO_DISPONIBLE");
-    await dependencias.cuentaCorriente.tomarCuentaEnTx(
-      tx,
-      contexto,
-      actual.cargadoAParteId,
-    );
+    await dependencias.cuentaCorriente.tomarCuentaEnTx(tx, contexto, actual.cargadoAParteId);
   }
   let facturable = await facturabilidadAhora(tx, contexto, actual, "bloquear");
   if (facturable === "NO") return err("TICKET_NO_FACTURABLE");

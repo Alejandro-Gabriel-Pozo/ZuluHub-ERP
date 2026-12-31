@@ -116,17 +116,23 @@ describe.skipIf(base === null)("ventas: volver a facturar una venta a cuenta", (
     expect(await reaperturas(ticketId)).toBe(1);
   });
 
-  it("con $ 400 cobrados y la opción apagada: la factura nueva queda debiendo $ 600, sin saldo a favor suelto", async () => {
-    await facturarAntesDeCobrar(true);
-    const { clienteId, ticketId } = await venta();
-    expect((await pagar(clienteId, "400.00")).ok).toBe(true);
-    await facturarYAnular(ticketId);
-    expect(await saldoDe(clienteId)).toBe("-400.00");
-    await facturarAntesDeCobrar(false);
+  it.each([
+    ["400.00", "600.00"],
+    ["50.00", "950.00"],
+  ])(
+    "con $ %s cobrados y la opción apagada: la factura nueva queda debiendo $ %s, sin saldo a favor suelto",
+    async (cobrado, falta) => {
+      await facturarAntesDeCobrar(true);
+      const { clienteId, ticketId } = await venta();
+      expect((await pagar(clienteId, cobrado)).ok).toBe(true);
+      await facturarYAnular(ticketId);
+      expect(await saldoDe(clienteId)).toBe(`-${cobrado}`);
+      await facturarAntesDeCobrar(false);
 
-    valorDe(await facturar(ticketId));
-    expect([await saldoDe(clienteId), await pendienteDe(ticketId)]).toEqual(["600.00", "600.00"]);
-  });
+      valorDe(await facturar(ticketId));
+      expect([await saldoDe(clienteId), await pendienteDe(ticketId)]).toEqual([falta, falta]);
+    },
+  );
 
   it("si la nota todavía no llegó a la cuenta, al llegar tarde no borra la deuda de la factura nueva", async () => {
     await facturarAntesDeCobrar(true);
