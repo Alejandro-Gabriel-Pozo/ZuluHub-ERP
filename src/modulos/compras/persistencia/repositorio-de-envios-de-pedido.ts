@@ -13,6 +13,10 @@ export interface RepositorioDeEnviosDePedido {
     pedidoId: string,
     reenvio: ReenvioGuardado & Readonly<{ por: PersonaId }>,
   ): Promise<void>;
+  /** 0336: cuándo se marcó «enviado por otro medio», o `null`. */
+  otroMedioDe(empresa: EmpresaId, pedidoId: string): Promise<Date | null>;
+  /** `false` si ya estaba marcado (doble toque o dos personas a la vez). */
+  anotarOtroMedio(empresa: EmpresaId, pedidoId: string, por: PersonaId): Promise<boolean>;
   /** Los números de envío que rebotaron. */
   rebotesDe(empresa: EmpresaId, pedidoId: string): Promise<readonly number[]>;
   /** `false` si ese rebote ya estaba anotado (el aviso se repite). */
@@ -118,6 +122,24 @@ export function crearRepositorioDeEnviosDePedido(
           pedido_por: reenvio.por,
         })
         .execute();
+    },
+    async otroMedioDe(empresa, pedidoId) {
+      if (!esUuid(pedidoId)) return null;
+      const fila = await db
+        .selectFrom("envio_por_otro_medio")
+        .select("registrado_en")
+        .where("empresa_id", "=", empresa)
+        .where("pedido_id", "=", pedidoId)
+        .executeTakeFirst();
+      return fila?.registrado_en ?? null;
+    },
+    async anotarOtroMedio(empresa, pedidoId, por) {
+      const r = await db
+        .insertInto("envio_por_otro_medio")
+        .values({ empresa_id: empresa, pedido_id: pedidoId, registrado_por: por })
+        .onConflict((c) => c.columns(["empresa_id", "pedido_id"]).doNothing())
+        .executeTakeFirst();
+      return r.numInsertedOrUpdatedRows === 1n;
     },
     async rebotesDe(empresa, pedidoId) {
       if (!esUuid(pedidoId)) return [];

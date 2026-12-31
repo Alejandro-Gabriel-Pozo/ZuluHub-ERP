@@ -39,6 +39,8 @@ export type FiltroDelSelector = Readonly<{
   desde: string;
   hasta: string;
   buscar: string;
+  /** Solo estos cobros: para volver a mirar los ya elegidos. */
+  cobroIds?: readonly string[] | undefined;
 }>;
 
 export type PaginaDeCobros = Readonly<{
@@ -67,6 +69,24 @@ export const elegidoDe = (c: CobroDelSelector): CobroElegido => ({
   importe: c.importe,
   tope: c.disponible ?? c.importe,
 });
+
+/**
+ * Los elegidos que se pueden vincular todavía, según lo que se acaba de leer: sale el que ya no está (anulado, devuelto entero) o se lo llevó otra factura; el que queda toma el disponible de ahora.
+ * `propioDe`: al corregir, los de esa factura siguen siendo suyos.
+ */
+export function losQueSiguenDisponibles(
+  elegidos: readonly CobroElegido[],
+  ahora: readonly CobroDelSelector[],
+  propioDe: string | null,
+): readonly CobroElegido[] {
+  const porId = new Map(ahora.map((c) => [c.cobroId, c]));
+  return elegidos.flatMap((e) => {
+    const c = porId.get(e.cobroId);
+    if (c === undefined) return [];
+    if (c.vinculadoA !== null && c.vinculadoA.comprobanteId !== propioDe) return [];
+    return [{ ...e, tope: c.disponible ?? e.tope }];
+  });
+}
 
 export type Cubierto = Readonly<{ cobroId: string; importeCubierto: string }>;
 

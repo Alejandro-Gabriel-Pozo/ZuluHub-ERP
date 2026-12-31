@@ -49,6 +49,8 @@ describe("el reparto de los cobros", () => {
 });
 
 describe("los cobros del detalle", () => {
+  // Se contesta al final de la prueba que lo manda: una acción que nunca termina deja en espera a las de las pruebas que siguen.
+  let contestar: () => void = () => undefined;
   const detalle = (vinculados: Cubierto[][], quitados: string[][], conCobro = false) => (
     <CobrosDelDetalle
       cobros={conCobro ? [{ ...B, importeCubierto: "600.00", disponible: "600.00" }] : []}
@@ -58,7 +60,11 @@ describe("los cobros del detalle", () => {
         buscar: () => Promise.resolve({ error: null, cobros: [A], siguiente: null }),
         vincular: (c) => {
           vinculados.push([...c]);
-          return new Promise(() => undefined);
+          return new Promise((resolver) => {
+            contestar = () => {
+              resolver({ error: null });
+            };
+          });
         },
       }}
       desvincular={(cobroId, motivo) => {
@@ -81,6 +87,7 @@ describe("los cobros del detalle", () => {
     await userEvent.dblClick(vincular);
     expect(vinculados).toEqual([[{ cobroId: A.cobroId, importeCubierto: "700.00" }]]);
     await expect.element(vincular).toBeDisabled();
+    contestar();
   });
 
   const RECHAZO = {
@@ -232,5 +239,49 @@ describe("cargar con cobros", () => {
     expect(enviados).toHaveLength(1);
     expect(enviados[0]?.get("cobro")).toBe("COBROS");
     expect(enviados[0]?.getAll("cobroElegido")).toEqual([`${A.cobroId}|700.00`]);
+  });
+
+  it("si al guardar uno de los cobros ya no está (lo anularon), sale solo ese: lo demás y lo escrito quedan", async () => {
+    let hay = [A, B];
+    const revisados: (readonly string[])[] = [];
+    await render(
+      <FormularioDeCargaDeComprobante
+        accion={() => {
+          hay = [B];
+          return Promise.resolve({
+            error: {
+              codigo: "FISCAL_VERSION_DESACTUALIZADA",
+              clave: "error.fiscal_version_desactualizada",
+              presentacion: "AVISO",
+            } as never,
+            guardado: null,
+          });
+        }}
+        buscarClientes={() => Promise.resolve({ error: null, clientes: [] })}
+        buscarTickets={() => Promise.resolve({ error: null, tickets: [] })}
+        buscarCobros={(filtro) => {
+          if (filtro.cobroIds !== undefined) revisados.push(filtro.cobroIds);
+          return Promise.resolve({ error: null, cobros: hay, siguiente: null });
+        }}
+        datos={DATOS}
+        textos={textosDeLaCargaDeComprobante()}
+        textosDeCobros={textos}
+        rutaDeCargar="/ventas-cargadas/cargar"
+      />,
+    );
+    await userEvent.fill(page.getByLabelText("Número", { exact: true }), "8");
+    await userEvent.fill(page.getByLabelText("Importe con IVA"), "2000");
+    await userEvent.click(page.getByRole("button", { name: "Elegir cobros" }));
+    await userEvent.click(page.getByRole("checkbox", { name: /Ticket 1 · Caja 1/ }));
+    await userEvent.click(page.getByRole("checkbox", { name: /Ticket 2 · Caja 1/ }));
+    await userEvent.click(page.getByRole("button", { name: "Vincular" }));
+    await userEvent.click(page.getByRole("button", { name: "Guardar" }));
+    await expect
+      .element(page.getByText("Los datos cambiaron mientras los mirabas.", { exact: false }))
+      .toBeVisible();
+    expect(revisados).toEqual([[A.cobroId, B.cobroId]]);
+    expect(document.body.textContent).not.toContain("Ticket 1 · Caja 1");
+    expect(document.body.textContent).toContain("Ticket 2 · Caja 1");
+    expect(page.getByLabelText("Número", { exact: true }).element()).toHaveValue("8");
   });
 });

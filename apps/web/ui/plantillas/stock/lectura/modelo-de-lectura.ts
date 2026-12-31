@@ -23,12 +23,14 @@ export function hrefDeLectura(
 /** Lo que el navegador manda en la dirección, solo como texto: la forma la valida la composición. Un valor repetido o de otro tipo se descarta. */
 export function leerLaLectura(
   params: Readonly<Record<string, string | string[] | undefined>>,
-): Readonly<{ depositoId?: string; despues?: string }> {
+): Readonly<{ depositoId?: string; despues?: string; anulacionId?: string }> {
   const uno = (v: string | string[] | undefined): string | undefined =>
     typeof v === "string" && v !== "" ? v : undefined;
   const depositoId = uno(params["deposito"]);
   const despues = uno(params["despues"]);
+  const anulacionId = uno(params["anulacion"]);
   return {
+    ...(anulacionId === undefined ? {} : { anulacionId }),
     ...(depositoId === undefined ? {} : { depositoId }),
     ...(despues === undefined ? {} : { despues }),
   };

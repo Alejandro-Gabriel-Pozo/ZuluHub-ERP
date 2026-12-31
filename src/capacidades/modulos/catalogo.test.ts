@@ -468,6 +468,7 @@ describe("el catálogo comercial de módulos", () => {
           "consumos.anular": { capacidad: null, efecto: "COMPLETA_CIERRA" },
           "estadias.habilitar_consumos": { capacidad: null, efecto: "CREA_AMPLIA" },
           "reservas.registrar_cobro": { capacidad: null, efecto: "CREA_AMPLIA" },
+          "reservas.configurar_cobro_de_senas": { capacidad: null, efecto: "CREA_AMPLIA" },
         },
       },
       presupuestos: {
@@ -816,6 +817,7 @@ const EFECTOS_DE_EMPRESA = {
     "puntos_de_venta.crear",
     "puntos_de_venta.editar",
     "recepciones.registrar",
+    "reservas.configurar_cobro_de_senas",
     "reservas.registrar_cobro",
     "roles.crear",
     "roles.editar",
