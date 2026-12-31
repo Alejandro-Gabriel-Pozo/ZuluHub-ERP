@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import { Boton } from "../../componentes/Boton.cliente";
 import { Insignia } from "../../componentes/Insignia";
 import { BotonDeEnvio } from "../../patrones/BotonDeEnvio.cliente";
@@ -8,7 +7,7 @@ import {
   FormularioDeAccion,
   type AccionDeFormulario,
 } from "../../patrones/FormularioDeAccion.cliente";
-import { useEsperaTrasElAviso } from "../../patrones/useEsperaTrasElAviso";
+import { EsperaTrasElCambio } from "../../patrones/EsperaTrasElCambio.cliente";
 import type { EstadoDeProductoArmado } from "./modelo-de-estado-de-producto";
 
 export type PropsDeEstadoDeLaFichaDeProducto = Readonly<{
@@ -23,22 +22,8 @@ export type PropsDeEstadoDeLaFichaDeProducto = Readonly<{
  * alterna). Sin permiso el botón sale apagado. El botón contrario aparece en el mismo lugar, así que justo después de un cambio los toques no cuentan (decisión 171): un toque de más no lo deshace.
  */
 export function EstadoDeLaFichaDeProducto({ estado, accion }: PropsDeEstadoDeLaFichaDeProducto) {
-  const [visto, setVisto] = useState<{ pide: boolean; cambio: object | null }>({
-    pide: estado.activoPedido,
-    cambio: null,
-  });
-  if (visto.pide !== estado.activoPedido) {
-    setVisto({ pide: estado.activoPedido, cambio: { pide: estado.activoPedido } });
-  }
-  const recienCambiado = useEsperaTrasElAviso(visto.cambio);
   return (
-    <div
-      onClickCapture={(evento) => {
-        if (!recienCambiado()) return;
-        evento.preventDefault();
-        evento.stopPropagation();
-      }}
-    >
+    <EsperaTrasElCambio pide={String(estado.activoPedido)}>
       <FormularioDeAccion
         // Con otro estado, otra acción: la clave renueva el formulario (y descarta el error de la acción anterior).
         key={String(estado.activoPedido)}
@@ -53,6 +38,6 @@ export function EstadoDeLaFichaDeProducto({ estado, accion }: PropsDeEstadoDeLaF
           </Boton>
         )}
       </FormularioDeAccion>
-    </div>
+    </EsperaTrasElCambio>
   );
 }

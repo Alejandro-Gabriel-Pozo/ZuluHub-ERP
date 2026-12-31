@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { ErrorPublico, Respuesta } from "../../../../../src/capacidades/experiencia/respuesta";
 import { texto } from "../../../../../src/capacidades/vocabulario/vocabulario";
 import { Boton } from "../../componentes/Boton.cliente";
@@ -224,6 +224,11 @@ export function HojaDeAcciones({
   const recienRechazado = useEsperaTrasElAviso(
     envio.estado.tipo === "rechazado" ? envio.estado.rechazo : null,
   );
+  // Debajo de los botones puede quedar fuera de la pantalla (letra grande, celular): el foco lo trae a la vista, como en las ventanas de reservas.
+  const aviso = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (envio.estado.tipo === "rechazado") aviso.current?.focus();
+  }, [envio.estado]);
   return (
     <Superposicion
       abierta
@@ -275,7 +280,9 @@ export function HojaDeAcciones({
             {texto({}, "catalogo.accion.cancelar")}
           </Boton>
         </div>
-        <Resultado envio={envio} />
+        <div ref={aviso} tabIndex={-1}>
+          <Resultado envio={envio} />
+        </div>
       </Pila>
     </Superposicion>
   );
