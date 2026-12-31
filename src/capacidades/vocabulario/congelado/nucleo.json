@@ -31,6 +31,21 @@
     "porDefecto": "No tenés permiso para hacer esto.",
     "largoMaximo": 160
   },
+  "error.sin_permiso_con_varios_nombres": {
+    "porDefecto": "No tenés permiso para hacer esto. Pedíselo a alguien con alguno de estos permisos: {permisos}.",
+    "marcadores": ["permisos"],
+    "largoMaximo": 200,
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/servidor/permisos-de-la-persona.ts",
+        "nombre": "errorConLosPermisosQueSirven"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAJ-188"
+    }
+  },
   "error.sin_permiso_con_nombre": {
     "porDefecto": "No tenés permiso para hacer esto. Pedíselo a alguien con el permiso «{permiso}».",
     "marcadores": ["permiso"],

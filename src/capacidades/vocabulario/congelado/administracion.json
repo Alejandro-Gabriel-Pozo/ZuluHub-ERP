@@ -688,6 +688,19 @@
       "decision": "DEC-IDE-017"
     }
   },
+  "roles.accion.caja.configurar": {
+    "porDefecto": "Configurar la caja",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAJ-187"
+    }
+  },
   "roles.accion.usuarios.invitar": {
     "porDefecto": "Invitar usuarios",
     "usos": [
