@@ -18,7 +18,7 @@ import {
 } from "./comun";
 import type { TxDeReservas } from "./contrato";
 import { bloquearCuentaYEstadia, saldoDeLaEstadia, superaElSaldo } from "./cuenta-en-tx";
-import { clienteParaCobrarEnTx } from "./ficha-del-huesped";
+import { clienteParaCobrarEnTx, FICHA_NUEVA } from "./ficha-del-huesped";
 import { DECLARACIONES_DE_COBRO } from "./declaraciones-de-cobro";
 import { cobrosVigentesDeLaEstadiaEnTx } from "../consultas/cobros-en-tx";
 import type { ErrorDeReservas } from "./errores";
@@ -32,6 +32,8 @@ export type EntradaDeRegistrarCobro = Readonly<{
   /** La caja abierta donde entra la plata. */
   cajaId: string;
   cobros: readonly MedioDelCobro[];
+  /** Ante fichas parecidas: el id de la elegida o `NUEVA`. */
+  ficha?: string | undefined;
 }>;
 
 export type SalidaDeRegistrarCobro = Readonly<{
@@ -63,7 +65,12 @@ const cobraSenas = async (tx: TxDeCobroDeReservas, contexto: ContextoOperativo):
 const huellaDelPedido = (e: EntradaDeRegistrarCobro): string =>
   huellaDeComando(
     "COBRO_DE_ESTADIA",
-    [e.estadiaId.toLowerCase(), e.cajaId.toLowerCase()],
+    // La elección de ficha es parte del pedido; sin elección la huella es la de siempre.
+    [
+      e.estadiaId.toLowerCase(),
+      e.cajaId.toLowerCase(),
+      ...(e.ficha === undefined ? [] : [e.ficha.toLowerCase()]),
+    ],
     e.cobros.map((c) => [
       c.medioDePagoId.toLowerCase(),
       c.cuentaDeCobroId?.toLowerCase() ?? "",
@@ -91,6 +98,13 @@ export function armarRegistrarCobroDeEstadia<Tx extends TxDeCobroDeReservas, E>(
     entrada: EntradaDeRegistrarCobro,
   ): Promise<Resultado<SalidaDeRegistrarCobro, Fallo | ErrorDePersistencia>> {
     if (![entrada.id, entrada.estadiaId, entrada.cajaId].every((v) => ES_UUID.test(v))) {
+      return err("IDENTIFICADOR_INVALIDO");
+    }
+    const ficha =
+      entrada.ficha === undefined || entrada.ficha === FICHA_NUEVA
+        ? entrada.ficha
+        : entrada.ficha.toLowerCase();
+    if (ficha !== undefined && ficha !== FICHA_NUEVA && !ES_UUID.test(ficha)) {
       return err("IDENTIFICADOR_INVALIDO");
     }
     const id = entrada.id.toLowerCase();
@@ -144,8 +158,18 @@ export function armarRegistrarCobroDeEstadia<Tx extends TxDeCobroDeReservas, E>(
           }
           // Sin cliente, el cobro lo busca en la reserva o arma la ficha ahí mismo (DEC-RES-138), en esta transacción.
           let clienteId = estadia.parteId;
+          if (clienteId !== null && ficha !== undefined && ficha !== clienteId) {
+            return err("FICHA_ELEGIDA_NO_DISPONIBLE");
+          }
           if (clienteId === null) {
-            const hallado = await clienteParaCobrarEnTx(tx, contexto, d.reglas, persona, estadia);
+            const hallado = await clienteParaCobrarEnTx(
+              tx,
+              contexto,
+              d.reglas,
+              persona,
+              estadia,
+              ficha,
+            );
             if (!hallado.ok) return hallado;
             clienteId = hallado.valor;
           }

@@ -178,7 +178,10 @@ describe("la página «Anular»", () => {
 
   it("sin `anular` (o sin poder leer los permisos) no hay formulario ni se liga nada", async () => {
     mundo.acciones = ["ventas_cargadas.ver"];
-    expect(await html()).not.toContain("<form");
+    const sinPermiso = await html();
+    expect(sinPermiso).not.toContain("<form");
+    // Dice cuál falta, para saber a quién pedírselo.
+    expect(sinPermiso).toContain("«Anular los comprobantes cargados»");
     mundo.acciones = null;
     expect(await html()).not.toContain("<form");
     expect(mundo.ligadas).toEqual([]);

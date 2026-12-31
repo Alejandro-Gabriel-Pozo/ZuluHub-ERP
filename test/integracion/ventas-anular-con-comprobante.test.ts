@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
 import { esConcurrenciaAgotada } from "./concurrencia-apoyo";
+import { personaConRolPropio } from "./roles-propios-apoyo";
 import { montarVentas, nuevoId, valorDe, type MundoDeVentas } from "./ventas-apoyo";
 import {
   crearFiscalDePrueba,
@@ -102,6 +103,37 @@ describe.skipIf(base === null)("ventas: anular un ticket con comprobante", () =>
     });
     expect(await escrituras(p)).toEqual(antes);
     expect(antes.estado).toBe("COBRADO");
+  });
+
+  it("sin ver comprobantes, de un ticket facturado la ficha, la lista y anular dicen que falta el permiso (no que facturación no anda); el sin facturar se ve igual", async () => {
+    const p = await preparar();
+    const sinFacturar = await preparar();
+    valorDe(await facturar(p.e, p.t.ticketId));
+    const sin = await personaConRolPropio(m.dueno, {
+      empresa: p.e.empresa,
+      sucursal: p.e.sucursal,
+      acciones: ["ventas.ver", "tickets.corregir", "devoluciones.registrar", "cajas.ver"],
+      ahora: fiscal.reloj.ahora(),
+    });
+    expect(falla(await m.consultas.fichaDelTicketDelDia(sin, { ticketId: p.t.ticketId }))).toBe(
+      "SIN_PERMISO",
+    );
+    expect(falla(await m.consultas.ticketsDelDia(sin, { sucursalId: p.e.sucursal }))).toBe(
+      "SIN_PERMISO",
+    );
+    const antes = await escrituras(p);
+    expect(falla(await m.casos.anularTicket(sin, pedido(p)))).toBe("SIN_PERMISO");
+    expect(await escrituras(p)).toEqual(antes);
+    const otra = await personaConRolPropio(m.dueno, {
+      empresa: sinFacturar.e.empresa,
+      sucursal: sinFacturar.e.sucursal,
+      acciones: ["ventas.ver", "cajas.ver"],
+      ahora: fiscal.reloj.ahora(),
+    });
+    expect(
+      valorDe(await m.consultas.fichaDelTicketDelDia(otra, { ticketId: sinFacturar.t.ticketId }))
+        .facturado,
+    ).toBe(false);
   });
 
   it("con la factura autorizada tampoco; una nota parcial no la deja sin valer", async () => {
