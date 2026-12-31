@@ -140,7 +140,7 @@ describe.skipIf(base === null)("caja: qué venta y factura identifican cada cobr
           apoyo.ctxEn(w.m, 1),
           entradaDeCobro(w.m, {
             origen,
-            medioDePagoId: w.m.medios.EFECTIVO as string,
+            medioDePagoId: w.m.medios.EFECTIVO,
             cuentaDeCobroId: null,
             importe: importe("1210.00"),
           }),
