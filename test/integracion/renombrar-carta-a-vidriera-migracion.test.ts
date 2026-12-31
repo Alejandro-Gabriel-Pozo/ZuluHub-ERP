@@ -39,12 +39,27 @@ const ESQUEMA = `
      and not exists (select 1 from pg_depend where objid = pg_proc.oid and deptype = 'e')
   order by 1`;
 
+/** Los nombres nuevos, a partir de los viejos: lo único que 0365 puede cambiarle a una función. */
+const conNombresDeVidriera = (texto: string): string =>
+  texto.replace(new RegExp(NOMBRES_VIEJOS, "g"), (viejo) =>
+    viejo === "lugar_en_carta" ? "lugar_en_vidriera" : viejo.replace("carta", "vidriera"),
+  );
+
+/** Nombre con argumentos y cuerpo de cada función propia de `public`. */
+const CUERPOS = `select proname || '(' || pg_get_function_identity_arguments(oid) || ')' as funcion, prosrc from pg_proc
+  where pronamespace = 'public'::regnamespace and not exists (select 1 from pg_depend where objid = pg_proc.oid and deptype = 'e')`;
+
+const cuerposDe = async (cliente: pg.Client) =>
+  (await cliente.query<{ funcion: string; prosrc: string }>(CUERPOS)).rows;
+
 describe.skipIf(base === null)("migración 0365: de «carta» a «vidriera»", () => {
   let c: Awaited<ReturnType<typeof montarCatalogo>>;
   let sinMigrar: Awaited<ReturnType<typeof crearBaseAparte>>;
   let carpetaPrevia: string;
   /** El esquema de una base que nunca tuvo 0365. */
   let esquemaPrevio: string[];
+  /** Los cuerpos de las funciones antes de 0365. */
+  let cuerposPrevios: Awaited<ReturnType<typeof cuerposDe>>;
 
   const esquemaDe = async (cliente: pg.Client) =>
     (await cliente.query<{ linea: string }>(ESQUEMA)).rows.map((f) => f.linea);
@@ -121,7 +136,12 @@ describe.skipIf(base === null)("migración 0365: de «carta» a «vidriera»", (
     await sembrarMarcaPrincipalDePrueba(sinMigrar.base.dueno);
     const cliente = new pg.Client({ connectionString: sinMigrar.base.dueno });
     await cliente.connect();
-    esquemaPrevio = await esquemaDe(cliente).finally(() => cliente.end());
+    try {
+      esquemaPrevio = await esquemaDe(cliente);
+      cuerposPrevios = await cuerposDe(cliente);
+    } finally {
+      await cliente.end();
+    }
   });
   afterAll(async () => {
     await c?.cerrar();
@@ -147,6 +167,31 @@ describe.skipIf(base === null)("migración 0365: de «carta» a «vidriera»", (
     expect((await migrar()).aplicadas).toEqual([]);
   });
 
+  it("cada función conserva su cuerpo, salvo los nombres que se renombran", async () => {
+    const ordenar = (filas: typeof cuerposPrevios) =>
+      [...filas].sort((a, b) => (a.funcion < b.funcion ? -1 : a.funcion > b.funcion ? 1 : 0));
+    const esperados = cuerposPrevios.map((f) => ({
+      funcion: conNombresDeVidriera(f.funcion),
+      prosrc: conNombresDeVidriera(f.prosrc),
+    }));
+    expect(ordenar(await cuerposDe(c.dueno))).toEqual(ordenar(esperados));
+  });
+
+  it("la cadena 0364 y 0365 se revierte de la última a la primera y se vuelve a aplicar igual", async () => {
+    const esquemaNuevo = await esquemaDe(c.dueno);
+    const antes = await datos();
+    await revertir();
+    await c.dueno.query(
+      await readFile(
+        join(CARPETA_DE_MIGRACIONES, "reversiones/0364_revertir_renombrar_estadia_a_reserva.sql"),
+        "utf8",
+      ),
+    );
+    expect((await migrar()).aplicadas).toEqual(["0364_renombrar_estadia_a_reserva.sql", NOMBRE]);
+    expect(await esquemaDe(c.dueno)).toEqual(esquemaNuevo);
+    expect(await datos()).toEqual(antes);
+  });
+
   it("cada columna renombrada tenía datos al hacer la ida y vuelta", async () => {
     for (const [tabla, columna] of [
       ["producto", "seccion_de_vidriera_id"],
@@ -169,10 +214,12 @@ describe.skipIf(base === null)("migración 0365: de «carta» a «vidriera»", (
     }
   });
 
-  it("no queda ninguna función, política, disparador ni restricción con un nombre viejo", async () => {
+  it("no queda ninguna función, vista, política, disparador ni restricción con un nombre viejo", async () => {
     const { rows } = await c.dueno.query<{ que: string }>(
       `select proname as que from pg_proc where pronamespace = 'public'::regnamespace and (proname ~ $1 or prosrc ~ $1)
-       union all select policyname from pg_policies where policyname ~ $1
+       union all select policyname from pg_policies where policyname ~ $1 or coalesce(qual, '') ~ $1 or coalesce(with_check, '') ~ $1
+       union all select viewname from pg_views where schemaname = 'public' and (viewname ~ $1 or definition ~ $1)
+       union all select matviewname from pg_matviews where schemaname = 'public' and (matviewname ~ $1 or definition ~ $1)
        union all select tgname from pg_trigger where not tgisinternal and tgname ~ $1
        union all select conname from pg_constraint where connamespace = 'public'::regnamespace and conname ~ $1`,
       [NOMBRES_VIEJOS],
