@@ -1,4 +1,4 @@
-import type { CoberturaParaLaPantalla } from "../../../../../src/composicion/cobertura-de-la-factura-web";
+import type { CoberturaParaLaPantalla } from "../../../../../src/capacidades/experiencia/vista-de-cobertura";
 import {
   texto,
   type DiccionarioResuelto,
@@ -8,7 +8,7 @@ import { medios } from "../cuenta-corriente/modelo-de-cuenta-corriente";
 import { rutaDeLaFichaDeCuenta } from "../cuenta-corriente/rutas-de-cuenta-corriente";
 import { nombreDe, type TipoVisible } from "./modelo-del-detalle";
 
-export type RenglonDeCobertura = Readonly<{
+type RenglonDeCobertura = Readonly<{
   id: string;
   concepto: string;
   fecha: string;

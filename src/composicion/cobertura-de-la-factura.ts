@@ -1,3 +1,4 @@
+import type { TipoDeCobertura } from "../capacidades/experiencia/vista-de-cobertura";
 import type { ReglasDeEmpresa } from "../capacidades/permisos/empresa";
 import { exigirAccion, exigirAcciones } from "../capacidades/permisos/exigir";
 import type { MotivoDeRechazo } from "../capacidades/permisos/guard";
@@ -19,9 +20,6 @@ import type { TxDeApp } from "./conexiones";
  * (cada cobro, nota o compensación, también lo anulado) solo con `cuenta_corriente.ver`, y si falta no sale del servidor. Una sola foto `serializable`: la lista y lo que falta no se contradicen.
  * `null`: la factura no dejó deuda en ninguna cuenta. Solo lectura.
  */
-export type TipoDeCobertura =
-  "COBRANZA" | "SALDO_A_FAVOR" | "NOTA_DE_CREDITO" | "COMPENSACION" | "OTRO";
-
 export type MovimientoDeCobertura = Readonly<{
   asientoId: string;
   tipo: TipoDeCobertura;

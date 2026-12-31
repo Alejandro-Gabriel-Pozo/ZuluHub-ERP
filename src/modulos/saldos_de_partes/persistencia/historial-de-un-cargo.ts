@@ -53,25 +53,26 @@ export function crearLecturaDelHistorialDeUnCargo(
         .orderBy("i.numero")
         .execute();
       const cero = importeCero(ARS);
-      const porAsiento = new Map<string, CoberturaDeUnCargo & { neto: Importe }>();
+      const netos = new Map<string, Importe>();
+      const porAsiento = new Map<string, CoberturaDeUnCargo>();
       for (const f of filas) {
         const importe = importeDesdeTexto(ARS, f.importe);
         const antes = porAsiento.get(f.asiento_id);
-        const neto = sumar(antes?.neto ?? cero, importe);
+        const neto = sumar(netos.get(f.asiento_id) ?? cero, importe);
+        netos.set(f.asiento_id, neto);
         porAsiento.set(f.asiento_id, {
           asientoId: f.asiento_id,
           clase: f.clase,
           origenTipo: f.origen_tipo,
           origenId: f.origen_id,
           fechaDeNegocio: f.fecha,
-          neto,
           vigente: neto.unidades > 0n,
           // Deshecho del todo: se muestra el último importe que se le había imputado.
           importe:
             neto.unidades > 0n ? neto : importe.unidades > 0n ? importe : (antes?.importe ?? cero),
         });
       }
-      return [...porAsiento.values()].map(({ neto: _neto, ...c }) => c);
+      return [...porAsiento.values()];
     },
   };
 }

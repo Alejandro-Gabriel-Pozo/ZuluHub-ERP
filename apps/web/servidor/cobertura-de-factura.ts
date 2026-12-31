@@ -1,9 +1,7 @@
 import "server-only";
 import type { Respuesta } from "../../../src/capacidades/experiencia/respuesta";
-import {
-  verComoSeCubrio,
-  type CoberturaParaLaPantalla,
-} from "../../../src/composicion/cobertura-de-la-factura-web";
+import type { CoberturaParaLaPantalla } from "../../../src/capacidades/experiencia/vista-de-cobertura";
+import { verComoSeCubrio } from "../../../src/composicion/cobertura-de-la-factura-web";
 import { web } from "./composicion";
 import { conLaEmpresa } from "./con-la-empresa";
 import { dependenciasDeSesion } from "./sesion";
