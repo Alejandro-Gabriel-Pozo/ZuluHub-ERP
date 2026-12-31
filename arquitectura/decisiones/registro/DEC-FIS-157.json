@@ -4,7 +4,7 @@
   "quien": "padre",
   "tipo": "CLIENTE",
   "estado": "PENDIENTE_DE_OK",
-  "decision": "Al facturar una venta que ya no se puede: dice que no se puede ahora, que se la cobre primero o que alguien con el permiso «Configurar ventas» encienda la opción.",
+  "decision": "Si la venta ya no se puede facturar: «Esta venta no se puede facturar ahora. Si todavía no está cobrada, cobrala primero.»",
   "que_cambia": "SUPUESTO pedido por Diseño para no dejar sin salida. Cambiarlo cuesta un renglón.",
   "donde": "src/capacidades/vocabulario/textos-de-facturar-a-cuenta.ts"
 }

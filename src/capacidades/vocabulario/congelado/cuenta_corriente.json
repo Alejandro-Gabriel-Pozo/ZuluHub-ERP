@@ -1665,7 +1665,7 @@
     "largoMaximo": 120
   },
   "ventas.error.ticket_no_facturable": {
-    "porDefecto": "Esta venta no se puede facturar ahora. Si no está cobrada, cobrala primero, o pedile a alguien con el permiso «Configurar ventas» que encienda «Facturar antes de cobrar».",
+    "porDefecto": "Esta venta no se puede facturar ahora. Si todavía no está cobrada, cobrala primero.",
     "usos": [
       {
         "como": "FUNCION",
@@ -1676,7 +1676,7 @@
     "fuente": {
       "decision": "DEC-FIS-157"
     },
-    "largoMaximo": 180
+    "largoMaximo": 120
   },
   "cuenta_corriente.compensar.pedile_que_la_facture": {
     "porDefecto": "Pedile a alguien con el permiso «{permiso}» que la facture.",

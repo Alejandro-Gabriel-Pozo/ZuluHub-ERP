@@ -275,7 +275,7 @@ describe("emitir desde un ticket: la venta dejó de poder facturarse (se apagó 
     await userEvent.click(boton("Siguiente"));
     tocar(boton("Emitir factura"));
     await expect
-      .element(page.getByText(/pedile a alguien con el permiso «Configurar ventas»/))
+      .element(page.getByText(/Si todavía no está cobrada, cobrala primero\./))
       .toBeVisible();
     await expect.element(page.getByRole("button", { name: "Reintentar" })).not.toBeInTheDocument();
     await expect.element(boton("Volver")).toBeEnabled();
