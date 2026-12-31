@@ -308,7 +308,7 @@ export type {
   SalidaDeAnularMovimientoDeCaja,
 } from "./casos-de-uso/anular-movimiento";
 export { cajaParaVentas } from "./cobrar/caja-para-ventas";
-export { cajaParaCompras } from "./egreso/caja-para-compras";
+export { cajaParaCompras, claveDeEgreso } from "./egreso/caja-para-compras";
 export type {
   CajaParaCompras,
   EntradaDeAnularEgresoPorOrigen,

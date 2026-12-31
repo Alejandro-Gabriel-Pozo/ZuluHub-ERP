@@ -47,7 +47,7 @@ const vista = (paresSinCosto: number) =>
 /** «Valorizado» en Chromium (DEC-STK-009): total, costo y valor de lo que tiene costo; «Sin costo» y sin importes en lo que no; accesible. */
 describe("PantallaDeValorizado", () => {
   it("muestra el total, el costo y el valor del artículo con costo y marca aparte el que no lo tiene", async () => {
-    await render(<PantallaDeValorizado vista={vista(1)} textos={textos} />);
+    await render(<PantallaDeValorizado vista={vista(1)} textos={textos} exportar={null} />);
     await expect.element(page.getByText("$ 1.250,00").first()).toBeVisible();
     await expect.element(page.getByText("$ 125,00")).toBeVisible();
     await expect.element(page.getByText("Queso")).toBeVisible();
@@ -72,7 +72,21 @@ describe("PantallaDeValorizado", () => {
       filas: [],
       siguiente: null,
     });
-    await render(<PantallaDeValorizado vista={solo} textos={textos} />);
+    await render(<PantallaDeValorizado vista={solo} textos={textos} exportar={null} />);
     expect(page.getByText("Sin costo").elements()).toHaveLength(0);
+  });
+
+  it("«Exportar» es un enlace a la descarga solo cuando hay permiso", async () => {
+    await render(
+      <PantallaDeValorizado
+        vista={vista(0)}
+        textos={textos}
+        exportar={{ href: "/stock/valorizado/exportar", texto: "Exportar" }}
+      />,
+    );
+    await expect
+      .element(page.getByRole("link", { name: "Exportar" }))
+      .toHaveAttribute("href", "/stock/valorizado/exportar");
+    expect(await violacionesDeAccesibilidad()).toEqual([]);
   });
 });

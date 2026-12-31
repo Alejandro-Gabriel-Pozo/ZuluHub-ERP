@@ -191,4 +191,77 @@ export const TEXTOS_DE_MOTIVOS_CORREGIBLES_DE_COMPRAS = {
     ],
     fuente: { decision: "DEC-PAN-122" },
   },
+  "compras.pagos.devolver_elegir_caja": {
+    porDefecto:
+      "La caja de ese pago ya cerró. Elegí en qué caja abierta entran los {importe} en efectivo.",
+    marcadores: ["importe"],
+    largoMaximo: 160,
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/compras/textos-de-compras.ts",
+        nombre: "textosDeCompras",
+      },
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/compras/cuenta/textos-de-cuenta.ts",
+        nombre: "textosDeCuenta",
+      },
+    ],
+    fuente: { decision: "DEC-COM-300" },
+  },
+  "compras.pagos.devolver_sin_cajas": {
+    porDefecto:
+      "La caja de ese pago ya cerró. Abrí una caja en {sucursal}, o pedíselo a quien pueda, y volvé a anular.",
+    marcadores: ["sucursal"],
+    largoMaximo: 200,
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/compras/textos-de-compras.ts",
+        nombre: "textosDeCompras",
+      },
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/compras/cuenta/textos-de-cuenta.ts",
+        nombre: "textosDeCuenta",
+      },
+    ],
+    fuente: { decision: "DEC-COM-300" },
+  },
+  "compras.pagos.devolver_otra_caja": {
+    porDefecto:
+      "La caja que elegiste ya no está abierta. Elegí otra para los {importe} en efectivo.",
+    marcadores: ["importe"],
+    largoMaximo: 160,
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/compras/textos-de-compras.ts",
+        nombre: "textosDeCompras",
+      },
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/compras/cuenta/textos-de-cuenta.ts",
+        nombre: "textosDeCuenta",
+      },
+    ],
+    fuente: { decision: "DEC-COM-300" },
+  },
+  "compras.pagos.caja_donde_entra": {
+    porDefecto: "Caja donde entra la plata",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/compras/textos-de-compras.ts",
+        nombre: "textosDeCompras",
+      },
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/compras/cuenta/textos-de-cuenta.ts",
+        nombre: "textosDeCuenta",
+      },
+    ],
+    fuente: { decision: "DEC-COM-300" },
+  },
 } as const;

@@ -222,6 +222,18 @@ export const TEXTOS_DE_CIERRE = {
     ],
     fuente: { decision: "DEC-CAJ-178" },
   },
+  "cierre.error.cobro_sin_correccion": {
+    porDefecto: "Este cobro se anuló o se devolvió: ya no se puede corregir su medio.",
+    largoMaximo: 100,
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "src/composicion/errores-de-cierre.ts",
+        nombre: "traducirErrorDelCierre",
+      },
+    ],
+    fuente: { decision: "DEC-CAJ-185" },
+  },
   "cierre.error.caja_en_cierre": {
     porDefecto: "La caja se está contando. Cancelá el cierre para corregir el medio.",
     largoMaximo: 120,

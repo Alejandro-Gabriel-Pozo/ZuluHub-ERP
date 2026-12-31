@@ -130,13 +130,13 @@ export function SeccionDeCuenta({
               ) : null}
             </span>
           ))}
-          {permisos.anularPago && p.anulable ? (
-            <HojaDeAnularEnLaCuenta
-              accion={acciones.anularPago(p.pagoId)}
-              conAviso={p.conRetencionesVigentes}
-              textos={textos}
-            />
-          ) : null}
+          {/* Montada aunque ya no se ofrezca: un rechazo (otro anuló, se perdió el permiso) se sigue viendo. */}
+          <HojaDeAnularEnLaCuenta
+            accion={acciones.anularPago(p.pagoId)}
+            sinAbrir={!(permisos.anularPago && p.anulable)}
+            conAviso={p.conRetencionesVigentes}
+            textos={textos}
+          />
         </div>
       ))}
     </section>
