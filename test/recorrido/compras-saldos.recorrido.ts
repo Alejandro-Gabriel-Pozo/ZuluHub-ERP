@@ -297,7 +297,7 @@ describe.skipIf(base === null)("recorrido de compras: los saldos de proveedores"
     await releerEnOtraPestana();
   });
 
-  it("pedir más de lo que le queda al saldo no se deja: el genérico y nada queda", async () => {
+  it("pedir más de lo que le queda al saldo no se deja: la hoja lo dice y nada queda", async () => {
     await ir(`/compras/proveedores/${proveedor}`);
     await pagina.getByRole("button", { name: "Recuperar saldo a favor" }).click();
     const hoja = pagina.getByRole("dialog");
@@ -306,7 +306,7 @@ describe.skipIf(base === null)("recorrido de compras: los saldos de proveedores"
     await hoja.getByLabel("Importe").fill("800");
     await hoja.getByLabel("Motivo").fill("Pide de más");
     await hoja.getByRole("button", { name: "Registrar reintegro" }).click();
-    await hoja.getByText("Esta acción no está permitida").waitFor();
+    await hoja.getByText(/El importe supera el saldo a favor disponible/).waitFor();
     expect(await reintegros()).toBe(1);
     expect(await abiertoDelAnticipo()).toBe("700.00");
   });
