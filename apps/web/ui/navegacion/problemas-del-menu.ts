@@ -46,6 +46,10 @@ export function problemasDelMenu(
         : {};
       if (!Object.hasOwn(acciones, f.accion))
         problemas.push(`${f.clave}: la acción ${f.accion} no es del módulo ${f.modulo}`);
+      for (const o of f.tambien ?? []) {
+        if (!Object.hasOwn(CATALOGO_DE_MODULOS[o.modulo].acciones, o.accion))
+          problemas.push(`${f.clave}: la acción ${o.accion} no es del módulo ${o.modulo}`);
+      }
       if (f.perilla !== null && CATALOGO_DE_PERILLAS[f.perilla].modulo !== f.modulo)
         problemas.push(`${f.clave}: la función ${f.perilla} no es del módulo ${f.modulo}`);
       if (!f.href.startsWith("/")) problemas.push(`${f.clave}: la ruta tiene que empezar con /`);

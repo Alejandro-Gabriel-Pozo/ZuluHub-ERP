@@ -1,7 +1,9 @@
 import pg from "pg";
 import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
+import { crearConfiguracionDeLaEmpresa } from "../../src/modulos/empresas/publico";
 import { crearBaseAparte, crearEntornoDePrueba } from "./entorno";
 import {
+  REGLAS_DE_CAJA,
   armarCaja,
   crearEntornoDeCaja,
   sumarPersona,
@@ -61,21 +63,16 @@ describe.skipIf(base === null)("conteo ciego de la caja", () => {
   const ctxEn = (ctx: ContextoOperativo, minutos = 0) =>
     conAhora(ctx, new Date(instanteLocal(1, "10:00").getTime() + minutos * 60_000));
 
-  /** El interruptor lo cambia la pantalla de configuración (otro tramo): acá lo pone el dueño de la base, sin el disparador que exige la persona del contexto. */
+  const configuracion = () =>
+    crearConfiguracionDeLaEmpresa({ transacciones: entorno, reglas: REGLAS_DE_CAJA });
+  /** El interruptor, por donde lo cambia la pantalla «Configuración». `numero` es el del cambio que se va a escribir. */
   const interruptor = async (m: MundoDeOperacion, encendido: boolean, numero = 1) => {
-    await dueno.query(
-      "alter table interruptor_de_empresa disable trigger interruptor_de_empresa_alta",
-    );
-    try {
-      await dueno.query(
-        "insert into interruptor_de_empresa (empresa_id, clave, numero, encendido, cambiado_por) values ($1, 'conteo_ciego', $2, $3, $4)",
-        [m.empresa, numero, encendido, m.persona],
-      );
-    } finally {
-      await dueno.query(
-        "alter table interruptor_de_empresa enable trigger interruptor_de_empresa_alta",
-      );
-    }
+    const r = await configuracion().cambiarInterruptor(m.ctx(), {
+      clave: "conteo_ciego",
+      encendido,
+      numeroVisto: numero - 1,
+    });
+    if (!r.ok) throw new Error(JSON.stringify(r.error));
   };
 
   const abrirEnCierre = async (m: MundoDeOperacion, ctx = m.ctx()) => {
@@ -281,6 +278,43 @@ describe.skipIf(base === null)("conteo ciego de la caja", () => {
       error: "FALTA_CONFIRMAR_EL_CONTEO",
     });
     expect(await declarados(m)).toHaveLength(1);
+  });
+
+  it("encenderlo con alguien contando: no se cierra sin confirmar; apagarlo: confirmar avisa que cambió y se cierra como siempre", async () => {
+    const m = await mundo();
+    const sesion = await abrirEnCierre(m);
+    await interruptor(m, true, 1);
+    expect(await cerrar(m.ctx(), sesion, 1)).toEqual({
+      ok: false,
+      error: "FALTA_CONFIRMAR_EL_CONTEO",
+    });
+    await interruptor(m, false, 2);
+    expect(await declarar(m.ctx(), sesion, 1)).toEqual({ ok: false, error: "CONTEO_CAMBIO" });
+    expect((await cerrar(m.ctx(), sesion, 1)).ok).toBe(true);
+    expect(await declarados(m)).toHaveLength(0);
+  });
+
+  it("solo el gerente lo enciende; sin el plan no importa; repetirlo no suma filas y otra empresa no lo ve", async () => {
+    const m = await mundo();
+    const ajena = await mundo();
+    const administrador = await sumarPersona(dueno, m, "ADMINISTRADOR");
+    const pedido = { clave: "conteo_ciego", encendido: true, numeroVisto: 0 };
+    expect(await configuracion().cambiarInterruptor(administrador(), pedido)).toEqual({
+      ok: false,
+      error: "SIN_PERMISO",
+    });
+    const [uno, dos] = await Promise.all([
+      configuracion().cambiarInterruptor(m.ctx(), pedido),
+      configuracion().cambiarInterruptor(m.ctx(), pedido),
+    ]);
+    expect(uno.ok && dos.ok).toBe(true);
+    const filas = await dueno.query(
+      "select encendido from interruptor_de_empresa where empresa_id = $1",
+      [m.empresa],
+    );
+    expect(filas.rows).toEqual([{ encendido: true }]);
+    const deLaAjena = await abrirEnCierre(ajena);
+    expect(await esperados(ajena, deLaAjena)).toEqual([pesos("1000.00"), pesos("1000.00")]);
   });
 
   it("no se confirma la caja de otra empresa ni sin permiso", async () => {

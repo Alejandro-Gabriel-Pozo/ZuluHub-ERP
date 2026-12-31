@@ -24,13 +24,14 @@ import type { LecturaDeDerechosDeUso } from "../../../puertos/derechos-de-uso";
 import type { ErrorDePersistencia, Transacciones } from "../../../puertos/transacciones";
 import { cargarEstadosDeLaEmpresa } from "../casos-de-uso/comun";
 import type { LecturaDeEstados } from "../casos-de-uso/contrato";
+import { PERMISOS_DE_LAS_FUNCIONES } from "../casos-de-uso/permisos-de-las-funciones";
 import { traducirErrores } from "../casos-de-uso/traducir";
 import type { RepositorioDeInterruptores } from "../persistencia/repositorio-de-interruptores";
 
 /** La configuración que decide el negocio: lo que puede encender y apagar, dentro de lo que su plan incluye (DEC-RES-137). */
 export const DECLARACIONES_DE_CONFIGURACION = {
   cambiarInterruptor: {
-    // La de `cobro_de_senas`, la única de la lista hoy; cada función exige la suya (`INTERRUPTORES_DEL_NEGOCIO`).
+    // La que se declara; cada función de la lista exige la suya (`INTERRUPTORES_DEL_NEGOCIO`).
     accion: "reservas.configurar_cobro_de_senas",
     repeticion: {
       regla: "YA_ESTABA",
@@ -98,7 +99,7 @@ function armarCambiarInterruptor({ transacciones, reglas }: DependenciasDeConfig
       transacciones.ejecutar(
         { contexto },
         async (tx): Promise<Resultado<SalidaDeCambiarInterruptor, Fallo>> => {
-          const permiso = await exigirAccion(reglas, INTERRUPTORES_DEL_NEGOCIO[clave].accion, () =>
+          const permiso = await exigirAccion(reglas, PERMISOS_DE_LAS_FUNCIONES[clave].accion, () =>
             tx.autorizacion.delActor(contexto),
           );
           if (!permiso.ok) return permiso;
@@ -114,9 +115,10 @@ function armarCambiarInterruptor({ transacciones, reglas }: DependenciasDeConfig
             return ok({ numero, yaEstaba: true });
           }
           if (numero !== entrada.numeroVisto) return err("VERSION_DESACTUALIZADA");
-          if (entrada.encendido) {
+          const { perilla } = INTERRUPTORES_DEL_NEGOCIO[clave];
+          if (entrada.encendido && perilla !== null) {
             const derechos = await tx.derechos.deLaEmpresa(contexto);
-            const incluida = exigirPerilla(derechos, clave, { empresaId });
+            const incluida = exigirPerilla(derechos, perilla, { empresaId });
             if (!incluida.ok) return incluida;
           }
           await tx.interruptoresDeEmpresa.insertar(empresaId, {
@@ -170,14 +172,15 @@ export function crearConfiguracionDeLaEmpresa(d: DependenciasDeConfiguracion) {
         for (const clave of CLAVES_DE_INTERRUPTOR) {
           const puede = await exigirAccion(
             d.reglas,
-            INTERRUPTORES_DEL_NEGOCIO[clave].accion,
+            PERMISOS_DE_LAS_FUNCIONES[clave].accion,
             delActor,
           );
           if (!puede.ok) continue;
           const ultimo = await tx.interruptoresDeEmpresa.ultimo(contexto.empresaId, clave);
+          const { perilla } = INTERRUPTORES_DEL_NEGOCIO[clave];
           lista.push({
             clave,
-            incluida: estaEncendida(valorDePerilla(derechos, clave)),
+            incluida: perilla === null || estaEncendida(valorDePerilla(derechos, perilla)),
             encendida: ultimo?.encendido ?? INTERRUPTORES_DEL_NEGOCIO[clave].porDefecto,
             numero: ultimo?.numero ?? 0,
           });
