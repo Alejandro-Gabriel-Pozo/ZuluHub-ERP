@@ -155,7 +155,7 @@ describe.skipIf(base === null)("cuenta corriente: el cobro de caja de una factur
             },
           ),
       );
-      const cargo = valorDe(r).asientoId as string;
+      const cargo = valorDe(r).asientoId;
       return { facturaId, cargo };
     };
 
@@ -215,11 +215,9 @@ describe.skipIf(base === null)("cuenta corriente: el cobro de caja de una factur
           { contexto: e.gerente },
           async (tx) => ({
             ok: true as const,
-            valor: await crearLecturaDeSaldado(tx.db as never).deLosCargos(
-              empresaId(e.empresa),
-              "fiscal.comprobante",
-              [facturaId],
-            ),
+            valor: await crearLecturaDeSaldado(
+              (tx as unknown as { db: Parameters<typeof crearLecturaDeSaldado>[0] }).db,
+            ).deLosCargos(empresaId(e.empresa), "fiscal.comprobante", [facturaId]),
           }),
         ),
       ).get(facturaId);
