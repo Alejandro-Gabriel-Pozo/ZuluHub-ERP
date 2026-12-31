@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
   cobroDescuentaLaFactura,
-  faltaAlSalir,
+  faltaCobrarDirecto,
   type CobroDeLaSalida,
   type FacturaPasadaACuenta,
-} from "./saldo-al-salir";
+} from "./falta-cobrar-directo";
 
 /** Previene: avisar en falso lo que paga una empresa, o dejar de avisar lo que todavía no está en ninguna cuenta. */
 
@@ -33,7 +33,7 @@ const falta = (
   facturas: readonly FacturaPasadaACuenta[],
   cobros: readonly CobroDeLaSalida[] = [],
   senas: ReadonlySet<string> = SIN_SENAS,
-) => faltaAlSalir(saldo, facturas, cobros, senas);
+) => faltaCobrarDirecto(saldo, facturas, cobros, senas);
 
 describe("lo que falta cobrar al salir", () => {
   it("sin facturas a cuenta es el saldo; a favor o en cero, nada", () => {

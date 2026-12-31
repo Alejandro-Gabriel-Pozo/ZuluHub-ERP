@@ -195,6 +195,15 @@ describe("accionDeReservasDeLaEmpresa", () => {
 });
 
 describe("la salida con saldo sin cobrar", () => {
+  it("el cobro que pasa lo directo dice hasta cuánto se puede cobrar", () => {
+    expect(traducirErrorDeReservas({ codigo: "COBRO_SUPERA_LO_DIRECTO", directo: "0.00" })).toEqual(
+      {
+        codigo: "RESERVAS_COBRO_FACTURADO_A_CUENTA",
+        parametros: { saldo: "0.00" },
+      },
+    );
+  });
+
   it("sale con su importe o, para quien no ve cuentas, sin él", () => {
     expect(traducirErrorDeReservas({ codigo: "SALIDA_CON_SALDO", saldo: "200.00" })).toEqual({
       codigo: "RESERVAS_SALIDA_SALDO_CAMBIO",

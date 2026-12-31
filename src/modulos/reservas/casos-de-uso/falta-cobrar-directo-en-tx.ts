@@ -2,22 +2,26 @@ import type { ContextoOperativo } from "../../../contexto/contexto";
 import { importeATexto } from "../../../primitivas/dinero/importe";
 import { ARS } from "../../../primitivas/dinero/moneda";
 import { facturacionDeComprobantes } from "../../fiscal/publico";
-import { faltaAlSalir, type FacturaPasadaACuenta } from "../dominio/saldo-al-salir";
+import { faltaCobrarDirecto, type FacturaPasadaACuenta } from "../dominio/falta-cobrar-directo";
 import { todosLosCobrosDeLaEstadiaEnTx } from "../consultas/cobros-en-tx";
 import type { Cuenta } from "../persistencia/repositorio-de-cuenta";
 import type { Estadia } from "../persistencia/repositorio-de-estadias";
 import type { TxDeReservas } from "./contrato";
 import { saldoDeLaEstadiaEnTx } from "./cuenta-en-tx";
 
-/** Lo que falta cobrarle al huésped si se va ahora (`faltaAlSalir`), leído DENTRO de la transacción de quien llama. Sin guard; sí el filtro por empresa y sucursal. «0.00»: no falta nada. */
-export async function faltaAlSalirEnTx(
+/**
+ * FALTA COBRAR DIRECTO: lo que todavía se le puede cobrar al huésped (`faltaCobrarDirecto`: el saldo de la estadía menos lo que quedó como deuda en una cuenta corriente). Es la ÚNICA cuenta: la usan
+ * el aviso de la salida y el tope del cobro, así lo que paga la empresa no se cobra dos veces. Leído DENTRO de la transacción de quien llama, con la cuenta y la estadía tomadas. Sin guard; sí el
+ * filtro por empresa y sucursal. `saldo`: el de la estadía; `directo`: «0.00» si no queda nada.
+ */
+export async function faltaCobrarDirectoEnTx(
   tx: TxDeReservas,
   contexto: ContextoOperativo,
   estadia: Estadia,
   cuenta: Cuenta | null,
-): Promise<string> {
+): Promise<Readonly<{ saldo: string; directo: string }>> {
   const saldo = await saldoDeLaEstadiaEnTx(tx, contexto, estadia, cuenta);
-  if (saldo === "0.00" || saldo.startsWith("-")) return "0.00";
+  if (saldo === "0.00" || saldo.startsWith("-")) return { saldo, directo: "0.00" };
   const facturas: FacturaPasadaACuenta[] = [];
   for (const id of await tx.facturacionDeEstadia.comprobantesVigentes(
     contexto.empresaId,
@@ -39,7 +43,7 @@ export async function faltaAlSalirEnTx(
       acreditado: importeATexto(acreditadoFirme),
     });
   }
-  if (facturas.length === 0) return saldo;
+  if (facturas.length === 0) return { saldo, directo: saldo };
   const cobros = await todosLosCobrosDeLaEstadiaEnTx(tx, contexto, {
     estadiaId: estadia.id,
     sucursalId: estadia.sucursalId,
@@ -49,7 +53,7 @@ export async function faltaAlSalirEnTx(
       .filter((s) => s.factura !== null)
       .map((s) => s.cobroId),
   );
-  return faltaAlSalir(
+  const directo = faltaCobrarDirecto(
     saldo,
     facturas,
     (cobros ?? []).map((c) => ({
@@ -62,4 +66,5 @@ export async function faltaAlSalirEnTx(
     })),
     conFacturaDeSena,
   );
+  return { saldo, directo };
 }

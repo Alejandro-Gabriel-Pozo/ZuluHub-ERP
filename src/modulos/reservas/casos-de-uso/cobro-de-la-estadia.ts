@@ -17,10 +17,10 @@ import {
   type ErrorPrevio,
 } from "./comun";
 import type { TxDeReservas } from "./contrato";
-import { bloquearCuentaYEstadia, saldoDeLaEstadiaEnTx, superaElSaldo } from "./cuenta-en-tx";
+import { bloquearCuentaYEstadia, superaElSaldo } from "./cuenta-en-tx";
+import { faltaCobrarDirectoEnTx } from "./falta-cobrar-directo-en-tx";
 import { clienteParaCobrarEnTx, FICHA_NUEVA } from "./ficha-del-huesped";
 import { DECLARACIONES_DE_COBRO } from "./declaraciones-de-cobro";
-import { cobrosVigentesDeLaEstadiaEnTx } from "../consultas/cobros-en-tx";
 import type { ErrorDeReservas } from "./errores";
 import type { MedioDelCobro, SenaParaReservas } from "./puertos-de-cobro";
 import { traducirErrores } from "./traducir";
@@ -84,6 +84,9 @@ const huellaDelPedido = (e: EntradaDeRegistrarCobro): string =>
     ]),
   );
 
+/** El cobro pasa lo que falta cobrar directo porque una parte está facturada a cuenta de una empresa. */
+export type CobroSuperaLoDirecto = Readonly<{ codigo: "COBRO_SUPERA_LO_DIRECTO"; directo: string }>;
+
 /**
  * Cobrar la seña de una estadía (guard `reservas.registrar_cobro`, y el de Caja `ingresos_de_dinero.registrar` que exige la pieza de la seña; la sucursal en el alcance; la caja abierta): la plata
  * entra a la caja, queda como seña del cliente y atada a la estadía, todo junto o nada. Sin cliente vinculado, usa el de la reserva o arma la ficha, y vincula sus habitaciones en la misma transacción (DEC-RES-138). No se cobra una estadía cancelada o que no se presentó, ni más que el saldo (una noche sin
@@ -92,7 +95,8 @@ const huellaDelPedido = (e: EntradaDeRegistrarCobro): string =>
 export function armarRegistrarCobroDeEstadia<Tx extends TxDeCobroDeReservas, E>(
   d: DependenciasDeCobroDeReservas<Tx, E>,
 ) {
-  type Fallo = ErrorDeReservas | ErrorPrevio | ErrorDePerilla<ClavePerilla> | E;
+  type Fallo =
+    ErrorDeReservas | CobroSuperaLoDirecto | ErrorPrevio | ErrorDePerilla<ClavePerilla> | E;
   return async function registrarCobroDeEstadia(
     contexto: ContextoOperativo,
     entrada: EntradaDeRegistrarCobro,
@@ -173,8 +177,8 @@ export function armarRegistrarCobroDeEstadia<Tx extends TxDeCobroDeReservas, E>(
             if (!hallado.ok) return hallado;
             clienteId = hallado.valor;
           }
-          // Lo que falta pagar, ANTES de cobrar.
-          const saldo = await saldoDeLaEstadiaEnTx(tx, contexto, estadia, cuenta);
+          // Lo que se le puede cobrar, ANTES de cobrar: lo facturado a cuenta de una empresa ya no se le cobra al huésped.
+          const { saldo, directo } = await faltaCobrarDirectoEnTx(tx, contexto, estadia, cuenta);
           const sena = await d.sena.registrarEnTx(tx, contexto, persona, {
             clave: id,
             clienteId,
@@ -188,7 +192,12 @@ export function armarRegistrarCobroDeEstadia<Tx extends TxDeCobroDeReservas, E>(
           if (s.sucursalId !== estadia.sucursalId) return err("SUCURSAL_FUERA_DE_ALCANCE");
           const total = importeATexto(s.total);
           // La plata ya está en esta transacción: al devolver el error se deshace entera.
-          if (superaElSaldo(saldo, total)) return err("COBRO_SUPERA_EL_SALDO");
+          if (superaElSaldo(directo, total)) {
+            // Sin nada facturado a cuenta, el rechazo de siempre; con algo, se dice cuánto sí se puede cobrar.
+            return directo === saldo || superaElSaldo(saldo, "0.00")
+              ? err("COBRO_SUPERA_EL_SALDO")
+              : err({ codigo: "COBRO_SUPERA_LO_DIRECTO" as const, directo });
+          }
           await tx.cobrosDeEstadia.insertar(contexto.empresaId, {
             id,
             sucursalId: estadia.sucursalId,

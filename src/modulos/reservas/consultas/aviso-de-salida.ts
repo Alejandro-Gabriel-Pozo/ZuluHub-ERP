@@ -9,7 +9,7 @@ import { cargarEstadosDeLaEmpresa } from "../../empresas/publico";
 import { ES_UUID } from "../casos-de-uso/comun";
 import type { DependenciasDeReservas } from "../casos-de-uso/contrato";
 import type { ErrorDeReservas } from "../casos-de-uso/errores";
-import { faltaAlSalirEnTx } from "../casos-de-uso/faltante-al-salir-en-tx";
+import { faltaCobrarDirectoEnTx } from "../casos-de-uso/falta-cobrar-directo-en-tx";
 import { DECLARACIONES_DE_CONSULTAS_DE_RESERVAS as D } from "./declaraciones";
 
 type R<S> = Resultado<S, ErrorDeReservas | ErrorDePersistencia>;
@@ -52,7 +52,7 @@ export function crearConsultaDelAvisoDeSalida(dependencias: DependenciasDeReserv
           if (!alcance.ok) return alcance;
           if (estadia.estado !== "EN_CASA") return ok(null);
           const cuenta = await tx.cuentasDeEstadia.principalDe(contexto.empresaId, estadia.id);
-          const falta = await faltaAlSalirEnTx(tx, contexto, estadia, cuenta);
+          const { directo: falta } = await faltaCobrarDirectoEnTx(tx, contexto, estadia, cuenta);
           if (falta === "0.00") return ok(null);
           const veCuentas = (
             await exigirAccion(dependencias.reglas, "folios.ver", () =>

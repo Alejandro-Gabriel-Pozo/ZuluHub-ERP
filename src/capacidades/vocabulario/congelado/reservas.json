@@ -2056,6 +2056,15 @@
     "marcadores": ["saldo"],
     "largoMaximo": 120
   },
+  "reservas.error.cobro_facturado_a_cuenta": {
+    "porDefecto": "Al huésped se le puede cobrar hasta $ {saldo}: el resto está facturado a la cuenta de la empresa.",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-173"
+    },
+    "marcadores": ["saldo"],
+    "largoMaximo": 140
+  },
   "reservas.error.salida_con_saldo": {
     "porDefecto": "Queda un saldo sin cobrar. Elegí de nuevo.",
     "usos": ["DE_FICHA"],

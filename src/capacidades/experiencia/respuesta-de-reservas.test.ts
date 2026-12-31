@@ -22,6 +22,7 @@ describe("códigos públicos de Reservas", () => {
       RESERVAS_SENA_CAMBIO: "reservas.error.sena_cambio",
       RESERVAS_SALIDA_SALDO_CAMBIO: "reservas.error.salida_saldo_cambio",
       RESERVAS_SALIDA_CON_SALDO: "reservas.error.salida_con_saldo",
+      RESERVAS_COBRO_FACTURADO_A_CUENTA: "reservas.error.cobro_facturado_a_cuenta",
       RESERVAS_DESHACER_CON_PERMISO: "reservas.error.deshacer_con_permiso",
       RESERVAS_DESHACER_OCUPADA: "reservas.error.deshacer_ocupada",
       RESERVAS_DESHACER_SENA: "reservas.error.deshacer_sena",
@@ -86,7 +87,9 @@ describe("códigos públicos de Reservas", () => {
       });
       // Un marcador sin declarar saldría escrito tal cual: cada código declara los suyos.
       expect([...marcadoresDe(CATALOGO_DE_TEXTOS[clave].porDefecto)]).toEqual(
-        codigo === "RESERVAS_SALIDA_SALDO_CAMBIO" ? [...PARAMETROS_DE_RESERVAS[codigo]] : [],
+        codigo === "RESERVAS_SALIDA_SALDO_CAMBIO" || codigo === "RESERVAS_COBRO_FACTURADO_A_CUENTA"
+          ? [...PARAMETROS_DE_RESERVAS[codigo]]
+          : [],
       );
     }
   });

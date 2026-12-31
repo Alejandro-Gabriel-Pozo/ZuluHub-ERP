@@ -10,7 +10,7 @@ import type { Estadia } from "../persistencia/repositorio-de-estadias";
 import { dejarConstancia, ES_UUID, hoyDelPedido, prepararCaso } from "./comun";
 import { jornadaDeHoy } from "./jornada";
 import { bloquearCuentaYEstadia } from "./cuenta-en-tx";
-import { faltaAlSalirEnTx } from "./faltante-al-salir-en-tx";
+import { faltaCobrarDirectoEnTx } from "./falta-cobrar-directo-en-tx";
 import type { DependenciasDeReservas } from "./contrato";
 import type { ErrorDeReservas } from "./errores";
 import { estadiaBloqueada, resumenParaLaConstancia } from "./estadias";
@@ -148,7 +148,7 @@ export function armarRegistrarSalida(dependencias: DependenciasDeReservas) {
           if (e.estado === "FINALIZADA")
             return ok({ estadia: e, yaEstaba: true, nochesLiberadas: 0 });
           if (e.estado !== "EN_CASA") return err("TRANSICION_NO_PERMITIDA");
-          const falta = await faltaAlSalirEnTx(tx, contexto, e, cuenta);
+          const { directo: falta } = await faltaCobrarDirectoEnTx(tx, contexto, e, cuenta);
           if (falta !== "0.00") {
             const veCuentas = (
               await exigirAccion(dependencias.reglas, "folios.ver", () =>

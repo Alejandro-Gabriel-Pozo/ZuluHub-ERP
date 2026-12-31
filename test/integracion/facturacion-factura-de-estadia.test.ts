@@ -678,6 +678,82 @@ describe.skipIf(base === null)("emitir la factura de una estadía (noches y cons
       });
     });
 
+    describe("tope del cobro con parte facturada a la empresa (lo que paga la empresa no se cobra dos veces)", () => {
+      const conEmpresa = async () => {
+        const p = await preparar();
+        const agencia = await empresaCliente(p);
+        await habilitar(p, agencia);
+        // El plan que asigna `habilitar` no trae el cobro: se enciende para esta empresa.
+        await m.dueno.query(
+          `insert into ajuste_de_perilla (tenant_id, empresa_id, perilla, numero, valor, vigente_desde, motivo, asignado_por, creado_en)
+           select tenant_id, id, 'cobro_de_senas', 1, '1', $2, 'prueba', 'prueba', $2 from empresa where id = $1`,
+          [p.e.empresa, "2020-01-01T00:00:00Z"],
+        );
+        const caja = await m.cajaAbierta(p.e, { fondo: "0.00" });
+        const cobro = crearCobroDeReservas({
+          transacciones: m.entorno as unknown as Transacciones<TxDeApp>,
+          reglas: m.reglas,
+        });
+        const cobrar = (monto: string, id = randomUUID()) =>
+          cobro.registrarCobroDeEstadia(p.e.gerente, {
+            id,
+            estadiaId: p.estadiaId,
+            cajaId: caja.cajaId,
+            cobros: [
+              {
+                medioDePagoId: caja.medios.EFECTIVO as string,
+                cuentaDeCobroId: null,
+                importe: { moneda: "ARS", monto },
+              },
+            ],
+          });
+        const cobrado = () =>
+          m.contar("select count(*) as n from cobro_de_reserva where estadia_id = $1", [
+            p.estadiaId,
+          ]);
+        return { p, agencia, cobrar, cobrado };
+      };
+      const supera = (directo: string) => ({
+        ok: false,
+        error: { codigo: "COBRO_SUPERA_LO_DIRECTO", directo },
+      });
+
+      it("facturada entera a la empresa: cobrarle al huésped se rechaza y no escribe nada; con la nota de crédito de la factura se vuelve a poder", async () => {
+        const { p, agencia, cobrar, cobrado } = await conEmpresa();
+        const factura = await emitida(p, aCuenta(p, agencia));
+        expect(await cobrar("3000.00")).toEqual(supera("0.00"));
+        await cargar(p, factura);
+        expect(await cobrar("0.01")).toEqual(supera("0.00"));
+        expect(await cobrado()).toBe(0);
+        await autorizar(p, valorDe(await acreditar(p, factura, "100.00")).comprobanteId);
+        expect(await cobrar("100.01")).toEqual(supera("100.00"));
+        valorDe(await cobrar("100.00"));
+        expect(await cobrado()).toBe(1);
+      });
+
+      it("parte a cuenta: al huésped solo el resto; dos cobros a la vez entra uno; el doble toque no cobra dos veces", async () => {
+        const { p, agencia, cobrar, cobrado } = await conEmpresa();
+        const factura = await emitida(p, { ...aCuenta(p, agencia), importeACuenta: "2000.00" });
+        await cargar(p, factura);
+        expect(await cobrar("1000.01")).toEqual(supera("1000.00"));
+        const dos = await Promise.all([cobrar("1000.00"), cobrar("1000.00")]);
+        expect(dos.filter((r) => r.ok)).toHaveLength(1);
+        expect(await cobrado()).toBe(1);
+        const id = randomUUID();
+        const nueva = await conEmpresa();
+        await cargar(
+          nueva.p,
+          await emitida(nueva.p, { ...aCuenta(nueva.p, nueva.agencia), importeACuenta: "2000.00" }),
+        );
+        const repetido = await Promise.all([
+          nueva.cobrar("500.00", id),
+          nueva.cobrar("500.00", id),
+        ]);
+        expect(repetido.map((r) => valorDe(r).yaEstaba).sort()).toEqual([false, true]);
+        expect(await nueva.cobrado()).toBe(1);
+      });
+    });
+
     it("paga otro (una empresa): debe el total y la seña sigue siendo del huésped", async () => {
       const p = await preparar();
       await cobrarSena(p, "500.00");

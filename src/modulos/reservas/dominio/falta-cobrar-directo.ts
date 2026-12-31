@@ -52,7 +52,7 @@ const aImporte = (t: string) => importeDesdeTexto(ARS, t);
  * Lo que falta cobrar al huésped al irse: el saldo de la estadía menos lo que ya quedó como deuda en una cuenta corriente (lo que paga la empresa no se le reclama a quien sale). Nunca negativo. Un
  * cobro descuenta una sola factura, de la más vieja a la más nueva.
  */
-export function faltaAlSalir(
+export function faltaCobrarDirecto(
   saldo: string,
   facturas: readonly FacturaPasadaACuenta[],
   cobros: readonly CobroDeLaSalida[],
