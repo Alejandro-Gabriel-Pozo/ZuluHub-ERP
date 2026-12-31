@@ -4,7 +4,7 @@ import type { CasosDeUsoDeCatalogo } from "../modulos/catalogo/publico";
 import { err } from "../primitivas/resultado/resultado";
 import { aRespuesta, aRespuestaDeExcepcion, type DependenciasDeRespuesta } from "./a-respuesta";
 import { leerElPedidoDeClaseDeProducto } from "./entradas-de-clase-de-producto";
-import { traducirErrorDeCatalogo } from "./errores-de-catalogo";
+import { errorDeAlcanceDeLaFicha, traducirErrorDeCatalogo } from "./errores-de-catalogo";
 
 /**
  * «Cambiar clase» de un producto desde la web (decisión del dueño, 11/12/2026, «Sí, aprobadas las tres»): de vendible a reventa y de reventa a vendible, desde la ficha. Vive acá, y no en
@@ -48,7 +48,9 @@ export async function cambiarLaClaseDelProducto(
       .casosDeUso()
       .cambiarClaseDeProducto(contexto, { productoId, claseNueva, versionEsperada });
     return aRespuesta(
-      hecho.ok ? hecho : err(traducirErrorDeCatalogo(hecho.error)),
+      hecho.ok
+        ? hecho
+        : err(errorDeAlcanceDeLaFicha(hecho.error) ?? traducirErrorDeCatalogo(hecho.error)),
       d.respuesta,
       (salida) => ({ productoId, version: salida.version, yaEstaba: salida.yaEstaba }),
     );

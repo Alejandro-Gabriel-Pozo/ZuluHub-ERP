@@ -30,7 +30,7 @@ export const claveDelEnvioDelPedido = (pedidoId: string): string =>
  * ningún pedido (cierra). La cola de trabajos viene en la transacción (`tx.trabajos`), como en el resto de los módulos; sin ella tampoco se crea nada.
  */
 export type ConEnvioDePedidos = Readonly<{ tokenDeRespuesta?: (() => string) | undefined }>;
-type DependenciasDeCompras = DependenciasBase & ConEnvioDePedidos;
+export type DependenciasDeCompras = DependenciasBase & ConEnvioDePedidos;
 export type TxConTrabajos = TxDeCompras & Readonly<{ trabajos?: Trabajos | undefined }>;
 
 export type EntradaDeEnviarPedido = Readonly<{
@@ -56,8 +56,194 @@ export type SalidaDeEnviarPedido = Readonly<{ pedidos: readonly PedidoCreado[] }
 
 const FORMA_DE_LA_CLAVE = /^[A-Za-z0-9_-]{16,90}$/;
 /** La clave de un pedido de UN proveedor: la de la pantalla más el proveedor (sin guiones), siempre dentro de los 128 de la base. */
-const claveDelPedido = (clave: string, proveedorId: string): string =>
+export const claveDelPedido = (clave: string, proveedorId: string): string =>
   `${clave}-${proveedorId.replaceAll("-", "")}`;
+
+export type PedidoLeido = Readonly<{
+  clave: string;
+  nota: string | null;
+  pedidas: ReadonlyMap<string, bigint>;
+  sinArchivosDe: ReadonlySet<string>;
+  sinCorreo: boolean;
+}>;
+
+/** La forma de lo que llega del formulario: clave, facturas sin repetir con importe positivo, nota y proveedores sin archivos. No mira la base. */
+export function leerEntradaDePedido(entrada: EntradaDeEnviarPedido): R<PedidoLeido> {
+  if (!FORMA_DE_LA_CLAVE.test(entrada.clave)) return err("IDENTIFICADOR_INVALIDO");
+  if (entrada.facturas.length === 0 || entrada.facturas.length > MAXIMO_DE_FACTURAS_DEL_PEDIDO) {
+    return err("PEDIDO_DE_PAGO_INVALIDO");
+  }
+  const pedidas = new Map<string, bigint>();
+  for (const f of entrada.facturas) {
+    if (!esUuid(f.comprobanteId) || pedidas.has(f.comprobanteId)) {
+      return err("PEDIDO_DE_PAGO_INVALIDO");
+    }
+    const centavos = leerImporte(f.importe);
+    if (centavos === null || centavos <= 0n) return err("PEDIDO_DE_PAGO_INVALIDO");
+    pedidas.set(f.comprobanteId, centavos);
+  }
+  let nota: string | null = null;
+  if (entrada.nota !== undefined && entrada.nota.trim() !== "") {
+    const leida = textoDeUnaLineaDesdeTexto(entrada.nota, {
+      maximo: LARGO_MAXIMO_DE_LA_NOTA_DEL_PEDIDO,
+      exigirUnaLetra: false,
+    });
+    if (!leida.ok) return err("PEDIDO_DE_PAGO_INVALIDO");
+    nota = leida.valor;
+  }
+  const sinArchivosDe = new Set(entrada.sinArchivosDe ?? []);
+  if (![...sinArchivosDe].every(esUuid)) return err("PEDIDO_DE_PAGO_INVALIDO");
+  return ok({
+    clave: entrada.clave,
+    nota,
+    pedidas,
+    sinArchivosDe,
+    sinCorreo: entrada.sinCorreo === true,
+  });
+}
+
+/**
+ * Crea los pedidos (uno por proveedor) DENTRO de la transacción de quien llama, que ya autorizó. Un error devuelto deshace todo. Lo usan enviar y actualizar el importe (C2).
+ */
+export async function crearPedidosEnTx(
+  tx: TxConTrabajos & Readonly<{ trabajos: Trabajos }>,
+  contexto: ContextoOperativo,
+  dependencias: DependenciasDeCompras,
+  leido: PedidoLeido,
+  persona: NonNullable<ContextoOperativo["personaId"]>,
+  generarToken: () => string,
+): Promise<R<SalidaDeEnviarPedido>> {
+  const { empresaId } = contexto;
+  const { nota, pedidas, sinArchivosDe } = leido;
+  const ids = [...pedidas.keys()].sort();
+  // Bloqueo por factura, por id ascendente: lo pendiente se lee DESPUÉS, ya bajo bloqueo.
+  const porProveedor = new Map<string, string[]>();
+  for (const id of ids) {
+    const comprobante = await tx.comprobantesDeProveedor.bloquear(empresaId, id);
+    if (comprobante === null) return err("COMPROBANTE_NO_ENCONTRADO");
+    porProveedor.set(comprobante.proveedorId, [
+      ...(porProveedor.get(comprobante.proveedorId) ?? []),
+      id,
+    ]);
+  }
+  const destinatario = await tx.pedidosDePago.destinatarioVigente(empresaId);
+  const creados: PedidoCreado[] = [];
+  for (const proveedorId of [...porProveedor.keys()].sort()) {
+    const deEste = porProveedor.get(proveedorId) ?? [];
+    const lineas: LineaDePedido[] = deEste.map((id) => ({
+      comprobanteId: id,
+      importe: textoDeImporte(pedidas.get(id) ?? 0n),
+    }));
+    const clave = claveDelPedido(leido.clave, proveedorId);
+    const sinArchivos = sinArchivosDe.has(proveedorId);
+    // La elección es parte del pedido: la misma clave con otra elección no devuelve lo hecho. Sin elegirla, la huella es la de siempre.
+    const huella = huellaDeComando(
+      "enviar_pedido_de_pago",
+      sinArchivos ? [proveedorId, nota, "SIN_ARCHIVOS"] : [proveedorId, nota],
+      lineas.map((l) => [l.comprobanteId, l.importe]),
+    );
+    // La repetición va ANTES de mirar el estado de hoy (saldo, destinatario): el mismo pedido devuelve lo hecho.
+    const previo = await tx.pedidosDePago.porClave(empresaId, clave);
+    if (previo !== null) {
+      if (previo.huella !== huella) return err("PEDIDO_DE_PAGO_CLAVE_REUTILIZADA");
+      creados.push({
+        pedidoId: previo.id,
+        numero: previo.numero ?? 0,
+        proveedorId,
+        total: previo.total,
+        yaExistia: true,
+        porCorreo: previo.destinatario !== null,
+      });
+      continue;
+    }
+    // Sin destinatario o sin correo no sale ningún mail: se guarda sin destinatario, que es como se sabe que no se mandó.
+    const para = leido.sinCorreo ? null : (destinatario?.direccion ?? null);
+    const abiertos = await dependencias.libroDeProveedores.cargosAbiertosDelProveedor(
+      tx,
+      contexto,
+      { proveedorId },
+    );
+    if (!abiertos.ok) return err(abiertos.error);
+    const pendientes = new Map(
+      abiertos.valor.map((a) => [a.comprobanteId, leerImporte(a.pendiente) ?? 0n]),
+    );
+    let total = 0n;
+    let bytes = 0;
+    const archivos = new Map<string, ArchivoDePedido>();
+    for (const id of deEste) {
+      const comprobante = await tx.comprobantesDeProveedor.bloquear(empresaId, id);
+      if (comprobante === null || !(await sePuedePedir(tx, empresaId, comprobante))) {
+        return err("PEDIDO_DE_PAGO_FACTURA_NO_PEDIBLE");
+      }
+      const pendiente = pendientes.get(id);
+      if (pendiente === undefined || pendiente <= 0n) {
+        return err("PEDIDO_DE_PAGO_FACTURA_NO_PEDIBLE");
+      }
+      const pedido = pedidas.get(id) ?? 0n;
+      if (pedido > pendiente) return err("PEDIDO_DE_PAGO_EXCEDE_EL_SALDO");
+      total += pedido;
+      const adjuntos = sinArchivos
+        ? []
+        : await tx.adjuntosDeCompras.vigentesDe(empresaId, { tipo: "COMPROBANTE", id });
+      for (const adjunto of adjuntos) {
+        if (archivos.has(adjunto.id)) continue;
+        archivos.set(adjunto.id, {
+          adjuntoId: adjunto.id,
+          tamanoEnBytes: adjunto.tamanoEnBytes,
+        });
+        bytes += adjunto.tamanoEnBytes;
+      }
+    }
+    if (bytes > TOPE_DE_ADJUNTOS_DE_CORREO_EN_BYTES) {
+      return err("PEDIDO_DE_PAGO_ARCHIVOS_EXCEDEN");
+    }
+    const creado = await tx.pedidosDePago.insertar(empresaId, {
+      proveedorId,
+      nota,
+      destinatario: para,
+      tokenDeRespuesta: generarToken(),
+      total: textoDeImporte(total),
+      claveDeIdempotencia: clave,
+      huella,
+      registradoPor: persona,
+      lineas,
+      archivos: [...archivos.values()],
+    });
+    if (para !== null) {
+      await tx.trabajos.encolar({
+        empresaId,
+        tipo: TRABAJO_ENVIAR_PEDIDO_DE_PAGO,
+        datos: { pedidoId: creado.id },
+        claveDeIdempotencia: claveDelEnvioDelPedido(creado.id),
+      });
+    }
+    await tx.auditoria.registrar({
+      empresaId,
+      actorPersonaId: persona,
+      accion: "PEDIDO_DE_PAGO_CREADO",
+      entidad: "pedido_de_pago",
+      entidadId: creado.id,
+      despues: {
+        numero: creado.numero,
+        proveedorId,
+        total: textoDeImporte(total),
+        facturas: lineas.length,
+        archivos: archivos.size,
+        ...(sinArchivos ? { sinArchivosPorEleccion: true } : {}),
+        ...(para === null ? { sinCorreo: true } : {}),
+      },
+    });
+    creados.push({
+      pedidoId: creado.id,
+      numero: creado.numero,
+      proveedorId,
+      total: textoDeImporte(total),
+      yaExistia: false,
+      porCorreo: para !== null,
+    });
+  }
+  return ok({ pedidos: creados });
+}
 
 /**
  * ENVIAR el pedido de pago a Administración (0196; enviar es aprobar: no hay paso intermedio). Crea UN pedido por proveedor (si las facturas son de varios, todos en la MISMA transacción, cada uno con su clave derivada),
@@ -71,36 +257,12 @@ export function armarEnviarPedidoDePago(dependencias: DependenciasDeCompras) {
     contexto: ContextoOperativo,
     entrada: EntradaDeEnviarPedido,
   ): Promise<R<SalidaDeEnviarPedido>> {
-    const { empresaId } = contexto;
     if (contexto.personaId === null) return err("SIN_PERMISO");
     const persona = contexto.personaId;
-    if (!FORMA_DE_LA_CLAVE.test(entrada.clave)) return err("IDENTIFICADOR_INVALIDO");
-    if (entrada.facturas.length === 0 || entrada.facturas.length > MAXIMO_DE_FACTURAS_DEL_PEDIDO) {
-      return err("PEDIDO_DE_PAGO_INVALIDO");
-    }
-    const pedidas = new Map<string, bigint>();
-    for (const f of entrada.facturas) {
-      if (!esUuid(f.comprobanteId) || pedidas.has(f.comprobanteId)) {
-        return err("PEDIDO_DE_PAGO_INVALIDO");
-      }
-      const centavos = leerImporte(f.importe);
-      if (centavos === null || centavos <= 0n) return err("PEDIDO_DE_PAGO_INVALIDO");
-      pedidas.set(f.comprobanteId, centavos);
-    }
-    let nota: string | null = null;
-    if (entrada.nota !== undefined && entrada.nota.trim() !== "") {
-      const leida = textoDeUnaLineaDesdeTexto(entrada.nota, {
-        maximo: LARGO_MAXIMO_DE_LA_NOTA_DEL_PEDIDO,
-        exigirUnaLetra: false,
-      });
-      if (!leida.ok) return err("PEDIDO_DE_PAGO_INVALIDO");
-      nota = leida.valor;
-    }
-    const sinArchivosDe = new Set(entrada.sinArchivosDe ?? []);
-    if (![...sinArchivosDe].every(esUuid)) return err("PEDIDO_DE_PAGO_INVALIDO");
+    const leido = leerEntradaDePedido(entrada);
+    if (!leido.ok) return leido;
     const generarToken = dependencias.tokenDeRespuesta;
     if (generarToken === undefined) return err("PEDIDO_DE_PAGO_INVALIDO");
-    const ids = [...pedidas.keys()].sort();
     return traducir(
       await dependencias.transacciones.ejecutar(
         { contexto },
@@ -115,135 +277,16 @@ export function armarEnviarPedidoDePago(dependencias: DependenciasDeCompras) {
           if (!permiso.ok) return permiso;
           const alcance = await exigirAlcanceDeTodas(tx, contexto);
           if (!alcance.ok) return alcance;
-          if (tx.trabajos === undefined) return err("PEDIDO_DE_PAGO_INVALIDO");
-
-          // Bloqueo por factura, por id ascendente: lo pendiente se lee DESPUÉS, ya bajo bloqueo.
-          const porProveedor = new Map<string, string[]>();
-          for (const id of ids) {
-            const comprobante = await tx.comprobantesDeProveedor.bloquear(empresaId, id);
-            if (comprobante === null) return err("COMPROBANTE_NO_ENCONTRADO");
-            porProveedor.set(comprobante.proveedorId, [
-              ...(porProveedor.get(comprobante.proveedorId) ?? []),
-              id,
-            ]);
-          }
-          const destinatario = await tx.pedidosDePago.destinatarioVigente(empresaId);
-          const creados: PedidoCreado[] = [];
-          for (const proveedorId of [...porProveedor.keys()].sort()) {
-            const deEste = porProveedor.get(proveedorId) ?? [];
-            const lineas: LineaDePedido[] = deEste.map((id) => ({
-              comprobanteId: id,
-              importe: textoDeImporte(pedidas.get(id) ?? 0n),
-            }));
-            const clave = claveDelPedido(entrada.clave, proveedorId);
-            const sinArchivos = sinArchivosDe.has(proveedorId);
-            // La elección es parte del pedido: la misma clave con otra elección no devuelve lo hecho. Sin elegirla, la huella es la de siempre.
-            const huella = huellaDeComando(
-              "enviar_pedido_de_pago",
-              sinArchivos ? [proveedorId, nota, "SIN_ARCHIVOS"] : [proveedorId, nota],
-              lineas.map((l) => [l.comprobanteId, l.importe]),
-            );
-            // La repetición va ANTES de mirar el estado de hoy (saldo, destinatario): el mismo pedido devuelve lo hecho.
-            const previo = await tx.pedidosDePago.porClave(empresaId, clave);
-            if (previo !== null) {
-              if (previo.huella !== huella) return err("PEDIDO_DE_PAGO_CLAVE_REUTILIZADA");
-              creados.push({
-                pedidoId: previo.id,
-                numero: previo.numero ?? 0,
-                proveedorId,
-                total: previo.total,
-                yaExistia: true,
-                porCorreo: previo.destinatario !== null,
-              });
-              continue;
-            }
-            // Sin destinatario o sin correo no sale ningún mail: se guarda sin destinatario, que es como se sabe que no se mandó.
-            const para = entrada.sinCorreo === true ? null : (destinatario?.direccion ?? null);
-            const abiertos = await dependencias.libroDeProveedores.cargosAbiertosDelProveedor(
-              tx,
-              contexto,
-              { proveedorId },
-            );
-            if (!abiertos.ok) return err(abiertos.error);
-            const pendientes = new Map(
-              abiertos.valor.map((a) => [a.comprobanteId, leerImporte(a.pendiente) ?? 0n]),
-            );
-            let total = 0n;
-            let bytes = 0;
-            const archivos = new Map<string, ArchivoDePedido>();
-            for (const id of deEste) {
-              const comprobante = await tx.comprobantesDeProveedor.bloquear(empresaId, id);
-              if (comprobante === null || !(await sePuedePedir(tx, empresaId, comprobante))) {
-                return err("PEDIDO_DE_PAGO_FACTURA_NO_PEDIBLE");
-              }
-              const pendiente = pendientes.get(id);
-              if (pendiente === undefined || pendiente <= 0n) {
-                return err("PEDIDO_DE_PAGO_FACTURA_NO_PEDIBLE");
-              }
-              const pedido = pedidas.get(id) ?? 0n;
-              if (pedido > pendiente) return err("PEDIDO_DE_PAGO_EXCEDE_EL_SALDO");
-              total += pedido;
-              const adjuntos = sinArchivos
-                ? []
-                : await tx.adjuntosDeCompras.vigentesDe(empresaId, { tipo: "COMPROBANTE", id });
-              for (const adjunto of adjuntos) {
-                if (archivos.has(adjunto.id)) continue;
-                archivos.set(adjunto.id, {
-                  adjuntoId: adjunto.id,
-                  tamanoEnBytes: adjunto.tamanoEnBytes,
-                });
-                bytes += adjunto.tamanoEnBytes;
-              }
-            }
-            if (bytes > TOPE_DE_ADJUNTOS_DE_CORREO_EN_BYTES) {
-              return err("PEDIDO_DE_PAGO_ARCHIVOS_EXCEDEN");
-            }
-            const creado = await tx.pedidosDePago.insertar(empresaId, {
-              proveedorId,
-              nota,
-              destinatario: para,
-              tokenDeRespuesta: generarToken(),
-              total: textoDeImporte(total),
-              claveDeIdempotencia: clave,
-              huella,
-              registradoPor: persona,
-              lineas,
-              archivos: [...archivos.values()],
-            });
-            if (para !== null) {
-              await tx.trabajos.encolar({
-                empresaId,
-                tipo: TRABAJO_ENVIAR_PEDIDO_DE_PAGO,
-                datos: { pedidoId: creado.id },
-                claveDeIdempotencia: claveDelEnvioDelPedido(creado.id),
-              });
-            }
-            await tx.auditoria.registrar({
-              empresaId,
-              actorPersonaId: persona,
-              accion: "PEDIDO_DE_PAGO_CREADO",
-              entidad: "pedido_de_pago",
-              entidadId: creado.id,
-              despues: {
-                numero: creado.numero,
-                proveedorId,
-                total: textoDeImporte(total),
-                facturas: lineas.length,
-                archivos: archivos.size,
-                ...(sinArchivos ? { sinArchivosPorEleccion: true } : {}),
-                ...(para === null ? { sinCorreo: true } : {}),
-              },
-            });
-            creados.push({
-              pedidoId: creado.id,
-              numero: creado.numero,
-              proveedorId,
-              total: textoDeImporte(total),
-              yaExistia: false,
-              porCorreo: para !== null,
-            });
-          }
-          return ok({ pedidos: creados });
+          const { trabajos } = tx;
+          if (trabajos === undefined) return err("PEDIDO_DE_PAGO_INVALIDO");
+          return crearPedidosEnTx(
+            { ...tx, trabajos },
+            contexto,
+            dependencias,
+            leido.valor,
+            persona,
+            generarToken,
+          );
         },
       ),
     );

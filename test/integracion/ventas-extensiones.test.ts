@@ -14,6 +14,7 @@ import {
 import { personaId, sucursalId } from "../../src/primitivas/identificadores/marca";
 import { err, ok, type Resultado } from "../../src/primitivas/resultado/resultado";
 import {
+  REGLAS_DE_PRUEBA,
   FECHA_DE_NEGOCIO,
   montarVentas,
   nuevaClave,
@@ -221,7 +222,7 @@ describe.skipIf(base === null)("ventas: las extensiones de E7", () => {
           cuentaId: origen,
           lineaId: linea,
           ...(modo === "RESTO"
-            ? { motivo: "Se equivocó el mozo" }
+            ? { motivo: "Se equivocó el mozo", reglas: REGLAS_DE_PRUEBA }
             : { motivoDelSistema: "TRASLADADA" as const }),
         });
         if (!an.ok) return an;
@@ -389,6 +390,7 @@ describe.skipIf(base === null)("ventas: las extensiones de E7", () => {
             cuentaId: c2,
             lineaId: l2,
             motivo: "Se equivocó el mozo",
+            reglas: REGLAS_DE_PRUEBA,
           });
           if (!an.ok) return an;
           return copiarLineaEnTx(tx, x.gerente, p, {

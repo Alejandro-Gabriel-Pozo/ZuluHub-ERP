@@ -50,9 +50,10 @@ export async function ajustarAccion(
 export async function anularAccion(
   clave: string,
   movimientoId: string,
+  depositoId: string,
   previo: ResultadoDeAccion,
   datos: FormData,
 ): Promise<ResultadoDeAccion> {
   void previo;
-  return anularElMovimientoDeLaSucursal(clave, movimientoId, datos);
+  return anularElMovimientoDeLaSucursal(clave, movimientoId, depositoId, datos);
 }

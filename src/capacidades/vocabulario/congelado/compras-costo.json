@@ -158,6 +158,19 @@
       "decision": "DEC-COM-293"
     }
   },
+  "compras.pedidos_de_pago.actualizar_el_importe": {
+    "porDefecto": "Actualizar el importe",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/pedidos-de-pago/textos-de-pedidos.ts",
+        "nombre": "textosDePedidos"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-295"
+    }
+  },
   "compras.pedidos_de_pago.no_va_por_correo": {
     "porDefecto": "No se envía por correo.",
     "usos": [
