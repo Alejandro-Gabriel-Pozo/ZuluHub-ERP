@@ -49,6 +49,7 @@ describe.skipIf(base === null)("el tilde «Se controla el stock» de la web", ()
   });
 
   const GENERICO = { ok: false, error: errorDeCodigo("CATALOGO_ACCION_NO_PERMITIDA") };
+  const SIN_PERMISO = { ok: false, error: errorDeCodigo("SIN_PERMISO") };
   const insumo = (empresa = e.empresa, activo = true) =>
     productoDeBase(c.dueno, empresa, { clase: "INSUMO", activo });
   const ver = (producto: string, quien = e.gerente) => verElControlDeStock(d, quien, producto);
@@ -191,7 +192,7 @@ describe.skipIf(base === null)("el tilde «Se controla el stock» de la web", ()
 
   it("9. permisos: el operador ve y no cambia; gerente y administrador cambian; un pedido con claves de más o mal formado sale como el genérico", async () => {
     const producto = await insumo();
-    expect(await fijar(producto, true, e.operador)).toEqual(GENERICO);
+    expect(await fijar(producto, true, e.operador)).toEqual(SIN_PERMISO);
     expect(await articulos(producto)).toBe(0);
     expect(dato(await fijar(producto, true, e.administrador))?.yaEstaba).toBe(false);
     expect(await ver(producto, e.operador)).toEqual({
@@ -279,7 +280,7 @@ describe.skipIf(base === null)("el tilde «Se controla el stock» de la web", ()
 
     it("sin permiso, otra empresa, sin stock, con datos de más o sin la función: el genérico y nada escrito", async () => {
       const producto = await conStock();
-      expect(await lote(producto, true, e.operador)).toEqual(GENERICO);
+      expect(await lote(producto, true, e.operador)).toEqual(SIN_PERMISO);
       expect(await lote(producto, true, otra.gerente)).toEqual(GENERICO);
       expect(await lote(await insumo(), true)).toEqual(GENERICO);
       expect(

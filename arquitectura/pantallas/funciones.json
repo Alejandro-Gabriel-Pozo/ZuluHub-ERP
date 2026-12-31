@@ -1121,6 +1121,14 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/compras/ordenes/[id]"
     },
+    "compras.leerPedidoParaDescargar": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/pedidos-de-pago/[id]"
+    },
+    "compras.marcarPedidoPorOtroMedio": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/pedidos-de-pago/[id]"
+    },
     "compras.obtenerPedidoDePago": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/compras/pedidos-de-pago/[id]"
@@ -1401,6 +1409,14 @@
     "cuenta_corriente.verEstadoDeCuenta": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/caja/cuenta-corriente"
+    },
+    "empresas.cambiarInterruptor": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/configuracion"
+    },
+    "empresas.interruptoresDeLaEmpresa": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/configuracion"
     },
     "empresas.crearSucursal": {
       "estado": "CON_PANTALLA",

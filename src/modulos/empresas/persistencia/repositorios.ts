@@ -24,6 +24,15 @@ export type EmpresasDb = {
     actualizado_en: Generated<Date>;
     version: Generated<number>;
   };
+  interruptor_de_empresa: {
+    id: Generated<string>;
+    empresa_id: string;
+    clave: string;
+    numero: number;
+    encendido: boolean;
+    cambiado_por: string;
+    cambiado_en: Generated<Date>;
+  };
   sucursal: {
     id: Generated<string>;
     empresa_id: string;
@@ -42,6 +51,15 @@ export type EmpresasDb = {
 };
 
 export const COLUMNAS_DE_EMPRESAS = {
+  interruptor_de_empresa: [
+    "id",
+    "empresa_id",
+    "clave",
+    "numero",
+    "encendido",
+    "cambiado_por",
+    "cambiado_en",
+  ],
   empresa: [
     "id",
     "tenant_id",
@@ -73,6 +91,15 @@ export const COLUMNAS_DE_EMPRESAS = {
 /** Restricción de la base → error de negocio (ADR-004). Un test exige que no falte ninguna. */
 export const ERRORES_DE_EMPRESAS_POR_RESTRICCION: Readonly<Record<string, string>> = {
   empresa_pkey: "NO_TRADUCIDA",
+  interruptor_de_empresa_pkey: "NO_TRADUCIDA",
+  interruptor_de_empresa_numero_uk: "NO_TRADUCIDA", // el caso de uso relee y reintenta
+  interruptor_de_empresa_empresa_fkey: "NO_TRADUCIDA",
+  interruptor_de_empresa_cambiado_por_fkey: "NO_TRADUCIDA",
+  interruptor_de_empresa_clave_ck: "NO_TRADUCIDA",
+  interruptor_de_empresa_numero_ck: "NO_TRADUCIDA",
+  interruptor_de_empresa_persona_del_contexto: "NO_TRADUCIDA",
+  interruptor_de_empresa_momento: "NO_TRADUCIDA",
+  interruptor_de_empresa_numero_invalido: "NO_TRADUCIDA",
   empresa_id_tenant_uk: "NO_TRADUCIDA", // apoyo de la FK compuesta de las invitaciones (0002)
   empresa_cuit_ck: "CUIT_INVALIDO",
   empresa_cuit_uk: "CUIT_DUPLICADO",

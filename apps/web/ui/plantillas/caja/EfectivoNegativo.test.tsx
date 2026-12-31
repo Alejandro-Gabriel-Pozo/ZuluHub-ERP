@@ -6,6 +6,10 @@ import { HojaDeDevolverElIngreso } from "./HojaDeDevolverElIngreso.cliente";
 import { PantallaDeSalidaDeDinero } from "./PantallaDeSalidaDeDinero";
 
 import { pasarLaEsperaDelAviso, sostenerEnter } from "../../pruebas/tecla-sostenida";
+// «Salida de dinero» relee las opciones tras un rechazo: sin el router de Next, que en el navegador de pruebas no carga.
+const router = { refresh: vi.fn() };
+vi.mock("next/navigation", () => ({ useRouter: () => router }));
+
 /**
  * La caja quedaría bajo cero (C10, textos aprobados): el primer envío avisa con el importe; «Corregir» descarta el aviso sin borrar lo escrito; «Registrar igual» reenvía confirmando; cambiar un dato
  * también lo descarta. Las acciones van simuladas: que no se escriba nada sin confirmar se prueba en la base (`caja-salida-de-dinero.test.ts`).
