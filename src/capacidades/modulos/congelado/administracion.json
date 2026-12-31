@@ -112,6 +112,10 @@
       "capacidad": null,
       "efecto": "LECTURA"
     },
+    "para_revisar.marcar": {
+      "capacidad": null,
+      "efecto": "COMPLETA_CIERRA"
+    },
     "permisos.ver_propios": {
       "capacidad": null,
       "efecto": "LECTURA"

@@ -849,7 +849,8 @@ describe.skipIf(base === null)("aislamiento por empresa (RLS)", () => {
         for (const texto of [
           "update auditoria_empresa set accion = 'ALTERADA'",
           "delete from auditoria_empresa",
-          "truncate auditoria_empresa",
+          // Con CASCADE: desde 0274 otra tabla la referencia y sin eso Postgres la rechaza antes de llegar al disparador, que es lo que se prueba.
+          "truncate auditoria_empresa cascade",
           "update auditoria_plataforma set accion = 'x'",
           "delete from auditoria_acceso_grupo",
         ]) {

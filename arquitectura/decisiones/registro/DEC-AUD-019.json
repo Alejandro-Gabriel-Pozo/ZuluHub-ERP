@@ -3,8 +3,8 @@
   "fecha": "2026-12-30",
   "quien": "padre",
   "tipo": "CLIENTE",
-  "estado": "CONFIRMADA",
-  "decision": "Rótulos descriptivos de «Para revisar»: «Existencia en negativo», «Mercadería vencida», «Efectivo bajo cero», «Sin identificar», «Límite de crédito superado» y «No hay nada para revisar.».",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Rótulos descriptivos de «Para revisar»: los de cada tipo, el vacío, marcar y desmarcar, «Revisado por», lo propio, los conteos sin revisar y el aviso de tope de cambios.",
   "que_cambia": "Solo textos de la pantalla. Cambiarlos no toca datos.",
   "donde": "src/capacidades/vocabulario/textos-de-para-revisar.ts"
 }

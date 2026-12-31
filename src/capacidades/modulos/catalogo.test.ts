@@ -57,6 +57,7 @@ describe("el catálogo comercial de módulos", () => {
           "modulos.ver": { capacidad: null, efecto: "LECTURA" },
           "motivos.administrar": { capacidad: null, efecto: "CREA_AMPLIA" },
           "para_revisar.ver": { capacidad: null, efecto: "LECTURA" },
+          "para_revisar.marcar": { capacidad: null, efecto: "COMPLETA_CIERRA" },
           "permisos.ver_propios": { capacidad: null, efecto: "LECTURA" },
           "datos_fiscales.editar": { capacidad: null, efecto: "CREA_AMPLIA" },
           "datos_fiscales.confirmar": { capacidad: null, efecto: "COMPLETA_CIERRA" },
@@ -528,7 +529,7 @@ describe("el catálogo comercial de módulos", () => {
     // Y 3 sobre lo que hizo otra persona en la caja (DEC-CAJ-173) y 1 de anular un consumo de habitación (DEC-AUD-014). Y 2 de cortesías de ventas (DEC-VEN-194) y 1 de encender el cobro de señas (DEC-RES-155).
     // Y 1 de ver «Para revisar» (DEC-AUD-020).
     expect(todas).toHaveLength(
-      32 + 10 + 47 + 44 + 56 + 17 + 5 + 11 + 10 + 50 + 8 + 2 + 1 + 3 + 1 + 2 + 1 + 1 + 1 + 1,
+      32 + 10 + 47 + 44 + 56 + 17 + 5 + 11 + 10 + 50 + 8 + 2 + 1 + 3 + 1 + 2 + 1 + 1 + 1 + 1 + 1,
     );
     expect(new Set(todas).size).toBe(todas.length);
   });
@@ -933,6 +934,7 @@ const EFECTOS_DE_EMPRESA = {
     "notas_de_debito_de_proveedor.anular",
     "ordenes_de_compra.anular",
     "ordenes_de_compra.cerrar",
+    "para_revisar.marcar",
     "partes.anonimizar",
     "partes.desactivar",
     "pedidos_de_pago.anular",
