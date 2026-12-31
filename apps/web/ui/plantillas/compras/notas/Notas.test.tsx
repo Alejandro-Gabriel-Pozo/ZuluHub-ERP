@@ -67,6 +67,7 @@ const DATOS: NotasParaLaPantalla = {
   debitado: "12100.00",
   netoAPagar: "1755710.00",
   saldoAFavorPendiente: null,
+  recepcionId: null,
   notas: [
     {
       comprobanteId: NOTA,

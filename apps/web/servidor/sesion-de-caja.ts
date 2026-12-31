@@ -12,6 +12,7 @@ import {
   anotarElConteoDeCaja,
   cancelarElCierreDeCaja,
   cerrarLaCaja,
+  confirmarElConteoDeCaja,
   iniciarElCierreDeCaja,
   registrarElAjuste,
   registrarElMovimiento,
@@ -135,6 +136,15 @@ export function cancelarElCierreDeLaCaja(pedido: unknown) {
 
 export function anotarElConteoDeLaCaja(pedido: unknown) {
   return conLaEmpresa((contexto) => anotarElConteoDeCaja(dependencias, contexto, pedido));
+}
+
+export function confirmarElConteoDeLaCaja(pedido: unknown) {
+  return conLaEmpresa(async (contexto) =>
+    diciendoElPermiso(contexto, await confirmarElConteoDeCaja(dependencias, contexto, pedido), [
+      "sesiones_caja.cerrar",
+      "sesiones_caja.cerrar_de_otros",
+    ]),
+  );
 }
 
 export function cerrarLaCajaConElArqueo(pedido: unknown) {

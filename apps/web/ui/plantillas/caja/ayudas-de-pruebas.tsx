@@ -153,6 +153,9 @@ export function accionesDelServidor() {
       Promise.resolve(BIEN),
     ),
     cerrar: vi.fn<(pedido: unknown) => Promise<Respuesta<unknown>>>(() => Promise.resolve(BIEN)),
+    confirmarConteo: vi.fn<(pedido: unknown) => Promise<Respuesta<unknown>>>(() =>
+      Promise.resolve({ ok: true, dato: { arqueo: [], declaraciones: 1 } }),
+    ),
     anotarConteo: vi.fn<(pedido: unknown) => Promise<Respuesta<unknown>>>(() =>
       Promise.resolve(BIEN),
     ),

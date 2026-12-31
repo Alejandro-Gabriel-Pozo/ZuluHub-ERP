@@ -259,8 +259,28 @@ export type NotasDeUnaFactura = Readonly<{
   netoAPagar: string;
   /** Dato informativo, sin asientos: lo que un pago vigente ya hecho supera al neto de hoy (una nota llegó después del pago); `null` sin pago vigente o sin exceso. */
   saldoAFavorPendiente: string | null;
+  /** La compra en cuya ficha está el pago de esta factura (para llevar ahí); `null` si la factura no salió de una compra. */
+  recepcionId: string | null;
   notas: readonly Readonly<NotaDeLista & { clase: ClaseDeNotaListable }>[];
 }>;
+
+/**
+ * La compra cuya ficha muestra ESTA factura (y por lo tanto su pago): la ficha muestra una sola por compra, así que con dos facturas sobre la misma compra la primera línea no alcanza. `null` si ninguna la muestra.
+ */
+async function compraQueMuestra(
+  tx: TxDeConsultasDeCompras,
+  empresaId: ContextoOperativo["empresaId"],
+  facturaId: string,
+): Promise<string | null> {
+  const lineas = await tx.detalleDeComprobantes.lineasDe(empresaId, facturaId);
+  for (const id of new Set(
+    lineas.flatMap((l) => (l.recepcionId === null ? [] : [l.recepcionId])),
+  )) {
+    if ((await tx.comprobantesDeProveedor.delaRecepcion(empresaId, id))?.id === facturaId)
+      return id;
+  }
+  return null;
+}
 
 /**
  * Las notas de una factura para quien puede ver las de crédito y las de débito (el lector pide las dos acciones); `null` si la factura no existe, es de otra empresa, no es una factura o quien pide no tiene
@@ -318,6 +338,7 @@ export async function notasDeUnaFacturaDentro(
     debitado: await tx.notasDeCredito.debitadoDe(empresaId, factura.id),
     netoAPagar: neto,
     saldoAFavorPendiente: exceso,
+    recepcionId: await compraQueMuestra(tx, empresaId, factura.id),
     notas: [
       ...creditos.map((f) => ({ ...enLista(f), clase: "NOTA_DE_CREDITO" as const })),
       ...debitos.map((f) => ({ ...enLista(f), clase: "NOTA_DE_DEBITO" as const })),

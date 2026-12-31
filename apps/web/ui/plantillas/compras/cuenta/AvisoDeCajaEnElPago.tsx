@@ -1,6 +1,6 @@
 import { ErrorDelDetalle } from "../../../patrones/ErrorDelDetalle";
 import {
-  CODIGO_DE_AVISO_DE_EFECTIVO,
+  esAvisoDeEfectivo,
   useAvisoDeEfectivoNegativo,
   type AvisoDeEfectivoNegativo,
 } from "../../caja/efectivo-negativo";
@@ -11,7 +11,7 @@ import type { ResultadoDeCuenta } from "./resultado-de-cuenta";
 export function useAvisoDeCajaEnElPago(resultado: ResultadoDeCuenta, loEscrito: unknown) {
   const error = resultado.estado === "ERROR" ? resultado.error : null;
   const aviso = useAvisoDeEfectivoNegativo(error, loEscrito);
-  return { aviso, esElDeCaja: error?.codigo === CODIGO_DE_AVISO_DE_EFECTIVO };
+  return { aviso, esElDeCaja: esAvisoDeEfectivo(error?.codigo) };
 }
 
 /** El rechazo del pago; si es el de la caja, con su indicación. */

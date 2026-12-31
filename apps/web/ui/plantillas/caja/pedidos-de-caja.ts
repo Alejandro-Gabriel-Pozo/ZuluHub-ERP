@@ -49,6 +49,18 @@ export function armarElPedidoDeCierre(
   };
 }
 
+/** El pedido de «Confirmar conteo» (conteo ciego): lo contado, sin «conforme» ni observación, y cuántos conteos había. La clave del toque (`intento`) la suma quien envía. */
+export function armarElPedidoDeDeclaracion(
+  sesionId: string,
+  denominaciones: readonly number[],
+  filas: readonly FilaDeMedio[],
+  estado: EstadoDelConteo,
+  declaracionesVistas: number,
+) {
+  const { conteo, otros } = armarElPedidoDeCierre(sesionId, denominaciones, filas, estado, "");
+  return { ...armarElPedidoDeSesion(sesionId), conteo, otros, declaracionesVistas };
+}
+
 /**
  * El pedido de salir del conteo («Volver» y «Cancelar cierre»): la sesión y, si había algo escrito, lo contado hasta ahí, con la misma forma que el cierre (DEC-CAJ-176). No mueve nada: queda en la auditoría.
  */
