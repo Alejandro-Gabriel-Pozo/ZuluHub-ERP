@@ -3,6 +3,7 @@ import { fechaYHoraParaMostrar } from "../../../../../src/primitivas/tiempo/inst
 import { Aviso } from "../../componentes/Aviso";
 import { EnlaceDeAccion } from "../../componentes/EnlaceDeAccion";
 import { ROL } from "../cuenta-corriente/roles-de-tabla";
+import { nombreDelComprobante } from "../ventas-cargadas/modelo-de-comprobantes-cargados";
 import { formatearImporte } from "../../patrones/formato-fiscal";
 import type { AccionDeFormulario } from "../../patrones/FormularioDeAccion.cliente";
 import { BotonDeRevision } from "./BotonDeRevision.cliente";
@@ -21,6 +22,7 @@ type PaginaParaDibujar = Readonly<{
     detalle: string | null;
     ticket: number | null;
     importe: Readonly<{ moneda: string; monto: string }> | null;
+    comprobante: Readonly<{ tipo: string; puntoDeVenta: number; numero: number }> | null;
     numeroDeRevision: number;
     revisada: boolean;
     revisadaPor: string | null;
@@ -44,14 +46,18 @@ export type PropsDePantallaDeParaRevisar = Readonly<{
   puedeMarcar: boolean;
 }>;
 
-/** Lo que hace falta para ir a mirar: el ticket o el nombre (la caja, el producto) y, si hay, el importe. */
+/** Lo que hace falta para ir a mirar: el ticket, el comprobante o el nombre (la caja, el producto) y, si hay, el importe. */
 const detalleDe = (f: PaginaParaDibujar["filas"][number], rotuloDelTicket: string): string =>
-  [
-    f.ticket === null ? f.detalle : `${rotuloDelTicket} ${f.ticket}`,
-    f.importe === null ? null : formatearImporte(f.importe.monto),
-  ]
+  [cualEs(f, rotuloDelTicket), f.importe === null ? null : formatearImporte(f.importe.monto)]
     .filter((parte) => parte !== null && parte !== "")
     .join(" · ");
+
+const cualEs = (f: PaginaParaDibujar["filas"][number], rotuloDelTicket: string): string | null => {
+  if (f.ticket !== null) return `${rotuloDelTicket} ${f.ticket}`;
+  if (f.comprobante === null) return f.detalle;
+  const { tipo, puntoDeVenta, numero } = f.comprobante;
+  return nombreDelComprobante(tipo, puntoDeVenta, numero);
+};
 
 /** El nombre de la columna, a la vista solo en el celular (el lector de pantalla ya lo tiene en el encabezado). */
 const rotulo = (texto: string) => (

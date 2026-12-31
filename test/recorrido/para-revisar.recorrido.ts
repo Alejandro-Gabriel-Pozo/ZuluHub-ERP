@@ -114,11 +114,43 @@ describe.skipIf(base === null)("recorrido de «Para revisar»: del menú a la li
        select $1, 'TICKET_ANULADO', 'ticket', $2 from generate_series(1, 60)`,
       [mundo.empresa, ticket],
     );
+    // La de un comprobante cargado a la cuenta dice cuál es (la más nueva, así queda en la primera página).
+    const comprobante = randomUUID();
+    const punto = randomUUID();
+    await c.query("begin");
+    await c.query("set local session_replication_role = replica");
+    await c.query(
+      `insert into punto_de_venta_externo (id, empresa_id, emisor_id, sucursal_id, numero, clave_idempotencia, creado_por)
+       values ($1, $2, gen_random_uuid(), $3, 1, $4, $5)`,
+      [punto, mundo.empresa, sucursal, randomUUID(), persona],
+    );
+    await c.query(
+      `insert into comprobante_de_venta_cargado (id, empresa_id, punto_de_venta_externo_id, sucursal_id, clase, tipo, numero, fecha_del_comprobante,
+         neto_gravado, no_gravado, exento, iva, total, a_cuenta, estado, fecha_negocio, registrado_por, clave_idempotencia, huella)
+       values ($1, $2, $3, $4, 'FACTURA', 'FACTURA_A', 123, current_date, 1000, 0, 0, 210, 1210, true, 'REGISTRADO', current_date, $5, $6, $7)`,
+      [comprobante, mundo.empresa, punto, sucursal, persona, randomUUID(), "a".repeat(64)],
+    );
+    await c.query(
+      `insert into auditoria_empresa (empresa_id, accion, entidad, entidad_id, despues)
+       values ($1, 'CONTROL_EXCEPCION', 'comprobante_cargado_a_cuenta', $2, $3::jsonb)`,
+      [
+        mundo.empresa,
+        comprobante,
+        JSON.stringify({
+          control: "ventas.limite_de_credito",
+          sucursalId: sucursal,
+          exceso: "25.00",
+        }),
+      ],
+    );
+    await c.query("commit");
+
     for (const ancho of [390, 360]) {
       for (const letra of [16, 28]) {
         await pagina.setViewportSize({ width: ancho, height: 740 });
         await pagina.reload();
         await pagina.evaluate(`document.documentElement.style.fontSize = "${letra}px"`);
+        await pagina.getByText(/Factura A 00001-00000123 · .*25,00/).waitFor();
         const verMas = pagina.getByRole("link", { name: "Ver más", exact: true });
         await verMas.waitFor();
         expect((await verMas.boundingBox())?.height ?? 0).toBeGreaterThanOrEqual(44);
