@@ -244,7 +244,7 @@ export function crearRepositorioDeServicios(db: Kysely<VentasDb>): RepositorioDe
     async ticketsDelServicio(empresa, servicioId, despuesDe, limite) {
       if (!esUuid(servicioId)) return [];
       const filas = await sql<Record<string, unknown>>`
-        select t.id, t.numero, t.estado, t.emitido_en, t.cargado_a_estadia_id,
+        select t.id, t.numero, t.estado, t.emitido_en, t.cargado_a_renglon_de_reserva_id,
                (case when t.estado = 'ANULADO' then 0::numeric(18,2) else ev.total end)::text as total_vigente,
                coalesce((select sum(a.importe) from aplicacion_de_cobro a where a.empresa_id = t.empresa_id and a.cobranza_id = c.id), 0::numeric(18,2))::text as total_cobrado
           from ticket t
@@ -262,7 +262,7 @@ export function crearRepositorioDeServicios(db: Kysely<VentasDb>): RepositorioDe
         totalCobrado: String(f["total_cobrado"]),
         emitidoEn: f["emitido_en"] as Date,
         // La columna es `uuid`: el controlador la entrega como texto o `null`.
-        cargadoAEstadiaId: f["cargado_a_estadia_id"] as string | null,
+        cargadoAEstadiaId: f["cargado_a_renglon_de_reserva_id"] as string | null,
       }));
     },
 

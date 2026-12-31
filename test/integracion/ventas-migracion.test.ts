@@ -2682,6 +2682,12 @@ describe.skipIf(base === null)("migración 0028: ventas", () => {
       "reversiones",
       "0254_revertir_consumos_a_la_habitacion.sql",
     );
+    // 0364 (nombres internos sobre esa columna) antes que 0254.
+    const rutaDe0364 = join(
+      CARPETA_DE_MIGRACIONES,
+      "reversiones",
+      "0364_revertir_renombrar_estadia_a_reserva.sql",
+    );
     const rutaDe0249 = join(
       CARPETA_DE_MIGRACIONES,
       "reversiones",
@@ -2767,6 +2773,7 @@ describe.skipIf(base === null)("migración 0028: ventas", () => {
         await c.query("set local pedernal.confirmar_reversion = 'SI'");
         await c.query(await readFile(rutaDe0260, "utf8"));
         await c.query(await readFile(rutaDe0261, "utf8"));
+        await c.query(await readFile(rutaDe0364, "utf8"));
         await c.query(await readFile(rutaDe0254, "utf8"));
         await c.query(await readFile(rutaDe0249, "utf8"));
         await c.query(await readFile(rutaDe0242, "utf8"));
@@ -2808,6 +2815,7 @@ describe.skipIf(base === null)("migración 0028: ventas", () => {
         await c.query("begin");
         await c.query(await readFile(rutaDe0260, "utf8"));
         await c.query(await readFile(rutaDe0261, "utf8"));
+        await c.query(await readFile(rutaDe0364, "utf8"));
         await c.query(await readFile(rutaDe0254, "utf8"));
         await c.query(await readFile(rutaDe0249, "utf8"));
         await c.query(await readFile(rutaDe0242, "utf8"));

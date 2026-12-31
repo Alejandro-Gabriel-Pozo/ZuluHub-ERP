@@ -226,7 +226,7 @@ async function enTx(
     tx,
     contexto,
     {
-      origen: { tipo: "ESTADIA", id: entrada.facturacionId },
+      origen: { tipo: "RESERVA", id: entrada.facturacionId },
       comprobanteId: uuidV5DeLista(ESPACIO, ["factura-de-estadia", entrada.facturacionId]),
       puntoDeVentaId: puntoDeVentaId(entrada.puntoDeVentaId),
       sucursalEsperadaId: sucursalId(entrada.sucursalId),
