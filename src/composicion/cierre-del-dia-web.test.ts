@@ -274,7 +274,7 @@ describe("qué jornada opera la pantalla", () => {
 });
 
 describe("qué se lee en cada estado de la jornada", () => {
-  it.each(["SIN_ACTIVIDAD", "ABIERTA"] as const)(
+  it.each(["SIN_ACTIVIDAD"] as const)(
     "%s: solo el estado y los controles; sin conciliación, cobros, medios ni tickets",
     async (estado) => {
       const { f, d } = armar({
@@ -315,6 +315,29 @@ describe("qué se lee en cada estado de la jornada", () => {
       expect(f.listarTickets).not.toHaveBeenCalled();
     },
   );
+
+  it("ABIERTA: lee los cobros para «Corregir medio» y nunca la conciliación (traería lo esperado antes de contar)", async () => {
+    const { f, d } = armar({
+      estado: estadoDe("ABIERTA"),
+      cobros: ok({ cobros: [cobro({ correccionPosible: true })], siguiente: null }),
+    });
+    const c = await dato(cargar(d));
+    expect(c.conciliacion).toBeNull();
+    expect(f.conciliacionDeLaJornada).not.toHaveBeenCalled();
+    expect(c.cobros?.cobros.map((x) => x.correccionPosible)).toEqual([true]);
+    expect(f.listarMediosDePago).toHaveBeenCalled();
+  });
+
+  it("ABIERTA: si no se pueden leer los cobros, la pantalla sale igual, sin la lista (un rol sin ver la caja sigue pudiendo empezar el cierre)", async () => {
+    const { d } = armar({
+      estado: estadoDe("ABIERTA"),
+      cobros: { ok: false, error: "SIN_PERMISO" },
+    });
+    const c = await dato(cargar(d));
+    expect(c.estado).toBe("ABIERTA");
+    expect(c.cobros).toBeNull();
+    expect(c.medios).toEqual([]);
+  });
 
   it("EN_AUDITORIA: lee la conciliación y los cobros de la misma jornada; sin ningún cobro corregible no pide medios ni cuentas", async () => {
     const { f, d } = armar({
@@ -1168,12 +1191,18 @@ describe("las acciones: la sucursal es la del servidor, nunca la del pedido", ()
       cobroId: "0b9f6a1e-2c3d-4e5f-8a7b-9c0d1e2f3a4b",
       medioDestinoId: "1c0a7b2f-3d4e-4f60-9b8c-0d1e2f3a4b5c",
       cuentaDestinoId: null,
+      medioVistoId: "2d1b8c30-4e5f-4a71-8c9d-1e2f3a4b5c6d",
+      cuentaVistaId: null,
       motivo: "Era débito",
     };
     expect(
       await corregirElMedio(d, CONTEXTO, { ...pedidoDeCorreccion, sucursalId: "otra" }),
     ).toEqual({ ok: true, dato: { yaExistia: true } });
-    expect(f.corregirMedioDeCobro).toHaveBeenCalledWith(CONTEXTO, pedidoDeCorreccion);
+    const { medioVistoId, cuentaVistaId, ...resto } = pedidoDeCorreccion;
+    expect(f.corregirMedioDeCobro).toHaveBeenCalledWith(CONTEXTO, {
+      ...resto,
+      medioVisto: { medioDePagoId: medioVistoId, cuentaDeCobroId: cuentaVistaId },
+    });
   });
 
   it("declarar el total manda la sucursal del servidor y el importe en pesos como texto", async () => {

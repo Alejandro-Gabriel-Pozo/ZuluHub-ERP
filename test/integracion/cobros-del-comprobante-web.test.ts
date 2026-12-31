@@ -189,6 +189,10 @@ describe.skipIf(base === null)("venta sin emisión: frontera web del selector de
       ]);
     }
     expect(dato(await p.buscar({ buscar: "999999" })).cobros).toEqual([]);
+    expect(dato(await p.buscar({ cobroIds: [p.cobroId] })).cobros.map((c) => c.cobroId)).toEqual([
+      p.cobroId,
+    ]);
+    expect(dato(await p.buscar({ cobroIds: [randomUUID()] })).cobros).toEqual([]);
     expect(dato(await p.buscar({ tipo: "INGRESO_DE_DINERO" })).cobros).toEqual([]);
 
     expect(dato(await p.vincular(factura.id))).toEqual({ yaEstaba: false });
@@ -225,6 +229,9 @@ describe.skipIf(base === null)("venta sin emisión: frontera web del selector de
     await p.anularElTicket();
     expect(codigo(await p.vincular(factura.id))).toBe("FISCAL_VERSION_DESACTUALIZADA");
     expect(dato(await p.buscar()).cobros.map((c) => c.cobroId)).not.toContain(p.cobroId);
+    // La relectura de los elegidos (la usa la carga tras el rechazo) tampoco lo trae; un identificador que no lo es se rechaza.
+    expect(dato(await p.buscar({ cobroIds: [p.cobroId] })).cobros).toEqual([]);
+    expect((await p.buscar({ cobroIds: ["x"] })).ok).toBe(false);
     expect(await p.vinculos()).toBe(0);
   });
 

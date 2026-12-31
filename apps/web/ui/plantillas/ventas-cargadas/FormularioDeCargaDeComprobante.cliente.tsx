@@ -125,10 +125,12 @@ export function FormularioDeCargaDeComprobante({
   const { cobroQueViaja } = cobroDeLaCarga;
   // El total que se ve es el que viaja (el servidor lo recalcula y rechaza si no cierra); se agrega acá, dentro de la acción, para que el estado del envío siga a la acción de React.
   const [resultado, enviar, enviando] = useActionState(
-    (previo: ResultadoDeLaCarga, formData: FormData) => {
+    async (previo: ResultadoDeLaCarga, formData: FormData) => {
       formData.set("total", totales?.total ?? "");
       cobroDeLaCarga.ponerEnElFormulario(formData);
-      return accion(previo, formData);
+      const respuesta = await accion(previo, formData);
+      if (respuesta.error !== null) await cobroDeLaCarga.revisarLosElegidos();
+      return respuesta;
     },
     SIN_RESULTADO,
   );

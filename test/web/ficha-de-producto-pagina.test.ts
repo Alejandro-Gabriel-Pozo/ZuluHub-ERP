@@ -647,6 +647,23 @@ describe("el tilde «Se controla el stock» en la página de la ficha (PR-3)", (
     expect(casillaDeLote(await html())).toMatch(/checked/);
     conStock(["productos.ver", "stock.ver"]);
     expect(casillaDeLote(await html())).toMatch(/disabled/);
+    const dicho = await texto();
+    expect(dicho).toContain("«Dejar de controlar lotes de un artículo»");
+    expect(dicho).toContain("«Dejar de controlar el stock de un artículo»");
+  });
+
+  it("el permiso de la casilla del stock es el de la dirección: con solo «controlar», marcada sale apagada y sin marcar, encendida", async () => {
+    conStock(["productos.ver", "productos.editar", "stock.ver", "articulos.controlar"]);
+    mundo.control = { ok: true, dato: { controlado: true, porLote: false } };
+    expect(casilla(await html())).toMatch(/disabled/);
+    expect(await texto()).toContain("«Dejar de controlar el stock de un artículo»");
+    mundo.control = { ok: true, dato: { controlado: false, porLote: false } };
+    expect(casilla(await html())).not.toMatch(/disabled/);
+  });
+
+  it("sin «productos.editar», «Guardar» dice qué permiso pedir", async () => {
+    conStock(["productos.ver", "stock.ver"]);
+    expect(await texto()).toContain("«Editar productos»");
   });
 
   it("si la lectura falla (módulo sin activar, sin permiso) no se dibuja nada: ni casilla ni aviso", async () => {

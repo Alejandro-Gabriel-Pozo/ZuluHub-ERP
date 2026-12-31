@@ -1,6 +1,7 @@
 import { fechaParaMostrar } from "../primitivas/tiempo/fecha-para-mostrar";
 import type { FechaCivil } from "../primitivas/tiempo/fecha-civil";
 import { errorDeCodigo, type Respuesta } from "../capacidades/experiencia/respuesta";
+import type { CodigoFiscal } from "../capacidades/experiencia/respuesta-fiscal";
 import type { CodigoDeStock } from "../capacidades/experiencia/respuesta-de-stock";
 import type { MotivoDeRechazo } from "../capacidades/permisos/guard";
 import type { ErrorDeStock } from "../modulos/stock/publico";
@@ -26,9 +27,11 @@ import type { ErrorDeEntrada } from "./entradas-de-facturacion";
 /** Los errores del dominio que son un texto propio de stock (los motivos del guard y los códigos de otros módulos tienen el suyo). */
 type ErrorPropio = Exclude<Extract<ErrorDeStock, string>, MotivoDeRechazo>;
 
+/** Otra persona cambió lo que se estaba mirando (un lote corregido, un movimiento ya anulado): se reutiliza el código y el texto aprobado de fiscal (D-113). */
+const DATOS_CAMBIARON = "FISCAL_VERSION_DESACTUALIZADA" satisfies CodigoFiscal;
 const GENERICO = "STOCK_ACCION_NO_PERMITIDA" satisfies CodigoDeStock;
 
-const CODIGO_DE_ERROR_PROPIO: Readonly<Record<ErrorPropio, CodigoDeStock>> = {
+const CODIGO_DE_ERROR_PROPIO: Readonly<Record<ErrorPropio, CodigoDeStock | CodigoFiscal>> = {
   NOMBRE_DUPLICADO: "STOCK_NOMBRE_DUPLICADO",
   TRANSFERENCIA_AL_MISMO_DEPOSITO: "STOCK_TRANSFERENCIA_AL_MISMO_DEPOSITO",
   DETALLE_REQUERIDO: "STOCK_DETALLE_REQUERIDO",
@@ -69,7 +72,7 @@ const CODIGO_DE_ERROR_PROPIO: Readonly<Record<ErrorPropio, CodigoDeStock>> = {
   RENGLONES_INVALIDOS: GENERICO,
   RENGLON_REPETIDO: GENERICO,
   MOVIMIENTO_NO_ENCONTRADO: GENERICO,
-  MOVIMIENTO_YA_ANULADO: GENERICO,
+  MOVIMIENTO_YA_ANULADO: DATOS_CAMBIARON,
   MOVIMIENTO_NO_ANULABLE: GENERICO,
   CONTEO_NO_ENCONTRADO: GENERICO,
   CONTEO_CERRADO: GENERICO,
@@ -100,7 +103,7 @@ const CODIGO_DE_ERROR_PROPIO: Readonly<Record<ErrorPropio, CodigoDeStock>> = {
   VENCIMIENTO_PASADO: "STOCK_VENCIMIENTO_PASADO",
   LOTE_NO_ENCONTRADO: GENERICO,
   LOTE_SIN_CALIDAD: GENERICO,
-  LOTE_DESACTUALIZADO: GENERICO,
+  LOTE_DESACTUALIZADO: DATOS_CAMBIARON,
   LOTE_SIN_ASIGNAR: GENERICO,
   LOTES_SIN_CONTROL: GENERICO,
   LOTE_CON_OTRA_FECHA: "STOCK_LOTE_CON_OTRA_FECHA",

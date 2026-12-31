@@ -837,7 +837,7 @@ describe.skipIf(base === null)("stock: costos", () => {
       const pedido = { clave: nuevoId(), movimientoId: entra.movimientoId, detalle: "Error" };
       const primera = valorDe(await c.casos.anularMovimiento(e.gerente, pedido));
       const segunda = valorDe(await c.casos.anularMovimiento(e.gerente, pedido));
-      expect(segunda).toEqual({ anulacionId: primera.anulacionId, yaExistia: true });
+      expect(segunda).toEqual({ ...primera, yaExistia: true });
       expect(await costosDe(primera.anulacionId)).toHaveLength(1);
       expect(await estadoDe(n.dep, n.articulo)).toEqual({
         costo_unitario: "5.000000",

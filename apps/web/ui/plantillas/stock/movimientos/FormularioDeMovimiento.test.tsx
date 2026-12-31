@@ -30,7 +30,7 @@ const TEXTOS = {
   cancelar: "Cancelar",
 };
 const AVISO = {
-  sumanSolos: "Recibir la compra y anular el ticket ya suman solos.",
+  detalleDelAviso: "Recibir la compra y anular el ticket ya suman solos.",
   corregirLaFecha: "Corregir la fecha",
   confirmar: "Cargar igual",
   accesos: [
@@ -322,7 +322,7 @@ describe("FormularioDeMovimiento", () => {
         cuadro.getByRole("heading", { name: "Ya hay una entrada parecida: 6 el 10/11/2026." }),
       )
       .toBeVisible();
-    await expect.element(cuadro.getByText(AVISO.sumanSolos)).toBeVisible();
+    await expect.element(cuadro.getByText(AVISO.detalleDelAviso)).toBeVisible();
     expect(await violacionesDeAccesibilidad()).toEqual([]);
     await new Promise((r) => setTimeout(r, ESPERA_AL_ABRIR_EL_COBRO_MS + 50));
     tocar(cuadro.getByRole("button", { name: "Cargar igual" }));

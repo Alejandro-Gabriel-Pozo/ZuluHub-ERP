@@ -156,6 +156,8 @@ const ACCIONES_PEDIDAS_DENTRO_DEL_CASO: Readonly<Record<string, string>> = {
   "cuentas.anular_mostrada": "src/modulos/ventas/casos-de-uso/cuenta-mostrada.ts",
   // Solo se pide cuando «no se presentó» se marca en la jornada de la entrada (DEC-RES-140).
   "estadias.marcar_no_show_anticipado": "src/modulos/reservas/casos-de-uso/estadias-ciclo.ts",
+  // La pide «cambiar interruptor» según la función que se enciende o apaga (DEC-RES-155); la configuración vive en `empresas`, que no implementa el módulo de esa función.
+  "reservas.configurar_cobro_de_senas": "src/modulos/empresas/configuracion/configuracion.ts",
   // Solo se pide cuando el ticket que se anula está cargado a una habitación (DEC-AUD-014); la pide `anularTicket`, de ventas.
   "consumos.anular": "src/modulos/ventas/casos-de-uso/anular-ticket.ts",
   // Solo se piden cuando lo que se toca es de otra persona (DEC-CAJ-173).

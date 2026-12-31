@@ -1,3 +1,4 @@
+import { personaConRolPropio } from "./roles-propios-apoyo";
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
 import { crearCobroDeReservas } from "../../src/composicion/cobro-de-reservas";
@@ -379,5 +380,15 @@ describe.skipIf(base === null)("pendientes de facturar: estadías y señas", () 
     });
     expect(soloEstadias.tickets).toEqual([]);
     expect(soloEstadias.estadias.map((p) => p.estadiaId)).toEqual([id]);
+
+    // Quien ve las ventas pero no puede emitir se entera de que hay algo que no está viendo.
+    const soloMira = await personaConRolPropio(m.dueno, {
+      empresa: e.empresa,
+      sucursal: e.sucursal,
+      acciones: ["ventas.ver"],
+      ahora: e.gerente.ahora,
+    });
+    const r = await listarTodoLoPendiente(d, soloMira, { sucursalId: e.sucursal });
+    expect(r.ok && [r.dato.estadias, r.dato.estadiasSinPermiso]).toEqual([[], true]);
   });
 });

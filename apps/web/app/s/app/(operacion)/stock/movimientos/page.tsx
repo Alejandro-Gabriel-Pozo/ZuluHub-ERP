@@ -1,3 +1,4 @@
+import { avisoDeStockAOcultos } from "../../../../../../ui/plantillas/cobrar/textos-de-cobrar";
 import { texto } from "../../../../../../../../src/capacidades/vocabulario/vocabulario";
 import { pantallaDeOperacion } from "../../../../../../pantallas/operacion";
 import { cargarLosMovimientos } from "../../../../../../servidor/existencias-y-libro-de-stock";
@@ -36,6 +37,9 @@ export default async function PaginaDeMovimientos({ searchParams }: PropsDePagin
           }}
           puedeAnular={await puedeEnStock(contexto, "stock.anular")}
           hrefDeAnular={RUTAS_DE_MOVIMIENTOS.anular}
+          aviso={
+            cargado.dato.ocultos.length === 0 ? null : avisoDeStockAOcultos(cargado.dato.ocultos)
+          }
         />
       </>
     );

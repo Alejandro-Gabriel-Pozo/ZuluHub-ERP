@@ -54,7 +54,7 @@ const montar = (cambios: Partial<Montaje> = {}) => {
     registrados: [],
     depositos: () => ok([deposito(D1, "Salón"), deposito(D2, "Cocina")]),
     existencias: () => ok({ existencias: [], siguiente: null }),
-    movimientos: () => ok({ movimientos: [], siguiente: null }),
+    movimientos: () => ok({ movimientos: [], siguiente: null, ocultos: [] }),
     personas: () => ok(new Map([[P1, "ana@ejemplo.com"]])),
     ...cambios,
   };
@@ -248,7 +248,11 @@ describe("movimientosDelDeposito", () => {
   it("una tarjeta por renglón con el correo de quien lo registró (una sola consulta de personas), el instante en ISO y sin ids de persona", async () => {
     const { m, d } = montar({
       movimientos: () =>
-        ok({ movimientos: [movimiento(), movimiento({ numero: 2 })], siguiente: null }),
+        ok({
+          movimientos: [movimiento(), movimiento({ numero: 2 })],
+          siguiente: null,
+          ocultos: [],
+        }),
     });
     const r = await movimientosDelDeposito(d, contexto, SUC, {});
     expect(r.ok && r.dato.movimientos.map((x) => [x.numero, x.quien, x.hechoEn])).toEqual([
@@ -269,7 +273,7 @@ describe("movimientosDelDeposito", () => {
     "SIN_PERMISO",
   ])("si identidad rechaza con %s, la lista sale igual con el correo en null", async (motivo) => {
     const { d } = montar({
-      movimientos: () => ok({ movimientos: [movimiento()], siguiente: null }),
+      movimientos: () => ok({ movimientos: [movimiento()], siguiente: null, ocultos: [] }),
       personas: () => err(motivo),
     });
     const r = await movimientosDelDeposito(d, contexto, SUC, {});
@@ -278,7 +282,7 @@ describe("movimientosDelDeposito", () => {
 
   it("un fallo de identidad que no es un rechazo de permiso (un texto desconocido) no se esconde", async () => {
     const { d, m } = montar({
-      movimientos: () => ok({ movimientos: [movimiento()], siguiente: null }),
+      movimientos: () => ok({ movimientos: [movimiento()], siguiente: null, ocultos: [] }),
       personas: () => err("OTRO_MOTIVO"),
     });
     expect(codigoDe(await movimientosDelDeposito(d, contexto, SUC, {}))).not.toBe(GENERICO);
@@ -290,7 +294,7 @@ describe("movimientosDelDeposito", () => {
     const a = montar({ depositos: () => ok([]) });
     expect(await movimientosDelDeposito(a.d, contexto, SUC, {})).toEqual({
       ok: true,
-      dato: { depositos: [], depositoId: null, movimientos: [], siguiente: null },
+      dato: { depositos: [], depositoId: null, movimientos: [], siguiente: null, ocultos: [] },
     });
     expect(a.m.llamadas.map((l) => l.que)).toEqual(["depositos"]);
     const b = montar();
@@ -318,13 +322,13 @@ describe("movimientosDelDeposito", () => {
 
   it("sin permiso para ver personas, el correo sale en null y la lista sale igual; otro fallo de identidad no se esconde", async () => {
     const a = montar({
-      movimientos: () => ok({ movimientos: [movimiento()], siguiente: null }),
+      movimientos: () => ok({ movimientos: [movimiento()], siguiente: null, ocultos: [] }),
       personas: () => err("SIN_PERMISO"),
     });
     const r = await movimientosDelDeposito(a.d, contexto, SUC, {});
     expect(r.ok && r.dato.movimientos[0]?.quien).toBeNull();
     const b = montar({
-      movimientos: () => ok({ movimientos: [movimiento()], siguiente: null }),
+      movimientos: () => ok({ movimientos: [movimiento()], siguiente: null, ocultos: [] }),
       personas: () => err({ tipo: "ERROR_DE_BASE" }),
     });
     expect(codigoDe(await movimientosDelDeposito(b.d, contexto, SUC, {}))).not.toBe(GENERICO);

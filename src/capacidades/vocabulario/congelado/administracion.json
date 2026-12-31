@@ -272,6 +272,19 @@
       "decision": "DEC-RES-129"
     }
   },
+  "roles.accion.reservas.configurar_cobro_de_senas": {
+    "porDefecto": "Encender o apagar el cobro de señas",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-RES-155"
+    }
+  },
   "roles.accion.tipos_de_empresa.editar": {
     "porDefecto": "Editar los tipos de la empresa",
     "usos": [

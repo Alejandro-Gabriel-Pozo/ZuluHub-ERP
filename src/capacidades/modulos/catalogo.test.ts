@@ -468,6 +468,7 @@ describe("el catálogo comercial de módulos", () => {
           "consumos.anular": { capacidad: null, efecto: "COMPLETA_CIERRA" },
           "estadias.habilitar_consumos": { capacidad: null, efecto: "CREA_AMPLIA" },
           "reservas.registrar_cobro": { capacidad: null, efecto: "CREA_AMPLIA" },
+          "reservas.configurar_cobro_de_senas": { capacidad: null, efecto: "CREA_AMPLIA" },
         },
       },
       presupuestos: {
@@ -519,7 +520,7 @@ describe("el catálogo comercial de módulos", () => {
     // Y 3 sobre lo que hizo otra persona en la caja (DEC-CAJ-173) y 1 de anular un consumo de habitación (DEC-AUD-014).
     // Y 1 de quitar algo de una cuenta ya mostrada (DEC-CAJ-182).
     expect(todas).toHaveLength(
-      32 + 10 + 46 + 43 + 56 + 17 + 5 + 11 + 10 + 49 + 8 + 2 + 1 + 3 + 1 + 1,
+      32 + 10 + 46 + 43 + 56 + 17 + 5 + 11 + 10 + 49 + 8 + 2 + 1 + 3 + 1 + 1 + 1,
     );
     expect(new Set(todas).size).toBe(todas.length);
   });
@@ -817,6 +818,7 @@ const EFECTOS_DE_EMPRESA = {
     "puntos_de_venta.crear",
     "puntos_de_venta.editar",
     "recepciones.registrar",
+    "reservas.configurar_cobro_de_senas",
     "reservas.registrar_cobro",
     "roles.crear",
     "roles.editar",

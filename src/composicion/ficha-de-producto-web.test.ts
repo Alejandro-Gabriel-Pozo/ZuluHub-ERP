@@ -420,7 +420,7 @@ describe("guardarLaFichaDeProducto", () => {
     expect(m.txsDeEscritura).toEqual([TX_DE_MENTIRA, TX_DE_MENTIRA]);
   });
 
-  it.each(["VERSION_DESACTUALIZADA", "CUENTA_DE_IMAGEN_RETIRADA", "FOTO_DE_PRODUCTO_INVALIDA"])(
+  it.each(["CUENTA_DE_IMAGEN_RETIRADA", "FOTO_DE_PRODUCTO_INVALIDA"])(
     "si editar y editarSeccion salen bien pero editarFotoDeProducto falla con %s, el error que sale es el genérico, con la MISMA transacción (atomicidad: #924/corrección, nada queda guardado; ver `test/integracion/ficha-de-producto-web.test.ts`)",
     async (errorDeLaFoto) => {
       const { m, d } = montar({ editarFoto: () => err(errorDeLaFoto) });
@@ -436,6 +436,12 @@ describe("guardarLaFichaDeProducto", () => {
       expect(m.txsDeEscritura).toEqual([TX_DE_MENTIRA, TX_DE_MENTIRA, TX_DE_MENTIRA]);
     },
   );
+
+  it("si la versión choca recién al guardar la foto, dice que los datos cambiaron", async () => {
+    const { d } = montar({ editarFoto: () => err("VERSION_DESACTUALIZADA") });
+    const r = await guardarLaFichaDeProducto(d, contexto, PEDIDO);
+    expect(!r.ok && r.error.codigo).toBe("FISCAL_VERSION_DESACTUALIZADA");
+  });
 
   it("un pedido sin la forma pedida es el genérico y no toca el módulo", async () => {
     const { m, d } = montar();
@@ -498,14 +504,14 @@ describe("guardarLaFichaDeProducto", () => {
     ]);
   });
 
-  it("dos pestañas: la segunda, con la versión vieja, recibe el genérico (sin decir que es de versión)", async () => {
+  it("dos pestañas: la segunda, con la versión vieja, lee que los datos cambiaron", async () => {
     const { d } = montar({ editar: () => err("VERSION_DESACTUALIZADA") });
     const r = await guardarLaFichaDeProducto(d, contexto, PEDIDO);
     expect(r).toEqual({
       ok: false,
       error: {
-        codigo: "CATALOGO_ACCION_NO_PERMITIDA",
-        clave: "catalogo.error.accion_no_permitida",
+        codigo: "FISCAL_VERSION_DESACTUALIZADA",
+        clave: "error.fiscal_version_desactualizada",
         presentacion: "AVISO",
       },
     });
