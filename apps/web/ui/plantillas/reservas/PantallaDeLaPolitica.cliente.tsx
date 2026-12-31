@@ -12,6 +12,7 @@ import { CampoNumero } from "../../componentes/CampoNumero";
 import { GrupoDeOpciones } from "../../componentes/GrupoDeOpciones";
 import { ErrorDelDetalle } from "../../patrones/ErrorDelDetalle";
 import { useEnvioConClave } from "../../patrones/useEnvioConClave";
+import { useEsperaTrasElAviso } from "../../patrones/useEsperaTrasElAviso";
 import estilos from "./Reservas.module.css";
 
 /** La misma forma que arma `politica-de-cancelacion-web.ts` (la UI no importa la composición). */
@@ -68,7 +69,11 @@ export function PantallaDeLaPolitica({
   const [mensaje, setMensaje] = useState(inicial.texto);
   const [intento, setIntento] = useState(false);
   const [error, setError] = useState<ErrorPublico | null>(null);
-  const [guardado, setGuardado] = useState(false);
+  const [guardado, setGuardado] = useState<object | null>(null);
+  /** La que guardó otra persona: se muestra al lado de lo escrito, que no se pierde. */
+  const [deOtro, setDeOtro] = useState<PoliticaDeLaPantalla | null>(null);
+  // Un segundo toque justo después de un aviso no cuenta: ni repite lo guardado ni pisa lo que todavía no se leyó.
+  const recienAvisado = useEsperaTrasElAviso(deOtro ?? guardado);
   const siguienteClave = useRef(filas.length);
   const delToque = useRef<object | null>(null);
   const fijado = useRef<object | null>(null);
@@ -89,7 +94,8 @@ export function PantallaDeLaPolitica({
       fijado.current = null;
       if (respuesta.ok) {
         setAnteriorId(respuesta.dato.politicaId);
-        setGuardado(true);
+        setGuardado(respuesta.dato);
+        setDeOtro(null);
         return { ok: true, valor: respuesta.dato };
       }
       setError(respuesta.error);
@@ -97,9 +103,7 @@ export function PantallaDeLaPolitica({
         const vigente = await ver();
         if (vigente.ok) {
           setAnteriorId(vigente.dato.politicaId);
-          setFilas(aFilas(vigente.dato));
-          setMensaje(vigente.dato.texto);
-          setIntento(false);
+          setDeOtro(vigente.dato);
         }
       }
       return { ok: false, rechazo: respuesta.error };
@@ -121,7 +125,7 @@ export function PantallaDeLaPolitica({
     );
 
   function editar(): void {
-    setGuardado(false);
+    setGuardado(null);
     setError(null);
     envio.reiniciar();
   }
@@ -131,7 +135,7 @@ export function PantallaDeLaPolitica({
   }
 
   function tocarGuardar(): void {
-    if (!editable) return;
+    if (!editable || recienAvisado()) return;
     setIntento(true);
     if (invalida) return;
     setError(null);
@@ -256,6 +260,23 @@ export function PantallaDeLaPolitica({
         <Aviso tono="aviso">{texto(diccionario, "reservas.politica.error.repetidos")}</Aviso>
       ) : null}
       {error === null ? null : <ErrorDelDetalle error={error} diccionario={diccionario} />}
+      {deOtro === null ? null : (
+        <section className={estilos["fila"]}>
+          {deOtro.tramos.map((t, i) => (
+            <p key={t.dias}>
+              {[
+                texto(diccionario, "reservas.politica.tramo", { numero: String(i + 1) }),
+                `${texto(diccionario, "reservas.politica.dias")}: ${String(t.dias)}`,
+                `${texto(diccionario, "reservas.politica.porcentaje")}: ${String(t.porcentaje)}`,
+                `${texto(diccionario, "reservas.politica.destino")}: ${opciones.find((o) => o.id === t.destino)?.etiqueta ?? ""}`,
+              ].join(" · ")}
+            </p>
+          ))}
+          {deOtro.texto === "" ? null : (
+            <p>{`${texto(diccionario, "reservas.politica.texto")}: ${deOtro.texto}`}</p>
+          )}
+        </section>
+      )}
       {incierto ? (
         <Aviso
           tono="aviso"
@@ -270,7 +291,7 @@ export function PantallaDeLaPolitica({
           {texto(diccionario, "conexion.verificando")}
         </Aviso>
       ) : null}
-      {guardado ? (
+      {guardado !== null ? (
         <Aviso tono="exito">{texto(diccionario, "catalogo.ficha.guardada")}</Aviso>
       ) : null}
       <Boton

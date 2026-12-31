@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-react";
 import { page, userEvent } from "vitest/browser";
 import { restaurarConexion, tocar, violacionesDeAccesibilidad } from "../../pruebas/ayudas";
+import { ESPERA_ANTES_DE_CONFIRMAR_MS } from "../../patrones/useEsperaTrasElAviso";
 import {
   PantallaDeLaPolitica,
   type PoliticaDeLaPantalla,
@@ -69,7 +70,7 @@ describe("política de cancelación", () => {
     });
   });
 
-  it("si otra persona la cambió, muestra la vigente y deja volver a guardar contra ella", async () => {
+  it("si otra persona la cambió, muestra la vigente sin borrar lo escrito, ignora el segundo toque y deja volver a guardar", async () => {
     const vigente: PoliticaDeLaPantalla = {
       ...FABRICA,
       politicaId: NUEVA,
@@ -90,14 +91,40 @@ describe("política de cancelación", () => {
         },
       }),
     );
+    await userEvent.fill(dias(0), "9");
     await userEvent.click(guardarBoton());
     await expect.element(page.getByText(/Otra persona cambió la política/)).toBeVisible();
-    await expect.element(dias(0)).toHaveValue("7");
+    tocar(guardarBoton());
+    expect(pedidos).toHaveLength(1);
+    await expect.element(dias(0)).toHaveValue("9");
+    await expect.element(page.getByText(/Días antes de la entrada: 7 /)).toBeVisible();
+    await expect.element(page.getByText(/Texto para mostrar: La de otra persona/)).toBeVisible();
+    await new Promise((listo) => setTimeout(listo, ESPERA_ANTES_DE_CONFIRMAR_MS + 50));
     await userEvent.click(guardarBoton());
     await vi.waitFor(() => expect(pedidos).toHaveLength(2));
     expect(pedidos[1]?.["anteriorId"]).toBe(NUEVA);
     expect(pedidos[1]?.["clave"]).not.toBe(pedidos[0]?.["clave"]);
   });
+
+  it.each([
+    [390, 16],
+    [360, 16],
+    [360, 28],
+  ])(
+    "a %i px con letra de %i no desborda y no tiene fallas de accesibilidad",
+    async (ancho, letra) => {
+      document.documentElement.style.fontSize = `${String(letra)}px`;
+      await page.viewport(ancho, 3000);
+      try {
+        await render(pantalla());
+        await expect.element(guardarBoton()).toBeVisible();
+        expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(ancho);
+        expect(await violacionesDeAccesibilidad()).toEqual([]);
+      } finally {
+        document.documentElement.style.fontSize = "";
+      }
+    },
+  );
 
   it("dice qué corregir y no manda nada: tramos repetidos, porcentaje de más y un carácter no admitido", async () => {
     const guardar = vi.fn(() =>

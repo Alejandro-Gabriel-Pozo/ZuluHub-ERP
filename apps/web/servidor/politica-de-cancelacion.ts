@@ -1,5 +1,5 @@
 import "server-only";
-import type { Respuesta } from "../../../src/capacidades/experiencia/respuesta";
+import { errorDeCodigo, type Respuesta } from "../../../src/capacidades/experiencia/respuesta";
 import {
   guardarPolitica,
   verPolitica,
@@ -9,6 +9,7 @@ import {
 import type { ContextoOperativo } from "../../../src/contexto/contexto";
 import { web } from "./composicion";
 import { conLaEmpresa } from "./con-la-empresa";
+import { errorConElPermisoQueFalta } from "./permisos-de-la-persona";
 import { sucursalDeTrabajo } from "./reservas";
 import { dependenciasDeSesion } from "./sesion";
 
@@ -19,11 +20,36 @@ const dependencias: DependenciasDePoliticaDeCancelacionWeb = {
   respuesta: dependenciasDeSesion.respuesta,
 };
 
+/** El rechazo por permiso nombra cuál pedir, también si se pierde con la pantalla abierta (DEC-PAN-138). */
+async function conElPermiso<T>(
+  contexto: ContextoOperativo,
+  respuesta: Respuesta<T>,
+): Promise<Respuesta<T>> {
+  return respuesta.ok
+    ? respuesta
+    : {
+        ok: false,
+        error: await errorConElPermisoQueFalta(contexto, respuesta.error, [
+          "estadias.configurar_cancelacion",
+        ]),
+      };
+}
+
+/** La sucursal con la que se trabaja; sin ninguna, se pide elegirla (nunca «todas»). */
+async function sucursal(contexto: ContextoOperativo): Promise<Respuesta<string>> {
+  const elegida = await sucursalDeTrabajo(contexto);
+  return elegida.ok && elegida.dato === ""
+    ? { ok: false, error: errorDeCodigo("FISCAL_SUCURSAL_NO_ELEGIDA") }
+    : elegida;
+}
+
 export async function cargarLaPolitica(
   contexto: ContextoOperativo,
 ): Promise<Respuesta<PoliticaParaLaPantalla>> {
-  const sucursal = await sucursalDeTrabajo(contexto);
-  return sucursal.ok ? verPolitica(dependencias, contexto, sucursal.dato) : sucursal;
+  const donde = await sucursal(contexto);
+  return donde.ok
+    ? conElPermiso(contexto, await verPolitica(dependencias, contexto, donde.dato))
+    : donde;
 }
 
 export function verLaPolitica(): Promise<Respuesta<PoliticaParaLaPantalla>> {
@@ -34,7 +60,9 @@ export function guardarLaPolitica(
   pedido: unknown,
 ): Promise<Respuesta<Readonly<{ politicaId: string }>>> {
   return conLaEmpresa(async (contexto) => {
-    const sucursal = await sucursalDeTrabajo(contexto);
-    return sucursal.ok ? guardarPolitica(dependencias, contexto, sucursal.dato, pedido) : sucursal;
+    const donde = await sucursal(contexto);
+    return donde.ok
+      ? conElPermiso(contexto, await guardarPolitica(dependencias, contexto, donde.dato, pedido))
+      : donde;
   });
 }
