@@ -29,6 +29,7 @@ export type EntradaWebDeCobrosParaVincular = Readonly<{
   desde?: string | undefined;
   hasta?: string | undefined;
   buscar?: string | undefined;
+  cobroIds?: readonly string[] | undefined;
   despuesDe?: Readonly<{ registradoEn: string; id: string }> | undefined;
 }>;
 export type EntradaWebDeVincularCobros = Readonly<{
@@ -47,6 +48,7 @@ const formaDeCobrosParaVincular = z.strictObject({
   desde: fechaDeFiltro.optional(),
   hasta: fechaDeFiltro.optional(),
   buscar: texto.optional(),
+  cobroIds: z.array(identificador).min(1).max(MAXIMO_DE_COBROS_POR_COMPROBANTE).optional(),
   despuesDe: z.strictObject({ registradoEn: z.iso.datetime(), id: identificador }).optional(),
 });
 const formaDeVincularCobros = z.strictObject({ comprobanteId: identificador, cobros: losCobros });
