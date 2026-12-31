@@ -1,5 +1,7 @@
+import { readFileSync } from "node:fs";
 import { chromium, type Browser, type BrowserContext, type Page } from "playwright";
 import { afterAll, beforeAll, describe, expect, inject, it } from "vitest";
+import { leerZipComoTextos } from "../../src/adaptadores/xlsx/leer-zip-de-prueba";
 import { HOST_DEL_RECORRIDO, armarMundoDelRecorrido, type MundoDelRecorrido } from "./apoyo/mundo";
 import {
   registrarDiferenciaSobreLaJornada,
@@ -233,6 +235,27 @@ describe.skipIf(base === null)(
       // La conciliación y los cobros siguen ahí, plegados, para mirarlos.
       await pagina.getByText("Cobros", { exact: true }).click();
       await pagina.getByRole("group", { name: "$ 600,00" }).waitFor();
+      await sinViolacionesDeAxe();
+      pantallaLimpia();
+    });
+
+    it("«Exportar» baja a Excel la caja del día ya cerrado, con sus dos hojas, y repetirlo anda igual", async () => {
+      await ir("/caja/cierre-del-dia");
+      await pagina.locator("summary", { hasText: "Exportar" }).click();
+      expect(await pagina.getByLabel("Fecha").inputValue()).toBe(dia.fechaDeNegocio);
+      for (let vez = 0; vez < 2; vez += 1) {
+        const [descarga] = await Promise.all([
+          pagina.waitForEvent("download"),
+          boton("Exportar").click(),
+        ]);
+        expect(descarga.suggestedFilename()).toBe(`Caja_${dia.fechaDeNegocio}.xlsx`);
+        const zip = leerZipComoTextos(new Uint8Array(readFileSync(await descarga.path())));
+        const libro = zip.get("xl/workbook.xml") ?? "";
+        expect(libro).toContain('name="Resumen"');
+        expect(libro).toContain('name="Movimientos"');
+        for (const [nombre, xml] of zip)
+          if (nombre.startsWith("xl/worksheets/")) expect(xml).not.toContain("<f");
+      }
       await sinViolacionesDeAxe();
       pantallaLimpia();
     });
