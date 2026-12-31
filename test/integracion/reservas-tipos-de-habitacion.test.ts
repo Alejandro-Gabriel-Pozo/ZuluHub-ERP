@@ -1,7 +1,5 @@
 import { randomUUID } from "node:crypto";
 import pg from "pg";
-import { CATALOGO_DE_MODULOS } from "../../src/capacidades/modulos/catalogo";
-import { PERMISOS_DE_EMPRESA } from "../../src/capacidades/permisos/empresa";
 import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
 import {
   ENCUADRES_DE_TIPO,
@@ -24,6 +22,7 @@ import {
   sumarPersonaDeReservas,
   type MundoDeReservas,
   type TxDeReservasDePrueba,
+  REGLAS_CON_RESERVAS_EN_DESARROLLO,
 } from "./reservas-apoyo";
 import { nombreUnico } from "./unicos";
 
@@ -172,8 +171,8 @@ describe.skipIf(base === null)("reservas: tipos de habitación", () => {
       expect(await auditorias(m, "TIPO_DE_HABITACION_EDITADO", t.id)).toBe(0);
     });
 
-    it("con el módulo como está en el catálogo (en desarrollo), el guard rechaza todo, también al gerente", async () => {
-      const cerrado = armarCasosDeReservas(entorno, armarReglasReales());
+    it("con el módulo en desarrollo, el guard rechaza todo, también al gerente", async () => {
+      const cerrado = armarCasosDeReservas(entorno, REGLAS_CON_RESERVAS_EN_DESARROLLO);
       const r = await cerrado.crearTipoDeHabitacion(m.ctx(), {
         id: id(),
         sucursalId: m.sucursal,
@@ -184,7 +183,7 @@ describe.skipIf(base === null)("reservas: tipos de habitación", () => {
       expect(error(r)).toBe("MODULO_EN_DESARROLLO");
       const lista = await armarConsultasDeReservas(
         entorno,
-        armarReglasReales(),
+        REGLAS_CON_RESERVAS_EN_DESARROLLO,
       ).listarTiposDeHabitacion(m.ctx(), {});
       expect(error(lista)).toBe("MODULO_EN_DESARROLLO");
     });
@@ -888,8 +887,3 @@ describe.skipIf(base === null)("reservas: tipos de habitación", () => {
     });
   });
 });
-
-/** Las reglas REALES del catálogo (Reservas en desarrollo): el guard cierra por defecto. */
-function armarReglasReales() {
-  return { catalogo: CATALOGO_DE_MODULOS, permisos: PERMISOS_DE_EMPRESA };
-}

@@ -24,6 +24,7 @@ import {
   valorDe,
   type EscenarioDeVentas,
 } from "./ventas-apoyo";
+import { REGLAS_CON_RESERVAS_EN_DESARROLLO } from "./reservas-apoyo";
 import {
   crearCasosDeUsoDeVentas,
   crearConsultasDeServicio,
@@ -544,7 +545,13 @@ describe.skipIf(base === null)("consumos a la habitación", () => {
     const estadia = await estadiaEnCasa();
     const cerrado = crearCasosDeUsoDeVentas({
       transacciones: m.entorno,
-      reglas: REGLAS_DE_PRUEBA_CON_CUENTA_CORRIENTE,
+      reglas: {
+        ...REGLAS_DE_PRUEBA_CON_CUENTA_CORRIENTE,
+        catalogo: {
+          ...REGLAS_DE_PRUEBA_CON_CUENTA_CORRIENTE.catalogo,
+          reservas: REGLAS_CON_RESERVAS_EN_DESARROLLO.catalogo.reservas,
+        },
+      },
       cuentaDeEstadia: crearCuentaDeEstadiaDeVentas(),
     });
     expect(error(await cerrado.venderALaHabitacion(e.gerente, pedido(estadia)))).toBe(
