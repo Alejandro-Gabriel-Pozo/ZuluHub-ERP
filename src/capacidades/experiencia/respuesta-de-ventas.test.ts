@@ -17,6 +17,7 @@ describe("códigos públicos de ventas", () => {
       VENTAS_CAJA_CERRADA: "ventas.error.caja_cerrada",
       VENTAS_CAJA_EN_CIERRE: "ventas.error.caja_en_cierre",
       VENTAS_TICKET_YA_ANULADO: "ventas.error.ticket_ya_anulado",
+      VENTAS_DEVOLUCION_PREVIA_POR_OTRO_MEDIO: "ventas.error.devolucion_previa_por_otro_medio",
       VENTAS_TICKET_EN_FACTURA_CARGADA: "ventas.error.ticket_en_factura",
       VENTAS_VENTA_CON_PAGOS_EN_CUENTA: "ventas.error.venta_con_pagos_en_cuenta",
       VENTAS_HABITACION_SIN_CONSUMOS: "ventas.habitacion.sin_consumos",
@@ -57,6 +58,9 @@ describe("códigos públicos de ventas", () => {
     );
     expect(CATALOGO_DE_TEXTOS["ventas.error.ticket_ya_anulado"].porDefecto).toBe(
       "Ese ticket ya está anulado.",
+    );
+    expect(CATALOGO_DE_TEXTOS["ventas.error.devolucion_previa_por_otro_medio"].porDefecto).toBe(
+      "Ya se devolvió una parte por otro medio. Devolvé el resto con «Devolver», en la ficha del ticket, y después anulalo.",
     );
     expect(CATALOGO_DE_TEXTOS["ventas.error.venta_a_cero_a_cuenta"].porDefecto).toBe(
       "No se puede cargar a cuenta una venta de $0.",

@@ -1,0 +1,10 @@
+{
+  "id": "DEC-VEN-195",
+  "fecha": "2026-12-31",
+  "quien": "padre",
+  "tipo": "CLIENTE",
+  "estado": "CONFIRMADA",
+  "decision": "Anular un ticket cobrado con parte devuelta por un medio con que no se cobró dice qué pasó y cómo seguir (devolver el resto y después anular), no el genérico.",
+  "que_cambia": "Solo el aviso: anular sigue sin repartir el resto. SUPUESTO: la redacción, pendiente de la hoja del dueño.",
+  "donde": "Orquestador 31/12/2026, hallazgo de Diseño sobre #1668. src/capacidades/vocabulario/catalogo-ventas.ts"
+}
