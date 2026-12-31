@@ -72,7 +72,7 @@ function sinFactura(o: Partial<VentaSinFactura> = {}): Resultado {
   };
 }
 
-async function compensarSinFactura(primera: Resultado) {
+async function compensarSinFactura(primera: Resultado, antesDeTocar?: () => void) {
   const compensar = vi
     .fn<(pedido: unknown) => Promise<Resultado>>()
     .mockResolvedValueOnce(primera)
@@ -93,6 +93,8 @@ async function compensarSinFactura(primera: Resultado) {
     await campo.fill("700");
   }
   const boton = page.getByRole("button", { name: "Compensar", exact: true });
+  await expect.element(boton).toBeEnabled();
+  antesDeTocar?.();
   tocar(boton);
   await expect.element(page.getByText(MENSAJE)).toBeVisible();
   return { compensar, boton };
@@ -148,4 +150,27 @@ describe("Compensar una venta sin factura", () => {
       await page.viewport(390, 844);
     }
   });
+
+  it.each([390, 360])(
+    "en %i px ningún acceso queda donde estaba «Compensar»: el segundo toque de un doble toque no sale de la hoja",
+    async (ancho) => {
+      try {
+        await page.viewport(ancho - 32, 844);
+        const compensar = () => page.getByRole("button", { name: "Compensar", exact: true });
+        let antes: DOMRect | undefined;
+        await compensarSinFactura(sinFactura(), () => {
+          antes = compensar().element().getBoundingClientRect();
+        });
+        const enlace = page
+          .getByRole("link", { name: "Facturar", exact: true })
+          .element()
+          .getBoundingClientRect();
+        expect(antes).toBeDefined();
+        expect(enlace.top).toBeGreaterThanOrEqual(antes?.bottom ?? Infinity);
+        expect(enlace.top).toBeGreaterThan(compensar().element().getBoundingClientRect().bottom);
+      } finally {
+        await page.viewport(390, 844);
+      }
+    },
+  );
 });

@@ -25,7 +25,7 @@ import {
 } from "./modelo-de-compensar";
 import { ResultadoDeCompensar } from "./ResultadoDeCompensar";
 import {
-  RechazoDeCompensar,
+  SalidaDeLaVentaSinFactura,
   useVentaSinFactura,
   type VentaSinFactura,
 } from "./VentaSinFactura.cliente";
@@ -123,9 +123,7 @@ export function PantallaDeCompensar({
       />
       <ResultadoDeCompensar hoja={hoja} aCobrar={aCobrar} aPagar={aPagar} textos={textos} />
       {estado.desiguales ? <p role="status">{textos.ladosDesiguales}</p> : null}
-      {envio.estado.tipo === "rechazado" ? (
-        <RechazoDeCompensar error={envio.estado.rechazo} venta={sinFactura} textos={textos} />
-      ) : null}
+      {envio.estado.tipo === "rechazado" ? <ErrorDeRespuesta error={envio.estado.rechazo} /> : null}
       {inesperado === null ? null : <ErrorDeRespuesta error={inesperado} />}
       <div className={estilos["acciones"]}>
         <EnlaceDeAccion href={hrefDeLaFicha} variante="secundaria">
@@ -144,6 +142,13 @@ export function PantallaDeCompensar({
           {textos.compensar}
         </Boton>
       </div>
+      {envio.estado.tipo === "rechazado" ? (
+        <SalidaDeLaVentaSinFactura
+          error={envio.estado.rechazo}
+          venta={sinFactura}
+          textos={textos}
+        />
+      ) : null}
       {vigentes.length === 0 ? null : (
         <section>
           <h2>{textos.hechas}</h2>

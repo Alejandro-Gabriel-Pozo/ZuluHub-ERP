@@ -3,7 +3,6 @@
 import { useCallback, useState } from "react";
 import type { ErrorPublico, Respuesta } from "../../../../../src/capacidades/experiencia/respuesta";
 import { EnlaceDeAccion } from "../../componentes/EnlaceDeAccion";
-import { ErrorDeRespuesta } from "../../patrones/ErrorDeRespuesta";
 import { Texto } from "../../primitivas/Texto";
 import { direccionDeEmitirDesdeUnTicket } from "../facturacion/filtros-del-listado";
 import type { TextosDeCompensar } from "./textos-de-compensar";
@@ -39,37 +38,35 @@ export function useVentaSinFactura<H extends object>(
   return { mandar, sinFactura };
 }
 
-/** El rechazo de «Compensar»: el aviso de siempre y, si es por una venta sin factura, el acceso que la persona puede abrir o a quién pedírselo. */
-export function RechazoDeCompensar({
+/**
+ * Cómo seguir cuando el rechazo es por una venta sin factura: el acceso que la persona puede abrir o a quién pedírselo. Va DEBAJO de los botones, nunca donde estaba «Compensar».
+ * Previene: que el segundo toque de un doble toque caiga en «Facturar», se vaya de la hoja y borre los importes sin que se lea el aviso.
+ */
+export function SalidaDeLaVentaSinFactura({
   error,
   venta,
   textos,
 }: Readonly<{ error: ErrorPublico; venta: VentaSinFactura | null; textos: TextosDeCompensar }>) {
-  const suya = venta !== null && venta.error.clave === error.clave ? venta : null;
+  if (venta === null || venta.error.clave !== error.clave) return null;
   const destino =
-    suya === null
-      ? null
-      : suya.facturarTicketId !== null
-        ? { href: direccionDeEmitirDesdeUnTicket(suya.facturarTicketId), rotulo: textos.facturar }
-        : suya.verComprobanteId !== null
-          ? {
-              href: `/facturacion/comprobantes/${encodeURIComponent(suya.verComprobanteId)}`,
-              rotulo: textos.verComprobante,
-            }
-          : null;
+    venta.facturarTicketId !== null
+      ? { href: direccionDeEmitirDesdeUnTicket(venta.facturarTicketId), rotulo: textos.facturar }
+      : venta.verComprobanteId !== null
+        ? {
+            href: `/facturacion/comprobantes/${encodeURIComponent(venta.verComprobanteId)}`,
+            rotulo: textos.verComprobante,
+          }
+        : null;
   return (
     <>
-      <ErrorDeRespuesta
-        error={error}
-        accion={
-          destino === null ? undefined : (
-            <EnlaceDeAccion href={destino.href} variante="secundaria">
-              {destino.rotulo}
-            </EnlaceDeAccion>
-          )
-        }
-      />
-      {suya?.pedile == null ? null : <Texto>{suya.pedile}</Texto>}
+      {venta.pedile === null ? null : <Texto>{venta.pedile}</Texto>}
+      {destino === null ? null : (
+        <div>
+          <EnlaceDeAccion href={destino.href} variante="secundaria">
+            {destino.rotulo}
+          </EnlaceDeAccion>
+        </div>
+      )}
     </>
   );
 }

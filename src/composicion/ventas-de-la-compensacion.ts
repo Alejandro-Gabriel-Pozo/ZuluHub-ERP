@@ -6,7 +6,11 @@ import {
   situacionSinAutorizar,
   type FiscalDb,
 } from "../modulos/fiscal/publico";
-import { crearRepositoriosDeVentas, ticketId as idDeTicket } from "../modulos/ventas/publico";
+import {
+  crearRepositoriosDeVentas,
+  DECLARACIONES_DE_CONSULTAS_DE_VENTAS,
+  ticketId as idDeTicket,
+} from "../modulos/ventas/publico";
 import { armarTicketsConComprobanteCargado } from "./tickets-con-comprobante-cargado";
 
 const NOMBRE_DE_LA_SITUACION = {
@@ -26,6 +30,7 @@ export function armarVentasDeLaCompensacion(
   const cargados = armarTicketsConComprobanteCargado(db);
   const comprobantes = crearLecturasDeComprobantes(db.withTables<FiscalDb>());
   return {
+    accionParaAbrirLaVenta: DECLARACIONES_DE_CONSULTAS_DE_VENTAS.ticketParaFacturar.accion,
     async primeraSinFactura(empresa, ticketIds) {
       if (ticketIds.length === 0) return null;
       // Siempre en el mismo orden: dos compensaciones con las mismas ventas no se traban entre sí.

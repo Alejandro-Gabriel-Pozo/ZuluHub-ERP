@@ -95,7 +95,7 @@ type ErrorPropio =
   | (Readonly<{
       error: "VENTA_SIN_FACTURA";
       /** El permiso que le falta a quien compensa para facturarla (no se le ofrece un acceso que rebota); `null` si la puede facturar. */
-      permisoQueFalta: "comprobantes.emitir" | "comprobantes.emitir_ventas_impagas" | null;
+      permisoQueFalta: ClaveAccion | null;
       /** Si puede abrir el comprobante intentado. */
       puedeVerComprobantes: boolean;
     }> &
@@ -252,15 +252,22 @@ export function armarCompensarCuentas<Tx extends TxDeCompensacion>(
                     ventasACompensar,
                   );
                   if (falta !== null) {
-                    const impagas = await puede("comprobantes.emitir_ventas_impagas");
+                    // En el orden en que rebotaría: facturar, abrir la venta y la venta a cuenta impaga.
+                    let permisoQueFalta: ClaveAccion | null = null;
+                    for (const accion of [
+                      "comprobantes.emitir",
+                      tx.ventasDeLaCompensacion.accionParaAbrirLaVenta,
+                      "comprobantes.emitir_ventas_impagas",
+                    ] as const) {
+                      if (!(await puede(accion)).ok) {
+                        permisoQueFalta = accion;
+                        break;
+                      }
+                    }
                     return err({
                       error: "VENTA_SIN_FACTURA",
                       ...falta,
-                      permisoQueFalta: !factura.ok
-                        ? "comprobantes.emitir"
-                        : impagas.ok
-                          ? null
-                          : "comprobantes.emitir_ventas_impagas",
+                      permisoQueFalta,
                       puedeVerComprobantes: (await puede("comprobantes.ver")).ok,
                     });
                   }

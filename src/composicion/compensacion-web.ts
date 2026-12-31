@@ -3,6 +3,8 @@ import {
   type ErrorPublico,
   type Respuesta,
 } from "../capacidades/experiencia/respuesta";
+import type { ClaveDeTexto } from "../capacidades/vocabulario/catalogo";
+import { claveDelNombreDeLaAccion } from "../capacidades/vocabulario/nombre-de-la-accion";
 import { texto } from "../capacidades/vocabulario/vocabulario";
 import type { ContextoOperativo } from "../contexto/contexto";
 import type {
@@ -112,7 +114,7 @@ function paraLaPantalla(
       falta === null
         ? null
         : texto({}, "cuenta_corriente.compensar.pedile_que_la_facture", {
-            permiso: texto({}, `roles.accion.${falta}`),
+            permiso: texto({}, claveDelNombreDeLaAccion(falta) as ClaveDeTexto),
           }),
   };
 }

@@ -24,6 +24,7 @@ import {
   type DependenciasDeFacturarTicketsWeb,
 } from "../../src/composicion/facturar-tickets-web";
 import { texto } from "../../src/capacidades/vocabulario/vocabulario";
+import { PERMISOS_DE_EMPRESA } from "../../src/capacidades/permisos/empresa";
 import {
   crearCobranzaACuenta,
   crearLecturasDeCobrarDeuda,
@@ -86,6 +87,8 @@ describe.skipIf(base === null)("ventas: facturar una venta a cuenta saldada", ()
   let exigirFactura = false;
   /** La empresa sin el módulo Facturación (para la compensación: no se le exige lo que no puede hacer). */
   let sinFacturacion = false;
+  /** Una acción que a quien compensa le falta (un rol propio recortado). */
+  let sinPermiso: string | null = null;
   let servicios: ReturnType<typeof crearConsultasDeServicio>;
   let transaccionesDeLaHoja: Transacciones<TxDeApp>;
 
@@ -111,6 +114,24 @@ describe.skipIf(base === null)("ventas: facturar una venta a cuenta saldada", ()
               ...(exigirFactura
                 ? {}
                 : { ventasDeLaCompensacion: { primeraSinFactura: () => Promise.resolve(null) } }),
+              ...(sinPermiso === null
+                ? {}
+                : {
+                    autorizacion: {
+                      ...tx.autorizacion,
+                      delActor: async (
+                        contexto: Parameters<typeof tx.autorizacion.delActor>[0],
+                      ) => {
+                        const actor = await tx.autorizacion.delActor(contexto);
+                        return {
+                          ...actor,
+                          acciones: Object.keys(PERMISOS_DE_EMPRESA).filter(
+                            (a) => a !== sinPermiso,
+                          ),
+                        };
+                      },
+                    },
+                  }),
               ...(sinFacturacion
                 ? {
                     autorizacion: {
@@ -1127,4 +1148,22 @@ describe.skipIf(base === null)("ventas: facturar una venta a cuenta saldada", ()
     );
     expect(await vigentes(ticketId)).toBe(0);
   });
+
+  it.each(["comprobantes.emitir", "ventas.ver", "comprobantes.emitir_ventas_impagas"])(
+    "sin «%s» no se ofrece facturar: se dice qué permiso falta",
+    async (accion) => {
+      exigirFactura = true;
+      sinPermiso = accion;
+      try {
+        const { clienteId, ticketId } = await venta();
+        expect((await intentarCompensar(clienteId, ticketId)).r).toMatchObject({
+          ok: false,
+          error: { error: "VENTA_SIN_FACTURA", permisoQueFalta: accion },
+        });
+      } finally {
+        exigirFactura = false;
+        sinPermiso = null;
+      }
+    },
+  );
 });

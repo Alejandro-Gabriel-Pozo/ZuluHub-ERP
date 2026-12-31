@@ -1,3 +1,4 @@
+import type { ClaveAccion } from "../../../capacidades/modulos/catalogo";
 import type { EmpresaId } from "../../../primitivas/identificadores/marca";
 
 /** El comprobante que está detrás de un cargo, tal como se nombra en la hoja de compensar. */
@@ -47,6 +48,8 @@ export type VentaSinFactura = Readonly<{
 
 /** Lo que compensar necesita saber de las ventas y sus facturas. Lo implementa la composición (ventas y fiscal), sobre la MISMA transacción. */
 export interface VentasDeLaCompensacion {
+  /** Lo que además de los permisos de facturar pide abrir «Facturar» de una venta: la acción de la consulta de ventas, tal cual. */
+  readonly accionParaAbrirLaVenta: ClaveAccion;
   /**
    * De esos tickets, el primero (en ese orden) sin factura autorizada por ARCA ni factura cargada a mano; `null` si todos la tienen. TOMA las filas de los tickets
    * (`FOR UPDATE`) hasta el fin de la transacción: facturar, anular o compensar el mismo ticket a la vez se turnan.
