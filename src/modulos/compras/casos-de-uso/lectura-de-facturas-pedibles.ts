@@ -27,6 +27,8 @@ export type LoPedibleDelProveedor = Readonly<{
   /** 0281: cómo está la cuenta del proveedor, sin ningún número. */
   cuentaBancaria: EstadoDeLaCuenta;
   /** `pedidoCerrado`: el número del pedido cerrado en el que ya se pidió, para avisarlo; `null` si no hubo. */
+  /** Solo al actualizar un pedido: su nota, para que el nuevo no salga sin ella. */
+  nota?: string;
   facturas: readonly (FacturaAbiertaDelProveedor &
     Readonly<{ pedidoCerrado: number | null; sugerido?: string }>)[];
 }>;
@@ -47,6 +49,7 @@ export function facturasPediblesDentro(
     if (!abiertas.ok) return abiertas;
     // Al actualizar un pedido solo van sus facturas, con lo que se había pedido (sin pasar de lo que se debe hoy).
     const suyas = new Map<string, string>();
+    let notaDeAntes: string | null = null;
     const { reemplaza } = entrada;
     if (reemplaza !== undefined) {
       const viejo = esUuid(reemplaza) ? await tx.pedidosDePago.porId(empresaId, reemplaza) : null;
@@ -60,6 +63,7 @@ export function facturasPediblesDentro(
       for (const l of vale ? await tx.pedidosDePago.lineasDe(empresaId, viejo.id) : []) {
         suyas.set(l.comprobanteId, l.importe);
       }
+      if (vale) notaDeAntes = viejo.nota;
     }
     const facturas: LoPedibleDelProveedor["facturas"][number][] = [];
     for (const factura of abiertas.valor) {
@@ -84,6 +88,7 @@ export function facturasPediblesDentro(
       proveedorNombre: nombres.get(entrada.proveedorId) ?? null,
       hayDestinatario: (await tx.pedidosDePago.destinatarioVigente(empresaId)) !== null,
       cuentaBancaria: await estadoDeLaCuentaDentro(tx, contexto, entrada.proveedorId),
+      ...(notaDeAntes === null ? {} : { nota: notaDeAntes }),
       facturas,
     });
   });

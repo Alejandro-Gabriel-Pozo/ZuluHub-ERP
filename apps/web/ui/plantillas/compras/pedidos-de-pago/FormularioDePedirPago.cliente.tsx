@@ -46,6 +46,8 @@ export type PropsDeFormularioDePedirPago = Readonly<{
   textos: TextosDePedirPago;
   /** El nombre del proveedor, para el aviso de archivos que pesan demasiado. */
   proveedor: string;
+  /** Al actualizar un pedido: la nota con la que arranca. */
+  notaInicial?: string | undefined;
 }>;
 
 const INICIAL: ResultadoDePedirPago = { estado: "INICIAL" };
@@ -64,6 +66,7 @@ export function FormularioDePedirPago({
   rutaDeVuelta,
   textos,
   proveedor,
+  notaInicial,
 }: PropsDeFormularioDePedirPago) {
   const router = useRouter();
   const [importes, setImportes] = useState<Readonly<Record<string, string>>>({});
@@ -72,7 +75,7 @@ export function FormularioDePedirPago({
       facturas.filter((f) => f.sugerido !== undefined).map((f) => [f.comprobanteId, true]),
     ),
   );
-  const [nota, setNota] = useState("");
+  const [nota, setNota] = useState(notaInicial ?? "");
   const envio = useFormularioConReintento(accion, INICIAL);
   const resultado = envio.resultado;
   const ruta = resultado.estado === "HECHO" ? resultado.ruta : null;

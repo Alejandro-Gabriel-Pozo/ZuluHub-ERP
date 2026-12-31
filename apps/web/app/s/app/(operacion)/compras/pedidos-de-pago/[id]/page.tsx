@@ -59,12 +59,7 @@ export default async function PaginaDelPedidoDePago({
         !anulado &&
         (correo === "FALLO" || correo === "REBOTADO" || correo === "SIN_ENVIAR" || paraResolver);
       // El correo no salió porque después se pagó algo (DEC-COM-282): se ofrece rehacerlo con el importe al día. El servidor vuelve a decidir.
-      const actualizable =
-        puede &&
-        reintentarAvisos &&
-        !anulado &&
-        correo === "FALLO" &&
-        pedido.dato.envios.at(-1)?.causa === "DEUDA_CAMBIADA";
+      const actualizable = puede && reintentarAvisos && pedido.dato.actualizable;
       return conTitulo(
         pedido.dato.etiqueta,
         <PantallaDeDetalleDePedido

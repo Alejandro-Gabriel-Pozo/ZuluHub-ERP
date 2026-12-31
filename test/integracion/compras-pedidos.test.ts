@@ -1010,11 +1010,56 @@ describe.skipIf(base === null)("compras: pedido de pago a Administración", () =
       expect(codigoDe(await actualizar("80.00", m.e.gerente, `${clave}-otra`))).toBe(
         "PEDIDO_DE_PAGO_YA_ANULADO",
       );
+      expect(
+        leido<{ actualizable: boolean }>(
+          await c.consultas.obtenerPedidoDePago(m.e.gerente, { pedidoId }),
+        ).actualizable,
+      ).toBe(false);
       // El nuevo sale: el pago es anterior a él.
       const nuevo = valorDe(await actualizar("80.00")).pedidoId;
       const correo = crearCorreoFalso();
       await manejadorCon(correo)(trabajoDe(m, nuevo), ahora);
       expect(correo.enviados()).toHaveLength(1);
+    });
+
+    it("C2: la ficha ofrece actualizar solo si queda qué pedir, y el formulario trae el importe y la nota de antes", async () => {
+      const armar = async (pago: string) => {
+        const { m, factura } = await listo();
+        const pedidoId = valorDe(
+          await enviar(m, [{ comprobanteId: factura, importe: "400.00" }], undefined, {
+            nota: "Pagar antes del viernes",
+          }),
+        ).pedidos[0]?.pedidoId as string;
+        valorDe(
+          await c.casos.declararPagoACuenta(
+            m.e.gerente,
+            pagoACuenta(m, {
+              medios: [{ medio: "TRANSFERENCIA", importe: pago }],
+              imputaciones: [{ comprobanteId: factura, importe: pago }],
+              delPedido: [{ pedidoId, esElPago: true }],
+            }) as never,
+          ),
+        );
+        await manejadorCon(crearCorreoFalso())(trabajoDe(m, pedidoId), ahora);
+        const ficha = leido<{ actualizable: boolean; proveedorId: string }>(
+          await c.consultas.obtenerPedidoDePago(m.e.gerente, { pedidoId }),
+        );
+        const pedible = leido<{ nota?: string; facturas: { sugerido?: string }[] }>(
+          await c.consultas.facturasPediblesDelProveedor(m.e.gerente, {
+            proveedorId: ficha.proveedorId,
+            reemplaza: pedidoId,
+          }),
+        );
+        return { actualizable: ficha.actualizable, pedible };
+      };
+      // Pagada entera (12.100): no hay importe que actualizar.
+      const entera = await armar("12100.00");
+      expect(entera.actualizable).toBe(false);
+      expect(entera.pedible.facturas).toEqual([]);
+      const parte = await armar("11800.00");
+      expect(parte.actualizable).toBe(true);
+      expect(parte.pedible.nota).toBe("Pagar antes del viernes");
+      expect(parte.pedible.facturas.map((f) => f.sugerido)).toEqual(["300.00"]);
     });
 
     it("un reintento tras un fallo pasajero, con un pago posterior, no manda el correo; un pago ANTERIOR al pedido no lo frena", async () => {

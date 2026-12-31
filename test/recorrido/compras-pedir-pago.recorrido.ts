@@ -546,4 +546,19 @@ describe.skipIf(base === null)("recorrido de «Pedir el pago»", () => {
     expect(await pagina.getByRole("checkbox").count()).toBe(0);
     expect(vigilante.tomar()).toEqual([]);
   });
+
+  it("sin el permiso de pedir pagos, la pantalla nombra el permiso que falta, también si se pierde con el formulario abierto (DEC-PAN-138)", async () => {
+    pagina = await contexto.newPage();
+    vigilante = await vigilar(pagina, HOST_DEL_RECORRIDO);
+    await ir(`/compras/proveedores/${proveedor}/pedir-pago`);
+    const c = mundo.mundo.dueno;
+    await c.query("begin");
+    await c.query("set local session_replication_role = replica");
+    await c.query("update membresia set rol = 'OPERADOR' where empresa_id = $1", [mundo.empresa]);
+    await c.query("commit");
+    await ir(`/compras/proveedores/${proveedor}/pedir-pago`);
+    await pagina.waitForLoadState("networkidle");
+    await pagina.getByText(/No tenés permiso.*pedi/i).waitFor();
+    expect(vigilante.tomar()).toEqual([]);
+  });
 });

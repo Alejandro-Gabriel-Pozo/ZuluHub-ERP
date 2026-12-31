@@ -95,6 +95,7 @@ export default async function PaginaDePedirElPago({
                   : actualizarPedidoAccion.bind(null, id, reemplaza, nuevaClaveDeCuenta())
               }
               facturas={facturasParaElegir(facturas)}
+              notaInicial={pedible.dato.nota}
               rutaDeVuelta={rutaDeLaFichaDelProveedor(id)}
               textos={
                 // Sin correo no se envía nada: el botón solo guarda el pedido.

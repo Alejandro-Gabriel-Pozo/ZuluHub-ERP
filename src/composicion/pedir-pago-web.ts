@@ -25,6 +25,8 @@ export type DependenciasDePedirPagoWeb = Readonly<{
 export type LoPedibleParaLaPantalla = Readonly<{
   proveedorNombre: string | null;
   hayDestinatario: boolean;
+  /** Solo al actualizar un pedido: su nota. */
+  nota?: string;
   /** `false`: el pedido se arma y no sale ningún correo. */
   porCorreo: boolean;
   /** Cómo está el CBU del proveedor, sin números: avisa antes de pedir. */
@@ -73,6 +75,7 @@ export function leerLoPedible(
       porCorreo: salida.hayDestinatario && d.envioConfigurado(),
       hayDestinatario: salida.hayDestinatario,
       cuentaBancaria: salida.cuentaBancaria,
+      ...(salida.nota === undefined ? {} : { nota: salida.nota }),
       facturas: salida.facturas.map((f) => ({
         comprobanteId: f.comprobanteId,
         tipo: f.tipo,
@@ -112,6 +115,8 @@ const CAMBIO_DE_OTRO: ReadonlySet<unknown> = new Set([
   "PEDIDO_DE_PAGO_YA_ANULADO",
   "PEDIDO_DE_PAGO_INVALIDO",
   "PEDIDO_DE_PAGO_FACTURA_NO_PEDIBLE",
+  // Entró un pago con el formulario abierto: se dice y la página muestra el importe nuevo.
+  "PEDIDO_DE_PAGO_EXCEDE_EL_SALDO",
 ]);
 
 const formaDeActualizar = forma.extend({ pedidoId: identificador });

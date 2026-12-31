@@ -274,4 +274,24 @@ describe.skipIf(base === null)("pedir el pago: composición web", () => {
     expect(r).toMatchObject({ ok: false, error: { clave: "error.fiscal_version_desactualizada" } });
     expect(await contar("pedido_de_pago", m)).toBe(1);
   });
+
+  it("actualizar pidiendo más de lo que hoy se debe (entró un pago) dice que los datos cambiaron", async () => {
+    const { m, factura } = await armar();
+    expect((await pedirElPago(dependencias(), m.e.gerente, pedidoDe(factura))).ok).toBe(true);
+    const { id } = (
+      await c.dueno.query<{ id: string }>("select id from pedido_de_pago where empresa_id = $1", [
+        m.e.empresa,
+      ])
+    ).rows[0] as { id: string };
+    await c.dueno.query(
+      "insert into envio_de_pedido (empresa_id, pedido_id, intento, resultado, motivo) values ($1, $2, 1, 'FALLO_DEFINITIVO', 'Lo que se debe de una factura del pedido cambió antes de enviarse')",
+      [m.e.empresa, id],
+    );
+    const r = await actualizarElPedido(dependencias(), m.e.gerente, {
+      ...pedidoDe(factura, "999999.00"),
+      pedidoId: id,
+    });
+    expect(r).toMatchObject({ ok: false, error: { clave: "error.fiscal_version_desactualizada" } });
+    expect(await contar("pedido_de_pago", m)).toBe(1);
+  });
 });

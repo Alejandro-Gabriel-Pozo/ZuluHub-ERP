@@ -28,12 +28,18 @@ const dependencias: DependenciasDePedirPagoWeb = {
   respuesta: dependenciasDeSesion.respuesta,
 };
 
-export function cargarLoPedible(
+export async function cargarLoPedible(
   contexto: ContextoOperativo,
   proveedorId: string,
   reemplaza?: string,
 ): Promise<Respuesta<LoPedibleParaLaPantalla>> {
-  return leerLoPedible(dependencias, contexto, proveedorId, reemplaza);
+  const r = await leerLoPedible(dependencias, contexto, proveedorId, reemplaza);
+  if (r.ok) return r;
+  // También al releer la pantalla después de un rechazo: el mensaje nombra el permiso que falta (DEC-PAN-138).
+  return {
+    ...r,
+    error: await errorConElPermisoQueFalta(contexto, r.error, ["pedidos_de_pago.enviar"]),
+  };
 }
 
 /** Si se ofrece pedir el pago: el permiso, haya o no correo (DEC-COM-276). Solo ayuda para mostrar: el servidor vuelve a decidir al leer y al enviar. */

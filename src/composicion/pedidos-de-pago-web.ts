@@ -58,6 +58,7 @@ export type PedidoParaLaFicha = PedidoParaLaLista &
     }>[];
     pagadas: Readonly<{ n: number; de: number }> | null;
     faltanLosDatos: boolean;
+    actualizable: boolean;
     /** El primer renglón de cada aviso, con las mismas palabras del mail. */
     avisos: readonly Readonly<{
       avisoId: string;
@@ -130,6 +131,7 @@ export function fichaDelPedidoDePago(
       nota: p.nota,
       motivoDeAnulacion: p.motivoDeAnulacion,
       faltanLosDatos: p.faltanLosDatos,
+      actualizable: p.actualizable,
       pagadas: p.pagadas,
       avisos: p.avisos.map((a) => ({
         avisoId: a.avisoId,

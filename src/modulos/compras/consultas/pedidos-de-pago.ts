@@ -17,6 +17,7 @@ import {
   facturasPediblesDentro,
   type LoPedibleDelProveedor,
 } from "../casos-de-uso/lectura-de-facturas-pedibles";
+import { sePuedeActualizar } from "../casos-de-uso/pedibilidad";
 
 export type { LoPedibleDelProveedor };
 
@@ -79,6 +80,8 @@ export type DetalleDePedido = PedidoDeLista &
     archivos: number;
     motivoDeAnulacion: string | null;
     envios: readonly EnvioDeDetalle[];
+    /** El correo no salió porque después se pagó algo y todavía queda qué pedir (DEC-COM-282). */
+    actualizable: boolean;
     /** Salió con «CBU pendiente» y la cuenta ya está confirmada: se ofrece mandar los datos de transferencia. */
     faltanLosDatos: boolean;
     /** Las facturas del pedido que cambiaron y si el aviso salió. */
@@ -286,7 +289,19 @@ export function armarConsultasDePedidosDePago(
               estado,
             });
           }
+          // Lo mismo que va a ofrecer el formulario: sin ninguna factura que pedir no hay importe que actualizar.
+          let actualizable = false;
+          if (espejoId === null && (await sePuedeActualizar(tx, contexto.empresaId, p.id))) {
+            const pedible = await facturasPediblesDentro(
+              tx,
+              contexto,
+              { proveedorId: p.proveedorId, reemplaza: p.id },
+              libro,
+            );
+            actualizable = pedible.ok && pedible.valor.facturas.length > 0;
+          }
           return ok({
+            actualizable,
             pagadas,
             avisos,
             faltanLosDatos,
