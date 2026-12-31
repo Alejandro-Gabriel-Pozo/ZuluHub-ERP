@@ -28,6 +28,8 @@ export type FacturaPedible = Readonly<{
   pendiente: string;
   /** El pedido cerrado en el que ya se pidió («PP-000001»); se avisa y se puede pedir igual. */
   pedidoCerrado?: string | null;
+  /** Al actualizar un pedido: la factura arranca elegida y con este importe. */
+  sugerido?: string;
 }>;
 
 export type ResultadoDePedirPago =
@@ -44,6 +46,8 @@ export type PropsDeFormularioDePedirPago = Readonly<{
   textos: TextosDePedirPago;
   /** El nombre del proveedor, para el aviso de archivos que pesan demasiado. */
   proveedor: string;
+  /** Al actualizar un pedido: la nota con la que arranca. */
+  notaInicial?: string | undefined;
 }>;
 
 const INICIAL: ResultadoDePedirPago = { estado: "INICIAL" };
@@ -62,11 +66,16 @@ export function FormularioDePedirPago({
   rutaDeVuelta,
   textos,
   proveedor,
+  notaInicial,
 }: PropsDeFormularioDePedirPago) {
   const router = useRouter();
   const [importes, setImportes] = useState<Readonly<Record<string, string>>>({});
-  const [elegidas, setElegidas] = useState<Readonly<Record<string, boolean>>>({});
-  const [nota, setNota] = useState("");
+  const [elegidas, setElegidas] = useState<Readonly<Record<string, boolean>>>(() =>
+    Object.fromEntries(
+      facturas.filter((f) => f.sugerido !== undefined).map((f) => [f.comprobanteId, true]),
+    ),
+  );
+  const [nota, setNota] = useState(notaInicial ?? "");
   const envio = useFormularioConReintento(accion, INICIAL);
   const resultado = envio.resultado;
   const ruta = resultado.estado === "HECHO" ? resultado.ruta : null;
@@ -88,7 +97,7 @@ export function FormularioDePedirPago({
   }, [huboError, resultado, router]);
 
   const marcadas = facturas.filter((f) => elegidas[f.comprobanteId] === true);
-  const importeDe = (f: FacturaPedible) => importes[f.comprobanteId] ?? f.pendiente;
+  const importeDe = (f: FacturaPedible) => importes[f.comprobanteId] ?? f.sugerido ?? f.pendiente;
   const listo = marcadas.length > 0 && marcadas.every((f) => esPositivo(importeDe(f)));
   return (
     <form

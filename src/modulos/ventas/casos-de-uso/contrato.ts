@@ -1,3 +1,4 @@
+import type { LecturaDeCuentaMostrada } from "./cuenta-mostrada";
 import type { ReglasDeEmpresa } from "../../../capacidades/permisos/empresa";
 import type { Auditoria } from "../../../puertos/auditoria";
 import type { CargaDeAutorizacion } from "../../../puertos/autorizacion";
@@ -36,6 +37,8 @@ export type TxDeVentas = LecturaDeEstados &
     /** El servicio de la sucursal (0119): lo que se abre y se cierra, y contra lo que se toma el pedido de una mesa. */
     servicios: RepositorioDeServicios;
     tickets: RepositorioDeTickets;
+    /** Si el cliente ya vio la cuenta: con eso, sacar algo pide permiso. */
+    cuentasMostradas: LecturaDeCuentaMostrada;
     /** El directorio de partes (clientes): al cerrar, el cliente que se carga al ticket se valida con su puerto (`parteParaOperacion`), en esta transacción. */
     partes: RepositoriosDeClientes["partes"];
     /** El puntero ticket → comprobante (E1, 0029). */

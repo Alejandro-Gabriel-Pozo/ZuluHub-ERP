@@ -65,12 +65,13 @@ const mismos = (a: readonly string[], b: readonly string[]): boolean => {
  * `CUENTA_CERRADA_SIN_CONSUMO`.
  */
 async function cerrar(
-  stock: DependenciasDeSalon["stock"],
+  dependencias: DependenciasDeSalon,
   tx: TxDeSalon,
   contexto: ContextoOperativo,
   persona: PersonaId,
   entrada: EntradaDeCerrarSinConsumo,
 ): Promise<R<SalidaDeCerrarSinConsumo>> {
+  const { stock } = dependencias;
   const { empresaId } = contexto;
   const ids = exigirUuid(entrada.cuentaId, ...entrada.lineasVistas);
   if (!ids.ok) return ids;
@@ -116,14 +117,20 @@ async function cerrar(
   for (const linea of vigentes) {
     const fila = await tx.envios.filaDeComanda(empresaId, linea.id);
     if (fila !== null && fila.envioId !== null) {
-      const anulado = await anularItemEnviadoEnTx(tx, contexto, persona, {
-        cuentaId: cuenta.id,
-        lineaId: linea.id,
-        cantidad: linea.cantidad,
-        motivo: motivo.valor,
-        avisoId: idDelAviso(contexto, cuenta.id, linea.id),
-        rotulo: rotulo.valor,
-      });
+      const anulado = await anularItemEnviadoEnTx(
+        tx,
+        contexto,
+        persona,
+        {
+          cuentaId: cuenta.id,
+          lineaId: linea.id,
+          cantidad: linea.cantidad,
+          motivo: motivo.valor,
+          avisoId: idDelAviso(contexto, cuenta.id, linea.id),
+          rotulo: rotulo.valor,
+        },
+        dependencias.reglas,
+      );
       if (!anulado.ok) return anulado;
       // La parte de un compartido que sigue en otra cuenta no deja aviso ni papel (ni se le pregunta qué pasó: se sigue haciendo).
       if (anulado.valor.trabajoId !== "") {
@@ -149,6 +156,7 @@ async function cerrar(
         cuentaId: cuenta.id,
         lineaId: linea.id,
         motivo: motivo.valor,
+        reglas: dependencias.reglas,
       });
       if (!anulada.ok) return anulada;
     }
@@ -156,6 +164,7 @@ async function cerrar(
   const anulada = await anularCuentaEnTx(tx, contexto, persona, {
     cuentaId: cuenta.id,
     motivo: motivo.valor,
+    reglas: dependencias.reglas,
   });
   if (!anulada.ok) return anulada;
   const liberada = await liberarLoQueDepende(tx, contexto, persona, cuenta.id);
@@ -183,7 +192,7 @@ export function armarSinConsumo(dependencias: DependenciasDeSalon) {
     cerrarSinConsumo: comando(
       accionesDeCaso(DECLARACIONES.cerrarSinConsumo),
       (tx, contexto, persona, entrada: EntradaDeCerrarSinConsumo) =>
-        cerrar(dependencias.stock, tx, contexto, persona, entrada),
+        cerrar(dependencias, tx, contexto, persona, entrada),
     ),
   };
 }

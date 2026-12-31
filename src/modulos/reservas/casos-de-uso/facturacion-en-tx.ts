@@ -87,6 +87,17 @@ export async function porFacturarDeLaEstadiaEnTx(
   ]);
 }
 
+/** Las noches pactadas que todavía no pasaron a la cuenta: qué producto es cada una y por cuánto. Ya se sabe que se van a poder facturar. */
+export async function nochesSinPasarEnTx(
+  tx: Pick<TxDeFacturacionDeEstadia, "renglonesPactados">,
+  contexto: ContextoOperativo,
+  estadiaId: string,
+): Promise<readonly Readonly<{ productoId: string; importe: string }>[]> {
+  return (await tx.renglonesPactados.vigentes(contexto.empresaId, estadiaId))
+    .filter((r) => r.liquidacionId === null)
+    .map((r) => ({ productoId: r.productoId, importe: r.importe }));
+}
+
 /** La facturación ya hecha con esa clave, o `null`. */
 export function facturacionDeEstadiaEnTx(
   tx: Pick<TxDeFacturacionDeEstadia, "facturacionDeEstadia">,

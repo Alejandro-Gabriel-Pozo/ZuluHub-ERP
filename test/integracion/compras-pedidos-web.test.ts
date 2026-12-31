@@ -86,6 +86,7 @@ describe.skipIf(base === null)("pedidos de pago: composición web", () => {
       facturas: [{ comprobanteId: factura, importe: "100.00" }],
     });
     expect(Object.keys(ficha.dato).sort()).toEqual([
+      "actualizable",
       "anulado",
       "avisos",
       "cerrado",
@@ -101,6 +102,7 @@ describe.skipIf(base === null)("pedidos de pago: composición web", () => {
       "paraResolver",
       "pedidoId",
       "proveedor",
+      "proveedorId",
       "registradoEn",
       "total",
     ]);
