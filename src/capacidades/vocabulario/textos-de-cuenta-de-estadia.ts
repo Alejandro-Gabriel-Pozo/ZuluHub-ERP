@@ -79,6 +79,6 @@ export const TEXTOS_DE_CUENTA_DE_ESTADIA = {
     // El permiso se puede dar a cualquier rol: se lo nombra como figura en «Roles», sin repetir el nombre.
     porDefecto: `El cobro de señas está apagado: se puede cobrar al salir, o pedile a quien tenga el permiso «${PERMISO_DE_SENAS}» que lo encienda en Cuenta → Configuración.`,
     largoMaximo: 200,
-    fuente: { decision: "DEC-RES-155" },
+    fuente: { decision: "DEC-RES-162" },
   },
 } as const;

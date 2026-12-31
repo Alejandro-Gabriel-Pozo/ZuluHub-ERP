@@ -1768,7 +1768,7 @@
     "porDefecto": "El cobro de señas está apagado: se puede cobrar al salir, o pedile a quien tenga el permiso «Encender o apagar el cobro de señas» que lo encienda en Cuenta → Configuración.",
     "largoMaximo": 200,
     "fuente": {
-      "decision": "DEC-RES-155"
+      "decision": "DEC-RES-162"
     }
   }
 }
