@@ -135,6 +135,8 @@ export type ErrorDeVentas =
   | "ANULACION_DE_VENTA_COMPENSADA"
   /** CC-5: una venta a cuenta de total 0 no existe (un cargo de cero no entra al libro): `venderACuenta` la rechaza antes de abrir nada, con o sin la confirmación de cortesía. */
   | "VENTA_A_CERO_A_CUENTA"
+  /** Falta `cortesias.dar` para una línea a $ 0: se distingue para nombrar el permiso en la pantalla (DEC-PAN-138). */
+  | "SIN_PERMISO_DE_CORTESIA"
   | "CUENTA_NO_ABIERTA"
   | "UNICO_PLATO_DE_LA_CUENTA"
   | "CUENTA_CERRADA"

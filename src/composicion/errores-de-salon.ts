@@ -11,6 +11,7 @@ import {
   errDelRechazo,
   type DependenciasDeRespuesta,
 } from "./a-respuesta";
+import { rechazoDeCortesia } from "./rechazo-de-cortesia";
 
 /**
  * De un error del salón al código público que sale a la pantalla «Mesas» (ADR-016). Lista de permitidos: solo cuatro errores del dominio tienen un texto propio, los que la maqueta
@@ -59,6 +60,7 @@ export const errorDeDividir = (error: unknown): unknown =>
   typeof error === "string" && MOTIVOS_DE_UNIR_QUE_NO_SON_DE_DIVIDIR.has(error) ? GENERICO : error;
 
 export function traducirErrorDeSalon(error: unknown): unknown {
+  if (error === "SIN_PERMISO_DE_CORTESIA") return rechazoDeCortesia();
   if (typeof error === "string") {
     if (Object.hasOwn(CON_TEXTO_PROPIO, error)) return { codigo: CON_TEXTO_PROPIO[error] };
     if (Object.hasOwn(CODIGOS_PUBLICOS, error) || error === DEFECTO_DE_LA_BASE) return error;
