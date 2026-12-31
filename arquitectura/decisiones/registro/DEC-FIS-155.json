@@ -1,0 +1,10 @@
+{
+  "id": "DEC-FIS-155",
+  "fecha": "2026-12-31",
+  "quien": "padre",
+  "tipo": "COMERCIAL",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "«Facturar antes de cobrar» es una fila de «Configuración», encendida de fábrica; rige solo si el plan la incluye. Apagada, gerente y administrador siguen facturando la venta a cuenta que se debe.",
+  "que_cambia": "SUPUESTO sobre lo decidido en DEC-FIS-097 y la cita 3. Cambiar la fila cuesta un renglón y sus pruebas.",
+  "donde": "Orquestador 31/12/2026. src/capacidades/planes/interruptores-del-negocio.ts"
+}

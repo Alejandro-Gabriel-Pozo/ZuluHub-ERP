@@ -11,5 +11,6 @@ export const PERMISOS_DE_LAS_FUNCIONES: Readonly<{
   [K in ClaveDeInterruptor]: Readonly<{ accion: (typeof INTERRUPTORES_DEL_NEGOCIO)[K]["accion"] }>;
 }> = {
   cobro_de_senas: { accion: "reservas.configurar_cobro_de_senas" },
+  facturar_antes_de_cobrar: { accion: "ventas.configurar" },
   conteo_ciego: { accion: "caja.configurar" },
 };

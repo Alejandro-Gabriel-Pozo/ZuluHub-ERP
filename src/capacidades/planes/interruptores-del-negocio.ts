@@ -16,6 +16,13 @@ export const INTERRUPTORES_DEL_NEGOCIO = {
     porDefecto: true,
     perilla: "cobro_de_senas",
   },
+  // «Facturar antes de cobrar» (DEC-FIS-097): encendida de fábrica; rige solo si además el plan la incluye. Apagarla no toca la venta a cuenta impaga (A-78, cita 3).
+  facturar_antes_de_cobrar: {
+    modulo: "ventas",
+    accion: "ventas.configurar",
+    porDefecto: true,
+    perilla: "facturar_antes_de_cobrar",
+  },
   // Arqueo ciego de la caja (DEC-AUD-015): apagado hasta que el negocio lo encienda.
   conteo_ciego: { modulo: "caja", accion: "caja.configurar", porDefecto: false, perilla: null },
 } as const satisfies Record<

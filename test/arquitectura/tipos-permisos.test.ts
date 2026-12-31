@@ -209,6 +209,7 @@ describe("tipos cerrados derivados del catálogo", () => {
       | "jornadas.cancelar_auditoria"
       | "jornadas.cerrar"
       | "ventas.ver"
+      | "ventas.configurar"
       | "cuentas.abrir"
       | "cuentas.agregar_linea"
       | "cuentas.cerrar"

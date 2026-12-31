@@ -48,6 +48,10 @@ export const TEXTOS_DEL_PERMISO_DE_FACTURAR_IMPAGAS = {
     undefined,
     { decision: "DEC-FIS-152" },
   ),
+  // El permiso de la opción «Facturar antes de cobrar» en «Configuración».
+  "roles.accion.ventas.configurar": nombreDeAccionDeRol("Configurar ventas", undefined, {
+    decision: "DEC-FIS-156",
+  }),
 } as const;
 
 export const TEXTOS_DE_FACTURAR_A_CUENTA = {

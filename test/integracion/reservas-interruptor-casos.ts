@@ -124,7 +124,11 @@ export function casosDelInterruptor(): void {
     });
 
     it("la base solo deja agregar la de la empresa propia y de la lista, firmada, sin editar ni borrar", async () => {
-      expect(CLAVES_DE_INTERRUPTOR).toEqual(["cobro_de_senas", "conteo_ciego"]);
+      expect(CLAVES_DE_INTERRUPTOR).toEqual([
+        "cobro_de_senas",
+        "facturar_antes_de_cobrar",
+        "conteo_ciego",
+      ]);
       valorDe(await cambiar(otra.gerente, false, 0));
       const alta = (empresa: string, clave: string, persona: string, numero = 1) =>
         sql`insert into interruptor_de_empresa (id, empresa_id, clave, numero, encendido, cambiado_por)
