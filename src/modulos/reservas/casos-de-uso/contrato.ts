@@ -5,6 +5,7 @@ import type { RepositorioDeFacturaT } from "../persistencia/repositorio-de-factu
 import type { ReglasDeEmpresa } from "../../../capacidades/permisos/empresa";
 import type { RepositorioDeProductos } from "../../catalogo/publico";
 import type { TxDeClientes } from "../../clientes/publico";
+import type { LecturasDeComprobantes, LecturasDeFacturasParaCargar } from "../../fiscal/publico";
 import type { Auditoria } from "../../../puertos/auditoria";
 import type { CargaDeAutorizacion } from "../../../puertos/autorizacion";
 import type { Transacciones } from "../../../puertos/transacciones";
@@ -51,6 +52,9 @@ export type TxDeReservas = LecturaDeEstados &
     pendientesDeFacturar: RepositorioDePendientesDeFacturar;
     facturasT: RepositorioDeFacturaT;
     senasFacturadas: RepositorioDeSenasFacturadas;
+    /** Fiscal, de solo lectura: lo que cada factura de la estadía dejó a cuenta corriente y lo que sus notas de crédito le sacaron (lo usa la salida). */
+    lecturasDeFacturasParaCargar: Pick<LecturasDeFacturasParaCargar, "deLaFactura">;
+    lecturas: Pick<LecturasDeComprobantes, "paraVigencia" | "notasQueCitanA">;
     retencionesFacturadas: RepositorioDeFacturasDeRetencion;
     /** La lista de precios (módulo `tarifas`), para que el precio por tarifa lo calcule el servidor en la misma transacción (`cotizarEnTx`). */
     tarifas: TxDeTarifas["tarifas"];

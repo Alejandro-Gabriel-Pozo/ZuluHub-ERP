@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { salirIgual } from "./reservas-apoyo";
 import { readFile } from "node:fs/promises";
 import pg from "pg";
 import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
@@ -80,7 +81,7 @@ describe.skipIf(base === null)("consumos a la habitación", () => {
   });
   const vender = (p: ReturnType<typeof pedido>, contexto: ContextoOperativo = e.gerente) =>
     m.casos.venderALaHabitacion(contexto, p);
-  const salir = (estadiaId: string) => h.casos.registrarSalida(e.gerente, { estadiaId });
+  const salir = (estadiaId: string) => salirIgual(h.casos, e.gerente, estadiaId);
   const anular = (venta: { ticketId: string; ejemplarId: string }) =>
     m.casos.anularTicket(e.gerente, {
       ticketId: venta.ticketId,
@@ -763,6 +764,24 @@ describe.skipIf(base === null)("consumos a la habitación", () => {
         expect(anulacion.error).toBe("ESTADIA_NO_EN_CASA");
         expect(await h.cuentaDe(estadia)).toEqual({ cuentas: 1, cargos: 1, saldo: "1000.00" });
         expect(t).toEqual({ estado: "EMITIDO" });
+      }
+    }
+  });
+
+  it("un consumo a la vez que la salida con saldo: o entra y la salida vuelve a preguntar con el nuevo importe, o sale primero y el consumo no entra", async () => {
+    for (let vuelta = 0; vuelta < 3; vuelta += 1) {
+      const estadia = await estadiaEnCasa();
+      valorDe(await vender(pedido(estadia)));
+      const [venta, salida] = await Promise.all([
+        vender(pedido(estadia)),
+        h.casos.registrarSalida(e.gerente, { estadiaId: estadia, saldoVisto: "1000.00" }),
+      ]);
+      if (salida.ok) {
+        expect(venta.ok).toBe(false);
+        expect(await h.cuentaDe(estadia)).toEqual({ cuentas: 1, cargos: 1, saldo: "1000.00" });
+      } else {
+        valorDe(venta);
+        expect(salida.error).toEqual({ codigo: "SALIDA_CON_SALDO", saldo: "2000.00" });
       }
     }
   });

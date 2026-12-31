@@ -14,10 +14,10 @@ import {
   cancelarLaHabitacion,
   marcarQueNoSePresento,
   registrarLaEntrada,
-  registrarLaSalida,
   verLaReserva,
   type ReservaParaLaPantalla,
 } from "../../src/composicion/reserva-web";
+import { registrarLaSalida } from "../../src/composicion/salida-de-la-reserva-web";
 import {
   ajustarElPrecio,
   copiarElPrecio,
@@ -235,8 +235,13 @@ describe.skipIf(base === null)("reserva de la web", () => {
   ) => verLaReserva(dependencias, ctx, sucursal, reservaId);
   const entrada = (estadiaId: string, ctx = a.ctx(), sucursal = a.sucursal) =>
     registrarLaEntrada(d, ctx, sucursal, { estadiaId });
-  const salida = (estadiaId: string, ctx = a.ctx(), sucursal = a.sucursal) =>
-    registrarLaSalida(d, ctx, sucursal, { estadiaId });
+  // Como recepción: si la ventana avisa un saldo, se confirma con lo que se mostró.
+  const salida = async (estadiaId: string, ctx = a.ctx(), sucursal = a.sucursal) => {
+    const r = await registrarLaSalida(d, ctx, sucursal, { estadiaId });
+    if (r.ok || r.error.codigo !== "RESERVAS_SALIDA_SALDO_CAMBIO") return r;
+    const saldoVisto = r.error.parametros?.["saldo"];
+    return registrarLaSalida(d, ctx, sucursal, { estadiaId, saldoVisto });
+  };
   const noSePresento = (estadiaId: string, ctx = a.ctx(), sucursal = a.sucursal) =>
     marcarQueNoSePresento(d, ctx, sucursal, { estadiaId });
   const cancelar = (estadiaId: string, motivo: string, ctx = a.ctx(), sucursal = a.sucursal) =>

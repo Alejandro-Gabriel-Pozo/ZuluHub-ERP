@@ -2,10 +2,10 @@ import { describe, expect, it } from "vitest";
 import { CATALOGO_DE_TEXTOS, type ClaveDeTexto } from "../vocabulario/catalogo";
 import { marcadoresDe } from "../vocabulario/vocabulario";
 import { CODIGOS_PUBLICOS } from "./respuesta";
-import { CLAVES_DE_ERRORES_DE_RESERVAS } from "./respuesta-de-reservas";
+import { CLAVES_DE_ERRORES_DE_RESERVAS, PARAMETROS_DE_RESERVAS } from "./respuesta-de-reservas";
 
 /**
- * Los códigos de las pantallas de Reservas: cada uno con SU texto aprobado (maqueta del 11/12/2026, DEC-RES-030) y mostrado como un aviso, sin marcadores. Previene: un código de Reservas
+ * Los códigos de las pantallas de Reservas: cada uno con SU texto aprobado (maqueta del 11/12/2026, DEC-RES-030) y mostrado como un aviso, con los marcadores que declara. Previene: un código de Reservas
  * con el texto de otro, sin texto, o con un marcador que nadie reemplaza.
  */
 describe("códigos públicos de Reservas", () => {
@@ -20,6 +20,8 @@ describe("códigos públicos de Reservas", () => {
       RESERVAS_CLIENTES_DISTINTOS: "reservas.error.clientes_distintos",
       RESERVAS_SENA_SUPERA: "reservas.error.sena_supera",
       RESERVAS_SENA_CAMBIO: "reservas.error.sena_cambio",
+      RESERVAS_SALIDA_SALDO_CAMBIO: "reservas.error.salida_saldo_cambio",
+      RESERVAS_SALIDA_CON_SALDO: "reservas.error.salida_con_saldo",
       RESERVAS_DESHACER_CON_PERMISO: "reservas.error.deshacer_con_permiso",
       RESERVAS_DESHACER_OCUPADA: "reservas.error.deshacer_ocupada",
       RESERVAS_DESHACER_SENA: "reservas.error.deshacer_sena",
@@ -76,13 +78,16 @@ describe("códigos públicos de Reservas", () => {
     );
   });
 
-  it("todo código está en la tabla pública, como aviso, y su texto no lleva marcadores", () => {
+  it("todo código está en la tabla pública, como aviso, y sus marcadores son los que declara", () => {
     for (const [codigo, clave] of Object.entries(CLAVES_DE_ERRORES_DE_RESERVAS)) {
       expect(CODIGOS_PUBLICOS[codigo as keyof typeof CODIGOS_PUBLICOS]).toMatchObject({
         clave,
         presentacion: "AVISO",
       });
-      expect([...marcadoresDe(CATALOGO_DE_TEXTOS[clave].porDefecto)]).toEqual([]);
+      // Un marcador sin declarar saldría escrito tal cual: cada código declara los suyos.
+      expect([...marcadoresDe(CATALOGO_DE_TEXTOS[clave].porDefecto)]).toEqual(
+        codigo === "RESERVAS_SALIDA_SALDO_CAMBIO" ? [...PARAMETROS_DE_RESERVAS[codigo]] : [],
+      );
     }
   });
 });

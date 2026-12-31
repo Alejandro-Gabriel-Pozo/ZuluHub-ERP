@@ -31,6 +31,8 @@ export interface RepositorioDeFacturacionDeEstadia {
   ): Promise<Readonly<{ estadiaId: string; comprobanteId: string | null; huella: string }> | null>;
   /** Los cargos de esa cuenta que están en una facturación que sigue valiendo. */
   cargosConFactura(empresa: EmpresaId, cuentaId: string): Promise<ReadonlySet<string>>;
+  /** Los comprobantes de las facturaciones de la estadía que siguen valiendo. */
+  comprobantesVigentes(empresa: EmpresaId, estadiaId: string): Promise<readonly string[]>;
   insertar(empresa: EmpresaId, alta: AltaDeFacturacionDeEstadia): Promise<void>;
 }
 
@@ -64,6 +66,18 @@ export function crearRepositorioDeFacturacion(
         .where(sql<boolean>`facturacion_de_estadia_sigue_valiendo(f.empresa_id, f.id)`)
         .execute();
       return new Set(filas.map((f) => f.cargo_id));
+    },
+    async comprobantesVigentes(empresa, estadiaId) {
+      if (!ES_UUID.test(estadiaId)) return [];
+      const filas = await db
+        .selectFrom("facturacion_de_estadia as f")
+        .select("f.comprobante_id")
+        .where("f.empresa_id", "=", empresa)
+        .where("f.estadia_id", "=", estadiaId)
+        .where("f.comprobante_id", "is not", null)
+        .where(sql<boolean>`facturacion_de_estadia_sigue_valiendo(f.empresa_id, f.id)`)
+        .execute();
+      return filas.flatMap((f) => (f.comprobante_id === null ? [] : [f.comprobante_id]));
     },
     async insertar(empresa, alta) {
       const comunes = {

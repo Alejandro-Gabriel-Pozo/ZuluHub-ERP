@@ -17,6 +17,8 @@ export const CLAVES_DE_ERRORES_DE_RESERVAS = {
   RESERVAS_CLIENTES_DISTINTOS: "reservas.error.clientes_distintos",
   RESERVAS_SENA_SUPERA: "reservas.error.sena_supera",
   RESERVAS_SENA_CAMBIO: "reservas.error.sena_cambio",
+  RESERVAS_SALIDA_SALDO_CAMBIO: "reservas.error.salida_saldo_cambio",
+  RESERVAS_SALIDA_CON_SALDO: "reservas.error.salida_con_saldo",
   RESERVAS_DESHACER_CON_PERMISO: "reservas.error.deshacer_con_permiso",
   RESERVAS_DESHACER_OCUPADA: "reservas.error.deshacer_ocupada",
   RESERVAS_DESHACER_SENA: "reservas.error.deshacer_sena",
@@ -47,5 +49,10 @@ export const CLAVES_DE_ERRORES_DE_RESERVAS = {
   RESERVAS_DEMASIADAS_SUCURSALES: "reservas.error.demasiadas_sucursales",
   RESERVAS_DEMASIADOS_PRECIOS: "reservas.error.demasiados_precios",
 } as const satisfies Record<string, ClaveDeTexto>;
+
+/** Los marcadores del texto de cada código: sin ellos el código no sale (cae al genérico). */
+export const PARAMETROS_DE_RESERVAS = {
+  RESERVAS_SALIDA_SALDO_CAMBIO: ["saldo"],
+} as const satisfies Partial<Record<keyof typeof CLAVES_DE_ERRORES_DE_RESERVAS, readonly string[]>>;
 
 export type CodigoDeReservas = keyof typeof CLAVES_DE_ERRORES_DE_RESERVAS;

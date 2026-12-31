@@ -17,7 +17,7 @@ import {
   type ErrorPrevio,
 } from "./comun";
 import type { TxDeReservas } from "./contrato";
-import { bloquearCuentaYEstadia, saldoDeLaEstadia, superaElSaldo } from "./cuenta-en-tx";
+import { bloquearCuentaYEstadia, saldoDeLaEstadiaEnTx, superaElSaldo } from "./cuenta-en-tx";
 import { clienteParaCobrarEnTx, FICHA_NUEVA } from "./ficha-del-huesped";
 import { DECLARACIONES_DE_COBRO } from "./declaraciones-de-cobro";
 import { cobrosVigentesDeLaEstadiaEnTx } from "../consultas/cobros-en-tx";
@@ -173,21 +173,8 @@ export function armarRegistrarCobroDeEstadia<Tx extends TxDeCobroDeReservas, E>(
             if (!hallado.ok) return hallado;
             clienteId = hallado.valor;
           }
-          // Lo que falta pagar, ANTES de cobrar: la cuenta más las noches pactadas sin pasar, menos lo ya cobrado.
-          const enLaCuenta =
-            cuenta === null
-              ? "0.00"
-              : await tx.cuentasDeEstadia.sumaDeLosCargos(contexto.empresaId, cuenta.id);
-          const sinPasar = (
-            await tx.renglonesPactados.vigentes(contexto.empresaId, estadia.id)
-          ).filter((r) => r.liquidacionId === null);
-          // Lo que sigue cobrado, señas y pagos: sin lo anulado y sin lo devuelto.
-          const vigentes = await cobrosVigentesDeLaEstadiaEnTx(tx, contexto, {
-            estadiaId: estadia.id,
-            sucursalId: estadia.sucursalId,
-          });
-          const cobrados = (vigentes ?? []).map((c) => c.total.monto);
-          const saldo = saldoDeLaEstadia(enLaCuenta, sinPasar, cobrados);
+          // Lo que falta pagar, ANTES de cobrar.
+          const saldo = await saldoDeLaEstadiaEnTx(tx, contexto, estadia, cuenta);
           const sena = await d.sena.registrarEnTx(tx, contexto, persona, {
             clave: id,
             clienteId,

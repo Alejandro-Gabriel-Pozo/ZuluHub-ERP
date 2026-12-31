@@ -3,6 +3,7 @@ import { ofertasDeReservas } from "../../../../../../servidor/ofertas-de-reserva
 import {
   cargarLaFichaDelTitular,
   cargarLaReserva,
+  cargarLosSaldosAlSalir,
   cargarLosClientesDeLaReserva,
 } from "../../../../../../servidor/reserva-de-reservas";
 import { cargarLaCargaDeReserva, nuevaClaveDeReservas } from "../../../../../../servidor/reservas";
@@ -50,12 +51,13 @@ const ligar = (
   estadiaId: string,
   version: number,
   estado: EstadoDeLaTarjeta,
+  saldoVisto: string,
 ): AccionDeFormulario => {
   switch (accion) {
     case "entrada":
       return registrarEntradaAccion.bind(null, estadiaId);
     case "salida":
-      return registrarSalidaAccion.bind(null, estadiaId);
+      return registrarSalidaAccion.bind(null, estadiaId, saldoVisto);
     case "no_show":
       return marcarNoShowAccion.bind(null, estadiaId);
     case "cancelar":
@@ -123,12 +125,20 @@ export default async function PaginaDeLaReserva({
     // La ficha del documento se busca solo si se puede vincular y a alguna habitación le falta cliente.
     const faltaVincular =
       ofertas.editarEstadia && respuesta.dato.habitaciones.some((h) => !h.conCliente);
+    // Lo que queda sin cobrar en las habitaciones en la casa: se avisa al registrar la salida.
+    const saldosAlSalir = ofertas.registrarSalida
+      ? await cargarLosSaldosAlSalir(
+          contexto,
+          respuesta.dato.habitaciones.filter((h) => h.estado === "EN_CASA").map((h) => h.id),
+        )
+      : {};
+    const haySaldoAlSalir = Object.keys(saldosAlSalir).length > 0;
     // Solo si alguna habitación tiene algo por cobrar: la oferta nombra el primer permiso que falte (DEC-PAN-138).
     let cobro = null;
-    if (
-      respuesta.dato.habitaciones.some((h) => h.porCobrar) &&
-      (await cobroDeSenasEncendido(contexto))
-    ) {
+    const enElPlan =
+      (respuesta.dato.habitaciones.some((h) => h.porCobrar) || haySaldoAlSalir) &&
+      (await cobroDeSenasEncendido(contexto));
+    if (enElPlan) {
       cobro = await ofertaConNombreDelPermiso(contexto, "reservas.registrar_cobro");
       if (cobro.permitida) {
         cobro = await ofertaConNombreDelPermiso(contexto, "ingresos_de_dinero.registrar");
@@ -136,6 +146,8 @@ export default async function PaginaDeLaReserva({
     }
     const reserva = armarLaReserva(respuesta.dato, ofertas, {
       cobro,
+      saldosAlSalir,
+      cobroEnElPlan: enElPlan,
       productos: productos?.ok === true ? productos.dato.habitaciones : null,
       clientes,
       fichaDelTitular: faltaVincular
@@ -146,7 +158,9 @@ export default async function PaginaDeLaReserva({
     const modificar: Record<string, AccionesDeModificar> = {};
     for (const t of reserva.habitaciones.tarjetas) {
       const ligadas: Record<string, AccionDeFormulario> = {};
-      for (const b of t.botones) ligadas[b.accion] = ligar(b.accion, t.id, t.version, t.estado);
+      for (const b of t.botones) {
+        ligadas[b.accion] = ligar(b.accion, t.id, t.version, t.estado, b.saldo?.visto ?? "");
+      }
       acciones[t.id] = ligadas;
       // La estadía y la versión que se ve viajan ligadas (no en un campo): con otra versión en la base, el servidor rechaza sin pisar.
       const m = t.modificar;

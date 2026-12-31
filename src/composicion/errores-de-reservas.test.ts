@@ -193,3 +193,15 @@ describe("accionDeReservasDeLaEmpresa", () => {
     expect(r).toEqual({ ok: false, error: errorDeCodigo("CATALOGO_ACCION_NO_PERMITIDA") });
   });
 });
+
+describe("la salida con saldo sin cobrar", () => {
+  it("sale con su importe o, para quien no ve cuentas, sin él", () => {
+    expect(traducirErrorDeReservas({ codigo: "SALIDA_CON_SALDO", saldo: "200.00" })).toEqual({
+      codigo: "RESERVAS_SALIDA_SALDO_CAMBIO",
+      parametros: { saldo: "200.00" },
+    });
+    expect(traducirErrorDeReservas({ codigo: "SALIDA_CON_SALDO", saldo: null })).toEqual({
+      codigo: "RESERVAS_SALIDA_CON_SALDO",
+    });
+  });
+});

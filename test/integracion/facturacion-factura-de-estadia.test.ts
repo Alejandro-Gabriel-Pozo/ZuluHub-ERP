@@ -1,4 +1,5 @@
 import { ticketsPorCobranzaDeLaComposicion } from "../../src/composicion/cierre-de-caja";
+import { salirIgual } from "./reservas-apoyo";
 import { crearConsultasDeCaja } from "../../src/modulos/caja/publico";
 import { crearDevolucionDeCobroDeReservas } from "../../src/composicion/devolucion-de-cobro-de-reservas";
 import { crearAnulacionDeCobroDeReservas } from "../../src/composicion/anulacion-de-cobro-de-reservas";
@@ -641,6 +642,26 @@ describe.skipIf(base === null)("emitir la factura de una estadía (noches y cons
       ]);
     });
 
+    it("salida: lo facturado a la cuenta de una empresa no se le reclama al huésped; con una nota de crédito parcial avisa lo acreditado", async () => {
+      const p = await preparar();
+      const agencia = await empresaCliente(p);
+      await habilitar(p, agencia);
+      const aviso = async () =>
+        valorDe(await h.consultas.avisoDeSalida(p.e.gerente, { estadiaId: p.estadiaId }));
+      expect(await aviso()).toEqual({ saldo: "3000.00" });
+      const factura = await emitida(p, aCuenta(p, agencia));
+      // Todavía sin cargar en la cuenta (el trabajo no corrió): ya es deuda de la empresa.
+      expect(await aviso()).toBeNull();
+      await cargar(p, factura);
+      expect(await aviso()).toBeNull();
+      await autorizar(p, valorDe(await acreditar(p, factura, "100.00")).comprobanteId);
+      expect(await aviso()).toEqual({ saldo: "100.00" });
+      expect(await h.casos.registrarSalida(p.e.gerente, { estadiaId: p.estadiaId })).toEqual({
+        ok: false,
+        error: { codigo: "SALIDA_CON_SALDO", saldo: "100.00" },
+      });
+    });
+
     it("paga otro (una empresa): debe el total y la seña sigue siendo del huésped", async () => {
       const p = await preparar();
       await cobrarSena(p, "500.00");
@@ -710,7 +731,7 @@ describe.skipIf(base === null)("emitir la factura de una estadía (noches y cons
 
     it("lo cobrado al salir (un PAGO) se descuenta como cualquier cobro", async () => {
       const p = await preparar();
-      valorDe(await h.casos.registrarSalida(p.e.gerente, { estadiaId: p.estadiaId }));
+      valorDe(await salirIgual(h.casos, p.e.gerente, p.estadiaId));
       const cobroId = await cobrarSena(p, "500.00");
       const [cobro] = await m.filas("select tipo from cobro_de_reserva where id = $1", [cobroId]);
       expect(cobro?.["tipo"]).toBe("PAGO");
@@ -859,7 +880,7 @@ describe.skipIf(base === null)("emitir la factura de una estadía (noches y cons
       });
     };
     expect(await deshacer()).toEqual({ ok: false, error: "FACTURA_VIGENTE" });
-    valorDe(await h.casos.registrarSalida(p.e.gerente, { estadiaId: p.estadiaId }));
+    valorDe(await salirIgual(h.casos, p.e.gerente, p.estadiaId));
     expect(await deshacer()).toEqual({ ok: false, error: "FACTURA_VIGENTE" });
     expect(
       await m.contar("select count(*) as n from deshacer_de_estadia where estadia_id = $1", [

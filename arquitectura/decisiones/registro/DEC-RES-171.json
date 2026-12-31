@@ -1,0 +1,10 @@
+{
+  "id": "DEC-RES-171",
+  "fecha": "2026-12-31",
+  "quien": "padre",
+  "tipo": "CLIENTE",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Registrar la salida con saldo sin cobrar avisa y deja seguir: «Cobrar ahora» o «Registrar la salida igual», y la constancia guarda el saldo.",
+  "que_cambia": "SUPUESTOS: textos y permiso (el mismo de registrar la salida). No cuenta como saldo lo que quedó a cuenta corriente de una empresa.",
+  "donde": "Orquestador 31/12/2026, sobre el criterio del dueño «el sistema avisa y el negocio decide»."
+}

@@ -274,10 +274,11 @@ export async function registrarEntradaAccion(
 
 export async function registrarSalidaAccion(
   estadiaId: string,
+  saldoVisto: string,
   previo: ResultadoDeAccion,
 ): Promise<ResultadoDeAccion> {
   void previo;
-  return registrarLaSalidaDeLaEstadia(estadiaId);
+  return registrarLaSalidaDeLaEstadia(estadiaId, saldoVisto);
 }
 
 /** El «sí o no» de cargar consumos a la habitación; cada sentido pide su permiso en el servidor. */
