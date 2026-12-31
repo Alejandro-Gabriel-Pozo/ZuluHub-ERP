@@ -21,7 +21,17 @@ export async function cargarLosBloqueos(
   contexto: ContextoOperativo,
 ): Promise<Respuesta<BloqueosParaLaPantalla>> {
   const sucursal = await sucursalDeTrabajo(contexto);
-  return sucursal.ok ? verLosBloqueos(dependencias, contexto, sucursal.dato) : sucursal;
+  if (!sucursal.ok) return sucursal;
+  const lista = await verLosBloqueos(dependencias, contexto, sucursal.dato);
+  return lista.ok
+    ? lista
+    : {
+        ok: false,
+        error: await errorConElPermisoQueFalta(contexto, lista.error, [
+          "bloqueos.ver",
+          "habitaciones.ver",
+        ]),
+      };
 }
 
 /** Como `enLaSucursal`, pero un rechazo por permiso dice cuál de esos falta. */

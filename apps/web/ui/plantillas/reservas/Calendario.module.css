@@ -2,6 +2,7 @@
 .calendario {
   --borde-de-barra: 16px;
   --fila: 4rem;
+  --franja: 2.25rem;
   --columna-de-habitacion: 13.5rem;
   --columna-de-dia: 6.5rem;
 
@@ -444,15 +445,19 @@
   --texto-de-estado: var(--color-sobre-estadia-bloqueo);
 }
 
-/* Una reserva quedó bajo un bloqueo (0314): las reservas se achican y el bloqueo pasa a una franja debajo. */
+/* Una reserva quedó bajo un bloqueo (0314): la fila crece y el bloqueo va en una franja propia debajo, con alto para el dedo. */
+.habitacion:has(.pista[data-con-franja="si"]) {
+  height: calc(var(--fila) + var(--franja));
+}
+
 .pista[data-con-franja="si"] .barra {
-  top: 3px;
-  height: calc(var(--fila) - 26px);
+  top: 4px;
+  height: calc(var(--fila) - 12px);
 }
 
 .pista[data-con-franja="si"] .barra[data-bloqueo="si"] {
-  top: calc(var(--fila) - 21px);
-  height: 19px;
+  top: calc(var(--fila) - 4px);
+  height: var(--franja);
   font-size: var(--tipo-tamano-chico);
 }
 

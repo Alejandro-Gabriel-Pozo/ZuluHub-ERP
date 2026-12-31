@@ -449,6 +449,7 @@ describe("el catálogo comercial de módulos", () => {
           "estadias.registrar_salida": { capacidad: null, efecto: "COMPLETA_CIERRA" },
           "estadias.marcar_no_show": { capacidad: null, efecto: "COMPLETA_CIERRA" },
           "estadias.marcar_no_show_anticipado": { capacidad: null, efecto: "COMPLETA_CIERRA" },
+          "estadias.deshacer": { capacidad: null, efecto: "COMPLETA_CIERRA" },
           "estadias.cambiar_destino_de_sena": { capacidad: null, efecto: "COMPLETA_CIERRA" },
           "estadias.configurar_cancelacion": { capacidad: null, efecto: "CREA_AMPLIA" },
           "armados.ver": { capacidad: null, efecto: "LECTURA" },
@@ -528,7 +529,7 @@ describe("el catálogo comercial de módulos", () => {
     // Y 3 sobre lo que hizo otra persona en la caja (DEC-CAJ-173) y 1 de anular un consumo de habitación (DEC-AUD-014). Y 2 de cortesías de ventas (DEC-VEN-194) y 1 de encender el cobro de señas (DEC-RES-155).
     // Y 1 de ver «Para revisar» (DEC-AUD-020).
     expect(todas).toHaveLength(
-      32 + 10 + 47 + 44 + 56 + 17 + 5 + 11 + 10 + 49 + 8 + 2 + 1 + 3 + 1 + 2 + 1 + 1 + 1 + 1 + 1,
+      32 + 10 + 47 + 44 + 56 + 17 + 5 + 11 + 10 + 50 + 8 + 2 + 1 + 3 + 1 + 2 + 1 + 1 + 1 + 1 + 1,
     );
     expect(new Set(todas).size).toBe(todas.length);
   });
@@ -908,6 +909,7 @@ const EFECTOS_DE_EMPRESA = {
     "diferencias_de_compra.resolver",
     "estadias.cambiar_destino_de_sena",
     "estadias.cancelar",
+    "estadias.deshacer",
     "estadias.liquidar",
     "estadias.marcar_no_show",
     "estadias.marcar_no_show_anticipado",

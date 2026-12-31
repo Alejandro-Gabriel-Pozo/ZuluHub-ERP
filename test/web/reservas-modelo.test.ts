@@ -56,6 +56,7 @@ const TODAS: OfertasDeLaPantalla = {
   editarCliente: true,
   verCuenta: true,
   reprogramarEstadia: true,
+  deshacerEstadia: true,
 };
 const DOBLE: CapacidadDeLaLista = {
   maximoAdultos: 2,

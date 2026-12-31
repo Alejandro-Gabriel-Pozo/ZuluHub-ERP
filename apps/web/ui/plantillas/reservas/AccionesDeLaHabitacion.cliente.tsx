@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useId, useRef } from "react";
-import { Boton } from "../../componentes/Boton.cliente";
+import { useEffect, useId, useRef, useState } from "react";
+import { Campo } from "../../componentes/Campo";
 import { Casilla } from "../../componentes/Casilla";
+import { EnlaceDeAccion } from "../../componentes/EnlaceDeAccion";
 import { ErrorDeRespuesta } from "../../patrones/ErrorDeRespuesta";
 import type { AccionDeFormulario } from "../../patrones/FormularioDeAccion.cliente";
 import type {
@@ -13,38 +14,16 @@ import type {
 } from "./vista-de-la-reserva";
 import { useCambioDeEstado } from "./useCambioDeEstado";
 import { VentanaDeCancelarEstadia } from "./VentanaDeCancelarEstadia.cliente";
+import { VentanaDeReservas } from "./VentanaDeReservas.cliente";
 import estilos from "./Reserva.module.css";
 
 /** Las acciones de servidor de una habitación, ya ligadas por la página con su estadía (repetirlas es inocuo: el caso de uso devuelve lo ya hecho). Solo vienen las que la persona puede hacer. */
 export type AccionesLigadas = Readonly<Partial<Record<AccionDeLaHabitacion, AccionDeFormulario>>>;
 
-/** Un botón que manda su acción en cuanto se lo toca, no se vuelve a mandar mientras corre y muestra el rechazo del servidor debajo (con el mensaje general de siempre). */
-function BotonDeUnaAccion({
-  boton,
-  accion,
-}: Readonly<{ boton: BotonDeLaHabitacion; accion: AccionDeFormulario }>) {
-  const { error, enCurso, cambiar } = useCambioDeEstado(accion);
-  return (
-    <>
-      <Boton
-        variante={boton.accion === "no_show" ? "secundaria" : "primaria"}
-        alTocar={cambiar}
-        enviando={enCurso}
-      >
-        {boton.texto}
-      </Boton>
-      {error === null ? null : (
-        <div className={estilos["error"]}>
-          <ErrorDeRespuesta error={error} />
-        </div>
-      )}
-    </>
-  );
-}
-
 /**
- * Los botones de una habitación (maqueta v1 del dueño; DEC-RES-046): «Registrar entrada», «No se presentó», «Cancelar» (que abre su ventana con el motivo) y «Registrar salida». El modelo ya dejó
- * solo los que el estado y el permiso permiten; un botón sin su acción ligada no se dibuja (cierra, no abre). Tras ejecutar, el servidor vuelve a pedir la pantalla y la tarjeta cambia de estado.
+ * Los botones de una habitación (maqueta v1 del dueño; DEC-RES-046 y 162): «Registrar entrada», «No se presentó» y «Registrar salida» preguntan antes; «Cancelar» abre su ventana con el motivo y
+ * «Deshacer», la suya. El modelo ya dejó solo los que el estado y el permiso permiten; un botón sin su acción ligada no se dibuja (cierra, no abre). Tras ejecutar, el servidor vuelve a pedir la
+ * pantalla y la tarjeta cambia de estado.
  */
 export function AccionesDeLaHabitacion({
   titulo,
@@ -52,7 +31,7 @@ export function AccionesDeLaHabitacion({
   acciones,
   ventana,
 }: Readonly<{
-  /** «Habitación 101»: el título de la ventana de cancelar lo lleva. */
+  /** «Habitación 101»: el título de cada ventana lo lleva. */
   titulo: string;
   botones: readonly BotonDeLaHabitacion[];
   acciones: AccionesLigadas;
@@ -63,18 +42,100 @@ export function AccionesDeLaHabitacion({
       {botones.map((boton) => {
         const accion = acciones[boton.accion];
         if (accion === undefined) return null;
-        return boton.accion === "cancelar" ? (
-          <VentanaDeCancelarEstadia
+        const tituloDeLaVentana = `${boton.texto} · ${titulo}`;
+        if (boton.accion === "cancelar") {
+          return (
+            <VentanaDeCancelarEstadia
+              key={boton.accion}
+              titulo={tituloDeLaVentana}
+              accion={accion}
+              textos={ventana}
+            />
+          );
+        }
+        return boton.accion === "deshacer" ? (
+          <VentanaDeDeshacer
             key={boton.accion}
-            titulo={`${boton.texto} · ${titulo}`}
+            abrir={boton.texto}
+            titulo={tituloDeLaVentana}
+            boton={boton}
             accion={accion}
             textos={ventana}
           />
         ) : (
-          <BotonDeUnaAccion key={boton.accion} boton={boton} accion={accion} />
+          <VentanaDeReservas
+            key={boton.accion}
+            abrir={boton.texto}
+            varianteDeAbrir={boton.accion === "no_show" ? "secundaria" : "primaria"}
+            titulo={tituloDeLaVentana}
+            accion={accion}
+            confirmar={boton.texto}
+            cancelar={ventana.volver}
+            cerrar={ventana.cerrar}
+            completo
+            proposito="confirmar"
+            esperarAntesDeConfirmar
+          >
+            <p>{boton.pregunta}</p>
+          </VentanaDeReservas>
         );
       })}
     </div>
+  );
+}
+
+/** Lo que hay que anular antes está en la cuenta: la seña, la factura o lo cobrado al salir. */
+const RECHAZOS_QUE_SE_RESUELVEN_EN_LA_CUENTA: ReadonlySet<string> = new Set([
+  "RESERVAS_DESHACER_SENA",
+  "RESERVAS_DESHACER_CON_FACTURA",
+  "RESERVAS_DESHACER_CON_COBRO",
+]);
+
+/** «Deshacer · Habitación 101»: dice qué se deshace; el motivo se ofrece siempre y el servidor lo exige cuando lo deshecho no es propio (lo escrito se conserva). */
+function VentanaDeDeshacer({
+  abrir,
+  titulo,
+  boton,
+  accion,
+  textos,
+}: Readonly<{
+  abrir: string;
+  titulo: string;
+  boton: BotonDeLaHabitacion;
+  accion: AccionDeFormulario;
+  textos: TextosDeLaVentanaDeCancelar;
+}>) {
+  const [motivo, setMotivo] = useState("");
+  const { cuenta } = boton;
+  return (
+    <VentanaDeReservas
+      abrir={abrir}
+      titulo={titulo}
+      accion={accion}
+      confirmar={abrir}
+      cancelar={textos.volver}
+      cerrar={textos.cerrar}
+      completo
+      proposito="confirmar"
+      esperarAntesDeConfirmar
+      salidaDelRechazo={(codigo) =>
+        RECHAZOS_QUE_SE_RESUELVEN_EN_LA_CUENTA.has(codigo) && cuenta !== undefined ? (
+          <EnlaceDeAccion variante="secundaria" href={cuenta.href}>
+            {cuenta.texto}
+          </EnlaceDeAccion>
+        ) : null
+      }
+    >
+      <p>{boton.pregunta}</p>
+      <Campo
+        dato="motivo-de-deshacer-de-la-estadia"
+        etiqueta={textos.motivo}
+        nombre="motivo"
+        valor={motivo}
+        alCambiar={setMotivo}
+        autoComplete="off"
+      />
+    </VentanaDeReservas>
   );
 }
 

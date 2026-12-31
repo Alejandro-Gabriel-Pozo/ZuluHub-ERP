@@ -846,6 +846,28 @@ describe.skipIf(base === null)("emitir la factura de una estadía (noches y cons
     expect(await descontado(p)).toBe("500.00");
   });
 
+  it("con la factura de la estadía emitida no se deshace la entrada ni la salida, aunque la cuenta siga abierta", async () => {
+    const p = await preparar();
+    valorDe(await emitir(p.alFacturar, p.entrada()));
+    const deshacer = async () => {
+      const [fila] = await m.filas("select version from estadia where id = $1", [p.estadiaId]);
+      return h.casos.deshacerCambioDeEstadia(p.e.gerente, {
+        id: randomUUID(),
+        estadiaId: p.estadiaId,
+        versionEsperada: fila?.["version"] as number,
+        motivo: "Se registro la equivocada",
+      });
+    };
+    expect(await deshacer()).toEqual({ ok: false, error: "FACTURA_VIGENTE" });
+    valorDe(await h.casos.registrarSalida(p.e.gerente, { estadiaId: p.estadiaId }));
+    expect(await deshacer()).toEqual({ ok: false, error: "FACTURA_VIGENTE" });
+    expect(
+      await m.contar("select count(*) as n from deshacer_de_estadia where estadia_id = $1", [
+        p.estadiaId,
+      ]),
+    ).toBe(0);
+  });
+
   it("la pantalla abre sin receptor: la primera lectura manda solo la estadía", async () => {
     const p = await preparar();
     const respuesta = await verFacturaDeEstadia(
