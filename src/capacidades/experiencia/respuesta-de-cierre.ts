@@ -20,6 +20,7 @@ export const CLAVES_DE_ERRORES_DE_CIERRE = {
   CIERRE_FALTA_RECONOCER: "cierre.error.falta_reconocer",
   CIERRE_CAJA_EN_CIERRE: "cierre.error.caja_en_cierre",
   CIERRE_DATOS_CAMBIARON: "cierre.error.datos_cambiaron",
+  CIERRE_COBRO_SIN_CORRECCION: "cierre.error.cobro_sin_correccion",
   CIERRE_ACCION_NO_PERMITIDA: "cierre.error.accion_no_permitida",
   CIERRE_DIA_EN_CIERRE: "cierre.error.en_cierre",
   CIERRE_DIA_CERRADO: "cierre.error.cerrada",

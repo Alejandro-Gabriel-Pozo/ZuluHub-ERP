@@ -1,7 +1,6 @@
 import "server-only";
 import type { Respuesta } from "../../../src/capacidades/experiencia/respuesta";
 import {
-  anularUnPagoACuenta,
   anularUnaRetencion,
   aplicarUnAnticipo,
   cargarLaCuentaDelProveedor,
@@ -241,24 +240,6 @@ export async function registrarElAnticipoDelProveedor(
         retenciones: retencionesDe(datos),
         reparto: repartoDe(datos),
         ...cajaDe(datos),
-      }),
-    ),
-    ruta,
-  );
-}
-
-export async function anularElPagoACuentaDelProveedor(
-  pagoId: string,
-  clave: string,
-  ruta: string,
-  datos: FormData,
-): Promise<ResultadoDeCuenta> {
-  return terminar(
-    await conLaEmpresa((contexto) =>
-      anularUnPagoACuenta(dependencias, contexto, {
-        clave,
-        pagoId,
-        motivo: textoDe(datos, "motivo"),
       }),
     ),
     ruta,

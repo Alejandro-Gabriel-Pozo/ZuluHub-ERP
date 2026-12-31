@@ -222,6 +222,13 @@ export const CODIGOS_DE_ERROR_DE_COMPRAS = [
 ] as const;
 export type CodigoDeErrorDeCompras = (typeof CODIGOS_DE_ERROR_DE_COMPRAS)[number];
 
+/** Anular un pago cuya caja ya cerró: hay que elegir en qué caja abierta entra el efectivo (`porque` dice qué pasó; la sucursal y el importe son los del egreso). */
+export type ErrorDeDevolucion = Readonly<{
+  error: "DEVOLUCION_EN_CAJA";
+  porque: CodigoDeErrorDeCompras | "MODULO_NO_ACTIVO" | "MODULO_EN_SOLO_LECTURA" | "SIN_PERMISO";
+  sucursalId: string;
+  efectivo: string;
+}>;
 export type ErrorDeCompras =
   | ErrorDeAlcance
   | MotivoDeRechazo
@@ -248,6 +255,7 @@ export type ErrorDeCompras =
   | Readonly<{ error: "REMITO_YA_REGISTRADO"; recepcionId: string | null }>
   | Readonly<{ error: "COMPROBANTE_YA_REGISTRADO"; comprobanteId: string | null }>
   | Readonly<{ error: "COMPROBANTE_YA_PAGADO"; pagoId: string | null }>
+  | ErrorDeDevolucion
   /** La salida ya tiene una marca vigente: `marcaId` es la ganadora (`null` solo si lo dijo la base, que no sabe con quién choca). */
   | Readonly<{ error: "SALIDA_YA_MARCADA"; marcaId: string | null }>
   /** La factura tiene imputado un pago a cuenta (`pagoId` es el primero, por id): no se paga completa con `declararPago` hasta deshacerlo. */

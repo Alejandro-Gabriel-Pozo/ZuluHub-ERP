@@ -131,7 +131,7 @@ export {
   type CondicionDeIvaDeLaEmpresa,
 } from "./dominio/comprobante";
 export { MEDIOS_DE_PAGO, type MedioDePago } from "./dominio/pago";
-export type { ErrorDeCompras } from "./casos-de-uso/errores";
+export type { ErrorDeCompras, ErrorDeDevolucion } from "./casos-de-uso/errores";
 export {
   NIVELES_DE_COMPRA,
   NIVELES_ESTANDAR_DE_COMPRA,

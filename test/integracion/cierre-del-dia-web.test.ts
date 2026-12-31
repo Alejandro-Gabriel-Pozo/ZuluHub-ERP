@@ -571,13 +571,13 @@ describe.skipIf(base === null)("cierre del día de la web", () => {
     return { m, j, cobroId, anular, corregir, cerrarLaSesion, correcciones };
   };
 
-  it("un cobro ANULADO no admite «Corregir medio»: se rechaza avisando que cambió, la conciliación no se mueve y en «Cobros» sale anulado", async () => {
+  it("un cobro ANULADO no admite «Corregir medio»: se rechaza avisando que ya no se corrige, la conciliación no se mueve y en «Cobros» sale anulado", async () => {
     const x = await conIngresoConTarjeta();
     expect((await x.anular(12)).ok).toBe(true);
     await x.cerrarLaSesion();
     await dato(empezar(x.m, x.j));
 
-    expect(codigoDe(await x.corregir(46))).toBe("CIERRE_DATOS_CAMBIARON");
+    expect(codigoDe(await x.corregir(46))).toBe("CIERRE_COBRO_SIN_CORRECCION");
     expect(await x.correcciones()).toBe(0);
     const visto = await cargar(x.m, x.j);
     expect(visto.conciliacion?.lineas.map((l) => Number(l.correcciones))).toEqual(
@@ -663,7 +663,7 @@ describe.skipIf(base === null)("cierre del día de la web", () => {
     ["devuelta entera", "2500.00", "1000.00", true],
     ["devuelta en parte", "500.00", "3000.00", false],
   ])(
-    "un cobro con la plata %s no admite «Corregir medio»: avisa que cambió, la conciliación no se mueve y no ofrece el botón",
+    "un cobro con la plata %s no admite «Corregir medio»: avisa que ya no se corrige, la conciliación no se mueve y no ofrece el botón",
     async (_caso, devuelto, contado, anulado) => {
       const x = await conVentaEnEfectivo();
       const r = await x.devolver(devuelto);
@@ -671,8 +671,8 @@ describe.skipIf(base === null)("cierre del día de la web", () => {
       await x.cerrarLaSesion(contado);
       await dato(empezar(x.m, x.j));
 
-      expect(codigoDe(await x.corregir())).toBe("CIERRE_DATOS_CAMBIARON");
-      expect(codigoDe(await x.corregir())).toBe("CIERRE_DATOS_CAMBIARON");
+      expect(codigoDe(await x.corregir())).toBe("CIERRE_COBRO_SIN_CORRECCION");
+      expect(codigoDe(await x.corregir())).toBe("CIERRE_COBRO_SIN_CORRECCION");
       expect(await x.correcciones()).toBe(0);
       const visto = await cargar(x.m, x.j);
       expect(visto.conciliacion?.lineas.every((l) => Number(l.correcciones) === 0)).toBe(true);
@@ -724,7 +724,7 @@ describe.skipIf(base === null)("cierre del día de la web", () => {
     });
     if (!cerrada.ok) throw new Error("no cerró la caja");
     await dato(empezar(x.m, x.j));
-    expect(codigoDe(await x.corregir(46))).toBe("CIERRE_DATOS_CAMBIARON");
+    expect(codigoDe(await x.corregir(46))).toBe("CIERRE_COBRO_SIN_CORRECCION");
     expect(await x.correcciones()).toBe(0);
   });
 
@@ -742,9 +742,9 @@ describe.skipIf(base === null)("cierre del día de la web", () => {
       });
       expect(await abierta.correcciones()).toBe(1);
     } else {
-      expect([devuelta.ok, codigoDe(corregida)]).toEqual([true, "CIERRE_DATOS_CAMBIARON"]);
+      expect([devuelta.ok, codigoDe(corregida)]).toEqual([true, "CIERRE_COBRO_SIN_CORRECCION"]);
       expect(await abierta.correcciones()).toBe(0);
-      expect(codigoDe(await abierta.corregir(13))).toBe("CIERRE_DATOS_CAMBIARON");
+      expect(codigoDe(await abierta.corregir(13))).toBe("CIERRE_COBRO_SIN_CORRECCION");
     }
 
     const hecha = await conVentaEnEfectivo();
