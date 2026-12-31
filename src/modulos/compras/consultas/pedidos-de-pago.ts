@@ -17,6 +17,7 @@ import {
   facturasPediblesDentro,
   type LoPedibleDelProveedor,
 } from "../casos-de-uso/lectura-de-facturas-pedibles";
+import { sePuedeActualizar } from "../casos-de-uso/pedibilidad";
 
 export type { LoPedibleDelProveedor };
 
@@ -79,6 +80,8 @@ export type DetalleDePedido = PedidoDeLista &
     archivos: number;
     motivoDeAnulacion: string | null;
     envios: readonly EnvioDeDetalle[];
+    /** El correo no salió porque después se pagó algo y todavía queda qué pedir (DEC-COM-282). */
+    actualizable: boolean;
     /** Salió con «CBU pendiente» y la cuenta ya está confirmada: se ofrece mandar los datos de transferencia. */
     faltanLosDatos: boolean;
     /** Las facturas del pedido que cambiaron y si el aviso salió. */
@@ -179,7 +182,7 @@ export function armarConsultasDePedidosDePago(
     /** Lo que se puede pedir de un proveedor, para la pantalla. Guard `pedidos_de_pago.enviar` (no `ver`: es el paso previo a enviar) y alcance TODAS. */
     facturasPediblesDelProveedor(
       contexto: Parameters<Lector>[0],
-      entrada: Readonly<{ proveedorId: string }>,
+      entrada: Readonly<{ proveedorId: string; reemplaza?: string | undefined }>,
     ): Promise<RDeConsulta<LoPedibleDelProveedor>> {
       return leer(contexto, ["pedidos_de_pago.enviar"] as const, (tx) =>
         facturasPediblesDentro(tx, contexto, entrada, libro),
@@ -286,7 +289,19 @@ export function armarConsultasDePedidosDePago(
               estado,
             });
           }
+          // Lo mismo que va a ofrecer el formulario: sin ninguna factura que pedir no hay importe que actualizar.
+          let actualizable = false;
+          if (espejoId === null && (await sePuedeActualizar(tx, contexto.empresaId, p.id))) {
+            const pedible = await facturasPediblesDentro(
+              tx,
+              contexto,
+              { proveedorId: p.proveedorId, reemplaza: p.id },
+              libro,
+            );
+            actualizable = pedible.ok && pedible.valor.facturas.length > 0;
+          }
           return ok({
+            actualizable,
             pagadas,
             avisos,
             faltanLosDatos,

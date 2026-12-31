@@ -109,6 +109,7 @@ export type FacturaAbiertaDeLaConsulta = Readonly<{
   vencimientoDePago: string | null;
   pendiente: string;
   pagosImputados?: readonly string[] | undefined;
+  sugerido?: string | undefined;
   pedidoCerrado?: string | null | undefined;
 }>;
 
@@ -124,5 +125,6 @@ export function facturasParaElegir(facturas: readonly FacturaAbiertaDeLaConsulta
     pendiente: f.pendiente,
     pagosImputados: f.pagosImputados,
     pedidoCerrado: f.pedidoCerrado ?? null,
+    ...(f.sugerido === undefined ? {} : { sugerido: f.sugerido }),
   }));
 }
