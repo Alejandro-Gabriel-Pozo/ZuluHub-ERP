@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { errorDeCodigo } from "../../src/capacidades/experiencia/respuesta";
+import type * as DeshacerWeb from "../../src/composicion/deshacer-web";
 
 /**
  * «Deshacer» sin el permiso: quien tiene «Deshacer lo de otra persona…» pero ya no el de la acción que hizo recibe el nombre de ese permiso (DEC-PAN-138), según cómo se ve la habitación.
@@ -8,7 +9,7 @@ vi.mock("server-only", () => ({}));
 vi.mock("next/cache", () => ({ revalidatePath: () => undefined }));
 const mundo = vi.hoisted((): { acciones: string[] } => ({ acciones: [] }));
 vi.mock("../../src/composicion/deshacer-web", async (original) => ({
-  ...(await original<typeof import("../../src/composicion/deshacer-web")>()),
+  ...(await original<typeof DeshacerWeb>()),
   deshacerElCambioDeLaEstadia: () =>
     Promise.resolve({ ok: false, error: errorDeCodigo("SIN_PERMISO") }),
 }));
