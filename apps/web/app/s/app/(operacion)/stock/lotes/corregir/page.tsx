@@ -2,7 +2,7 @@ import { errorDeCodigo } from "../../../../../../../../../src/capacidades/experi
 import { pantallaDeOperacion } from "../../../../../../../pantallas/operacion";
 import { corregirLoteAccion } from "../../../../acciones-de-lotes";
 import { cargarLosLotes } from "../../../../../../../servidor/lotes-de-stock";
-import { puedeEnStock } from "../../../../../../../servidor/ofertas-de-stock";
+import { ofertaConNombreDelPermiso } from "../../../../../../../servidor/permisos-de-la-persona";
 import { ErrorDelDetalle } from "../../../../../../../ui/patrones/ErrorDelDetalle";
 import { FormularioDeCorregirLote } from "../../../../../../../ui/plantillas/stock/lotes/FormularioDeCorregirLote.cliente";
 import {
@@ -31,6 +31,7 @@ export default async function PaginaDeCorregirLote({ searchParams }: PropsDePagi
     if (lote === null || pedido.loteId === undefined) {
       return <ErrorDelDetalle error={errorDeCodigo("STOCK_ACCION_NO_PERMITIDA")} />;
     }
+    const oferta = await ofertaConNombreDelPermiso(contexto, "lotes.corregir");
     return (
       <>
         <PestanasDeStock pestanas={pestanasDeStock("lotes")} />
@@ -39,7 +40,8 @@ export default async function PaginaDeCorregirLote({ searchParams }: PropsDePagi
           codigo={lote.codigo}
           venceActual={lote.vence}
           hrefDeCancelar={hrefDeLotes(pedido.articuloId)}
-          puedeEnviar={await puedeEnStock(contexto, "lotes.corregir")}
+          puedeEnviar={oferta.permitida}
+          motivoSinPermiso={oferta.motivo ?? undefined}
         />
       </>
     );
