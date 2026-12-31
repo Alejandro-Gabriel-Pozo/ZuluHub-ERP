@@ -4,7 +4,7 @@ import type { CasosDeUsoDeCatalogo } from "../modulos/catalogo/publico";
 import { err } from "../primitivas/resultado/resultado";
 import { aRespuesta, aRespuestaDeExcepcion, type DependenciasDeRespuesta } from "./a-respuesta";
 import { leerElPedidoDeEstadoDeProducto } from "./entradas-de-estado-de-producto";
-import { traducirErrorDeCatalogo } from "./errores-de-catalogo";
+import { errorDeAlcanceDeLaFicha, traducirErrorDeCatalogo } from "./errores-de-catalogo";
 
 /**
  * Desactivar y reactivar un producto de la web (maqueta aprobada `productos.html`, botón del pie de la solapa «Datos»). Vive acá, y no en `apps/web`, para probarse con la base real sin levantar
@@ -46,7 +46,9 @@ export async function cambiarElEstadoDelProducto(
       ? await casos.reactivarProducto(contexto, { productoId })
       : await casos.desactivarProducto(contexto, { productoId });
     return aRespuesta(
-      hecho.ok ? hecho : err(traducirErrorDeCatalogo(hecho.error)),
+      hecho.ok
+        ? hecho
+        : err(errorDeAlcanceDeLaFicha(hecho.error) ?? traducirErrorDeCatalogo(hecho.error)),
       d.respuesta,
       (salida) => ({ productoId, yaEstaba: salida.yaEstaba }),
     );

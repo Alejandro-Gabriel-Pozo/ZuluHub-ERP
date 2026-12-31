@@ -1,4 +1,5 @@
 import "server-only";
+import { conElPermisoDeQuitar } from "./permiso-de-quitar";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import type { Respuesta } from "../../../src/capacidades/experiencia/respuesta";
@@ -280,7 +281,11 @@ export const liberarLaMesaDelSalon = (crudo: unknown) =>
 /** «Cerrar cuenta sin consumo» (`{ cuentaId, motivo, lineasVistas }`). */
 export const cerrarSinConsumoLaCuentaDelSalon = (crudo: unknown) =>
   enLaSucursal((contexto, sucursal) =>
-    cerrarLaCuentaSinConsumo(dependenciasDeSinConsumo, contexto, sucursal, crudo),
+    conElPermisoDeQuitar(
+      contexto,
+      "salon.cerrar_sin_consumo",
+      cerrarLaCuentaSinConsumo(dependenciasDeSinConsumo, contexto, sucursal, crudo),
+    ),
   );
 
 /** «Imprimir cuenta» (`{ cuentaId, claveIdempotencia }`). */
