@@ -18,6 +18,8 @@ export type EntradaDeCargoACuenta = Readonly<{
   fechaDeNegocio: FechaCivil;
   /** El motivo con el que quien cierra aprueba pasar el límite del cliente; solo cuenta si el cargo lo supera. */
   aprobacion?: Readonly<{ motivo: string }> | undefined;
+  /** Cuánto se pasaba del límite en lo que quien vende vio y confirmó (texto decimal en pesos); si ahora se pasa por más, no se carga. */
+  excesoConfirmado?: string | undefined;
 }>;
 
 /** Los motivos por los que la cuenta corriente no deja cargar (todos salen de ventas como el genérico: el negocio decide qué mostrar). */
@@ -25,6 +27,7 @@ export type ErrorDelCargoACuenta =
   | "CLIENTE_SIN_CUENTA_HABILITADA"
   | "CUENTA_SUSPENDIDA"
   | "EXCEDE_EL_LIMITE"
+  | "LIMITE_SIN_CONFIRMAR"
   /** Solo al cobrar: la venta ya tiene pagos aplicados en la cuenta del cliente; lo que falte se cobra desde su cuenta. */
   | "VENTA_CON_PAGOS_EN_CUENTA"
   | "CARGO_A_CUENTA_RECHAZADO";

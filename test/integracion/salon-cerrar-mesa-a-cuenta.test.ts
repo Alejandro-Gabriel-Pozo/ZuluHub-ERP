@@ -279,7 +279,7 @@ describe.skipIf(base === null)("salón: cerrar la mesa a cuenta", () => {
     const c = await cliente({ limite: "1500.00" });
     const resultados = await Promise.all([cerrar(x.cuenta, c), cerrar(y.cuenta, c)]);
     expect(resultados.filter((r) => r.ok)).toHaveLength(1);
-    expect(resultados.filter((r) => !r.ok)).toEqual([{ ok: false, error: "EXCEDE_EL_LIMITE" }]);
+    expect(resultados.filter((r) => !r.ok)).toEqual([{ ok: false, error: "LIMITE_SIN_CONFIRMAR" }]);
     expect(await asientos(c)).toHaveLength(1);
     const [perdedora] = [x, y].filter((_, i) => !(resultados[i] as { ok: boolean }).ok);
     expect(await estado((perdedora as { cuenta: string }).cuenta)).toBe("ABIERTA");
@@ -291,7 +291,7 @@ describe.skipIf(base === null)("salón: cerrar la mesa a cuenta", () => {
     const casos: ReadonlyArray<readonly [string, string]> = [
       [await cliente({ sinFicha: true }), "CLIENTE_SIN_CUENTA_HABILITADA"],
       [await cliente({ suspendida: true }), "CUENTA_SUSPENDIDA"],
-      [await cliente({ limite: "500.00" }), "EXCEDE_EL_LIMITE"],
+      [await cliente({ limite: "500.00" }), "LIMITE_SIN_CONFIRMAR"],
       [ajeno, "CLIENTE_NO_VALIDO"],
       [randomUUID(), "CLIENTE_NO_VALIDO"],
       ["no-es-un-id", "CLIENTE_NO_VALIDO"],

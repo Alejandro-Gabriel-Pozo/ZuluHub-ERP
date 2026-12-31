@@ -19,6 +19,8 @@ export function textosDeVenderACuenta(): TextosDeVenderACuenta {
     confirmar: texto({}, "cuenta_corriente.vender.cargar"),
     elegirOtroCliente: texto({}, "cuenta_corriente.vender.elegir_otro_cliente"),
     superaElLimite: texto({}, "cuenta_corriente.vender.supera_el_limite"),
+    // El importe lo pone la hoja con lo que dice el servidor.
+    sePasaEn: texto({}, "cuenta_corriente.vender.se_pasa_en"),
     sinPermisoParaAprobar: texto({}, "cuenta_corriente.vender.sin_permiso_para_aprobar"),
   };
 }

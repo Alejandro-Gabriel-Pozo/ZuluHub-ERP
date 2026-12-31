@@ -86,6 +86,8 @@
 }
 
 .tarjeta {
+  /* Para que los renglones sepan el ancho que les queda (ver `@container` abajo). */
+  container-type: inline-size;
   display: flex;
   flex-direction: column;
   gap: var(--espacio-2);
@@ -131,6 +133,13 @@
 
 .linea > .importe {
   text-align: right;
+}
+
+/* Con la letra grande en un celular angosto el número del comprobante y el importe no entran lado a lado: el importe baja a su renglón en vez de correr la página. `rem` crece con la letra. */
+@container (max-width: 14rem) {
+  .linea > .importe {
+    grid-column: 1 / -1;
+  }
 }
 
 /* El importe con su saldo corrido es largo: baja a su propio renglón para no dejar angosto el título. */

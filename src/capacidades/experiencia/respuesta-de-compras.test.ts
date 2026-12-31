@@ -24,6 +24,7 @@ describe("códigos públicos de compras", () => {
       COMPRAS_RESULTADO_DEMASIADO_GRANDE: "compras.exportacion.demasiado_grande",
       COMPRAS_GASTO_RUBRO_SIN_IMPORTE: "compras.gasto.rubro_sin_importe",
       COMPRAS_AJUSTE_CON_REINTEGRO: "compras.cuenta.error_ajuste_con_reintegro",
+      COMPRAS_REINTEGRO_SUPERA_EL_SALDO: "compras.cuenta.error_reintegro_supera_el_saldo",
       COMPRAS_FACTURA_NO_CORRESPONDE_AL_NIVEL: "compras.error.factura_no_corresponde_al_nivel",
       COMPRAS_CUIT_REQUERIDO: "compras.error.cuit_requerido",
       COMPRAS_CUIT_INVALIDO: "compras.error.cuit_invalido",

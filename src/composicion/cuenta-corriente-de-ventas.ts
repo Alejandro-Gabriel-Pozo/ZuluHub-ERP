@@ -24,6 +24,7 @@ const PIEZAS = [
   "notasAplicadas",
   "auditoria",
   "autorizacion",
+  "niveles",
 ] as const;
 
 /** La transacción que recibe el puerto es la de ventas; en la composición es SIEMPRE la `TxDeApp`. Sin las piezas de la ficha y del libro falla cerrado antes de escribir. */
@@ -42,6 +43,7 @@ const MOTIVOS_PROPIOS: readonly ErrorDelCargoDeVenta[] = [
   "CLIENTE_SIN_CUENTA_HABILITADA",
   "CUENTA_SUSPENDIDA",
   "EXCEDE_EL_LIMITE",
+  "LIMITE_SIN_CONFIRMAR",
 ];
 
 const codigoDelCargo = (error: ErrorDelCargoDeVenta): ErrorDelCargoACuenta =>
