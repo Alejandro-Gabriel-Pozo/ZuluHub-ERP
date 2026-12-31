@@ -1,0 +1,10 @@
+{
+  "id": "DEC-COM-300",
+  "fecha": "2026-12-31",
+  "quien": "padre",
+  "tipo": "CLIENTE",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Al anular un pago con su caja cerrada se elige la caja abierta donde entra el efectivo, se muestra cuánto es, y con el módulo Caja apagado no se anula.",
+  "que_cambia": "Textos nuevos y supuesto del módulo apagado, para la hoja del dueño. Construye A-116, grupo C punto 2.",
+  "donde": "Acta A-116 (dueño, 29/12/2026); Padre y Diseño, 31/12/2026."
+}

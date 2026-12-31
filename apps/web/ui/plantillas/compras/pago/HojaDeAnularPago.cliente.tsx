@@ -2,12 +2,16 @@
 
 import { AreaDeTexto } from "../../../componentes/AreaDeTexto";
 import { HojaDeAccionConMotivo } from "../../../patrones/HojaDeAccionConMotivo.cliente";
+import { useDevolucionEnCaja, type TextosDeDevolucion } from "./useDevolucionEnCaja.cliente";
 import { ANULAR_PAGO_INICIAL, type ResultadoDeAnularPago } from "./resultado-de-pago";
 
 export type PropsDeHojaDeAnularPago = Readonly<{
   /** `anularElPagoAccion` con el pago y la compra ya ligados (`.bind`): el id no viaja en el formulario. */
   accion: (previo: ResultadoDeAnularPago, datos: FormData) => Promise<ResultadoDeAnularPago>;
-  textos: Readonly<{ anular: string; motivo: string; cancelar: string; cerrar: string }>;
+  textos: Readonly<{ anular: string; motivo: string; cancelar: string; cerrar: string }> &
+    Partial<TextosDeDevolucion>;
+  /** Ya no se ofrece: sin botón, pero una hoja abierta sigue a la vista con su rechazo. */
+  sinAbrir?: boolean | undefined;
 }>;
 
 /**
@@ -15,7 +19,14 @@ export type PropsDeHojaDeAnularPago = Readonly<{
  * escribir el motivo y no se vuelve a tocar mientras envía. Repetir la anulación es seguro en el servidor (un pago ya anulado se rechaza sin escribir ni devolver el efectivo otra vez). Si salió bien recarga la ficha,
  * que ya muestra «Anulado»; si no, el error ya traducido (el genérico) queda en la hoja y la ficha de atrás se vuelve a leer (otra persona pudo anularlo antes, o la caja ya no está abierta). Mostrar no es autorizar.
  */
-export function HojaDeAnularPago({ accion, textos }: PropsDeHojaDeAnularPago) {
+export function HojaDeAnularPago({ accion, textos, sinAbrir }: PropsDeHojaDeAnularPago) {
+  const devolucion = useDevolucionEnCaja({
+    devolverElegirCaja: textos.devolverElegirCaja ?? "",
+    devolverSinCajas: textos.devolverSinCajas ?? "",
+    devolverOtraCaja: textos.devolverOtraCaja ?? "",
+    cajaDondeEntra: textos.cajaDondeEntra ?? "",
+    sinElegir: textos.sinElegir ?? "",
+  });
   return (
     <HojaDeAccionConMotivo
       accion={accion}
@@ -24,6 +35,9 @@ export function HojaDeAnularPago({ accion, textos }: PropsDeHojaDeAnularPago) {
       botonDeConfirmar={textos.anular}
       titulo={textos.anular}
       textos={{ cancelar: textos.cancelar, cerrar: textos.cerrar }}
+      sinAbrir={sinAbrir}
+      enLugarDelError={devolucion.enLugarDelError}
+      incompletoSegun={devolucion.incompleto}
       campo={({ valor, alCambiar }) => (
         <AreaDeTexto
           dato="motivo-de-anulacion-de-compra"

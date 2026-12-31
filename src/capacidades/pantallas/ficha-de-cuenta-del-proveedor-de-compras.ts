@@ -1,3 +1,4 @@
+import { textosDeLaDevolucionEnCaja } from "./textos-de-ficha-de-devolucion-en-caja";
 import type { ClaveAccion } from "../modulos/catalogo";
 import type { ClaveDeTexto } from "../vocabulario/catalogo";
 import { textoDelAvisoDeDiferencias } from "./fuente-del-aviso-de-diferencias";
@@ -231,6 +232,7 @@ export const FICHA_DE_CUENTA_DEL_PROVEEDOR_DE_COMPRAS = {
       usos: [`${USO}textos-de-cuenta.ts`],
       fuente: DE_LA_FICHA,
     },
+    ...textosDeLaDevolucionEnCaja(`${USO}textos-de-cuenta.ts`),
     "compras.cuenta.pendiente": { usos: [`${USO}textos-de-cuenta.ts`], fuente: DE_LA_FICHA },
     "compras.cuenta.pagos": { usos: [`${USO}textos-de-cuenta.ts`], fuente: DE_LA_FICHA },
     ...textoDelAvisoDeDiferencias(`${USO}textos-de-cuenta.ts`),
