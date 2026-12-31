@@ -14,6 +14,8 @@ export type PropsDeHojaDeMotivo = Readonly<{
   accion: AccionDeFormulario;
   /** El botón que abre la hoja y el que confirma: el mismo verbo («Anular la orden»). */
   boton: string;
+  /** La acción ya no se ofrece: sin botón, con la hoja abierta todavía a la vista. */
+  sinAbrir?: boolean | undefined;
   /** El título de la hoja («Anular la orden 13»). */
   titulo: string;
   textos: Readonly<{
@@ -38,7 +40,7 @@ const esElAviso = (r: ResultadoDeHoja): boolean =>
  * el motivo en blanco son los de `HojaDeAccionConMotivo`; acá solo el campo «Motivo» con su explicación y el paso de la acción de la orden (que redirige al salir bien y devuelve solo el error) a esa hoja.
  * El servidor vuelve a validar el motivo (largo y caracteres) y el permiso. Repetir el envío no duplica: cancelar y anular deciden por estado (`yaEstaba`).
  */
-export function HojaDeMotivo({ accion, boton, titulo, textos }: PropsDeHojaDeMotivo) {
+export function HojaDeMotivo({ accion, sinAbrir, boton, titulo, textos }: PropsDeHojaDeMotivo) {
   // Tras «Va a quedar en negativo», el siguiente envío lo confirma (al anular con parte usada). Cerrar la hoja olvida el aviso: `previo` vuelve a ser el inicial.
   const alServidor = async (previo: ResultadoDeHoja, datos: FormData): Promise<ResultadoDeHoja> => {
     if (esElAviso(previo)) datos.set("confirmar", "1");
@@ -49,6 +51,7 @@ export function HojaDeMotivo({ accion, boton, titulo, textos }: PropsDeHojaDeMot
     <HojaDeAccionConMotivo
       accion={alServidor}
       inicial={INICIAL}
+      sinAbrir={sinAbrir}
       botonDeAbrir={boton}
       botonDeConfirmar={boton}
       titulo={titulo}

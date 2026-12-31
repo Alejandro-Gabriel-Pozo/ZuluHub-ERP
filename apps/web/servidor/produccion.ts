@@ -95,9 +95,21 @@ export async function cancelarLaOrdenDeLaFicha(
   datos: FormData,
 ): Promise<ResultadoDeAccion> {
   return aLaFicha(
-    await conLaEmpresa((contexto) =>
-      cancelarLaOrden(dependencias, contexto, { ordenId, motivo: textoDe(datos, "motivo") }),
-    ),
+    await conLaEmpresa(async (contexto) => {
+      const r = await cancelarLaOrden(dependencias, contexto, {
+        ordenId,
+        motivo: textoDe(datos, "motivo"),
+      });
+      // Sin el permiso (lo perdió con la hoja abierta) se nombra cuál falta (DEC-PAN-138).
+      return r.ok
+        ? r
+        : {
+            ok: false as const,
+            error: await errorConElPermisoQueFalta(contexto, r.error, [
+              "transformaciones.cancelar",
+            ]),
+          };
+    }),
     ordenId,
   );
 }

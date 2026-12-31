@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-react";
 import { page, userEvent } from "vitest/browser";
+import { errorDeCodigo } from "../../../../../src/capacidades/experiencia/respuesta";
 import { texto } from "../../../../../src/capacidades/vocabulario/vocabulario";
 import { tocar, violacionesDeAccesibilidad } from "../../pruebas/ayudas";
 import type { AccionDeFormulario } from "../../patrones/FormularioDeAccion.cliente";
@@ -338,6 +339,24 @@ describe("la hoja de motivo", () => {
     await enviar();
     await vi.waitFor(() => expect(anular).toHaveBeenCalledTimes(2));
     expect(anular.mock.calls[1]?.[1].get("confirmar")).toBeNull();
+  });
+
+  it("perder el permiso con la hoja abierta: la hoja sigue a la vista con el rechazo, sin botón para volver a abrirla", async () => {
+    const sinPermiso: AccionDeFormulario = () =>
+      Promise.resolve({ error: errorDeCodigo("SIN_PERMISO") });
+    const vista = await render(pantalla(cerrada, PUEDE, ok, sinPermiso));
+    tocar(page.getByRole("button", { name: "Anular la orden" }));
+    const hoja = page.getByRole("dialog", { name: "Anular la orden 14" });
+    await userEvent.fill(page.getByLabelText("Motivo"), "x");
+    tocar(hoja.getByRole("button", { name: "Anular la orden" }));
+    await expect.element(hoja.getByText(/No tenés permiso/)).toBeVisible();
+    // La ficha se relee y ya no ofrece la acción.
+    await vista.rerender(pantalla(cerrada, { cancelar: false, anular: false }, ok, sinPermiso));
+    await expect.element(hoja).toBeVisible();
+    await expect.element(hoja.getByText(/No tenés permiso/)).toBeVisible();
+    tocar(hoja.getByRole("button", { name: "Cancelar" }));
+    await vi.waitFor(() => expect(page.getByRole("dialog").elements()).toHaveLength(0));
+    expect(page.getByRole("button", { name: "Anular la orden" }).elements()).toHaveLength(0);
   });
 
   it("«Cancelar» y Escape cierran la hoja, borran lo escrito y el foco vuelve al botón que la abrió", async () => {
