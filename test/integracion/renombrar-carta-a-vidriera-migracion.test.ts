@@ -13,14 +13,14 @@ import { CARPETA_DE_MIGRACIONES } from "./marcas-apoyo";
 import { sembrarMarcaPrincipalDePrueba } from "./marcas-de-prueba";
 
 /**
- * 0364 (los nombres internos «carta» pasan a «vidriera») contra una base real con datos en cada tabla y columna que cambia de nombre. La migración solo renombra: se prueba que ida y vuelta no cambia ni un valor de
- * ninguna columna, que la reversión deja el esquema IGUAL al de una base que nunca tuvo 0364 (tablas, columnas, restricciones, índices, disparadores, políticas, funciones y privilegios), y que se puede volver a aplicar.
+ * 0365 (los nombres internos «carta» pasan a «vidriera») contra una base real con datos en cada tabla y columna que cambia de nombre. La migración solo renombra: se prueba que ida y vuelta no cambia ni un valor de
+ * ninguna columna, que la reversión deja el esquema IGUAL al de una base que nunca tuvo 0365 (tablas, columnas, restricciones, índices, disparadores, políticas, funciones y privilegios), y que se puede volver a aplicar.
  * Previene: perder datos o privilegios al renombrar, y dejar una función que todavía nombre lo viejo (fallaría recién al usarla).
  */
 const base = inject("baseDePruebas");
 vi.setConfig({ testTimeout: 300_000, hookTimeout: 300_000 });
-const NOMBRE = "0364_renombrar_carta_a_vidriera.sql";
-const REVERSION = "reversiones/0364_revertir_renombrar_carta_a_vidriera.sql";
+const NOMBRE = "0365_renombrar_carta_a_vidriera.sql";
+const REVERSION = "reversiones/0365_revertir_renombrar_carta_a_vidriera.sql";
 
 const NOMBRES_VIEJOS =
   "identidad_de_carta_empresa|lugar_en_carta|conjunto_en_la_carta|seccion_de_carta|carta_publica|descripcion_en_carta|se_muestra_en_carta|agrupar_en_carta|forma_en_la_carta|fuera_de_carta";
@@ -39,11 +39,11 @@ const ESQUEMA = `
      and not exists (select 1 from pg_depend where objid = pg_proc.oid and deptype = 'e')
   order by 1`;
 
-describe.skipIf(base === null)("migración 0364: de «carta» a «vidriera»", () => {
+describe.skipIf(base === null)("migración 0365: de «carta» a «vidriera»", () => {
   let c: Awaited<ReturnType<typeof montarCatalogo>>;
   let sinMigrar: Awaited<ReturnType<typeof crearBaseAparte>>;
   let carpetaPrevia: string;
-  /** El esquema de una base que nunca tuvo 0364. */
+  /** El esquema de una base que nunca tuvo 0365. */
   let esquemaPrevio: string[];
 
   const esquemaDe = async (cliente: pg.Client) =>
@@ -111,7 +111,7 @@ describe.skipIf(base === null)("migración 0364: de «carta» a «vidriera»", (
     );
     await q("reset session_replication_role");
 
-    carpetaPrevia = await mkdtemp(join(tmpdir(), "pedernal-mig-0364-"));
+    carpetaPrevia = await mkdtemp(join(tmpdir(), "pedernal-mig-0365-"));
     for (const archivo of await readdir(CARPETA_DE_MIGRACIONES))
       if (/^\d{4}_.*\.sql$/.test(archivo) ? archivo < NOMBRE : archivo.endsWith(".json"))
         await copyFile(join(CARPETA_DE_MIGRACIONES, archivo), join(carpetaPrevia, archivo));

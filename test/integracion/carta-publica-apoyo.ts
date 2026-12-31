@@ -49,7 +49,7 @@ export async function cartaDeBase(
 ): Promise<{ id: string; codigo: string }> {
   const id = datos.id ?? randomUUID();
   const codigo = datos.codigo ?? codigoAlAzar();
-  // Las pruebas de migraciones anteriores a 0364 siembran con la tabla como se llamaba entonces.
+  // Las pruebas de migraciones anteriores a 0365 siembran con la tabla como se llamaba entonces.
   const { rows } = await dueno.query<{ hay: boolean }>(
     "select to_regclass('public.vidriera_publica') is not null as hay",
   );

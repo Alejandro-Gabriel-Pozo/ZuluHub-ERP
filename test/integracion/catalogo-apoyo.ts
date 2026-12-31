@@ -115,7 +115,7 @@ export async function grupoDeBase(
   const clase = datos.clase ?? "ADICIONAL";
   const id = datos.id ?? randomUUID();
   const nombre = datos.nombre ?? nombreAlAzarDeProducto("Grupo");
-  // Las pruebas de migraciones anteriores a 0364 siembran con la columna como se llamaba entonces.
+  // Las pruebas de migraciones anteriores a 0365 siembran con la columna como se llamaba entonces.
   const { rows: columnas } = await c.query(
     "select 1 from information_schema.columns where table_schema = 'public' and table_name = 'grupo_de_elecciones' and column_name = 'se_muestra_en_vidriera'",
   );

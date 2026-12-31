@@ -5,6 +5,6 @@
   "tipo": "INFRAESTRUCTURA",
   "estado": "CONFIRMADA",
   "decision": "Los nombres internos «carta» pasan a «vidriera» en base y código; reemplaza en el nombre del módulo a DEC-CAT-046. Quien usa el sistema sigue viendo «carta».",
-  "que_cambia": "Migración 0364 (tablas, columnas, restricciones, disparadores, políticas, funciones) y src/modulos/vidriera. Sin cambiar textos, rutas, permisos ni auditoría. No es compatible con el código anterior.",
+  "que_cambia": "Migración 0365 (tablas, columnas, restricciones, disparadores, políticas, funciones) y src/modulos/vidriera. Sin cambiar textos, rutas, permisos ni auditoría. No es compatible con el código anterior.",
   "donde": "Dueño, chat, textual: «Si renombrar. Es necesario». Trasladado por el orquestador (Padre) el 31/12/2026, con la tabla de nombres aprobada."
 }

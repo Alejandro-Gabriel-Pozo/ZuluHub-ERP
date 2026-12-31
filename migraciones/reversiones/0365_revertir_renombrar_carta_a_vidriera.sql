@@ -1,4 +1,4 @@
--- Reversión de 0364: vuelven los nombres con «carta». No toca datos. Correr con el código anterior. Se puede repetir.
+-- Reversión de 0365: vuelven los nombres con «carta». No toca datos. Correr con el código anterior. Se puede repetir.
 DO $reversion$
 BEGIN
   IF to_regclass('public.vidriera_publica') IS NULL THEN
@@ -441,7 +441,7 @@ END
 $function$;
 
   IF to_regclass('public.migracion') IS NOT NULL THEN
-    DELETE FROM public.migracion WHERE nombre = '0364_renombrar_carta_a_vidriera.sql';
+    DELETE FROM public.migracion WHERE nombre = '0365_renombrar_carta_a_vidriera.sql';
   END IF;
 
 -- Verificación contra el catálogo: si quedó algo con el otro nombre, la transacción entera falla.

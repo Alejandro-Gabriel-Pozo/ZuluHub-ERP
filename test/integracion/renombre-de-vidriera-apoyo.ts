@@ -4,23 +4,23 @@ import type pg from "pg";
 import { CARPETA_DE_MIGRACIONES } from "./marcas-apoyo";
 
 /**
- * Apoyo para las pruebas de migraciones anteriores a 0364 (la que renombró «carta» a «vidriera»). Las reversiones van de la última a la primera: antes de revertir una migración vieja, que nombra las tablas y
- * columnas como se llamaban entonces, hay que revertir 0364. Volver a aplicar las migraciones pendientes (`reaplicarMigraciones`) la repone junto con las demás.
+ * Apoyo para las pruebas de migraciones anteriores a 0365 (la que renombró «carta» a «vidriera»). Las reversiones van de la última a la primera: antes de revertir una migración vieja, que nombra las tablas y
+ * columnas como se llamaban entonces, hay que revertir 0365. Volver a aplicar las migraciones pendientes (`reaplicarMigraciones`) la repone junto con las demás.
  */
-export const MIGRACION_DEL_RENOMBRE = "0364_renombrar_carta_a_vidriera.sql";
+export const MIGRACION_DEL_RENOMBRE = "0365_renombrar_carta_a_vidriera.sql";
 
 export const sqlDeLaReversionDelRenombre = (): Promise<string> =>
   readFile(
-    join(CARPETA_DE_MIGRACIONES, "reversiones", "0364_revertir_renombrar_carta_a_vidriera.sql"),
+    join(CARPETA_DE_MIGRACIONES, "reversiones", "0365_revertir_renombrar_carta_a_vidriera.sql"),
     "utf8",
   );
 
-/** Deja la base con los nombres anteriores a 0364. Repetirla no hace nada. */
+/** Deja la base con los nombres anteriores a 0365. Repetirla no hace nada. */
 export async function revertirElRenombre(cliente: pg.Client): Promise<void> {
   await cliente.query(await sqlDeLaReversionDelRenombre());
 }
 
-/** El nombre que tiene desde 0364 una restricción que una migración anterior declaró con «carta». */
+/** El nombre que tiene desde 0365 una restricción que una migración anterior declaró con «carta». */
 export function nombreDesdeElRenombre(nombre: string): string {
   return nombre
     .replace("identidad_de_carta_empresa", "identidad_de_vidriera_de_empresa")

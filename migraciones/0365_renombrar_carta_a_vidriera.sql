@@ -1,7 +1,7 @@
--- 0364_renombrar_carta_a_vidriera: los nombres internos pasan de «carta» a «vidriera» (DEC-CAT-080; dueño: «Si renombrar. Es necesario»). Quien usa el sistema sigue viendo «carta».
+-- 0365_renombrar_carta_a_vidriera: los nombres internos pasan de «carta» a «vidriera» (DEC-CAT-080; dueño: «Si renombrar. Es necesario»). Quien usa el sistema sigue viendo «carta».
 -- Solo cambia nombres: no toca datos, privilegios, permisos ni reglas. NO es compatible con el código anterior: se aplica junto con el despliegue del código nuevo.
 -- Quedan con «carta» a propósito: color_de_carta_valido, red_de_carta_valida, las políticas *_publico_de_carta de otras tablas y los registros de auditoría.
--- Reversión: migraciones/reversiones/0364_revertir_renombrar_carta_a_vidriera.sql (deja el esquema como estaba, con los mismos datos).
+-- Reversión: migraciones/reversiones/0365_revertir_renombrar_carta_a_vidriera.sql (deja el esquema como estaba, con los mismos datos).
 
 -- Los bloqueos se toman todos juntos y antes de cambiar nada: o la base entera pasa de un nombre al otro, o no cambia.
 LOCK TABLE carta_publica, componente_de_conjunto, conjunto_en_la_carta, disponibilidad_de_producto, familia_de_producto, grupo_de_elecciones, identidad_de_carta_empresa, lugar_en_carta_de_producto, producto, seccion_de_carta IN ACCESS EXCLUSIVE MODE;

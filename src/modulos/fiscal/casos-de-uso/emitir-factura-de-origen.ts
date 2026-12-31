@@ -38,7 +38,7 @@ import {
  * de su propia transacción: el comprobante, su trabajo de validación, su auditoría y lo que quien llama guarde del vínculo son todo o nada.
  *
  * Es el cuerpo de `emitirComprobanteManual` (`emitirEnTx`) con el origen como dato, y fijos por contrato, no por parámetro: la clase es FACTURA,
- * el precio lleva el IVA incluido (D-85) y sin descuento, y el concepto lo da el origen: los demás son PRODUCTOS sin período; una estadía (`ESTADIA` o su reemisión) es SERVICIOS con su período, o PRODUCTOS_Y_SERVICIOS si además lleva consumos. Antes de escribir:
+ * el precio lleva el IVA incluido (D-85) y sin descuento, y el concepto lo da el origen: los demás son PRODUCTOS sin período; una estadía (`RESERVA` o su reemisión) es SERVICIOS con su período, o PRODUCTOS_Y_SERVICIOS si además lleva consumos. Antes de escribir:
  *  1. Guard (`comprobantes.emitir`, COMPLETA_CIERRA: completa algo ya vendido y se puede aunque el plan haya bajado; la factura libre sigue con
  *     `comprobantes.emitir_manual`). Fiscal lo vuelve a verificar aunque quien llama ya lo haya hecho: un caso de uso no confía en quien lo llama.
  *  2. El origen es de la lista de permitidos y los dos ids (el del origen y el del comprobante) son un uuid.
@@ -98,8 +98,8 @@ export type EntradaDeFacturaDeOrigen = Readonly<{
 
 /** Los orígenes que son un servicio con período. */
 const ORIGENES_DE_SERVICIO: ReadonlySet<string> = new Set([
-  "ESTADIA",
-  "REEMISION_DE_ESTADIA",
+  "RESERVA",
+  "REEMISION_DE_RESERVA",
   "SENA_DE_ESTADIA",
   "REEMISION_DE_SENA_DE_ESTADIA",
   "RETENCION_DE_SENA",
