@@ -27,6 +27,10 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/caja"
     },
+    "caja.declararConteo": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/caja"
+    },
     "caja.cancelarCierre": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/caja"
@@ -2425,6 +2429,14 @@
     "stock.existenciasValorizadas": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/stock/valorizado"
+    },
+    "stock.exportarExistenciasDeStock": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/stock/valorizado"
+    },
+    "stock.exportarMovimientosDeStock": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/stock/movimientos"
     },
     "stock.fichaDeCocina": {
       "estado": "CON_PANTALLA",

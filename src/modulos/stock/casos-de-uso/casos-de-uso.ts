@@ -22,6 +22,7 @@ import {
   armarEditarDeposito,
   armarReactivarDeposito,
 } from "./depositos";
+import { armarExportarExistencias, armarExportarMovimientos } from "./exportaciones";
 
 /**
  * Los casos de uso de stock, listos para que la composición los ofrezca. El `satisfies` exige que sean EXACTAMENTE los que declara
@@ -62,6 +63,9 @@ export function crearCasosDeUsoDeStock(dependencias: DependenciasDeStock) {
     cambiarCalidadDeLote: armarCambiarCalidadDeLote(dependencias),
     corregirLote: armarCorregirLote(dependencias),
     reasignarLote: armarReasignarLote(dependencias),
+    // exportaciones a Excel
+    exportarExistenciasDeStock: armarExportarExistencias(dependencias),
+    exportarMovimientosDeStock: armarExportarMovimientos(dependencias),
   } satisfies Record<keyof typeof DECLARACIONES, unknown>;
 }
 

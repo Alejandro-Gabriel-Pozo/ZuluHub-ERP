@@ -20,6 +20,17 @@ export interface Auditoria {
   registrar(registro: RegistroDeAuditoria): Promise<void>;
 }
 
+/** Lo que ya quedó anotado de una entidad, en orden de alta (por `id`): para las constancias que además son el dato (el conteo ciego de la caja). */
+export interface LecturaDeConstancias {
+  deLaEntidad(
+    empresaId: RegistroDeAuditoria["empresaId"],
+    accion: string,
+    entidad: string,
+    entidadId: string,
+    desde: Date,
+  ): Promise<readonly Readonly<Record<string, Dato>>[]>;
+}
+
 export interface ConstanciaSinRepetir {
   /**
    * Deja la constancia salvo que ya haya otra igual de esta semana (misma empresa, acción, entidad y `despues`): para lo que la pantalla vuelve a mandar solo. No es un candado por sí solo:

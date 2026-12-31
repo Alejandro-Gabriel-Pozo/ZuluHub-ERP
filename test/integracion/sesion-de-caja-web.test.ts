@@ -665,7 +665,7 @@ describe.skipIf(base === null)("pantalla «Caja» del mostrador", () => {
       ]);
       const conteo = await cargarElConteo(d, ctx(m, 11), { sesionId });
       if (!conteo.ok) throw new Error(conteo.error.codigo);
-      expect(conteo.dato.lineas[0]?.esperado.monto).toBe("1000.00");
+      expect(conteo.dato.lineas[0]?.esperado?.monto).toBe("1000.00");
       expect(await auditorias(m, "MOVIMIENTO_ANULADO")).toBe(1);
     });
 

@@ -52,6 +52,11 @@ export function PantallaDeNotas({ pantalla, textos, accionesDeAnular }: PropsDeP
                 {f.anulable && accion !== undefined ? (
                   <HojaDeAnularPago
                     accion={accion}
+                    salida={
+                      f.siLaDescontoElPago === null
+                        ? undefined
+                        : { codigo: "COMPRAS_NOTA_CON_PAGO", ...f.siLaDescontoElPago }
+                    }
                     // Solo los textos que usa: a un componente de cliente no puede pasarse una función.
                     textos={{
                       anular: textos.anular,

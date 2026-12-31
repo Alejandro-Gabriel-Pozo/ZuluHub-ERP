@@ -21,7 +21,7 @@ import {
   type MedioDePago,
 } from "./modelo-de-pago";
 import {
-  CODIGO_DE_AVISO_DE_EFECTIVO,
+  esAvisoDeEfectivo,
   enviarConfirmando,
   useAvisoDeEfectivoNegativo,
 } from "../../caja/efectivo-negativo";
@@ -90,7 +90,7 @@ export function FormularioDeDeclararPago({
     motivo,
   });
   // El de la caja es una advertencia (ámbar, como en Caja), no un error.
-  const esElDeCaja = aviso.rechazo?.codigo === CODIGO_DE_AVISO_DE_EFECTIVO;
+  const esElDeCaja = esAvisoDeEfectivo(aviso.rechazo?.codigo);
   const conEfectivo = hayEfectivo(filas);
   const cambiarFila = (id: number, cambio: Partial<Omit<FilaDeMedio, "id">>) => {
     setFilas((actuales) => actuales.map((f) => (f.id === id ? { ...f, ...cambio } : f)));

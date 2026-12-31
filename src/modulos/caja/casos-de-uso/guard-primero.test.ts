@@ -135,6 +135,14 @@ const LLAMADAS: Record<ConAccion, (casos: CasosDeUsoDeCaja) => Promise<unknown>>
       fondoInicial: { moneda: "ARS", monto: "1000.00" },
     }),
   iniciarCierre: (c) => c.iniciarCierre(contexto, { sesionId: UUID }),
+  declararConteo: (c) =>
+    c.declararConteo(contexto, {
+      sesionId: UUID,
+      intento: "intento-de-prueba-0001",
+      declaracionesVistas: 0,
+      conteo: null,
+      otros: [],
+    }),
   anotarConteo: (c) =>
     c.anotarConteo(contexto, { sesionId: UUID, contado: { conteo: null, otros: [] } }),
   cancelarCierre: (c) => c.cancelarCierre(contexto, { sesionId: UUID }),
@@ -370,7 +378,7 @@ const todos: Entrada[] = [...casos, ...consultas];
 describe("P7: el guard va primero en cada caso de uso y consulta de caja", () => {
   it("hay casos de uso y consultas con acción que probar, uno por cada declarado", () => {
     expect(casos).toHaveLength(Object.keys(DECLARACIONES).length);
-    expect(casos).toHaveLength(37);
+    expect(casos).toHaveLength(38);
     expect(consultas.map((c) => c.nombre).sort()).toEqual([
       "cobradoPorOrigenDeLaJornada",
       "cobrosDeLaJornada",
@@ -487,7 +495,9 @@ describe("cada caso de uso y cada consulta exigen SU acción (no la de otro)", (
         c.nombre !== "contarCajaFuerte" &&
         c.nombre !== "anularTraspasoDeCajaFuerte" &&
         // Comparte el permiso de quien empieza a contar (DEC-CAJ-176).
-        c.nombre !== "anotarConteo",
+        c.nombre !== "anotarConteo" &&
+        // Confirmar el conteo (conteo ciego) pide el permiso de cerrar: es el primer paso del cierre.
+        c.nombre !== "declararConteo",
     );
     expect(new Set(sinLosCompartidos.map((c) => c.accion)).size).toBe(sinLosCompartidos.length);
     expect(casos.find((c) => c.nombre === "darConformeGeneral")?.accion).toBe(
@@ -524,6 +534,7 @@ describe("cada caso de uso y cada consulta exigen SU acción (no la de otro)", (
       abrirSesion: "sesiones_caja.abrir",
       iniciarCierre: "sesiones_caja.iniciar_cierre",
       anotarConteo: "sesiones_caja.iniciar_cierre",
+      declararConteo: "sesiones_caja.cerrar",
       cancelarCierre: "sesiones_caja.cancelar_cierre",
       cerrarSesion: "sesiones_caja.cerrar",
       registrarMovimientoManual: "movimientos_caja.registrar_manual",

@@ -118,6 +118,23 @@ export async function cargarSesion(
 }
 
 /**
+ * Lo mismo, tomando la fila de la sesión con `FOR UPDATE` hasta el fin de la transacción: cerrar y confirmar un conteo se turnan. Una sesión CERRADA no se puede bloquear (la base no deja
+ * tomarla para escribir): se lee sin bloqueo, que para lo que ya no cambia alcanza.
+ */
+export async function cargarSesionBloqueada(
+  tx: TxDeCaja,
+  contexto: ContextoOperativo,
+  id: string,
+): Promise<Resultado<SesionGuardada, "SESION_NO_ENCONTRADA" | ErrorDeAlcance>> {
+  const sesion =
+    (await tx.sesiones.obtenerParaEgresar(contexto.empresaId, id)) ??
+    (await tx.sesiones.obtener(contexto.empresaId, id));
+  if (sesion === null) return err("SESION_NO_ENCONTRADA");
+  const alcance = await exigirAlcance(tx, contexto, sesion.sucursalId);
+  return alcance.ok ? ok(sesion) : alcance;
+}
+
+/**
  * Dos pedidos iguales a la vez (el doble clic, dos pestañas) chocan en una restricción única de la base: la clave de idempotencia, una
  * sola sesión sin cerrar por caja, una sola anulación por movimiento. Bajo `SERIALIZABLE` la base lo informa como conflicto de
  * serialización (y el adaptador repite todo) cuando la transacción había LEÍDO esa clave por un índice; con una tabla chica el plan lee

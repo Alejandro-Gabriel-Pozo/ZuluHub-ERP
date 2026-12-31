@@ -88,7 +88,7 @@ describe.skipIf(base === null)("devolución pendiente de nota de crédito", () =
           lineas: [{ productoId: producto, cantidad: "1000", recepcionId, lineaDeRecepcion: 1 }],
         }),
       ).devolucionId;
-    return { e, proveedor, factura, devolver };
+    return { e, proveedor, factura, recepcionId, devolver };
   };
   type M = Awaited<ReturnType<typeof armar>>;
 
@@ -209,7 +209,7 @@ describe.skipIf(base === null)("devolución pendiente de nota de crédito", () =
     const devolucion = await m.devolver();
     const cargada = valorDe(await cargar(m, [devolucion]));
     const antes = await movimientos(m);
-    expect(codigoDe(await anular(m, devolucion))).toBe("DEVOLUCION_YA_CUBIERTA");
+    expect(codigoDe(await anular(m, devolucion))).toBe("DEVOLUCION_CUBIERTA_POR_NOTA");
     expect(await estadoDe(devolucion)).toBe("CONFIRMADA");
     expect(await movimientos(m)).toBe(antes);
     expect(await c.auditoria(m.e.empresa, "DEVOLUCION_ANULADA")).toHaveLength(0);
@@ -223,6 +223,71 @@ describe.skipIf(base === null)("devolución pendiente de nota de crédito", () =
     expect(valorDe(await anular(m, devolucion))).toEqual({ yaEstaba: true });
     expect(await estadoDe(devolucion)).toBe("ANULADA");
     expect(await movimientos(m)).toBeGreaterThan(antes);
+  });
+
+  it("la cadena entera (DEC-COM-283): devolución → la nota que la cubre → el pago que la descontó; cada rechazo dice adónde ir y al volver se puede", async () => {
+    const m = await armar();
+    const devolucion = await m.devolver();
+    const cargada = valorDe(await cargar(m, [devolucion]));
+    valorDe(
+      await c.casos.declararPago(m.e.gerente, {
+        clave: nuevoId(),
+        comprobanteId: m.factura,
+        fechaDePago: "2026-10-11",
+        medio: "TRANSFERENCIA",
+      }),
+    );
+    const anularLaNota = () =>
+      c.casos.anularNotaDeCredito(m.e.gerente, {
+        comprobanteId: cargada.comprobanteId,
+        motivo: "Se cargó mal",
+      });
+    // 1: la devolución manda a la nota (la consulta dice de qué factura).
+    expect(codigoDe(await anular(m, devolucion))).toBe("DEVOLUCION_CUBIERTA_POR_NOTA");
+    const ficha = await c.consultas.obtenerDevolucion(m.e.gerente, { devolucionId: devolucion });
+    expect(ficha.ok && ficha.valor?.facturaDeLaNotaId).toBe(m.factura);
+    // 2: la nota manda al pago, que está en la ficha de la compra de esa factura.
+    expect(codigoDe(await anularLaNota())).toBe("NOTA_DE_CREDITO_CON_PAGO");
+    const notasDeEsa = await c.consultas.notasDeLaFactura(m.e.gerente, { facturaId: m.factura });
+    expect(notasDeEsa.ok && notasDeEsa.valor?.recepcionId).toBe(m.recepcionId);
+    // 3: anulado el pago, se anula la nota y después la devolución.
+    const [pago] = await c.filas<{ id: string }>(
+      "select id from pago_de_comprobante where comprobante_id = $1",
+      [m.factura],
+    );
+    valorDe(
+      await c.casos.anularPago(m.e.gerente, { pagoId: pago?.id ?? "", motivo: "Para corregir" }),
+    );
+    valorDe(await anularLaNota());
+    expect(valorDe(await anular(m, devolucion))).toEqual({ yaEstaba: false });
+  });
+
+  it("con dos facturas sobre la misma compra, solo lleva a la compra cuya ficha muestra ESA factura", async () => {
+    const m = await armar();
+    const compraDe = async () => {
+      const r = await c.consultas.notasDeLaFactura(m.e.gerente, { facturaId: m.factura });
+      return r.ok ? r.valor?.recepcionId : "no se leyó";
+    };
+    expect(await compraDe()).toBe(m.recepcionId);
+    // Una segunda factura, posterior, sobre la misma compra: la ficha de esa compra muestra la nueva.
+    const otra = nuevoId();
+    await c.dueno.query("begin");
+    await c.dueno.query(
+      `insert into comprobante_de_proveedor (id, empresa_id, proveedor_id, clase, tipo, punto_de_venta, numero, fecha_del_comprobante, neto_gravado, no_gravado, exento,
+         iva, tributos_total, credito_fiscal_computable, total_calculado, total_segun_factura, proveedor_razon_social, nivel, clave_idempotencia, huella, registrado_por, registrado_en)
+       select $1, empresa_id, proveedor_id, clase, tipo, punto_de_venta, $2, fecha_del_comprobante, neto_gravado, no_gravado, exento, iva, tributos_total, credito_fiscal_computable,
+         total_calculado, total_segun_factura, proveedor_razon_social, nivel, $3, huella, registrado_por, registrado_en + interval '1 minute'
+         from comprobante_de_proveedor where id = $4`,
+      [otra, numeroUnico(), nuevoId(), m.factura],
+    );
+    await c.dueno.query(
+      `insert into linea_de_comprobante (empresa_id, comprobante_id, numero, descripcion, unidad, cantidad_facturada, precio_neto, alicuota, neto_de_linea, iva_de_linea, recepcion_id, linea_de_recepcion)
+       select empresa_id, $1, numero, descripcion, unidad, cantidad_facturada, precio_neto, alicuota, neto_de_linea, iva_de_linea, recepcion_id, linea_de_recepcion
+         from linea_de_comprobante where comprobante_id = $2`,
+      [otra, m.factura],
+    );
+    await c.dueno.query("commit");
+    expect(await compraDe()).toBeNull();
   });
 
   it("anular la devolución y cargar la nota que la cubre a la vez: gana una sola", async () => {

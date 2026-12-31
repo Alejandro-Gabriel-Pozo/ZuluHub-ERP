@@ -1,5 +1,6 @@
 import type { Generated } from "kysely";
 import type { EsquemaDeCobros } from "./esquema-de-cobros";
+import type { EsquemaDeDeshacer } from "./esquema-de-deshacer";
 import type { EsquemaDeFacturaT } from "./esquema-de-factura-t";
 
 /**
@@ -8,6 +9,7 @@ import type { EsquemaDeFacturaT } from "./esquema-de-factura-t";
  * (`::text`): la conexión no tiene intérprete para esos tipos y una fecha civil nunca pasa por `Date`. La versión, la hora de cambio y la identidad las cuidan los disparadores.
  */
 export type ReservasDb = EsquemaDeFacturaT &
+  EsquemaDeDeshacer &
   EsquemaDeCobros & {
     categoria_de_recurso: {
       id: string;
@@ -109,24 +111,6 @@ export type ReservasDb = EsquemaDeFacturaT &
       liberada_en: Date | null;
       motivo_de_liberacion: string | null;
       creada_en: Date;
-      creado_en: Generated<Date>;
-    };
-    /** 0315: cada «deshacer» de una estadía. Solo alta. */
-    deshacer_de_estadia: {
-      id: string;
-      empresa_id: string;
-      sucursal_id: string;
-      estadia_id: string;
-      accion: string;
-      accion_hecha_por: string;
-      accion_hecha_en: Date;
-      motivo_anterior: string | null;
-      salida_anterior: string | null;
-      recurso_anterior: string | null;
-      motivo: string | null;
-      huella: string;
-      hecho_por: string;
-      hecho_en: Date;
       creado_en: Generated<Date>;
     };
     estadia: {

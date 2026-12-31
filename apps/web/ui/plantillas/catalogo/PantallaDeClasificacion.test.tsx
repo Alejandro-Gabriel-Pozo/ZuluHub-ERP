@@ -6,7 +6,7 @@ import {
   type Respuesta,
 } from "../../../../../src/capacidades/experiencia/respuesta";
 import { legibleYTocable } from "../../pruebas/ayudas-de-emision";
-import { violacionesDeAccesibilidad } from "../../pruebas/ayudas";
+import { tocar, violacionesDeAccesibilidad } from "../../pruebas/ayudas";
 import type { AccionDeClasificacion } from "./HojasDeClasificacion.cliente";
 import { PantallaDeClasificacion } from "./PantallaDeClasificacion.cliente";
 import { armarElArbol, type NodoDelArbol } from "./modelo-de-clasificacion";
@@ -323,6 +323,43 @@ describe("PantallaDeClasificacion", () => {
         .toBeVisible();
       await expect.element(hoja()).toBeVisible();
       expect(await violacionesDeAccesibilidad()).toEqual([]);
+    });
+
+    it("con letra 28 en 360 el rechazo queda a la vista", async () => {
+      a.desactivar.mockImplementation(tarda(HIJOS));
+      document.documentElement.style.fontSize = "28px";
+      try {
+        await page.viewport(360, 740);
+        await render(pantalla());
+        await fila("Restaurante").click();
+        await hoja().getByRole("button", { name: "Desactivar" }).click();
+        const aviso = hoja().getByText("Primero desactivá lo que tiene adentro.");
+        await expect.element(aviso).toBeVisible();
+        await vi.waitFor(() => {
+          const caja = aviso.element().getBoundingClientRect();
+          expect(caja.top).toBeGreaterThanOrEqual(0);
+          expect(caja.bottom).toBeLessThanOrEqual(window.innerHeight);
+        });
+      } finally {
+        document.documentElement.style.fontSize = "";
+        await page.viewport(390, 844);
+      }
+    });
+
+    it("el aviso no corre los botones y el toque repetido no cae en «Crear»", async () => {
+      a.desactivar.mockImplementation(tarda(HIJOS));
+      await render(pantalla());
+      await fila("Restaurante").click();
+      const crear = hoja().getByRole("button", { name: "Crear", exact: true });
+      const antes = crear.element().getBoundingClientRect().top;
+      await hoja().getByRole("button", { name: "Desactivar" }).click();
+      await expect
+        .element(hoja().getByText("Primero desactivá lo que tiene adentro."))
+        .toBeVisible();
+      expect(crear.element().getBoundingClientRect().top).toBe(antes);
+      tocar(crear);
+      await expect.element(hoja().getByRole("button", { name: "Desactivar" })).toBeInTheDocument();
+      expect(hoja().getByRole("textbox", { name: "Nombre" }).elements()).toHaveLength(0);
     });
   });
 

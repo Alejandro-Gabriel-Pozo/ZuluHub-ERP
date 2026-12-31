@@ -162,6 +162,7 @@ describe("armarLaFichaDeDevolucion", () => {
     estado: "CONFIRMADA",
     notaPendiente: false,
     motivoDeAnulacion: null,
+    facturaDeLaNotaId: null,
     remito: null,
     lineas: [{ numero: 1, producto: "Leche entera 1 L", cantidad: "24.0000", unidadId: "UNIDAD" }],
   };
