@@ -78,6 +78,7 @@ export function PantallaDeLaReserva({
             }
           >
             {reserva.aviso.texto}
+            {reserva.aviso.detalle === undefined ? null : <p>{reserva.aviso.detalle}</p>}
           </Aviso>
         )}
         {reserva.ficha?.tipo === "DESACTIVADA" ? (

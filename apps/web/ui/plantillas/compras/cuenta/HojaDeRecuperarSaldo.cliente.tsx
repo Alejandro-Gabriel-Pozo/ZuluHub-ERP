@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useActionState, useEffect, useState } from "react";
 import { AreaDeTexto } from "../../../componentes/AreaDeTexto";
+import { Aviso } from "../../../componentes/Aviso";
 import { Boton } from "../../../componentes/Boton.cliente";
 import { Campo } from "../../../componentes/Campo";
 import { CampoImporte } from "../../../componentes/CampoImporte";
@@ -33,6 +34,10 @@ export type PropsDeHojaDeRecuperarSaldo = Readonly<{
   /** El día de hoy en Argentina (`AAAA-MM-DD`): la fecha por defecto y la última que ofrece el selector. */
   hoy: string;
   textos: TextosDeSaldos;
+  /**
+   * `false`: ya no se ofrece (no queda saldo): no sale el botón, pero una hoja abierta sigue a la vista con su aviso hasta que la persona la cierre. La hoja tiene que quedar montada aunque no se ofrezca.
+   */
+  ofrecida?: boolean | undefined;
 }>;
 
 /**
@@ -46,47 +51,67 @@ export function HojaDeRecuperarSaldo({
   cajas,
   hoy,
   textos,
+  ofrecida = true,
 }: PropsDeHojaDeRecuperarSaldo) {
   const router = useRouter();
   const [abierta, setAbierta] = useState(false);
-  const [credito, setCredito] = useState(
-    creditos[0] === undefined ? "" : valorDelCredito(creditos[0]),
-  );
+  const inicial = creditos[0] === undefined ? "" : valorDelCredito(creditos[0]);
+  const [elegido, setCredito] = useState(inicial);
   const [medio, setMedio] = useState("");
   const [caja, setCaja] = useState("");
   const [importe, setImporte] = useState("");
   const [fecha, setFecha] = useState(hoy);
   const [motivo, setMotivo] = useState("");
-  const [resultado, enviar, enviando] = useActionState(accion, CUENTA_INICIAL);
+  const [ultimo, enviar, enviando] = useActionState(accion, CUENTA_INICIAL);
+  // El rechazo que se cerró con la hoja: al reabrirla no se muestra (el saldo puede ser otro).
+  const [olvidado, setOlvidado] = useState<ResultadoDeCuenta | null>(null);
+  const resultado = ultimo === olvidado ? CUENTA_INICIAL : ultimo;
   const ruta = resultado.estado === "HECHO" ? resultado.ruta : null;
   const huboError = resultado.estado === "ERROR";
+  const sinPermiso = resultado.estado === "ERROR" && resultado.error.codigo === "SIN_PERMISO";
+  // El saldo elegido ya no está entre los que se ofrecen (otra persona lo usó o lo anuló): no se elige otro por la persona.
+  const credito = creditos.some((c) => valorDelCredito(c) === elegido) ? elegido : "";
+  const cambiaron = huboError && !sinPermiso && elegido !== "" && credito === "";
   useEffect(() => {
     if (ruta !== null) window.location.assign(ruta);
   }, [ruta]);
   useEffect(() => {
-    // Un rechazo puede ser porque otra persona ya actuó: la ficha de atrás se vuelve a leer (y la clave del intento se renueva).
-    if (huboError) router.refresh();
-  }, [huboError, resultado, router]);
+    // Un rechazo puede ser porque otra persona ya actuó: se vuelve a leer con la hoja abierta, así se ve lo que queda (y la clave del intento se renueva). Sin permiso no: releer sacaría la hoja.
+    if (huboError && !sinPermiso) router.refresh();
+  }, [huboError, sinPermiso, resultado, router]);
+
+  const cerrar = () => {
+    setAbierta(false);
+    setOlvidado(ultimo);
+    setCredito(inicial);
+    setMedio("");
+    setCaja("");
+    setImporte("");
+    setFecha(hoy);
+    setMotivo("");
+    if (sinPermiso) router.refresh();
+  };
 
   const listo = reintegroListo({ credito, medio, caja, importe, fecha, motivo }, creditos, cajas);
 
   return (
     <>
-      <Boton
-        variante="secundaria"
-        alTocar={() => {
-          setAbierta(true);
-        }}
-      >
-        {textos.recuperarSaldoAFavor}
-      </Boton>
+      {ofrecida ? (
+        <Boton
+          variante="secundaria"
+          alTocar={() => {
+            setCredito(inicial);
+            setAbierta(true);
+          }}
+        >
+          {textos.recuperarSaldoAFavor}
+        </Boton>
+      ) : null}
       <Superposicion
         abierta={abierta}
         proposito="editar"
         titulo={textos.recuperarSaldoAFavor}
-        alCerrar={() => {
-          setAbierta(false);
-        }}
+        alCerrar={cerrar}
         cerrable={!enviando}
         etiquetaDeCerrar={textos.cerrar}
       >
@@ -99,6 +124,7 @@ export function HojaDeRecuperarSaldo({
                 nombre="credito"
                 valor={credito}
                 alCambiar={setCredito}
+                textoDeElegir={textos.sinElegir}
                 opciones={opcionesDeCredito(creditos)}
               />
               <Selector
@@ -147,13 +173,12 @@ export function HojaDeRecuperarSaldo({
                 valor={motivo}
                 alCambiar={setMotivo}
               />
-              {resultado.estado === "ERROR" ? <ErrorDeRespuesta error={resultado.error} /> : null}
-              <Boton
-                variante="secundaria"
-                alTocar={() => {
-                  setAbierta(false);
-                }}
-              >
+              {cambiaron ? (
+                <Aviso tono="peligro">{textos.datosCambiaron}</Aviso>
+              ) : resultado.estado === "ERROR" ? (
+                <ErrorDeRespuesta error={resultado.error} />
+              ) : null}
+              <Boton variante="secundaria" alTocar={cerrar}>
                 {textos.cancelar}
               </Boton>
               <Boton tipo="submit" enviando={enviando || ruta !== null} deshabilitado={!listo}>
