@@ -19,6 +19,7 @@ import type { Transacciones } from "../../src/puertos/transacciones";
 import type { ContextoOperativo } from "../../src/contexto/contexto";
 import type { ReglasDeEmpresa } from "../../src/capacidades/permisos/empresa";
 import { HUELLA, claveNueva } from "./caja-apoyo";
+import { casosDelCobroDeFactura } from "./cuenta-corriente-cobro-de-factura-casos";
 import { cuitUnico, sufijoUnico } from "./unicos";
 import {
   REGLAS_DE_PRUEBA_CON_CUENTA_CORRIENTE,
@@ -1101,3 +1102,5 @@ describe.skipIf(base === null)("cuenta corriente: cobranza a cuenta y saldo a fa
     expect(await foto(e)).toBe(antes);
   });
 });
+
+casosDelCobroDeFactura();
