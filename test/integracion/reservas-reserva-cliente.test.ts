@@ -1,7 +1,6 @@
 import { randomUUID } from "node:crypto";
 import pg from "pg";
 import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
-import { REGLAS_DE_EMPRESA } from "../../src/capacidades/permisos/empresa";
 import type { Capacidad } from "../../src/modulos/reservas/publico";
 import { personaId } from "../../src/primitivas/identificadores/marca";
 import type { Resultado } from "../../src/primitivas/resultado/resultado";
@@ -16,6 +15,7 @@ import {
   crearMundoDeReservas,
   sumarPersonaDeReservas,
   type MundoDeReservas,
+  REGLAS_CON_RESERVAS_EN_DESARROLLO,
 } from "./reservas-apoyo";
 import { nombreUnico } from "./unicos";
 
@@ -290,7 +290,7 @@ describe.skipIf(base === null)("reservas: cliente de la reserva", () => {
         }),
       ),
     ).toBe("MODULO_NO_ACTIVO");
-    const enDesarrollo = armarCasosDeReservas(entorno, REGLAS_DE_EMPRESA);
+    const enDesarrollo = armarCasosDeReservas(entorno, REGLAS_CON_RESERVAS_EN_DESARROLLO);
     expect(
       error(
         await enDesarrollo.vincularReservaConCliente(m.ctx(), {

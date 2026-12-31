@@ -1167,6 +1167,37 @@ describe("las claves de las filas salen de la tabla (E-5)", () => {
           ],
         ],
         [
+          "reservas",
+          [
+            ["pantalla", "calendario", "/reservas/calendario", "reservas.calendario.titulo"],
+            [
+              "pantalla",
+              "cargar-reserva",
+              "/reservas/cargar-reserva",
+              "reservas.cargar_reserva.titulo",
+            ],
+            ["pantalla", "habitaciones", "/reservas/habitaciones", "reservas.habitaciones.titulo"],
+            [
+              "pantalla",
+              "tipos-de-habitacion",
+              "/reservas/tipos-de-habitacion",
+              "reservas.tipos.titulo",
+            ],
+            ["pantalla", "bloqueos", "/reservas/bloqueos", "reservas.bloqueos.titulo"],
+            ["pantalla", "armados", "/reservas/armados", "reservas.armados.titulo"],
+            ["pantalla", "camas", "/reservas/camas", "reservas.camas.titulo"],
+            ["pantalla", "tarifas", "/reservas/tarifas", "reservas.tarifas.titulo"],
+            ["pantalla", "sin-precio", "/reservas/sin-precio", "catalogo.precio.sin_precio"],
+            ["pantalla", "cortesias", "/reservas/cortesias", "cierre.control.cortesias"],
+            [
+              "pantalla",
+              "politica-de-cancelacion",
+              "/reservas/politica-de-cancelacion",
+              "reservas.politica.titulo",
+            ],
+          ],
+        ],
+        [
           "clientes",
           [["pantalla", "clientes", "/clientes?rol=cliente", "clientes.lista.clientes"]],
         ],
@@ -1275,7 +1306,7 @@ describe("las claves de las filas salen de la tabla (E-5)", () => {
               "/configuracion-fiscal",
               "fiscal.pantalla.config_titulo",
             ],
-            // También con `caja.configurar` (arqueo ciego), aunque Reservas no esté disponible.
+            // También con `caja.configurar` (arqueo ciego), sin depender de Reservas.
             ["pantalla", "configuracion", "/configuracion", "configuracion.titulo"],
             ["pantalla", "cajas", "/caja/cajas", "caja.cajas.titulo"],
             ["pantalla", "medios-de-pago", "/caja/medios-de-pago", "caja.medios.titulo"],
