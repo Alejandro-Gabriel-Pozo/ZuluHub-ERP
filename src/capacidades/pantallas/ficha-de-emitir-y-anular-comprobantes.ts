@@ -54,6 +54,7 @@ export type FichaDeEmitirYAnular = Readonly<{
 const EMITIR = "/facturacion/comprobantes/emitir";
 const EMITIR_VENTA = "/facturacion/comprobantes/emitir/venta/[ticketId]";
 const ANULAR = "/facturacion/comprobantes/[id]/anular";
+const SENA = "/facturacion/comprobantes/pendientes/sena";
 
 export const FICHA_DE_EMITIR_Y_ANULAR = {
   archivos: [
@@ -81,14 +82,31 @@ export const FICHA_DE_EMITIR_Y_ANULAR = {
     `${PLANTILLAS}pedido-de-emision.ts`,
     `${PLANTILLAS}useEnvioDeLaAnulacion.cliente.tsx`,
     `${PLANTILLAS}useEnvioDeLaEmision.cliente.tsx`,
+    "apps/web/app/s/app/(operacion)/facturacion/comprobantes/pendientes/sena/page.tsx",
+    "apps/web/app/s/app/acciones-de-factura-de-sena.ts",
+    `${PLANTILLAS}PantallaDeFacturarSena.cliente.tsx`,
+    `${PLANTILLAS}modelo-de-factura-de-sena.ts`,
   ],
-  rutas: [EMITIR, EMITIR_VENTA, ANULAR],
+  rutas: [EMITIR, EMITIR_VENTA, ANULAR, SENA],
   accesos: {
     [EMITIR]: "comprobantes.emitir_manual",
     [EMITIR_VENTA]: "comprobantes.emitir",
     [ANULAR]: "notas_de_credito.emitir",
+    [SENA]: "comprobantes.emitir",
   },
   campos: [
+    {
+      id: "alicuota",
+      ruta: SENA,
+      dato: "alicuota-de-renglon-de-factura",
+      rotulo: "fiscal.pantalla.emitir_iva",
+    },
+    {
+      id: "condicion-de-venta",
+      ruta: SENA,
+      dato: "condicion-de-venta",
+      rotulo: "fiscal.pantalla.condicion_de_venta",
+    },
     {
       id: "busqueda-del-directorio",
       ruta: EMITIR,

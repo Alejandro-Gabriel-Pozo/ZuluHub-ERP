@@ -153,6 +153,7 @@ export type {
   DevolucionDeSenaParaReservas,
   RetencionDeSenaParaReservas,
 } from "./casos-de-uso/puertos-de-cobro";
+export { situacionDeLaSenaEnTx, type SituacionDeLaSena } from "./consultas/sena-para-facturar";
 export type { PoliticaVigente } from "./consultas/politica-de-cancelacion";
 export {
   LARGO_MAXIMO_DEL_TEXTO_DE_CANCELACION,

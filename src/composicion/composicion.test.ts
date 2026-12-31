@@ -80,6 +80,7 @@ import {
   DECLARACIONES_DE_CONSULTAS_DE_CIERRE,
 } from "../modulos/cierre/publico";
 import {
+  DECLARACIONES_DE_CONFIGURACION,
   DECLARACIONES_DE_CONSULTAS_DE_EMPRESAS,
   DECLARACIONES_DE_EMPRESAS,
 } from "../modulos/empresas/publico";
@@ -733,6 +734,7 @@ const DECISIONES_DE_WEB: Record<keyof ReturnType<typeof armarWeb>, Decision> = {
   cobroDeReservas: { conGuard: DECLARACIONES_DE_COBRO_DE_RESERVAS },
   anulacionDeCobroDeReservas: { conGuard: DECLARACIONES_DE_COBRO_DE_RESERVAS },
   devolucionDeCobroDeReservas: { conGuard: DECLARACIONES_DE_COBRO_DE_RESERVAS },
+  configuracionDeLaEmpresa: { conGuard: DECLARACIONES_DE_CONFIGURACION },
   resolucionDeSenaDeReservas: { conGuard: DECLARACIONES_DE_COBRO_DE_RESERVAS },
   politicaDeCancelacion: { conGuard: DECLARACIONES_DE_COBRO_DE_RESERVAS },
   consultasDeReservas: { conGuard: DECLARACIONES_DE_CONSULTAS_DE_RESERVAS },
