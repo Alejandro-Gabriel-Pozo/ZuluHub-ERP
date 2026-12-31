@@ -18,6 +18,7 @@
     "cajas.crear": ["GERENTE"],
     "cajas.desactivar": ["GERENTE"],
     "cajas.editar": ["ADMINISTRADOR", "GERENTE"],
+    "cajas.exportar": ["ADMINISTRADOR", "GERENTE"],
     "cajas.reactivar": ["GERENTE"],
     "cajas.ver": ["ADMINISTRADOR", "GERENTE", "OPERADOR"],
     "camas.crear": ["ADMINISTRADOR", "GERENTE"],

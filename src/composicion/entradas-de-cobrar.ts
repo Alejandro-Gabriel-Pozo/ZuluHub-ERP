@@ -222,6 +222,7 @@ const formaDeVenderACuenta = z.strictObject({
   clienteId: identificador,
   lineas: z.array(linea),
   totalEsperado: importe,
+  excesoConfirmado: importe.optional(),
   confirmaciones: z.array(texto).optional(),
 });
 
@@ -231,22 +232,23 @@ const formaDeCerrarLaMesaACuenta = z.strictObject({
   ejemplarId: identificador,
   clienteId: identificador,
   totalEsperado: importe,
+  excesoConfirmado: importe.optional(),
   confirmaciones: z.array(texto).optional(),
 });
 
 // Cargar a la habitación: lo mismo que a cuenta, con la ESTADÍA en vez del cliente.
 const formaDeVenderALaHabitacion = formaDeVenderACuenta
-  .omit({ clienteId: true })
+  .omit({ clienteId: true, excesoConfirmado: true })
   .extend({ estadiaId: identificador });
 const formaDeCerrarLaMesaALaHabitacion = formaDeCerrarLaMesaACuenta
-  .omit({ clienteId: true })
+  .omit({ clienteId: true, excesoConfirmado: true })
   .extend({ estadiaId: identificador });
 
 export type EntradaWebDeVenderALaHabitacion = Readonly<
-  Omit<EntradaWebDeVenderACuenta, "clienteId"> & { estadiaId: string }
+  Omit<EntradaWebDeVenderACuenta, "clienteId" | "excesoConfirmado"> & { estadiaId: string }
 >;
 export type EntradaWebDeCerrarLaMesaALaHabitacion = Readonly<
-  Omit<EntradaWebDeCerrarLaMesaACuenta, "clienteId"> & { estadiaId: string }
+  Omit<EntradaWebDeCerrarLaMesaACuenta, "clienteId" | "excesoConfirmado"> & { estadiaId: string }
 >;
 
 export function entradaDeVenderALaHabitacion(
@@ -267,7 +269,10 @@ export function entradaDeLaSucursalDeTrabajo(crudo: unknown): Resultado<string, 
 }
 
 export type EntradaWebDeVenderACuenta = Readonly<
-  Omit<EntradaWebDeCobrarLaVenta, "claveIdempotencia" | "cajaId" | "cobros"> & { clienteId: string }
+  Omit<EntradaWebDeCobrarLaVenta, "claveIdempotencia" | "cajaId" | "cobros"> & {
+    clienteId: string;
+    excesoConfirmado?: Readonly<{ moneda: string; monto: string }> | undefined;
+  }
 >;
 
 export type EntradaWebDeCerrarLaMesaACuenta = Readonly<{
@@ -275,6 +280,7 @@ export type EntradaWebDeCerrarLaMesaACuenta = Readonly<{
   ejemplarId: string;
   clienteId: string;
   totalEsperado: Readonly<{ moneda: string; monto: string }>;
+  excesoConfirmado?: Readonly<{ moneda: string; monto: string }> | undefined;
   confirmaciones?: readonly string[] | undefined;
 }>;
 

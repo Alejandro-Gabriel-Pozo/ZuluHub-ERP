@@ -14,6 +14,10 @@
       "capacidad": null,
       "efecto": "LECTURA"
     },
+    "cajas.exportar": {
+      "capacidad": null,
+      "efecto": "LECTURA"
+    },
     "cajas.crear": {
       "capacidad": null,
       "efecto": "CREA_AMPLIA"

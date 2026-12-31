@@ -1,4 +1,5 @@
 import type { DeclaracionDeCasoDeUso } from "../../../capacidades/permisos/declaracion";
+import { DECLARACIONES_DE_EXPORTACION } from "./declaraciones-de-exportacion";
 
 /**
  * Los casos de uso de la configuración de caja (e3 §3.2) y la acción que cada uno exige al guard (cruce X1 de ADR-003), con cómo se
@@ -391,4 +392,5 @@ export const DECLARACIONES = {
       },
     },
   },
+  ...DECLARACIONES_DE_EXPORTACION,
 } as const satisfies Record<string, DeclaracionDeCasoDeUso>;

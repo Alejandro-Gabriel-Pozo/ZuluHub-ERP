@@ -10,6 +10,8 @@ export const PERMISOS_DE_CAJA = {
   // DEC-AUD-015: el arqueo ciego lo enciende el gerente (delegable).
   "caja.configurar": ["GERENTE"],
   "cajas.ver": ["GERENTE", "ADMINISTRADOR", "OPERADOR"],
+  // Bajar la caja del día a Excel (DEC-CAJ-191): gerente y administrador; delegable a un rol propio.
+  "cajas.exportar": ["GERENTE", "ADMINISTRADOR"],
   "cajas.crear": ["GERENTE"],
   "cajas.reactivar": ["GERENTE"],
   "cajas.desactivar": ["GERENTE"],

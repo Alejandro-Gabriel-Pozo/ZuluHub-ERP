@@ -65,13 +65,14 @@ export function useVenderACuenta({
         textosDelCobro={textosDelCobro}
         cuentaDeConsumoId={cuentaExistente?.cuentaId}
         esperaEntreVerificacionesMs={esperaEntreVerificacionesMs}
-        pedidoDeLaVenta={(clienteId, confirmaElNegativo) =>
+        pedidoDeLaVenta={(clienteId, confirmaElNegativo, excesoVisto) =>
           pedidoDeVenderACuenta({
             ids: idsDeLaVenta(),
             clienteId,
             cuenta,
             total,
             confirmaciones: confirmacionesDeLaVenta(confirmoCero, confirmaElNegativo),
+            excesoConfirmado: excesoVisto,
             sinLineas: cuentaExistente !== undefined,
           })
         }

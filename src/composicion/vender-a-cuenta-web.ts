@@ -65,6 +65,8 @@ export type ClienteElegidoParaLaPantalla = Readonly<{
   excedido: boolean;
   /** Lo decide el servidor (`cuenta_corriente.aprobar_exceso`): la pantalla solo elige qué texto mostrar si la venta pasa el límite. */
   puedeAprobarElExceso: boolean;
+  /** Límite en cero: la venta que lo pasa no se hace sin aprobación. */
+  pideAprobacion: boolean;
   /** Solo si se pasó el total de la venta: el saldo con ella y cuánto pasaría del límite, calculados por el servidor. */
   saldoDespues: Importe | null;
   excedeEn: Importe | null;
@@ -108,6 +110,7 @@ export function verElClienteParaVender(
       disponible: r.disponible,
       excedido: r.excedido,
       puedeAprobarElExceso: r.puedeAprobarElExceso,
+      pideAprobacion: r.pideAprobacion,
       saldoDespues: r.saldoDespues ?? null,
       excedeEn: r.excedeEn ?? null,
     }),
@@ -180,6 +183,7 @@ export function venderLaVentaACuenta(
         totalEsperado: entrada.totalEsperado,
         confirmaciones: entrada.confirmaciones,
         clienteId: entrada.clienteId,
+        excesoConfirmado: entrada.excesoConfirmado,
       }),
     presentarLaVentaACuenta,
   );
@@ -210,6 +214,7 @@ export function cerrarLaMesaACuenta(
         ejemplarId: entrada.ejemplarId,
         clienteId: entrada.clienteId,
         totalEsperado: entrada.totalEsperado,
+        excesoConfirmado: entrada.excesoConfirmado,
         confirmaciones: entrada.confirmaciones,
         sucursalDeTrabajo,
       }),
