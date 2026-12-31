@@ -3,8 +3,8 @@
   "fecha": "2026-12-31",
   "quien": "padre",
   "tipo": "CLIENTE",
-  "estado": "CONFIRMADA",
+  "estado": "PENDIENTE_DE_OK",
   "decision": "En «Salida de dinero», si lo desactivado fue la cuenta, el aviso dice «Esa cuenta de cobro ya no está activa. Elegí otra.» y el medio queda elegido.",
-  "que_cambia": "SUPUESTO de redacción, va a la hoja del dueño. Si al medio no le quedan cuentas, se vuelve a elegir el medio.",
+  "que_cambia": "SUPUESTO de redacción, va a la hoja del dueño. Si no le quedan cuentas, se vuelve a elegir el medio y el aviso dice «Elegí el medio de nuevo.».",
   "donde": "Padre 31/12/2026, pedido de Diseño sobre #1612."
 }

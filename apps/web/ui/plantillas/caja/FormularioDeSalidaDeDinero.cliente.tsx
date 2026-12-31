@@ -133,9 +133,11 @@ export function FormularioDeSalidaDeDinero({
       : seDesactivo
         ? {
             ...rechazo,
-            clave: porDesactivado.fueLaCuenta
-              ? ("caja.salida.cuenta_no_activa" as const)
-              : ("caja.salida.medio_no_activo" as const),
+            clave: !porDesactivado.fueLaCuenta
+              ? ("caja.salida.medio_no_activo" as const)
+              : quedanCuentas
+                ? ("caja.salida.cuenta_no_activa" as const)
+                : ("caja.salida.cuenta_no_activa_sin_otra" as const),
           }
         : null;
   const cambiar = (cambio: Partial<ValoresDeLaSalida>) => {

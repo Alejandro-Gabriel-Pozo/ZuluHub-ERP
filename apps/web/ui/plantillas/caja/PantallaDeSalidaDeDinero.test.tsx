@@ -621,4 +621,31 @@ describe("Salida de dinero: lo que pasa después de elegir el medio", () => {
     await userEvent.selectOptions(page.getByLabelText("Cuenta de cobro"), "cuenta-2");
     await expect.element(registrarBoton()).toBeEnabled();
   });
+
+  it("si no le queda ninguna cuenta al medio, pide elegir el medio y no «otra» cuenta", async () => {
+    const { registrar, acciones } = armar();
+    registrar.mockImplementation(() =>
+      Promise.resolve({
+        ok: false,
+        error: {
+          codigo: "CAJA_ACCION_NO_PERMITIDA",
+          clave: "caja.error.accion_no_permitida",
+          presentacion: "AVISO",
+        },
+      }),
+    );
+    const vista = await render(conLosMedios(acciones, OTROS));
+    await elegirTransferencia();
+    tocar(registrarBoton());
+    await vi.waitFor(() => {
+      expect(registrar).toHaveBeenCalledTimes(1);
+    });
+    await vista.rerender(conLosMedios(acciones, [OTROS[0], { ...OTROS[1], cuentas: [] }]));
+    await expect
+      .element(page.getByText("Esa cuenta de cobro ya no está activa. Elegí el medio de nuevo."))
+      .toBeVisible();
+    await expect.element(registrarBoton()).toBeDisabled();
+    await userEvent.selectOptions(page.getByLabelText("Medio"), "medio-ef");
+    await expect.element(registrarBoton()).toBeEnabled();
+  });
 });
