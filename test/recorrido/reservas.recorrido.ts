@@ -1014,6 +1014,24 @@ describe.skipIf(base === null)("recorrido de tipos de habitación y habitaciones
     expect(vigilante.tomar()).toEqual([]);
   });
 
+  /** 390, 360 y letra de 28: lo que pide Diseño en el celular. Deja la página como estaba. */
+  const enCelular = async (mirar: (ancho: number) => Promise<void>): Promise<void> => {
+    try {
+      for (const [ancho, letra] of [
+        [390, ""],
+        [360, ""],
+        [390, "28px"],
+      ] as const) {
+        await pagina.setViewportSize({ width: ancho, height: 800 });
+        await pagina.evaluate(`document.documentElement.style.fontSize = "${letra}"`);
+        await mirar(ancho);
+      }
+    } finally {
+      await pagina.evaluate(`document.documentElement.style.fontSize = ""`);
+      await pagina.setViewportSize({ width: 1280, height: 720 });
+    }
+  };
+
   it("bloquea la «301» con una reserva: avisa, «Bloquear igual» con DOBLE toque deja UN bloqueo y la reserva queda «Para resolver»", async () => {
     const estadia = (
       await mundo.mundo.dueno.query<{ recurso: string; entrada: string; salida: string }>(
@@ -1033,6 +1051,11 @@ describe.skipIf(base === null)("recorrido de tipos de habitación y habitaciones
     await alta.getByLabel("Motivo", { exact: true }).fill("Humedad");
     await alta.getByText(/^Hay 1 reserva en esas noches\./).waitFor();
     expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+    await enCelular(async (ancho) => {
+      expect(await pagina.evaluate<number>("document.documentElement.scrollWidth")).toBe(ancho);
+      expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+      await alta.getByRole("button", { name: "Bloquear igual" }).scrollIntoViewIfNeeded();
+    });
     const respuesta = pagina.waitForResponse((r) => r.request().method() === "POST");
     await alta.getByRole("button", { name: "Bloquear igual" }).dblclick();
     await respuesta;
@@ -1049,10 +1072,18 @@ describe.skipIf(base === null)("recorrido de tipos de habitación y habitaciones
     await pagina.goto(`${mundo.url}/reservas/calendario?desde=${estadia.entrada}`);
     await pagina.waitForLoadState("networkidle");
     const grilla = pagina.getByRole("main").getByRole("region", { name: "Calendario" });
-    for (const barra of [/Humedad/, /Gómez, Luz/]) {
-      await grilla.getByRole("button", { name: barra }).first().click();
-      await pagina.getByRole("dialog").getByRole("button", { name: "Cerrar" }).click();
-    }
+    const tocarLasDos = async (): Promise<void> => {
+      for (const barra of [/Humedad/, /Gómez, Luz/]) {
+        await grilla.getByRole("button", { name: barra }).first().click();
+        await pagina.getByRole("dialog").getByRole("button", { name: "Cerrar" }).click();
+      }
+    };
+    await tocarLasDos();
+    await enCelular(async (ancho) => {
+      expect(await pagina.evaluate<number>("document.documentElement.scrollWidth")).toBe(ancho);
+      expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+      await tocarLasDos();
+    });
     // La 301 es la única de su tipo: se agrega la 302 para tener adónde cambiar.
     await pagina.goto(`${mundo.url}/reservas/habitaciones`);
     await pagina.waitForLoadState("networkidle");
