@@ -7,6 +7,7 @@ import {
   ERRORES_DEL_LIBRO,
   anularAsientoEnTx,
   cargosAbiertos,
+  crearLecturaDeSaldado,
   creditosAbiertos,
   estadoDeCuenta,
   imputarEnTx,
@@ -16,6 +17,8 @@ import {
   traducirErroresDelLibro,
   type EntradaDeAsiento,
   type ErrorDelLibro,
+  type LecturaDeSaldado,
+  type SaldosDb,
   type Reparto,
   type TxDeSaldos,
 } from "../../src/modulos/saldos_de_partes/publico";
@@ -227,6 +230,56 @@ describe.skipIf(base === null)("consultas del libro de saldos contra la base rea
       expect(importeATexto(despues[0]?.pendiente ?? imp("0.00"))).toBe("150.00");
       expect(importeATexto(despues[0]?.imputado ?? imp("0.00"))).toBe("50.00");
       expect(importeATexto(despues[0]?.tope ?? imp("0.00"))).toBe("200.00");
+    });
+  });
+
+  describe("imputadoDesde", () => {
+    it("dice cuánto del cargo salió de esos asientos y no de los otros; repetida da lo mismo y otra empresa no ve nada", async () => {
+      const parte = await crearParte();
+      const factura = randomUUID();
+      const cargado = await registrar(
+        cargo(parte, "1000.00", {
+          sentido: "A_COBRAR",
+          clase: "CARGO_DE_FACTURA_A_CUENTA",
+          origen: { tipo: "fiscal.comprobante", id: factura },
+        }),
+      );
+      const cobranza = () =>
+        registrar(
+          pago(parte, "400.00", {
+            sentido: "A_COBRAR",
+            clase: "COBRANZA",
+            origen: { tipo: "cuenta_corriente.cobranza", id: randomUUID() },
+          }),
+        );
+      const [suyo, ajeno] = [await cobranza(), await cobranza()];
+      await imputar(suyo, cargado, "300.00");
+      await imputar(ajeno, cargado, "200.00");
+      const lecturas = crearTransacciones<{ saldado: LecturaDeSaldado }>({
+        urls: { OPERATIVO: propia.base.app },
+        armar: (db) => ({ saldado: crearLecturaDeSaldado(db.withTables<SaldosDb>()) }),
+        maximoDeConexiones: 1,
+        clave: (base as NonNullable<typeof base>).clave,
+      });
+      const lectura = async (mundo: Mundo, saldantes: readonly string[]) =>
+        exito(
+          await lecturas.ejecutar({ contexto: contextoDe(mundo) }, async (tx) => {
+            const r = await tx.saldado.imputadoDesde(
+              empresaId(mundo.empresa),
+              "fiscal.comprobante",
+              [factura],
+              saldantes,
+            );
+            return { ok: true as const, valor: [...r].map(([o, i]) => [o, importeATexto(i)]) };
+          }),
+        );
+
+      expect(await lectura(m, [suyo])).toEqual([[factura, "300.00"]]);
+      expect(await lectura(m, [suyo])).toEqual([[factura, "300.00"]]);
+      expect(await lectura(m, [suyo, ajeno])).toEqual([[factura, "500.00"]]);
+      expect(await lectura(m, [])).toEqual([]);
+      expect(await lectura(otra, [suyo])).toEqual([]);
+      await lecturas.cerrar();
     });
   });
 
