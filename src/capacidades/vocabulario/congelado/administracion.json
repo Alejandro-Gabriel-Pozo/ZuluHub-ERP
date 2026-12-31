@@ -4560,6 +4560,113 @@
       "decision": "DEC-AUD-019"
     }
   },
+  "para_revisar.la_revisa_otra_persona": {
+    "porDefecto": "La revisa otra persona",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/para-revisar/textos-de-para-revisar.ts",
+        "nombre": "textosDeParaRevisar"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-AUD-019"
+    }
+  },
+  "para_revisar.sin_revisar": {
+    "porDefecto": "Sin revisar: {cantidad}",
+    "marcadores": ["cantidad"],
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/para-revisar/textos-de-para-revisar.ts",
+        "nombre": "textosDeParaRevisar"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-AUD-019"
+    }
+  },
+  "para_revisar.sin_revisar_propias": {
+    "porDefecto": "Tuyas sin revisar: {cantidad}",
+    "marcadores": ["cantidad"],
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/para-revisar/textos-de-para-revisar.ts",
+        "nombre": "textosDeParaRevisar"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-AUD-019"
+    }
+  },
+  "para_revisar.sin_mas_cambios": {
+    "porDefecto": "Esta marca ya no se puede cambiar más. Avisale a quien administra el sistema.",
+    "largoMaximo": 120,
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/para-revisar/textos-de-para-revisar.ts",
+        "nombre": "textosDeParaRevisar"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-AUD-019"
+    }
+  },
+  "para_revisar.marcar": {
+    "porDefecto": "Marcar como revisado",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/para-revisar/textos-de-para-revisar.ts",
+        "nombre": "textosDeParaRevisar"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-AUD-019"
+    }
+  },
+  "para_revisar.desmarcar": {
+    "porDefecto": "Desmarcar",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/para-revisar/textos-de-para-revisar.ts",
+        "nombre": "textosDeParaRevisar"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-AUD-019"
+    }
+  },
+  "para_revisar.revisado_por": {
+    "porDefecto": "Revisado por",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/para-revisar/textos-de-para-revisar.ts",
+        "nombre": "textosDeParaRevisar"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-AUD-019"
+    }
+  },
+  "roles.accion.para_revisar.marcar": {
+    "porDefecto": "Marcar como revisado",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-AUD-020"
+    }
+  },
   "roles.accion.para_revisar.ver": {
     "porDefecto": "Ver lo que hay para revisar",
     "usos": [

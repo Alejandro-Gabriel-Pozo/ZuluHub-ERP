@@ -225,6 +225,7 @@ const TABLAS_DE_NEGOCIO = [
   "aviso_de_anulacion",
   "anulacion_posterior", // 0260
   "cuenta_mostrada", // 0261
+  "revision_de_excepcion", // 0274
   "precuenta", // 0261
   "impresora",
   "trabajo_de_impresion",
@@ -680,6 +681,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "aviso_de_anulacion:SELECT", // 0038
           "anulacion_posterior:SELECT", // 0260
           "cuenta_mostrada:SELECT", // 0261
+          "revision_de_excepcion:SELECT", // 0274
           "precuenta:SELECT", // 0261
           "impresora:SELECT", // 0038
           "trabajo_de_impresion:SELECT", // 0038
@@ -3733,6 +3735,15 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
             "origen",
             "sucursal_id",
           ].map((c) => `cuenta_mostrada.${c}`), // 0261
+          ...[
+            "auditoria_id",
+            "clave_idempotencia",
+            "empresa_id",
+            "hecha_por",
+            "huella",
+            "numero",
+            "revisada",
+          ].map((c) => `revision_de_excepcion.${c}`), // 0274
           ...[
             "clave",
             "cuenta_id",

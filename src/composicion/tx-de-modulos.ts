@@ -55,12 +55,18 @@ import {
 import { armarTxDeSaldos } from "./libro-de-saldos";
 import { crearRepositoriosDeProduccion } from "../modulos/produccion/publico";
 import { crearRepositoriosDeStock } from "../modulos/stock/publico";
-import { crearLecturasParaRevisar, type LecturasParaRevisar } from "../modulos/revision/publico";
+import {
+  crearLecturasParaRevisar,
+  crearRepositorioDeRevisiones,
+  type LecturasParaRevisar,
+  type RepositorioDeRevisiones,
+} from "../modulos/revision/publico";
 import { crearRepositoriosDeVentas, type SaldadoDeVentas } from "../modulos/ventas/publico";
 import { armarNotaDeCreditoPendiente } from "./facturacion-de-la-cobranza";
 import { armarVentasDeLaCompensacion } from "./ventas-de-la-compensacion";
 import type { VentasDeLaCompensacion } from "../modulos/cuenta_corriente/publico";
 import { armarLecturasDeLaVentaSaldada, armarSaldadoDeVentas } from "./saldado-de-ventas";
+import { armarFacturasDeLosTickets } from "./ventas-de-los-cobros";
 
 /**
  * Lo de los módulos de negocio que lleva la `Tx` compuesta de la puerta de la aplicación (`TxDeApp`): los repositorios de catálogo (E2), ventas (E4)
@@ -98,7 +104,7 @@ export type PiezasDeModulosEnTx = ReturnType<typeof crearRepositoriosDeCatalogo>
   /** El portal de la vidriera de la empresa (0078): lo usan su caso de uso de guardar y su consulta, sobre la misma conexión (la cuenta de la imagen se anota en esa misma transacción). */
   Readonly<{ portales: RepositorioDePortales }> &
   /** La bandeja «Para revisar»: solo lectura sobre la auditoría. */
-  Readonly<{ paraRevisar: LecturasParaRevisar }> &
+  Readonly<{ paraRevisar: LecturasParaRevisar; revisiones: RepositorioDeRevisiones }> &
   /** Los motivos de negocio de la empresa (0290). */
   Readonly<{ motivos: RepositorioDeMotivos }> &
   /** El tope de consumidor final sin identificar (0153; PR-VFCP-TOPE-CF): un dato global de la plataforma que fiscal solo LEE al emitir una factura sin identificar. */
@@ -110,6 +116,8 @@ export type PiezasDeModulosEnTx = ReturnType<typeof crearRepositoriosDeCatalogo>
   /** Qué ventas a cuenta todavía no tienen factura autorizada: compensar las frena. */
   Readonly<{ ventasDeLaCompensacion: VentasDeLaCompensacion }> &
   Readonly<{ notaDeCreditoPendiente: ReturnType<typeof armarNotaDeCreditoPendiente> }> &
+  /** Para la planilla de cobros de la caja del día: los tickets y las facturas que identifican cada cobro. */
+  Readonly<{ facturasDeLosTickets: ReturnType<typeof armarFacturasDeLosTickets> }> &
   /** La perilla `facturar_antes_de_cobrar` para el control del cierre del día (DEC-1243), que no recibe el contexto. */
   Readonly<{ facturacionSinCobrar: ReturnType<typeof facturacionSinCobrarEnTx> }> &
   /** Lo que «Comprobantes de venta cargados» lee de fiscal (CVC-2b y 2c): los puntos del sistema ACTIVOS (DEC-CVC-014), las letras del emisor en una fecha y el tope de consumidor final. */
@@ -144,6 +152,7 @@ export function armarPiezasDeModulosEnTx(
     hostsPropios: crearLecturaDeHostsPropios(db.withTables<HostsPropiosDb>()),
     portales: crearRepositorioDePortales(db.withTables<PortalDb>()),
     paraRevisar: crearLecturasParaRevisar(db),
+    revisiones: crearRepositorioDeRevisiones(db),
     motivos: crearRepositorioDeMotivos(db.withTables<MotivosDb>()),
     topeDeConsumidorFinal: crearLecturaDelTope(db.withTables<TopesDb>()),
     ...armarPiezasDeFiscalParaVentaSinEmision(db),
@@ -151,6 +160,7 @@ export function armarPiezasDeModulosEnTx(
     saldadoDeVentas: armarSaldadoDeVentas(db),
     ventasDeLaCompensacion: armarVentasDeLaCompensacion(db),
     notaDeCreditoPendiente: armarNotaDeCreditoPendiente(db),
+    facturasDeLosTickets: armarFacturasDeLosTickets(db),
     facturacionSinCobrar: facturacionSinCobrarEnTx(armarDerechosEnTx(db), contexto),
   };
 }

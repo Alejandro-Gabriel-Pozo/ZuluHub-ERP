@@ -68,6 +68,15 @@ export type {
 } from "../consultas/informe-de-caja-del-dia";
 export type { ConciliacionExportada } from "../casos-de-uso/importes-que-se-pueden-exportar";
 export type {
+  CobroAIdentificar,
+  FacturaDeUnCobro,
+  FormaDeSaldado,
+  TicketDeUnCobro,
+  VentaDeUnCobro,
+  VentasDeLosCobros,
+} from "../aporte/ventas-de-los-cobros";
+export type {
+  CobroParaExportar,
   EntradaDeExportarCajaDelDia,
   ErrorAlExportarLaCajaDelDia,
   SalidaDeExportarCajaDelDia,

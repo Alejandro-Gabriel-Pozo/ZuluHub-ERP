@@ -50,6 +50,11 @@ export interface RepositorioDeComprobantesACuenta {
   ): Promise<readonly TicketSinFacturar[]>;
   /** De esos tickets, los que están incluidos en una factura cargada vigente. */
   ticketsEnFactura(empresa: EmpresaId, ticketIds: readonly string[]): Promise<ReadonlySet<string>>;
+  /** De esos tickets, en qué factura cargada vigente está cada uno (ticket → comprobante); el que no está no figura. */
+  facturaCargadaDeLosTickets(
+    empresa: EmpresaId,
+    ticketIds: readonly string[],
+  ): Promise<ReadonlyMap<string, string>>;
   incluirTickets(
     empresa: EmpresaId,
     comprobanteId: string,
@@ -175,6 +180,19 @@ export function crearRepositorioDeComprobantesACuenta(
         .where("vigente", "=", true)
         .execute();
       return new Set(filas.map((f) => f.ticket_id));
+    },
+
+    async facturaCargadaDeLosTickets(empresa, ticketIds) {
+      const validos = [...new Set(ticketIds)].filter((id) => esUuidCanonico(id));
+      if (validos.length === 0) return new Map();
+      const filas = await db
+        .selectFrom("ticket_de_comprobante_cargado")
+        .select(["ticket_id", "comprobante_id"])
+        .where("empresa_id", "=", empresa)
+        .where("ticket_id", "in", validos)
+        .where("vigente", "=", true)
+        .execute();
+      return new Map(filas.map((f) => [f.ticket_id, f.comprobante_id]));
     },
 
     async incluirTickets(empresa, comprobanteId, tickets, persona, ahora) {

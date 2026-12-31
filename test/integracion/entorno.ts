@@ -166,7 +166,9 @@ import {
 } from "../../src/modulos/catalogo/publico";
 import {
   crearLecturasParaRevisar,
+  crearRepositorioDeRevisiones,
   type LecturasParaRevisar,
+  type RepositorioDeRevisiones,
 } from "../../src/modulos/revision/publico";
 import {
   armarDerechosEnTx,
@@ -211,6 +213,7 @@ export type TxDePrueba = Readonly<{
   jornadas: RepositorioDeJornadas;
   /** «Para revisar»: lectura sobre la auditoría. */
   paraRevisar: LecturasParaRevisar;
+  revisiones: RepositorioDeRevisiones;
   /** Lo de caja (E3) que necesita ventas para cobrar sobre la misma transacción. */
   sucursalBloqueada: LecturaDeSucursalBloqueada;
   /** Ventas (E4, 0028). */
@@ -300,6 +303,7 @@ export function crearEntornoDePrueba(
       sucursalBloqueada: crearLecturaDeSucursalBloqueada(db.withTables<EmpresasDb>()),
       ...armarPiezasDeCajaEnTx(db),
       paraRevisar: crearLecturasParaRevisar(db),
+      revisiones: crearRepositorioDeRevisiones(db),
       ticketsConComprobanteCargado: armarTicketsConComprobanteCargado(db),
       saldadoDeVentas: armarSaldadoDeVentas(db),
       ventasDeLaCompensacion: armarVentasDeLaCompensacion(db),
