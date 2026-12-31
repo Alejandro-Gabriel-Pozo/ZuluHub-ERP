@@ -351,6 +351,27 @@ export function casosDeAnularElCobroDeEstadia(): void {
       expect(await escrito()).toEqual(antes);
     });
 
+    it("un cobro hecho desde la entrada traba deshacerla; anulado, se deshace", async () => {
+      const estadiaId = await h.estadia(e.gerente, e.sucursal);
+      const cobroId = randomUUID();
+      valorDe(await cobrar(estadiaId, "100.00", cobroId));
+      const deshacer = async () => {
+        const { rows } = await m.dueno.query<{ version: number }>(
+          "select version from estadia where id = $1",
+          [estadiaId],
+        );
+        return h.casos.deshacerCambioDeEstadia(e.gerente, {
+          id: randomUUID(),
+          estadiaId,
+          versionEsperada: rows[0]?.version as number,
+          motivo: "Se registro antes de tiempo",
+        });
+      };
+      expect(await deshacer()).toEqual({ ok: false, error: "ENTRADA_CON_CARGADOS" });
+      valorDe(await anular({ estadiaId, cobroId }));
+      expect(valorDe(await deshacer()).estadia.estado).toBe("CONFIRMADA");
+    });
+
     // Va al final: deja un pago cargado, y las reversiones de arriba necesitan que no haya ninguno.
     it("con lo cobrado al salir no se deshace la salida; anulado el cobro, sí", async () => {
       const estadiaId = await h.estadia(e.gerente, e.sucursal);

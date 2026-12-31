@@ -234,7 +234,11 @@ describe("PantallaDeLaReserva", () => {
     expect(await violacionesDeAccesibilidad()).toEqual([]);
   });
 
-  it.each(["RESERVAS_DESHACER_CON_FACTURA", "RESERVAS_DESHACER_CON_COBRO"] as const)(
+  it.each([
+    "RESERVAS_DESHACER_CON_FACTURA",
+    "RESERVAS_DESHACER_CON_COBRO",
+    "RESERVAS_DESHACER_CON_CARGADOS",
+  ] as const)(
     "el rechazo %s también lleva a la cuenta",
     async (codigo) => {
       const a = acciones({ error: errorDeCodigo(codigo) });

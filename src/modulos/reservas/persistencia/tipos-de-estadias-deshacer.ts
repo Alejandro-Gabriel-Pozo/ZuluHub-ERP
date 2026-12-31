@@ -53,6 +53,12 @@ export interface RepositorioDeEstadiasDeshacer {
     empresa: EmpresaId,
     estadiaId: string,
   ): Promise<Readonly<{ facturaVigente: boolean; cobroAlSalir: boolean }>>;
+  /** ¿Quedan consumos del bar sin anular, o un cobro sin anular hecho desde la entrada? La seña de antes de llegar no cuenta. */
+  tieneCargadoDesdeLaEntrada(
+    empresa: EmpresaId,
+    estadiaId: string,
+    entradaEn: Date,
+  ): Promise<boolean>;
   /** ¿Hay un bloqueo vigente sobre esa habitación en alguna noche de `[desde, hasta)`? */
   hayBloqueoEn(
     empresa: EmpresaId,

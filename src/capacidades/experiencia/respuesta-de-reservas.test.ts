@@ -26,6 +26,7 @@ describe("códigos públicos de Reservas", () => {
       RESERVAS_DESHACER_CUENTA_CERRADA: "reservas.error.deshacer_cuenta_cerrada",
       RESERVAS_DESHACER_CON_FACTURA: "reservas.error.deshacer_con_factura",
       RESERVAS_DESHACER_CON_COBRO: "reservas.error.deshacer_con_cobro",
+      RESERVAS_DESHACER_CON_CARGADOS: "reservas.error.deshacer_con_cargados",
       RESERVAS_DESHACER_BLOQUEADA: "reservas.error.deshacer_bloqueada",
       RESERVAS_DESHACER_SIN_MOTIVO: "reservas.error.deshacer_sin_motivo",
       RESERVAS_PENALIDAD_FACTURADA: "reservas.error.penalidad_facturada",

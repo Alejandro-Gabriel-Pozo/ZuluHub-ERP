@@ -49,4 +49,7 @@ export const TEXTOS_DE_DESHACER = {
   "reservas.error.deshacer_con_cobro": t(
     "Hay un cobro hecho al salir. Antes hay que anularlo en la cuenta: avisale a un administrador.",
   ),
+  "reservas.error.deshacer_con_cargados": t(
+    "La estadía tiene consumos o pagos cargados. Anulalos o registrá la salida.",
+  ),
 } as const;

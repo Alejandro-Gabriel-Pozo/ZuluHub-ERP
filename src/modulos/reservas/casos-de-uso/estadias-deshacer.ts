@@ -118,6 +118,13 @@ export function armarDeshacerCambioDeEstadia(dependencias: DependenciasDeReserva
             if (trabas.facturaVigente) return err("FACTURA_VIGENTE");
             if (trabas.cobroAlSalir) return err("COBRO_AL_SALIR");
           }
+          // Deshacer la entrada dejaría lo cargado en la cuenta de una reserva «Confirmada»: antes se anula, o se registra la salida (DEC-RES-169).
+          if (
+            hecha.accion === "ENTRADA" &&
+            (await tx.estadias.tieneCargadoDesdeLaEntrada(contexto.empresaId, e.id, hecha.hechaEn))
+          ) {
+            return err("ENTRADA_CON_CARGADOS");
+          }
 
           const directo = await esDeshacerDirecto(tx, contexto, e, hecha, persona);
           if (!directo.ok) return directo;
