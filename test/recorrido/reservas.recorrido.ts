@@ -5,6 +5,7 @@ import { abrirAreaDelMenu } from "./apoyo/menu";
 import { HOST_DEL_RECORRIDO, armarMundoDelRecorrido, type MundoDelRecorrido } from "./apoyo/mundo";
 import { vigilar, violacionesGravesDeAxe, type Vigilante } from "./apoyo/vigilante";
 import { esperarLaAccion, otraPestana } from "./apoyo/accion";
+import { auditarPantallaChica } from "./apoyo/pantalla-chica";
 import { empresaId, personaId } from "../../src/primitivas/identificadores/marca";
 import { sumarDiasCiviles } from "../../src/primitivas/tiempo/fecha-civil";
 import { productoDeBase } from "../integracion/catalogo-apoyo";
@@ -1063,6 +1064,21 @@ describe.skipIf(base === null)("recorrido de tipos de habitación y habitaciones
     await principal.getByRole("button", { name: "Encender" }).click();
     await principal.getByText("Encendido", { exact: true }).waitFor();
     expect(await cambios()).toBe(2);
+
+    // En el celular, con 390 y 360 de ancho y con letra de 28: sin desplazamiento al costado, botones tocables y sin faltas de accesibilidad.
+    const antes = pagina.viewportSize();
+    for (const [ancho, letra] of [
+      [390, ""],
+      [360, ""],
+      [360, "28px"],
+    ] as const) {
+      await pagina.setViewportSize({ width: ancho, height: 800 });
+      await pagina.evaluate(`document.documentElement.style.fontSize = "${letra}"`);
+      expect(await auditarPantallaChica(pagina), `${ancho} ${letra}`).toEqual([]);
+      expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+    }
+    await pagina.evaluate('document.documentElement.style.fontSize = ""');
+    if (antes !== null) await pagina.setViewportSize(antes);
     expect(vigilante.tomar()).toEqual([]);
   });
 });

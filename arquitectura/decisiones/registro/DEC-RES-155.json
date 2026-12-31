@@ -1,7 +1,7 @@
 {
   "id": "DEC-RES-155",
   "fecha": "2026-12-30",
-  "quien": "sesión",
+  "quien": "padre",
   "tipo": "PERMISOS",
   "estado": "PENDIENTE_DE_OK",
   "decision": "El «Cobro de señas» se enciende o apaga con un permiso propio, de fábrica del gerente; rige si el plan lo incluye; sin tocarlo está encendido y apagarlo corta solo la seña.",
