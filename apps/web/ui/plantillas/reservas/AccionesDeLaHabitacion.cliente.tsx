@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
+import { Aviso } from "../../componentes/Aviso";
 import { Campo } from "../../componentes/Campo";
 import { Casilla } from "../../componentes/Casilla";
 import { EnlaceDeAccion } from "../../componentes/EnlaceDeAccion";
@@ -77,6 +78,11 @@ export function AccionesDeLaHabitacion({
             esperarAntesDeConfirmar
           >
             <p>{boton.pregunta}</p>
+            {boton.avisos?.map((aviso, i) => (
+              <Aviso key={i} tono="aviso">
+                {aviso}
+              </Aviso>
+            ))}
           </VentanaDeReservas>
         );
       })}
@@ -84,11 +90,13 @@ export function AccionesDeLaHabitacion({
   );
 }
 
-/** Lo que hay que anular antes está en la cuenta: la seña, la factura o lo cobrado al salir. */
+/** Lo que hay que anular antes está en la cuenta: la seña, la factura, los consumos o los cobros. */
 const RECHAZOS_QUE_SE_RESUELVEN_EN_LA_CUENTA: ReadonlySet<string> = new Set([
   "RESERVAS_DESHACER_SENA",
   "RESERVAS_DESHACER_CON_FACTURA",
   "RESERVAS_DESHACER_CON_COBRO",
+  "RESERVAS_DESHACER_CON_CONSUMOS",
+  "RESERVAS_DESHACER_CON_PAGOS",
 ]);
 
 /** «Deshacer · Habitación 101»: dice qué se deshace; el motivo se ofrece siempre y el servidor lo exige cuando lo deshecho no es propio (lo escrito se conserva). */

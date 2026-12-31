@@ -32,6 +32,7 @@ import {
 } from "./modelo-de-tickets-del-dia";
 import { HojaDeAnularDevolucion } from "./HojaDeAnularDevolucion.cliente";
 import { HojaDeDevolver } from "./HojaDeDevolver.cliente";
+import { MediosDeUnaDevolucion } from "./MediosDeUnaDevolucion";
 import {
   devolucionAlAnularDeLaHoja,
   sePuedeDevolver,
@@ -254,6 +255,7 @@ export function FichaDelTicket({
                     {textos.anular}
                   </Boton>
                 )}
+                <MediosDeUnaDevolucion porMedio={d.porMedio} />
                 <span className={estilos["detalle"]}>
                   {[d.motivo, d.registradaPor, fechaYHoraParaMostrar(d.registradaEn)]
                     .filter((x): x is string => x !== null && x !== "")

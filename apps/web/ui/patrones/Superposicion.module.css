@@ -29,6 +29,9 @@
 
 .titulo {
   margin: 0;
+  /* Con letra muy grande en un celular el título se parte antes que sacar la cabecera de la ventana. */
+  min-width: 0;
+  overflow-wrap: anywhere;
   font-family: var(--tipo-familia-titulos);
   font-size: var(--tipo-tamano-grande);
   font-weight: var(--tipo-peso-fuerte);

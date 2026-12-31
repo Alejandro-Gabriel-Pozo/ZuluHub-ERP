@@ -611,3 +611,42 @@ describe("anular una venta con la factura acreditada en parte", () => {
     }
   });
 });
+
+describe("anular con parte devuelta por otro medio", () => {
+  const RECHAZO = {
+    ok: false,
+    error: errorDeCodigo("VENTAS_DEVOLUCION_PREVIA_POR_OTRO_MEDIO"),
+  } as Respuesta<TicketAnulado>;
+
+  it.each([
+    [390, ""],
+    [360, "28px"],
+  ])(
+    "a %i px %s dice qué pasó y cómo seguir, sin el genérico ni desbordar",
+    async (ancho, letra) => {
+      await page.viewport(ancho, 780);
+      document.documentElement.style.fontSize = letra;
+      try {
+        await render(
+          armar({ ...HOJA, resto: null }, FICHA, undefined, undefined, RECHAZO).elemento,
+        );
+        await userEvent.click(boton("Anular"));
+        await userEvent.fill(hoja().getByRole("textbox", { name: "Motivo" }), "Se cobró de más");
+        await userEvent.click(delCuadro("Anular y devolver el dinero"));
+        await expect
+          .element(
+            hoja().getByText(
+              "Ya se devolvió una parte por otro medio. Devolvé el resto con «Devolver», en la ficha del ticket, y después anulalo.",
+            ),
+          )
+          .toBeVisible();
+        expect(document.body.textContent).not.toContain("Esta acción no está permitida");
+        expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(ancho);
+        expect(await violacionesDeAccesibilidad()).toEqual([]);
+      } finally {
+        document.documentElement.style.fontSize = "";
+        await page.viewport(390, 844);
+      }
+    },
+  );
+});

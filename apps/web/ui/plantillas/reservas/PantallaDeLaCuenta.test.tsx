@@ -36,6 +36,7 @@ const CUENTA: CuentaLeida = {
       fecha: "2026-12-26",
       concepto: null,
       ticket: 14,
+      ticketId: "t14",
       esConsumo: true,
       importe: "100.00",
       anulado: false,
@@ -103,6 +104,15 @@ describe("PantallaDeLaCuenta", () => {
     parteId: null,
     abierta: false,
   };
+
+  it("el consumo con número abre la ficha de su ticket; lo demás no es un enlace", async () => {
+    await pintar(CUENTA, { vincular: SI, entrada: SI, ajustarPrecio: SI });
+    await expect
+      .element(page.getByRole("link", { name: /14/ }))
+      .toHaveAttribute("href", "/ventas/tickets-del-dia/t14");
+    await expect.element(page.getByRole("link", { name: "Alojamiento" })).not.toBeInTheDocument();
+    expect(await violacionesDeAccesibilidad()).toEqual([]);
+  });
 
   it("sin cliente: el botón apagado dice que primero se vincule uno, con su acceso", async () => {
     await pintar(

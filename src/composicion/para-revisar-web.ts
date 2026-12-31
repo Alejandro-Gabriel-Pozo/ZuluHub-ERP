@@ -34,6 +34,7 @@ export type ParaRevisarEnLaPantalla = Readonly<{
     detalle: string | null;
     ticket: number | null;
     importe: Readonly<{ moneda: "ARS"; monto: string }> | null;
+    comprobante: Readonly<{ tipo: string; puntoDeVenta: number; numero: number }> | null;
     numeroDeRevision: number;
     /** Quién la marcó, si está revisada (`revisada` lo dice aunque no se pueda nombrar). */
     revisada: boolean;
@@ -80,6 +81,7 @@ export function paraRevisarParaLaPantalla(
         detalle: f.detalle,
         ticket: f.ticket,
         importe: f.importe === null ? null : { moneda: "ARS" as const, monto: f.importe },
+        comprobante: f.comprobante,
         numeroDeRevision: f.numeroDeRevision,
         revisada: f.revisadaPor !== null,
         revisadaPor: personaDe(f.revisadaPor),

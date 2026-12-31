@@ -33,6 +33,12 @@ export const TIPO_DE_CADA_CONTROL = {
 /** El número de un registro de auditoría (cursor de la lista y clave de una revisión): entero positivo que entra en `bigint`. */
 export const FORMA_DEL_NUMERO_DE_AUDITORIA = /^[1-9][0-9]{0,17}$/;
 
+export type ComprobanteDeLaExcepcion = Readonly<{
+  tipo: string;
+  puntoDeVenta: number;
+  numero: number;
+}>;
+
 export type ExcepcionParaRevisar = Readonly<{
   /** El número del registro de auditoría: orden estable, cursor de la página y clave de la revisión. */
   id: string;
@@ -46,6 +52,8 @@ export type ExcepcionParaRevisar = Readonly<{
   ticket: number | null;
   /** En pesos, texto decimal: el del movimiento de plata, o cuánto se pasó del límite. */
   importe: string | null;
+  /** Cuál es el comprobante cargado a cuenta, si la excepción es de uno. Sin datos del cliente. */
+  comprobante: ComprobanteDeLaExcepcion | null;
   /** La última marca o desmarca: `0` si nadie la tocó. Impar = revisada. */
   numeroDeRevision: number;
   /** Quién la marcó, si está revisada. */
@@ -76,6 +84,9 @@ type Fila = {
   detalle: string | null;
   ticket: number | null;
   importe: string | null;
+  comprobante_tipo: string | null;
+  comprobante_punto: number | null;
+  comprobante_numero: number | null;
   numero: number | null;
   revisada_por: string | null;
 };
@@ -100,6 +111,7 @@ export function crearLecturasParaRevisar<DB>(db: Kysely<DB>): LecturasParaRevisa
     // Las acciones van escritas literales: así puede usarlas un índice parcial.
     const filas = await sql<Fila>`
         select a.id::text as id, x.tipo, a.actor_persona_id as actor, a.creado_en as cuando, x.detalle, x.ticket, x.importe,
+               cv.tipo as comprobante_tipo, pv.numero as comprobante_punto, cv.numero as comprobante_numero,
                v.numero, case when v.revisada then v.hecha_por end as revisada_por
           from auditoria_empresa a
          cross join lateral (
@@ -173,6 +185,11 @@ export function crearLecturasParaRevisar<DB>(db: Kysely<DB>): LecturasParaRevisa
             where a.accion = 'CORRECCION_DE_MEDIO_REGISTRADA' and r.empresa_id = a.empresa_id and r.id = a.entidad_id::uuid
               and p.tipo = 'EFECTIVO'
          ) x
+          -- Cuál es el comprobante (también si después se anuló: el exceso ocurrió igual). El id se convierte solo en sus filas.
+          left join comprobante_de_venta_cargado cv
+            on cv.empresa_id = a.empresa_id
+           and cv.id = case when a.entidad = 'comprobante_cargado_a_cuenta' then a.entidad_id::uuid end
+          left join punto_de_venta_externo pv on pv.empresa_id = cv.empresa_id and pv.id = cv.punto_de_venta_externo_id
           left join lateral (
             select r.numero, r.revisada, r.hecha_por from revision_de_excepcion r
              where r.empresa_id = a.empresa_id and r.auditoria_id = a.id
@@ -194,6 +211,14 @@ export function crearLecturasParaRevisar<DB>(db: Kysely<DB>): LecturasParaRevisa
       detalle: f.detalle,
       ticket: f.ticket === null ? null : Number(f.ticket),
       importe: f.importe,
+      comprobante:
+        f.comprobante_tipo === null || f.comprobante_punto === null || f.comprobante_numero === null
+          ? null
+          : {
+              tipo: f.comprobante_tipo,
+              puntoDeVenta: Number(f.comprobante_punto),
+              numero: Number(f.comprobante_numero),
+            },
       numeroDeRevision: f.numero === null ? 0 : Number(f.numero),
       revisadaPor: f.revisada_por,
     }));

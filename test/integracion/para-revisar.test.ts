@@ -207,4 +207,67 @@ describe.skipIf(base === null)("Para revisar", () => {
     ]);
     expect(segunda.siguiente).toBeNull();
   });
+
+  /** Un comprobante de venta cargado (sin disparadores: su alta se prueba en `comprobante-cargado-a-cuenta.test.ts`). */
+  const comprobanteDe = async (quien: EscenarioDeVentas, numero: number, anulado: boolean) => {
+    const id = randomUUID();
+    const punto = randomUUID();
+    await m.dueno.query("begin");
+    await m.dueno.query("set local session_replication_role = replica");
+    await m.dueno.query(
+      `insert into punto_de_venta_externo (id, empresa_id, emisor_id, sucursal_id, numero, clave_idempotencia, creado_por)
+       values ($1, $2, gen_random_uuid(), $3, 7, $4, $5)`,
+      [punto, quien.empresa, quien.sucursal, nuevaClave(), quien.gerente.personaId],
+    );
+    await m.dueno.query(
+      `insert into comprobante_de_venta_cargado (id, empresa_id, punto_de_venta_externo_id, sucursal_id, clase, tipo, numero, fecha_del_comprobante,
+         neto_gravado, no_gravado, exento, iva, total, a_cuenta, estado, fecha_negocio, registrado_por, clave_idempotencia, huella,
+         anulado_por, anulado_en, motivo_de_anulacion)
+       values ($1, $2, $3, $4, 'FACTURA', 'FACTURA_A', $5, current_date, 1000, 0, 0, 210, 1210, true, $6, current_date, $7, $8, $9,
+         $10, $11, $12)`,
+      [
+        id,
+        quien.empresa,
+        punto,
+        quien.sucursal,
+        numero,
+        anulado ? "ANULADO" : "REGISTRADO",
+        quien.gerente.personaId,
+        nuevaClave(),
+        "a".repeat(64),
+        anulado ? quien.gerente.personaId : null,
+        anulado ? new Date() : null,
+        anulado ? "Mal cargado" : null,
+      ],
+    );
+    await m.dueno.query("commit");
+    return id;
+  };
+
+  it("dice cuál es el comprobante (también anulado) y nunca el de otra empresa; si no existe, queda el importe", async () => {
+    const vigente = await comprobanteDe(e, 123, false);
+    const anulado = await comprobanteDe(e, 124, true);
+    const ajeno = await comprobanteDe(otraEmpresa, 999, false);
+    const excedio = (empresa: EscenarioDeVentas, id: string) =>
+      auditar(empresa.empresa, "CONTROL_EXCEPCION", "comprobante_cargado_a_cuenta", id, {
+        control: "ventas.limite_de_credito",
+        sucursalId: empresa.sucursal,
+        exceso: "25.00",
+      });
+    for (const id of [vigente, anulado, ajeno, randomUUID()]) await excedio(e, id);
+    await excedio(otraEmpresa, ajeno);
+
+    const vistos = async (quien: EscenarioDeVentas) =>
+      valorDe(await consultas.paraRevisar(quien.gerente, { sucursalId: quien.sucursal }))
+        .filas.filter((f) => f.tipo === "LIMITE_SUPERADO")
+        .map((f) => [f.comprobante?.numero ?? null, f.importe]);
+    // De la más nueva a la más vieja: la que no existe, la que apunta a otra empresa, la anulada y la vigente.
+    expect(await vistos(e)).toEqual([
+      [null, "25.00"],
+      [null, "25.00"],
+      [124, "25.00"],
+      [123, "25.00"],
+    ]);
+    expect(await vistos(otraEmpresa)).toEqual([[999, "25.00"]]);
+  });
 });
