@@ -10,6 +10,7 @@ export const DECLARACIONES_DE_CONSULTAS_DE_RESERVAS = {
   listarHabitaciones: { accion: "habitaciones.ver" },
   listarBloqueos: { accion: "bloqueos.ver" },
   listarEstadias: { accion: "estadias.ver" },
+  listarParaResolver: { accion: "estadias.ver" },
   verEstadia: { accion: "estadias.ver" },
   verReserva: { accion: "estadias.ver" },
   precioDeLaEstadia: { accion: "estadias.ver" },
@@ -22,8 +23,11 @@ export const DECLARACIONES_DE_CONSULTAS_DE_RESERVAS = {
   cuentaDeLaEstadia: { accion: "folios.ver" },
   /** «¿Entró el cobro de este intento?»: lo pregunta quien puede cobrar. */
   cobroDeLaClave: { accion: "reservas.registrar_cobro" },
+  fichasParecidasParaCobrar: { accion: "reservas.registrar_cobro" },
   /** La lista para elegir a qué habitación cargar un consumo del bar: la ve quien puede cargarlo. */
   habitacionesParaCargar: { accion: "estadias.cargar_consumo" },
+  /** La política de cancelación vigente de la sucursal: la ve quien puede cargarla. */
+  verPoliticaDeCancelacion: { accion: "estadias.configurar_cancelacion" },
   listarArmados: { accion: "armados.ver" },
   listarCamas: { accion: "camas.ver" },
   armadosDeLasHabitaciones: { accion: "habitaciones.ver" },

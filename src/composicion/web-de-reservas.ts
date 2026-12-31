@@ -1,5 +1,9 @@
 import { crearResolucionDeSenaDeReservas } from "./resolucion-de-sena-de-reservas";
-import { crearCasosDeUsoDeReservas, crearConsultasDeReservas } from "../modulos/reservas/publico";
+import {
+  armarCargarPoliticaDeCancelacion,
+  crearCasosDeUsoDeReservas,
+  crearConsultasDeReservas,
+} from "../modulos/reservas/publico";
 import { crearCasosDeUsoDeTarifas, crearConsultasDeTarifas } from "../modulos/tarifas/publico";
 import { crearAnulacionDeCobroDeReservas } from "./anulacion-de-cobro-de-reservas";
 import { crearCobroDeReservas } from "./cobro-de-reservas";
@@ -32,6 +36,13 @@ export function armarWebDeReservas({ conexiones, reglas }: BaseDeWeb) {
     resolucionDeSenaDeReservas: perezoso(() =>
       crearResolucionDeSenaDeReservas({ transacciones: conexiones.transaccionesDeApp(), reglas }),
     ),
+    /** La política de cancelación de una sucursal (0313): cargar una versión nueva. */
+    politicaDeCancelacion: perezoso(() => ({
+      cargarPoliticaDeCancelacion: armarCargarPoliticaDeCancelacion({
+        transacciones: conexiones.transaccionesDeApp(),
+        reglas,
+      }),
+    })),
     consultasDeReservas: perezoso(() =>
       crearConsultasDeReservas({ transacciones: conexiones.transaccionesDeApp(), reglas }),
     ),

@@ -65,6 +65,7 @@ export type {
 export {
   crearDirectorioDePartes,
   crearRegistroDePartes,
+  type ClienteParecido,
   type ContactosDeParte,
   type DirectorioDePartes,
   type EntradaDeCompletarDocumento,
@@ -87,3 +88,5 @@ export {
 } from "./persistencia/repositorios-de-clientes";
 export { ERRORES_DE_CLIENTES_POR_RESTRICCION } from "./persistencia/errores-por-restriccion";
 export { normalizarParaBusqueda } from "./dominio/busqueda";
+export type { RazonDeDuplicado } from "./dominio/duplicados";
+export type { PistaDeParecido } from "./dominio/distinguir";
