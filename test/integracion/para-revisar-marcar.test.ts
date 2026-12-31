@@ -4,7 +4,9 @@ import {
   crearConsultasDeRevision,
   type EntradaDeMarcarRevisada,
 } from "../../src/modulos/revision/publico";
+import type { ContextoOperativo } from "../../src/contexto/contexto";
 import { montarSalon, type MundoDeSalon } from "./salon-apoyo";
+import { esperarBloqueo, SesionDePrueba } from "./sesiones";
 import { nuevaClave, valorDe, type EscenarioDeVentas } from "./ventas-apoyo";
 
 /**
@@ -133,21 +135,154 @@ describe.skipIf(base === null)("Para revisar: marcar y desmarcar", () => {
     expect(await pendientes()).toEqual({ ...antes, propias: antes.propias + 1 });
   });
 
-  it("la base no deja editar ni borrar una marca, ni saltear un número", async () => {
+  // Las pruebas de abajo van con el rol real de la aplicación y su contexto firmado: es lo que puede llegar a la base si el servidor se equivoca.
+  const conSesion = async <T>(
+    quien: ContextoOperativo,
+    trabajo: (s: SesionDePrueba) => Promise<T>,
+  ): Promise<T> => {
+    const sesion = await SesionDePrueba.abrir(m.propia.base, "pedernal_app", quien);
+    try {
+      return await trabajo(sesion);
+    } finally {
+      await sesion.cerrar();
+    }
+  };
+  const ALTA = `insert into revision_de_excepcion (empresa_id, auditoria_id, numero, revisada, hecha_por, clave_idempotencia, huella)
+    values ($1, $2, $3, $4, $5, $6, $7)`;
+  const fila = (
+    id: string,
+    cambios: Partial<{
+      empresa: string;
+      numero: number;
+      persona: string;
+      clave: string;
+      huella: string;
+    }> = {},
+  ): unknown[] => {
+    const numero = cambios.numero ?? 1;
+    return [
+      cambios.empresa ?? e.empresa,
+      id,
+      numero,
+      numero % 2 === 1,
+      cambios.persona ?? e.gerente.personaId,
+      cambios.clave ?? nuevaClave(),
+      cambios.huella ?? "a".repeat(64),
+    ];
+  };
+
+  it("la base no deja editar, borrar ni truncar una marca", async () => {
     const id = await excepcion(null);
     valorDe(await marcar(e.gerente, pedido(id)));
+    await conSesion(e.gerente, async (s) => {
+      for (const sql of [
+        "update revision_de_excepcion set revisada = false",
+        "delete from revision_de_excepcion",
+        "truncate revision_de_excepcion",
+      ]) {
+        expect(await s.intentar(sql)).toMatchObject({ ok: false, codigo: "42501" });
+      }
+    });
+    // Ni el dueño de la base, que sí tiene el privilegio: lo frenan los disparadores.
     for (const sql of [
-      "update revision_de_excepcion set revisada = false where auditoria_id = $1",
-      "delete from revision_de_excepcion where auditoria_id = $1",
+      "update revision_de_excepcion set revisada = false",
+      "delete from revision_de_excepcion",
+      "truncate revision_de_excepcion",
     ]) {
-      await expect(m.dueno.query(sql, [id])).rejects.toMatchObject({ code: "42501" });
+      await expect(m.dueno.query(sql)).rejects.toMatchObject({ code: "42501" });
     }
-    await expect(
-      m.dueno.query(
-        `insert into revision_de_excepcion (empresa_id, auditoria_id, numero, revisada, hecha_por, clave_idempotencia, huella)
-         values ($1, $2, 3, true, $3, $4, $5)`,
-        [e.empresa, id, e.gerente.personaId, nuevaClave(), "a".repeat(64)],
-      ),
-    ).rejects.toMatchObject({ code: "23514" });
+    expect(await contar(id)).toEqual({ marcas: 1, constancias: 1 });
+  });
+
+  it("la base frena el salto de número, lo propio, la persona ajena al contexto y lo que no es una excepción", async () => {
+    const id = await excepcion(null);
+    const propia = await excepcion(e.gerente.personaId);
+    const [ajenaId] = await m.filas<{ id: string }>(
+      `insert into auditoria_empresa (empresa_id, accion, entidad, entidad_id) values ($1, 'CONTROL_EXCEPCION', 'movimiento_caja', $2) returning id::text as id`,
+      [ajena.empresa, id],
+    );
+    const [comun] = await m.filas<{ id: string }>(
+      `insert into auditoria_empresa (empresa_id, accion, entidad, entidad_id) values ($1, 'ALTA_COMUN', 'movimiento_caja', $2) returning id::text as id`,
+      [e.empresa, id],
+    );
+    await conSesion(e.gerente, async (s) => {
+      for (const [parametros, restriccion] of [
+        [fila(id, { numero: 3 }), "revision_de_excepcion_correlativa"],
+        [fila(propia), "revision_de_excepcion_propia"],
+        [fila(id, { persona: e.operador.personaId }), "revision_de_excepcion_persona_del_contexto"],
+        [fila(ajenaId?.id as string), "revision_de_excepcion_de_la_empresa"],
+        [fila(comun?.id as string), "revision_de_excepcion_de_la_empresa"],
+      ] as const) {
+        expect(await s.intentar(ALTA, [...parametros])).toMatchObject({
+          ok: false,
+          codigo: "23514",
+          restriccion,
+        });
+      }
+      // Con el identificador de la otra empresa la frena la base también: o el disparador o la política.
+      expect(
+        await s.intentar(ALTA, fila(ajenaId?.id as string, { empresa: ajena.empresa })),
+      ).toMatchObject({ ok: false });
+      expect(await s.intentar(ALTA, fila(id))).toMatchObject({ ok: true });
+      expect(await s.intentar(ALTA, fila(id))).toMatchObject({
+        ok: false,
+        codigo: "23505",
+        restriccion: "revision_de_excepcion_pkey",
+      });
+    });
+  });
+
+  it("la misma clave con otro contenido no entra, ni repetida ni a la vez", async () => {
+    const uno = await excepcion(null);
+    const dos = await excepcion(null);
+    const clave = nuevaClave();
+    const primera = await SesionDePrueba.abrir(m.propia.base, "pedernal_app", e.gerente);
+    const segunda = await SesionDePrueba.abrir(m.propia.base, "pedernal_app", e.gerente);
+    try {
+      expect(await primera.intentar(ALTA, fila(uno, { clave }))).toMatchObject({ ok: true });
+      const esperando = segunda.directo(ALTA, fila(dos, { clave, huella: "b".repeat(64) }));
+      expect(await esperarBloqueo(m.dueno, segunda.pid)).toBe(true);
+      expect(await primera.confirmar()).toMatchObject({ ok: true });
+      expect(await esperando).toMatchObject({
+        ok: false,
+        codigo: "23505",
+        restriccion: "revision_de_excepcion_clave_uk",
+      });
+    } finally {
+      await primera.cerrar();
+      await segunda.cerrar();
+    }
+    expect((await contar(uno)).marcas + (await contar(dos)).marcas).toBe(1);
+  });
+
+  it("marcar y desmarcar a la vez, con claves distintas: entra uno solo y queda la marca coherente", async () => {
+    const id = await excepcion(null);
+    valorDe(await marcar(e.gerente, pedido(id)));
+    const dos = await Promise.all([
+      marcar(e.gerente, pedido(id, { revisada: false, numeroVisto: 1 })),
+      marcar(e.gerente, pedido(id, { revisada: true, numeroVisto: 0 })),
+    ]);
+    expect(dos.map((r) => r.ok)).toEqual([true, false]);
+    expect(dos[1]).toMatchObject({ error: "LA_MARCA_CAMBIO" });
+    expect(await estado(id)).toMatchObject({ numeroDeRevision: 2, revisadaPor: null });
+    expect(await contar(id)).toEqual({ marcas: 2, constancias: 2 });
+  });
+
+  it("el cambio 1001 se rechaza con un motivo, sin escribir nada", async () => {
+    const id = await excepcion(null);
+    // Sin los disparadores, para no hacer mil idas: `set local` solo dura esta transacción.
+    await m.dueno.query("begin");
+    await m.dueno.query("set local session_replication_role = replica");
+    await m.dueno.query(
+      `insert into revision_de_excepcion (empresa_id, auditoria_id, numero, revisada, hecha_por, clave_idempotencia, huella)
+       select $1::uuid, $2::bigint, n, n % 2 = 1, $3::uuid, 'clave-de-carga-' || $2::bigint || '-' || n, repeat('a', 64) from generate_series(1, 1000) n`,
+      [e.empresa, id, e.gerente.personaId],
+    );
+    await m.dueno.query("commit");
+    expect(await marcar(e.gerente, pedido(id, { numeroVisto: 1000 }))).toMatchObject({
+      ok: false,
+      error: "SIN_MAS_CAMBIOS",
+    });
+    expect(await contar(id)).toEqual({ marcas: 1000, constancias: 0 });
   });
 });

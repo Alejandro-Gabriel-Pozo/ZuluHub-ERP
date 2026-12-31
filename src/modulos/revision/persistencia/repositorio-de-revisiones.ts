@@ -2,6 +2,9 @@ import { sql, type Kysely } from "kysely";
 import type { EmpresaId, PersonaId } from "../../../primitivas/identificadores/marca";
 
 /** Las marcas y desmarcas (0274): solo se agregan. */
+/** El mayor número de marcas y desmarcas de un mismo registro: el CHECK `revision_de_excepcion_numero_ck` de 0274. */
+export const MAXIMO_DE_MARCAS = 1000;
+
 export type RevisionNueva = Readonly<{
   empresa: EmpresaId;
   auditoriaId: string;

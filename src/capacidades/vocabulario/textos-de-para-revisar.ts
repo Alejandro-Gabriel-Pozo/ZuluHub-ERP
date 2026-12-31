@@ -68,6 +68,12 @@ export const TEXTOS_DE_PARA_REVISAR = {
     usos: USOS,
     fuente: DESCRIPTIVOS,
   },
+  "para_revisar.sin_mas_cambios": {
+    porDefecto: "Esta marca ya no se puede cambiar más. Avisale a quien administra el sistema.",
+    largoMaximo: 120,
+    usos: USOS,
+    fuente: DESCRIPTIVOS,
+  },
   "para_revisar.marcar": { porDefecto: "Marcar como revisado", usos: USOS, fuente: DESCRIPTIVOS },
   "para_revisar.desmarcar": { porDefecto: "Desmarcar", usos: USOS, fuente: DESCRIPTIVOS },
   "para_revisar.revisado_por": { porDefecto: "Revisado por", usos: USOS, fuente: DESCRIPTIVOS },

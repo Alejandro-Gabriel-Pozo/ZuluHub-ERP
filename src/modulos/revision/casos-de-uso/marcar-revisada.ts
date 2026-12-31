@@ -16,7 +16,10 @@ import {
   FORMA_DEL_NUMERO_DE_AUDITORIA,
   type LecturasParaRevisar,
 } from "../persistencia/lecturas-para-revisar";
-import type { RepositorioDeRevisiones } from "../persistencia/repositorio-de-revisiones";
+import {
+  MAXIMO_DE_MARCAS,
+  type RepositorioDeRevisiones,
+} from "../persistencia/repositorio-de-revisiones";
 import { DECLARACIONES_DE_REVISION } from "./declaraciones";
 
 export type TxDeRevision = LecturaDeEstados &
@@ -52,7 +55,8 @@ type Fallo =
   | "EXCEPCION_NO_ENCONTRADA"
   | "NO_PODES_REVISAR_LO_PROPIO"
   | "CLAVE_REUTILIZADA"
-  | "LA_MARCA_CAMBIO";
+  | "LA_MARCA_CAMBIO"
+  | "SIN_MAS_CAMBIOS";
 type Salida = Readonly<{ yaExistia: boolean }>;
 
 /**
@@ -109,6 +113,7 @@ export function armarMarcarRevisada({ transacciones, reglas }: DependenciasDeRev
         if (fila.numeroDeRevision !== entrada.numeroVisto || estaRevisada === entrada.revisada) {
           return err("LA_MARCA_CAMBIO" as const);
         }
+        if (fila.numeroDeRevision >= MAXIMO_DE_MARCAS) return err("SIN_MAS_CAMBIOS" as const);
         const agregada = await tx.revisiones.agregar({
           empresa: contexto.empresaId,
           auditoriaId: entrada.id,

@@ -33,6 +33,7 @@ export type ParaRevisarEnLaPantalla = Readonly<{
     cuando: string;
     detalle: string | null;
     ticket: number | null;
+    importe: Readonly<{ moneda: "ARS"; monto: string }> | null;
     numeroDeRevision: number;
     /** Quién la marcó, si está revisada (`revisada` lo dice aunque no se pueda nombrar). */
     revisada: boolean;
@@ -78,6 +79,7 @@ export function paraRevisarParaLaPantalla(
         cuando: f.cuando.toISOString(),
         detalle: f.detalle,
         ticket: f.ticket,
+        importe: f.importe === null ? null : { moneda: "ARS" as const, monto: f.importe },
         numeroDeRevision: f.numeroDeRevision,
         revisada: f.revisadaPor !== null,
         revisadaPor: personaDe(f.revisadaPor),
@@ -99,10 +101,11 @@ export type DependenciasDeMarcarWeb = Readonly<{
 }>;
 
 /** Lo que la persona puede entender de un rechazo: que otro la cambió mientras la miraba. Lo demás, como cualquier acción. */
-const traducirErrorDeMarcar = (error: unknown): unknown =>
-  error === "LA_MARCA_CAMBIO"
-    ? { codigo: "FISCAL_VERSION_DESACTUALIZADA" }
-    : traducirErrorDeCobrar(error);
+const traducirErrorDeMarcar = (error: unknown): unknown => {
+  if (error === "LA_MARCA_CAMBIO") return { codigo: "FISCAL_VERSION_DESACTUALIZADA" };
+  if (error === "SIN_MAS_CAMBIOS") return { codigo: "VENTAS_REVISION_SIN_MAS_CAMBIOS" };
+  return traducirErrorDeCobrar(error);
+};
 
 export async function marcarRevisadaDesdeLaPantalla(
   d: DependenciasDeMarcarWeb,

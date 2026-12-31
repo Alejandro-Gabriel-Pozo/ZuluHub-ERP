@@ -121,6 +121,7 @@ export const FICHA_DE_PARA_REVISAR = {
     "para_revisar.la_revisa_otra_persona": de(DESCRIPTIVO, "estado de una fila propia"),
     "para_revisar.sin_revisar": de(DESCRIPTIVO, "conteo de las que faltan"),
     "para_revisar.sin_revisar_propias": de(DESCRIPTIVO, "conteo aparte de las propias"),
+    "para_revisar.sin_mas_cambios": de(DESCRIPTIVO, "rechazo al llegar al tope de cambios"),
     "para_revisar.vacio": de(DESCRIPTIVO, "estado vacío"),
   },
   estadoDeLaFicha: "EN_CONSTRUCCION",

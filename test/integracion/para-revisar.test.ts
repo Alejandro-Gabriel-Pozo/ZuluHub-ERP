@@ -142,6 +142,25 @@ describe.skipIf(base === null)("Para revisar", () => {
     expect(propia.filas).toEqual([]);
   });
 
+  it("una excepción de plata dice de qué caja es y por cuánto", async () => {
+    const [movimiento] = await m.filas<{ id: string; caja: string; importe: string }>(
+      `select m.id, c.nombre as caja, abs(m.importe)::text as importe from movimiento_caja m
+         join sesion_caja s on s.empresa_id = m.empresa_id and s.id = m.sesion_id
+         join caja c on c.empresa_id = s.empresa_id and c.id = s.caja_id
+        where m.empresa_id = $1 limit 1`,
+      [e.empresa],
+    );
+    await auditar(e.empresa, "CONTROL_EXCEPCION", "movimiento_caja", movimiento?.id as string, {
+      control: "caja.efectivo_negativo",
+    });
+    const pagina = valorDe(await consultas.paraRevisar(e.gerente, { sucursalId: e.sucursal }));
+    expect(pagina.filas[0]).toMatchObject({
+      tipo: "EFECTIVO_NEGATIVO",
+      detalle: movimiento?.caja,
+      importe: movimiento?.importe,
+    });
+  });
+
   it("el operador no la ve, y una sucursal fuera del alcance se rechaza", async () => {
     expect(await consultas.paraRevisar(e.operador, { sucursalId: e.sucursal })).toMatchObject({
       ok: false,
@@ -172,7 +191,11 @@ describe.skipIf(base === null)("Para revisar", () => {
         antesDe: primera.siguiente as string,
       }),
     );
-    expect(segunda.filas.map((f) => f.tipo)).toEqual(["MEDIO_CORREGIDO", "CUENTA_MOSTRADA"]);
+    expect(segunda.filas.map((f) => f.tipo)).toEqual([
+      "EFECTIVO_NEGATIVO",
+      "MEDIO_CORREGIDO",
+      "CUENTA_MOSTRADA",
+    ]);
     expect(segunda.siguiente).toBeNull();
   });
 });

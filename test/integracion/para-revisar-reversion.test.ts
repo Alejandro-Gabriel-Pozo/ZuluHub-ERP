@@ -5,10 +5,11 @@ import pg from "pg";
 import { describe, expect, inject, it, vi } from "vitest";
 import { crearBaseAparte } from "./entorno";
 import { CARPETA_DE_MIGRACIONES } from "./marcas-apoyo";
+import { esperarBloqueo } from "./sesiones";
 
 /**
- * La reversión de 0274: frena si hay marcas, sin marcas saca índice, tabla, función y su fila del registro, repetirla avisa sin romper y la
- * migración se puede volver a aplicar. Previene: una reversión que borre quién revisó qué, o que deje la base a medias.
+ * La reversión de 0274: frena si hay marcas (también si entran mientras corre), sin marcas saca índice, tabla, función y su fila del registro, se
+ * puede repetir y la migración se puede volver a aplicar. Previene: una reversión que borre quién revisó qué, o que deje la base a medias.
  */
 const base = inject("baseDePruebas");
 vi.setConfig({ testTimeout: 180_000 });
@@ -68,7 +69,7 @@ describe.skipIf(base === null)("migración 0274: reversión", () => {
     }
   });
 
-  it("sin marcas revierte, repetirla avisa sin romper y la migración se vuelve a aplicar igual", async () => {
+  it("sin marcas revierte, se puede repetir sin cambiar nada y la migración se vuelve a aplicar igual", async () => {
     const { aparte, c, reversion, migracion } = await montar();
     try {
       const con = await foto(c);
@@ -79,13 +80,41 @@ describe.skipIf(base === null)("migración 0274: reversión", () => {
          union all select 1 from public.migracion where nombre = '${MIGRACION}'`,
       );
       expect(rastro.rowCount).toBe(0);
+      // Repetirla no falla ni cambia nada.
       const sin = await foto(c);
-      expect(await codigoDe(c, reversion)).toBe("55000");
-      await c.query("rollback");
+      await c.query(reversion);
       expect(await foto(c)).toBe(sin);
       await c.query(migracion);
       expect(await foto(c)).toBe(con);
     } finally {
+      await c.end();
+      await aparte.destruir();
+    }
+  });
+
+  it("una marca que entra mientras corre la reversión no se pierde: la reversión espera y frena", async () => {
+    const { aparte, c, reversion } = await montar();
+    const otra = new pg.Client({ connectionString: aparte.base.dueno });
+    await otra.connect();
+    try {
+      // La marca queda escrita sin confirmar: la reversión tiene que esperarla antes de mirar.
+      await otra.query("begin");
+      await otra.query("set local session_replication_role = replica");
+      await otra.query(
+        `insert into revision_de_excepcion (empresa_id, auditoria_id, numero, revisada, hecha_por, clave_idempotencia, huella)
+         values ($1, 1, 1, true, $2, $3, $4)`,
+        [randomUUID(), randomUUID(), "clave-de-prueba-0274", "a".repeat(64)],
+      );
+      const pid = Number(
+        (await c.query<{ pid: number }>("select pg_backend_pid() as pid")).rows[0]?.pid,
+      );
+      const revirtiendo = codigoDe(c, reversion);
+      expect(await esperarBloqueo(otra, pid)).toBe(true);
+      await otra.query("commit");
+      expect(await revirtiendo).toBe("55000");
+      expect((await otra.query("select 1 from revision_de_excepcion")).rowCount).toBe(1);
+    } finally {
+      await otra.end();
       await c.end();
       await aparte.destruir();
     }

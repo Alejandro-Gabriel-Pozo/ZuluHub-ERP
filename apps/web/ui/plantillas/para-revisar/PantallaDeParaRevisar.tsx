@@ -1,7 +1,8 @@
-import Link from "next/link";
 import type { ReactNode } from "react";
 import { fechaYHoraParaMostrar } from "../../../../../src/primitivas/tiempo/instante-para-mostrar";
 import { Aviso } from "../../componentes/Aviso";
+import { EnlaceDeAccion } from "../../componentes/EnlaceDeAccion";
+import { formatearImporte } from "../../patrones/formato-fiscal";
 import type { AccionDeFormulario } from "../../patrones/FormularioDeAccion.cliente";
 import { BotonDeRevision } from "./BotonDeRevision.cliente";
 import { FiltroDeParaRevisar } from "./FiltroDeParaRevisar.cliente";
@@ -18,6 +19,7 @@ type PaginaParaDibujar = Readonly<{
     cuando: string;
     detalle: string | null;
     ticket: number | null;
+    importe: Readonly<{ moneda: string; monto: string }> | null;
     numeroDeRevision: number;
     revisada: boolean;
     revisadaPor: string | null;
@@ -38,6 +40,15 @@ export type PropsDePantallaDeParaRevisar = Readonly<{
   /** La acción de cada botón, ya ligada por la página; `null` si la persona no puede marcar. */
   marcar: ((id: string, revisada: boolean, numeroVisto: number) => AccionDeFormulario) | null;
 }>;
+
+/** Lo que hace falta para ir a mirar: el ticket o el nombre (la caja, el producto) y, si hay, el importe. */
+const detalleDe = (f: PaginaParaDibujar["filas"][number], rotuloDelTicket: string): string =>
+  [
+    f.ticket === null ? f.detalle : `${rotuloDelTicket} ${f.ticket}`,
+    f.importe === null ? null : formatearImporte(f.importe.monto),
+  ]
+    .filter((parte) => parte !== null && parte !== "")
+    .join(" · ");
 
 /** Con más de las que se cuentan, se dice con un «+». */
 const cantidadDe = (n: number, hayMas: boolean): string => (hayMas ? `${n}+` : String(n));
@@ -104,7 +115,7 @@ export function PantallaDeParaRevisar({
                 <tr key={f.id}>
                   <td>{fechaYHoraParaMostrar(f.cuando)}</td>
                   <td>{textos.tipos[f.tipo]}</td>
-                  <td>{f.ticket === null ? f.detalle : `${textos.ticket} ${f.ticket}`}</td>
+                  <td>{detalleDe(f, textos.ticket)}</td>
                   <td className={estilos["persona"]}>{f.persona}</td>
                   <td className={estilos["persona"]}>
                     {f.revisada ? <p>{f.revisadaPor}</p> : null}
@@ -124,14 +135,12 @@ export function PantallaDeParaRevisar({
       )}
       {pagina?.siguiente ? (
         <p>
-          <Link
-            href={{
-              pathname: RUTA_DE_PARA_REVISAR,
-              query: { sucursal: sucursalId, antesDe: pagina.siguiente },
-            }}
+          <EnlaceDeAccion
+            variante="secundaria"
+            href={`${RUTA_DE_PARA_REVISAR}?${new URLSearchParams({ sucursal: sucursalId, antesDe: pagina.siguiente }).toString()}`}
           >
             {textos.verMas}
-          </Link>
+          </EnlaceDeAccion>
         </p>
       ) : null}
     </div>

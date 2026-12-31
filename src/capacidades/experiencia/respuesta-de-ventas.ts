@@ -30,6 +30,8 @@ export const CLAVES_DE_ERRORES_DE_VENTAS = {
   VENTAS_DEMASIADAS_ANULACIONES: "ventas.anulaciones.demasiadas",
   VENTAS_DEUDA_CAMBIO: "ventas.error.deuda_cambio",
   VENTAS_VENTA_COMPENSADA: "ventas.error.venta_compensada",
+  // «Para revisar»: la marca llegó a su tope de cambios (0274); el texto dice a quién acudir.
+  VENTAS_REVISION_SIN_MAS_CAMBIOS: "para_revisar.sin_mas_cambios",
 } as const satisfies Record<string, ClaveDeTexto>;
 
 export type CodigoDeVentas = keyof typeof CLAVES_DE_ERRORES_DE_VENTAS;

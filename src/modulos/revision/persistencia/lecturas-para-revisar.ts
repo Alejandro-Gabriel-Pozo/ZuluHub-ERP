@@ -43,6 +43,8 @@ export type ExcepcionParaRevisar = Readonly<{
   detalle: string | null;
   /** El número de ticket, si la excepción es de un ticket. */
   ticket: number | null;
+  /** En pesos, texto decimal: el del movimiento de plata, o cuánto se pasó del límite. */
+  importe: string | null;
   /** La última marca o desmarca: `0` si nadie la tocó. Impar = revisada. */
   numeroDeRevision: number;
   /** Quién la marcó, si está revisada. */
@@ -72,6 +74,7 @@ type Fila = {
   cuando: Date | string;
   detalle: string | null;
   ticket: number | null;
+  importe: string | null;
   numero: number | null;
   revisada_por: string | null;
 };
@@ -95,48 +98,50 @@ export function crearLecturasParaRevisar<DB>(db: Kysely<DB>): LecturasParaRevisa
     const controles = JSON.stringify(TIPO_DE_CADA_CONTROL);
     // Las acciones van escritas literales: así puede usarlas un índice parcial.
     const filas = await sql<Fila>`
-        select a.id::text as id, x.tipo, a.actor_persona_id as actor, a.creado_en as cuando, x.detalle, x.ticket,
+        select a.id::text as id, x.tipo, a.actor_persona_id as actor, a.creado_en as cuando, x.detalle, x.ticket, x.importe,
                v.numero, case when v.revisada then v.hecha_por end as revisada_por
           from auditoria_empresa a
          cross join lateral (
            select ${controles}::jsonb ->> (a.despues ->> 'control') as tipo, p.nombre as detalle, null::integer as ticket,
-                  d.sucursal_id
+                  d.sucursal_id, null::text as importe
              from movimiento_de_stock m
              join deposito d on d.empresa_id = m.empresa_id and d.id = m.deposito_id
              left join producto p on p.empresa_id = m.empresa_id and p.id = (a.despues ->> 'productoId')::uuid
             where a.accion = 'CONTROL_EXCEPCION' and a.entidad = 'movimiento_de_stock'
               and m.empresa_id = a.empresa_id and m.id = a.entidad_id::uuid
            union all
-           select ${controles}::jsonb ->> (a.despues ->> 'control'), p.nombre, null, d.sucursal_id
+           select ${controles}::jsonb ->> (a.despues ->> 'control'), p.nombre, null, d.sucursal_id, null
              from orden_de_produccion o
              join deposito d on d.empresa_id = o.empresa_id and d.id = o.deposito_id
              left join producto p on p.empresa_id = o.empresa_id and p.id = (a.despues ->> 'productoId')::uuid
             where a.accion = 'CONTROL_EXCEPCION' and a.entidad = 'orden_de_produccion'
               and o.empresa_id = a.empresa_id and o.id = a.entidad_id::uuid
            union all
-           select ${controles}::jsonb ->> (a.despues ->> 'control'), null, null, m.sucursal_id
+           select ${controles}::jsonb ->> (a.despues ->> 'control'), c.nombre, null, m.sucursal_id, m.importe::text
              from movimiento_de_dinero m
+             join sesion_caja s on s.empresa_id = m.empresa_id and s.id = m.sesion_id
+             join caja c on c.empresa_id = s.empresa_id and c.id = s.caja_id
             where a.accion = 'CONTROL_EXCEPCION' and a.entidad = 'movimiento_de_dinero'
               and m.empresa_id = a.empresa_id and m.id = a.entidad_id::uuid
            union all
-           select ${controles}::jsonb ->> (a.despues ->> 'control'), null, null, c.sucursal_id
+           select ${controles}::jsonb ->> (a.despues ->> 'control'), c.nombre, null, c.sucursal_id, abs(m.importe)::text
              from movimiento_caja m
              join sesion_caja s on s.empresa_id = m.empresa_id and s.id = m.sesion_id
              join caja c on c.empresa_id = s.empresa_id and c.id = s.caja_id
             where a.accion = 'CONTROL_EXCEPCION' and a.entidad = 'movimiento_caja'
               and m.empresa_id = a.empresa_id and m.id = a.entidad_id::uuid
            union all
-           select 'LIMITE_SUPERADO', null, t.numero, t.sucursal_id
+           select 'LIMITE_SUPERADO', null, t.numero, t.sucursal_id, a.despues ->> 'exceso'
              from ticket t
             where a.accion = 'cuenta_corriente.aprobar_exceso'
               and t.empresa_id = a.empresa_id and t.id = (a.despues ->> 'ticketId')::uuid
            union all
-           select 'A_CUENTA_CORRIENTE', null, t.numero, t.sucursal_id
+           select 'A_CUENTA_CORRIENTE', null, t.numero, t.sucursal_id, t.total::text
              from ticket t
             where a.accion = 'TICKET_ANULADO' and t.empresa_id = a.empresa_id and t.id = a.entidad_id::uuid
               and t.cargado_a_parte_id is not null
            union all
-           select 'CUENTA_MOSTRADA', l.descripcion, null, c.sucursal_id
+           select 'CUENTA_MOSTRADA', l.descripcion, null, c.sucursal_id, null
              from linea_cuenta l
              join cuenta_consumo c on c.empresa_id = l.empresa_id and c.id = l.cuenta_id
             where a.accion = 'LINEA_ANULADA' and l.empresa_id = a.empresa_id and l.id = a.entidad_id::uuid
@@ -144,7 +149,7 @@ export function crearLecturasParaRevisar<DB>(db: Kysely<DB>): LecturasParaRevisa
               and exists (select 1 from cuenta_mostrada v
                            where v.empresa_id = l.empresa_id and v.cuenta_id = l.cuenta_id and v.mostrada_en < l.anulada_en)
            union all
-           select 'CUENTA_MOSTRADA', c.etiqueta, null, c.sucursal_id
+           select 'CUENTA_MOSTRADA', c.etiqueta, null, c.sucursal_id, null
              from cuenta_consumo c
             where a.accion = 'CUENTA_ANULADA' and c.empresa_id = a.empresa_id and c.id = a.entidad_id::uuid
               and coalesce(a.despues ->> 'motivo', '') <> all(${MOTIVOS_QUE_NO_SON_ANULACION}::text[])
@@ -152,7 +157,7 @@ export function crearLecturasParaRevisar<DB>(db: Kysely<DB>): LecturasParaRevisa
                            where v.empresa_id = c.empresa_id and v.cuenta_id = c.id and v.mostrada_en < c.resuelta_en)
            union all
            -- Un cobro en efectivo pasado a otro medio (A-94 p.20 y A-112 p.23): el motivo es obligatorio al corregir.
-           select 'MEDIO_CORREGIDO', r.motivo, null, r.sucursal_id
+           select 'MEDIO_CORREGIDO', r.motivo, null, r.sucursal_id, null
              from correccion_de_medio r
              join medio_de_pago p on p.empresa_id = r.empresa_id and p.id = r.medio_antes_id
             where a.accion = 'CORRECCION_DE_MEDIO_REGISTRADA' and r.empresa_id = a.empresa_id and r.id = a.entidad_id::uuid
@@ -178,6 +183,7 @@ export function crearLecturasParaRevisar<DB>(db: Kysely<DB>): LecturasParaRevisa
       cuando: new Date(f.cuando),
       detalle: f.detalle,
       ticket: f.ticket === null ? null : Number(f.ticket),
+      importe: f.importe,
       numeroDeRevision: f.numero === null ? 0 : Number(f.numero),
       revisadaPor: f.revisada_por,
     }));
