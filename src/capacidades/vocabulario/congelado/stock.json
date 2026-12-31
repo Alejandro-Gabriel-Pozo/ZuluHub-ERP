@@ -134,6 +134,13 @@
   "stock.error.transferencia_al_mismo_deposito": {
     "porDefecto": "El origen y el destino no pueden ser el mismo"
   },
+  "stock.error.pendiente_ya_resuelto": {
+    "porDefecto": "Ya estaba resuelto",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-STK-030"
+    }
+  },
   "stock.error.detalle_requerido": {
     "porDefecto": "Escribí el detalle"
   },
@@ -246,91 +253,6 @@
       "decision": "DEC-STK-009"
     }
   },
-  "stock.lotes.pantalla": {
-    "porDefecto": "Lotes",
-    "usos": ["DE_FICHA"],
-    "fuente": {
-      "decision": "DEC-STK-002"
-    }
-  },
-  "stock.lotes.vence": {
-    "porDefecto": "Vence",
-    "usos": ["DE_FICHA"],
-    "fuente": {
-      "decision": "DEC-STK-002"
-    }
-  },
-  "stock.lotes.sin_asignar": {
-    "porDefecto": "Sin asignar",
-    "usos": ["DE_FICHA"],
-    "fuente": {
-      "decision": "DEC-STK-002"
-    }
-  },
-  "stock.lotes.vencimientos": {
-    "porDefecto": "Vencimientos",
-    "usos": ["DE_FICHA"],
-    "fuente": {
-      "decision": "DEC-STK-002"
-    }
-  },
-  "stock.lotes.vencido": {
-    "porDefecto": "Vencido",
-    "usos": ["DE_FICHA"],
-    "fuente": {
-      "decision": "DEC-STK-002"
-    }
-  },
-  "stock.lotes.vence_hoy": {
-    "porDefecto": "Vence hoy",
-    "usos": ["DE_FICHA"],
-    "fuente": {
-      "decision": "DEC-STK-002"
-    }
-  },
-  "stock.lotes.dias": {
-    "porDefecto": "Vence en los próximos {dias} días",
-    "marcadores": ["dias"],
-    "usos": ["DE_FICHA"],
-    "fuente": {
-      "decision": "DEC-STK-002"
-    }
-  },
-  "stock.lotes.controlar": {
-    "porDefecto": "Controlar por lote",
-    "usos": ["DE_FICHA"],
-    "fuente": {
-      "decision": "DEC-STK-005"
-    }
-  },
-  "stock.lotes.dejar_de_controlar": {
-    "porDefecto": "Dejar de controlar",
-    "usos": ["DE_FICHA"],
-    "fuente": {
-      "decision": "DEC-STK-005"
-    }
-  },
-  "stock.lotes.reasignar": {
-    "porDefecto": "Reasignar",
-    "usos": ["DE_FICHA"],
-    "fuente": {
-      "decision": "DEC-STK-005"
-    }
-  },
-  "stock.lotes.corregir": {
-    "porDefecto": "Corregir",
-    "usos": ["DE_FICHA"],
-    "fuente": {
-      "decision": "DEC-STK-005"
-    }
-  },
-  "stock.lotes.fecha_de_vencimiento": {
-    "porDefecto": "Fecha de vencimiento",
-    "usos": ["DE_FICHA"],
-    "fuente": {
-      "decision": "DEC-STK-005"
-    }
-  },
   "stock.error.vencimiento_pasado": {
     "porDefecto": "La fecha de vencimiento ya pasó",
     "usos": ["DE_FICHA"],
@@ -430,6 +352,91 @@
     "usos": ["DE_FICHA"],
     "fuente": {
       "decision": "DEC-STK-031"
+    }
+  },
+  "stock.sin_descontar.pantalla": {
+    "porDefecto": "Ventas sin descontar",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-STK-030"
+    }
+  },
+  "stock.sin_descontar.descontar": {
+    "porDefecto": "Descontar",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-STK-030"
+    }
+  },
+  "stock.sin_descontar.ya_ajustado": {
+    "porDefecto": "Ya lo ajusté",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-STK-030"
+    }
+  },
+  "stock.sin_descontar.vacio": {
+    "porDefecto": "No hay ventas sin descontar",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-STK-030"
+    }
+  },
+  "stock.sin_descontar.hay_mas": {
+    "porDefecto": "Hay más pendientes",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-STK-030"
+    }
+  },
+  "stock.sin_descontar.motivo_sin_deposito": {
+    "porDefecto": "Falta el depósito «De venta»",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-STK-030"
+    }
+  },
+  "stock.sin_descontar.motivo_unidad": {
+    "porDefecto": "La unidad de la receta no corresponde",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-STK-030"
+    }
+  },
+  "stock.sin_descontar.motivo_conversion": {
+    "porDefecto": "La cantidad de la receta no se puede convertir",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-STK-030"
+    }
+  },
+  "stock.sin_descontar.motivo_niveles": {
+    "porDefecto": "La receta tiene demasiados niveles",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-STK-030"
+    }
+  },
+  "stock.sin_descontar.motivo_por_peso": {
+    "porDefecto": "Opción en un producto por peso",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-STK-030"
+    }
+  },
+  "stock.sin_descontar.motivo_sin_detalle": {
+    "porDefecto": "No se puede recalcular: se anotó sin el detalle de la venta",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-STK-030"
+    }
+  },
+  "stock.sin_descontar.conteo": {
+    "porDefecto": "Hay un conteo del {fecha}. Puede que esto ya esté contado.",
+    "marcadores": ["fecha"],
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-STK-030"
     }
   },
   "stock.excepciones.vacio": {
@@ -633,6 +640,58 @@
     "usos": ["DE_FICHA"],
     "fuente": {
       "decision": "DEC-STK-039"
+    }
+  },
+  "stock.formulario.fecha": {
+    "porDefecto": "Fecha",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-STK-045"
+    }
+  },
+  "stock.carga_a_mano.fecha_pasada": {
+    "porDefecto": "Cargado con fecha pasada",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-STK-042"
+    }
+  },
+  "stock.carga_a_mano.conteo_posterior": {
+    "porDefecto": "Hay un conteo del {fecha}. Puede que esto ya esté contado.",
+    "marcadores": ["fecha"],
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-STK-042"
+    }
+  },
+  "stock.carga_a_mano.parecida": {
+    "porDefecto": "Ya hay una entrada parecida: {cantidadDeStock} el {fecha}.",
+    "marcadores": ["cantidadDeStock", "fecha"],
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-STK-045"
+    }
+  },
+  "stock.carga_a_mano.suman_solos": {
+    "porDefecto": "Recibir la compra y anular el ticket ya suman solos.",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-STK-036"
+    }
+  },
+  "stock.error.fecha_fuera_de_rango": {
+    "porDefecto": "La fecha tiene que estar entre el {desde} y el {hasta}, que es el día en curso.",
+    "marcadores": ["desde", "hasta"],
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-STK-045"
+    }
+  },
+  "stock.carga_a_mano.registrar_igual": {
+    "porDefecto": "Registrar igual",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-STK-045"
     }
   }
 }

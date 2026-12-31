@@ -1,3 +1,4 @@
+import { redirect } from "next/navigation";
 import { pantallaDeOperacion } from "../../../../../../../../pantallas/operacion";
 import {
   discriminaIvaParaEmitir,
@@ -7,6 +8,10 @@ import { cargarLaSenaAFacturar } from "../../../../../../../../servidor/factura-
 import { sucursalDeTrabajo } from "../../../../../../../../servidor/reservas";
 import { ErrorDelDetalle } from "../../../../../../../../ui/patrones/ErrorDelDetalle";
 import { PantallaDeFacturarSena } from "../../../../../../../../ui/plantillas/facturacion/PantallaDeFacturarSena.cliente";
+import {
+  direccionDelDetalle,
+  direccionDePendientes,
+} from "../../../../../../../../ui/plantillas/facturacion/filtros-del-listado";
 import { emitirFacturaDeSenaAccion } from "../../../../../acciones-de-factura-de-sena";
 
 // La misma espera a ARCA que las otras emisiones (ver `emitir/page.tsx`).
@@ -31,6 +36,8 @@ export default async function PaginaDeFacturarLaSena({
         cobroId: unico(consulta["cobro"]),
       });
       if (!sena.ok) return <ErrorDelDetalle error={sena.error} />;
+      if (sena.dato.estado === "FACTURADA") redirect(direccionDelDetalle(sena.dato.comprobanteId));
+      if (sena.dato.estado === "NO_ESTA") redirect(direccionDePendientes());
       const discrimina = await discriminaIvaParaEmitir(contexto);
       if (!discrimina.ok) return <ErrorDelDetalle error={discrimina.error} />;
       const puntos = await puntosDeVentaParaEmitirDe(contexto, sucursal.dato);

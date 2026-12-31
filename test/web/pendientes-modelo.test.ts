@@ -171,6 +171,15 @@ describe("las estadías y las señas", () => {
     expect(m.vacio).toBeNull();
   });
 
+  it("si las estadías no se pudieron mirar por falta de permiso, no afirma que no hay nada pendiente", () => {
+    const m = armarLosPendientes(
+      {},
+      { tickets: [], siguiente: null, estadias: [], estadiasSinPermiso: true },
+    );
+    expect(m.filas).toEqual([]);
+    expect(m.vacio).toBeNull();
+  });
+
   it("el cursor de las estadías viaja por la dirección y se vuelve a leer igual", () => {
     const cursor = { entrada: "2026-12-25", estadiaId: ESTADIA };
     const m = armarLosPendientes(

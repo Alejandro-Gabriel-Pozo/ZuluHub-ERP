@@ -98,6 +98,13 @@ export function crearStockDeVentas(reglas: ReglasDeEmpresa): StockDeVentas<objec
         },
         sucursalId: entrada.sucursalId,
         renglones: entrada.renglones.map((r) => ({
+          renglon: r.renglon,
+          venta: {
+            productoId: r.productoId,
+            unidadDeVentaId: r.unidadDeVentaId,
+            varianteVersionDeOpcionId: r.varianteVersionDeOpcionId ?? null,
+            opciones: r.opciones.map((o) => o.versionDeOpcionId),
+          },
           productoId: r.productoId,
           cantidad: r.cantidad,
           motivo: "SIN_DEPOSITO_DE_VENTA" as const,
@@ -115,6 +122,8 @@ export function crearStockDeVentas(reglas: ReglasDeEmpresa): StockDeVentas<objec
         valor: { movimientoId: r.valor.movimientoId, yaExistia: r.valor.yaExistia },
       };
     },
+    cerrarPendientesEnTx: (tx, contexto, entrada) =>
+      puertos.reversionDeStock.cerrarPendientesDelEjemplar(comoTxDeApp(tx), contexto, entrada),
     async revertirSalidaEnTx(tx, contexto, entrada) {
       const r = await puertos.reversionDeStock.revertirPorOrigen(
         comoTxDeApp(tx),

@@ -86,3 +86,4 @@ export {
   type RepositoriosDeClientes,
 } from "./persistencia/repositorios-de-clientes";
 export { ERRORES_DE_CLIENTES_POR_RESTRICCION } from "./persistencia/errores-por-restriccion";
+export { normalizarParaBusqueda } from "./dominio/busqueda";

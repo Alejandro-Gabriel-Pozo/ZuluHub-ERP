@@ -42,6 +42,10 @@ const conError = (error: unknown): unknown => {
   if (error === "SENA_YA_FACTURADA" || error === "COBRO_NO_ENCONTRADO") {
     return { codigo: "FISCAL_VERSION_DESACTUALIZADA" };
   }
+  if (error === "SENA_DE_RESERVA_CANCELADA") {
+    return { codigo: "FISCAL_SENA_DE_RESERVA_CANCELADA" };
+  }
+  if (error === "SENA_CON_DEVOLUCIONES") return { codigo: "FISCAL_SENA_CON_DEVOLUCIONES" };
   if (error === "SENA_SUPERA_LO_POR_FACTURAR") {
     return { codigo: "FISCAL_SENA_SUPERA_LO_PENDIENTE" };
   }

@@ -72,6 +72,7 @@ describe.skipIf(base === null || !stockAbierto)(
       mundo = await armarMundoDelRecorrido(base, {
         modulos: ["facturacion", "catalogo", "stock"],
         modulosAdicionales: ["caja", "ventas"],
+        perillas: { lotes: { tipo: "INTERRUPTOR", encendida: true } },
         activarModulosEnDesarrollo: true,
       });
       insumo = await productoDeBase(mundo.mundo.dueno, mundo.empresa, {
@@ -109,6 +110,29 @@ describe.skipIf(base === null || !stockAbierto)(
       expect(await casilla().isChecked()).toBe(true);
       expect(await articulosActivos(insumo)).toBe(1);
       expect(await auditorias("ARTICULO_CONTROLADO", insumo)).toBe(1);
+      expect(vigilante.tomar()).toEqual([]);
+    });
+
+    it("«Controlar por lote» desde la ficha: con DOBLE TOQUE queda UN control; destildar y guardar lo apaga sin borrarlo", async () => {
+      const lote = () => pagina.getByRole("checkbox", { name: "Controlar por lote" });
+      const activos = () =>
+        contar(
+          "select count(*)::text as n from control_de_lote c join articulo_de_stock s on s.id = c.articulo_id where s.empresa_id = $1 and s.producto_id = $2 and c.activo",
+          insumo,
+        );
+      await lote().click();
+      await guardarDosVeces();
+      await abrir(insumo);
+      expect(await lote().isChecked()).toBe(true);
+      expect(await activos()).toBe(1);
+      expect(await auditorias("LOTE_CONTROLADO", insumo)).toBe(1);
+      expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+      await lote().click();
+      await guardarDosVeces();
+      await abrir(insumo);
+      expect(await lote().isChecked()).toBe(false);
+      expect(await activos()).toBe(0);
+      expect(await auditorias("LOTE_DEJADO_DE_CONTROLAR", insumo)).toBe(1);
       expect(vigilante.tomar()).toEqual([]);
     });
 

@@ -37,6 +37,7 @@ export type PendientesParaMostrar = Readonly<{
     senas: readonly Readonly<{ cobroId: string; fecha: string; importe: string }>[];
   }>[];
   siguienteDeEstadias?: Readonly<{ entrada: string; estadiaId: string }> | null;
+  estadiasSinPermiso?: true;
 }>;
 
 type FilaDePendiente = Readonly<{
@@ -155,7 +156,7 @@ export function armarLosPendientes(
     filas,
     rotuloDelMotivo: texto(d, "fiscal.pantalla.pendientes_rotulo_motivo"),
     vacio:
-      filas.length === 0 && siguiente === null
+      filas.length === 0 && siguiente === null && pagina.estadiasSinPermiso !== true
         ? texto(d, "fiscal.pantalla.pendientes_vacio")
         : null,
     siguiente:

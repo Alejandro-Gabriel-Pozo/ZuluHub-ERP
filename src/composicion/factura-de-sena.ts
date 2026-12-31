@@ -26,11 +26,11 @@ import {
 } from "../modulos/fiscal/publico";
 import {
   clienteDeLaEstadiaEnTx,
-  cobrosDeSenaDeLaEstadiaEnTx,
   facturaDeSenaEnTx,
   porFacturarDeLaEstadiaEnTx,
   registrarFacturaDeSenaEnTx,
   senasDeLaEstadiaEnTx,
+  situacionDeLaSenaEnTx,
 } from "../modulos/reservas/publico";
 import {
   clientePropuestoEnTx,
@@ -75,6 +75,12 @@ const ES_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 /** Fijo para siempre: de él sale el id del comprobante de cada factura de seña. */
 const ESPACIO = "7c1e9a52-3d84-4b06-9f2a-5e8d0c6b4a31";
 
+const ERROR_DE_LA_SITUACION = {
+  NO_ESTA: "COBRO_NO_ENCONTRADO",
+  RESERVA_CANCELADA: "SENA_DE_RESERVA_CANCELADA",
+  CON_DEVOLUCIONES: "SENA_CON_DEVOLUCIONES",
+} as const;
+
 const huellaDe = (e: EntradaDeFacturaDeSena): string =>
   huellaDeComando(
     "FACTURAR_SENA",
@@ -117,9 +123,9 @@ async function enTx(
 
   // Primero lo que toma la cuenta (`FOR UPDATE`): dos que facturan la misma estadía se ponen en fila antes de leer señas y cobros.
   const porFacturar = await porFacturarDeLaEstadiaEnTx(tx, contexto, entrada);
-  const cobros = await cobrosDeSenaDeLaEstadiaEnTx(tx, contexto, entrada);
-  const cobro = cobros?.find((c) => c.cobroId === entrada.cobroId);
-  if (cobro === undefined) return err("COBRO_NO_ENCONTRADO");
+  const situacion = await situacionDeLaSenaEnTx(tx, contexto, entrada);
+  if (situacion.tipo !== "FACTURABLE") return err(ERROR_DE_LA_SITUACION[situacion.tipo]);
+  const { cobro } = situacion;
   const senas = await senasDeLaEstadiaEnTx(tx, contexto, entrada.estadiaId);
   if (senas.some((s) => s.cobroId === cobro.cobroId && s.factura !== null)) {
     return err("SENA_YA_FACTURADA");
@@ -250,12 +256,19 @@ export async function emitirFacturaDeSena(
   return resultado;
 }
 
-/** Lo que se ve antes de facturar una seña. No escribe; pide lo mismo que facturarla. El importe lo pone el servidor desde el cobro. */
-export type SenaPorFacturar = Readonly<{
-  total: string;
-  descripcion: string;
-  clientePropuesto: ClientePropuesto | null;
-}>;
+/**
+ * Lo que se ve antes de facturar una seña. No escribe; pide lo mismo que facturarla. El importe lo pone el servidor desde el cobro. Ya facturada o sin cobro vigente no son un error: la pantalla
+ * lleva a la factura o a Pendientes en vez de repetir un aviso al actualizar.
+ */
+export type SenaPorFacturar =
+  | Readonly<{
+      estado: "POR_FACTURAR";
+      total: string;
+      descripcion: string;
+      clientePropuesto: ClientePropuesto | null;
+    }>
+  | Readonly<{ estado: "FACTURADA"; comprobanteId: string }>
+  | Readonly<{ estado: "NO_ESTA" }>;
 
 export async function verSenaPorFacturar(
   { transacciones, reglas }: DependenciasDeFacturaDeEstadia,
@@ -277,18 +290,21 @@ export async function verSenaPorFacturar(
         sucursalId(entrada.sucursalId),
       );
       if (!alcance.ok) return alcance;
-      const cobros = await cobrosDeSenaDeLaEstadiaEnTx(tx, contexto, entrada);
-      const cobro = cobros?.find((c) => c.cobroId === entrada.cobroId);
-      if (cobro === undefined) return err("COBRO_NO_ENCONTRADO");
+      const situacion = await situacionDeLaSenaEnTx(tx, contexto, entrada);
+      if (situacion.tipo === "NO_ESTA") return ok({ estado: "NO_ESTA" });
       const senas = await senasDeLaEstadiaEnTx(tx, contexto, entrada.estadiaId);
-      if (senas.some((s) => s.cobroId === cobro.cobroId && s.factura !== null)) {
-        return err("SENA_YA_FACTURADA");
+      const factura = senas.find((s) => s.cobroId === entrada.cobroId)?.factura ?? null;
+      if (factura !== null) {
+        return ok({ estado: "FACTURADA", comprobanteId: factura.comprobanteId });
       }
+      if (situacion.tipo !== "FACTURABLE") return err(ERROR_DE_LA_SITUACION[situacion.tipo]);
+      const { cobro } = situacion;
       const desde = fecha(cobro.entrada);
       const hasta = fecha(cobro.salida);
       if (desde === null || hasta === null)
         throw new RangeError("la estadía no tiene un período válido");
       return ok({
+        estado: "POR_FACTURAR",
         total: importeATexto(importeDesdeJson(cobro.total)),
         descripcion: descripcionDeSena(desde, hasta),
         clientePropuesto: await clientePropuestoEnTx(
