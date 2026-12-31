@@ -27,6 +27,7 @@ export function PantallaDeLaOrden({ orden, cancelar, anular }: PropsDePantallaDe
     hoja = (
       <HojaDeMotivo
         accion={accion.tipo === "CANCELAR" ? cancelar : anular}
+        sinAbrir={!accion.ofrecida}
         boton={accion.boton}
         titulo={accion.titulo}
         textos={{
@@ -72,6 +73,7 @@ export function PantallaDeLaOrden({ orden, cancelar, anular }: PropsDePantallaDe
           </li>
         ))}
       </ul>
+      {/* Misma estructura se ofrezca o no: si cambia, la hoja abierta se desmonta y pierde su mensaje. */}
       {orden.cierre === null && hoja === null ? null : (
         <div className={estilos["acciones"]}>
           {orden.cierre === null ? null : (
