@@ -12,7 +12,8 @@ import { consultarComprobanteDelTicket } from "./comprobante-vigente-del-ticket"
 import { exigirAlcance, exigirUuid, prepararComando, traducir } from "./comun";
 import type { DependenciasDeVentas, TxDeVentas } from "./contrato";
 import type { ErrorDeVentas } from "./errores";
-import { sePuedeFacturarAhora } from "./facturar-antes-de-cobrar";
+import { facturabilidadAhora } from "./facturar-antes-de-cobrar";
+import { exigirPermisoDeFacturarSinCobrar } from "./permiso-de-facturar-sin-cobrar";
 import type { ReceptorDeFactura } from "./puertos-de-facturacion";
 
 type R<S> = Resultado<S, ErrorDeVentas>;
@@ -43,7 +44,8 @@ export type SalidaDeEmitirComprobanteDeTicket = Readonly<{
  * `emitirComprobanteDeTicket` (E1 §3.3): la factura de un ticket cobrado (o emitido sin cobrar, con la perilla `facturar_antes_de_cobrar`, R-05), con los renglones congelados del ejemplar vigente; la persona solo
  * elige el receptor. Una transacción serializable, con el guard primero (`ventas.ver` y `comprobantes.emitir`; fiscal vuelve a pedir la suya):
  *  1. La clave ya usada devuelve ese comprobante sin escribir (con otro ticket, `CLAVE_REUTILIZADA`).
- *  2. El ticket es de la empresa y está en el alcance de quien pide; tiene que estar COBRADO, o EMITIDO con la perilla encendida (`TICKET_NO_FACTURABLE`).
+ *  2. El ticket es de la empresa y está en el alcance de quien pide; tiene que estar COBRADO, o EMITIDO con la perilla encendida o como venta a cuenta
+ *     (`TICKET_NO_FACTURABLE`). La venta a cuenta impaga pide además `comprobantes.emitir_sin_cobrar` (`SIN_PERMISO_PARA_FACTURAR_SIN_COBRAR`).
  *     Facturar no cambia el estado del ticket ni lo cobrado: un EMITIDO facturado sigue EMITIDO y se cobra después como siempre.
  *  3. La fila del ticket se toma `FOR UPDATE`: dos personas que facturan el mismo ticket se turnan.
  *  4. Si ya tiene un documento vigente se le pregunta a FISCAL (`consultarComprobanteDelTicket`, la misma pregunta que hace `anularTicket`) si el
@@ -90,17 +92,22 @@ async function emitir(
     return err("TICKET_NO_ENCONTRADO");
   // Con la fila tomada se vuelve a leer: lo que sigue es lo que vale mientras dure la transacción.
   const actual = await tx.tickets.obtener(empresaId, ticket.id);
-  // COBRADO siempre; EMITIDO con la perilla encendida (leída con la fila tomada: apagarla en medio de la emisión se ve acá) o saldada con plata o compensación. ANULADO y CORTESIA, nunca.
+  // COBRADO siempre; EMITIDO con la perilla encendida (leída con la fila tomada: apagarla en medio de la emisión se ve acá), o venta a cuenta saldada con plata o compensación, o impaga (con su permiso). ANULADO y CORTESIA, nunca.
   // Cargado a una habitación (DEC-RES-101): no se factura por separado. El cargo de la cuenta se toma después del ticket (el orden de siempre).
-  if (actual === null || !(await sePuedeFacturarAhora(tx, contexto, actual, "bloquear"))) {
-    return err("TICKET_NO_FACTURABLE");
-  }
+  if (actual === null) return err("TICKET_NO_FACTURABLE");
+  const facturable = await facturabilidadAhora(tx, contexto, actual, "bloquear");
+  if (facturable === "NO") return err("TICKET_NO_FACTURABLE");
 
   const comprobante = await consultarComprobanteDelTicket(tx, dependencias, contexto, ticket.id);
   if (!comprobante.ok) return comprobante;
   const { documentos, vigente, caido } = comprobante.valor;
   if (vigente !== null) {
     return err({ error: "TICKET_YA_FACTURADO", comprobanteId: vigente.comprobanteId });
+  }
+  // Después de «ya facturado»: a quien no puede, se le pide que la haga otro solo si todavía falta hacerla. Antes de cualquier escritura.
+  if (facturable === "CON_PERMISO_PROPIO") {
+    const puede = await exigirPermisoDeFacturarSinCobrar(tx, contexto, dependencias.reglas);
+    if (!puede.ok) return puede;
   }
   if (
     caido !== null &&

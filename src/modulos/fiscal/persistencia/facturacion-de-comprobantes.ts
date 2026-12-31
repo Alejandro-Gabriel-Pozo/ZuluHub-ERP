@@ -56,3 +56,22 @@ export async function comprobantesEmitidosQueValen(
       .map((f) => String(f.id)),
   );
 }
+
+/**
+ * Cuáles de esos comprobantes todavía esperan la respuesta de ARCA (ni autorizados ni caídos): de ellos se dice «todavía no la autorizó», no «no quedó».
+ * Misma lectura y mismo alcance por empresa que las de arriba.
+ */
+export async function comprobantesEnTramite(
+  lecturas: Pick<LecturasDeComprobantes, "paraVigencia">,
+  empresa: EmpresaId,
+  ids: readonly string[],
+): Promise<ReadonlySet<string>> {
+  const validos = [...new Set(ids.filter(esUuid))].map(comprobanteId);
+  if (validos.length === 0) return new Set();
+  const facturas = await lecturas.paraVigencia(empresa, validos);
+  return new Set(
+    facturas
+      .filter((f) => f.estado !== "AUTORIZADO" && motivoDeNoVigencia(f, []) === null)
+      .map((f) => String(f.id)),
+  );
+}

@@ -35,3 +35,19 @@ export interface ApoyoDeLaCompensacion<Tx> {
     cargos: readonly CargoParaNombrar[],
   ): Promise<ReadonlyMap<string, DocumentoDeUnCargo>>;
 }
+
+/** Una venta a cuenta que no se puede compensar todavía (A-78, punto 10 y cita 3, puntos 6 y 7): cuál es y qué pasó con su factura. */
+export type VentaSinFactura = Readonly<{
+  ticketId: string;
+  numero: number;
+  situacion: "SIN_FACTURA" | "SIN_AUTORIZAR" | "NO_AUTORIZADA";
+}>;
+
+/** Lo que compensar necesita saber de las ventas y sus facturas. Lo implementa la composición (ventas y fiscal), sobre la MISMA transacción. */
+export interface VentasDeLaCompensacion {
+  /** De esos tickets, el primero (en ese orden) sin factura autorizada por ARCA ni factura cargada a mano; `null` si todos la tienen. */
+  primeraSinFactura(
+    empresa: EmpresaId,
+    ticketIds: readonly string[],
+  ): Promise<VentaSinFactura | null>;
+}

@@ -170,6 +170,8 @@ import {
   type TicketsConComprobanteCargado,
 } from "../../src/composicion/tickets-con-comprobante-cargado";
 import { armarSaldadoDeVentas } from "../../src/composicion/saldado-de-ventas";
+import { armarVentasDeLaCompensacion } from "../../src/composicion/ventas-de-la-compensacion";
+import type { VentasDeLaCompensacion } from "../../src/modulos/cuenta_corriente/publico";
 import {
   crearLecturaDeSucursalBloqueada,
   type LecturaDeSucursalBloqueada,
@@ -258,6 +260,7 @@ export type TxDePrueba = Readonly<{
   /** Los tickets con un cobro vinculado a un comprobante cargado (CVC-4a): «Pendientes de facturar» de ventas los descarta. */
   Readonly<{ ticketsConComprobanteCargado: TicketsConComprobanteCargado }> &
   Readonly<{ saldadoDeVentas: SaldadoDeVentas }> &
+  Readonly<{ ventasDeLaCompensacion: VentasDeLaCompensacion }> &
   Readonly<{ notaDeCreditoPendiente: ReturnType<typeof armarNotaDeCreditoPendiente> }> &
   Readonly<{ facturacionSinCobrar: ReturnType<typeof facturacionSinCobrarEnTx> }> &
   TxDeIdentidad;
@@ -288,6 +291,7 @@ export function crearEntornoDePrueba(
       ...armarPiezasDeCajaEnTx(db),
       ticketsConComprobanteCargado: armarTicketsConComprobanteCargado(db),
       saldadoDeVentas: armarSaldadoDeVentas(db),
+      ventasDeLaCompensacion: armarVentasDeLaCompensacion(db),
       notaDeCreditoPendiente: armarNotaDeCreditoPendiente(db),
       facturacionSinCobrar: facturacionSinCobrarEnTx(armarDerechosEnTx(db), contexto),
       ...crearRepositoriosDeClientes(db),

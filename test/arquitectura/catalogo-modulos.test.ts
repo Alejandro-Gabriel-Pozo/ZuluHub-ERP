@@ -151,6 +151,8 @@ const CERRADOS_HASTA_LA_PANTALLA: readonly string[] = ["reservas", "presupuestos
  */
 const ACCIONES_PEDIDAS_DENTRO_DEL_CASO: Readonly<Record<string, string>> = {
   "variantes.editar": "src/modulos/catalogo/casos-de-uso/editar-opciones.ts",
+  // Solo se pide cuando lo que se factura es una venta a cuenta impaga (A-78, cita 3).
+  "comprobantes.emitir_sin_cobrar": "src/modulos/ventas/casos-de-uso/permiso-de-facturar-sin-cobrar.ts",
   "movimientos_caja.anular_de_otros": "src/modulos/caja/casos-de-uso/anular-movimiento.ts",
   // Solo se pide cuando «no se presentó» se marca en la jornada de la entrada (DEC-RES-140).
   "estadias.marcar_no_show_anticipado": "src/modulos/reservas/casos-de-uso/estadias-ciclo.ts",

@@ -73,7 +73,15 @@ describe.skipIf(base === null)("ventas: facturar una venta a cuenta saldada", ()
   let cobro: DependenciasDeCobrarDeudaWeb;
   let pago: DependenciasDeSaldoAFavorWeb;
   let compensacion: DependenciasDeCompensacionWeb;
+  /**
+   * Hay compensaciones hechas SIN factura, anteriores a exigirla (A-78): las pruebas que miran qué se puede facturar de ellas las arman con `false`. Las que prueban la exigencia la
+   * ponen en `true`.
+   */
+  let exigirFactura = false;
+  /** La empresa sin el módulo Facturación (para la compensación: no se le exige lo que no puede hacer). */
+  let sinFacturacion = false;
   let servicios: ReturnType<typeof crearConsultasDeServicio>;
+  let transaccionesDeLaHoja: Transacciones<TxDeApp>;
 
   beforeAll(async () => {
     if (base === null) return;
@@ -94,9 +102,30 @@ describe.skipIf(base === null)("ventas: facturar una venta a cuenta saldada", ()
               ...tx,
               lecturasDeFacturasParaCargar: { numerosDe: () => Promise.resolve([]) },
               comprobantesDeProveedor: { obtener: () => Promise.resolve(null) },
+              ...(exigirFactura
+                ? {}
+                : { ventasDeLaCompensacion: { primeraSinFactura: () => Promise.resolve(null) } }),
+              ...(sinFacturacion
+                ? {
+                    autorizacion: {
+                      ...tx.autorizacion,
+                      delActor: async (contexto: Parameters<typeof tx.autorizacion.delActor>[0]) => {
+                        const actor = await tx.autorizacion.delActor(contexto);
+                        const sin = (lista: readonly string[]) =>
+                          lista.filter((x) => x !== "facturacion");
+                        return {
+                          ...actor,
+                          modulosActivados: sin(actor.modulosActivados),
+                          modulosHabilitados: sin(actor.modulosHabilitados),
+                        };
+                      },
+                    },
+                  }
+                : {}),
             } as unknown as TxDeApp) as never,
         ),
     } as unknown as Transacciones<TxDeApp>;
+    transaccionesDeLaHoja = transacciones;
     const reglas = REGLAS_DE_PRUEBA_CON_CUENTA_CORRIENTE;
     const respuesta = { registrar: () => undefined };
     const cobranza = () => crearCobranzaACuenta({ transacciones, reglas });
@@ -264,6 +293,14 @@ describe.skipIf(base === null)("ventas: facturar una venta a cuenta saldada", ()
     valorDe(await m.consultas.ticketsPendientesDeFacturar(ctx(), { limite: 50 })).tickets.map(
       (t) => t.ticketId,
     );
+  /** Venta a cuenta impaga con la perilla apagada: el gerente la puede facturar desde la ficha, pero no está en «Pendientes» hasta que se intenta. */
+  const impagaFacturable = async (ticketId: string) => {
+    expect(valorDe(await m.consultas.fichaDeTicket(ctx(), { ticketId })).pendienteDeFacturar).toBe(
+      true,
+    );
+    expect((await m.consultas.ticketParaFacturar(ctx(), { ticketId })).ok).toBe(true);
+    expect(await pendientes()).not.toContain(ticketId);
+  };
   const ofrecida = async (ticketId: string) => {
     const ficha = valorDe(await m.consultas.fichaDeTicket(ctx(), { ticketId }));
     const paraFacturar = await m.consultas.ticketParaFacturar(ctx(), { ticketId });
@@ -281,13 +318,11 @@ describe.skipIf(base === null)("ventas: facturar una venta a cuenta saldada", ()
     (await m.filas<{ estado: string }>("select estado from ticket where id = $1", [ticketId]))[0]
       ?.estado;
 
-  it("un pago parcial no factura; al completar el pago se factura, sigue EMITIDO y la misma clave no factura dos veces", async () => {
+  it("con un pago parcial sigue impaga (la factura solo quien tiene el permiso); al completar el pago se factura, sigue EMITIDO y la misma clave no factura dos veces", async () => {
     const { clienteId, ticketId } = await venta();
     await pagar(clienteId, "999.99");
-    expect(await ofrecida(ticketId)).toBe(false);
+    await impagaFacturable(ticketId);
     expect((await delDia(ticketId)).saldado).toBeUndefined();
-    expect(await facturar(ticketId)).toEqual({ ok: false, error: "TICKET_NO_FACTURABLE" });
-    expect(await vigentes(ticketId)).toBe(0);
 
     await pagar(clienteId, "0.01");
     expect(await ofrecida(ticketId)).toBe(true);
@@ -335,9 +370,9 @@ describe.skipIf(base === null)("ventas: facturar una venta a cuenta saldada", ()
       compensado: { monto: "1000.00" },
     });
     expect((await anular()).ok).toBe(true);
-    expect(await ofrecida(ticketId)).toBe(false);
+    // Vuelve a deber: es otra vez una venta a cuenta impaga.
+    await impagaFacturable(ticketId);
     expect((await delDia(ticketId)).saldado).toBeUndefined();
-    expect(await facturar(ticketId)).toEqual({ ok: false, error: "TICKET_NO_FACTURABLE" });
   });
 
   it("saldada solo con nota de crédito se rotula y no se factura", async () => {
@@ -828,5 +863,138 @@ describe.skipIf(base === null)("ventas: facturar una venta a cuenta saldada", ()
       totalCobrado: { monto: "0.00" },
       saldado: { compensado: { monto: "1000.00" } },
     });
+  });
+
+  /** A-78, cita 3: facturar una venta a cuenta que todavía se debe. */
+  const facturarComo = (persona: typeof e.gerente, ticketId: string, clave = nuevaClaveDeFactura()) =>
+    m.casos.emitirComprobanteDeTicket(
+      { ...persona, ahora: fiscal.reloj.ahora() },
+      {
+        ticketId,
+        receptor: receptorConsumidorFinal(),
+        condicionDeVenta: ["CONTADO"],
+        puntoDeVentaId: e.pv,
+        clave,
+        sinElClientePropuesto: true,
+      },
+    );
+  const movimientos = (clienteId: string) =>
+    m.contar("select count(*) as n from asiento_de_saldo where parte_id = $1", [clienteId]);
+
+  it.each([false, true])(
+    "venta a cuenta impaga (perilla %s): el operador no la factura ni la lee para facturar, y no se escribe nada",
+    async (encendida) => {
+      await facturarAntesDeCobrar(encendida);
+      try {
+        const { ticketId } = await venta();
+        const sinPermiso = { ok: false, error: "SIN_PERMISO_PARA_FACTURAR_SIN_COBRAR" };
+        expect(await facturarComo(e.operador, ticketId)).toEqual(sinPermiso);
+        expect(
+          await m.consultas.ticketParaFacturar(
+            { ...e.operador, ahora: fiscal.reloj.ahora() },
+            { ticketId },
+          ),
+        ).toEqual(sinPermiso);
+        expect(await vigentes(ticketId)).toBe(0);
+      } finally {
+        await facturarAntesDeCobrar(false);
+      }
+    },
+  );
+
+  it("la factura el gerente sin tocar la deuda; repetir la clave no factura dos veces y después de pagar no se ofrece de nuevo", async () => {
+    const { clienteId, ticketId } = await venta();
+    const [saldoAntes, movimientosAntes] = [await saldoDe(clienteId), await movimientos(clienteId)];
+    const clave = nuevaClaveDeFactura();
+    const primera = valorDe(await facturarComo(e.gerente, ticketId, clave));
+    const segunda = valorDe(await facturarComo(e.gerente, ticketId, clave));
+    expect(segunda).toMatchObject({ comprobanteId: primera.comprobanteId, yaExistia: true });
+    expect(await vigentes(ticketId)).toBe(1);
+    expect(await estado(ticketId)).toBe("EMITIDO");
+    expect(await saldoDe(clienteId)).toBe(saldoAntes);
+    expect(await movimientos(clienteId)).toBe(movimientosAntes);
+    await fiscal.autorizar(e, primera.comprobanteId);
+    await pagar(clienteId, "1000.00");
+    expect(await pendientes()).not.toContain(ticketId);
+    expect(await facturar(ticketId)).toMatchObject({
+      ok: false,
+      error: { error: "TICKET_YA_FACTURADO" },
+    });
+  });
+
+  it("dos personas facturan la misma venta a cuenta a la vez: sale una sola factura", async () => {
+    for (let ronda = 0; ronda < 4; ronda++) {
+      const { ticketId } = await venta();
+      m.armarBarrera(2);
+      const dos = await Promise.all([
+        facturarComo(e.gerente, ticketId),
+        facturarComo(e.administrador, ticketId),
+      ]).finally(m.soltarBarrera);
+      expect(dos.filter((r) => r.ok)).toHaveLength(1);
+      expect(await vigentes(ticketId)).toBe(1);
+    }
+  });
+
+  /** A-78, puntos 10 y 11 y cita 3, punto 6: compensar pide la factura autorizada. */
+  const intentarCompensar = async (clienteId: string, ticketId: string) => {
+    const aPagar = await asiento(clienteId, "A_PAGAR", "CARGO_DE_FACTURA_DE_COMPRA", "1000.00");
+    const antes = await movimientos(clienteId);
+    const r = await crearCompensacion({
+      transacciones: transaccionesDeLaHoja,
+      reglas: REGLAS_DE_PRUEBA_CON_CUENTA_CORRIENTE,
+    }).compensarCuentas(ctx(), {
+      claveDeIdempotencia: claveNueva(),
+      parteId: clienteId,
+      importe: { moneda: "ARS", monto: "1000.00" },
+      referencia: null,
+      aCobrar: [{ cargoId: await cargoDe(ticketId), importe: { moneda: "ARS", monto: "1000.00" } }],
+      aPagar: [{ cargoId: aPagar, importe: { moneda: "ARS", monto: "1000.00" } }],
+    });
+    return { r, escritos: (await movimientos(clienteId)) - antes };
+  };
+  const pideFactura = (ticketId: string, situacion: string) => ({
+    r: { ok: false, error: { error: "VENTA_SIN_FACTURA", ticketId, situacion } },
+    escritos: 0,
+  });
+
+  it("no se compensa hasta que ARCA autorice: sin factura, en camino y rechazada se frenan sin escribir nada", async () => {
+    exigirFactura = true;
+    try {
+      const { clienteId, ticketId } = await venta();
+      expect(await intentarCompensar(clienteId, ticketId)).toMatchObject(
+        pideFactura(ticketId, "SIN_FACTURA"),
+      );
+      const rechazada = valorDe(await facturar(ticketId));
+      expect(await intentarCompensar(clienteId, ticketId)).toMatchObject(
+        pideFactura(ticketId, "SIN_AUTORIZAR"),
+      );
+      fiscal.falsa.programar("RECHAZA");
+      await fiscal.autorizar(e, rechazada.comprobanteId);
+      expect(await intentarCompensar(clienteId, ticketId)).toMatchObject(
+        pideFactura(ticketId, "NO_AUTORIZADA"),
+      );
+      // Rechazada, queda en «Pendientes de facturar» (cita 3, punto 6), aunque la perilla esté apagada.
+      expect(await pendientes()).toContain(ticketId);
+
+      const otra = valorDe(await facturar(ticketId));
+      await fiscal.autorizar(e, otra.comprobanteId);
+      expect((await intentarCompensar(clienteId, ticketId)).r.ok).toBe(true);
+      expect(await pendientes()).not.toContain(ticketId);
+      expect(await facturar(ticketId)).toMatchObject({ ok: false });
+    } finally {
+      exigirFactura = false;
+    }
+  });
+
+  it("sin el módulo Facturación se compensa como siempre: «facturá primero» no tendría salida", async () => {
+    exigirFactura = true;
+    sinFacturacion = true;
+    try {
+      const { clienteId, ticketId } = await venta();
+      expect((await intentarCompensar(clienteId, ticketId)).r.ok).toBe(true);
+    } finally {
+      exigirFactura = false;
+      sinFacturacion = false;
+    }
   });
 });

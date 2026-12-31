@@ -1,6 +1,6 @@
 import type { ContextoOperativo } from "../../../contexto/contexto";
 import type { SucursalId } from "../../../primitivas/identificadores/marca";
-import { ticketSeFactura } from "../casos-de-uso/facturar-antes-de-cobrar";
+import { ticketSeFactura, ventaACuentaImpaga } from "../casos-de-uso/facturar-antes-de-cobrar";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import type { CursorDePendientes } from "../persistencia/repositorio-de-lecturas";
 import type { DependenciasDeConsultasDeVentas, TxDeConsultasDeVentas } from "./contrato";
@@ -86,8 +86,11 @@ export async function reunirPendientes(
           );
     for (const f of filas) {
       if (facturadosAfuera.has(f.ticketId)) continue;
-      if (!ticketSeFactura(f.estado, base.conEmitidos, saldados?.get(f.ticketId))) continue;
       const documento = documentoDe.get(f.ticketId);
+      // Una venta a cuenta impaga que ya se intentó facturar y no quedó (rechazada, descartada) sigue en la lista (A-78, cita 3, punto 6); sin intento, no.
+      const saldado = saldados?.get(f.ticketId);
+      const reintento = documento !== undefined && ventaACuentaImpaga(f.estado, saldado);
+      if (!reintento && !ticketSeFactura(f.estado, base.conEmitidos, saldado)) continue;
       let motivo: "SIN_COMPROBANTE" | "COMPROBANTE_ANULADO";
       if (documento === undefined) {
         motivo = "SIN_COMPROBANTE";

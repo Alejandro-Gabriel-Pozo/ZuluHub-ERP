@@ -57,6 +57,8 @@ import { crearRepositoriosDeProduccion } from "../modulos/produccion/publico";
 import { crearRepositoriosDeStock } from "../modulos/stock/publico";
 import { crearRepositoriosDeVentas, type SaldadoDeVentas } from "../modulos/ventas/publico";
 import { armarNotaDeCreditoPendiente } from "./facturacion-de-la-cobranza";
+import { armarVentasDeLaCompensacion } from "./ventas-de-la-compensacion";
+import type { VentasDeLaCompensacion } from "../modulos/cuenta_corriente/publico";
 import { armarLecturasDeLaVentaSaldada, armarSaldadoDeVentas } from "./saldado-de-ventas";
 
 /**
@@ -102,6 +104,8 @@ export type PiezasDeModulosEnTx = ReturnType<typeof crearRepositoriosDeCatalogo>
   Readonly<{ ticketsConComprobanteCargado: TicketsConComprobanteCargado }> &
   /** Con qué se saldó cada venta a cuenta (ventas lo usa para facturar y para mostrar el estado). */
   Readonly<{ saldadoDeVentas: SaldadoDeVentas }> &
+  /** Qué ventas a cuenta todavía no tienen factura autorizada: compensar las frena. */
+  Readonly<{ ventasDeLaCompensacion: VentasDeLaCompensacion }> &
   Readonly<{ notaDeCreditoPendiente: ReturnType<typeof armarNotaDeCreditoPendiente> }> &
   /** La perilla `facturar_antes_de_cobrar` para el control del cierre del día (DEC-1243), que no recibe el contexto. */
   Readonly<{ facturacionSinCobrar: ReturnType<typeof facturacionSinCobrarEnTx> }> &
@@ -141,6 +145,7 @@ export function armarPiezasDeModulosEnTx(
     ...armarPiezasDeFiscalParaVentaSinEmision(db),
     ticketsConComprobanteCargado: armarTicketsConComprobanteCargado(db),
     saldadoDeVentas: armarSaldadoDeVentas(db),
+    ventasDeLaCompensacion: armarVentasDeLaCompensacion(db),
     notaDeCreditoPendiente: armarNotaDeCreditoPendiente(db),
     facturacionSinCobrar: facturacionSinCobrarEnTx(armarDerechosEnTx(db), contexto),
   };

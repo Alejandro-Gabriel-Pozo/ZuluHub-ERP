@@ -1,0 +1,20 @@
+import type { ReglasDeEmpresa } from "../../../capacidades/permisos/empresa";
+import { exigirAccion } from "../../../capacidades/permisos/exigir";
+import type { ContextoOperativo } from "../../../contexto/contexto";
+import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
+import type { TxDeVentas } from "./contrato";
+
+/**
+ * El permiso de facturar una venta a cuenta impaga (A-78, cita 3; A-111 C16), aparte de `comprobantes.emitir`. Error propio y no el rechazo del guard:
+ * el aviso nombra ESTE permiso («Pedile a alguien con el permiso «…» que la facture.»). Lo exigen la emisión y `ticketParaFacturar`.
+ */
+export async function exigirPermisoDeFacturarSinCobrar(
+  tx: Readonly<{ autorizacion: Pick<TxDeVentas["autorizacion"], "delActor"> }>,
+  contexto: ContextoOperativo,
+  reglas: ReglasDeEmpresa,
+): Promise<Resultado<null, "SIN_PERMISO_PARA_FACTURAR_SIN_COBRAR">> {
+  const permiso = await exigirAccion(reglas, "comprobantes.emitir_sin_cobrar", () =>
+    tx.autorizacion.delActor(contexto),
+  );
+  return permiso.ok ? ok(null) : err("SIN_PERMISO_PARA_FACTURAR_SIN_COBRAR");
+}
