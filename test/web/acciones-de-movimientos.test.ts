@@ -90,6 +90,7 @@ describe("la acción de entrada y salida de stock a mano", () => {
 
   it("anular lo que otra persona ya anuló vuelve a la lista del depósito con «Los datos cambiaron»", async () => {
     anulacion.codigo = "FISCAL_VERSION_DESACTUALIZADA";
+    anulacion.destinos.length = 0;
     expect(
       await anularElMovimientoDeLaSucursal("clave", "movimiento", "dep&x=1", new FormData()),
     ).toEqual({ error: null });
