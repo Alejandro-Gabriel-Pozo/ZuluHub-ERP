@@ -1,6 +1,10 @@
 import { sql, type Generated, type Kysely } from "kysely";
-import type { Auditoria, ConstanciaSinRepetir } from "../../puertos/auditoria";
-import { exigirSinSecretos } from "../../puertos/sin-secretos";
+import type {
+  Auditoria,
+  ConstanciaSinRepetir,
+  LecturaDeConstancias,
+} from "../../puertos/auditoria";
+import { exigirSinSecretos, type Dato } from "../../puertos/sin-secretos";
 
 /**
  * Puerto de auditoría sobre `auditoria_empresa` (solo inserción; un disparador impide cambiarla).
@@ -42,9 +46,25 @@ export function crearAuditoriaDePostgres(db: Kysely<AuditoriaDb>): Auditoria {
   };
 }
 
-export function crearConstanciaSinRepetirDePostgres(db: Kysely<AuditoriaDb>): ConstanciaSinRepetir {
+export function crearConstanciaSinRepetirDePostgres(
+  db: Kysely<AuditoriaDb>,
+): ConstanciaSinRepetir & LecturaDeConstancias {
   const auditoria = crearAuditoriaDePostgres(db);
   return {
+    async deLaEntidad(empresaId, accion, entidad, entidadId, desde) {
+      const filas = await db
+        .selectFrom("auditoria_empresa")
+        .select("despues")
+        .where("empresa_id", "=", empresaId)
+        .where("accion", "=", accion)
+        .where("entidad", "=", entidad)
+        .where("entidad_id", "=", entidadId)
+        // Acota lo que se recorre (índice BRIN de `creado_en`). `desde` viene del reloj de la aplicación: el margen y el `least` cubren la diferencia con el de la base.
+        .where(sql<boolean>`creado_en >= least(${desde}::timestamptz, now()) - interval '1 day'`)
+        .orderBy("id")
+        .execute();
+      return filas.map((f) => f.despues as unknown as Readonly<Record<string, Dato>>);
+    },
     async registrarSiNoConsta(registro) {
       const ya = await db
         .selectFrom("auditoria_empresa")

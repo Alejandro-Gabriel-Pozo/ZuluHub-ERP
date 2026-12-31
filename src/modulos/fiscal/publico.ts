@@ -11,6 +11,7 @@ export * from "./superficie/facturacion";
 export * from "./superficie/certificados-y-configuracion";
 export {
   descontarAnticipos,
+  descripcionDePenalidad,
   descripcionDeSena,
   type AnticipoDisponible,
   type DescuentoDeAnticipo,

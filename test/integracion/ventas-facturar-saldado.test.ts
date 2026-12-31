@@ -19,6 +19,12 @@ import {
 } from "../../src/composicion/saldo-a-favor-web";
 import type { TxDeApp } from "../../src/composicion/conexiones";
 import {
+  emitirDesdeTicket,
+  ticketParaEmitir,
+  type DependenciasDeFacturarTicketsWeb,
+} from "../../src/composicion/facturar-tickets-web";
+import { texto } from "../../src/capacidades/vocabulario/vocabulario";
+import {
   crearCobranzaACuenta,
   crearLecturasDeCobrarDeuda,
 } from "../../src/composicion/cobranza-a-cuenta";
@@ -1071,5 +1077,54 @@ describe.skipIf(base === null)("ventas: facturar una venta a cuenta saldada", ()
     } finally {
       exigirFactura = false;
     }
+  });
+
+  it("perilla apagada: una venta sin cobrar que NO está cargada a una cuenta no se factura, ni con el gerente (como hoy)", async () => {
+    const { cuenta } = await cuentaConLinea(m, e, e.gerente);
+    const { ticketId } = valorDe(
+      await m.casos.cerrarCuenta(e.gerente, { cuentaId: cuenta, ejemplarId: nuevoId() }),
+    );
+    for (const persona of [e.gerente, e.operador]) {
+      expect(await facturarComo(persona, ticketId)).toEqual({
+        ok: false,
+        error: "TICKET_NO_FACTURABLE",
+      });
+    }
+    expect(await pendientes()).not.toContain(ticketId);
+    expect(await vigentes(ticketId)).toBe(0);
+  });
+
+  it("al operador la pantalla le dice a quién pedírselo, al abrir «Facturar» y al emitir", async () => {
+    const d: DependenciasDeFacturarTicketsWeb = {
+      casosDeUso: () => m.casos,
+      consultas: () => m.consultas,
+      respuesta: { registrar: () => undefined },
+      clientePropuesto: () => Promise.resolve(null),
+    };
+    const { ticketId } = await venta();
+    const operador = { ...e.operador, ahora: fiscal.reloj.ahora() };
+    const pedido = {
+      ticketId,
+      puntoDeVentaId: e.pv,
+      clave: nuevaClaveDeFactura(),
+      receptor: receptorConsumidorFinal(),
+      condicionDeVenta: ["CONTADO"],
+    };
+    for (const r of [
+      await ticketParaEmitir(d, operador, { ticketId }),
+      await emitirDesdeTicket(d, operador, pedido),
+    ]) {
+      expect(r).toMatchObject({
+        ok: false,
+        error: {
+          codigo: "VENTAS_FACTURAR_SIN_COBRAR_SIN_PERMISO",
+          clave: "ventas.error.facturar_sin_cobrar_sin_permiso",
+        },
+      });
+    }
+    expect(texto({}, "ventas.error.facturar_sin_cobrar_sin_permiso")).toBe(
+      "Pedile a alguien con el permiso «Facturar ventas a cuenta sin cobrar» que la facture.",
+    );
+    expect(await vigentes(ticketId)).toBe(0);
   });
 });

@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CAJ-186",
+  "fecha": "2026-12-31",
+  "quien": "padre",
+  "tipo": "CLIENTE",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Textos del conteo ciego: falta contar un medio, falta confirmar el conteo, los datos cambiaron, y el aviso de caja en negativo sin el importe.",
+  "que_cambia": "Textos nuevos para la hoja del dueño. A confirmar: la lista de movimientos deja sumar lo esperado; el interruptor rige al cerrar. Revertir: cambiar textos.",
+  "donde": "Caja 3, conteo ciego (DEC-AUD-015, DEC-AUD-017); plan aprobado por Padre el 31/12/2026."
+}

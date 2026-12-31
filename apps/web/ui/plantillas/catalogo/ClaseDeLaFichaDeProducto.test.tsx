@@ -39,6 +39,20 @@ describe("ClaseDeLaFichaDeProducto", () => {
     }
   });
 
+  it("dos toques seguidos no vuelven atrás: con la clase ya cambiada, el toque de más no cuenta; pasado medio segundo, sí", async () => {
+    const volver = vi.fn(ok);
+    const otra = armarLaClaseDelProducto("VENDIBLE", true);
+    if (otra === null) throw new Error("la clase de la prueba tiene que poder cambiarse");
+    const { rerender } = await render(tarjeta());
+    await rerender(<ClaseDeLaFichaDeProducto clase={otra} accion={volver} />);
+    tocar(boton());
+    tocar(boton());
+    expect(volver).not.toHaveBeenCalled();
+    await new Promise((r) => setTimeout(r, 600));
+    tocar(boton());
+    await vi.waitFor(() => expect(volver).toHaveBeenCalledTimes(1));
+  });
+
   it("muestra «Cambiar clase» y manda su acción", async () => {
     const accion = vi.fn(ok);
     await render(tarjeta(true, accion));

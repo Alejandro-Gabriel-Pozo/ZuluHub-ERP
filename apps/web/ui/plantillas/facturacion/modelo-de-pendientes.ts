@@ -4,6 +4,7 @@ import {
 } from "../../../../../src/capacidades/vocabulario/vocabulario";
 import {
   direccionDeEmitirDesdeUnTicket,
+  direccionDeFacturarLaPenalidad,
   direccionDeFacturarLaSena,
   direccionDePendientes,
 } from "./filtros-del-listado";
@@ -35,6 +36,13 @@ export type PendientesParaMostrar = Readonly<{
     porFacturar: string | null;
     sinPasar: readonly Readonly<{ noche: string; productos: readonly string[] }>[];
     senas: readonly Readonly<{ cobroId: string; fecha: string; importe: string }>[];
+    /** Lo retenido de una seña que todavía no se facturó. */
+    retenciones: readonly Readonly<{
+      resolucionId: string;
+      cobroId: string;
+      fecha: string;
+      importe: string;
+    }>[];
   }>[];
   siguienteDeEstadias?: Readonly<{ entrada: string; estadiaId: string }> | null;
   estadiasSinPermiso?: true;
@@ -126,6 +134,16 @@ function filasDeLaEstadia(
       detalle: [habitacion, formatearFecha(s.fecha)],
       total: formatearImporte(s.importe),
       motivo: texto(d, "fiscal.pantalla.pendientes_sena_sin_facturar"),
+    });
+  }
+  for (const r of e.retenciones) {
+    filas.push({
+      id: r.resolucionId,
+      href: direccionDeFacturarLaPenalidad(e.estadiaId, r.cobroId, r.resolucionId),
+      titulo: e.titular,
+      detalle: [habitacion, formatearFecha(r.fecha)],
+      total: formatearImporte(r.importe),
+      motivo: texto(d, "fiscal.pantalla.pendientes_penalidad_sin_facturar"),
     });
   }
   return filas;

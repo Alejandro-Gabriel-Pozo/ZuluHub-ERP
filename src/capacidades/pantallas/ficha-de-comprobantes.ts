@@ -144,6 +144,11 @@ const FUENTE_28 = {
   decidio: "el dueño, 29/12/2026: «Seña sin facturar», con la fecha del cobro (DEC-FIS-083)",
   donde: "arquitectura/decisiones/autorizaciones-del-dueno.md, acta A-103 punto 1",
 } as const;
+const FUENTE_DE_LA_PENALIDAD = {
+  decidio:
+    "el dueño, A-94 punto 12: lo retenido sin factura va a «Pendientes de facturar»; el rótulo es SUPUESTO (DEC-RES-158)",
+  donde: "arquitectura/decisiones/registro/DEC-RES-158.json",
+} as const;
 const FUENTE_29 = {
   decidio: "el dueño, 28/12/2026: el aviso de las noches sin pasar a la cuenta (DEC-FIS-069)",
   donde: "arquitectura/decisiones/autorizaciones-del-dueno.md, acta A-84",
@@ -270,6 +275,10 @@ export const FICHA_DE_LISTADO_DE_COMPROBANTES = {
     "fiscal.pantalla.pendientes_rotulo_motivo": t(FUENTE_27, "modelo-de-pendientes.ts"),
     "fiscal.pantalla.pendientes_lista_para_facturar": t(FUENTE_27, "modelo-de-pendientes.ts"),
     "fiscal.pantalla.pendientes_sena_sin_facturar": t(FUENTE_28, "modelo-de-pendientes.ts"),
+    "fiscal.pantalla.pendientes_penalidad_sin_facturar": t(
+      FUENTE_DE_LA_PENALIDAD,
+      "modelo-de-pendientes.ts",
+    ),
     "fiscal.pantalla.pendientes_falta_pasar": t(FUENTE_29, "modelo-de-pendientes.ts"),
     "reservas.cargar_reserva.habitacion_n": t(FUENTE_30, "modelo-de-pendientes.ts"),
     "fiscal.pantalla.rotulo_cliente": t(FUENTE_24, "modelo-del-listado.ts"),

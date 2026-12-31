@@ -109,6 +109,20 @@ export function useCocinaDeLaMesa(
       // La cuenta cambió (la otra mitad del plato se anuló mientras tanto): se cierra la hoja y se recarga, así vuelve a abrirse preguntando.
       const anular: typeof acciones.anular = async (p) => {
         const respuesta = await acciones.anular(p);
+        // Ya lo había anulado otra persona (el aviso que vuelve no es el de este intento): se cierra, se recarga y se dice, en vez de cerrarse sin nada.
+        if (respuesta.ok && respuesta.dato.yaExistia && respuesta.dato.avisoId !== i.id) {
+          intentoDelAviso.current = null;
+          alTerminar();
+          recargar();
+          return {
+            ok: false,
+            error: {
+              codigo: "SALON_CUENTA_CAMBIO",
+              clave: "salon.error.cuenta_cambio",
+              presentacion: "AVISO",
+            },
+          };
+        }
         if (!respuesta.ok && respuesta.error.codigo === "SALON_CUENTA_CAMBIO") {
           intentoDelAviso.current = null;
           alTerminar();

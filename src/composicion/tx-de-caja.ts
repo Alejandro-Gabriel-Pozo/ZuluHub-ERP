@@ -8,7 +8,12 @@ import {
   crearConstanciaSinRepetirDePostgres,
   type AuditoriaDb,
 } from "../adaptadores/postgres/auditoria";
-import type { ConstanciaSinRepetir } from "../puertos/auditoria";
+import type { ConstanciaSinRepetir, LecturaDeConstancias } from "../puertos/auditoria";
+import {
+  crearRepositorioDeInterruptores,
+  type EmpresasDb,
+  type RepositorioDeInterruptores,
+} from "../modulos/empresas/publico";
 import {
   crearRepositorioDeArqueos,
   crearRepositorioDeCajas,
@@ -67,7 +72,9 @@ import type { LecturaDeDerechosDeUso } from "../puertos/derechos-de-uso";
  */
 export type PiezasDeCajaEnTx = Readonly<{
   /** Las constancias que no se repiten (lo contado mientras se cuenta, DEC-CAJ-176). */
-  constancias: ConstanciaSinRepetir;
+  constancias: ConstanciaSinRepetir & LecturaDeConstancias;
+  /** El conteo ciego de la caja (DEC-AUD-015). */
+  interruptoresDeEmpresa: RepositorioDeInterruptores;
   /** Caja (E3): las cajas, los medios de pago y las cuentas de cobro de la empresa. */
   cajas: RepositorioDeCajas;
   /** La caja fuerte (0215). */
@@ -166,6 +173,7 @@ export function armarPiezasDeCajaEnTx(
 ): PiezasDeCajaEnTx {
   return {
     constancias: crearConstanciaSinRepetirDePostgres(db.withTables<AuditoriaDb>()),
+    interruptoresDeEmpresa: crearRepositorioDeInterruptores(db.withTables<EmpresasDb>()),
     cajas: crearRepositorioDeCajas(db.withTables<CajaDb>()),
     cajasFuertes: crearRepositorioDeCajasFuertes(db.withTables<CajaDb>()),
     mediosDePago: crearRepositorioDeMediosDePago(db.withTables<CajaDb>()),
