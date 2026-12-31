@@ -133,6 +133,34 @@ describe("facturar una estadía", () => {
     await vi.waitFor(() => expect(servidor.pedidos).toHaveLength(1));
   });
 
+  it.each([
+    [390, 16],
+    [360, 16],
+    [360, 28],
+  ])(
+    "el aviso de la alícuota entra a %i px con letra de %i, sin fallas de accesibilidad",
+    async (ancho, letra) => {
+      const conAviso: EstadiaParaFacturar = { ...VISTA, senaConOtraAlicuota: "500.00" };
+      document.documentElement.style.fontSize = `${String(letra)}px`;
+      await page.viewport(ancho, 3000);
+      try {
+        await render(
+          pantalla({
+            estadia: conAviso,
+            verVista: () => Promise.resolve({ ok: true, dato: conAviso }),
+          }),
+        );
+        await tildarLaCondicionSiHaceFalta();
+        await userEvent.click(boton("Siguiente"));
+        await expect.element(page.getByText(/con otra alícuota/)).toBeVisible();
+        expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(ancho);
+        expect(await violacionesDeAccesibilidad()).toEqual([]);
+      } finally {
+        document.documentElement.style.fontSize = "";
+      }
+    },
+  );
+
   it("propone el cliente; al sacarlo pregunta antes de emitir, «Volver» no emite y confirmar lo dice en el pedido", async () => {
     const servidor = servidorFalso();
     const conCliente: EstadiaParaFacturar = {
