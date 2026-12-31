@@ -277,3 +277,5 @@ export {
 } from "./casos-de-uso/detectar-cambios-de-pedidos";
 export { crearManejadorDeAvisarCambio } from "./casos-de-uso/enviar-aviso-de-cambio";
 export { lineaDelCambio } from "./dominio/aviso-de-cambio";
+export { ACCIONES_DE_LA_FICHA_DE_COMPRA } from "./consultas/compras";
+export { ACCIONES_DE_LAS_NOTAS_DE_UNA_FACTURA } from "./consultas/notas-de-credito";

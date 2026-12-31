@@ -301,7 +301,7 @@ export function armarAnularDevolucion(dependencias: DependenciasDeCompras) {
           if (guardada.estado === "ANULADA") return ok({ yaEstaba: true });
           // La que una nota vigente cubre no se anula: volvería el stock y el descuento seguiría (la base también lo impide, 0233). Primero se anula la nota.
           if (await tx.devolucionesAProveedor.cubiertaPorNotaVigente(empresaId, guardada.id)) {
-            return err("DEVOLUCION_YA_CUBIERTA");
+            return err("DEVOLUCION_CUBIERTA_POR_NOTA");
           }
 
           const espejo = await dependencias.stock.salidaPorOrigen.anular(tx, contexto, {

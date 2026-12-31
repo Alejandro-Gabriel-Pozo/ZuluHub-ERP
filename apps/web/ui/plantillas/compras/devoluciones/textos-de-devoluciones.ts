@@ -5,6 +5,7 @@ import { texto } from "../../../../../../src/capacidades/vocabulario/vocabulario
  * (`catalogo-compras.ts` y `catalogo-compras-costo.ts`) y la ficha `ficha-de-devoluciones.ts`. Lo que no tiene texto aprobado NO se escribe acá: va a la lista de textos por aprobar del PR.
  */
 export type TextosDeDevoluciones = Readonly<{
+  verLaNota: string;
   titulo: string;
   devolucion: string;
   devolverAlProveedor: string;
@@ -34,6 +35,7 @@ export type TextosDeDevoluciones = Readonly<{
 
 export function textosDeDevoluciones(): TextosDeDevoluciones {
   return {
+    verLaNota: texto({}, "compras.devolucion_proveedor.ver_la_nota"),
     titulo: texto({}, "compras.devolucion_proveedor.titulo_lista"),
     devolucion: texto({}, "compras.devolucion_proveedor.devolucion"),
     devolverAlProveedor: texto({}, "compras.control.devolver_al_proveedor"),

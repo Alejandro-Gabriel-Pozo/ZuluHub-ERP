@@ -55,6 +55,8 @@ export type NotasDeLaFacturaParaLaPantalla = Readonly<{
   netoAPagar: string;
   /** Solo si un pago vigente supera al neto de hoy; informativo. */
   saldoAFavorPendiente: string | null;
+  /** La compra en cuya ficha está el pago de la factura; `null` si no salió de una compra. */
+  recepcionId: string | null;
   notas: readonly Readonly<{
     comprobanteId: string;
     clase: "NOTA_DE_CREDITO" | "NOTA_DE_DEBITO";
@@ -95,6 +97,7 @@ export function notasDeLaFactura(
       debitado: n.debitado,
       netoAPagar: n.netoAPagar,
       saldoAFavorPendiente: n.saldoAFavorPendiente,
+      recepcionId: n.recepcionId,
       notas: n.notas.map((x) => ({
         comprobanteId: x.comprobanteId,
         clase: x.clase,
