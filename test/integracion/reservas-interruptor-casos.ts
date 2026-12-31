@@ -67,8 +67,11 @@ export function casosDelInterruptor(): void {
       }
     };
 
+    /** Solo la tarjeta del cobro de señas: la pantalla junta también las de otros módulos (el arqueo ciego de la caja, DEC-CAJ-187). */
     const comoEsta = async (contexto: ContextoOperativo) =>
-      valorDe(await config.interruptoresDeLaEmpresa(contexto));
+      valorDe(await config.interruptoresDeLaEmpresa(contexto)).filter(
+        (i) => i.clave === "cobro_de_senas",
+      );
 
     it("sin fila vale el defecto (encendido), y con un plan que no la incluye no se puede encender", async () => {
       expect(await comoEsta(e.gerente)).toEqual([
@@ -121,7 +124,7 @@ export function casosDelInterruptor(): void {
     });
 
     it("la base solo deja agregar la de la empresa propia y de la lista, firmada, sin editar ni borrar", async () => {
-      expect(CLAVES_DE_INTERRUPTOR).toEqual(["cobro_de_senas"]);
+      expect(CLAVES_DE_INTERRUPTOR).toEqual(["cobro_de_senas", "conteo_ciego"]);
       valorDe(await cambiar(otra.gerente, false, 0));
       const alta = (empresa: string, clave: string, persona: string, numero = 1) =>
         sql`insert into interruptor_de_empresa (id, empresa_id, clave, numero, encendido, cambiado_por)

@@ -1,3 +1,4 @@
+import type { ClaveDeInterruptor } from "../../../capacidades/planes/interruptores-del-negocio";
 import type { EmpresaId } from "../../../primitivas/identificadores/marca";
 import type { LecturaDeConstancias } from "../../../puertos/auditoria";
 import type { RepositorioDeInterruptores } from "../../empresas/publico";
@@ -13,7 +14,11 @@ export async function conteoCiegoEncendido(
   tx: Pick<LecturaDelConteoCiego, "interruptoresDeEmpresa">,
   empresa: EmpresaId,
 ): Promise<boolean> {
-  const ultimo = await tx.interruptoresDeEmpresa.ultimo(empresa, INTERRUPTOR_DE_CONTEO_CIEGO);
+  // `satisfies`: la clave que se lee tiene que ser la de la lista de interruptores que cambia «Configuración».
+  const ultimo = await tx.interruptoresDeEmpresa.ultimo(
+    empresa,
+    INTERRUPTOR_DE_CONTEO_CIEGO satisfies ClaveDeInterruptor,
+  );
   return ultimo?.encendido === true;
 }
 

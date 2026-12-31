@@ -76,6 +76,7 @@ import {
   crearLecturaDeSucursalBloqueada,
   crearRepositorioDeEmpresas,
   crearRepositorioDeInterruptores,
+  type RepositorioDeInterruptores,
   crearRepositorioDeSucursales,
   type EmpresasDb,
   type GanchosAlDesactivarSucursal,
@@ -138,6 +139,7 @@ export type TxDeCajaDePrueba = TxDeCaja &
   TxDeCierre &
   Readonly<{
     db: Kysely<SinTablas>;
+    interruptoresDeEmpresa: RepositorioDeInterruptores;
     lecturasDeVentas: ReturnType<typeof crearRepositoriosDeVentas>["lecturasDeVentas"];
     asientos: ReturnType<typeof armarTxDeSaldos>["asientos"];
     imputaciones: ReturnType<typeof armarTxDeSaldos>["imputaciones"];

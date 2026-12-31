@@ -173,6 +173,9 @@
   "configuracion.cobro_de_senas": {
     "porDefecto": "Cobro de señas"
   },
+  "configuracion.conteo_ciego": {
+    "porDefecto": "Arqueo ciego"
+  },
   "configuracion.encendido": {
     "porDefecto": "Encendido"
   },

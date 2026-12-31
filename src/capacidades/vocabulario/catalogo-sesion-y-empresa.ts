@@ -108,6 +108,8 @@ export const TEXTOS_DE_SESION_Y_EMPRESA = {
   // La pantalla «Configuración» de la empresa: lo que el negocio enciende o apaga (DEC-RES-156).
   "configuracion.titulo": { porDefecto: "Configuración" },
   "configuracion.cobro_de_senas": { porDefecto: "Cobro de señas" },
+  // Aprobado (DEC-CAJ-152).
+  "configuracion.conteo_ciego": { porDefecto: "Arqueo ciego" },
   "configuracion.encendido": { porDefecto: "Encendido" },
   "configuracion.apagado": { porDefecto: "Apagado" },
   "configuracion.encender": { porDefecto: "Encender" },
