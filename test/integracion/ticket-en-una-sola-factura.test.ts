@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
 import { asignarPlan, crearPlanPublicado } from "./marcas-apoyo";
-import { ahoraDeLaCorrida } from "./reloj-de-la-corrida";
+import { ahoraDeLaCorrida, hoyDeNegocio } from "./reloj-de-la-corrida";
 import { cuitUnico } from "./unicos";
 import {
   armarCasosDeVentaSinEmision,
@@ -90,8 +90,8 @@ describe.skipIf(base === null)("un ticket, una sola factura (0275)", () => {
         puntoId: punto,
         tipo: "FACTURA_A",
         numero: numero++,
-        // La de hoy en Argentina: los datos fiscales del escenario rigen desde que se arma.
-        fecha: new Date(Date.now() - 3 * 3_600_000).toISOString().slice(0, 10),
+        // La de hoy según el MISMO reloj del pedido: con el reloj real, cerca de la medianoche daba FECHA_FUERA_DE_RANGO.
+        fecha: hoyDeNegocio(),
         receptorDocumento: cuitUnico(),
         lineas: [{ conceptoId: concepto, alicuota: "21", importe: "1000.00" }],
         total: "1210.00",

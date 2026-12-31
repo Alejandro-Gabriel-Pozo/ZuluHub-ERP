@@ -57,6 +57,28 @@ describe.skipIf(base === null)("compras: el pago a cuenta", () => {
   const nada = async (m: MundoDePagos) =>
     expect([await pagos(m), await asientos(m), await auditorias(m)]).toEqual([0, 0, 0]);
 
+  it("DEC-COM-281: a un proveedor desactivado se le paga lo que se le debe; dejar saldo a favor no, y no queda nada a medias", async () => {
+    const m = await armarMundo(c);
+    const factura = await gastoDe(c, m, "10000.00", "12100.00");
+    await c.dueno.query("update parte set estado = 'INACTIVA' where id = $1", [m.proveedor]);
+    const conSobrante = await pagar(m, {
+      medios: [{ medio: "TRANSFERENCIA", importe: "13000.00" }],
+      imputaciones: [{ comprobanteId: factura, importe: "12100.00" }],
+    });
+    expect(codigo(conSobrante)).toBe("PROVEEDOR_NO_ENCONTRADO");
+    expect(await pagos(m)).toBe(0);
+    expect(await asientos(m)).toBe(0);
+    expect(
+      codigo(
+        await pagar(m, {
+          medios: [{ medio: "TRANSFERENCIA", importe: "12100.00" }],
+          imputaciones: [{ comprobanteId: factura, importe: "12100.00" }],
+        }),
+      ),
+    ).toBe("ok");
+    expect(await pagos(m)).toBe(1);
+  });
+
   it("DINERO: transferido 90.000 + retención 10.000 cancelan una factura de 100.000; la caja se mueve por 90.000 y no por las retenciones", async () => {
     const m = await armarMundo(c);
     const f = await gastoDe(c, m, "82644.63", "100000.00");

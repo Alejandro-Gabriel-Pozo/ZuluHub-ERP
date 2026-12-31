@@ -1,0 +1,10 @@
+{
+  "id": "DEC-RES-162",
+  "fecha": "2026-12-31",
+  "quien": "padre",
+  "tipo": "CLIENTE",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Con el cobro de señas apagado, el aviso nombra el permiso «Encender o apagar el cobro de señas» en lugar del gerente, porque se puede dar a otro rol.",
+  "que_cambia": "SUPUESTO el texto del aviso. Reemplaza la mención al gerente del aviso de DEC-RES-155.",
+  "donde": "src/capacidades/vocabulario/textos-de-cuenta-de-estadia.ts."
+}

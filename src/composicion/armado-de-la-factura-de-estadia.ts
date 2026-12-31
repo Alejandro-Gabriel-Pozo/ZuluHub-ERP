@@ -67,7 +67,8 @@ export type FacturaArmadaDeEstadia = Readonly<{
     RenglonesDeAlojamiento,
     "tipoTomadoDeLaHabitacion" | "sinTipo" | "nombresAcortados"
   > | null;
-  /** Señas facturadas a otro documento, que esta factura no descuenta. */
+  /** Las señas que esta factura puede descontar, con lo que le queda a cada una. */
+  senasDisponibles: readonly AnticipoDisponible[];
   senaConOtrosDatos: Importe;
 }>;
 
@@ -256,7 +257,6 @@ export async function armarLaFacturaEnTx(
     importe: d.importe,
   }));
   const aFacturar = descuentos.reduce((queda, d) => restar(queda, d.importe), total);
-
   return ok({
     renglones: neto.valor.renglones,
     total: aFacturar,
@@ -265,6 +265,7 @@ export async function armarLaFacturaEnTx(
     desde,
     hasta,
     alojamiento: avisos,
+    senasDisponibles: senas.valor,
     senaConOtrosDatos: senaFacturadaAOtro(
       deLaEstadia,
       entrada.senas,

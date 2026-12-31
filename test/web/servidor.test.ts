@@ -115,6 +115,7 @@ describe("apps/web/servidor/composicion.ts", () => {
       "memoriaDeImagenesDelPortal",
       "memoriaDeLogos",
       "origenesDeCobros",
+      "politicaDeCancelacion",
       "portalPublico",
       "raizPublicaDelPortal",
       "reglasDeCatalogo",

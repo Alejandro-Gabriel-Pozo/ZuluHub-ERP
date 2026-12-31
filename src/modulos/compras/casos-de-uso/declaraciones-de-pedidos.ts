@@ -27,6 +27,17 @@ export const DECLARACIONES_DE_PEDIDOS = {
       },
     },
   },
+  // DEC-COM-282: reemplaza un pedido frenado por un pago; exige además el permiso de anular.
+  actualizarPedidoDePago: {
+    accion: "pedidos_de_pago.enviar",
+    repeticion: {
+      regla: "CLAVE_DE_IDEMPOTENCIA",
+      prueba: {
+        archivo: ARCHIVO_DE_PEDIDOS,
+        it: "C2: actualizar el importe dos veces (también a la vez) anula el viejo una vez y crea un solo pedido; si el nuevo no entra, el viejo queda como estaba",
+      },
+    },
+  },
   anularPedidoDePago: {
     accion: "pedidos_de_pago.anular",
     repeticion: {

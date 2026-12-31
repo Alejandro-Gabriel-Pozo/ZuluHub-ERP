@@ -9,6 +9,7 @@ const ENTRADA = {
   id: "0b9f6a1e-2c3d-4e5f-8a7b-9c0d1e2f3a4b",
   sucursalId: "1b9f6a1e-2c3d-4e5f-8a7b-9c0d1e2f3a4b",
   tramos: [{ horasAntes: 0, porcentajeQueSeDevuelve: 50, destinoDeLoNoDevuelto: "RETENCION" }],
+  anteriorId: null,
 } as const;
 const choque = (restriccion: string) => err({ tipo: "Unicidad", restriccion } as const);
 const entro = ok({ politicaId: ENTRADA.id, yaEstaba: false });
