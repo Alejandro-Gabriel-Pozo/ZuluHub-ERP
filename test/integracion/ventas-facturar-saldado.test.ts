@@ -45,6 +45,7 @@ import {
 } from "../../src/modulos/cuenta_corriente/publico";
 import { HUELLA, claveNueva } from "./caja-apoyo";
 import { ajustarPerilla } from "./marcas-apoyo";
+import { configuracionDePrueba } from "./interruptor-apoyo";
 import { cuitUnico, sufijoUnico } from "./unicos";
 import {
   REGLAS_DE_PRUEBA_CON_CUENTA_CORRIENTE,
@@ -1166,4 +1167,123 @@ describe.skipIf(base === null)("ventas: facturar una venta a cuenta saldada", ()
       }
     },
   );
+
+  /** La opción «Facturar antes de cobrar» de «Configuración» (DEC-FIS-097 y 155): el plan es el tope y sin fila está encendida. */
+  describe("la opción del negocio «facturar antes de cobrar»", () => {
+    const config = () => configuracionDePrueba(m, REGLAS_DE_PRUEBA_CON_CUENTA_CORRIENTE);
+    /** Con la hora de ahora: los ajustes del plan que pone cada caso rigen desde que se cargan. */
+    const hoy = (persona: typeof e.gerente) => ({ ...persona, ahora: fiscal.reloj.ahora() });
+    const laOpcion = async (persona = e.gerente) =>
+      valorDe(await config().interruptoresDeLaEmpresa(hoy(persona))).find(
+        (i) => i.clave === "facturar_antes_de_cobrar",
+      );
+    const cambiar = (persona: typeof e.gerente, encendido: boolean, numeroVisto: number) =>
+      config().cambiarInterruptor(hoy(persona), {
+        clave: "facturar_antes_de_cobrar",
+        encendido,
+        numeroVisto,
+      });
+    const poner = async (encendido: boolean) =>
+      valorDe(await cambiar(e.gerente, encendido, (await laOpcion())?.numero ?? 0));
+    const filasDeLaOpcion = () =>
+      m.contar(
+        "select count(*) as n from interruptor_de_empresa where empresa_id = $1 and clave = 'facturar_antes_de_cobrar'",
+        [e.empresa],
+      );
+    /** Una venta cerrada sin cobrar que no está cargada a ninguna cuenta. */
+    const sinCobrar = async () => {
+      const { cuenta } = await cuentaConLinea(m, e, e.gerente);
+      return valorDe(
+        await m.casos.cerrarCuenta(e.gerente, { cuentaId: cuenta, ejemplarId: nuevoId() }),
+      ).ticketId;
+    };
+    const noSeFactura = { ok: false, error: "TICKET_NO_FACTURABLE" };
+    afterAll(async () => {
+      if (base === null) return;
+      await facturarAntesDeCobrar(false);
+    });
+
+    it("sin el plan no rige: se la muestra sin poder encenderla, y una venta sin cobrar no se factura", async () => {
+      await facturarAntesDeCobrar(false);
+      expect(await laOpcion()).toMatchObject({ incluida: false });
+      const ticketId = await sinCobrar();
+      expect(await facturarComo(e.gerente, ticketId)).toEqual(noSeFactura);
+      expect(await pendientes()).not.toContain(ticketId);
+    });
+
+    it("con el plan viene encendida: quien ya factura emite sin cobrar, y la venta figura en «Pendientes»", async () => {
+      await facturarAntesDeCobrar(true);
+      expect(await laOpcion()).toMatchObject({ incluida: true, encendida: true, numero: 0 });
+      const ticketId = await sinCobrar();
+      expect(await pendientes()).toContain(ticketId);
+      expect((await facturarComo(e.operador, ticketId)).ok).toBe(true);
+    });
+
+    it("apagada: no se factura sin cobrar, pero la venta a cuenta impaga la siguen facturando gerente y administrador", async () => {
+      await facturarAntesDeCobrar(true);
+      await poner(false);
+      const ticketId = await sinCobrar();
+      for (const persona of [e.gerente, e.administrador, e.operador]) {
+        expect(await facturarComo(persona, ticketId)).toEqual(noSeFactura);
+      }
+      // Con la hoja ya abierta, el rechazo dice cómo seguir.
+      const web: DependenciasDeFacturarTicketsWeb = {
+        casosDeUso: () => m.casos,
+        consultas: () => m.consultas,
+        respuesta: { registrar: () => undefined },
+        clientePropuesto: () => Promise.resolve(null),
+      };
+      expect(await ticketParaEmitir(web, hoy(e.gerente), { ticketId })).toMatchObject({
+        ok: false,
+        error: { clave: "ventas.error.ticket_no_facturable" },
+      });
+      // Y al tocar «Emitir factura» es un rechazo DEFINITIVO (no «no se sabe si se registró»): nada de reintentar.
+      const emitida = await emitirDesdeTicket(web, hoy(e.gerente), {
+        ticketId,
+        puntoDeVentaId: e.pv,
+        clave: nuevaClaveDeFactura(),
+        receptor: receptorConsumidorFinal(),
+        condicionDeVenta: ["CONTADO"],
+      });
+      expect(emitida).toMatchObject({
+        ok: false,
+        error: { clave: "ventas.error.ticket_no_facturable", presentacion: "AVISO" },
+      });
+      expect(await vigentes(ticketId)).toBe(0);
+      expect(await pendientes()).not.toContain(ticketId);
+      for (const persona of [e.gerente, e.administrador]) {
+        expect((await facturarComo(persona, (await venta()).ticketId)).ok).toBe(true);
+      }
+      expect(await facturarComo(e.operador, (await venta()).ticketId)).toEqual({
+        ok: false,
+        error: "SIN_PERMISO_PARA_FACTURAR_SIN_COBRAR",
+      });
+      // Vuelta a encender, rige en la acción siguiente.
+      await poner(true);
+      expect((await facturarComo(e.operador, ticketId)).ok).toBe(true);
+    });
+
+    it("la cambia solo quien tiene «Configurar ventas»; el doble toque y dos personas a la vez dejan una sola fila", async () => {
+      await facturarAntesDeCobrar(true);
+      await poner(true);
+      const numeroVisto = (await laOpcion())?.numero ?? 0;
+      for (const persona of [e.administrador, e.operador]) {
+        expect(await cambiar(persona, false, numeroVisto)).toEqual({
+          ok: false,
+          error: "SIN_PERMISO",
+        });
+        expect(await laOpcion(persona)).toBeUndefined();
+      }
+      const antes = await filasDeLaOpcion();
+      const apagar = () => cambiar(e.gerente, false, numeroVisto);
+      const dos = await Promise.all([apagar(), apagar()]);
+      expect(dos.map((r) => valorDe(r).yaEstaba).sort()).toEqual([false, true]);
+      expect(await filasDeLaOpcion()).toBe(antes + 1);
+      // Con lo que se veía antes del cambio no se la vuelve a encender.
+      expect(await cambiar(e.gerente, true, numeroVisto)).toEqual({
+        ok: false,
+        error: "VERSION_DESACTUALIZADA",
+      });
+    });
+  });
 });

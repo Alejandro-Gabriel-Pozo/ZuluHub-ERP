@@ -1,0 +1,10 @@
+{
+  "id": "DEC-FIS-157",
+  "fecha": "2026-12-31",
+  "quien": "padre",
+  "tipo": "CLIENTE",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Si la venta ya no se puede facturar: «Esta venta no se puede facturar ahora. Si todavía no está cobrada, cobrala primero.»",
+  "que_cambia": "SUPUESTO pedido por Diseño para no dejar sin salida. Cambiarlo cuesta un renglón.",
+  "donde": "src/capacidades/vocabulario/textos-de-facturar-a-cuenta.ts"
+}

@@ -39,6 +39,8 @@ export const CLAVES_DE_ERRORES_DE_VENTAS = {
   VENTAS_COMPENSAR_FACTURA_RECHAZADA: "ventas.error.compensar_factura_rechazada",
   VENTAS_COMPENSAR_FACTURA_ANULADA: "ventas.error.compensar_factura_anulada",
   VENTAS_FACTURAR_SIN_COBRAR_SIN_PERMISO: "ventas.error.facturar_sin_cobrar_sin_permiso",
+  // La venta dejó de poder facturarse (p. ej. se apagó «Facturar antes de cobrar» con la hoja abierta): el aviso dice cómo seguir (DEC-PAN-138).
+  VENTAS_TICKET_NO_FACTURABLE: "ventas.error.ticket_no_facturable",
   // «Para revisar»: la marca llegó a su tope de cambios (0274); el texto dice a quién acudir.
   VENTAS_REVISION_SIN_MAS_CAMBIOS: "para_revisar.sin_mas_cambios",
   // Pasar el límite de crédito sin haber confirmado ese exceso: el mismo aviso de la hoja, sin el genérico (A-112 p.26).

@@ -10,6 +10,10 @@
       "capacidad": null,
       "efecto": "LECTURA"
     },
+    "ventas.configurar": {
+      "capacidad": null,
+      "efecto": "CREA_AMPLIA"
+    },
     "informe_de_anulaciones.ver": {
       "capacidad": null,
       "efecto": "LECTURA"

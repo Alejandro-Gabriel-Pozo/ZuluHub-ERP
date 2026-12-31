@@ -1,4 +1,4 @@
--- 0364_renombrar_estadia_a_reserva: nombres internos (dueño, 31/12/2026: «Si renombrar. Es necesario»; DEC-FIS-155). No cambia ningún texto que vea el cliente.
+-- 0364_renombrar_estadia_a_reserva: nombres internos (dueño, 31/12/2026: «Si renombrar. Es necesario»; DEC-FIS-158). No cambia ningún texto que vea el cliente.
 --  * `ticket.cargado_a_estadia_id` -> `cargado_a_renglon_de_reserva_id`, con su clave foránea, su restricción y su índice. La tabla `estadia` NO se renombra.
 --  * Origen de comprobante `ESTADIA` -> `RESERVA` y `REEMISION_DE_ESTADIA` -> `REEMISION_DE_RESERVA`. La identidad del comprobante incluye el origen y un comprobante no se reescribe:
 --    si ya hay alguno con el origen viejo, ABORTA (en producción no puede haberlo: la factura de estadía no salió; en una base de pruebas se resuelve a mano).
