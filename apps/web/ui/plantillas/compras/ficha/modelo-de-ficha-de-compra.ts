@@ -187,6 +187,8 @@ export type FichaArmada = Readonly<{
   declararPago: Readonly<{ texto: string; href: string }> | null;
   /** El pago vigente que «Anular» puede anular (con el permiso); `null` si no se ofrece. */
   anularPagoId: string | null;
+  /** El pago cuya hoja de anular queda montada (el vigente o, si ya no hay, el último). */
+  pagoParaLaHoja: string | null;
   /** «Notas de crédito»: lleva a «Notas de la factura»; solo con el permiso y una factura; `null` si no se ofrece. */
   notas: Readonly<{ texto: string; href: string }> | null;
   /** «Cambiar el comprobante de la compra» se ofrece (permisos, compra con factura y no anulada); lleva a «Reemplazar el comprobante». */
@@ -348,6 +350,7 @@ export function armarLaFicha(
         ? { texto: textos.declararPago, href: rutaDelPago(ficha.recepcionId) }
         : null,
     anularPagoId: acciones.anularPago && vigente !== undefined ? vigente.id : null,
+    pagoParaLaHoja: vigente?.id ?? ficha.pagos.at(-1)?.id ?? null,
     notas:
       acciones.verNotas && ficha.factura !== null
         ? { texto: textos.notasDeCredito, href: rutaDeLasNotas(ficha.factura.comprobanteId) }
