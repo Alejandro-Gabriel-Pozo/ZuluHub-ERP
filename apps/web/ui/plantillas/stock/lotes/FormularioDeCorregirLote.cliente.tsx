@@ -29,6 +29,8 @@ export type PropsDeFormularioDeCorregirLote = Readonly<{
   hrefDeCancelar: string;
   /** Si la persona puede corregir (el servidor igual decide). */
   puedeEnviar: boolean;
+  /** Por qué no puede (nombra el permiso que falta, DEC-PAN-138). */
+  motivoSinPermiso?: string | undefined;
 }>;
 
 /**
@@ -41,6 +43,7 @@ export function FormularioDeCorregirLote({
   venceActual,
   hrefDeCancelar,
   puedeEnviar,
+  motivoSinPermiso,
 }: PropsDeFormularioDeCorregirLote) {
   const router = useRouter();
   const [vence, setVence] = useState(venceActual);
@@ -108,7 +111,9 @@ export function FormularioDeCorregirLote({
           {puedeEnviar && vence !== "" && detalle.trim() !== "" ? (
             <BotonDeEnvio>{texto({}, "catalogo.accion.guardar")}</BotonDeEnvio>
           ) : (
-            <Boton deshabilitado>{texto({}, "catalogo.accion.guardar")}</Boton>
+            <Boton deshabilitado motivo={motivoSinPermiso}>
+              {texto({}, "catalogo.accion.guardar")}
+            </Boton>
           )}
         </div>
       </div>

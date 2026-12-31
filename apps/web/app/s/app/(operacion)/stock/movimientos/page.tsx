@@ -46,9 +46,15 @@ export default async function PaginaDeMovimientos({ searchParams }: PropsDePagin
             anular: texto({}, "stock.accion.anular"),
           }}
           puedeAnular={await puedeEnStock(contexto, "stock.anular")}
-          hrefDeAnular={RUTAS_DE_MOVIMIENTOS.anular}
+          hrefDeAnular={(id) =>
+            `${RUTAS_DE_MOVIMIENTOS.anular(id)}?${new URLSearchParams({ deposito: cargado.dato.depositoId ?? "" }).toString()}`
+          }
           aviso={
-            cargado.dato.ocultos.length === 0 ? null : avisoDeStockAOcultos(cargado.dato.ocultos)
+            params["cambiaron"] === "1"
+              ? texto({}, "error.fiscal_version_desactualizada")
+              : cargado.dato.ocultos.length === 0
+                ? null
+                : avisoDeStockAOcultos(cargado.dato.ocultos)
           }
         />
       </>

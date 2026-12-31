@@ -8,6 +8,7 @@ import {
 import { restaurarConexion, simularConexion, tocar } from "../../pruebas/ayudas";
 import { BIEN, enPagina, modeloDe, servidorSimulado } from "./ayudas-de-pruebas";
 import { PantallaDelCierre } from "./PantallaDelCierre.cliente";
+import { ESPERA_ANTES_DE_CONFIRMAR_MS } from "../../patrones/useEsperaTrasElAviso";
 
 /**
  * Lo que mueve el registro del día no se duplica ([01] §6.2 y §6.4), con la red como es: un reintento de red manda el MISMO pedido con la MISMA clave, un resultado inesperado devuelto como valor
@@ -126,6 +127,8 @@ describe("corregir el medio de un cobro (idempotente por clave)", () => {
     const guardar = dialogo.getByRole("button", { name: "Guardar" });
     await guardar.click();
     await expect.element(dialogo.getByText("Esta acción no está permitida")).toBeVisible();
+    // Un toque pegado al aviso no cuenta: el próximo es el que llega después de leerlo.
+    await new Promise((r) => setTimeout(r, ESPERA_ANTES_DE_CONFIRMAR_MS + 100));
     await guardar.click();
     await vi.waitFor(() => expect(servidor.corregir).toHaveBeenCalledTimes(2));
     const claves = servidor.corregir.mock.calls.map(
