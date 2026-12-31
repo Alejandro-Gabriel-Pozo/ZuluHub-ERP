@@ -1590,6 +1590,121 @@
       "decision": "DEC-CCL-024"
     }
   },
+  "ventas.error.compensar_sin_factura": {
+    "porDefecto": "Ticket {numero}: Facturá primero esta venta. Después compensala.",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "src/composicion/compensacion-web.ts",
+        "nombre": "compensarLasCuentas"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-FIS-150"
+    },
+    "largoMaximo": 120,
+    "marcadores": ["numero"]
+  },
+  "ventas.error.compensar_sin_autorizar": {
+    "porDefecto": "Ticket {numero}: ARCA todavía no autorizó la factura. Compensala cuando la autorice.",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "src/composicion/compensacion-web.ts",
+        "nombre": "compensarLasCuentas"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-FIS-151"
+    },
+    "largoMaximo": 120,
+    "marcadores": ["numero"]
+  },
+  "ventas.error.compensar_factura_rechazada": {
+    "porDefecto": "Ticket {numero}: ARCA rechazó la factura. Facturá de nuevo y después compensá.",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "src/composicion/compensacion-web.ts",
+        "nombre": "compensarLasCuentas"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-FIS-151"
+    },
+    "largoMaximo": 120,
+    "marcadores": ["numero"]
+  },
+  "ventas.error.compensar_factura_anulada": {
+    "porDefecto": "Ticket {numero}: la factura se anuló. Facturá de nuevo y después compensá.",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "src/composicion/compensacion-web.ts",
+        "nombre": "compensarLasCuentas"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-FIS-151"
+    },
+    "largoMaximo": 120,
+    "marcadores": ["numero"]
+  },
+  "ventas.error.facturar_sin_cobrar_sin_permiso": {
+    "porDefecto": "Pedile a alguien con el permiso «Facturar ventas a cuenta sin cobrar» que la facture.",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "src/composicion/facturar-tickets-web.ts",
+        "nombre": "ticketParaEmitir"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-FIS-150"
+    },
+    "largoMaximo": 120
+  },
+  "cuenta_corriente.compensar.pedile_que_la_facture": {
+    "porDefecto": "Pedile a alguien con el permiso «{permiso}» que la facture.",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "src/composicion/compensacion-web.ts",
+        "nombre": "compensarLasCuentas"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-FIS-150"
+    },
+    "largoMaximo": 120,
+    "marcadores": ["permiso"]
+  },
+  "cuenta_corriente.compensar.facturar": {
+    "porDefecto": "Facturar",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cuenta-corriente/textos-de-compensar.ts",
+        "nombre": "textosDeCompensar"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-FIS-151"
+    }
+  },
+  "cuenta_corriente.compensar.ver_comprobante": {
+    "porDefecto": "Ver comprobante",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cuenta-corriente/textos-de-compensar.ts",
+        "nombre": "textosDeCompensar"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-FIS-151"
+    }
+  },
   "cuenta_corriente.saldo_inicial.titulo": {
     "porDefecto": "Saldo inicial",
     "usos": [

@@ -39,6 +39,7 @@
     "comprobantes.descartar": ["ADMINISTRADOR", "GERENTE", "OPERADOR"],
     "comprobantes.emitir": ["ADMINISTRADOR", "GERENTE", "OPERADOR"],
     "comprobantes.emitir_manual": ["ADMINISTRADOR", "GERENTE", "OPERADOR"],
+    "comprobantes.emitir_ventas_impagas": ["ADMINISTRADOR", "GERENTE"],
     "comprobantes.quitar_factura_t": ["ADMINISTRADOR", "GERENTE"],
     "comprobantes.reintentar": ["ADMINISTRADOR", "GERENTE", "OPERADOR"],
     "comprobantes.ver": ["ADMINISTRADOR", "GERENTE", "OPERADOR"],

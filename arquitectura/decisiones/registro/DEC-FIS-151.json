@@ -1,0 +1,10 @@
+{
+  "id": "DEC-FIS-151",
+  "fecha": "2026-12-31",
+  "quien": "padre",
+  "tipo": "CLIENTE",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Textos al compensar: ARCA todavía no autorizó, ARCA rechazó o la factura se anuló; y los accesos «Facturar» y «Ver comprobante».",
+  "que_cambia": "SUPUESTO. Cambiarlos cuesta un renglón cada uno y regenerar el congelado.",
+  "donde": "Orquestador 31/12/2026. src/capacidades/vocabulario/textos-de-facturar-a-cuenta.ts"
+}

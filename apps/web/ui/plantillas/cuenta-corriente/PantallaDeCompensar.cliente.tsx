@@ -24,10 +24,18 @@ import {
   type ImportesEscritos,
 } from "./modelo-de-compensar";
 import { ResultadoDeCompensar } from "./ResultadoDeCompensar";
+import {
+  SalidaDeLaVentaSinFactura,
+  useVentaSinFactura,
+  type VentaSinFactura,
+} from "./VentaSinFactura.cliente";
 import { valorDelTicket } from "./textos-de-cobrar-a-cuenta";
 import type { TextosDeCompensar } from "./textos-de-compensar";
 
 type Hecho = Readonly<{ yaExistia: boolean }>;
+type Compensar = (
+  pedido: unknown,
+) => Promise<Respuesta<Hecho | Readonly<{ sinFactura: VentaSinFactura }>>>;
 type Accion = (pedido: unknown) => Promise<Respuesta<Hecho>>;
 type TextosDeConexion = Readonly<{ sinConexion: string; verificando: string; enviando: string }>;
 
@@ -37,7 +45,7 @@ export type PropsDePantallaDeCompensar = Readonly<{
   conexion: TextosDeConexion;
   /** `cuenta_corriente.compensar` (el mismo permiso compensa y anula): sin él, los botones salen apagados. Ayuda: el servidor decide. */
   puedeCompensar: boolean;
-  compensar: Accion;
+  compensar: Compensar;
   anular: Accion;
   hrefDeLaFicha: string;
   esperaEntreVerificacionesMs?: number | undefined;
@@ -69,8 +77,9 @@ export function PantallaDeCompensar({
   const [aCobrar, setACobrar] = useState<ImportesEscritos>({});
   const [aPagar, setAPagar] = useState<ImportesEscritos>({});
   const [referencia, setReferencia] = useState("");
+  const { mandar, sinFactura } = useVentaSinFactura<Hecho>(compensar);
   const { envio, enviar, inesperado } = useEnvioDelPedido<Hecho>({
-    mandar: compensar,
+    mandar,
     textos: conexion,
     esperaEntreVerificacionesMs,
   });
@@ -116,7 +125,7 @@ export function PantallaDeCompensar({
       {estado.desiguales ? <p role="status">{textos.ladosDesiguales}</p> : null}
       {envio.estado.tipo === "rechazado" ? <ErrorDeRespuesta error={envio.estado.rechazo} /> : null}
       {inesperado === null ? null : <ErrorDeRespuesta error={inesperado} />}
-      <div className={estilos["acciones"]}>
+      <div className={estilos["accionesDeCompensar"]}>
         <EnlaceDeAccion href={hrefDeLaFicha} variante="secundaria">
           {textos.verCuenta}
         </EnlaceDeAccion>
@@ -133,6 +142,13 @@ export function PantallaDeCompensar({
           {textos.compensar}
         </Boton>
       </div>
+      {envio.estado.tipo === "rechazado" ? (
+        <SalidaDeLaVentaSinFactura
+          error={envio.estado.rechazo}
+          venta={sinFactura}
+          textos={textos}
+        />
+      ) : null}
       {vigentes.length === 0 ? null : (
         <section>
           <h2>{textos.hechas}</h2>

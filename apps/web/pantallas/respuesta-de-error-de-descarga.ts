@@ -3,23 +3,59 @@ import {
   type ErrorPublico,
 } from "../../../src/capacidades/experiencia/respuesta";
 import { texto } from "../../../src/capacidades/vocabulario/vocabulario";
+import { escaparHtml } from "../../../src/primitivas/texto/escapar-html";
+import { nonceDelPedido } from "../servidor/pedido";
+import type { OrigenDeLaDescarga } from "./origenes-de-descarga";
 
 /**
- * Lo que sale de una descarga (Excel o PDF) que no se pudo hacer: el TEXTO del motivo, el mismo del catálogo que ve la pantalla, con el estado HTTP de su código, como texto plano
- * (DEC-PAN-122: una descarga que falla no muestra un JSON ni un código técnico a la persona). Un fallo inesperado agrega su referencia `PD-…`. Sin detalle y sin lo que el cliente escribió:
- * el texto sale del catálogo por la clave del error. Nunca se cachea. Una regla, un lugar: las cinco descargas lo usan.
- * Previene: que una descarga rechazada muestre `{"codigo":"COMPRAS_ACCION_NO_PERMITIDA"}` en el navegador. Chequeo: `test/web/*-descarga.test.ts`.
+ * Lo que sale de una descarga (Excel o PDF) que no se pudo hacer: una página mínima con el título de la pantalla de donde salió, el TEXTO del motivo (el del catálogo, el mismo que ve la
+ * pantalla) y «Volver», con el estado HTTP de su código (DEC-PAN-122: nunca un JSON ni un código técnico). Un fallo inesperado agrega su referencia `PD-…`. Sin detalle y sin lo que el cliente
+ * escribió; sin scripts; el único estilo lleva el nonce del pedido (la política de contenido no admite otro). Nunca se cachea. Una regla, un lugar: todas las descargas lo usan, y ninguna
+ * compila sin decir de dónde salió.
+ * Previene: una descarga rechazada que deja a la persona en una página sin título ni salida. Chequeo: `test/web/*-descarga.test.ts` y el recorrido del libro IVA (estilo aplicado en la app construida).
  */
-export function respuestaDeErrorDeDescarga(error: ErrorPublico): Response {
-  const mensaje = texto({}, error.clave, error.parametros);
-  const cuerpo =
-    error.referencia === undefined
-      ? mensaje
-      : `${mensaje}\n${texto({}, "error.referencia", { referencia: error.referencia })}`;
+// Sin `color-scheme`: la página queda siempre clara (con «dark» a medias, «Volver» salía lila claro sobre blanco y no se leía).
+const ESTILO = [
+  "body{margin:0;font-family:system-ui,sans-serif;line-height:1.5}",
+  "main{max-width:40rem;margin:0 auto;padding:1rem;overflow-wrap:anywhere}",
+  "a{display:inline-flex;align-items:center;min-height:3rem;min-width:3rem;padding:0 1rem;border:2px solid currentColor;border-radius:0.5rem;font-weight:600}",
+].join("");
+
+export async function respuestaDeErrorDeDescarga(
+  error: ErrorPublico,
+  origen: OrigenDeLaDescarga,
+): Promise<Response> {
+  const titulo = escaparHtml(texto({}, origen.titulo));
+  const nonce = await nonceDelPedido();
+  const parrafos = [texto({}, error.clave, error.parametros)];
+  if (error.referencia !== undefined) {
+    parrafos.push(texto({}, "error.referencia", { referencia: error.referencia }));
+  }
+  const cuerpo = [
+    "<!doctype html>",
+    '<html lang="es-AR">',
+    "<head>",
+    '<meta charset="utf-8">',
+    '<meta name="viewport" content="width=device-width, initial-scale=1">',
+    '<meta name="robots" content="noindex">',
+    `<title>${titulo}</title>`,
+    // Sin un nonce válido no se escribe el estilo: la política lo bloquearía igual y la página se lee sin él.
+    ...(nonce === null ? [] : [`<style nonce="${nonce}">${ESTILO}</style>`]),
+    "</head>",
+    "<body>",
+    "<main>",
+    `<h1>${titulo}</h1>`,
+    ...parrafos.map((p) => `<p>${escaparHtml(p)}</p>`),
+    // La ruta es una de las fijas de `origenes-de-descarga.ts`: no lleva nada sin validar.
+    `<p><a href="${origen.volver}">${escaparHtml(texto({}, "ventas.ticket.volver"))}</a></p>`,
+    "</main>",
+    "</body>",
+    "</html>",
+  ].join("\n");
   return new Response(cuerpo, {
     status: CODIGOS_PUBLICOS[error.codigo].estadoHttp,
     headers: {
-      "Content-Type": "text/plain; charset=utf-8",
+      "Content-Type": "text/html; charset=utf-8",
       "Cache-Control": "private, no-store",
       "X-Content-Type-Options": "nosniff",
     },

@@ -15,6 +15,7 @@ import {
   MOTIVO_PRODUCTO_DE_TRANSFORMACION,
   ORIGEN_TRANSFORMACION,
   registrarMovimientoEnTx,
+  sePideLote,
   type ControlDeStock,
   type LoteDeEntrada,
 } from "../../stock/publico";
@@ -202,16 +203,17 @@ export async function pasosDelCierre(
   const control = (await tx.lotesDeStock.controlesDe(empresaId, [orden.articuloId])).get(
     orden.articuloId,
   );
-  const lotes: readonly LoteDeEntrada[] | undefined =
-    control?.activo === true
-      ? [
-          {
-            codigo: codigoDeLoteDeOrden(orden.numero),
-            ...(p.vence === null ? {} : { fechaDeVencimiento: p.vence }),
-            cantidad: cantidadATexto(p.obtenidoEnStock),
-          },
-        ]
-      : undefined;
+  // Con la función de lotes apagada no se pide lote ni vencimiento: la tanda entra al «sin asignar» (DEC-STK-043).
+  const llevaLote = control?.activo === true && (await sePideLote(tx, contexto));
+  const lotes: readonly LoteDeEntrada[] | undefined = llevaLote
+    ? [
+        {
+          codigo: codigoDeLoteDeOrden(orden.numero),
+          ...(p.vence === null ? {} : { fechaDeVencimiento: p.vence }),
+          cantidad: cantidadATexto(p.obtenidoEnStock),
+        },
+      ]
+    : undefined;
   const producto = await registrarMovimientoEnTx(tx, contexto, {
     clase: "ENTRADA",
     motivo: MOTIVO_PRODUCTO_DE_TRANSFORMACION,

@@ -5,6 +5,7 @@ import {
   compensarLasCuentas,
   hojaDeLaCompensacion,
   type DependenciasDeCompensacionWeb,
+  type ResultadoDeCompensarLasCuentas,
 } from "../../../src/composicion/compensacion-web";
 import type { ContextoOperativo } from "../../../src/contexto/contexto";
 import type { HojaDeLaCompensacion } from "../../../src/modulos/cuenta_corriente/publico";
@@ -18,7 +19,7 @@ import { dependenciasDeSesion } from "./sesion";
  * `cuenta_corriente.ver`). Escribe dinero y libro: la clave de idempotencia la pone la pantalla al abrir el formulario y se repite en cada reintento. Chequeo: `test/integracion/compensacion-web.test.ts`.
  */
 
-export type { HojaDeLaCompensacion };
+export type { HojaDeLaCompensacion, ResultadoDeCompensarLasCuentas };
 
 type Hecho = Readonly<{ yaExistia: boolean }>;
 
@@ -35,7 +36,9 @@ export function leerLaHojaDeLaCompensacion(
   return hojaDeLaCompensacion(dependencias, contexto, { parteId });
 }
 
-export function compensarLasCuentasDeLaParte(pedido: unknown): Promise<Respuesta<Hecho>> {
+export function compensarLasCuentasDeLaParte(
+  pedido: unknown,
+): Promise<Respuesta<ResultadoDeCompensarLasCuentas>> {
   return conLaEmpresa((contexto) => compensarLasCuentas(dependencias, contexto, pedido));
 }
 

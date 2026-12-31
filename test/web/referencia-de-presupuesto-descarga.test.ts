@@ -4,6 +4,8 @@ import { errorDeCodigo } from "../../src/capacidades/experiencia/respuesta";
 
 /** La respuesta HTTP de la descarga de una orden de compra o expediente, con el servidor doblado: solo redirige a un enlace https, sin caché, y no filtra nada ante un error. */
 const archivo = vi.fn();
+vi.mock("server-only", () => ({}));
+vi.mock("next/headers", () => ({ headers: () => Promise.resolve({ get: () => null }) }));
 vi.mock("../../apps/web/servidor/con-la-empresa", () => ({
   conLaEmpresa: (hacer: (c: unknown) => unknown) => hacer({}),
 }));
