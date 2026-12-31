@@ -8,6 +8,7 @@ import { rutaDeLaFicha } from "../ui/plantillas/catalogo/modelo-de-ficha-de-prod
 import type { ResultadoDeAccion } from "./acciones";
 import { web } from "./composicion";
 import { conLaEmpresa } from "./con-la-empresa";
+import { errorConElPermisoQueFalta } from "./permisos-de-la-persona";
 import { dependenciasDeSesion } from "./sesion";
 
 /**
@@ -28,9 +29,20 @@ export async function cambiarLaClase(
   claseNueva: string,
   versionEsperada: number,
 ): Promise<ResultadoDeAccion> {
-  const respuesta = await conLaEmpresa((contexto) =>
-    cambiarLaClaseDelProducto(dependencias, contexto, { productoId, claseNueva, versionEsperada }),
-  );
+  const respuesta = await conLaEmpresa(async (contexto) => {
+    const hecho = await cambiarLaClaseDelProducto(dependencias, contexto, {
+      productoId,
+      claseNueva,
+      versionEsperada,
+    });
+    // Sin permiso (perdido con la ficha abierta) se nombra cuál pedir (DEC-PAN-138).
+    return hecho.ok
+      ? hecho
+      : {
+          ok: false as const,
+          error: await errorConElPermisoQueFalta(contexto, hecho.error, ["productos.editar"]),
+        };
+  });
   if (!respuesta.ok) return { error: respuesta.error };
   revalidatePath(rutaDeLaFicha(respuesta.dato.productoId));
   revalidatePath("/catalogo/productos");

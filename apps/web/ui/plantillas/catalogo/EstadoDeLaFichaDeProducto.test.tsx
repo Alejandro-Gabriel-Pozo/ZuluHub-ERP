@@ -75,6 +75,18 @@ describe("EstadoDeLaFichaDeProducto", () => {
     expect(accion).toHaveBeenCalledTimes(1);
   });
 
+  it("triple toque: cuando aparece el botón contrario, el toque de más no lo deshace; pasado medio segundo, sí", async () => {
+    const reactivar = vi.fn(ok);
+    const { rerender } = await render(tarjeta(true));
+    await rerender(tarjeta(false, true, reactivar));
+    tocar(boton("Reactivar"));
+    tocar(boton("Reactivar"));
+    expect(reactivar).not.toHaveBeenCalled();
+    await new Promise((r) => setTimeout(r, 600));
+    tocar(boton("Reactivar"));
+    await vi.waitFor(() => expect(reactivar).toHaveBeenCalledTimes(1));
+  });
+
   it("sin permiso el botón sale apagado y no manda nada", async () => {
     const accion = vi.fn(ok);
     await render(tarjeta(true, false, accion));
