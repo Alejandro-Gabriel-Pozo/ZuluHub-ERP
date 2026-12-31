@@ -239,7 +239,7 @@ describe.skipIf(base === null)(
       pantallaLimpia();
     });
 
-    it("«Exportar» baja a Excel la caja del día ya cerrado, con sus dos hojas, y repetirlo anda igual", async () => {
+    it("«Exportar» baja a Excel la caja del día ya cerrado, con sus tres hojas, y repetirlo anda igual", async () => {
       await ir("/caja/cierre-del-dia");
       await pagina.locator("summary", { hasText: "Exportar" }).click();
       expect(await pagina.getByLabel("Fecha").inputValue()).toBe(dia.fechaDeNegocio);
@@ -253,6 +253,7 @@ describe.skipIf(base === null)(
         const libro = zip.get("xl/workbook.xml") ?? "";
         expect(libro).toContain('name="Resumen"');
         expect(libro).toContain('name="Movimientos"');
+        expect(libro).toContain('name="Cobros"');
         for (const [nombre, xml] of zip)
           if (nombre.startsWith("xl/worksheets/")) expect(xml).not.toContain("<f");
       }
