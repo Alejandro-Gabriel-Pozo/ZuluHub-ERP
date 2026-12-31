@@ -98,3 +98,8 @@ export type {
   SalidaDeConfirmarUnLote,
   SalidaDeLaVistaPrevia,
 } from "./casos-de-uso/importar-comprobantes";
+export {
+  crearLecturaDeFacturasCargadas,
+  type FacturaCargadaDeUnOrigen,
+  type LecturaDeFacturasCargadas,
+} from "./persistencia/lectura-de-facturas-para-planilla";

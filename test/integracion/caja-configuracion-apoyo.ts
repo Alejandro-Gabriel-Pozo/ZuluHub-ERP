@@ -33,7 +33,15 @@ import { armarTxDeSaldos } from "../../src/composicion/libro-de-saldos";
 import { armarFacturacionDeLaCobranza } from "../../src/composicion/facturacion-de-la-cobranza";
 import { rubrosParaCaja } from "../../src/composicion/tx-de-caja";
 import { crearRepositoriosDeCompras } from "../../src/modulos/compras/publico";
-import { crearRepositorioDeTickets, type VentasDb } from "../../src/modulos/ventas/publico";
+import {
+  crearRepositorioDeTickets,
+  crearRepositoriosDeVentas,
+  type VentasDb,
+} from "../../src/modulos/ventas/publico";
+import {
+  armarFacturasDeLosTickets,
+  ventasDeLosCobrosDeLaComposicion,
+} from "../../src/composicion/ventas-de-los-cobros";
 import type { ContextoOperativo } from "../../src/contexto/contexto";
 import {
   crearRepositorioDeArqueos,
@@ -127,7 +135,13 @@ export type TxDeCajaDePrueba = TxDeCaja &
   TxDeAporteDeCaja &
   TxDeEmpresas &
   TxDeCierre &
-  Readonly<{ db: Kysely<SinTablas> }>;
+  Readonly<{
+    db: Kysely<SinTablas>;
+    lecturasDeVentas: ReturnType<typeof crearRepositoriosDeVentas>["lecturasDeVentas"];
+    asientos: ReturnType<typeof armarTxDeSaldos>["asientos"];
+    imputaciones: ReturnType<typeof armarTxDeSaldos>["imputaciones"];
+    facturasDeLosTickets: ReturnType<typeof armarFacturasDeLosTickets>;
+  }>;
 
 /**
  * Las transacciones de la puerta de la aplicación con lo que piden los casos de uso y las consultas de caja. `ajustar` envuelve lo que
@@ -206,6 +220,11 @@ export function crearEntornoDeCaja(
         catalogoDeModulos: CATALOGO_DE_MODULOS,
         catalogoDePerillas: CATALOGO_DE_PERILLAS,
       }),
+      // Lo que la planilla de cobros lee para identificar cada cobro, como la composición (ventas, saldos y facturas).
+      lecturasDeVentas: crearRepositoriosDeVentas(db).lecturasDeVentas,
+      asientos: armarTxDeSaldos(db).asientos,
+      imputaciones: armarTxDeSaldos(db).imputaciones,
+      facturasDeLosTickets: armarFacturasDeLosTickets(db),
       auditoria: crearAuditoriaDePostgres(db.withTables<AuditoriaDb>()),
       constancias: crearConstanciaSinRepetirDePostgres(db.withTables<AuditoriaDb>()),
       interruptoresDeEmpresa: crearRepositorioDeInterruptores(db.withTables<EmpresasDb>()),
@@ -231,7 +250,12 @@ export function armarCaja(
   tickets: TicketsPorCobranza = SIN_TICKETS,
 ) {
   return {
-    casos: crearCasosDeUsoDeCaja({ transacciones: entorno, reglas, tickets }),
+    casos: crearCasosDeUsoDeCaja({
+      transacciones: entorno,
+      reglas,
+      tickets,
+      ventasDeLosCobros: ventasDeLosCobrosDeLaComposicion,
+    }),
     consultas: crearConsultasDeCaja({ transacciones: entorno, reglas, tickets }),
   };
 }

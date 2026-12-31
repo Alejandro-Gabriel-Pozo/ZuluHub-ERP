@@ -67,6 +67,14 @@ export type {
   InformeDeCajaDelDia,
 } from "../consultas/informe-de-caja-del-dia";
 export type {
+  CobroAIdentificar,
+  FacturaDeUnCobro,
+  TicketDeUnCobro,
+  VentaDeUnCobro,
+  VentasDeLosCobros,
+} from "../aporte/ventas-de-los-cobros";
+export type {
+  CobroParaExportar,
   EntradaDeExportarCajaDelDia,
   ErrorAlExportarLaCajaDelDia,
   SalidaDeExportarCajaDelDia,

@@ -2,6 +2,7 @@ import type { ReglasDeEmpresa } from "../capacidades/permisos/empresa";
 import { exigirAcciones } from "../capacidades/permisos/exigir";
 import type { MotivoDeRechazo } from "../capacidades/permisos/guard";
 import type { ContextoOperativo } from "../contexto/contexto";
+import type { EmpresaId } from "../primitivas/identificadores/marca";
 import {
   ORIGEN_DE_LA_COBRANZA_A_CUENTA,
   ORIGEN_DEL_CARGO_DE_VENTA,
@@ -50,6 +51,45 @@ const ORDENES_DE_LA_COBRANZA = [1, 2] as const;
 
 export type ErrorAlLeerOrigenesDeCobros = MotivoDeRechazo | ErrorDePersistencia;
 
+/**
+ * De cada ingreso que fue una cobranza a cuenta, los tickets a los que se aplicó (vacío: quedó a favor). Un ingreso sin asiento de cobranza no figura.
+ * La usan esta lectura y la planilla de cobros de la caja del día: una regla, un lugar.
+ */
+export async function ticketsDeLasCobranzasACuenta(
+  tx: Pick<TxDeOrigenes, "asientos" | "imputaciones">,
+  empresaId: EmpresaId,
+  ingresoIds: readonly string[],
+): Promise<ReadonlyMap<string, readonly string[]>> {
+  const porIngreso = new Map<string, readonly string[]>();
+  for (const ingresoId of new Set(ingresoIds)) {
+    let aCuenta = false;
+    const cargos = new Set<string>();
+    for (const orden of ORDENES_DE_LA_COBRANZA) {
+      const asiento = await tx.asientos.porOrigen(
+        empresaId,
+        ORIGEN_DE_LA_COBRANZA_A_CUENTA,
+        ingresoId,
+        orden,
+      );
+      if (asiento === null) continue;
+      aCuenta = true;
+      for (const par of await tx.imputaciones.paresVigentesDe(empresaId, asiento.id)) {
+        if (par.saldanteId === asiento.id) cargos.add(par.saldadoId);
+      }
+    }
+    if (!aCuenta) continue;
+    const ticketIds = new Set<string>();
+    for (const cargoId of cargos) {
+      const cargo = await tx.asientos.obtener(empresaId, cargoId);
+      if (cargo !== null && cargo.origenTipo === ORIGEN_DEL_CARGO_DE_VENTA) {
+        ticketIds.add(cargo.origenId);
+      }
+    }
+    porIngreso.set(ingresoId, [...ticketIds]);
+  }
+  return porIngreso;
+}
+
 export function crearLecturaDeOrigenesDeCobros(
   d: Readonly<{ transacciones: () => Transacciones<TxDeOrigenes>; reglas: ReglasDeEmpresa }>,
 ) {
@@ -82,33 +122,12 @@ export function crearLecturaDeOrigenesDeCobros(
             });
           }
 
-          const ingresos = new Set(
+          const aCuenta = await ticketsDeLasCobranzasACuenta(
+            tx,
+            empresaId,
             origenes.filter((o) => o.tipo === ORIGEN_DE_LA_COBRANZA_A_CUENTA).map((o) => o.id),
           );
-          for (const ingresoId of ingresos) {
-            let aCuenta = false;
-            const cargos = new Set<string>();
-            for (const orden of ORDENES_DE_LA_COBRANZA) {
-              const asiento = await tx.asientos.porOrigen(
-                empresaId,
-                ORIGEN_DE_LA_COBRANZA_A_CUENTA,
-                ingresoId,
-                orden,
-              );
-              if (asiento === null) continue;
-              aCuenta = true;
-              for (const par of await tx.imputaciones.paresVigentesDe(empresaId, asiento.id)) {
-                if (par.saldanteId === asiento.id) cargos.add(par.saldadoId);
-              }
-            }
-            if (!aCuenta) continue;
-            const ticketIds = new Set<string>();
-            for (const cargoId of cargos) {
-              const cargo = await tx.asientos.obtener(empresaId, cargoId);
-              if (cargo !== null && cargo.origenTipo === ORIGEN_DEL_CARGO_DE_VENTA) {
-                ticketIds.add(cargo.origenId);
-              }
-            }
+          for (const [ingresoId, ticketIds] of aCuenta) {
             const numeros = await tx.lecturasDeVentas.numerosDeTicketsDelContexto([...ticketIds]);
             porOrigen.set(ingresoId, {
               aCuenta: true,

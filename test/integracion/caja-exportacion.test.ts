@@ -1,5 +1,6 @@
 import pg from "pg";
 import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
+import { ventasDeLosCobrosDeLaComposicion } from "../../src/composicion/ventas-de-los-cobros";
 import { armarExportarCajaDelDia } from "../../src/modulos/caja/casos-de-uso/exportar-caja-del-dia";
 import { REGLAS_DE_CAJA, armarCaja, crearEntornoDeCaja } from "./caja-configuracion-apoyo";
 import {
@@ -144,6 +145,7 @@ describe.skipIf(base === null)("caja: exportación de la caja del día", () => {
     expect(registros).toHaveLength(2);
     expect(Object.keys(registros[0]?.despues ?? {}).sort()).toEqual([
       "fechaDeNegocio",
+      "filasDeCobros",
       "filasDeMovimientos",
       "filasDeResumen",
       "sucursal",
@@ -182,7 +184,12 @@ describe.skipIf(base === null)("caja: exportación de la caja del día", () => {
     const m = await mundo();
     const j = await listo(m);
     const exportar = armarExportarCajaDelDia(
-      { transacciones: entorno, reglas: REGLAS_DE_CAJA, tickets },
+      {
+        transacciones: entorno,
+        reglas: REGLAS_DE_CAJA,
+        tickets,
+        ventasDeLosCobros: ventasDeLosCobrosDeLaComposicion,
+      },
       1,
     );
     expect(codigoDe(await exportar(j.ctx(30), j.entrada))).toBe(

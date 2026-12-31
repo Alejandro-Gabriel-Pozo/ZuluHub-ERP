@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CAJ-189",
+  "fecha": "2026-12-31",
+  "quien": "padre",
+  "tipo": "PERMISOS",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "SUPUESTO. La caja del día en Excel identifica cada cobro con ticket y factura, sin nombre ni documento del cliente. Los ve quien puede bajar la caja, sin otro permiso.",
+  "que_cambia": "Qué datos de venta y factura salen en la planilla de caja.",
+  "donde": "Pedido del dueño 03/12/2026; src/composicion/ventas-de-los-cobros.ts"
+}

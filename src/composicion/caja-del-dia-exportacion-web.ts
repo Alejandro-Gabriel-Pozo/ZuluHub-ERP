@@ -38,7 +38,10 @@ export function exportarLaCajaDelDia(
         .exportarCajaDelDia(contexto, { sucursalId, fechaDeNegocio: fecha ?? "" });
       if (!r.ok) return r;
       const correos = await correosDe(d.consultasDeIdentidad, contexto, [
-        ...new Set(r.valor.movimientos.map((m) => m.registradoPor)),
+        ...new Set([
+          ...r.valor.movimientos.map((m) => m.registradoPor),
+          ...r.valor.cobros.map((c) => c.cobro.registradoPor),
+        ]),
       ]);
       if (!correos.ok) return correos;
       const sucursal = (await d.sucursales(contexto)).get(sucursalId) ?? "";
@@ -48,6 +51,7 @@ export function exportarLaCajaDelDia(
           sucursal,
           conciliacion: r.valor.conciliacion,
           movimientos: r.valor.movimientos,
+          cobros: r.valor.cobros,
           correos: correos.valor,
         }),
       );

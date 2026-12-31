@@ -236,3 +236,8 @@ export type { SaldadoParaMostrar } from "./consultas/saldados";
 export { autorizacionDeCortesia, autorizacionDePrecioAbierto } from "./casos-de-uso/comun";
 // Lo que no es una anulación de una persona: lo usa también «Para revisar».
 export { MOTIVOS_QUE_NO_SON_ANULACION } from "./dominio/motivo";
+export {
+  crearLecturaDeTicketsParaCaja,
+  type LecturaDeTicketsParaCaja,
+  type TicketParaLaPlanillaDeCobros,
+} from "./persistencia/lectura-para-caja";

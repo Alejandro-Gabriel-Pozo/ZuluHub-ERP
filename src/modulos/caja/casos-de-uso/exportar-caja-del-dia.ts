@@ -19,6 +19,8 @@ import {
 } from "../consultas/movimientos-manuales-de-la-jornada";
 import type { ErrorPrevio } from "./comun";
 import type { TicketsPorCobranza } from "../aporte/tickets-por-cobranza";
+import type { VentaDeUnCobro, VentasDeLosCobros } from "../aporte/ventas-de-los-cobros";
+import type { CobroDeLaJornada } from "../persistencia/repositorio-de-cobros-de-la-jornada";
 import type { DependenciasDeCaja, TxDeCaja } from "./contrato";
 import { DECLARACIONES } from "./declaraciones";
 
@@ -33,6 +35,14 @@ export type SalidaDeExportarCajaDelDia = Readonly<{
   fechaDeNegocio: string;
   conciliacion: ConciliacionDeLaJornada;
   movimientos: readonly MovimientoManualVisto[];
+  cobros: readonly CobroParaExportar[];
+}>;
+
+/** Un cobro de la jornada (también el anulado) con la caja donde entró y, si la tiene, la venta que lo identifica. */
+export type CobroParaExportar = Readonly<{
+  cobro: CobroDeLaJornada;
+  caja: string | null;
+  venta: VentaDeUnCobro | null;
 }>;
 
 export type ErrorAlExportarLaCajaDelDia =
@@ -50,10 +60,14 @@ const conLecturas = (tx: TxDeCaja): tx is TxDeCaja & TxDeConsultasDeCaja =>
  * ventas). Va acá y no en `contrato.ts` porque allá armaba un ciclo de imports. Sin él, falla cerrado.
  */
 export type DependenciasDeExportarLaCaja = DependenciasDeCaja &
-  Readonly<{ tickets?: TicketsPorCobranza | undefined }>;
+  Readonly<{
+    tickets?: TicketsPorCobranza | undefined;
+    /** A qué venta y factura corresponde cada cobro (lo implementa la composición). Sin él, falla cerrado. */
+    ventasDeLosCobros?: VentasDeLosCobros | undefined;
+  }>;
 
 export function armarExportarCajaDelDia(
-  { transacciones, reglas, tickets }: DependenciasDeExportarLaCaja,
+  { transacciones, reglas, tickets, ventasDeLosCobros }: DependenciasDeExportarLaCaja,
   /** El tope de filas; solo las pruebas lo cambian. */
   filasMaximas: number = FILAS_MAXIMAS_DE_LA_EXPORTACION,
 ) {
@@ -77,7 +91,9 @@ export function armarExportarCajaDelDia(
           await cargarEstadosDeLaEmpresa(tx, contexto.empresaId),
         );
         if (!opera.ok) return opera;
-        if (!conLecturas(tx) || tickets === undefined) return err("APORTE_NO_DISPONIBLE");
+        if (!conLecturas(tx) || tickets === undefined || ventasDeLosCobros === undefined) {
+          return err("APORTE_NO_DISPONIBLE");
+        }
         const jornada = await jornadaParaMirar(tx, contexto, entrada);
         if (!jornada.ok) return jornada;
         const conciliacion = await leerLaConciliacionEnTx(tx, contexto, jornada.valor, tickets);
@@ -88,9 +104,34 @@ export function armarExportarCajaDelDia(
           jornada.valor,
           filasMaximas,
         );
-        if (manuales.hayMas || conciliacion.valor.lineas.length > filasMaximas) {
+        // Una fila de más: si vuelve, no entra todo y no sale nada.
+        const filas = await tx.cobrosDeLaJornada.cobros(
+          contexto.empresaId,
+          jornada.valor.sucursal,
+          jornada.valor.fecha,
+          { medioDePagoId: null, despuesDe: null, limite: filasMaximas + 1 },
+        );
+        if (
+          manuales.hayMas ||
+          filas.length > filasMaximas ||
+          conciliacion.valor.lineas.length > filasMaximas
+        ) {
           return err("EXPORTACION_DE_CAJA_DEMASIADO_GRANDE");
         }
+        const cajas = new Map<string, string | null>();
+        for (const sesion of await tx.sesiones.deLaJornada(
+          contexto.empresaId,
+          jornada.valor.sucursal,
+          jornada.valor.fecha,
+        )) {
+          const caja = await tx.cajas.obtener(contexto.empresaId, sesion.cajaId);
+          cajas.set(sesion.id, caja?.nombre ?? null);
+        }
+        const ventas = await ventasDeLosCobros.deLosCobros(
+          tx,
+          contexto.empresaId,
+          filas.map((c) => ({ cobroId: c.cobroId, origen: c.origen })),
+        );
         await tx.auditoria.registrar({
           empresaId: contexto.empresaId,
           actorPersonaId: persona,
@@ -102,12 +143,18 @@ export function armarExportarCajaDelDia(
             fechaDeNegocio: jornada.valor.fecha,
             filasDeResumen: conciliacion.valor.lineas.length,
             filasDeMovimientos: manuales.movimientos.length,
+            filasDeCobros: filas.length,
           },
         });
         return ok({
           fechaDeNegocio: jornada.valor.fecha,
           conciliacion: conciliacion.valor,
           movimientos: manuales.movimientos,
+          cobros: filas.map((cobro) => ({
+            cobro,
+            caja: cajas.get(cobro.sesionId) ?? null,
+            venta: ventas.get(cobro.cobroId) ?? null,
+          })),
         });
       },
     );
