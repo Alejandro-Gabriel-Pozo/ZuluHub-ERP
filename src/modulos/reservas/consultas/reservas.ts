@@ -74,6 +74,12 @@ export function crearConsultasDeLaReserva(dependencias: DependenciasDeReservas) 
           const jornada = await jornadaDeHoy(tx, contexto, reserva.sucursalId);
           if (!jornada.ok) return jornada;
           const habitaciones: HabitacionDeLaFicha[] = [];
+          // El motivo de un bloqueo es de quien puede ver los bloqueos: sin ese permiso el aviso dice solo las noches.
+          const veElMotivo = (
+            await exigirAccion(dependencias.reglas, "bloqueos.ver", () =>
+              tx.autorizacion.delActor(contexto),
+            )
+          ).ok;
           for (const e of estadias) {
             const fila = await tx.estadias.deLaListaPorId(contexto.empresaId, e.id);
             if (fila === null) continue;
@@ -87,12 +93,14 @@ export function crearConsultasDeLaReserva(dependencias: DependenciasDeReservas) 
               ...fila,
               bloqueosAlEntrar:
                 fila.estado === "CONFIRMADA"
-                  ? await tx.bloqueos.sobreLasNoches(
-                      contexto.empresaId,
-                      fila.habitacionId,
-                      jornada.valor,
-                      fila.salida,
-                    )
+                  ? (
+                      await tx.bloqueos.sobreLasNoches(
+                        contexto.empresaId,
+                        fila.habitacionId,
+                        jornada.valor,
+                        fila.salida,
+                      )
+                    ).map((b) => (veElMotivo ? b : { ...b, motivo: "" }))
                   : [],
               permiteConsumos: permite === true,
               motivoSinConsumos: motivoSinConsumos(permite === true, huesped, cuenta),

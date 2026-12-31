@@ -14,6 +14,7 @@ import {
   crearMundoDeReservas,
   type MundoDeReservas,
 } from "./reservas-apoyo";
+import { personaConRolPropio } from "./roles-propios-apoyo";
 import { nombreUnico } from "./unicos";
 
 /**
@@ -383,6 +384,39 @@ describe.skipIf(base === null)("reservas: bloquear con reservas", () => {
         valor(await casos.levantarBloqueo(m.ctx(), { bloqueoId: b.id }));
         expect(await ver(), c.que).toEqual([]);
       }
+    });
+
+    it("quien no puede ver los bloqueos recibe las noches sin el motivo", async () => {
+      const hab = await habitacion();
+      const creada = valor(
+        await casos.crearReserva(m.ctx(), {
+          id: id(),
+          habitaciones: [
+            {
+              id: id(),
+              habitacionId: hab,
+              entrada: dia(0),
+              salida: dia(2),
+              titular: "Ana Pérez",
+              adultos: 2,
+              menores: 0,
+            },
+          ],
+        }),
+      );
+      valor(await bloquear(hab, 0, 2));
+      const sinVerBloqueos = await personaConRolPropio(dueno, {
+        empresa: m.empresa,
+        sucursal: m.sucursal,
+        acciones: ["estadias.ver", "estadias.registrar_entrada"],
+        ahora: m.ctx().ahora,
+      });
+      const ficha = valor(
+        await consultas.verReserva(sinVerBloqueos, { reservaId: creada.reserva.id }),
+      );
+      expect(ficha.habitaciones[0]?.bloqueosAlEntrar).toEqual([
+        { desde: dia(0), hasta: dia(2), motivo: "" },
+      ]);
     });
 
     it("entra igual, sale antes y después se levanta el bloqueo: la estadía cerrada se desmarca sola", async () => {
