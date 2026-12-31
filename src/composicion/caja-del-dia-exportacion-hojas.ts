@@ -1,4 +1,4 @@
-import type { ConsultasDeCaja } from "../modulos/caja/publico";
+import type { ConciliacionExportada, ConsultasDeCaja } from "../modulos/caja/publico";
 import { ARS } from "../primitivas/dinero/moneda";
 import {
   celdaDecimal,
@@ -28,13 +28,12 @@ type ValorDe<F> = F extends (...a: never[]) => Promise<infer R>
     ? V
     : never
   : never;
-export type ConciliacionParaExportar = ValorDe<ConsultasDeCaja["conciliacionDeLaJornada"]>;
 export type MovimientosParaExportar = ValorDe<ConsultasDeCaja["movimientosManualesDeLaJornada"]>;
 
 export type DatosDeLaCajaDelDia = Readonly<{
   fechaDeNegocio: string;
   sucursal: string;
-  conciliacion: ConciliacionParaExportar;
+  conciliacion: ConciliacionExportada;
   movimientos: MovimientosParaExportar["movimientos"];
   /** Quién registró, por id; una persona que no se puede ver queda con la celda vacía. */
   correos: ReadonlyMap<string, string>;

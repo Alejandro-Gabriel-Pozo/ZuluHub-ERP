@@ -22,7 +22,7 @@ import {
  *  7. Los controles de stock no se muestran y un control sin texto aprobado hace fallar la pantalla entera con el genérico (DEC-0514, confirmada el 21/11/2026). Producción y stock en el cierre son CD-5, todavía sin hacer.
  *  8. Con el día en cierre o cerrado, Caja y Venta avisan «El día está en cierre. Cancelá el cierre para seguir» y «El día ya está cerrado» (CD-4, `cierre.error.en_cierre` y `cierre.error.cerrada`); esta pantalla, con un rechazo
  *     de negocio, muestra el genérico (el único aviso propio es «Cambió algo mientras mirabas…»).
- *  9. Debajo de la pantalla, con `cajas.exportar`, «Exportar» (plegado) baja a Excel la caja de la fecha elegida (DEC-CAJ-188); la pantalla del cierre no cambia.
+ *  9. Debajo de la pantalla, con `cajas.exportar`, «Exportar» (plegado) baja a Excel la caja de la fecha elegida (DEC-CAJ-191); la pantalla del cierre no cambia.
  */
 
 type FuenteDeTexto = Readonly<{ decidio: string; donde: string }>;

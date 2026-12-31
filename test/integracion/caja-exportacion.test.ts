@@ -12,6 +12,7 @@ import {
 } from "./caja-cobrar-apoyo";
 import {
   armarCierreConCaja,
+  conteoDe,
   cerrarElDia,
   empezarElCierre,
   jornadaConCobros,
@@ -19,7 +20,7 @@ import {
   type CobroDePrueba,
   type OpcionesDeJornada,
 } from "./caja-cierre-del-dia-apoyo";
-import { conAhora, instanteLocal } from "./caja-operacion-apoyo";
+import { claveNueva, conAhora, instanteLocal, pesos } from "./caja-operacion-apoyo";
 import { codigoDe } from "./concurrencia-apoyo";
 import { crearBaseAparte, crearEntornoDePrueba } from "./entorno";
 
@@ -85,6 +86,7 @@ describe.skipIf(base === null)("caja: exportación de la caja del día", () => {
     const abierto = await caja.casos.exportarCajaDelDia(j.ctx(30), j.entrada);
     const pantalla = await caja.consultas.conciliacionDeLaJornada(j.ctx(30), j.entrada);
     if (!abierto.ok || !pantalla.ok) throw new Error("se esperaba ok");
+    // Con todas las cajas cerradas y sin conteo ciego, el archivo dice lo mismo que la pantalla.
     expect(abierto.valor.conciliacion).toEqual(pantalla.valor);
     expect(abierto.valor.fechaDeNegocio).toBe(j.fecha);
 
@@ -93,7 +95,7 @@ describe.skipIf(base === null)("caja: exportación de la caja del día", () => {
     const cerrado = await caja.casos.exportarCajaDelDia(j.ctx(90), j.entrada);
     if (!cerrado.ok) throw new Error(JSON.stringify(cerrado.error));
     expect(cerrado.valor.conciliacion.estadoDeLaJornada).toBe("CERRADA");
-    expect(cerrado.valor.conciliacion.lineas.map((l) => l.registrado.monto).sort()).toEqual(
+    expect(cerrado.valor.conciliacion.lineas.map((l) => l.registrado?.monto).sort()).toEqual(
       pantalla.valor.lineas.map((l) => l.registrado.monto).sort(),
     );
   });
@@ -174,8 +176,72 @@ describe.skipIf(base === null)("caja: exportación de la caja del día", () => {
     expect([
       ["2000.10", "1000.10"],
       ["2200.10", "1200.10"],
-    ]).toContainEqual([efectivo?.registrado.monto, efectivo?.cobrado.monto]);
+    ]).toContainEqual([efectivo?.registrado?.monto, efectivo?.cobrado?.monto]);
     expect(salida.valor.fechaDeNegocio).toBe(j.fecha);
+  });
+
+  /** El interruptor lo cambia la pantalla de configuración: acá lo pone el dueño de la base, sin el disparador que exige la persona del contexto. */
+  const encenderConteoCiego = async (m: MundoDeCobro) => {
+    await dueno.query(
+      "alter table interruptor_de_empresa disable trigger interruptor_de_empresa_alta",
+    );
+    try {
+      await dueno.query(
+        "insert into interruptor_de_empresa (empresa_id, clave, numero, encendido, cambiado_por) values ($1, 'conteo_ciego', 1, true, $2)",
+        [m.empresa, m.persona],
+      );
+    } finally {
+      await dueno.query(
+        "alter table interruptor_de_empresa enable trigger interruptor_de_empresa_alta",
+      );
+    }
+  };
+  const efectivoExportado = async (j: Awaited<ReturnType<typeof listo>>) => {
+    const r = await caja.casos.exportarCajaDelDia(j.ctx(40), j.entrada);
+    if (!r.ok) throw new Error(JSON.stringify(r.error));
+    return r.valor.conciliacion.lineas.find((l) => l.medioTipo === "EFECTIVO");
+  };
+
+  it("con una caja sin cerrar no hay conteo: «Declarado» y «Diferencia» vacíos y «Sin declarar», nunca un faltante", async () => {
+    const m = await mundo();
+    const j = await listo(m, { sinCerrar: true });
+    expect(await efectivoExportado(j)).toMatchObject({
+      registrado: { monto: "2000.10" },
+      declarado: null,
+      diferencia: null,
+      estadoDeConteo: "SIN_DATO",
+    });
+  });
+
+  it("conteo ciego: sin confirmar no sale lo esperado (abierta ni contando); confirmado el conteo, sale", async () => {
+    const m = await mundo();
+    await encenderConteoCiego(m);
+    const j = await listo(m, { sinCerrar: true });
+    const oculto = { registrado: null, cobrado: null, devuelto: null, diferencia: null };
+    expect(await efectivoExportado(j)).toMatchObject(oculto);
+    const cierre = await caja.casos.iniciarCierre(j.ctx(31), { sesionId: j.sesionId });
+    if (!cierre.ok) throw new Error(JSON.stringify(cierre.error));
+    expect(await efectivoExportado(j)).toMatchObject(oculto);
+    const conteo = await caja.casos.declararConteo(j.ctx(32), {
+      sesionId: j.sesionId,
+      intento: claveNueva(),
+      declaracionesVistas: 0,
+      conteo: conteoDe("2000.00"),
+      otros: [
+        {
+          medioDePagoId: m.medios.TARJETA_DEBITO,
+          cuentaDeCobroId: m.cuentas.terminal,
+          contado: pesos("500.25"),
+        },
+      ],
+    });
+    if (!conteo.ok) throw new Error(JSON.stringify(conteo.error));
+    expect(await efectivoExportado(j)).toMatchObject({
+      registrado: { monto: "2000.10" },
+      cobrado: { monto: "1000.10" },
+      declarado: null,
+      diferencia: null,
+    });
   });
 
   it("tope: por encima no sale un archivo cortado ni queda auditado", async () => {

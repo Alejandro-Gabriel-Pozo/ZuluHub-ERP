@@ -35,7 +35,10 @@ export default async function PaginaDelCierreDelDia() {
       return <ErrorDelDetalle error={errorDeCodigo("CIERRE_ACCION_NO_PERMITIDA")} />;
     }
     const cargado = await cargadoAHabitacionesDeLaPagina(contexto, cierre.dato.fechaDeNegocio);
-    const puedeExportar = await puedeLaAccion(contexto, "cajas.exportar");
+    // La descarga pide las dos: sin «Ver las cajas» no se ofrece.
+    const puedeExportar =
+      (await puedeLaAccion(contexto, "cajas.exportar")) &&
+      (await puedeLaAccion(contexto, "cajas.ver"));
     return (
       <ProveedorDeCargadoAHabitaciones total={cargado}>
         <PantallaDelCierre

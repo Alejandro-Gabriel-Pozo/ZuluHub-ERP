@@ -8,7 +8,7 @@ export const DATOS_DE_CAJA_EXPORTACION = {
       {
         para: "Fecha de la jornada cuya caja se baja a Excel (por defecto, la que se está viendo).",
         fuente:
-          "Pedernal-docs/11-especificaciones/informes-de-caja-y-ventas-exportables.md §3 (rama diseno/informes-de-caja-y-ventas: informe de una jornada) y DEC-CAJ-188; quién: cajas.exportar (gerente y administrador)",
+          "Pedernal-docs/11-especificaciones/informes-de-caja-y-ventas-exportables.md §3 (rama diseno/informes-de-caja-y-ventas: informe de una jornada) y DEC-CAJ-191; quién: cajas.exportar (gerente y administrador)",
       },
     ],
     consumidores: ["apps/web/ui/plantillas/cierre/FormularioDeExportarLaCaja.cliente.tsx"],

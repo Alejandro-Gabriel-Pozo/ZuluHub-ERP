@@ -8,7 +8,6 @@ import type { ErrorDePersistencia } from "../../../puertos/transacciones";
 import { cargarEstadosDeLaEmpresa } from "../../empresas/publico";
 import {
   leerLaConciliacionEnTx,
-  type ConciliacionDeLaJornada,
   type ErrorAlVerLaConciliacion,
 } from "../consultas/conciliacion-de-la-jornada";
 import type { TxDeConsultasDeCaja } from "../consultas/contrato";
@@ -20,6 +19,10 @@ import {
 import type { ErrorPrevio } from "./comun";
 import type { TicketsPorCobranza } from "../aporte/tickets-por-cobranza";
 import type { DependenciasDeCaja, TxDeCaja } from "./contrato";
+import {
+  conciliacionQueSePuedeExportar,
+  type ConciliacionExportada,
+} from "./importes-que-se-pueden-exportar";
 import { DECLARACIONES } from "./declaraciones";
 
 /**
@@ -31,7 +34,7 @@ export type EntradaDeExportarCajaDelDia = EntradaDeJornadaDeCaja;
 
 export type SalidaDeExportarCajaDelDia = Readonly<{
   fechaDeNegocio: string;
-  conciliacion: ConciliacionDeLaJornada;
+  conciliacion: ConciliacionExportada;
   movimientos: readonly MovimientoManualVisto[];
 }>;
 
@@ -91,6 +94,12 @@ export function armarExportarCajaDelDia(
         if (manuales.hayMas || conciliacion.valor.lineas.length > filasMaximas) {
           return err("EXPORTACION_DE_CAJA_DEMASIADO_GRANDE");
         }
+        const exportable = await conciliacionQueSePuedeExportar(
+          tx,
+          contexto,
+          jornada.valor,
+          conciliacion.valor,
+        );
         await tx.auditoria.registrar({
           empresaId: contexto.empresaId,
           actorPersonaId: persona,
@@ -106,7 +115,7 @@ export function armarExportarCajaDelDia(
         });
         return ok({
           fechaDeNegocio: jornada.valor.fecha,
-          conciliacion: conciliacion.valor,
+          conciliacion: exportable.conciliacion,
           movimientos: manuales.movimientos,
         });
       },

@@ -66,6 +66,7 @@ export type {
   ErrorAlVerElInformeDeCaja,
   InformeDeCajaDelDia,
 } from "../consultas/informe-de-caja-del-dia";
+export type { ConciliacionExportada } from "../casos-de-uso/importes-que-se-pueden-exportar";
 export type {
   EntradaDeExportarCajaDelDia,
   ErrorAlExportarLaCajaDelDia,
