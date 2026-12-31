@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CAJ-183",
+  "fecha": "2026-12-31",
+  "quien": "padre",
+  "tipo": "CLIENTE",
+  "estado": "CONFIRMADA",
+  "decision": "En «Salida de dinero», si lo desactivado fue la cuenta, el aviso dice «Esa cuenta de cobro ya no está activa. Elegí otra.» y el medio queda elegido.",
+  "que_cambia": "SUPUESTO de redacción, va a la hoja del dueño. Si al medio no le quedan cuentas, se vuelve a elegir el medio.",
+  "donde": "Padre 31/12/2026, pedido de Diseño sobre #1612."
+}

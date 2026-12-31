@@ -900,6 +900,19 @@
       "decision": "DEC-CAJ-119"
     }
   },
+  "caja.salida.cuenta_no_activa": {
+    "porDefecto": "Esa cuenta de cobro ya no está activa. Elegí otra.",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/caja/FormularioDeSalidaDeDinero.cliente.tsx",
+        "nombre": "FormularioDeSalidaDeDinero"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAJ-183"
+    }
+  },
   "caja.salida.medio_no_activo": {
     "porDefecto": "Ese medio de pago ya no está activo. Elegí otro.",
     "usos": [

@@ -587,7 +587,7 @@ describe("Salida de dinero: lo que pasa después de elegir el medio", () => {
     ).toHaveLength(0);
   });
 
-  it("si se desactiva la cuenta, al volver a elegir el medio hay que elegir una cuenta", async () => {
+  it("si se desactiva la cuenta, lo dice, el medio queda elegido y hay que elegir otra cuenta", async () => {
     const { registrar, acciones } = armar();
     registrar.mockImplementation(() =>
       Promise.resolve({
@@ -611,9 +611,12 @@ describe("Salida de dinero: lo que pasa después de elegir el medio", () => {
     };
     await vista.rerender(conLosMedios(acciones, [OTROS[0], conOtraCuenta]));
     await expect
-      .element(page.getByText("Ese medio de pago ya no está activo. Elegí otro."))
+      .element(page.getByText("Esa cuenta de cobro ya no está activa. Elegí otra."))
       .toBeVisible();
-    await userEvent.selectOptions(page.getByLabelText("Medio"), "medio-tr");
+    expect(
+      page.getByText("Ese medio de pago ya no está activo. Elegí otro.").elements(),
+    ).toHaveLength(0);
+    await expect.element(page.getByLabelText("Medio")).toHaveValue("medio-tr");
     await expect.element(registrarBoton()).toBeDisabled();
     await userEvent.selectOptions(page.getByLabelText("Cuenta de cobro"), "cuenta-2");
     await expect.element(registrarBoton()).toBeEnabled();
