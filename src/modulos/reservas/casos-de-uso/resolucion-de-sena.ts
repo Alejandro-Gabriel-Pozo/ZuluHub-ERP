@@ -303,6 +303,9 @@ export function armarAnularResolucionDeSena<Tx extends TxDeReservas, E>(
           return ok({ resolucionId, yaEstaba: false });
         },
       );
-    return traducirErrores(await d.retencion.repetirSiOtroGano(correr), ["CLAVE_REUTILIZADA"]);
+    return traducirErrores(await d.retencion.repetirSiOtroGano(correr), [
+      "CLAVE_REUTILIZADA",
+      "PENALIDAD_FACTURADA",
+    ]);
   };
 }

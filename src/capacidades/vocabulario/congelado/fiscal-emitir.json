@@ -159,6 +159,12 @@
   "fiscal.pantalla.pendientes_sena_sin_facturar": {
     "porDefecto": "Seña sin facturar"
   },
+  "fiscal.pantalla.pendientes_penalidad_sin_facturar": {
+    "porDefecto": "Penalidad retenida sin facturar",
+    "fuente": {
+      "decision": "DEC-RES-158"
+    }
+  },
   "fiscal.pantalla.pendientes_falta_pasar": {
     "porDefecto": "Falta pasar a la cuenta: {noches}. La factura de la estadía espera esa carga. Pasalas vos, o pedíselo a alguien con el permiso «Pasar las noches a la cuenta».",
     "marcadores": ["noches"],
