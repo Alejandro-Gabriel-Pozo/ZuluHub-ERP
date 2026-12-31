@@ -47,6 +47,10 @@ export type CobroDeLaJornada = Readonly<{
   datosPendientes: readonly DatoDelCobro[];
   /** Si su plata sigue ahí (`efecto-del-cobro.ts`): solo un cobro `VIGENTE` admite corregir el medio. */
   efecto: EfectoDelCobro;
+  /** El movimiento del cobro se anuló. `efecto` junta esto con lo devuelto; quien tiene que distinguirlos (la planilla de caja) usa estos dos. */
+  movimientoAnulado: boolean;
+  /** Σ de las devoluciones vigentes del ORIGEN del cobro (la cobranza o el ingreso), no de este cobro solo. */
+  devueltoDelOrigen: Importe;
   correcciones: readonly CorreccionDeUnCobro[];
 }>;
 
@@ -181,6 +185,8 @@ export function crearRepositorioDeCobrosDeLaJornada(
           registradoPor: personaId(c.registrado_por),
           datosPendientes: c.datos_pendientes as DatoDelCobro[],
           efecto: efectoDeLaFila(c),
+          movimientoAnulado: c.cobro_anulado,
+          devueltoDelOrigen: importeDesdeTexto(ARS, c.devuelto_del_origen),
           correcciones: suyas,
         };
       });

@@ -59,6 +59,7 @@ import { crearLecturasParaRevisar, type LecturasParaRevisar } from "../modulos/r
 import { crearRepositoriosDeVentas, type SaldadoDeVentas } from "../modulos/ventas/publico";
 import { armarNotaDeCreditoPendiente } from "./facturacion-de-la-cobranza";
 import { armarLecturasDeLaVentaSaldada, armarSaldadoDeVentas } from "./saldado-de-ventas";
+import { armarFacturasDeLosTickets } from "./ventas-de-los-cobros";
 
 /**
  * Lo de los módulos de negocio que lleva la `Tx` compuesta de la puerta de la aplicación (`TxDeApp`): los repositorios de catálogo (E2), ventas (E4)
@@ -106,6 +107,8 @@ export type PiezasDeModulosEnTx = ReturnType<typeof crearRepositoriosDeCatalogo>
   /** Con qué se saldó cada venta a cuenta (ventas lo usa para facturar y para mostrar el estado). */
   Readonly<{ saldadoDeVentas: SaldadoDeVentas }> &
   Readonly<{ notaDeCreditoPendiente: ReturnType<typeof armarNotaDeCreditoPendiente> }> &
+  /** Para la planilla de cobros de la caja del día: los tickets y las facturas que identifican cada cobro. */
+  Readonly<{ facturasDeLosTickets: ReturnType<typeof armarFacturasDeLosTickets> }> &
   /** La perilla `facturar_antes_de_cobrar` para el control del cierre del día (DEC-1243), que no recibe el contexto. */
   Readonly<{ facturacionSinCobrar: ReturnType<typeof facturacionSinCobrarEnTx> }> &
   /** Lo que «Comprobantes de venta cargados» lee de fiscal (CVC-2b y 2c): los puntos del sistema ACTIVOS (DEC-CVC-014), las letras del emisor en una fecha y el tope de consumidor final. */
@@ -146,6 +149,7 @@ export function armarPiezasDeModulosEnTx(
     ticketsConComprobanteCargado: armarTicketsConComprobanteCargado(db),
     saldadoDeVentas: armarSaldadoDeVentas(db),
     notaDeCreditoPendiente: armarNotaDeCreditoPendiente(db),
+    facturasDeLosTickets: armarFacturasDeLosTickets(db),
     facturacionSinCobrar: facturacionSinCobrarEnTx(armarDerechosEnTx(db), contexto),
   };
 }

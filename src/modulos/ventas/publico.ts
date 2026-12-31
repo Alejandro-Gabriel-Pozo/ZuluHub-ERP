@@ -232,7 +232,12 @@ export {
   type SaldadoDelTicket,
   type SaldadoDeVentas,
 } from "./casos-de-uso/saldado-del-ticket";
-export type { SaldadoParaMostrar } from "./consultas/saldados";
+export { saldadosParaMostrar, type SaldadoParaMostrar } from "./consultas/saldados";
 export { autorizacionDeCortesia, autorizacionDePrecioAbierto } from "./casos-de-uso/comun";
 // Lo que no es una anulación de una persona: lo usa también «Para revisar».
 export { MOTIVOS_QUE_NO_SON_ANULACION } from "./dominio/motivo";
+export {
+  crearLecturaDeTicketsParaCaja,
+  type LecturaDeTicketsParaCaja,
+  type TicketParaLaPlanillaDeCobros,
+} from "./persistencia/lectura-para-caja";

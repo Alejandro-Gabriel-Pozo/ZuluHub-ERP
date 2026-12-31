@@ -58,13 +58,13 @@ export const encabezadosDeLaExportacionDeComprobantes = (): readonly string[] =>
 export const nombreDeLaHojaDeComprobantes = (): string => t("roles.modulo.venta_sin_emision");
 
 /** El estado como lo dice la lista; el pendiente de completar no tiene texto aprobado (vacío). */
-function estadoDeLaFila(estado: ComprobanteDeLaLista["estado"]): string | null {
+export function estadoDeUnComprobanteCargado(estado: string): string | null {
   if (estado === "ANULADO") return t("caja.estado.anulado");
   return estado === "REGISTRADO" ? t("ventas_cargadas.estado.cargado") : null;
 }
 
 /** Punto de venta en cinco dígitos y número en ocho, como TEXTO con ceros (no se leen como número). */
-const conCeros = (n: number, largo: number): string => String(n).padStart(largo, "0");
+export const conCeros = (n: number, largo: number): string => String(n).padStart(largo, "0");
 
 export function filaDeLaExportacion(f: ComprobanteDeLaLista): readonly Celda[] {
   return [
@@ -75,7 +75,7 @@ export function filaDeLaExportacion(f: ComprobanteDeLaLista): readonly Celda[] {
     celdaDeTexto(f.receptorNombre ?? f.receptorDocumento ?? t("fiscal.pantalla.consumidor_final")),
     celdaDeTexto(f.receptorDocumento),
     celdaDecimal(f.importe, 2),
-    celdaDeTexto(estadoDeLaFila(f.estado)),
+    celdaDeTexto(estadoDeUnComprobanteCargado(f.estado)),
     celdaDeTexto(f.estado === "ANULADO" ? f.motivoDeAnulacion : null),
   ];
 }
