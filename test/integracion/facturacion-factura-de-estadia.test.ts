@@ -666,6 +666,18 @@ describe.skipIf(base === null)("emitir la factura de una estadía (noches y cons
       });
     });
 
+    it("salida: facturada y todavía sin cobrar, sin ser a cuenta (facturar antes de cobrar), sí avisa el saldo", async () => {
+      const p = await preparar();
+      await emitida(p, p.entrada());
+      expect(
+        valorDe(await h.consultas.avisoDeSalida(p.e.gerente, { estadiaId: p.estadiaId })),
+      ).toEqual({ saldo: "3000.00" });
+      expect(await h.casos.registrarSalida(p.e.gerente, { estadiaId: p.estadiaId })).toEqual({
+        ok: false,
+        error: { codigo: "SALIDA_CON_SALDO", saldo: "3000.00" },
+      });
+    });
+
     it("paga otro (una empresa): debe el total y la seña sigue siendo del huésped", async () => {
       const p = await preparar();
       await cobrarSena(p, "500.00");

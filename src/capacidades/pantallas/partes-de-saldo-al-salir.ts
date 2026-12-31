@@ -4,9 +4,9 @@ import type { FuenteDeTexto } from "./tipos-de-ficha-de-reservas";
 
 const AVISA_Y_DEJA_SEGUIR: FuenteDeTexto = {
   decidio:
-    "el dueño: «el sistema avisa y el negocio decide. Un control no deja esperando al cliente»; el texto es SUPUESTO (DEC-RES-171)",
+    "el dueño, 31/12/2026: «Avise y deje salir con registro» (DEC-RES-172); el texto es SUPUESTO (DEC-RES-171)",
   donde:
-    "Pedernal-docs 11-especificaciones/decisiones-del-dueno-2026-11.md y arquitectura/decisiones/registro/DEC-RES-171.json del repositorio de código",
+    "Pedernal-docs 11-especificaciones/decisiones-del-dueno-2026-11.md y arquitectura/decisiones/registro/DEC-RES-172.json del repositorio de código",
 };
 
 const del = (...usos: string[]) => ({ usos, fuente: AVISA_Y_DEJA_SEGUIR });

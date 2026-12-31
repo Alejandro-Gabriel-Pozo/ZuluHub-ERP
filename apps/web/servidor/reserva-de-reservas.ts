@@ -11,12 +11,6 @@ import {
   type ReservaParaLaPantalla,
 } from "../../../src/composicion/reserva-web";
 import {
-  registrarLaSalida,
-  verLosSaldosAlSalir,
-  type SaldoAlSalir,
-} from "../../../src/composicion/salida-de-la-reserva-web";
-import { revalidatePath } from "next/cache";
-import {
   ajustarElPrecio,
   copiarElPrecio,
   darLaCortesia,
@@ -65,45 +59,13 @@ export async function cargarLaReserva(
 }
 
 /** Las pantallas que muestran el estado de una estadía: la reserva y el Calendario. */
-const POR_UNA_ESTADIA = [RUTA_DE_RESERVA, RUTA_DE_CALENDARIO] as const;
+export const POR_UNA_ESTADIA = [RUTA_DE_RESERVA, RUTA_DE_CALENDARIO] as const;
 
 export function registrarLaEntradaDeLaEstadia(estadiaId: string): Promise<ResultadoDeAccion> {
   return enLaSucursal(
     (contexto, sucursalId) => registrarLaEntrada(dependencias, contexto, sucursalId, { estadiaId }),
     POR_UNA_ESTADIA,
   );
-}
-
-/** Los rechazos por saldo: la ficha se vuelve a pedir para que la ventana, que sigue abierta, muestre el importe de ahora. */
-const POR_EL_SALDO: ReadonlySet<string> = new Set([
-  "RESERVAS_SALIDA_SALDO_CAMBIO",
-  "RESERVAS_SALIDA_CON_SALDO",
-]);
-
-export async function registrarLaSalidaDeLaEstadia(
-  estadiaId: string,
-  saldoVisto: string,
-): Promise<ResultadoDeAccion> {
-  const resultado = await enLaSucursal(
-    (contexto, sucursalId) =>
-      registrarLaSalida(dependencias, contexto, sucursalId, {
-        estadiaId,
-        ...(saldoVisto === "" ? {} : { saldoVisto }),
-      }),
-    POR_UNA_ESTADIA,
-  );
-  if (resultado.error !== null && POR_EL_SALDO.has(resultado.error.codigo)) {
-    revalidatePath(RUTA_DE_RESERVA);
-  }
-  return resultado;
-}
-
-/** El saldo sin cobrar de las habitaciones en la casa (para avisarlo antes de registrar la salida). */
-export function cargarLosSaldosAlSalir(
-  contexto: ContextoOperativo,
-  estadiaIds: readonly string[],
-): Promise<Readonly<Record<string, SaldoAlSalir>>> {
-  return verLosSaldosAlSalir(dependencias, contexto, estadiaIds);
 }
 
 export function cambiarElPermisoDeConsumosDeLaEstadia(

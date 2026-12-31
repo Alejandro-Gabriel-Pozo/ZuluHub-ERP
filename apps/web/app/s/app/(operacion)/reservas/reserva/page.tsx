@@ -3,9 +3,9 @@ import { ofertasDeReservas } from "../../../../../../servidor/ofertas-de-reserva
 import {
   cargarLaFichaDelTitular,
   cargarLaReserva,
-  cargarLosSaldosAlSalir,
   cargarLosClientesDeLaReserva,
 } from "../../../../../../servidor/reserva-de-reservas";
+import { cargarLosSaldosAlSalir } from "../../../../../../servidor/salida-de-la-reserva";
 import { cargarLaCargaDeReserva, nuevaClaveDeReservas } from "../../../../../../servidor/reservas";
 import { ErrorDelDetalle } from "../../../../../../ui/patrones/ErrorDelDetalle";
 import type { AccionDeFormulario } from "../../../../../../ui/patrones/FormularioDeAccion.cliente";
