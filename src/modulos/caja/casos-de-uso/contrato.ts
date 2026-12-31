@@ -1,8 +1,13 @@
+import type { RepositorioDeInterruptores } from "../../empresas/publico";
 import type { NivelesDeControl } from "../../../capacidades/controles/niveles";
 import type { ReglasDeEmpresa } from "../../../capacidades/permisos/empresa";
 import type { Importe } from "../../../primitivas/dinero/importe";
 import type { EmpresaId, PersonaId, SucursalId } from "../../../primitivas/identificadores/marca";
-import type { Auditoria, ConstanciaSinRepetir } from "../../../puertos/auditoria";
+import type {
+  Auditoria,
+  ConstanciaSinRepetir,
+  LecturaDeConstancias,
+} from "../../../puertos/auditoria";
 import type { CargaDeAutorizacion } from "../../../puertos/autorizacion";
 import type { LecturaDeDerechosDeUso } from "../../../puertos/derechos-de-uso";
 import type { Transacciones } from "../../../puertos/transacciones";
@@ -89,7 +94,9 @@ export type TxDeCaja = LecturaDeEstados &
     derechos: Pick<LecturaDeDerechosDeUso, "deLaEmpresa">;
     auditoria: Auditoria;
     /** Para lo que la pantalla vuelve a mandar solo (lo contado mientras se cuenta, DEC-CAJ-176). */
-    constancias: ConstanciaSinRepetir;
+    constancias: ConstanciaSinRepetir & LecturaDeConstancias;
+    /** El conteo ciego (DEC-AUD-015): si la empresa lo encendió. */
+    interruptoresDeEmpresa: Pick<RepositorioDeInterruptores, "ultimo">;
     /** Quién es el actor, qué módulos tiene la empresa y a qué sucursales llega, leído dentro de la transacción (sin caché). */
     autorizacion: CargaDeAutorizacion;
     /**

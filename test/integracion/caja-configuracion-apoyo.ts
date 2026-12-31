@@ -66,6 +66,7 @@ import {
   crearCasosDeUsoDeEmpresas,
   crearLecturaDeSucursalBloqueada,
   crearRepositorioDeEmpresas,
+  crearRepositorioDeInterruptores,
   crearRepositorioDeSucursales,
   type EmpresasDb,
   type GanchosAlDesactivarSucursal,
@@ -207,6 +208,7 @@ export function crearEntornoDeCaja(
       }),
       auditoria: crearAuditoriaDePostgres(db.withTables<AuditoriaDb>()),
       constancias: crearConstanciaSinRepetirDePostgres(db.withTables<AuditoriaDb>()),
+      interruptoresDeEmpresa: crearRepositorioDeInterruptores(db.withTables<EmpresasDb>()),
       autorizacion,
     });
   return crearTransacciones<TxDeCajaDePrueba>({

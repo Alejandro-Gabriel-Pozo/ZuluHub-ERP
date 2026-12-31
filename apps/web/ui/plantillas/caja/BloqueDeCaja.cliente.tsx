@@ -36,6 +36,8 @@ export type AccionesDelServidorDeCaja = Readonly<{
   iniciarCierre: (pedido: unknown) => Promise<Respuesta<unknown>>;
   cancelarCierre: (pedido: unknown) => Promise<Respuesta<unknown>>;
   cerrar: (pedido: unknown) => Promise<Respuesta<unknown>>;
+  /** «Confirmar conteo» (conteo ciego). */
+  confirmarConteo: (pedido: unknown) => Promise<Respuesta<unknown>>;
   anotarConteo: (pedido: unknown) => Promise<Respuesta<unknown>>;
 }>;
 
@@ -123,6 +125,7 @@ export function BloqueDeCaja({
     alCambiarElCierre,
   );
   const estado = estadoDeLaCaja(caja.estado);
+  const efectivo = sesion === null ? null : textoDelEfectivo(sesion.lineas);
 
   const contando = enCierre && verConteo;
   const encabezado = (titulo: string) => (
@@ -140,6 +143,7 @@ export function BloqueDeCaja({
             conteo={conteo}
             mesasAbiertas={mesasAbiertas}
             cerrar={acciones.cerrar}
+            confirmarConteo={acciones.confirmarConteo}
             cancelarCierre={acciones.cancelarCierre}
             anotarConteo={acciones.anotarConteo}
             puedeCerrar={permisos.cerrar && !bloqueos?.cerrar}
@@ -209,7 +213,7 @@ export function BloqueDeCaja({
               <p className={estilos["suave"]}>
                 {cabeceraDeJornada(sesion.fechaDeNegocio, sesion.horaDeCorte)}
               </p>
-              <p className={estilos["destacado"]}>{textoDelEfectivo(sesion.lineas)}</p>
+              {efectivo === null ? null : <p className={estilos["destacado"]}>{efectivo}</p>}
               <TotalesDeLaSesion
                 titulo={texto({}, "caja.movimientos.total_por_medio")}
                 totales={totalesPorMedio(sesion.lineas)}

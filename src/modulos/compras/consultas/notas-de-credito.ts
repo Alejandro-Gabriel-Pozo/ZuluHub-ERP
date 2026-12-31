@@ -22,6 +22,12 @@ export type {
   PaginaDeNotasDeCredito,
 };
 
+/** Lo que pide la pantalla de notas de una factura: la lectura y quien ofrece llevar a ella usan esta misma lista. */
+export const ACCIONES_DE_LAS_NOTAS_DE_UNA_FACTURA = [
+  "notas_de_credito_de_proveedor.ver",
+  "notas_de_debito_de_proveedor.ver",
+] as const;
+
 export function armarConsultasDeNotasDeCredito(leer: Lector) {
   return {
     /** Las notas de crédito del proveedor con su estado, de la más nueva a la más vieja, paginadas por cursor (guard `notas_de_credito_de_proveedor.ver`). */
@@ -68,10 +74,8 @@ export function armarConsultasDeNotasDeCredito(leer: Lector) {
       entrada: Readonly<{ facturaId: string }>,
     ): Promise<RDeConsulta<NotasDeUnaFactura | null>> {
       if (!esUuid(entrada.facturaId)) return Promise.resolve(err("IDENTIFICADOR_INVALIDO"));
-      return leer(
-        contexto,
-        ["notas_de_credito_de_proveedor.ver", "notas_de_debito_de_proveedor.ver"],
-        (tx) => notasDeUnaFacturaDentro(tx, contexto, { facturaId: entrada.facturaId }),
+      return leer(contexto, ACCIONES_DE_LAS_NOTAS_DE_UNA_FACTURA, (tx) =>
+        notasDeUnaFacturaDentro(tx, contexto, { facturaId: entrada.facturaId }),
       );
     },
   };
