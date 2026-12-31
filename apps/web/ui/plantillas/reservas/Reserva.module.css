@@ -265,6 +265,13 @@
   color: var(--color-texto-suave);
 }
 
+/* La descripción que además es enlace (un consumo abre su ticket): mide lo que hay que tocar. */
+a.detalle {
+  display: flex;
+  align-items: center;
+  min-height: var(--objetivo-minimo);
+}
+
 .encabezado {
   margin: 0;
   font-size: var(--tipo-tamano-grande);

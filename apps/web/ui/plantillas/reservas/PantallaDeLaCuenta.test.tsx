@@ -110,6 +110,9 @@ describe("PantallaDeLaCuenta", () => {
     await expect
       .element(page.getByRole("link", { name: /14/ }))
       .toHaveAttribute("href", "/ventas/tickets-del-dia/t14");
+    // Se toca con el dedo: el piso de la operación.
+    const enlace = page.getByRole("link", { name: /14/ }).element();
+    expect(enlace.getBoundingClientRect().height).toBeGreaterThanOrEqual(48);
     await expect.element(page.getByRole("link", { name: "Alojamiento" })).not.toBeInTheDocument();
     expect(await violacionesDeAccesibilidad()).toEqual([]);
   });
