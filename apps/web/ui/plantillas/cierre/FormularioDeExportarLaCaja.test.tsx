@@ -26,4 +26,28 @@ describe("FormularioDeExportarLaCaja", () => {
     await expect.element(boton).toBeDisabled();
     expect(await violacionesDeAccesibilidad()).toEqual([]);
   });
+
+  it.each([
+    [390, "16px"],
+    [360, "16px"],
+    [360, "28px"],
+  ])("abierto, en %d px y letra %s no desborda a lo ancho y es accesible", async (ancho, letra) => {
+    await page.viewport(ancho, 1600);
+    document.documentElement.style.fontSize = letra;
+    try {
+      await render(
+        <FormularioDeExportarLaCaja
+          fecha="2026-12-30"
+          textos={{ fecha: "Fecha", exportar: "Exportar" }}
+        />,
+      );
+      await page.getByText("Exportar", { exact: true }).first().click();
+      await expect.element(page.getByLabelText("Fecha")).toBeVisible();
+      expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(ancho);
+      expect(await violacionesDeAccesibilidad()).toEqual([]);
+    } finally {
+      document.documentElement.style.fontSize = "";
+      await page.viewport(390, 844);
+    }
+  });
 });
