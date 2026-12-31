@@ -259,6 +259,8 @@ export type NotasDeUnaFactura = Readonly<{
   netoAPagar: string;
   /** Dato informativo, sin asientos: lo que un pago vigente ya hecho supera al neto de hoy (una nota llegó después del pago); `null` sin pago vigente o sin exceso. */
   saldoAFavorPendiente: string | null;
+  /** La compra en cuya ficha está el pago de esta factura (para llevar ahí); `null` si la factura no salió de una compra. */
+  recepcionId: string | null;
   notas: readonly Readonly<NotaDeLista & { clase: ClaseDeNotaListable }>[];
 }>;
 
@@ -318,6 +320,10 @@ export async function notasDeUnaFacturaDentro(
     debitado: await tx.notasDeCredito.debitadoDe(empresaId, factura.id),
     netoAPagar: neto,
     saldoAFavorPendiente: exceso,
+    recepcionId:
+      (await tx.detalleDeComprobantes.lineasDe(empresaId, factura.id)).find(
+        (l) => l.recepcionId !== null,
+      )?.recepcionId ?? null,
     notas: [
       ...creditos.map((f) => ({ ...enLista(f), clase: "NOTA_DE_CREDITO" as const })),
       ...debitos.map((f) => ({ ...enLista(f), clase: "NOTA_DE_DEBITO" as const })),

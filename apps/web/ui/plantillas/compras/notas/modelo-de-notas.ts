@@ -1,5 +1,5 @@
 import { formatearFecha, formatearImporte } from "../../../patrones/formato-fiscal";
-import { rutaDeCargarNota, type ClaseDeNotaParaLaRuta } from "../rutas-de-compras";
+import { rutaDeCargarNota, rutaDeLaCompra, type ClaseDeNotaParaLaRuta } from "../rutas-de-compras";
 import type { TextosDeNotas } from "./textos-de-notas";
 
 /**
@@ -10,6 +10,7 @@ import type { TextosDeNotas } from "./textos-de-notas";
 
 /** Lo que devuelve la lectura de las notas de una factura (la misma forma que `NotasDeLaFacturaParaLaPantalla` de la composición: la interfaz no importa la composición). */
 export type NotasParaLaPantalla = Readonly<{
+  recepcionId: string | null;
   facturaId: string;
   proveedorId: string | null;
   tipo: string | null;
@@ -40,12 +41,15 @@ export type AccionesDeLasNotas = Readonly<{
   registrarDebito: boolean;
   anularCredito: boolean;
   anularDebito: boolean;
+  /** Anular el pago de la factura: decide si se ofrece llevar hasta él. */
+  anularPago: boolean;
 }>;
 export const SIN_ACCIONES_DE_LAS_NOTAS: AccionesDeLasNotas = {
   registrarCredito: false,
   registrarDebito: false,
   anularCredito: false,
   anularDebito: false,
+  anularPago: false,
 };
 
 /** El importe del que no hay nada para pagar: el neto que manda el servidor con dos decimales. */
@@ -64,6 +68,8 @@ type FilaDeNota = Readonly<{
   vigente: boolean;
   /** Se ofrece «Anular»: la nota está vigente y la persona tiene el permiso de su clase. */
   anulable: boolean;
+  /** Si anular se rechaza porque el pago ya descontó la nota: cómo llegar al pago, o el permiso que falta para anularlo (DEC-COM-283). */
+  siLaDescontoElPago: Readonly<{ href: string; texto: string } | { aviso: string }> | null;
 }>;
 
 export type PantallaDeNotasArmada = Readonly<{
@@ -130,6 +136,12 @@ export function armarLaPantallaDeNotas(
         estado: vigente ? textos.vigente : textos.anulada,
         vigente,
         anulable: vigente && (credito ? acciones.anularCredito : acciones.anularDebito),
+        siLaDescontoElPago:
+          !credito || datos.recepcionId === null
+            ? null
+            : acciones.anularPago
+              ? { href: rutaDeLaCompra(datos.recepcionId), texto: textos.verElPago }
+              : { aviso: textos.faltaPermisoDeAnularPago },
       };
     }),
     cargarCredito: acciones.registrarCredito

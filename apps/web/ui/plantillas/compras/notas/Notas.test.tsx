@@ -54,6 +54,7 @@ const TODO: AccionesDeLasNotas = {
   registrarDebito: true,
   anularCredito: true,
   anularDebito: true,
+  anularPago: true,
 };
 const DATOS: NotasParaLaPantalla = {
   proveedorId: "proveedor-de-prueba",
@@ -67,6 +68,7 @@ const DATOS: NotasParaLaPantalla = {
   debitado: "12100.00",
   netoAPagar: "1755710.00",
   saldoAFavorPendiente: null,
+  recepcionId: null,
   notas: [
     {
       comprobanteId: NOTA,
@@ -148,6 +150,7 @@ describe("«Notas de la factura»", () => {
           registrarDebito: false,
           anularCredito: false,
           anularDebito: false,
+          anularPago: false,
         },
       ),
     );

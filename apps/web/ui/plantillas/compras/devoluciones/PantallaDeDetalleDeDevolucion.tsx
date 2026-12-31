@@ -1,6 +1,6 @@
 import { EnlaceDeAccion } from "../../../componentes/EnlaceDeAccion";
 import { Insignia } from "../../../componentes/Insignia";
-import { RUTA_DE_DEVOLUCIONES } from "../rutas-de-compras";
+import { RUTA_DE_DEVOLUCIONES, rutaDeLasNotas } from "../rutas-de-compras";
 import { AnularDevolucion, type PropsDeAnularDevolucion } from "./AnularDevolucion.cliente";
 import {
   armarLaFichaDeDevolucion,
@@ -67,6 +67,13 @@ export function PantallaDeDetalleDeDevolucion({
       {f.anular && accionDeAnular !== undefined ? (
         <AnularDevolucion
           accion={accionDeAnular}
+          salida={
+            ficha.facturaDeLaNotaId === null
+              ? undefined
+              : acciones?.anularNota === true
+                ? { href: rutaDeLasNotas(ficha.facturaDeLaNotaId), texto: textos.verLaNota }
+                : { aviso: textos.faltaPermisoDeAnularNota }
+          }
           // Solo los textos que usa: a un componente de cliente no puede pasarse una función.
           textos={{
             anularDevolucion: textos.anularDevolucion,

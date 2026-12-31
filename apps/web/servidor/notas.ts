@@ -52,6 +52,7 @@ export async function accionesDeLasNotas(contexto: ContextoOperativo): Promise<A
     registrarDebito: puede("notas_de_debito_de_proveedor.registrar"),
     anularCredito: puede("notas_de_credito_de_proveedor.anular"),
     anularDebito: puede("notas_de_debito_de_proveedor.anular"),
+    anularPago: puede("comprobantes_de_proveedor.anular_pago"),
   };
 }
 

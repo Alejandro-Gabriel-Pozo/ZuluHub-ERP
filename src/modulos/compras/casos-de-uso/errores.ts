@@ -158,6 +158,8 @@ export const CODIGOS_DE_ERROR_DE_COMPRAS = [
   "DEVOLUCION_NO_ENCONTRADA",
   // Otra nota de crédito vigente ya cubre la devolución (0221).
   "DEVOLUCION_YA_CUBIERTA",
+  // Anular una devolución que una nota vigente cubre (DEC-COM-283): primero se anula la nota.
+  "DEVOLUCION_CUBIERTA_POR_NOTA",
   "NOTA_DE_CREDITO_NO_ENCONTRADA",
   "NOTA_DE_CREDITO_SIN_FACTURA",
   "NOTA_DE_CREDITO_DE_FACTURA_ANULADA",

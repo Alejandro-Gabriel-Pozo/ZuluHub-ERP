@@ -40,6 +40,7 @@ export type FichaDeDevolucionParaLaPantalla = Readonly<{
   remito: Readonly<{ numero: string; fecha: string }> | null;
   estado: EstadoDeDevolucion;
   notaPendiente: boolean;
+  facturaDeLaNotaId: string | null;
   motivoDeAnulacion: string | null;
   lineas: readonly Readonly<{
     numero: number;
@@ -64,7 +65,12 @@ export type HojaDeDevolverParaLaPantalla = Readonly<{
 }>;
 
 /** Lo que la persona puede hacer; sin decirlo, nada (todo nace cerrado). */
-export type AccionesDeLaDevolucion = Readonly<{ devolver: boolean; anular: boolean }>;
+export type AccionesDeLaDevolucion = Readonly<{
+  /** Puede abrir las notas de una factura y anular una de crédito: decide si se ofrece llevar hasta ahí. */
+  anularNota?: boolean;
+  devolver: boolean;
+  anular: boolean;
+}>;
 const SIN_ACCIONES_DE_LA_DEVOLUCION: AccionesDeLaDevolucion = {
   devolver: false,
   anular: false,

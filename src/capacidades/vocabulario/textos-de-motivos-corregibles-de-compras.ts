@@ -191,4 +191,37 @@ export const TEXTOS_DE_MOTIVOS_CORREGIBLES_DE_COMPRAS = {
     ],
     fuente: { decision: "DEC-PAN-122" },
   },
+  "compras.error.devolucion_con_nota": {
+    porDefecto: "Primero anulá la nota de crédito que la cubre.",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "src/composicion/errores-de-compras.ts",
+        nombre: "traducirErrorDeCompras",
+      },
+    ],
+    fuente: { decision: "DEC-COM-301" },
+  },
+  "compras.devolucion_proveedor.ver_la_nota": {
+    porDefecto: "Ver la nota",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/compras/devoluciones/textos-de-devoluciones.ts",
+        nombre: "textosDeDevoluciones",
+      },
+    ],
+    fuente: { decision: "DEC-COM-301" },
+  },
+  "compras.notas.ver_el_pago": {
+    porDefecto: "Ver el pago",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/compras/notas/textos-de-notas.ts",
+        nombre: "textosDeNotas",
+      },
+    ],
+    fuente: { decision: "DEC-COM-301" },
+  },
 } as const;

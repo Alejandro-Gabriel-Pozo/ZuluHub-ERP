@@ -24,6 +24,7 @@ const TODO: AccionesDeLasNotas = {
   registrarDebito: true,
   anularCredito: true,
   anularDebito: true,
+  anularPago: true,
 };
 const datos = (cambios: Partial<NotasParaLaPantalla> = {}): NotasParaLaPantalla => ({
   facturaId: FACTURA,
@@ -37,6 +38,7 @@ const datos = (cambios: Partial<NotasParaLaPantalla> = {}): NotasParaLaPantalla 
   debitado: "12100.00",
   netoAPagar: "1755710.00",
   saldoAFavorPendiente: null,
+  recepcionId: null,
   notas: [
     {
       comprobanteId: "n1",
@@ -137,6 +139,7 @@ describe("«Notas de la factura»", () => {
         estado: "Vigente",
         vigente: true,
         anulable: true,
+        siLaDescontoElPago: null,
       },
       {
         id: "n2",
@@ -146,6 +149,7 @@ describe("«Notas de la factura»", () => {
         estado: "Vigente",
         vigente: true,
         anulable: true,
+        siLaDescontoElPago: null,
       },
       {
         id: "n3",
@@ -155,6 +159,7 @@ describe("«Notas de la factura»", () => {
         estado: "Anulada",
         vigente: false,
         anulable: false,
+        siLaDescontoElPago: null,
       },
     ]);
   });
@@ -163,6 +168,7 @@ describe("«Notas de la factura»", () => {
     const soloCredito = armarLaPantallaDeNotas(datos(), textos, {
       ...TODO,
       anularDebito: false,
+      anularPago: false,
     }).filas.map((f) => f.anulable);
     expect(soloCredito).toEqual([true, false, false]);
     const soloDebito = armarLaPantallaDeNotas(datos(), textos, {
