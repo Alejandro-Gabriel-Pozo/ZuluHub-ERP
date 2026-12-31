@@ -14,6 +14,7 @@ import {
 import { FICHA_DE_COBRO_DE_ESTADIA } from "../../src/capacidades/pantallas/ficha-de-cobro-de-estadia";
 import { FICHA_DE_CUENTA_DE_ESTADIA } from "../../src/capacidades/pantallas/ficha-de-cuenta-de-estadia";
 import { FICHA_DE_CORTESIAS } from "../../src/capacidades/pantallas/ficha-de-cortesias";
+import { FICHA_DE_POLITICA_DE_CANCELACION } from "../../src/capacidades/pantallas/ficha-de-politica-de-cancelacion";
 import { FICHA_DE_SIN_PRECIO } from "../../src/capacidades/pantallas/ficha-de-sin-precio";
 import { FICHA_DE_TARIFAS } from "../../src/capacidades/pantallas/ficha-de-tarifas";
 import { CATALOGO_DE_TEXTOS } from "../../src/capacidades/vocabulario/catalogo";
@@ -35,6 +36,7 @@ const FICHAS = [
   ["tarifas", FICHA_DE_TARIFAS],
   ["cortesias", FICHA_DE_CORTESIAS],
   ["sin-precio", FICHA_DE_SIN_PRECIO],
+  ["politica-de-cancelacion", FICHA_DE_POLITICA_DE_CANCELACION],
 ] as const;
 
 describe.each(FICHAS)("ficha de la pantalla «%s»", (claveDeFila, ficha) => {

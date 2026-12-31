@@ -645,6 +645,60 @@
     },
     "largoMaximo": 160
   },
+  "reservas.bloqueos.afectadas": {
+    "porDefecto": "Hay {n} reservas en esas noches. Quedan en «Para resolver» hasta cambiarlas de habitación.",
+    "marcadores": ["n"],
+    "largoMaximo": 120,
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-160"
+    }
+  },
+  "reservas.bloqueos.afectada": {
+    "porDefecto": "Hay 1 reserva en esas noches. Queda en «Para resolver» hasta cambiarla de habitación.",
+    "largoMaximo": 120,
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-160"
+    }
+  },
+  "reservas.bloqueos.bloquear_igual": {
+    "porDefecto": "Bloquear igual",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-160"
+    }
+  },
+  "reservas.bloqueos.para_resolver": {
+    "porDefecto": "Para resolver",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-160"
+    }
+  },
+  "reservas.bloqueos.cambiar_habitacion": {
+    "porDefecto": "Cambiar habitación",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-160"
+    }
+  },
+  "reservas.bloqueos.sin_libres": {
+    "porDefecto": "No hay habitaciones libres de este tipo. Consultá con gerencia o administración.",
+    "largoMaximo": 120,
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-160"
+    }
+  },
+  "reservas.error.bloqueo_reservas_cambiaron": {
+    "porDefecto": "Las reservas de esas noches cambiaron. Cerrá y revisalas antes de bloquear.",
+    "largoMaximo": 120,
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-160"
+    }
+  },
   "reservas.calendario.titulo": {
     "porDefecto": "Calendario",
     "usos": ["DE_FICHA"],
@@ -1614,6 +1668,135 @@
       "decision": "DEC-RES-077"
     }
   },
+  "reservas.politica.titulo": {
+    "porDefecto": "Política de cancelación",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-161"
+    }
+  },
+  "reservas.politica.tramo": {
+    "porDefecto": "Tramo {numero}",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-161"
+    },
+    "marcadores": ["numero"]
+  },
+  "reservas.politica.dias": {
+    "porDefecto": "Días antes de la entrada",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-161"
+    }
+  },
+  "reservas.politica.porcentaje": {
+    "porDefecto": "Porcentaje que se devuelve",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-161"
+    }
+  },
+  "reservas.politica.destino": {
+    "porDefecto": "Lo que no se devuelve",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-161"
+    }
+  },
+  "reservas.politica.retener": {
+    "porDefecto": "Retener",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-161"
+    }
+  },
+  "reservas.politica.a_favor": {
+    "porDefecto": "Dejar a favor del cliente",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-161"
+    }
+  },
+  "reservas.politica.agregar": {
+    "porDefecto": "Agregar tramo",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-161"
+    }
+  },
+  "reservas.politica.quitar": {
+    "porDefecto": "Quitar tramo {numero}",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-161"
+    },
+    "marcadores": ["numero"]
+  },
+  "reservas.politica.texto": {
+    "porDefecto": "Texto para mostrar",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-161"
+    }
+  },
+  "reservas.politica.error.dias": {
+    "porDefecto": "Poné un número entero de días, entre 0 y 365.",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-161"
+    }
+  },
+  "reservas.politica.error.porcentaje": {
+    "porDefecto": "Poné un porcentaje entero, entre 0 y 100.",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-161"
+    }
+  },
+  "reservas.politica.error.destino": {
+    "porDefecto": "Elegí qué pasa con lo que no se devuelve.",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-161"
+    }
+  },
+  "reservas.politica.error.repetidos": {
+    "porDefecto": "Hay dos tramos con los mismos días. Dejá uno.",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-161"
+    }
+  },
+  "reservas.politica.error.caracter": {
+    "porDefecto": "El texto tiene un carácter que no se admite.",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-161"
+    }
+  },
+  "reservas.politica.error.largo": {
+    "porDefecto": "El texto es demasiado largo.",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-161"
+    }
+  },
+  "reservas.error.politica_cambio": {
+    "porDefecto": "Otra persona cambió la política. Revisá la vigente y volvé a guardar.",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-161"
+    }
+  },
+  "reservas.error.politica_otra_sucursal": {
+    "porDefecto": "Cambiaste de sucursal y esta pantalla es de la anterior. Volvé a esa sucursal para guardar, o recargá para ver la actual.",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-161"
+    },
+    "largoMaximo": 160
+  },
   "reservas.cuenta.titulo": {
     "porDefecto": "Cuenta de la estadía",
     "usos": ["DE_FICHA"],
@@ -1765,10 +1948,10 @@
     "largoMaximo": 120
   },
   "reservas.error.senas_apagadas": {
-    "porDefecto": "El cobro de señas está apagado: se puede cobrar al salir, o pedile al gerente que lo encienda en Cuenta → Configuración.",
-    "largoMaximo": 160,
+    "porDefecto": "El cobro de señas está apagado: se puede cobrar al salir, o pedile a quien tenga el permiso «Encender o apagar el cobro de señas» que lo encienda en Cuenta → Configuración.",
+    "largoMaximo": 200,
     "fuente": {
-      "decision": "DEC-RES-155"
+      "decision": "DEC-RES-162"
     }
   },
   "reservas.cobro.fichas_parecidas": {

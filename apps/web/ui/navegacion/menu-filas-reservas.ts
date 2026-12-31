@@ -4,6 +4,7 @@ import {
   RUTA_DE_CALENDARIO,
   RUTA_DE_CAMAS,
   RUTA_DE_CORTESIAS,
+  RUTA_DE_LA_POLITICA_DE_CANCELACION,
   RUTA_DE_SIN_PRECIO,
   RUTA_DE_TARIFAS,
   RUTA_DE_CARGAR_RESERVA,
@@ -145,6 +146,19 @@ export const FILAS_DE_RESERVAS = [
     perilla: null,
     href: RUTA_DE_CORTESIAS,
     etiqueta: "cierre.control.cortesias",
+    departamento: null,
+  },
+  // «Política de cancelación» (DEC-RES-130; acta A-104 punto 2): de fábrica la carga gerencia o administración.
+  {
+    tipo: "pantalla",
+    clave: "politica-de-cancelacion",
+    area: "ventas",
+    grupo: "reservas",
+    modulo: "reservas",
+    accion: "estadias.configurar_cancelacion",
+    perilla: null,
+    href: RUTA_DE_LA_POLITICA_DE_CANCELACION,
+    etiqueta: "reservas.politica.titulo",
     departamento: null,
   },
 ] as const;
