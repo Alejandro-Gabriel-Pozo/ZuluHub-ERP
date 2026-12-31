@@ -597,7 +597,10 @@ describe.skipIf(base === null)("cierre del día de la web", () => {
     const abierta = await conIngresoConTarjeta();
     const [anulada, corregida] = await Promise.all([abierta.anular(12), abierta.corregir(12)]);
     expect(anulada.ok).toBe(true);
-    expect(["OK", "CIERRE_DATOS_CAMBIARON"]).toContain(codigoDe(corregida));
+    // Según quién gane: corrige antes de anular, encuentra el cobro anulado o choca con la anulación en curso.
+    expect(["OK", "CIERRE_COBRO_SIN_CORRECCION", "CIERRE_DATOS_CAMBIARON"]).toContain(
+      codigoDe(corregida),
+    );
     // En cualquier orden, el cobro anulado no suma en el medio original ni en el corregido: queda solo lo que no es de ese cobro.
     const { rows } = await dueno.query<{ total: string }>(
       `select coalesce(sum(i.importe), 0)::numeric(18,2)::text as total from importe_de_sesion_por_medio i
