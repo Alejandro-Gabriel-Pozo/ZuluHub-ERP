@@ -322,7 +322,7 @@ describe.skipIf(base === null)("migración 0027: lo que caja aporta al cierre de
       });
     });
 
-    it("solo con la jornada EN_AUDITORIA: ABIERTA o CERRADA no admiten correcciones", async () => {
+    it("con la jornada abierta o en auditoría se corrige; cerrada no (0267)", async () => {
       const abierta = fechaNueva();
       const cerrada = fechaNueva();
       const { cobros: deAbierta } = await jornadaConCobros(
@@ -344,10 +344,7 @@ describe.skipIf(base === null)("migración 0027: lo que caja aporta al cierre de
         await s.confirmar();
       });
       await conAppDe(b(), m, async (s) => {
-        check(
-          await corregir(s, { cobro: deAbierta[0] as string, fecha: abierta }),
-          "correccion_de_medio_jornada_no_en_auditoria",
-        );
+        acepta(await corregir(s, { cobro: deAbierta[0] as string, fecha: abierta }));
         check(
           await corregir(s, { cobro: deCerrada[0] as string, fecha: cerrada }),
           "correccion_de_medio_jornada_no_en_auditoria",

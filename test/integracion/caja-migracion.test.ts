@@ -2409,6 +2409,8 @@ describe.skipIf(base === null)(
           const deDevoluciones = (
             await Promise.all(
               [
+                // 0267 (vista sobre las correcciones): se baja antes que ellas.
+                "0267_revertir_corregir_medio_con_la_jornada_abierta.sql",
                 "0233_revertir_devolucion_cubierta_no_se_anula.sql",
                 // 0230 usa el candado de 0091 y lee `movimiento_de_dinero`: se baja antes que ellos.
                 "0230_revertir_correccion_de_medio_solo_cobro_vigente.sql",

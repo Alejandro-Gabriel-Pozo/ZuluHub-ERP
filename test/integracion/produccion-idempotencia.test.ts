@@ -326,6 +326,7 @@ describe.skipIf(base === null)("producción: idempotencia y anulación (E6-T8)",
           loteId: lote.id,
           versionEsperada: lote.version,
           fechaDeVencimiento: "2020-01-01",
+          confirmaVencido: true,
           detalle: "Vencido",
         }),
       );

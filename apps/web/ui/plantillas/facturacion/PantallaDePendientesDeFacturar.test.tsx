@@ -162,7 +162,10 @@ describe("pendientes de facturar", () => {
     await render(enArmazon(<PantallaDePendientesDeFacturar pendientes={conEstadias} />));
     await expect.element(page.getByText("Seña sin facturar")).toBeVisible();
     await expect.element(page.getByText(/^Falta pasar a la cuenta: 09\/11/)).toBeVisible();
-    expect(document.querySelectorAll('a[href^="/reservas/cuenta?"]').length).toBe(2);
+    expect(document.querySelectorAll('a[href^="/reservas/cuenta?"]').length).toBe(1);
+    expect(
+      document.querySelectorAll('a[href^="/facturacion/comprobantes/pendientes/sena?"]').length,
+    ).toBe(1);
     expect(await violacionesDeAccesibilidad(document.body, { pagina: true })).toEqual([]);
     legibleYTocable();
     expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(360);

@@ -97,7 +97,7 @@ export function pantallaDeMovimiento(tipo: TipoDeMovimiento, movimientoId: strin
           )}
           sentidos={opcionesDeSentido(textoDe)}
           aviso={{
-            sumanSolos: textoDe("stock.carga_a_mano.suman_solos"),
+            detalleDelAviso: textoDe("stock.carga_a_mano.suman_solos"),
             corregirLaFecha: textoDe("stock.lote_vencido.corregir"),
             confirmar: textoDe(
               tipo === "SALIDA"

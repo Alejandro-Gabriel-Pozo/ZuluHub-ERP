@@ -202,20 +202,29 @@ describe("fijarElControlDeStock", () => {
     expect(m.llamadas).toEqual([]);
   });
 
-  it.each([
-    "CLASE_NO_CONTROLABLE",
-    "PRODUCTO_INACTIVO",
-    "ARTICULO_EN_COMPOSICION_ACTIVA",
-    "SIN_PERMISO",
-  ])("el error de negocio %s sale como el genérico, en los dos sentidos", async (codigo) => {
-    const a = montar({ controlar: () => err(codigo) });
+  it.each(["CLASE_NO_CONTROLABLE", "PRODUCTO_INACTIVO", "ARTICULO_EN_COMPOSICION_ACTIVA"])(
+    "el error de negocio %s sale como el genérico, en los dos sentidos",
+    async (codigo) => {
+      const a = montar({ controlar: () => err(codigo) });
+      expect(
+        codigoDe(await fijarElControlDeStock(a.d, contexto, { productoId: ID, controlado: true })),
+      ).toBe(GENERICO);
+      const b = montar({ dejar: () => err(codigo) });
+      expect(
+        codigoDe(await fijarElControlDeStock(b.d, contexto, { productoId: ID, controlado: false })),
+      ).toBe(GENERICO);
+    },
+  );
+
+  it("«sin permiso» al fijar sale como tal, en los dos sentidos: la web nombra cuál pedir", async () => {
+    const a = montar({ controlar: () => err("SIN_PERMISO") });
     expect(
       codigoDe(await fijarElControlDeStock(a.d, contexto, { productoId: ID, controlado: true })),
-    ).toBe(GENERICO);
-    const b = montar({ dejar: () => err(codigo) });
+    ).toBe("SIN_PERMISO");
+    const b = montar({ dejar: () => err("SIN_PERMISO") });
     expect(
       codigoDe(await fijarElControlDeStock(b.d, contexto, { productoId: ID, controlado: false })),
-    ).toBe(GENERICO);
+    ).toBe("SIN_PERMISO");
   });
 
   it("un defecto de la base no se disfraza de «no permitido»: sale inesperado, con referencia y registrado", async () => {

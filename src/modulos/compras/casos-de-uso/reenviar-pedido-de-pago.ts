@@ -60,6 +60,10 @@ export function armarReenviarPedidoDePago(dependencias: DependenciasDeCompras) {
           if ((await tx.pedidosDePago.espejoDe(empresaId, pedido.id)) !== null) {
             return err("PEDIDO_DE_PAGO_YA_ANULADO");
           }
+          // Marcado «enviado por otro medio» (0336): no vuelve a salir por correo. Se mira bajo el mismo bloqueo que la marca.
+          if ((await tx.pedidosDePago.otroMedioDe(empresaId, pedido.id)) !== null) {
+            return err("PEDIDO_DE_PAGO_INVALIDO");
+          }
           const siguiente = rebotado + 1;
           const reenvios = await tx.pedidosDePago.reenviosDe(empresaId, pedido.id);
           if (reenvios.some((r) => r.numeroDeEnvio === siguiente)) {
@@ -134,6 +138,10 @@ export function armarEnviarDatosDeTransferencia(dependencias: DependenciasDeComp
           if ((await tx.pedidosDePago.espejoDe(empresaId, pedido.id)) !== null) {
             return err("PEDIDO_DE_PAGO_YA_ANULADO");
           }
+          // Marcado «enviado por otro medio» (0336): no vuelve a salir por correo. Se mira bajo el mismo bloqueo que la marca.
+          if ((await tx.pedidosDePago.otroMedioDe(empresaId, pedido.id)) !== null) {
+            return err("PEDIDO_DE_PAGO_INVALIDO");
+          }
           const reenvios = await tx.pedidosDePago.reenviosDe(empresaId, pedido.id);
           const envios = await tx.pedidosDePago.enviosDe(empresaId, pedido.id);
           const ultimo = reenvios.at(-1);
@@ -154,13 +162,16 @@ export function armarEnviarDatosDeTransferencia(dependencias: DependenciasDeComp
           if (vigente === null || !puedeSalirEnElMail(vigente)) {
             return err("PEDIDO_DE_PAGO_SIN_DATOS_PENDIENTES");
           }
+          const destinatario =
+            reenvios.find((r) => r.numeroDeEnvio === salio.numeroDeEnvio)?.destinatario ??
+            pedido.destinatario;
+          // Solo hay datos que completar en lo que salió por correo, así que hay a quién.
+          if (destinatario === null) return err("PEDIDO_DE_PAGO_SIN_DATOS_PENDIENTES");
           const siguiente = (ultimo?.numeroDeEnvio ?? 1) + 1;
           await tx.pedidosDePago.anotarReenvio(empresaId, pedido.id, {
             numeroDeEnvio: siguiente,
             motivo: "DATOS_DE_TRANSFERENCIA",
-            destinatario:
-              reenvios.find((r) => r.numeroDeEnvio === salio.numeroDeEnvio)?.destinatario ??
-              pedido.destinatario,
+            destinatario,
             por: persona,
           });
           await tx.trabajos.encolar({

@@ -80,6 +80,10 @@ describe("las tablas de traducción", () => {
     const delBorde = new Set(["FISCAL_DATOS_INVALIDOS", "FISCAL_CONFIGURACION_DATOS_INVALIDOS"]);
     // Lo arma la pantalla de facturar la estadía (`factura-de-estadia-web.ts`); lo comprueba `facturacion-factura-de-estadia.test.ts`.
     usados.add("FISCAL_SENA_EN_TRAMITE");
+    // Lo arma la pantalla de facturar la seña (`factura-de-sena-web.ts`); también lo comprueba esa prueba de integración.
+    usados.add("FISCAL_SENA_SUPERA_LO_PENDIENTE");
+    usados.add("FISCAL_SENA_DE_RESERVA_CANCELADA");
+    usados.add("FISCAL_SENA_CON_DEVOLUCIONES");
     // El tope de las notas elige el código según haya o no algo en trámite (`errores-fiscales-de-notas.ts`).
     usados.add("FISCAL_NOTA_EN_TRAMITE");
     for (const codigo of Object.keys(CODIGOS_PUBLICOS).filter((c) => c.startsWith("FISCAL_"))) {

@@ -8,6 +8,7 @@ import {
   listarLosPedidosDePago,
   enviarLosDatosDeTransferencia,
   reenviarElPedidoDePago,
+  marcarElPedidoPorOtroMedio,
   reintentarElAviso,
   type DependenciasDePedidosDePagoWeb,
   type PedidoParaLaFicha,
@@ -123,4 +124,15 @@ export async function reintentarElAvisoDesdeSuFicha(
   if (!r.ok) return { error: r.error };
   revalidatePath(rutaDelPedidoDePago(pedidoId));
   return { error: null, hecho: true };
+}
+
+export async function marcarPorOtroMedioDesdeSuFicha(
+  pedidoId: string,
+): Promise<ResultadoDeReenviarPedido> {
+  const r = await conLaEmpresa((contexto) =>
+    marcarElPedidoPorOtroMedio(dependencias, contexto, { pedidoId }),
+  );
+  if (!r.ok) return { error: r.error };
+  revalidatePath(rutaDelPedidoDePago(pedidoId));
+  redirect(rutaDelPedidoDePago(pedidoId));
 }

@@ -1,10 +1,12 @@
 import type { ContextoOperativo } from "../../../contexto/contexto";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
-import { fechaValida } from "../dominio/disponibilidad";
+import { hoyEnArgentina } from "../../../primitivas/tiempo/fecha-civil-hasta-hoy";
+import { estaVencido, fechaValida } from "../dominio/disponibilidad";
 import { esUuid } from "../persistencia/filas";
 import { autorizar, exigirAlcanceTotal, traducir } from "./comun";
 import type { DependenciasDeStock } from "./contrato";
 import type { ErrorDeStock } from "./errores";
+import { CONTROL_DE_LOTE_VENCIDO } from "./lote-vencido";
 import { leerDetalle } from "./movimientos-comun";
 
 type R<S> = Resultado<S, ErrorDeStock>;
@@ -15,6 +17,8 @@ export type EntradaDeCorregirLote = Readonly<{
   /** Ausente: no se toca; `null`: se borra (no vale con control de vencimiento); texto `AAAA-MM-DD`: la fecha nueva. */
   fechaDeVencimiento?: string | null | undefined;
   fechaDeElaboracion?: string | null | undefined;
+  /** La persona vio «Este lote venció el…» (DEC-STK-039). */
+  confirmaVencido?: boolean | undefined;
   /** Por qué se corrige: obligatorio (queda en la auditoría con el antes y el después). */
   detalle: string;
 }>;
@@ -79,6 +83,25 @@ export function armarCorregirLote(dependencias: DependenciasDeStock) {
         }
         if (vence !== null && elabora !== null && elabora > vence) {
           return err("IDENTIFICADOR_INVALIDO");
+        }
+        // Corregir a una fecha ya pasada deja el lote vencido: avisa y deja (DEC-STK-039), con el control de la empresa (un lote no es de una sucursal). El día es el de Argentina.
+        if (
+          vence !== null &&
+          vence !== lote.fechaDeVencimiento &&
+          entrada.confirmaVencido !== true
+        ) {
+          const hoy = hoyEnArgentina(contexto.ahora);
+          if (!hoy.ok) throw new Error(`stock: no se puede fechar hoy: ${hoy.error}`);
+          if (
+            estaVencido(vence, hoy.valor) &&
+            (await tx.niveles.nivel(
+              CONTROL_DE_LOTE_VENCIDO,
+              { empresaId, sucursalId: null },
+              true,
+            )) === "AVISAR"
+          ) {
+            return err({ error: "LOTE_VENCIDO_SIN_CONFIRMAR", fecha: vence });
+          }
         }
         const corregido = await tx.lotesDeStock.corregirFechas(empresaId, lote.id, {
           fechaDeElaboracion: elabora,

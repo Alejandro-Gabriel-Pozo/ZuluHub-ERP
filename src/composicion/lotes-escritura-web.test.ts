@@ -119,6 +119,7 @@ describe("corregirElLote", () => {
         versionEsperada: 3,
         fechaDeVencimiento: "2026-12-02",
         detalle: "se cargó mal",
+        confirmaVencido: false,
       },
     });
   });

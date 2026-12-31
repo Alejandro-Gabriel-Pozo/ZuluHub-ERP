@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CAJ-180",
+  "fecha": "2026-12-30",
+  "quien": "padre",
+  "tipo": "CLIENTE",
+  "estado": "CONFIRMADA",
+  "decision": "En «Salida de dinero», si el medio o la cuenta se desactivaron con la pantalla abierta, el rechazo dice «Ese medio de pago ya no está activo. Elegí otro.»",
+  "que_cambia": "Reemplaza el genérico en ese caso. Si fue la cuenta, al volver a elegir un medio con cuentas hay que elegir una.",
+  "donde": "Padre 30/12/2026, revisión de Diseño de #1612; texto propuesto en el mismo PR."
+}
