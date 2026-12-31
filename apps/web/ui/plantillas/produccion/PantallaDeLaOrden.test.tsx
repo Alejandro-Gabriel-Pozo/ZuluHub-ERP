@@ -5,6 +5,7 @@ import { texto } from "../../../../../src/capacidades/vocabulario/vocabulario";
 import { tocar, violacionesDeAccesibilidad } from "../../pruebas/ayudas";
 import type { AccionDeFormulario } from "../../patrones/FormularioDeAccion.cliente";
 import { ArmazonDeOperacion } from "../sesion/ArmazonDeOperacion";
+import { ESPERA_ANTES_DE_CONFIRMAR_MS } from "../../patrones/useEsperaTrasElAviso";
 import { armarLaOrden, type OrdenDeLaFicha } from "./modelo-de-orden";
 import { PantallaDeLaOrden } from "./PantallaDeLaOrden";
 
@@ -286,10 +287,57 @@ describe("la hoja de motivo", () => {
     tocar(confirmar);
     await expect.element(hoja.getByText("Va a quedar en negativo. ¿Confirmás?")).toBeVisible();
     expect(anular.mock.calls[0]?.[1].get("confirmar")).toBeNull();
+    // El aviso, en celulares angostos y con letra grande: accesible y sin desbordar de costado.
+    for (const [ancho, letra] of [
+      [390, ""],
+      [360, ""],
+      [360, "28px"],
+    ] as const) {
+      await page.viewport(ancho, 844);
+      document.documentElement.style.fontSize = letra;
+      expect(await violacionesDeAccesibilidad(hoja.element()), `${String(ancho)} ${letra}`).toEqual(
+        [],
+      );
+      expect(hoja.element().scrollWidth).toBeLessThanOrEqual(hoja.element().clientWidth);
+    }
+    document.documentElement.style.fontSize = "";
     await expect.element(confirmar).not.toHaveAttribute("aria-busy", "true");
+    // El segundo toque de un doble toque no confirma.
+    tocar(confirmar);
+    expect(anular).toHaveBeenCalledTimes(1);
+    await new Promise((r) => setTimeout(r, ESPERA_ANTES_DE_CONFIRMAR_MS + 50));
     tocar(confirmar);
     await vi.waitFor(() => expect(anular).toHaveBeenCalledTimes(2));
     expect(anular.mock.calls[1]?.[1].get("confirmar")).toBe("1");
+  });
+
+  it("cerrar la hoja después del aviso lo descarta: al reabrir, el envío no confirma", async () => {
+    const anular = vi.fn((_previo: unknown, datos: FormData) => {
+      void datos;
+      return Promise.resolve({
+        error: {
+          codigo: "STOCK_CONTROL_AVISA" as const,
+          clave: "stock.error.control_avisa" as const,
+          presentacion: "AVISO" as const,
+        },
+      });
+    });
+    await render(pantalla(cerrada, PUEDE, ok, anular));
+    const abrir = page.getByRole("button", { name: "Anular la orden" });
+    const hoja = page.getByRole("dialog", { name: "Anular la orden 14" });
+    const enviar = async () => {
+      tocar(abrir);
+      await userEvent.fill(page.getByLabelText("Motivo"), "x");
+      tocar(hoja.getByRole("button", { name: "Anular la orden" }));
+    };
+    await enviar();
+    await expect.element(hoja.getByText("Va a quedar en negativo. ¿Confirmás?")).toBeVisible();
+    await new Promise((r) => setTimeout(r, ESPERA_ANTES_DE_CONFIRMAR_MS + 50));
+    tocar(hoja.getByRole("button", { name: "Cancelar" }));
+    await vi.waitFor(() => expect(page.getByRole("dialog").elements()).toHaveLength(0));
+    await enviar();
+    await vi.waitFor(() => expect(anular).toHaveBeenCalledTimes(2));
+    expect(anular.mock.calls[1]?.[1].get("confirmar")).toBeNull();
   });
 
   it("«Cancelar» y Escape cierran la hoja, borran lo escrito y el foco vuelve al botón que la abrió", async () => {
