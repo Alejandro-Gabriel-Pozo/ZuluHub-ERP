@@ -1,5 +1,5 @@
 import type { ErrorDeDevolucion } from "../modulos/compras/publico";
-import { esDevolucionEnCaja } from "./devolucion-en-caja-web";
+import { esDevolucionEnCaja } from "./es-devolucion-en-caja";
 import { etiquetaDelPedido } from "../modulos/compras/publico";
 import type { Respuesta } from "../capacidades/experiencia/respuesta";
 import type { ContextoOperativo } from "../contexto/contexto";

@@ -22,11 +22,6 @@ export type DependenciasDeLaDevolucion = Pick<
     consultasDeEmpresas: () => Pick<ReturnType<Web["consultasDeEmpresas"]>, "sucursalesElegibles">;
   }>;
 
-export const esDevolucionEnCaja = (error: unknown): error is ErrorDeDevolucion =>
-  typeof error === "object" &&
-  error !== null &&
-  (error as { error?: unknown }).error === "DEVOLUCION_EN_CAJA";
-
 export async function datosDeLaDevolucion(
   d: DependenciasDeLaDevolucion,
   contexto: ContextoOperativo,
