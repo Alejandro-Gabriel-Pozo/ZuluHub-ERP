@@ -22,6 +22,11 @@ export type TextosDePedidos = Readonly<{
   enviado: string;
   sinEnviar: string;
   noSePudoEnviar: string;
+  porOtroMedio: string;
+  pendienteDeEnviar: string;
+  noVaPorCorreo: string;
+  marcarPorOtroMedio: string;
+  descargar: string;
   noLlego: string;
   reenviar: string;
   enviarDatos: string;
@@ -52,6 +57,11 @@ export function textosDePedidos(): TextosDePedidos {
     enviado: texto({}, "presupuestos.estado.enviado"),
     sinEnviar: texto({}, "compras.pedidos_de_pago.sin_enviar"),
     noSePudoEnviar: texto({}, "compras.pedidos_de_pago.no_se_pudo_enviar"),
+    porOtroMedio: texto({}, "compras.pedidos_de_pago.por_otro_medio"),
+    pendienteDeEnviar: texto({}, "fiscal.pantalla.estado_pendiente"),
+    noVaPorCorreo: texto({}, "compras.pedidos_de_pago.no_va_por_correo"),
+    marcarPorOtroMedio: texto({}, "compras.pedidos_de_pago.marcar_por_otro_medio"),
+    descargar: texto({}, "compras.adjuntos.descargar"),
     causas: {
       PEDIDO_ANULADO: texto({}, "compras.pedidos_de_pago.causa_pedido_anulado"),
       PROVEEDOR_DE_CORREO: texto({}, "compras.pedidos_de_pago.causa_proveedor_de_correo"),

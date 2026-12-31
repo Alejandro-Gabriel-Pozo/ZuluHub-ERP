@@ -31,6 +31,16 @@ describe.skipIf(base === null)("migración 0115: cobrado neto de devoluciones en
     const c = new pg.Client({ connectionString: aparte.base.dueno });
     await c.connect();
     try {
+      // 0267 volvió a tocar la función: se baja primero para probar 0115 sola.
+      await c.query(
+        await readFile(
+          join(
+            CARPETA_DE_MIGRACIONES,
+            "reversiones/0267_revertir_corregir_medio_con_la_jornada_abierta.sql",
+          ),
+          "utf8",
+        ),
+      );
       const con = await cuerpo(c);
       expect(con).toContain("menos lo devuelto");
       expect(con).toContain("movimiento_de_dinero");

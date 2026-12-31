@@ -72,10 +72,13 @@ export function crearManejadorDeAvisarCambio(d: DependenciasDelAvisoDeCambio): M
         total: aviso.total,
         quedaAlgo: /[1-9]/.test(aviso.total),
       });
+      const para =
+        reenvios.find((r) => r.numeroDeEnvio === salio.numeroDeEnvio)?.destinatario ??
+        pedido.destinatario;
+      // Solo se avisa de lo que salió por correo, así que hay a quién.
+      if (para === null) return ok(null);
       return ok({
-        para:
-          reenvios.find((r) => r.numeroDeEnvio === salio.numeroDeEnvio)?.destinatario ??
-          pedido.destinatario,
+        para,
         asunto: salio.asunto ?? `Pedido de pago · ${comprobante.proveedorRazonSocial}`,
         respondeA: `p-${pedido.tokenDeRespuesta}@${d.dominioDeRespuestas}`,
         ...mensaje,

@@ -565,6 +565,86 @@ describe.skipIf(base === null)("compras: cuenta del proveedor y rebotes", () => 
     expect(await contar(m, "reenvio_de_pedido")).toBe(1);
   });
 
+  it("0336: marcar por otro medio a la vez que el envío, el reenvío o los datos de transferencia: nunca sale correo de un pedido marcado", async () => {
+    const { m, factura } = await listo();
+    await conContactos(m);
+    const { cuentaId } = valorDe(await cargar(m, 90, 0));
+    const armar = async (importe: string) =>
+      valorDe(
+        await c.casos.enviarPedidoDePago(m.e.gerente, {
+          clave: nuevoId().replaceAll("-", ""),
+          facturas: [{ comprobanteId: await gastoDe(c, m, "1000.00", "1210.00"), importe }],
+        }),
+      ).pedidos[0]?.pedidoId ?? "";
+    const marcar = (pedidoId: string) =>
+      c.casos.marcarPedidoPorOtroMedio(m.e.gerente, { pedidoId });
+    const fallar = (pedidoId: string, numero: number) =>
+      c.dueno.query(
+        "insert into envio_de_pedido (empresa_id, pedido_id, numero_de_envio, intento, resultado, motivo) values ($1, $2, $3, $3, 'FALLO_DEFINITIVO', 'prueba')",
+        [m.e.empresa, pedidoId, numero],
+      );
+    const marcas = (pedidoId: string) =>
+      contar(m, "envio_por_otro_medio", `pedido_id = '${pedidoId}'`);
+    const juntos = async <A, B>(a: () => Promise<A>, b: () => Promise<B>): Promise<[A, B]> => {
+      c.armarBarrera(2);
+      try {
+        return await Promise.all([a(), b()]);
+      } finally {
+        c.soltarBarrera();
+      }
+    };
+
+    // Envío: con el primer envío ya fallado del todo, la cola lo entrega otra vez, sola y a la vez que se marca. No sale nada.
+    const uno = valorDe(await pedir(m, factura)).pedidos[0]?.pedidoId ?? "";
+    await fallar(uno, 1);
+    const primero = envios(m);
+    expect((await primero.correr({ pedidoId: uno })).tipo).toBe("HECHO");
+    const [marcaUno, trabajo] = await Promise.all([marcar(uno), primero.correr({ pedidoId: uno })]);
+    expect(codigoDe(marcaUno)).toBe("ok");
+    expect(trabajo.tipo).toBe("HECHO");
+    expect(primero.correo.enviados()).toHaveLength(0);
+
+    // Reenvío por rebote: rebotar exige que haya salido, así que la marca no entra ni antes ni después del reenvío.
+    const dos = await armar("200.00");
+    await envios(m).correr({ pedidoId: dos });
+    valorDe(
+      await crearIngestaDeRebote({ transacciones: c.entorno })(
+        {
+          tipo: "OPERATIVO",
+          empresaId: comoEmpresaId(m.e.empresa),
+          personaId: null,
+          marcaDeEntrada: null,
+          ahora: new Date(),
+        },
+        { pedidoId: dos, numeroDeEnvio: 1, destinatarioRebotado: "administracion@hotel.test" },
+      ),
+    );
+    const [marcaDos, reenvio] = await juntos(
+      () => marcar(dos),
+      () => c.casos.reenviarPedidoDePago(m.e.gerente, { pedidoId: dos, numeroRebotado: 1 }),
+    );
+    expect(codigoDe(marcaDos)).toBe("PEDIDO_DE_PAGO_INVALIDO");
+    expect(codigoDe(reenvio)).toBe("ok");
+    expect(await marcas(dos)).toBe(0);
+
+    // Datos de transferencia: el envío de los datos falló del todo, así que se puede volver a pedir O marcar. Entra exactamente uno.
+    const tres = await armar("300.00");
+    await envios(m).correr({ pedidoId: tres });
+    valorDe(await confirmar(m, cuentaId));
+    const mandar = () => c.casos.enviarDatosDeTransferencia(m.e.gerente, { pedidoId: tres });
+    valorDe(await mandar());
+    await fallar(tres, 2);
+    const [marcaTres, mandados] = await juntos(() => marcar(tres), mandar);
+    expect([marcaTres, mandados].map((r) => codigoDe(r)).sort()).toEqual([
+      "PEDIDO_DE_PAGO_INVALIDO",
+      "ok",
+    ]);
+    const despues = envios(m);
+    await despues.correr({ pedidoId: tres, numeroDeEnvio: 3 });
+    // Si ganó la marca no hay tercer envío ni correo; si ganaron los datos, sale uno solo y sin marca.
+    expect(despues.correo.enviados()).toHaveLength((await marcas(tres)) === 1 ? 0 : 1);
+  });
+
   it("C7: cada cambio de una factura pedida se avisa una vez, con el mismo asunto; reintentar un aviso fallido no lo duplica; con respuesta con archivo sale igual y queda la alerta", async () => {
     const { m, factura } = await listo();
     const otra = await gastoDe(c, m, "1000.00", "1210.00");

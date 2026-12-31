@@ -110,3 +110,13 @@ export {
   crearLecturaDeSucursalBloqueada,
   type LecturaDeSucursalBloqueada,
 } from "./persistencia/sucursal-bloqueada";
+export {
+  crearRepositorioDeInterruptores,
+  type RepositorioDeInterruptores,
+} from "./persistencia/repositorio-de-interruptores";
+export {
+  crearConfiguracionDeLaEmpresa,
+  DECLARACIONES_DE_CONFIGURACION,
+  type EntradaDeCambiarInterruptor,
+  type InterruptorParaConfigurar,
+} from "./configuracion/configuracion";

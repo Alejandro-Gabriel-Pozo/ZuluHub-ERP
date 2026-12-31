@@ -456,4 +456,31 @@ describe.skipIf(base === null)("recorrido de cargar consumos a la habitación", 
       ),
     ).toBe(1);
   });
+
+  it("una seña cobrada se factura desde «Pendientes de facturar»: de su fila, con doble toque, queda UNA factura de la seña", async () => {
+    await pagina.goto(`${mundo.url}/reservas/reserva?id=${reservaId}`);
+    await pagina.getByRole("link", { name: "Registrar cobro" }).click();
+    await pagina.getByRole("heading", { name: "Registrar cobro" }).waitFor();
+    await pagina.getByLabel("Importe", { exact: true }).fill("100");
+    await pagina.getByRole("button", { name: /^Cobrar \$\s?100,00$/ }).dblclick();
+    await pagina.waitForURL(/\/reservas\/cuenta\?/);
+    await pagina.goto(`${mundo.url}/facturacion/comprobantes`);
+    await pagina.waitForLoadState("networkidle");
+    await pagina.getByRole("link", { name: "Pendientes de facturar" }).click();
+    await pagina.waitForURL(/\/facturacion\/comprobantes\/pendientes$/);
+    await pagina.getByRole("link", { name: /Gómez, Luz.*Seña sin facturar/ }).click();
+    await pagina.waitForURL(/\/facturacion\/comprobantes\/pendientes\/sena\?/);
+    await pagina.waitForLoadState("networkidle");
+    await pagina.getByRole("combobox", { name: "IVA", exact: true }).selectOption("21");
+    await pagina.getByRole("checkbox", { name: "Contado" }).check();
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+    await pagina.getByRole("button", { name: "Siguiente" }).click();
+    await pagina.getByRole("region", { name: "Revisar" }).waitFor();
+    await pagina.getByRole("button", { name: "Emitir factura" }).dblclick();
+    await pagina.waitForURL(/\/facturacion\/comprobantes\/[0-9a-f-]{36}$/);
+    expect(
+      await contar("select count(*)::text as n from factura_de_sena where empresa_id = $1"),
+    ).toBe(1);
+    expect(vigilante.tomar()).toEqual([]);
+  });
 });

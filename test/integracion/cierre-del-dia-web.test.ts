@@ -151,7 +151,7 @@ describe.skipIf(base === null)("cierre del día de la web", () => {
   const empezar = (m: MundoDeCobro, j: JornadaLista) =>
     empezarElCierre(d, j.ctx(45), m.sucursal, entrada(j));
 
-  it("jornada abierta: muestra la fecha, el estado y los controles, sin conciliación ni cobros; empezar el cierre es idempotente", async () => {
+  it("jornada abierta: muestra la fecha, el estado, los controles y los cobros para corregir, nunca la conciliación; empezar el cierre es idempotente", async () => {
     const m = await mundo();
     const j = await listo(m, [
       { medio: "TARJETA_CREDITO", cuenta: "terminal", importe: "18400.00" },
@@ -163,9 +163,10 @@ describe.skipIf(base === null)("cierre del día de la web", () => {
       estado: "ABIERTA",
       cerradaPor: null,
       conciliacion: null,
-      cobros: null,
-      medios: [],
     });
+    // Los cobros salen para «Corregir medio» (0267); lo esperado no.
+    expect(antes.cobros?.cobros.map((c) => c.correccionPosible)).toEqual([true, true]);
+    expect(antes.medios.length).toBeGreaterThan(0);
     expect(antes.huella).toMatch(/^[0-9a-f]{64}$/);
 
     expect(await dato(empezar(m, j))).toEqual({ yaEstabaEnAuditoria: false });
@@ -231,6 +232,8 @@ describe.skipIf(base === null)("cierre del día de la web", () => {
       cobroId: j.cobroIds[0],
       medioDestinoId: m.medios.TARJETA_DEBITO,
       cuentaDestinoId: m.cuentas.terminal,
+      medioVistoId: m.medios.TARJETA_CREDITO,
+      cuentaVistaId: m.cuentas.terminal,
       motivo: "Se cobró con crédito y era débito",
       ...cambios,
     });
@@ -239,17 +242,26 @@ describe.skipIf(base === null)("cierre del día de la web", () => {
     const segunda = await dato(corregirElMedio(d, j.ctx(46), pedido(clave)));
     expect([primera.yaExistia, segunda.yaExistia]).toEqual([false, true]);
 
+    const verDebito = { medioVistoId: m.medios.TARJETA_DEBITO };
     const aLaVez = claveNueva();
     const [a, b] = await Promise.all([
       corregirElMedio(
         d,
         j.ctx(47),
-        pedido(aLaVez, { medioDestinoId: m.medios.QR, cuentaDestinoId: m.cuentas.qr }),
+        pedido(aLaVez, {
+          ...verDebito,
+          medioDestinoId: m.medios.QR,
+          cuentaDestinoId: m.cuentas.qr,
+        }),
       ),
       corregirElMedio(
         d,
         j.ctx(47),
-        pedido(aLaVez, { medioDestinoId: m.medios.QR, cuentaDestinoId: m.cuentas.qr }),
+        pedido(aLaVez, {
+          ...verDebito,
+          medioDestinoId: m.medios.QR,
+          cuentaDestinoId: m.cuentas.qr,
+        }),
       ),
     ]);
     expect([codigoDe(a), codigoDe(b)]).toEqual(["OK", "OK"]);
@@ -265,10 +277,25 @@ describe.skipIf(base === null)("cierre del día de la web", () => {
         await corregirElMedio(
           d,
           j.ctx(48),
-          pedido(claveNueva(), { medioDestinoId: m.medios.QR, cuentaDestinoId: m.cuentas.qr }),
+          pedido(claveNueva(), {
+            medioVistoId: m.medios.QR,
+            cuentaVistaId: m.cuentas.qr,
+            medioDestinoId: m.medios.QR,
+            cuentaDestinoId: m.cuentas.qr,
+          }),
         ),
       ),
     ).toBe(GENERICO);
+
+    // Dos personas con la hoja abierta sobre el mismo cobro: la que guarda segunda, con lo que veía antes, no pisa a la primera.
+    expect(codigoDe(await corregirElMedio(d, j.ctx(48), pedido(claveNueva())))).toBe(
+      "CIERRE_DATOS_CAMBIARON",
+    );
+    expect(
+      await contar("select count(*) as n from correccion_de_medio where cobro_id = $1", [
+        j.cobroIds[0],
+      ]),
+    ).toBe(2);
 
     const c = await cargar(m, j);
     expect(c.cobros?.cobros[0]).toMatchObject({
@@ -525,6 +552,8 @@ describe.skipIf(base === null)("cierre del día de la web", () => {
         cobroId,
         medioDestinoId: m.medios.TARJETA_DEBITO,
         cuentaDestinoId: m.cuentas.terminal,
+        medioVistoId: m.medios.TARJETA_CREDITO,
+        cuentaVistaId: m.cuentas.terminal,
         motivo: "Era débito",
       });
     const cerrarLaSesion = async () => {
@@ -542,13 +571,13 @@ describe.skipIf(base === null)("cierre del día de la web", () => {
     return { m, j, cobroId, anular, corregir, cerrarLaSesion, correcciones };
   };
 
-  it("un cobro ANULADO no admite «Corregir medio»: se rechaza con el genérico, la conciliación no se mueve y en «Cobros» sale anulado", async () => {
+  it("un cobro ANULADO no admite «Corregir medio»: se rechaza avisando que cambió, la conciliación no se mueve y en «Cobros» sale anulado", async () => {
     const x = await conIngresoConTarjeta();
     expect((await x.anular(12)).ok).toBe(true);
     await x.cerrarLaSesion();
     await dato(empezar(x.m, x.j));
 
-    expect(codigoDe(await x.corregir(46))).toBe(GENERICO);
+    expect(codigoDe(await x.corregir(46))).toBe("CIERRE_DATOS_CAMBIARON");
     expect(await x.correcciones()).toBe(0);
     const visto = await cargar(x.m, x.j);
     expect(visto.conciliacion?.lineas.map((l) => Number(l.correcciones))).toEqual(
@@ -564,11 +593,18 @@ describe.skipIf(base === null)("cierre del día de la web", () => {
     ]);
   });
 
-  it("CONCURRENCIA: anular y corregir a la vez el mismo cobro nunca deja el medio movido y el cobro anulado (con la caja abierta gana anular; en cierre gana corregir)", async () => {
+  it("CONCURRENCIA: anular y corregir a la vez el mismo cobro: con la caja abierta, anulado no queda plata en ningún medio; en cierre gana corregir", async () => {
     const abierta = await conIngresoConTarjeta();
     const [anulada, corregida] = await Promise.all([abierta.anular(12), abierta.corregir(12)]);
-    expect([anulada.ok, codigoDe(corregida)]).toEqual([true, GENERICO]);
-    expect(await abierta.correcciones()).toBe(0);
+    expect(anulada.ok).toBe(true);
+    expect(["OK", "CIERRE_DATOS_CAMBIARON"]).toContain(codigoDe(corregida));
+    // En cualquier orden, el cobro anulado no suma en el medio original ni en el corregido: queda solo lo que no es de ese cobro.
+    const { rows } = await dueno.query<{ total: string }>(
+      `select coalesce(sum(i.importe), 0)::numeric(18,2)::text as total from importe_de_sesion_por_medio i
+         join medio_de_pago md on md.id = i.medio_de_pago_id where i.sesion_id = $1 and md.tipo <> 'EFECTIVO'`,
+      [abierta.j.sesionId],
+    );
+    expect(rows[0]?.total).toBe("0.00");
 
     const enCierre = await conIngresoConTarjeta();
     await enCierre.cerrarLaSesion();
@@ -604,6 +640,8 @@ describe.skipIf(base === null)("cierre del día de la web", () => {
         cobroId,
         medioDestinoId: m.medios.TRANSFERENCIA,
         cuentaDestinoId: m.cuentas.banco,
+        medioVistoId: m.medios.EFECTIVO,
+        cuentaVistaId: null,
         motivo: "Era transferencia",
       });
     const cerrarLaSesion = async (contado: string) => {
@@ -625,7 +663,7 @@ describe.skipIf(base === null)("cierre del día de la web", () => {
     ["devuelta entera", "2500.00", "1000.00", true],
     ["devuelta en parte", "500.00", "3000.00", false],
   ])(
-    "un cobro con la plata %s no admite «Corregir medio»: genérico, la conciliación no se mueve y no ofrece el botón",
+    "un cobro con la plata %s no admite «Corregir medio»: avisa que cambió, la conciliación no se mueve y no ofrece el botón",
     async (_caso, devuelto, contado, anulado) => {
       const x = await conVentaEnEfectivo();
       const r = await x.devolver(devuelto);
@@ -633,8 +671,8 @@ describe.skipIf(base === null)("cierre del día de la web", () => {
       await x.cerrarLaSesion(contado);
       await dato(empezar(x.m, x.j));
 
-      expect(codigoDe(await x.corregir())).toBe(GENERICO);
-      expect(codigoDe(await x.corregir())).toBe(GENERICO);
+      expect(codigoDe(await x.corregir())).toBe("CIERRE_DATOS_CAMBIARON");
+      expect(codigoDe(await x.corregir())).toBe("CIERRE_DATOS_CAMBIARON");
       expect(await x.correcciones()).toBe(0);
       const visto = await cargar(x.m, x.j);
       expect(visto.conciliacion?.lineas.every((l) => Number(l.correcciones) === 0)).toBe(true);
@@ -686,18 +724,28 @@ describe.skipIf(base === null)("cierre del día de la web", () => {
     });
     if (!cerrada.ok) throw new Error("no cerró la caja");
     await dato(empezar(x.m, x.j));
-    expect(codigoDe(await x.corregir(46))).toBe(GENERICO);
+    expect(codigoDe(await x.corregir(46))).toBe("CIERRE_DATOS_CAMBIARON");
     expect(await x.correcciones()).toBe(0);
   });
 
-  it("CONCURRENCIA e IDEMPOTENCIA: devolver y corregir a la vez; con la caja abierta se rechaza la corrección; repetir la clave de una corrección hecha devuelve lo hecho", async () => {
+  it("CONCURRENCIA e IDEMPOTENCIA: devolver y corregir a la vez; devuelto, ya no se corrige; repetir la clave de una corrección hecha devuelve lo hecho", async () => {
     const abierta = await conVentaEnEfectivo();
     const [devuelta, corregida] = await Promise.all([
       abierta.devolver("2500.00", 12),
       abierta.corregir(12),
     ]);
-    expect([devuelta.ok, codigoDe(corregida)]).toEqual([true, GENERICO]);
-    expect(await abierta.correcciones()).toBe(0);
+    // Entra primero uno de los dos. La devolución: la corrección se rechaza. La corrección: el efectivo ya no está en la caja y devolverlo en efectivo avisa «efectivo bajo cero» (no se hace solo).
+    if (codigoDe(corregida) === "OK") {
+      expect(devuelta).toMatchObject({
+        ok: false,
+        error: { codigo: "CONTROL_REQUIERE_CONFIRMACION", control: "caja.efectivo_negativo" },
+      });
+      expect(await abierta.correcciones()).toBe(1);
+    } else {
+      expect([devuelta.ok, codigoDe(corregida)]).toEqual([true, "CIERRE_DATOS_CAMBIARON"]);
+      expect(await abierta.correcciones()).toBe(0);
+      expect(codigoDe(await abierta.corregir(13))).toBe("CIERRE_DATOS_CAMBIARON");
+    }
 
     const hecha = await conVentaEnEfectivo();
     await hecha.cerrarLaSesion("3500.00");

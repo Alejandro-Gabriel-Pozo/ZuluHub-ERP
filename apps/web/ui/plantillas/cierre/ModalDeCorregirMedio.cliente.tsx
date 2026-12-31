@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import type { ErrorPublico, Respuesta } from "../../../../../src/capacidades/experiencia/respuesta";
 import { texto } from "../../../../../src/capacidades/vocabulario/vocabulario";
@@ -32,6 +33,7 @@ function mediosOfrecidos(cobro: CobroVisto, medios: readonly MedioVisto[]): read
  * al guardar, y el cobro original no cambia. Idempotente: la clave del intento la pone `BotonDeAccionDelCierre`. Si el servidor rechaza, el aviso se ve acá y el diálogo sigue abierto.
  */
 export function ModalDeCorregirMedio({ cobro, medios, corregir, alCorregir, alCancelar }: Props) {
+  const router = useRouter();
   const opciones = mediosOfrecidos(cobro, medios);
   const [medioId, setMedioId] = useState(opciones[0]?.medioDePagoId ?? "");
   const [cuentaId, setCuentaId] = useState("");
@@ -42,7 +44,11 @@ export function ModalDeCorregirMedio({ cobro, medios, corregir, alCorregir, alCa
 
   const responder = (respuesta: Respuesta<unknown>) => {
     if (respuesta.ok) alCorregir();
-    else setError(respuesta.error);
+    else {
+      setError(respuesta.error);
+      // La pantalla de atrás se vuelve a leer: puede haber cambiado por lo mismo que la rechazó.
+      router.refresh();
+    }
   };
 
   return (
@@ -97,6 +103,8 @@ export function ModalDeCorregirMedio({ cobro, medios, corregir, alCorregir, alCa
               cobroId: cobro.cobroId,
               medioDestinoId: medioId,
               cuentaDestinoId: cuentaId === "" ? null : cuentaId,
+              medioVistoId: cobro.medioDePagoId,
+              cuentaVistaId: cobro.cuentaDeCobroId,
               motivo,
             })}
             alResponder={responder}

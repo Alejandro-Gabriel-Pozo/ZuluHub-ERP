@@ -27,6 +27,8 @@ const base = inject("baseDePruebas");
 
 /** Los nombres con que los disparadores de las tres tablas lanzan sus errores (`CONSTRAINT = '...'`): no existen en el catálogo. */
 const RESTRICCIONES_DE_DISPARADORES = [
+  // Corregir el medio con la caja contándose (0267).
+  "correccion_de_medio_sesion_en_cierre",
   // La caja fuerte (0215).
   "movimiento_de_caja_fuerte_sin_saldo_inicial",
   "movimiento_de_caja_fuerte_saldo_insuficiente",
