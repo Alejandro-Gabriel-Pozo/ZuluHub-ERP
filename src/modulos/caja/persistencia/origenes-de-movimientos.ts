@@ -39,8 +39,13 @@ export async function origenesDeLosMovimientos(
       and accion = 'MOVIMIENTO_MANUAL_REGISTRADO'
       and entidad_id in (${sql.join(sinOrigen)})`.execute(db);
   for (const fila of auditados.rows) {
-    if (fila.origen_tipo === "PAGO_A_PROVEEDOR" || fila.origen_tipo === "REINTEGRO_DE_PROVEEDOR") {
-      origenes.set(fila.entidad_id, fila.origen_tipo);
+    const origen = fila.origen_tipo;
+    if (
+      origen === "PAGO_A_PROVEEDOR" ||
+      origen === "REINTEGRO_DE_PROVEEDOR" ||
+      origen === "ANULACION_DE_PAGO_A_PROVEEDOR"
+    ) {
+      origenes.set(fila.entidad_id, origen);
     }
   }
   return origenes;
