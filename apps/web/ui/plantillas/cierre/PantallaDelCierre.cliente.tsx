@@ -149,9 +149,26 @@ export function PantallaDelCierre({ modelo, servidor }: Props) {
     </Boton>
   );
 
+  // Los cobros del día con «Corregir medio»: en el primer paso del cierre y, con el día abierto, si alguno se puede corregir.
+  const listaParaCorregir = (
+    <>
+      <h2 ref={titulo} tabIndex={-1} className={estilos["paso"]}>
+        {texto({}, "ventas.ticket.cobros")}
+      </h2>
+      <ListaDeCobros
+        cobros={modelo.cobros ?? []}
+        editable
+        alCorregir={(cobro) => {
+          setDialogo({ tipo: "corregir", cobro });
+        }}
+      />
+    </>
+  );
+
   let cuerpo: ReactNode = null;
   let pie: ReactNode = null;
   if (modelo.estado === "ABIERTA") {
+    if (modelo.cobros?.some((cobro) => cobro.puedeCorregir) === true) cuerpo = listaParaCorregir;
     pie = (
       <BotonDeAccionDelCierre
         deshabilitado={!modelo.acciones.empezar}
@@ -184,20 +201,7 @@ export function PantallaDelCierre({ modelo, servidor }: Props) {
       </Boton>
     );
     if (paso === 1) {
-      cuerpo = (
-        <>
-          <h2 ref={titulo} tabIndex={-1} className={estilos["paso"]}>
-            {texto({}, "ventas.ticket.cobros")}
-          </h2>
-          <ListaDeCobros
-            cobros={modelo.cobros ?? []}
-            editable
-            alCorregir={(cobro) => {
-              setDialogo({ tipo: "corregir", cobro });
-            }}
-          />
-        </>
-      );
+      cuerpo = listaParaCorregir;
       pie = (
         <>
           {siguiente}

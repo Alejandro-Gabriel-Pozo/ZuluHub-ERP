@@ -15,6 +15,7 @@ import { cargarElCierre } from "../../../src/composicion/lectura-del-cierre";
 import type { ContextoOperativo } from "../../../src/contexto/contexto";
 import { web } from "./composicion";
 import { conLaEmpresa } from "./con-la-empresa";
+import { errorConElPermisoQueFalta } from "./permisos-de-la-persona";
 import { dependenciasDeSesion } from "./sesion";
 import { sucursalDelPedido } from "./sucursal-elegida";
 
@@ -85,7 +86,18 @@ export const cerrarElDiaDeLaSucursal = (entrada: unknown) =>
 
 /** La sucursal de una corrección sale del cobro, que el caso de uso valida contra el alcance de la persona: no se lee la elegida. */
 export const corregirElMedioDelCobro = (entrada: unknown) =>
-  conLaEmpresa((contexto) => corregirElMedio(dependencias, contexto, entrada));
+  conLaEmpresa(async (contexto) => {
+    const corregido = await corregirElMedio(dependencias, contexto, entrada);
+    if (corregido.ok) return corregido;
+    // Sin permiso se dice cuál falta (DEC-PAN-138), en el orden en que el caso de uso los pide.
+    return {
+      ok: false,
+      error: await errorConElPermisoQueFalta(contexto, corregido.error, [
+        "cobros.corregir_medio",
+        "cobros.corregir_medio_de_otros",
+      ]),
+    } as const;
+  });
 
 export const declararElTotalDeLaSucursal = (entrada: unknown) =>
   enLaSucursal((contexto, sucursalId) =>

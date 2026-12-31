@@ -99,6 +99,14 @@ export type CajaDb = TablasDelCierreDeCaja &
       huella: string | null;
       creado_en: Generated<Date>;
     };
+    /** Vista (0267): movimientos de la sesión más el traslado de las correcciones de medio. De acá sale lo esperado; no se escribe. */
+    importe_de_sesion_por_medio: {
+      empresa_id: string;
+      sesion_id: string;
+      medio_de_pago_id: string;
+      cuenta_de_cobro_id: string | null;
+      importe: string;
+    };
     movimiento_de_dinero: {
       id: Generated<string>;
       empresa_id: string;
