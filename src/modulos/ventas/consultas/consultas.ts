@@ -34,8 +34,9 @@ import {
 } from "./documento-del-ticket";
 import {
   facturarAntesDeCobrarEncendida,
-  sePuedeFacturarAhora,
+  facturabilidadAhora,
 } from "../casos-de-uso/facturar-antes-de-cobrar";
+import { exigirQueSePuedaFacturar } from "../casos-de-uso/permiso-de-facturar-sin-cobrar";
 import { reunirPendientes } from "./pendientes-de-facturar";
 import {
   fichaDelTicketDelDia,
@@ -69,6 +70,7 @@ export type ErrorDeConsultaDeVentas =
   | "CUENTA_NO_ENCONTRADA"
   | "TICKET_NO_ENCONTRADO"
   | "TICKET_NO_FACTURABLE"
+  | "SIN_PERMISO_PARA_FACTURAR_SIN_COBRAR"
   | "LIMITE_INVALIDO"
   | "FACTURACION_NO_DISPONIBLE";
 
@@ -233,8 +235,7 @@ export function crearConsultasDeVentas(dependencias: DependenciasDeConsultasDeVe
           })),
           renglones: ficha.renglonesDelVigente,
           cobranza: ficha.cobranza,
-          // Hasta que exista la emisión (E1) todo ticket cobrado está pendiente de facturar (§3.12).
-          pendienteDeFacturar: await sePuedeFacturarAhora(tx, contexto, t),
+          pendienteDeFacturar: (await facturabilidadAhora(tx, contexto, t)) !== "NO",
         });
       }),
 
@@ -378,9 +379,8 @@ export function crearConsultasDeVentas(dependencias: DependenciasDeConsultasDeVe
         if (t === null) return err("TICKET_NO_ENCONTRADO");
         const alcance = exigirSucursal(p.alcance, t.ticket.sucursalId);
         if (!alcance.ok) return alcance;
-        // Falla cerrado: cobrado, sí; emitido, con la perilla o saldado con plata o compensación; de cortesía o anulado, nunca.
-        if (!(await sePuedeFacturarAhora(tx, contexto, t.ticket)))
-          return err("TICKET_NO_FACTURABLE");
+        const puede = await exigirQueSePuedaFacturar(tx, contexto, dependencias.reglas, t.ticket);
+        if (!puede.ok) return puede;
         return ok({
           ticketId: t.ticket.id,
           numero: t.ticket.numero,

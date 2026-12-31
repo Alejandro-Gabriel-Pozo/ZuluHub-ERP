@@ -196,6 +196,17 @@
   gap: var(--espacio-3);
 }
 
+/*
+ * Las de «Compensar»: cuando no entran en un renglón (celular), «Compensar» queda ARRIBA. Así, al aparecer un aviso encima de ellas, donde estaba el botón queda solo el aviso y el
+ * segundo toque de un doble toque no cae en «Ver la cuenta del cliente».
+ */
+.accionesDeCompensar {
+  display: flex;
+  flex-wrap: wrap-reverse;
+  align-items: flex-end;
+  gap: var(--espacio-3);
+}
+
 /* El enlace con el aspecto del botón secundario («Cancelar»): navega, no envía. Mismo aspecto que el de Depósitos. */
 .secundario {
   display: inline-flex;

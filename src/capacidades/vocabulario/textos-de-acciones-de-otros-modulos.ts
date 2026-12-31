@@ -8,6 +8,7 @@ import { TEXTOS_DE_ACCIONES_DE_MOTIVOS } from "./textos-de-acciones-de-motivos";
 import { TEXTOS_DE_ACCIONES_DE_NOMBRE_PARA_MOSTRAR } from "./textos-de-acciones-de-nombre-para-mostrar";
 import { TEXTOS_DE_ACCIONES_DE_PRESUPUESTOS } from "./textos-de-acciones-de-presupuestos";
 import { TEXTOS_DE_ACCIONES_DE_FACTURA_T } from "./textos-de-acciones-de-factura-t";
+import { TEXTOS_DEL_PERMISO_DE_FACTURAR_IMPAGAS } from "./textos-de-facturar-a-cuenta";
 
 /**
  * Los nombres de acciones de roles que viven en su propio archivo (uno por módulo o tramo), juntos: así `textos-de-acciones-de-roles.ts` (que está en el tope de 400 líneas) suma un archivo nuevo sin
@@ -15,6 +16,7 @@ import { TEXTOS_DE_ACCIONES_DE_FACTURA_T } from "./textos-de-acciones-de-factura
  */
 export const TEXTOS_DE_ACCIONES_DE_OTROS_MODULOS = {
   ...TEXTOS_DE_ACCIONES_DE_FACTURA_T,
+  ...TEXTOS_DEL_PERMISO_DE_FACTURAR_IMPAGAS,
   ...TEXTOS_DE_ACCIONES_DE_ARMADOS,
   ...TEXTOS_DE_ACCIONES_DE_ANULACIONES,
   ...TEXTOS_DE_ACCIONES_DE_CORTESIAS,

@@ -112,6 +112,7 @@ describe("tipos cerrados derivados del catálogo", () => {
       | "comprobantes.emitir"
       | "comprobantes.ver"
       | "comprobantes.quitar_factura_t"
+      | "comprobantes.emitir_ventas_impagas"
       | "comprobantes.emitir_manual"
       | "notas_de_credito.emitir"
       | "comprobantes.descartar"

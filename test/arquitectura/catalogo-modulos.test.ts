@@ -155,6 +155,9 @@ const CERRADOS_HASTA_LA_PANTALLA: readonly string[] = ["reservas", "presupuestos
  */
 const ACCIONES_PEDIDAS_DENTRO_DEL_CASO: Readonly<Record<string, string>> = {
   "variantes.editar": "src/modulos/catalogo/casos-de-uso/editar-opciones.ts",
+  // Solo se pide cuando lo que se factura es una venta a cuenta impaga (A-78, cita 3).
+  "comprobantes.emitir_ventas_impagas":
+    "src/modulos/ventas/casos-de-uso/permiso-de-facturar-sin-cobrar.ts",
   "movimientos_caja.anular_de_otros": "src/modulos/caja/casos-de-uso/anular-movimiento.ts",
   // Solo se pide cuando lo que se saca es de una cuenta ya mostrada (DEC-CAJ-182).
   "cuentas.anular_mostrada": "src/modulos/ventas/casos-de-uso/cuenta-mostrada.ts",

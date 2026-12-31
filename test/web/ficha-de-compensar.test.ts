@@ -26,7 +26,8 @@ describe("ficha de la pantalla «Compensar cuentas»", () => {
     for (const [clave, t] of Object.entries(FICHA_DE_COMPENSAR.textos)) {
       expect(Object.keys(CATALOGO_DE_TEXTOS), clave).toContain(clave);
       expect(t.usos.length).toBeGreaterThan(0);
-      expect(t.fuente.donde).toMatch(/DEC-CCL-024/);
+      // Lo de facturar antes de compensar (A-78) cita las suyas.
+      expect(t.fuente.donde).toMatch(/DEC-CCL-024|DEC-FIS-15[01]/);
     }
     for (const clave of FICHA_DE_COMPENSAR.reutilizados) {
       expect(Object.keys(CATALOGO_DE_TEXTOS), clave).toContain(clave);

@@ -1,0 +1,10 @@
+{
+  "id": "DEC-FIS-150",
+  "fecha": "2026-12-31",
+  "quien": "dueño",
+  "tipo": "CLIENTE",
+  "estado": "CONFIRMADA",
+  "decision": "Al compensar una venta sin factura: «Facturá primero esta venta. Después compensala.» Sin permiso: «Pedile a alguien con el permiso que corresponda que la facture.»",
+  "que_cambia": "Se compensa solo con la factura autorizada por ARCA, y lo controla el servidor. El aviso lleva adelante el número de ticket y nombra el permiso.",
+  "donde": "Dueño 26/12/2026, actas A-78 (puntos 10 y 11; cita 3) y A-79 (punto 10). src/capacidades/vocabulario/textos-de-facturar-a-cuenta.ts"
+}

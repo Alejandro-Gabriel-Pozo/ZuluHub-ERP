@@ -1,0 +1,10 @@
+{
+  "id": "DEC-FIS-152",
+  "fecha": "2026-12-31",
+  "quien": "padre",
+  "tipo": "PERMISOS",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Facturar una venta a cuenta que se debe pide el permiso «Facturar ventas a cuenta sin cobrar», de gerente y administrador, delegable, también con la opción de facturar antes de cobrar.",
+  "que_cambia": "SUPUESTO. Entra en la plantilla de administrador, también en empresas existentes. Dejarlo solo al gerente cuesta un renglón antes de migrar.",
+  "donde": "Orquestador 31/12/2026; actas A-78 (cita 3) y A-111 (C16). src/capacidades/permisos/permisos-de-facturacion.ts"
+}

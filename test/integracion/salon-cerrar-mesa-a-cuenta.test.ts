@@ -593,8 +593,23 @@ describe.skipIf(base === null)("salón: cerrar la mesa a cuenta", () => {
     );
     if (!aPagar.ok) throw new Error(JSON.stringify(aPagar.error));
     const pesos = { moneda: "ARS", monto: "500.00" };
+    // Esta prueba mira la precuenta: la venta se compensa como las anteriores a exigir factura (A-78; eso lo prueba `ventas-compensar-pide-factura.test.ts`).
+    const sinExigirFactura = {
+      ejecutar: (
+        opciones: Parameters<typeof m.entorno.ejecutar>[0],
+        trabajo: (tx: TxDeApp) => Promise<unknown>,
+      ) =>
+        m.entorno.ejecutar(
+          opciones,
+          (tx) =>
+            trabajo({
+              ...tx,
+              ventasDeLaCompensacion: { primeraSinFactura: () => Promise.resolve(null) },
+            } as unknown as TxDeApp) as never,
+        ),
+    };
     const compensada = await crearCompensacion({
-      transacciones: m.entorno as unknown as Transacciones<TxDeApp>,
+      transacciones: sinExigirFactura as unknown as Transacciones<TxDeApp>,
       reglas: REGLAS_DE_PRUEBA_CON_CUENTA_CORRIENTE,
     }).compensarCuentas(e.gerente, {
       claveDeIdempotencia: randomUUID(),

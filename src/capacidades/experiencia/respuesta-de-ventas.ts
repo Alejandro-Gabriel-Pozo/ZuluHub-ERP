@@ -32,6 +32,12 @@ export const CLAVES_DE_ERRORES_DE_VENTAS = {
   VENTAS_DEMASIADAS_CORTESIAS: "ventas.cortesias.demasiadas",
   VENTAS_DEUDA_CAMBIO: "ventas.error.deuda_cambio",
   VENTAS_VENTA_COMPENSADA: "ventas.error.venta_compensada",
+  // A-78: facturar la venta a cuenta antes de compensarla (los cuatro llevan el número del ticket) y el permiso de facturarla impaga.
+  VENTAS_COMPENSAR_SIN_FACTURA: "ventas.error.compensar_sin_factura",
+  VENTAS_COMPENSAR_SIN_AUTORIZAR: "ventas.error.compensar_sin_autorizar",
+  VENTAS_COMPENSAR_FACTURA_RECHAZADA: "ventas.error.compensar_factura_rechazada",
+  VENTAS_COMPENSAR_FACTURA_ANULADA: "ventas.error.compensar_factura_anulada",
+  VENTAS_FACTURAR_SIN_COBRAR_SIN_PERMISO: "ventas.error.facturar_sin_cobrar_sin_permiso",
   // «Para revisar»: la marca llegó a su tope de cambios (0274); el texto dice a quién acudir.
   VENTAS_REVISION_SIN_MAS_CAMBIOS: "para_revisar.sin_mas_cambios",
   // Pasar el límite de crédito sin haber confirmado ese exceso: el mismo aviso de la hoja, sin el genérico (A-112 p.26).
@@ -48,6 +54,10 @@ export const NOMBRES_DE_PERMISO_PUBLICOS: readonly string[] = [
 /** Los marcadores que exige el texto de cada código. */
 export const PARAMETROS_DE_VENTAS = {
   VENTAS_SIN_PERMISO_DE_CORTESIA: ["permiso"],
+  VENTAS_COMPENSAR_SIN_FACTURA: ["numero"],
+  VENTAS_COMPENSAR_SIN_AUTORIZAR: ["numero"],
+  VENTAS_COMPENSAR_FACTURA_RECHAZADA: ["numero"],
+  VENTAS_COMPENSAR_FACTURA_ANULADA: ["numero"],
 } as const satisfies Partial<Record<keyof typeof CLAVES_DE_ERRORES_DE_VENTAS, readonly string[]>>;
 
 export type CodigoDeVentas = keyof typeof CLAVES_DE_ERRORES_DE_VENTAS;

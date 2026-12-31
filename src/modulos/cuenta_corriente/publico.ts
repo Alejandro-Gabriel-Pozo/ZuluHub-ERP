@@ -246,6 +246,8 @@ export type {
   ApoyoDeLaCompensacion,
   CargoParaNombrar,
   DocumentoDeUnCargo,
+  VentaSinFactura,
+  VentasDeLaCompensacion,
 } from "./casos-de-uso/puertos-de-compensacion";
 export type {
   EntradaDeCompensarCuentas,
