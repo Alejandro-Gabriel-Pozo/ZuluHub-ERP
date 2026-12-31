@@ -417,10 +417,10 @@ describe("el catálogo de textos: lo que tiene que traer hoy", () => {
     // Los 2 del pago de un pedido (DEC-COM-270), el de la factura de un pedido cerrado (DEC-COM-264) y los 3 de los archivos que pesan demasiado (DEC-COM-271).
     // Anular una compra pagada (DEC-COM-286, +1) y el aviso de la diferencia, sin el del motivo obligatorio ni el de no repartir (DEC-COM-287, +1 −2).
     // «+ Dar de alta otro» del selector de punto de venta (DEC-COM-289).
-    // «Repartir por» y «Neto a repartir» del gasto en rubros (DEC-COM-296) y el aviso del rubro en cero.
+    // La planilla que pasa el tope (DEC-COM-299).
     // El ajuste de saldo con un reintegro vigente (DEC-COM-297).
-
-    expect(Object.keys(de("compras"))).toHaveLength(502);
+    // «Repartir por» y «Neto a repartir» del gasto en rubros (DEC-COM-296) y el aviso del rubro en cero.
+    expect(Object.keys(de("compras"))).toHaveLength(503);
     expect(de("clientes")).toMatchObject({
       "clientes.lista.clientes_y_proveedores": "Clientes y proveedores",
       "clientes.error.cuit_invalido": "El CUIT no es válido",
