@@ -1,3 +1,5 @@
+import { errorDeCodigo } from "../../../../../../../../../src/capacidades/experiencia/respuesta";
+import { errorConElPermisoQueFalta } from "../../../../../../../servidor/permisos-de-la-persona";
 import { pantallaDeOperacion } from "../../../../../../../pantallas/operacion";
 import { pendientesDeFacturar } from "../../../../../../../servidor/facturar-tickets";
 import { ErrorDelDetalle } from "../../../../../../../ui/patrones/ErrorDelDetalle";
@@ -28,7 +30,19 @@ export default async function PaginaDePendientesDeFacturar({ searchParams }: Pro
           />
         );
       }
-      return <PantallaDePendientesDeFacturar pendientes={armarLosPendientes({}, respuesta.dato)} />;
+      // Sin permiso para facturar, las estadías y señas no se listan: se dice cuál pedir (DEC-PAN-138).
+      const falta =
+        respuesta.dato.estadiasSinPermiso === true
+          ? await errorConElPermisoQueFalta(contexto, errorDeCodigo("SIN_PERMISO"), [
+              "comprobantes.emitir",
+            ])
+          : null;
+      return (
+        <PantallaDePendientesDeFacturar
+          pendientes={armarLosPendientes({}, respuesta.dato)}
+          error={falta === null ? undefined : <ErrorDelDetalle error={falta} />}
+        />
+      );
     },
   );
 }

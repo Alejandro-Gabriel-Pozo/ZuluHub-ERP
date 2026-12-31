@@ -30,6 +30,8 @@ export type TodoLoPendienteParaLaPantalla = PendientesDeFacturarParaLaPantalla &
   Readonly<{
     estadias: EstadiasPendientes["estadias"];
     siguienteDeEstadias: EstadiasPendientes["siguiente"];
+    /** Las estadías y señas no se pudieron mirar por falta de permiso: la pantalla lo dice y no afirma que no hay nada. */
+    estadiasSinPermiso?: true;
   }>;
 
 /** Rechazos del guard que dejan la lista sin estadías en vez de sin pantalla. */
@@ -66,15 +68,23 @@ export async function listarTodoLoPendiente(
         ? err({ codigo: "FISCAL_DATOS_INVALIDOS", campo: "sucursalId" } as const)
         : ok(forma.valor as EntradaDeTodo);
     },
-    async (e): Promise<Resultado<EstadiasPendientes, unknown>> => {
+    async (e): Promise<Resultado<EstadiasPendientes & { sinPermiso?: true }, unknown>> => {
       const vacio = ok({ estadias: [], siguiente: null });
       if (ventas.siguiente !== null) return vacio;
       const r = await listarEstadiasPendientes(d.estadias(), contexto, {
         sucursalId: e.sucursalId,
         despuesDe: e.despuesDeEstadia,
       });
+      if (!r.ok && r.error === "SIN_PERMISO") {
+        return ok({ estadias: [], siguiente: null, sinPermiso: true });
+      }
       return !r.ok && SIN_ESTADIAS.has(r.error) ? vacio : r;
     },
-    (s) => ({ ...ventas, estadias: s.estadias, siguienteDeEstadias: s.siguiente }),
+    (s) => ({
+      ...ventas,
+      estadias: s.estadias,
+      siguienteDeEstadias: s.siguiente,
+      ...(s.sinPermiso === true ? { estadiasSinPermiso: true as const } : {}),
+    }),
   );
 }

@@ -153,7 +153,10 @@ export const TEXTOS_DE_FISCAL_EMITIR = {
     largoMaximo: 160,
   },
   // SUPUESTO (DEC-FIS-141): textos fiscales pendientes del dueño.
-  "error.fiscal_sena_de_reserva_cancelada": { porDefecto: "La reserva está cancelada." },
+  "error.fiscal_sena_de_reserva_cancelada": {
+    porDefecto: "La reserva está cancelada. Consultá con administración qué hacer con esta seña.",
+    largoMaximo: 160,
+  },
   "error.fiscal_sena_con_devoluciones": {
     porDefecto:
       "De esta seña ya se devolvió o se retuvo plata y por ahora no se puede facturar desde acá. Consultá con administración.",
