@@ -1,0 +1,10 @@
+{
+  "id": "DEC-RES-157",
+  "fecha": "2026-12-31",
+  "quien": "padre",
+  "tipo": "CLIENTE",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "En «Registrar cobro» las fichas parecidas se muestran como «Hay fichas parecidas», cada una con su nombre y lo que coincide; dos iguales suman el final del teléfono o documento, o el email.",
+  "que_cambia": "SUPUESTO los textos «Hay fichas parecidas», «Crear una ficha nueva», «mismo teléfono», «mismo email», «mismo nombre», «teléfono termina en» y «documento termina en»; y «Crear una ficha nueva» al final de la lista.",
+  "donde": "src/capacidades/vocabulario/textos-de-cuenta-de-estadia.ts; DEC-RES-152."
+}

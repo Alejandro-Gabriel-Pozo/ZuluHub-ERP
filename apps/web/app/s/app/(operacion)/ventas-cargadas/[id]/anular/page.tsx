@@ -1,6 +1,7 @@
 import { errorDeCodigo } from "../../../../../../../../../src/capacidades/experiencia/respuesta";
 import { conTitulo, pantallaDeOperacion } from "../../../../../../../pantallas/operacion";
 import { ofertasDeVentasCargadas } from "../../../../../../../servidor/ofertas-de-venta_sin_emision";
+import { errorConElPermisoQueFalta } from "../../../../../../../servidor/permisos-de-la-persona";
 import { sucursalDelPedido } from "../../../../../../../servidor/sucursal-elegida";
 import { cargarElDetalleDelComprobante } from "../../../../../../../servidor/ventas-cargadas";
 import { ErrorDelDetalle } from "../../../../../../../ui/patrones/ErrorDelDetalle";
@@ -23,7 +24,14 @@ export default async function PaginaDeAnularElComprobante({ params }: PropsDePag
   const { id } = await params;
   return pantallaDeOperacion({ titulo: "roles.modulo.venta_sin_emision" }, async ({ contexto }) => {
     const ofertas = await ofertasDeVentasCargadas(contexto);
-    if (!ofertas.anular) return <ErrorDelDetalle error={errorDeCodigo("SIN_PERMISO")} />;
+    if (!ofertas.anular) {
+      const sinPermiso = errorDeCodigo("SIN_PERMISO");
+      return (
+        <ErrorDelDetalle
+          error={await errorConElPermisoQueFalta(contexto, sinPermiso, ["ventas_cargadas.anular"])}
+        />
+      );
+    }
     const detalle = await cargarElDetalleDelComprobante(contexto, id);
     if (!detalle.ok) return <ErrorDelDetalle error={detalle.error} />;
     const sucursales = await sucursalDelPedido(contexto);
