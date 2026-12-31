@@ -1,4 +1,4 @@
-/** Los totales de la lista de movimientos de la pantalla «Caja» (DEC-CAJ-134) y el nombre del movimiento que devuelve un pago anulado (A-116; SUPUESTO DEC-CAJ-180, lo aprueba el dueño), en su archivo para que el de caja no pase de 400 líneas; el catálogo de caja los incluye. */
+/** Los totales de la lista de movimientos de la pantalla «Caja» (DEC-CAJ-134) y el nombre del movimiento que devuelve un pago anulado (A-116; SUPUESTO DEC-CAJ-183, lo aprueba el dueño), en su archivo para que el de caja no pase de 400 líneas; el catálogo de caja los incluye. */
 const USO = [
   {
     como: "FUNCION",
@@ -17,7 +17,7 @@ export const TEXTOS_DE_MOVIMIENTOS_DE_CAJA = {
         nombre: "rotuloDelMovimiento",
       },
     ],
-    fuente: { decision: "DEC-CAJ-180" },
+    fuente: { decision: "DEC-CAJ-183" },
   },
   "caja.movimientos.total_por_medio": {
     porDefecto: "Total por medio",

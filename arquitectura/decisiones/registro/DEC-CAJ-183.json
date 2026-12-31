@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CAJ-183",
+  "fecha": "2026-12-30",
+  "quien": "sesión",
+  "tipo": "CLIENTE",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "El ingreso por anular un pago a proveedor con la caja ya cerrada se nombra «Anulación de pago a proveedor» en la lista de movimientos.",
+  "que_cambia": "Texto nuevo para la hoja del dueño. Revertir: cambiar el texto.",
+  "donde": "Caja 3, ingreso para Pagos; dueño 29/12/2026, acta A-116, grupo C punto 2."
+}
