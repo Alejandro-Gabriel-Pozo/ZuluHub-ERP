@@ -143,6 +143,9 @@ export function crearManejadorDeEnviarPedidoDePago(
           });
           return ok({ tipo: "OMITIDO", nota: "OMITIDO: ANULADO" });
         }
+        if ((await tx.pedidosDePago.otroMedioDe(empresaId, pedido.id)) !== null) {
+          return ok({ tipo: "OMITIDO", nota: "OMITIDO: ENVIADO_POR_OTRO_MEDIO" });
+        }
         if (pedido.tokenDeRespuesta === null) return err("INCOMPLETO");
         const reenvio =
           numeroDeEnvio === 1
@@ -163,6 +166,10 @@ export function crearManejadorDeEnviarPedidoDePago(
           return ok({ tipo: "OMITIDO", nota: "OMITIDO: SIN_DATOS" });
         }
 
+        const para = reenvio?.destinatario ?? pedido.destinatario;
+        // Un pedido armado sin correo (0336) no se manda nunca.
+        if (para === null) return ok({ tipo: "OMITIDO", nota: "OMITIDO: SIN_DESTINATARIO" });
+
         const lineas = await tx.pedidosDePago.lineasDe(empresaId, pedido.id);
         const descarte = await descartarSiYaNoCorresponde(
           tx,
@@ -173,6 +180,10 @@ export function crearManejadorDeEnviarPedidoDePago(
         );
         if (!descarte.ok) return descarte;
         if (descarte.valor !== null) return ok({ tipo: "OMITIDO", nota: descarte.valor });
+        // Un número que ya falló del todo no se vuelve a mandar aunque la cola lo entregue de nuevo: con ese fallo el pedido se puede marcar por otro medio (0336).
+        if (deEste.some((e) => e.resultado === "FALLO_DEFINITIVO")) {
+          return ok({ tipo: "OMITIDO", nota: "OMITIDO: YA_FALLO_DEFINITIVO" });
+        }
         const correo = await armarCorreoDelPedido(
           tx,
           empresaId,
@@ -188,7 +199,7 @@ export function crearManejadorDeEnviarPedidoDePago(
           pedidoId: pedido.id,
           proveedorId: pedido.proveedorId,
           registradoEn: pedido.registradoEn,
-          para: reenvio?.destinatario ?? pedido.destinatario,
+          para,
           token: pedido.tokenDeRespuesta,
           mensaje,
           archivos,

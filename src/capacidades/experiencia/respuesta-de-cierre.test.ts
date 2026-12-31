@@ -12,10 +12,12 @@ import {
  * no hay un texto por regla. Previene: que alguien sume un código con un texto que el dueño no aprobó.
  */
 describe("códigos públicos del cierre", () => {
-  it("son exactamente cuatro, cada uno con su clave de texto", () => {
+  it("son exactamente estos, cada uno con su clave de texto", () => {
     expect(CLAVES_DE_ERRORES_DE_CIERRE).toEqual({
       CIERRE_CONTROLES_CAMBIARON: "cierre.error.controles_cambiaron",
       CIERRE_FALTA_RECONOCER: "cierre.error.falta_reconocer",
+      CIERRE_CAJA_EN_CIERRE: "cierre.error.caja_en_cierre",
+      CIERRE_DATOS_CAMBIARON: "cierre.error.datos_cambiaron",
       CIERRE_ACCION_NO_PERMITIDA: "cierre.error.accion_no_permitida",
       CIERRE_DIA_EN_CIERRE: "cierre.error.en_cierre",
       CIERRE_DIA_CERRADO: "cierre.error.cerrada",
