@@ -1,3 +1,4 @@
+import { INTERRUPTORES_DEL_NEGOCIO } from "../../../../src/capacidades/planes/interruptores-del-negocio";
 import { RUTA_DE_LA_CONFIGURACION } from "../plantillas/configuracion/rutas-de-configuracion";
 import { RUTAS_DE_CAJA } from "../plantillas/caja/lista-de-caja";
 import { RUTAS_DE_CONFIGURACION } from "../plantillas/configuracion-fiscal/lista-de-lo-que-falta";
@@ -29,6 +30,11 @@ export const FILAS_DE_CUENTA = [
     modulo: "reservas",
     accion: "reservas.configurar_cobro_de_senas",
     perilla: null,
+    // Se ofrece a quien puede configurar CUALQUIERA de las opciones de la pantalla.
+    tambien: Object.values(INTERRUPTORES_DEL_NEGOCIO).map(({ modulo, accion }) => ({
+      modulo,
+      accion,
+    })),
     href: RUTA_DE_LA_CONFIGURACION,
     etiqueta: "configuracion.titulo",
     departamento: null,

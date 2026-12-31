@@ -1264,6 +1264,8 @@ describe("las claves de las filas salen de la tabla (E-5)", () => {
               "/configuracion-fiscal",
               "fiscal.pantalla.config_titulo",
             ],
+            // También con `caja.configurar` (arqueo ciego), aunque Reservas no esté disponible.
+            ["pantalla", "configuracion", "/configuracion", "configuracion.titulo"],
             ["pantalla", "cajas", "/caja/cajas", "caja.cajas.titulo"],
             ["pantalla", "medios-de-pago", "/caja/medios-de-pago", "caja.medios.titulo"],
             ["pantalla", "cuentas-de-cobro", "/caja/cuentas-de-cobro", "caja.cuentas.titulo"],
@@ -1288,6 +1290,14 @@ describe("las claves de las filas salen de la tabla (E-5)", () => {
     expectTypeOf<ClaveDeFila>().not.toEqualTypeOf<string>();
     expectTypeOf<"venta-rapida">().toExtend<ClaveDeFila>();
     expectTypeOf<"pantalla-que-no-existe">().not.toExtend<ClaveDeFila>();
+  });
+  it("«Configuración» se ofrece a quien puede configurar el cobro de señas O la caja (una fila, dos permisos)", () => {
+    const fila_ = fila("configuracion");
+    const con = (acciones: readonly string[], modulos: readonly string[]) =>
+      armarElMenu([fila_], permisos(acciones, modulos), null).length;
+    expect(con(["caja.configurar"], ["caja"])).toBe(1);
+    expect(con(["caja.configurar"], [])).toBe(0);
+    expect(con(["cajas.editar"], ["caja"])).toBe(0);
   });
   it("el menú armado con la tabla real es el mismo que antes", () => {
     const acciones = [

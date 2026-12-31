@@ -8,6 +8,7 @@ import {
 } from "../../../../../src/capacidades/experiencia/respuesta";
 import { BIEN, CONTEO } from "./ayudas-de-pruebas";
 import { FormularioDeCierre } from "./FormularioDeCierre.cliente";
+import type { ConteoDeLaCaja } from "./modelo-de-conteo-de-caja";
 
 /**
  * Conteo ciego en Chromium (DEC-AUD-015, DEC-AUD-017): sin lo esperado hasta «Confirmar conteo», sin «Conforme», con lo que falta nombrado, y lo escrito conservado cuando los datos cambiaron.
@@ -43,9 +44,12 @@ beforeEach(() => {
   router.refresh.mockReset();
 });
 
-const formulario = (cancelar: () => Promise<Respuesta<unknown>> = () => Promise.resolve(BIEN)) => (
+const formulario = (
+  cancelar: () => Promise<Respuesta<unknown>> = () => Promise.resolve(BIEN),
+  conteo: ConteoDeLaCaja = CIEGO,
+) => (
   <FormularioDeCierre
-    conteo={CIEGO}
+    conteo={conteo}
     cerrar={cerrar}
     cancelarCierre={cancelar}
     anotarConteo={() => Promise.resolve(BIEN)}
@@ -125,6 +129,27 @@ describe("Contar a ciegas", () => {
   });
 
   // Hallazgo de Diseño: al aparecer lo esperado los botones se corren; el segundo toque de un doble toque no puede caer en «Cancelar cierre» ni en «Volver».
+  it("si lo encienden con el conteo a medio escribir, no pierde lo escrito y pide confirmar; si lo apagan, avisa y sigue como siempre", async () => {
+    const abierto = { ...CONTEO, conteoCiego: false };
+    const { rerender } = await render(formulario(undefined, abierto));
+    await userEvent.fill(page.getByLabelText("$ 20.000", { exact: true }), "2");
+    await rerender(formulario(undefined, CIEGO));
+    await expect.element(page.getByLabelText("$ 20.000", { exact: true })).toHaveValue("2");
+    expect(page.getByText("Esperado").elements()).toHaveLength(0);
+    await expect.element(boton("Confirmar conteo")).toBeVisible();
+
+    confirmarConteo.mockResolvedValue({ ok: false, error: errorDeCodigo("CAJA_CONTEO_CAMBIO") });
+    for (const contado of page.getByLabelText("Contado").elements()) {
+      await userEvent.fill(contado, "0");
+    }
+    tocar(boton("Confirmar conteo"));
+    await expect.element(page.getByText(/^Los datos cambiaron/)).toBeVisible();
+    await rerender(formulario(undefined, abierto));
+    await expect.element(page.getByText(/^Los datos cambiaron/)).toBeVisible();
+    await expect.element(page.getByLabelText("$ 20.000", { exact: true })).toHaveValue("2");
+    await expect.element(boton("Cerrar caja")).toBeVisible();
+  });
+
   it.each([360, 390])(
     "en el celular (%i px), donde estaba «Confirmar conteo» no queda ningún botón que cancele ni cierre",
     async (ancho) => {

@@ -152,9 +152,12 @@ export function FormularioDeCierre({
   // Corregido el conteo hasta que no hay diferencia, la respuesta de un toque ya no dice nada: no se guarda en un cierre sin diferencia.
   if (!hayDiferencia && observacion === sugerida) setObservacion("");
   // El pedido de explicar se va apenas se explica, o si al corregir el conteo ya no hay diferencia.
+  // Si apagan el conteo ciego mientras se cuenta, el aviso de «Confirmar conteo» tiene que seguir a la vista aunque la pantalla ya no lo pida.
   const rechazo =
     cancelacion.rechazo ??
-    (porConfirmar ? (ciego.envio.rechazo ?? cierre.rechazo) : cierre.rechazo);
+    (porConfirmar
+      ? (ciego.envio.rechazo ?? cierre.rechazo)
+      : (cierre.rechazo ?? ciego.envio.rechazo));
   const yaResuelta =
     rechazo?.clave === "caja.error.falta_explicar_la_diferencia" &&
     (observacion.trim() !== "" || !hayDiferencia);

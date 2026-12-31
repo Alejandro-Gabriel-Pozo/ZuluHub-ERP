@@ -17,6 +17,8 @@ export const MODULO_DE_CAJA = {
   datosRequeridos: [],
   implementadoPor: ["modulos/caja"],
   acciones: {
+    // Encender o apagar lo que el negocio decide de su caja (hoy, el arqueo ciego).
+    "caja.configurar": { capacidad: null, efecto: "CREA_AMPLIA" },
     "cajas.ver": { capacidad: null, efecto: "LECTURA" },
     "cajas.crear": { capacidad: null, efecto: "CREA_AMPLIA" },
     "cajas.editar": { capacidad: null, efecto: "CREA_AMPLIA" },

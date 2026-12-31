@@ -1897,6 +1897,19 @@
       "decision": "DEC-IDE-002"
     }
   },
+  "roles.accion.caja.configurar": {
+    "porDefecto": "Configurar la caja",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAJ-187"
+    }
+  },
   "roles.accion.cajas.ver": {
     "porDefecto": "Ver las cajas",
     "usos": [

@@ -1,10 +1,11 @@
+import type { ClaveDeInterruptor } from "../../../capacidades/planes/interruptores-del-negocio";
 import { importeATexto } from "../../../primitivas/dinero/importe";
 import type { ArqueoCalculado } from "./arqueo";
 
 /**
  * El conteo ciego (DEC-AUD-015, DEC-AUD-017): con el interruptor de la empresa encendido, nadie ve lo esperado antes de declarar lo contado. Sin fila, apagado: todo queda como siempre.
  */
-export const INTERRUPTOR_DE_CONTEO_CIEGO = "conteo_ciego";
+export const INTERRUPTOR_DE_CONTEO_CIEGO = "conteo_ciego" satisfies ClaveDeInterruptor;
 
 /** La constancia de cada conteo confirmado. Solo inserción: la primera de la sesión es «el primer conteo» (orden por `id`, con la sesión bloqueada). */
 export const ACCION_DE_CONTEO_DECLARADO = "SESION_CAJA_CONTEO_DECLARADO";

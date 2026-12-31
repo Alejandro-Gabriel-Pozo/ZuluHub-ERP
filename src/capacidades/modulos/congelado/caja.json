@@ -6,6 +6,10 @@
   "datosRequeridos": [],
   "implementadoPor": ["modulos/caja"],
   "acciones": {
+    "caja.configurar": {
+      "capacidad": null,
+      "efecto": "CREA_AMPLIA"
+    },
     "cajas.ver": {
       "capacidad": null,
       "efecto": "LECTURA"
