@@ -1,5 +1,5 @@
 import { respuestaDeErrorDeDescarga } from "./respuesta-de-error-de-descarga";
-import { DESDE_EL_LIBRO_IVA } from "./origenes-de-descarga";
+import { conElPeriodo, DESDE_EL_LIBRO_IVA } from "./origenes-de-descarga";
 import { exportarElArchivoDelLibroIva } from "../servidor/libro-iva";
 
 /**
@@ -23,7 +23,8 @@ export async function descargarElArchivoDelLibroIva(
     desde: parametros.get("desde") ?? undefined,
     hasta: parametros.get("hasta") ?? undefined,
   });
-  if (!lectura.ok) return respuestaDeErrorDeDescarga(lectura.error, DESDE_EL_LIBRO_IVA);
+  if (!lectura.ok)
+    return respuestaDeErrorDeDescarga(lectura.error, conElPeriodo(DESDE_EL_LIBRO_IVA, parametros));
   const { nombre, contenido } = lectura.dato;
   return new Response(contenido as Uint8Array<ArrayBuffer>, {
     status: 200,

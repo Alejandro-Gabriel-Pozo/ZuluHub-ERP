@@ -141,6 +141,17 @@ export function crearRepositorioDeEstadiasDeshacer(
       // Sin respuesta se traba (cierra, no abre).
       return { facturaVigente: fila?.factura ?? true, cobroAlSalir: fila?.cobro ?? true };
     },
+    async cargadoDesdeLaEntrada(empresa, estadiaId, entradaEn) {
+      const r = await sql<{ consumos: boolean; cobros: boolean }>`
+        SELECT EXISTS (SELECT 1 FROM cargo_de_folio WHERE empresa_id = ${empresa} AND estadia_id = ${estadiaId} AND origen = 'CONSUMO'
+                         AND anula_cargo_id IS NULL AND anulado_por_id IS NULL) AS consumos,
+          EXISTS (SELECT 1 FROM cobro_de_reserva c WHERE c.empresa_id = ${empresa} AND c.estadia_id = ${estadiaId} AND c.cobrado_en >= ${entradaEn}
+                    AND NOT EXISTS (SELECT 1 FROM anulacion_de_cobro_de_reserva a WHERE a.empresa_id = c.empresa_id AND a.cobro_id = c.id)) AS cobros
+      `.execute(db);
+      const fila = r.rows[0];
+      // Sin respuesta se traba (cierra, no abre).
+      return { consumos: fila?.consumos ?? true, cobros: fila?.cobros ?? true };
+    },
     async hayBloqueoEn(empresa, habitacionId, desde, hasta) {
       const f = await db
         .selectFrom("ocupacion_de_agenda")

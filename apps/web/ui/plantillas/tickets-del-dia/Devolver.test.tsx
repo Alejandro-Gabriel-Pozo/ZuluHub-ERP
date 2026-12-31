@@ -513,6 +513,20 @@ describe("las devoluciones hechas y «Anular»", () => {
         registradaEn: "2026-11-18T01:00:00.000Z",
         registradaPor: "gerente@ejemplo.com",
         anulada: false,
+        porMedio: [
+          {
+            medioTipo: "EFECTIVO",
+            medioNombre: null,
+            cuentaNombre: null,
+            importe: monto("5000.00"),
+          },
+          {
+            medioTipo: "TRANSFERENCIA",
+            medioNombre: "Banco cooperativo de la provincia",
+            cuentaNombre: "Cuenta corriente en pesos",
+            importe: monto("2000.00"),
+          },
+        ],
       },
       {
         devolucionId: "0b0b0b0b-1111-4222-8333-4444444444d2",
@@ -521,6 +535,14 @@ describe("las devoluciones hechas y «Anular»", () => {
         registradaEn: "2026-11-18T00:30:00.000Z",
         registradaPor: null,
         anulada: true,
+        porMedio: [
+          {
+            medioTipo: "EFECTIVO",
+            medioNombre: null,
+            cuentaNombre: null,
+            importe: monto("500.00"),
+          },
+        ],
       },
     ],
   };
@@ -534,6 +556,69 @@ describe("las devoluciones hechas y «Anular»", () => {
     expect(filas[0]?.textContent).toContain("gerente@ejemplo.com");
     expect(filas[1]?.textContent).toContain("Anulado");
     expect(filas[1]?.querySelectorAll("button")).toHaveLength(0);
+  });
+
+  it("cada devolución dice por qué medio salió: con uno su nombre, con varios un renglón con su importe; también la anulada", async () => {
+    await render(armar(CON_DEVOLUCIONES).elemento(FICHA));
+    await expect.element(page.getByRole("heading", { name: "Devoluciones" })).toBeVisible();
+    const medios = [...document.querySelectorAll("[data-devolucion]")].map((fila) =>
+      [...fila.querySelectorAll("[data-medio-de-la-devolucion]")].map((l) =>
+        (l.textContent ?? "").replace(/\s/g, " "),
+      ),
+    );
+    expect(medios).toEqual([
+      [
+        "Efectivo · $ 5.000,00",
+        "Banco cooperativo de la provincia · Cuenta corriente en pesos · $ 2.000,00",
+      ],
+      ["Efectivo"],
+    ]);
+    expect(await violacionesDeAccesibilidad(document.body)).toEqual([]);
+  });
+
+  it.each([360, 390])(
+    "a %i px con letra 28 los renglones por medio no desbordan",
+    async (ancho) => {
+      await page.viewport(ancho, 700);
+      document.documentElement.style.fontSize = "28px";
+      try {
+        await render(armar(CON_DEVOLUCIONES).elemento(FICHA));
+        await expect.element(page.getByRole("heading", { name: "Devoluciones" })).toBeVisible();
+        for (const renglon of document.querySelectorAll("[data-medio-de-la-devolucion]"))
+          expect(renglon.getBoundingClientRect().right).toBeLessThanOrEqual(ancho);
+        expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(ancho);
+      } finally {
+        document.documentElement.style.fontSize = "";
+      }
+    },
+  );
+
+  it.each([
+    [360, "28px"],
+    [390, "28px"],
+    [360, ""],
+    [390, ""],
+  ])("a %i px %s un nombre de cuenta largo y sin espacios no desborda", async (ancho, letra) => {
+    await page.viewport(ancho, 700);
+    document.documentElement.style.fontSize = letra;
+    try {
+      const largo = "hosteria.norte.mercadopago".repeat(3);
+      await render(
+        armar({
+          ...CON_DEVOLUCIONES,
+          devoluciones: CON_DEVOLUCIONES.devoluciones.map((d) => ({
+            ...d,
+            porMedio: d.porMedio.map((l) => ({ ...l, cuentaNombre: largo })),
+          })),
+        }).elemento(FICHA),
+      );
+      await expect.element(page.getByRole("heading", { name: "Devoluciones" })).toBeVisible();
+      expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(ancho);
+      for (const r of document.querySelectorAll("[data-medio-de-la-devolucion]"))
+        expect(r.scrollWidth).toBeLessThanOrEqual(r.clientWidth + 1);
+    } finally {
+      document.documentElement.style.fontSize = "";
+    }
   });
 
   it("sin devoluciones no se dibuja la sección", async () => {
@@ -650,6 +735,14 @@ describe("sin permiso para devolver (DEC-PAN-138)", () => {
         registradaEn: "2026-11-18T01:00:00.000Z",
         registradaPor: null,
         anulada: false,
+        porMedio: [
+          {
+            medioTipo: "EFECTIVO",
+            medioNombre: null,
+            cuentaNombre: null,
+            importe: monto("7000.00"),
+          },
+        ],
       },
     ],
   };
@@ -706,6 +799,14 @@ describe("sin permiso para devolver (DEC-PAN-138)", () => {
           registradaEn: "2026-11-18T01:00:00.000Z",
           registradaPor: null,
           anulada: false,
+          porMedio: [
+            {
+              medioTipo: "EFECTIVO",
+              medioNombre: null,
+              cuentaNombre: null,
+              importe: monto("7000.00"),
+            },
+          ],
         },
       ],
     });

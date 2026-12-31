@@ -24,6 +24,8 @@ export type PropsDeFormularioDeCierreDeOrden = Readonly<{
   cierre: CierreArmado;
   /** Si el servidor deja cerrar hoy: si no, el botón sale apagado. Solo una ayuda: el guard decide. */
   puedeEnviar: boolean;
+  /** Si se ofrece «Vence»: con la función de lotes apagada no se pide (DEC-STK-043). */
+  pideVencimiento: boolean;
 }>;
 
 /**
@@ -36,6 +38,7 @@ export function FormularioDeCierreDeOrden({
   accion,
   cierre,
   puedeEnviar,
+  pideVencimiento,
 }: PropsDeFormularioDeCierreDeOrden) {
   const [obtenido, setObtenido] = useState(cierre.obtenidoInicial);
   const [consumos, setConsumos] = useState(cierre.renglones.map((r) => r.inicial));
@@ -84,18 +87,20 @@ export function FormularioDeCierreDeOrden({
         }}
         regla={REGLA_DE_CANTIDAD}
       />
-      <Campo
-        dato="vencimiento-del-lote-de-orden"
-        etiqueta={cierre.textos.vence}
-        nombre="vence"
-        valor={vence}
-        alCambiar={(valor) => {
-          setAvisado(false);
-          setVence(valor);
-        }}
-        tipo="date"
-        autoComplete="off"
-      />
+      {pideVencimiento ? (
+        <Campo
+          dato="vencimiento-del-lote-de-orden"
+          etiqueta={cierre.textos.vence}
+          nombre="vence"
+          valor={vence}
+          alCambiar={(valor) => {
+            setAvisado(false);
+            setVence(valor);
+          }}
+          tipo="date"
+          autoComplete="off"
+        />
+      ) : null}
       <div className={estilos["acciones"]}>
         <a className={estilos["secundario"]} href={cierre.hrefDeCancelar}>
           {cierre.textos.cancelar}

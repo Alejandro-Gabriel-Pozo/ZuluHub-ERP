@@ -56,6 +56,10 @@ describe("el período pedido", () => {
   it("cruzando el año, los meses se cuentan sumando: veintitrés meses se rechazan", () => {
     expect(mesesDelLibro("2026-01-01", "2027-12-01")).toEqual(invalido);
   });
+  // PREGUNTA PARA EL DUEÑO (31/12/2026): el tope cuenta meses de calendario. Del 15/01/2026 al 14/01/2027 la persona ve 12 meses y el sistema, 13. Queda así hasta que lo decida.
+  it("del 15 de enero al 14 de enero siguiente toca trece meses de calendario y se rechaza", () => {
+    expect(mesesDelLibro("2026-01-15", "2027-01-14")).toEqual(invalido);
+  });
 });
 
 describe("datos rotos y rango", () => {

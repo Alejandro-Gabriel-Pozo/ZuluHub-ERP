@@ -10,6 +10,14 @@ const DELEGADO: FuenteDeTexto = {
 };
 
 export const TEXTOS_DE_LA_FICHA_DE_DESHACER = {
+  "reservas.reserva.aviso_de_bloqueo": {
+    usos: ["aviso al registrar la entrada en una habitación bloqueada"],
+    fuente: DELEGADO,
+  },
+  "reservas.reserva.aviso_de_bloqueo_sin_motivo": {
+    usos: ["el mismo aviso, con un bloqueo sin motivo"],
+    fuente: DELEGADO,
+  },
   "reservas.reserva.preguntar_entrada": {
     usos: ["pregunta antes de registrar la entrada"],
     fuente: DELEGADO,
@@ -42,6 +50,22 @@ export const TEXTOS_DE_LA_FICHA_DE_DESHACER = {
   },
   "reservas.error.deshacer_con_cobro": {
     usos: ["rechazo del servidor al deshacer"],
+    fuente: DELEGADO,
+  },
+  "reservas.error.deshacer_con_consumos": {
+    usos: ["rechazo del servidor al deshacer"],
+    fuente: DELEGADO,
+  },
+  "reservas.error.deshacer_con_consumos_sin_permiso": {
+    usos: ["el mismo rechazo, a quien no puede anularlos"],
+    fuente: DELEGADO,
+  },
+  "reservas.error.deshacer_con_pagos": {
+    usos: ["rechazo del servidor al deshacer"],
+    fuente: DELEGADO,
+  },
+  "reservas.error.deshacer_con_pagos_sin_permiso": {
+    usos: ["el mismo rechazo, a quien no puede anularlos"],
     fuente: DELEGADO,
   },
   "reservas.reserva.preguntar_deshacer_entrada": { usos: ["qué se deshace"], fuente: DELEGADO },

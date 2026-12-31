@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { errorDeCodigo } from "../../../../../../../../../src/capacidades/experiencia/respuesta";
 import { pantallaDeOperacion } from "../../../../../../../pantallas/operacion";
 import { puedeAbrirOrdenes } from "../../../../../../../servidor/ofertas-de-produccion";
+import { lotesEncendidos } from "../../../../../../../servidor/ofertas-de-stock";
 import { cargarLaNuevaOrdenDeLaSucursal } from "../../../../../../../servidor/produccion";
 import { ErrorDelDetalle } from "../../../../../../../ui/patrones/ErrorDelDetalle";
 import { FormularioDeNuevaOrden } from "../../../../../../../ui/plantillas/produccion/FormularioDeNuevaOrden.cliente";
@@ -31,6 +32,7 @@ export default async function PaginaDeLaNuevaOrden() {
           productos={opcionesDeProducto(oferta.dato.productos)}
           hrefDeCancelar={RUTA_DE_PRODUCCION}
           puedeEnviar={await puedeAbrirOrdenes(contexto)}
+          pideVencimiento={await lotesEncendidos(contexto)}
         />
       );
     },

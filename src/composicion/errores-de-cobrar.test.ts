@@ -87,6 +87,7 @@ describe("traducirErrorDeCobrar", () => {
     [{ codigo: "SIN_SESION_ABIERTA", cajaId: ID }, "VENTAS_CAJA_CERRADA"],
     [{ codigo: "CAJA_EN_CIERRE", cajaId: ID, sesionId: ID }, "VENTAS_CAJA_EN_CIERRE"],
     ["TICKET_ANULADO", "VENTAS_TICKET_YA_ANULADO"],
+    ["DEVOLUCION_PREVIA_POR_OTRO_MEDIO", "VENTAS_DEVOLUCION_PREVIA_POR_OTRO_MEDIO"],
   ])("el motivo corregible %j sale como %s y sin los ids (DEC-PAN-122)", (error, codigo) => {
     const salida = traducirErrorDeCobrar(error);
     expect(salida).toEqual({ codigo });

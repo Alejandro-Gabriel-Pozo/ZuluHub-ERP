@@ -83,6 +83,8 @@ export type DatosDeLaReserva = Readonly<{
     porCobrar?: boolean | undefined;
     senaPendiente?: boolean | undefined;
     senaResuelta?: boolean | undefined;
+    /** Ausente: no se avisa nada al registrar la entrada. */
+    bloqueosAlEntrar?: readonly Readonly<{ desde: string; hasta: string; motivo: string }>[];
     version: number;
     habitacionId: string;
     titular: string;

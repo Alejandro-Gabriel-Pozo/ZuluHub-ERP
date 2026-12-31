@@ -28,6 +28,12 @@ type DevolucionDeLaFicha = Readonly<{
   registradaEn: string;
   registradaPor: string | null;
   anulada: boolean;
+  porMedio: readonly Readonly<{
+    medioTipo: string;
+    medioNombre: string | null;
+    cuentaNombre: string | null;
+    importe: Importe;
+  }>[];
 }>;
 
 type LineaConResto = Readonly<{
