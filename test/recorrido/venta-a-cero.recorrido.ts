@@ -170,4 +170,28 @@ describe.skipIf(base === null)("recorrido de la venta a $ 0", () => {
     expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
     expect(vigilante.tomar()).toEqual([]);
   });
+
+  it("«Cortesías» en el celular (390, 360 y letra de 28 px): la página no se corre de costado y no hay faltas graves de accesibilidad", async () => {
+    try {
+      for (const [ancho, letra] of [
+        [390, ""],
+        [360, ""],
+        [390, "28px"],
+        [360, "28px"],
+      ] as const) {
+        await pagina.setViewportSize({ width: ancho, height: 800 });
+        await ir("/ventas/cortesias");
+        await pagina.evaluate(`document.documentElement.style.fontSize = "${letra}"`);
+        await pagina.getByRole("heading", { name: "Detalle", level: 2 }).waitFor();
+        expect(
+          await pagina.evaluate<number>("document.documentElement.scrollWidth"),
+          `${ancho} ${letra}`,
+        ).toBe(ancho);
+        expect(await violacionesGravesDeAxe(pagina), `${ancho} ${letra}`).toEqual([]);
+      }
+      expect(vigilante.tomar()).toEqual([]);
+    } finally {
+      await pagina.setViewportSize({ width: 1280, height: 720 });
+    }
+  });
 });

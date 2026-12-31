@@ -21,11 +21,8 @@ import { CLAVES_DE_ERRORES_DE_CLIENTES, type CodigoDeClientes } from "./respuest
 import { CLAVES_DE_ERRORES_DE_COMPRAS, type CodigoDeCompras } from "./respuesta-de-compras";
 import { CLAVES_DE_ERRORES_DE_RESERVAS, type CodigoDeReservas } from "./respuesta-de-reservas";
 import { CLAVES_DE_ERRORES_DE_SALON, type CodigoDeSalon } from "./respuesta-de-salon";
-import {
-  CLAVES_DE_ERRORES_DE_VENTAS,
-  NOMBRES_DE_PERMISO_PUBLICOS,
-  type CodigoDeVentas,
-} from "./respuesta-de-ventas";
+import { CLAVES_DE_ERRORES_DE_VENTAS, type CodigoDeVentas } from "./respuesta-de-ventas";
+import { NOMBRES_DE_PERMISO_PUBLICOS } from "./respuesta-de-ventas";
 import { CLAVES_DE_ERRORES_DE_USUARIOS, type CodigoDeUsuarios } from "./respuesta-de-usuarios";
 import { CLAVES_DE_ERRORES_FISCALES, type CodigoFiscal } from "./respuesta-fiscal";
 
