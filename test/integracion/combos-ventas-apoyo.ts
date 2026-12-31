@@ -73,7 +73,7 @@ export async function seccionParaCombos(
 ): Promise<string> {
   const id = nuevoId();
   await m.dueno.query(
-    "insert into seccion_de_carta (id, empresa_id, nombre, nombre_clave, orden) values ($1, $2, $3, $4, 0)",
+    "insert into seccion_de_vidriera (id, empresa_id, nombre, nombre_clave, orden) values ($1, $2, $3, $4, 0)",
     [id, empresa, nombre, nombre.toLowerCase()],
   );
   return id;

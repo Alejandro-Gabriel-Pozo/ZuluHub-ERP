@@ -31,12 +31,12 @@ describe.skipIf(base === null)("«No ofrecer hoy»: caso de uso", () => {
     const e = await c.escenario();
     const seccion = randomUUID();
     await c.dueno.query(
-      "insert into seccion_de_carta (id, empresa_id, nombre, nombre_clave, orden) values ($1, $2, $3, lower($3), 0)",
+      "insert into seccion_de_vidriera (id, empresa_id, nombre, nombre_clave, orden) values ($1, $2, $3, lower($3), 0)",
       [seccion, e.empresa, nombreUnico("Bebidas")],
     );
     const producto = async (nombre: string) => {
       const id = await productoDeBase(c.dueno, e.empresa, { nombre: nombreUnico(nombre) });
-      await c.dueno.query("update producto set seccion_de_carta_id = $2 where id = $1", [
+      await c.dueno.query("update producto set seccion_de_vidriera_id = $2 where id = $1", [
         id,
         seccion,
       ]);
@@ -84,9 +84,9 @@ describe.skipIf(base === null)("«No ofrecer hoy»: caso de uso", () => {
         producto_id: string;
         sucursal_id: string | null;
         oculto: boolean;
-        fuera_de_carta: boolean;
+        fuera_de_vidriera: boolean;
       }>(
-        `select producto_id, sucursal_id, oculto, fuera_de_carta from disponibilidad_de_producto
+        `select producto_id, sucursal_id, oculto, fuera_de_vidriera from disponibilidad_de_producto
           where empresa_id = $1 and ($2::uuid is null or producto_id = $2) order by producto_id`,
         [e.empresa, producto ?? null],
       )
@@ -105,7 +105,7 @@ describe.skipIf(base === null)("«No ofrecer hoy»: caso de uso", () => {
       cambiados: 0,
     });
     expect(await filas(e, p.agua)).toEqual([
-      { producto_id: p.agua, sucursal_id: e.sucursal, oculto: false, fuera_de_carta: true },
+      { producto_id: p.agua, sucursal_id: e.sucursal, oculto: false, fuera_de_vidriera: true },
     ]);
     expect(await auditorias(e, "PRODUCTO_FUERA_DE_LA_CARTA")).toBe(1);
     expect(valorDe(await noOfrecer(e.gerente, p.agua, local(e), false))).toEqual({
@@ -117,7 +117,7 @@ describe.skipIf(base === null)("«No ofrecer hoy»: caso de uso", () => {
       cambiados: 0,
     });
     expect(await filas(e, p.agua)).toHaveLength(1);
-    expect(await filas(e, p.agua)).toMatchObject([{ fuera_de_carta: false, oculto: false }]);
+    expect(await filas(e, p.agua)).toMatchObject([{ fuera_de_vidriera: false, oculto: false }]);
     expect(await auditorias(e, "PRODUCTO_VUELTO_A_LA_CARTA")).toBe(1);
     // Volver a ofrecer un producto que nunca se tocó: ya estaba, y no deja fila.
     expect(valorDe(await noOfrecer(e.gerente, p.cola, local(e), false))).toEqual({
@@ -168,10 +168,10 @@ describe.skipIf(base === null)("«No ofrecer hoy»: caso de uso", () => {
         oculto: true,
       }),
     );
-    expect(await filas(e, p.agua)).toMatchObject([{ oculto: true, fuera_de_carta: true }]);
+    expect(await filas(e, p.agua)).toMatchObject([{ oculto: true, fuera_de_vidriera: true }]);
     // Volver a ofrecer no muestra lo oculto; volver a mostrar no vuelve a ofrecer.
     valorDe(await noOfrecer(e.gerente, p.agua, local(e), false));
-    expect(await filas(e, p.agua)).toMatchObject([{ oculto: true, fuera_de_carta: false }]);
+    expect(await filas(e, p.agua)).toMatchObject([{ oculto: true, fuera_de_vidriera: false }]);
     valorDe(await noOfrecer(e.gerente, p.agua, local(e)));
     valorDe(
       await c.casos.ocultarProducto(e.gerente, {
@@ -180,7 +180,7 @@ describe.skipIf(base === null)("«No ofrecer hoy»: caso de uso", () => {
         oculto: false,
       }),
     );
-    expect(await filas(e, p.agua)).toMatchObject([{ oculto: false, fuera_de_carta: true }]);
+    expect(await filas(e, p.agua)).toMatchObject([{ oculto: false, fuera_de_vidriera: true }]);
     expect(await auditorias(e, "PRODUCTO_OCULTADO")).toBe(1);
     expect(await auditorias(e, "PRODUCTO_MOSTRADO")).toBe(1);
   });
@@ -188,23 +188,23 @@ describe.skipIf(base === null)("«No ofrecer hoy»: caso de uso", () => {
   it("no toca la sección, el lugar, la ★ ni la familia del producto", async () => {
     const { e, seccion, familia, p } = await ensayo();
     await c.dueno.query(
-      "insert into lugar_en_carta_de_producto (empresa_id, producto_id, orden, destacado, actualizado_en) values ($1, $2, 3, true, now())",
+      "insert into lugar_en_vidriera_de_producto (empresa_id, producto_id, orden, destacado, actualizado_en) values ($1, $2, 3, true, now())",
       [e.empresa, p.agua],
     );
     valorDe(await noOfrecer(e.gerente, p.agua, local(e)));
     valorDe(await noOfrecer(e.gerente, familia, local(e), true, "FAMILIA"));
     expect(
       (
-        await c.dueno.query<{ seccion_de_carta_id: string }>(
-          "select seccion_de_carta_id from producto where id = any($1::uuid[]) order by id",
+        await c.dueno.query<{ seccion_de_vidriera_id: string }>(
+          "select seccion_de_vidriera_id from producto where id = any($1::uuid[]) order by id",
           [[p.agua, p.cola, p.lima]],
         )
-      ).rows.every((f) => f.seccion_de_carta_id === seccion),
+      ).rows.every((f) => f.seccion_de_vidriera_id === seccion),
     ).toBe(true);
     expect(
       (
         await c.dueno.query(
-          "select orden, destacado from lugar_en_carta_de_producto where producto_id = $1",
+          "select orden, destacado from lugar_en_vidriera_de_producto where producto_id = $1",
           [p.agua],
         )
       ).rows,
@@ -224,7 +224,7 @@ describe.skipIf(base === null)("«No ofrecer hoy»: caso de uso", () => {
     valorDe(await noOfrecer(e.gerente, p.cola, local(e)));
     const r = valorDe(await noOfrecer(e.gerente, familia, local(e), true, "FAMILIA"));
     expect(r).toEqual({ yaEstaba: false, cambiados: 1 });
-    expect((await filas(e)).map((f) => [f.producto_id, f.fuera_de_carta]).sort()).toEqual(
+    expect((await filas(e)).map((f) => [f.producto_id, f.fuera_de_vidriera]).sort()).toEqual(
       [p.cola, p.lima].map((id) => [id, true]).sort(),
     );
     expect(await auditorias(e, "PRODUCTO_FUERA_DE_LA_CARTA")).toBe(2);
@@ -237,7 +237,7 @@ describe.skipIf(base === null)("«No ofrecer hoy»: caso de uso", () => {
       yaEstaba: false,
       cambiados: 2,
     });
-    expect((await filas(e)).every((f) => !f.fuera_de_carta)).toBe(true);
+    expect((await filas(e)).every((f) => !f.fuera_de_vidriera)).toBe(true);
     // Una familia que no existe en la empresa (o es de otra): el producto suelto de la sección no se toca.
     expect(await noOfrecer(e.gerente, randomUUID(), local(e), true, "FAMILIA")).toEqual({
       ok: false,
@@ -344,7 +344,7 @@ describe.skipIf(base === null)("«No ofrecer hoy»: caso de uso", () => {
     valorDe(a);
     valorDe(b);
     expect(await filas(e, p.agua)).toEqual([
-      { producto_id: p.agua, sucursal_id: e.sucursal, oculto: true, fuera_de_carta: true },
+      { producto_id: p.agua, sucursal_id: e.sucursal, oculto: true, fuera_de_vidriera: true },
     ]);
     expect(await auditorias(e, "PRODUCTO_FUERA_DE_LA_CARTA")).toBe(1);
     expect(await auditorias(e, "PRODUCTO_OCULTADO")).toBe(1);
@@ -360,7 +360,7 @@ describe.skipIf(base === null)("«No ofrecer hoy»: caso de uso", () => {
     r.forEach((x) => valorDe(x));
     const f = await filas(e, p.agua);
     expect(f).toHaveLength(1);
-    expect(typeof f[0]?.fuera_de_carta).toBe("boolean");
+    expect(typeof f[0]?.fuera_de_vidriera).toBe("boolean");
     expect(f[0]?.oculto).toBe(false);
   });
 
@@ -372,7 +372,7 @@ describe.skipIf(base === null)("«No ofrecer hoy»: caso de uso", () => {
       noOfrecer(e.gerente, p.cola, local(e)),
     ]);
     r.forEach((x) => valorDe(x));
-    expect((await filas(e)).map((f) => [f.producto_id, f.fuera_de_carta]).sort()).toEqual(
+    expect((await filas(e)).map((f) => [f.producto_id, f.fuera_de_vidriera]).sort()).toEqual(
       [p.cola, p.lima].map((id) => [id, true]).sort(),
     );
     expect(await auditorias(e, "PRODUCTO_FUERA_DE_LA_CARTA")).toBe(2);

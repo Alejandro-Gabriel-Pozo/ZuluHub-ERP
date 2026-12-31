@@ -45,12 +45,12 @@ describe.skipIf(base === null)(
       });
       const { dueno } = mundo.mundo;
       await dueno.query(
-        "insert into seccion_de_carta (id, empresa_id, nombre, nombre_clave, orden) values ($1, $2, 'Entradas', 'entradas', 0)",
+        "insert into seccion_de_vidriera (id, empresa_id, nombre, nombre_clave, orden) values ($1, $2, 'Entradas', 'entradas', 0)",
         [seccion, mundo.empresa],
       );
       for (const nombre of ["Empanada", "Provoleta", "Rabas"]) {
         const id = await productoDeBase(dueno, mundo.empresa, { nombre });
-        await dueno.query("update producto set seccion_de_carta_id = $2 where id = $1", [
+        await dueno.query("update producto set seccion_de_vidriera_id = $2 where id = $1", [
           id,
           seccion,
         ]);

@@ -166,12 +166,12 @@ describe.skipIf(base === null)(
         const sucursalAjena = await como(b, (r) =>
           r.cartasPublicas.insertar(empresaId(b.empresa), alta(b, a.s1)),
         );
-        expect(restriccion(sucursalAjena)).toBe("carta_publica_sucursal_fkey");
-        expect(ERRORES_DE_CATALOGO_POR_RESTRICCION["carta_publica_sucursal_fkey"]).toBe(
+        expect(restriccion(sucursalAjena)).toBe("vidriera_publica_sucursal_fkey");
+        expect(ERRORES_DE_CATALOGO_POR_RESTRICCION["vidriera_publica_sucursal_fkey"]).toBe(
           "SUCURSAL_NO_ENCONTRADA",
         );
-        expect(await filas("carta_publica", a)).toBe(0);
-        expect(await filas("carta_publica", b)).toBe(0);
+        expect(await filas("vidriera_publica", a)).toBe(0);
+        expect(await filas("vidriera_publica", b)).toBe(0);
       });
 
       it("el autor del alta es la persona del contexto: otra persona no se puede poner como autora", async () => {
@@ -184,7 +184,7 @@ describe.skipIf(base === null)(
           ),
         );
         expect(r.ok).toBe(false);
-        expect(await filas("carta_publica", a)).toBe(0);
+        expect(await filas("vidriera_publica", a)).toBe(0);
       });
 
       it("idempotencia (clic doble): repetir el alta con el mismo id deja UNA fila y devuelve «ya estaba»", async () => {
@@ -196,7 +196,7 @@ describe.skipIf(base === null)(
         expect(
           valor(await como(a, (r) => r.cartasPublicas.insertar(empresaId(a.empresa), nueva))),
         ).toBe(false);
-        expect(await filas("carta_publica", a)).toBe(1);
+        expect(await filas("vidriera_publica", a)).toBe(1);
       });
 
       it("concurrencia (clic doble a la vez): el mismo alta simultáneo deja UNA fila, UN solo código y exactamente un «creó»", async () => {
@@ -212,7 +212,7 @@ describe.skipIf(base === null)(
           );
           const valores = resultados.map((r) => valor(r));
           expect(valores.filter((v) => v).length, `ronda ${ronda}`).toBe(1);
-          expect(await filas("carta_publica", a)).toBe(1);
+          expect(await filas("vidriera_publica", a)).toBe(1);
         }
       });
 
@@ -229,8 +229,8 @@ describe.skipIf(base === null)(
           perdedorAceptable(resultados, { esperados: ["Unicidad"], contexto: `ronda ${ronda}` });
           for (const r of resultados)
             if (!r.ok && codigoDe(r) === "Unicidad")
-              expect(restriccion(r)).toBe("carta_publica_sucursal_uk");
-          expect(await filas("carta_publica", a)).toBe(1);
+              expect(restriccion(r)).toBe("vidriera_publica_sucursal_uk");
+          expect(await filas("vidriera_publica", a)).toBe(1);
         }
       });
 
@@ -245,11 +245,11 @@ describe.skipIf(base === null)(
         const repetido = await como(b, (r) =>
           r.cartasPublicas.insertar(empresaId(b.empresa), alta(b, b.s1, { codigo })),
         );
-        expect(restriccion(repetido)).toBe("carta_publica_codigo_uk");
-        expect(ERRORES_DE_CATALOGO_POR_RESTRICCION["carta_publica_codigo_uk"]).toBe(
+        expect(restriccion(repetido)).toBe("vidriera_publica_codigo_uk");
+        expect(ERRORES_DE_CATALOGO_POR_RESTRICCION["vidriera_publica_codigo_uk"]).toBe(
           "CODIGO_DE_CARTA_REPETIDO",
         );
-        expect(await filas("carta_publica", b)).toBe(0);
+        expect(await filas("vidriera_publica", b)).toBe(0);
       });
 
       it("actualizar con control de versión: la versión vieja no pisa, y el código y la sucursal quedan como estaban", async () => {
@@ -351,31 +351,31 @@ describe.skipIf(base === null)(
           restriccion(
             await intentar({ nombre: "a".repeat(LARGO_MAXIMO_DEL_NOMBRE_DE_CARTA + 1) }, a.s1),
           ),
-        ).toBe("carta_publica_nombre_ck");
+        ).toBe("vidriera_publica_nombre_ck");
         expect(
           restriccion(
             await intentar({ rubro: "a".repeat(LARGO_MAXIMO_DEL_RUBRO_DE_CARTA + 1) }, a.s1),
           ),
-        ).toBe("carta_publica_rubro_ck");
+        ).toBe("vidriera_publica_rubro_ck");
         expect(
           restriccion(
             await intentar({ lugar: "a".repeat(LARGO_MAXIMO_DEL_LUGAR_DE_CARTA + 1) }, a.s1),
           ),
-        ).toBe("carta_publica_lugar_ck");
+        ).toBe("vidriera_publica_lugar_ck");
         expect(restriccion(await intentar({ mensajeDePortada: "a".repeat(61) }, a.s1))).toBe(
-          "carta_publica_mensaje_ck",
+          "vidriera_publica_mensaje_ck",
         );
-        expect(ERRORES_DE_CATALOGO_POR_RESTRICCION["carta_publica_mensaje_ck"]).toBe(
+        expect(ERRORES_DE_CATALOGO_POR_RESTRICCION["vidriera_publica_mensaje_ck"]).toBe(
           "MENSAJE_DE_PORTADA_INVALIDO",
         );
         expect(restriccion(await intentar({ mensajeDePortada: "<b>x</b>" }, a.s1))).toBe(
-          "carta_publica_mensaje_ck",
+          "vidriera_publica_mensaje_ck",
         );
         expect(restriccion(await intentar({ mensajeDePortada: "" }, a.s1))).toBe(
-          "carta_publica_mensaje_ck",
+          "vidriera_publica_mensaje_ck",
         );
         expect(restriccion(await intentar({ nombre: "<b>x</b>" }, a.s1))).toBe(
-          "carta_publica_nombre_ck",
+          "vidriera_publica_nombre_ck",
         );
         expect(
           valor(

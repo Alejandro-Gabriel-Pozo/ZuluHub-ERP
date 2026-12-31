@@ -92,7 +92,7 @@ describe.skipIf(base === null)("opciones de un producto de la web", () => {
   };
   const gruposDe = (id: string) =>
     c.filas(
-      "select id, nombre, clase, es_obligatorio, admite_varias, se_muestra_en_carta, activo, orden from grupo_de_elecciones where producto_id = $1 order by orden, nombre",
+      "select id, nombre, clase, es_obligatorio, admite_varias, se_muestra_en_vidriera, activo, orden from grupo_de_elecciones where producto_id = $1 order by orden, nombre",
       [id],
     );
   const opcionesDeBase = (id: string) =>

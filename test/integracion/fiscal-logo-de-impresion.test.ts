@@ -139,7 +139,7 @@ describe.skipIf(base === null)("el logo de la hoja impresa, con la composición 
     const cuenta = await cuentaDeImagenDeBase(dueno, e.empresa, persona.id, LOGO.logo_cuenta);
     const carta = await cartaDeBase(dueno, e.empresa, sucursal);
     await dueno.query(
-      `update carta_publica set logo_proveedor = $2, logo_cuenta = $3, logo_id_publico = $4, logo_version = $5, logo_extension = $6 where id = $1`,
+      `update vidriera_publica set logo_proveedor = $2, logo_cuenta = $3, logo_id_publico = $4, logo_version = $5, logo_extension = $6 where id = $1`,
       [
         carta.id,
         LOGO.logo_proveedor,
@@ -164,7 +164,7 @@ describe.skipIf(base === null)("el logo de la hoja impresa, con la composición 
     expect(dos).toEqual(uno);
     expect(viajes.slice(antes)).toEqual([DIRECCION, DIRECCION]);
     const escrituras = await dueno.query<{ n: string }>(
-      "select count(*)::text as n from carta_publica where logo_cuenta is not null",
+      "select count(*)::text as n from vidriera_publica where logo_cuenta is not null",
     );
     expect(Number(escrituras.rows[0]?.n)).toBeGreaterThanOrEqual(1);
   });

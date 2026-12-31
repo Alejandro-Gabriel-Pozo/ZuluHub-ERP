@@ -98,19 +98,19 @@ describe.skipIf(base === null)("familias: «Mayor precio primero»", () => {
     });
     const fila = (
       await c.dueno.query<{
-        agrupar_en_carta: boolean;
+        agrupar_en_vidriera: boolean;
         agrupar_en_pos: boolean;
-        forma_en_la_carta: string | null;
+        forma_en_la_vidriera: string | null;
         mayor_precio_primero: boolean;
       }>(
-        "select agrupar_en_carta, agrupar_en_pos, forma_en_la_carta, mayor_precio_primero from familia_de_producto where id = $1",
+        "select agrupar_en_vidriera, agrupar_en_pos, forma_en_la_vidriera, mayor_precio_primero from familia_de_producto where id = $1",
         [familiaId],
       )
     ).rows[0];
     expect(fila).toEqual({
-      agrupar_en_carta: true,
+      agrupar_en_vidriera: true,
       agrupar_en_pos: true,
-      forma_en_la_carta: "TABLA",
+      forma_en_la_vidriera: "TABLA",
       mayor_precio_primero: true,
     });
   });

@@ -11,7 +11,7 @@ import { editarProductoEnTx } from "../../src/modulos/catalogo/publico";
 import {
   editarFotoDeProductoEnTx,
   editarSeccionDeCartaDeProductoEnTx,
-} from "../../src/modulos/carta/publico";
+} from "../../src/modulos/vidriera/publico";
 import {
   montarCatalogo,
   nombreAlAzarDeProducto,
@@ -193,7 +193,7 @@ describe.skipIf(base === null)("ficha de datos de un producto de la web", () => 
     expect(await fila(id)).toMatchObject({
       nombre: "Milanesa napolitana",
       nombre_de_cocina: "MILA NAPO",
-      descripcion_en_carta: "Con papas",
+      descripcion_en_vidriera: "Con papas",
       codigo: "MIL-2",
       codigo_de_barras: "12345678",
       alicuota_iva: "10.5",
@@ -461,7 +461,7 @@ describe.skipIf(base === null)("ficha de datos de un producto de la web", () => 
     expect(await guardar(id, 1, { nombre: "Sigue en su sección" }, x.gerente)).toMatchObject({
       ok: true,
     });
-    expect((await fila(id))?.["seccion_de_carta_id"]).toBe(seccionId);
+    expect((await fila(id))?.["seccion_de_vidriera_id"]).toBe(seccionId);
   });
 
   it("lo que llega vacío borra a propósito (el nombre de cocina, el código, la sección)", async () => {
@@ -480,7 +480,7 @@ describe.skipIf(base === null)("ficha de datos de un producto de la web", () => 
     expect(await fila(id)).toMatchObject({
       nombre_de_cocina: null,
       codigo: null,
-      seccion_de_carta_id: null,
+      seccion_de_vidriera_id: null,
     });
   });
 

@@ -9,7 +9,7 @@ import {
   type EntradaDeEditarProducto,
   type Producto,
 } from "../modulos/catalogo/publico";
-import type { EntradaDeEditarFotoDeProducto } from "../modulos/carta/publico";
+import type { EntradaDeEditarFotoDeProducto } from "../modulos/vidriera/publico";
 import { err, ok, type Resultado } from "../primitivas/resultado/resultado";
 import { entero, identificador, leer, texto } from "./entradas-de-facturacion";
 

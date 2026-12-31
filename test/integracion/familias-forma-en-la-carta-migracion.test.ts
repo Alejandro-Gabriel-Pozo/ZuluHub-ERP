@@ -9,6 +9,7 @@ import type { BaseDePruebas } from "./global";
 import { CARPETA_DE_MIGRACIONES } from "./marcas-apoyo";
 import { SesionDePrueba } from "./sesiones";
 import { nombreUnico } from "./unicos";
+import { revertirElRenombre } from "./renombre-de-vidriera-apoyo";
 
 /**
  * 0163 (selector de cómo se muestra una familia en la carta) contra una base real, con base PROPIA (la reversión hace DDL). Solo AGREGA una columna opcional con su CHECK de valores cerrados y dos permisos de
@@ -58,13 +59,13 @@ describe.skipIf(base === null)("migración 0163: forma de la familia en la carta
   const poner = (e: string, f: string, forma: string | null) =>
     intentar(
       e,
-      "update familia_de_producto set forma_en_la_carta = $3::text where id = $2 and empresa_id = $1",
+      "update familia_de_producto set forma_en_la_vidriera = $3::text where id = $2 and empresa_id = $1",
       [e, f, forma],
     );
   const leer = async (f: string) =>
     (
-      await dueno.query<{ forma_en_la_carta: string | null; version: number }>(
-        "select forma_en_la_carta, version from familia_de_producto where id = $1",
+      await dueno.query<{ forma_en_la_vidriera: string | null; version: number }>(
+        "select forma_en_la_vidriera, version from familia_de_producto where id = $1",
         [f],
       )
     ).rows[0];
@@ -89,7 +90,7 @@ describe.skipIf(base === null)("migración 0163: forma de la familia en la carta
 
   it("una familia que ya existía queda sin forma (NULL: rige la regla automática)", async () => {
     const f = await familia(empresa);
-    expect(await leer(f)).toMatchObject({ forma_en_la_carta: null });
+    expect(await leer(f)).toMatchObject({ forma_en_la_vidriera: null });
   });
 
   it("el CHECK repite EXACTO la lista de TypeScript: cada forma entra y cualquier otra la rechaza la base", async () => {
@@ -98,7 +99,7 @@ describe.skipIf(base === null)("migración 0163: forma de la familia en la carta
       expect(await poner(empresa, f, forma), forma).toBe(1);
     }
     for (const mala of ["descripcion", "AUTOMATICO", "LISTA", ""]) {
-      expect(await poner(empresa, f, mala), mala).toMatch(/23514:familia_forma_en_la_carta_ck/);
+      expect(await poner(empresa, f, mala), mala).toMatch(/23514:familia_forma_en_la_vidriera_ck/);
     }
     expect(await poner(empresa, f, null)).toBe(1);
   });
@@ -109,15 +110,15 @@ describe.skipIf(base === null)("migración 0163: forma de la familia en la carta
     expect(await poner(empresa, f, "TABLA")).toBe(1);
     expect(await poner(otra, f, "EN_FILA")).toBe(0);
     const despues = await leer(f);
-    expect(despues?.forma_en_la_carta).toBe("TABLA");
+    expect(despues?.forma_en_la_vidriera).toBe("TABLA");
     expect(despues?.version).toBe((antes?.version ?? 0) + 1);
   });
 
   it("el rol público lee la columna y no la escribe; la aplicación la escribe pero no puede cambiar la identidad de la familia", async () => {
     const lee = await dueno.query<{ s: boolean; u: boolean; i: boolean }>(
-      `select has_column_privilege('pedernal_publico', 'public.familia_de_producto', 'forma_en_la_carta', 'SELECT') as s,
-              has_column_privilege('pedernal_publico', 'public.familia_de_producto', 'forma_en_la_carta', 'UPDATE') as u,
-              has_column_privilege('pedernal_app', 'public.familia_de_producto', 'forma_en_la_carta', 'INSERT') as i`,
+      `select has_column_privilege('pedernal_publico', 'public.familia_de_producto', 'forma_en_la_vidriera', 'SELECT') as s,
+              has_column_privilege('pedernal_publico', 'public.familia_de_producto', 'forma_en_la_vidriera', 'UPDATE') as u,
+              has_column_privilege('pedernal_app', 'public.familia_de_producto', 'forma_en_la_vidriera', 'INSERT') as i`,
     );
     expect(lee.rows[0]).toEqual({ s: true, u: false, i: false });
     const f = await familia(empresa);
@@ -133,18 +134,20 @@ describe.skipIf(base === null)("migración 0163: forma de la familia en la carta
     const f = await familia(empresa);
     await poner(empresa, f, "DESCRIPCION");
     await dueno.query("BEGIN");
+    await revertirElRenombre(dueno);
     try {
       await expect(dueno.query(sql.reversion)).rejects.toThrow(/con una forma elegida en la carta/);
     } finally {
       await dueno.query("ROLLBACK");
     }
-    expect((await leer(f))?.forma_en_la_carta).toBe("DESCRIPCION");
+    expect((await leer(f))?.forma_en_la_vidriera).toBe("DESCRIPCION");
   });
 
   it("sin formas elegidas la reversión deshace todo, se repite sin efecto, se vuelve a aplicar y aplicarla dos veces seguidas se frena", async () => {
     const limpia = await crearBaseAparte(base as BaseDePruebas);
     const otro = new pg.Client({ connectionString: limpia.base.dueno });
     await otro.connect();
+    await revertirElRenombre(otro);
     const columna = async () =>
       (
         await otro.query(

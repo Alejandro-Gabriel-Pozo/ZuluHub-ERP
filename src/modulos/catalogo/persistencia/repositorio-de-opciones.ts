@@ -161,7 +161,7 @@ export function crearRepositorioDeOpciones(db: Kysely<CatalogoDb>): RepositorioD
           nombre_clave: g.nombreClave,
           es_obligatorio: g.esObligatorio,
           admite_varias: g.admiteVarias,
-          se_muestra_en_carta: g.seMuestraEnCarta,
+          se_muestra_en_vidriera: g.seMuestraEnCarta,
           ...(g.apareceEnLaGuia === undefined ? {} : { aparece_en_la_guia: g.apareceEnLaGuia }),
           orden: g.orden,
           activo: g.activo,
@@ -219,7 +219,7 @@ export function crearRepositorioDeOpciones(db: Kysely<CatalogoDb>): RepositorioD
           nombre_clave: g.nombreClave,
           es_obligatorio: g.esObligatorio,
           admite_varias: g.admiteVarias,
-          se_muestra_en_carta: g.seMuestraEnCarta,
+          se_muestra_en_vidriera: g.seMuestraEnCarta,
           orden: g.orden,
           activo: g.activo,
         })

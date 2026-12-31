@@ -216,7 +216,7 @@ export function crearRepositorioDeConjuntos(db: Kysely<CatalogoDb>): Repositorio
             cantidad: c.cantidad,
             producto_id: c.tipo === "FIJO" ? c.productoId : null,
             variante_opcion_id: c.tipo === "FIJO" ? c.varianteOpcionId : null,
-            seccion_de_carta_id: c.tipo === "ELECCION_EN_SECCION" ? c.seccionDeCartaId : null,
+            seccion_de_vidriera_id: c.tipo === "ELECCION_EN_SECCION" ? c.seccionDeCartaId : null,
             candidatos: c.tipo === "FIJO" ? 0 : c.platos.length,
           })
           .execute();
@@ -265,7 +265,7 @@ export function crearRepositorioDeConjuntos(db: Kysely<CatalogoDb>): Repositorio
       if (validos.length === 0) return salida;
       const productos = await db
         .selectFrom("producto")
-        .select(["id", "clase_de_uso", "activo", "se_vende", "seccion_de_carta_id"])
+        .select(["id", "clase_de_uso", "activo", "se_vende", "seccion_de_vidriera_id"])
         .where("empresa_id", "=", empresa)
         .where("id", "in", validos)
         .execute();
@@ -292,7 +292,7 @@ export function crearRepositorioDeConjuntos(db: Kysely<CatalogoDb>): Repositorio
           activo: p.activo,
           seVende: p.se_vende,
           seccionDeCartaId:
-            p.seccion_de_carta_id === null ? null : seccionDeCartaId(p.seccion_de_carta_id),
+            p.seccion_de_vidriera_id === null ? null : seccionDeCartaId(p.seccion_de_vidriera_id),
           grupos: grupos
             .filter((g) => g.producto_id === p.id)
             .map((g) => ({

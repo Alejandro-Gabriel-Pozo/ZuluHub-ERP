@@ -7,7 +7,7 @@ import type { DefinicionDeDato, Proposito } from "./tipos-de-datos";
 
 /**
  * Los datos de la carta pública del registro de datos (ver `registro.ts`), en su propio archivo: un módulo suma su archivo y una línea en el registro. Los largos NO se repiten acá: se
- * importan de la primitiva (`datos-de-carta-publica.ts`), donde viven una sola vez; la base los copia en los CHECK de `carta_publica` y una prueba falla si difieren.
+ * importan de la primitiva (`datos-de-carta-publica.ts`), donde viven una sola vez; la base los copia en los CHECK de `vidriera_publica` y una prueba falla si difieren.
  *
  * El mensaje de portada («Frase final» en la maqueta) NO está: la pantalla todavía no lo pide (su rótulo no está confirmado y solo se ve con el modelo Libro, que no existe), y un dato sin consumidor falla.
  */
@@ -34,7 +34,7 @@ const FUENTE_DE_REDES =
 const PROPOSITO = (para: string): Proposito => ({
   para,
   fuente:
-    "Pedernal-docs/11-especificaciones/carta-real-especificacion.md §3.2 (tabla `carta_publica`) y la maqueta aprobada `carta-en-linea.html` (carpeta de prototipos de Pedernal-docs 10-ux-ui; filas 60 y 70 de decisiones-del-dueno-2026-11.md), con la regla del 12/11/2026 de rubro y lugar (fila 53 del mismo documento)",
+    "Pedernal-docs/11-especificaciones/carta-real-especificacion.md §3.2 (tabla `vidriera_publica`) y la maqueta aprobada `carta-en-linea.html` (carpeta de prototipos de Pedernal-docs 10-ux-ui; filas 60 y 70 de decisiones-del-dueno-2026-11.md), con la regla del 12/11/2026 de rubro y lugar (fila 53 del mismo documento)",
 });
 
 export const DATOS_DE_CARTA = {
@@ -107,7 +107,7 @@ export const DATOS_DE_CARTA = {
     requiere: REQUIERE_VIDRIERA,
   },
   "color-de-la-carta": {
-    ficha: "src/capacidades/experiencia/vidriera/color-de-la-carta.ts",
+    ficha: "src/capacidades/experiencia/vidriera/color-de-la-vidriera.ts",
     propositos: [
       {
         para: "Color propio de la carta en línea: una de las seis paletas u otro color con la forma #rrggbb; sin elegir usa lo de la empresa. El contraste mínimo de 7:1 lo asegura el sistema al mostrarla.",
@@ -155,7 +155,7 @@ export const DATOS_DE_CARTA = {
     requiere: REQUIERE_VIDRIERA,
   },
   "instagram-de-la-carta": {
-    ficha: "src/primitivas/texto/redes-de-carta.ts",
+    ficha: "src/primitivas/texto/redes-de-la-vidriera.ts",
     propositos: [
       {
         para: "Enlace de Instagram de la carta: una dirección https de instagram.com; el ícono de la carta aparece solo si hay enlace.",
@@ -167,7 +167,7 @@ export const DATOS_DE_CARTA = {
     requiere: REQUIERE_VIDRIERA,
   },
   "whatsapp-de-la-carta": {
-    ficha: "src/primitivas/texto/redes-de-carta.ts",
+    ficha: "src/primitivas/texto/redes-de-la-vidriera.ts",
     propositos: [
       {
         para: "Número de WhatsApp de la carta, de 8 a 15 dígitos con código de país; con él la carta arma el enlace de wa.me, y el ícono aparece solo si hay número.",
@@ -179,7 +179,7 @@ export const DATOS_DE_CARTA = {
     requiere: REQUIERE_VIDRIERA,
   },
   "ubicacion-de-la-carta": {
-    ficha: "src/primitivas/texto/redes-de-carta.ts",
+    ficha: "src/primitivas/texto/redes-de-la-vidriera.ts",
     propositos: [
       {
         para: "Enlace a la ubicación de la carta en Google Maps (una dirección https de maps.app.goo.gl, goo.gl/maps, google.com/maps o maps.google.com); el ícono aparece solo si hay enlace.",
@@ -191,7 +191,7 @@ export const DATOS_DE_CARTA = {
     requiere: REQUIERE_VIDRIERA,
   },
   "facebook-de-la-carta": {
-    ficha: "src/primitivas/texto/redes-de-carta.ts",
+    ficha: "src/primitivas/texto/redes-de-la-vidriera.ts",
     propositos: [
       {
         para: "Enlace de Facebook de la carta: una dirección https de facebook.com o fb.com; el ícono aparece solo si hay enlace.",

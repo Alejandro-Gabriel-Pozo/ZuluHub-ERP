@@ -81,7 +81,7 @@ describe.skipIf(base === null)("secciones de la carta de la web", () => {
     return r.dato.seccionId;
   };
   const fila = (id: string) =>
-    c.filas("select * from seccion_de_carta where id = $1", [id]).then((f) => f[0]);
+    c.filas("select * from seccion_de_vidriera where id = $1", [id]).then((f) => f[0]);
   const auditorias = (id: string, accion: string) =>
     c.contar("select count(*) as n from auditoria_empresa where entidad_id = $1 and accion = $2", [
       id,
@@ -147,9 +147,9 @@ describe.skipIf(base === null)("secciones de la carta de la web", () => {
     await nueva(nombre("Otra"), x);
     const segunda = await crearLaSeccion(d, x.gerente, { claveDeCreacion: id, nombre: nom });
     expect(segunda).toEqual({ ok: true, dato: { seccionId: id, yaExistia: true } });
-    expect(await c.contar("select count(*) as n from seccion_de_carta where id = $1", [id])).toBe(
-      1,
-    );
+    expect(
+      await c.contar("select count(*) as n from seccion_de_vidriera where id = $1", [id]),
+    ).toBe(1);
     expect(await auditorias(id, "SECCION_DE_CARTA_CREADA")).toBe(1);
     expect((await fila(id))?.["orden"]).toBe(0);
   });
@@ -165,7 +165,7 @@ describe.skipIf(base === null)("secciones de la carta de la web", () => {
       ]);
       expect(r.map(codigoDe)).toEqual(["OK", "OK"]);
       expect(
-        await c.contar("select count(*) as n from seccion_de_carta where empresa_id = $1", [
+        await c.contar("select count(*) as n from seccion_de_vidriera where empresa_id = $1", [
           x.empresa,
         ]),
       ).toBe(1);
@@ -188,7 +188,7 @@ describe.skipIf(base === null)("secciones de la carta de la web", () => {
     const nom = nombre("Cafés");
     await nueva(nom, x);
     const antes = await c.contar(
-      "select count(*) as n from seccion_de_carta where empresa_id = $1",
+      "select count(*) as n from seccion_de_vidriera where empresa_id = $1",
       [x.empresa],
     );
     expect(await crear(nom.toUpperCase(), x)).toMatchObject({
@@ -205,7 +205,7 @@ describe.skipIf(base === null)("secciones de la carta de la web", () => {
       error: { codigo: "CATALOGO_FALTA_EL_NOMBRE", campo: "nombre" },
     });
     expect(
-      await c.contar("select count(*) as n from seccion_de_carta where empresa_id = $1", [
+      await c.contar("select count(*) as n from seccion_de_vidriera where empresa_id = $1", [
         x.empresa,
       ]),
     ).toBe(antes);
@@ -303,8 +303,10 @@ describe.skipIf(base === null)("secciones de la carta de la web", () => {
     );
     expect((await fila(a))?.["activa"]).toBe(false);
     expect(await auditorias(a, "SECCION_DE_CARTA_DESACTIVADA")).toBe(1);
-    const p = await c.filas("select seccion_de_carta_id from producto where id = $1", [producto]);
-    expect(p[0]?.["seccion_de_carta_id"]).toBe(a);
+    const p = await c.filas("select seccion_de_vidriera_id from producto where id = $1", [
+      producto,
+    ]);
+    expect(p[0]?.["seccion_de_vidriera_id"]).toBe(a);
     expect(codigoDe(await cambiarElEstadoDeLaSeccion(d, x.gerente, { seccionId: a }, true))).toBe(
       "OK",
     );
@@ -358,7 +360,7 @@ describe.skipIf(base === null)("secciones de la carta de la web", () => {
     expect((await lista(x.gerente)).map((s) => s.id)).toEqual([a, cc, b]);
     expect(await auditorias(cc, "SECCIONES_DE_CARTA_REORDENADAS")).toBe(1);
     const antes = await c.filas(
-      "select id, orden, version from seccion_de_carta where empresa_id = $1 order by id",
+      "select id, orden, version from seccion_de_vidriera where empresa_id = $1 order by id",
       [x.empresa],
     );
     const borde = await moverUnaSeccion(d, x.gerente, {
@@ -369,7 +371,7 @@ describe.skipIf(base === null)("secciones de la carta de la web", () => {
     expect(borde).toEqual({ ok: true, dato: { movidas: 0 } });
     expect(
       await c.filas(
-        "select id, orden, version from seccion_de_carta where empresa_id = $1 order by id",
+        "select id, orden, version from seccion_de_vidriera where empresa_id = $1 order by id",
         [x.empresa],
       ),
     ).toEqual(antes);
@@ -420,13 +422,13 @@ describe.skipIf(base === null)("secciones de la carta de la web", () => {
     const pedido = { vistas: vistas0, seccionId: b, sentido: "ARRIBA" };
     expect(await moverUnaSeccion(d, x.gerente, pedido)).toMatchObject({ ok: true });
     const despues = await c.filas(
-      "select id, orden, version from seccion_de_carta where empresa_id = $1 order by id",
+      "select id, orden, version from seccion_de_vidriera where empresa_id = $1 order by id",
       [x.empresa],
     );
     expect(await moverUnaSeccion(d, x.gerente, pedido)).toEqual({ ok: true, dato: { movidas: 0 } });
     expect(
       await c.filas(
-        "select id, orden, version from seccion_de_carta where empresa_id = $1 order by id",
+        "select id, orden, version from seccion_de_vidriera where empresa_id = $1 order by id",
         [x.empresa],
       ),
     ).toEqual(despues);
@@ -447,7 +449,7 @@ describe.skipIf(base === null)("secciones de la carta de la web", () => {
       }),
     );
     const antes = await c.filas(
-      "select id, orden, version from seccion_de_carta where empresa_id = $1 order by id",
+      "select id, orden, version from seccion_de_vidriera where empresa_id = $1 order by id",
       [x.empresa],
     );
     expect(
@@ -468,7 +470,7 @@ describe.skipIf(base === null)("secciones de la carta de la web", () => {
       ),
     ).toBe(GENERICO);
     const despues = await c.filas(
-      "select id, orden, version from seccion_de_carta where empresa_id = $1 order by id",
+      "select id, orden, version from seccion_de_vidriera where empresa_id = $1 order by id",
       [x.empresa],
     );
     expect(despues.filter((f) => antes.some((q) => q["id"] === f["id"]))).toEqual(antes);
@@ -597,8 +599,8 @@ describe.skipIf(base === null)("secciones de la carta de la web", () => {
   };
   const productoEnBase = (id: string) =>
     c
-      .filas("select seccion_de_carta_id, version from producto where id = $1", [id])
-      .then((f) => f[0] as { seccion_de_carta_id: string | null; version: number });
+      .filas("select seccion_de_vidriera_id, version from producto where id = $1", [id])
+      .then((f) => f[0] as { seccion_de_vidriera_id: string | null; version: number });
   // Separación de la carta: agregar/quitar/mover de sección auditan como `PRODUCTO_SECCION_DE_CARTA_CAMBIADA` (editarSeccionDeCartaDeProducto), no `PRODUCTO_EDITADO`.
   const auditoriasDelProducto = (id: string) =>
     auditorias(id, "PRODUCTO_SECCION_DE_CARTA_CAMBIADA");
@@ -622,7 +624,7 @@ describe.skipIf(base === null)("secciones de la carta de la web", () => {
     const antes = await productoEnBase(p);
     const r = await tocar(agregarElProducto, x, a, p);
     expect(r).toEqual({ ok: true, dato: { productoId: p, version: antes.version + 1 } });
-    expect((await productoEnBase(p)).seccion_de_carta_id).toBe(a);
+    expect((await productoEnBase(p)).seccion_de_vidriera_id).toBe(a);
     expect(await auditoriasDelProducto(p)).toBe(1);
     const enLaSeccion = await verUnaSeccion(d, x.gerente, { seccionId: a, despues: "" });
     expect(enLaSeccion.ok && enLaSeccion.dato.productos.map((q) => q.id)).toEqual([p]);
@@ -637,7 +639,7 @@ describe.skipIf(base === null)("secciones de la carta de la web", () => {
       ok: true,
       dato: { productoId: p, version: antes.version + 1 },
     });
-    expect((await productoEnBase(p)).seccion_de_carta_id).toBeNull();
+    expect((await productoEnBase(p)).seccion_de_vidriera_id).toBeNull();
     expect((await c.filas("select activo from producto where id = $1", [p]))[0]?.["activo"]).toBe(
       true,
     );
@@ -653,14 +655,14 @@ describe.skipIf(base === null)("secciones de la carta de la web", () => {
       expect(codigoDe(await tocar(agregarElProducto, x, a, p, vistaVieja))).toBe("OK");
     }
     const tras = await productoEnBase(p);
-    expect(tras.seccion_de_carta_id).toBe(a);
+    expect(tras.seccion_de_vidriera_id).toBe(a);
     expect(tras.version).toBe((vistaVieja[0]?.versionEsperada as number) + 1);
     expect(await auditoriasDelProducto(p)).toBe(1);
     const vistaDeQuitar = await visto(p);
     for (let i = 0; i < 2; i++) {
       expect(codigoDe(await tocar(quitarElProducto, x, a, p, vistaDeQuitar))).toBe("OK");
     }
-    expect((await productoEnBase(p)).seccion_de_carta_id).toBeNull();
+    expect((await productoEnBase(p)).seccion_de_vidriera_id).toBeNull();
     expect((await productoEnBase(p)).version).toBe(tras.version + 1);
     expect(await auditoriasDelProducto(p)).toBe(2);
   });
@@ -676,7 +678,7 @@ describe.skipIf(base === null)("secciones de la carta de la web", () => {
         tocar(agregarElProducto, x, a, p, vistaDe),
       ]);
       expect(r.map(codigoDe)).toEqual(["OK", "OK"]);
-      expect((await productoEnBase(p)).seccion_de_carta_id).toBe(a);
+      expect((await productoEnBase(p)).seccion_de_vidriera_id).toBe(a);
       expect((await productoEnBase(p)).version).toBe((vistaDe[0]?.versionEsperada as number) + 1);
       expect(await auditoriasDelProducto(p)).toBe(1);
     }
@@ -695,7 +697,7 @@ describe.skipIf(base === null)("secciones de la carta de la web", () => {
       ]);
       expect(r.map(codigoDe).sort()).toEqual([GENERICO, "OK"]);
       const ganadora = r[0]?.ok ? a : b;
-      expect((await productoEnBase(p)).seccion_de_carta_id).toBe(ganadora);
+      expect((await productoEnBase(p)).seccion_de_vidriera_id).toBe(ganadora);
       expect(await auditoriasDelProducto(p)).toBe(1);
     }
   });

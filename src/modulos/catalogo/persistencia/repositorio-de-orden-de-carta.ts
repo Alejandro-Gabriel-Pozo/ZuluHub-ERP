@@ -64,7 +64,7 @@ export function crearRepositorioDeOrdenDeCarta(db: Kysely<CatalogoDb>): Reposito
     async bloquearOrdenDeSeccion(empresa, seccionId) {
       if (!esUuid(seccionId)) return null;
       const f = await db
-        .selectFrom("seccion_de_carta")
+        .selectFrom("seccion_de_vidriera")
         .select(["id", "activa", "orden_de_renglones", "version_del_orden"])
         .where("empresa_id", "=", empresa)
         .where("id", "=", seccionId)
@@ -80,7 +80,7 @@ export function crearRepositorioDeOrdenDeCarta(db: Kysely<CatalogoDb>): Reposito
     },
     async fijarOrdenDeSeccion(empresa, seccionId, versionEsperada, modo) {
       const f = await db
-        .updateTable("seccion_de_carta")
+        .updateTable("seccion_de_vidriera")
         .set({ orden_de_renglones: modo, version_del_orden: versionEsperada + 1 })
         .where("empresa_id", "=", empresa)
         .where("id", "=", seccionId)
@@ -93,19 +93,19 @@ export function crearRepositorioDeOrdenDeCarta(db: Kysely<CatalogoDb>): Reposito
       if (!esUuid(seccionId)) return [];
       const filas = await db
         .selectFrom("producto as p")
-        .leftJoin("lugar_en_carta_de_producto as l", (join) =>
+        .leftJoin("lugar_en_vidriera_de_producto as l", (join) =>
           join.onRef("l.producto_id", "=", "p.id").onRef("l.empresa_id", "=", "p.empresa_id"),
         )
-        .select(["p.id", "p.nombre", "p.seccion_de_carta_id", "l.orden", "l.destacado"])
+        .select(["p.id", "p.nombre", "p.seccion_de_vidriera_id", "l.orden", "l.destacado"])
         .where("p.empresa_id", "=", empresa)
-        .where("p.seccion_de_carta_id", "=", seccionId)
+        .where("p.seccion_de_vidriera_id", "=", seccionId)
         .where("p.activo", "=", true)
         .where("p.se_vende", "=", true)
         .execute();
       return filas.map((f) => ({
         id: f.id,
         nombre: f.nombre,
-        seccionId: f.seccion_de_carta_id,
+        seccionId: f.seccion_de_vidriera_id,
         orden: f.orden,
         destacado: f.destacado ?? false,
       }));
@@ -121,7 +121,7 @@ export function crearRepositorioDeOrdenDeCarta(db: Kysely<CatalogoDb>): Reposito
         .innerJoin("producto as p", (join) =>
           join.onRef("p.id", "=", "m.producto_id").onRef("p.empresa_id", "=", "m.empresa_id"),
         )
-        .select(["m.familia_id", "m.producto_id", "p.seccion_de_carta_id"])
+        .select(["m.familia_id", "m.producto_id", "p.seccion_de_vidriera_id"])
         .where("m.empresa_id", "=", empresa)
         .where("m.quitado_en", "is", null)
         .orderBy("m.posicion")
@@ -130,12 +130,12 @@ export function crearRepositorioDeOrdenDeCarta(db: Kysely<CatalogoDb>): Reposito
         id: f.id,
         nombre: f.nombre,
         activa: f.activa,
-        agruparEnCarta: f.agrupar_en_carta,
+        agruparEnCarta: f.agrupar_en_vidriera,
         orden: f.orden,
         destacada: f.destacada,
         miembros: miembros
           .filter((m) => m.familia_id === f.id)
-          .map((m) => ({ productoId: m.producto_id, seccionId: m.seccion_de_carta_id })),
+          .map((m) => ({ productoId: m.producto_id, seccionId: m.seccion_de_vidriera_id })),
       }));
     },
     async ponerOrden(empresa, renglon, orden, quien) {
@@ -149,7 +149,7 @@ export function crearRepositorioDeOrdenDeCarta(db: Kysely<CatalogoDb>): Reposito
         return;
       }
       const hubo = await db
-        .updateTable("lugar_en_carta_de_producto")
+        .updateTable("lugar_en_vidriera_de_producto")
         .set({ orden, actualizado_por: quien.por, actualizado_en: quien.en })
         .where("empresa_id", "=", empresa)
         .where("producto_id", "=", renglon.id)
@@ -157,7 +157,7 @@ export function crearRepositorioDeOrdenDeCarta(db: Kysely<CatalogoDb>): Reposito
         .executeTakeFirst();
       if (hubo !== undefined) return;
       await db
-        .insertInto("lugar_en_carta_de_producto")
+        .insertInto("lugar_en_vidriera_de_producto")
         .values({
           empresa_id: empresa,
           producto_id: renglon.id,
@@ -178,7 +178,7 @@ export function crearRepositorioDeOrdenDeCarta(db: Kysely<CatalogoDb>): Reposito
         return;
       }
       const hubo = await db
-        .updateTable("lugar_en_carta_de_producto")
+        .updateTable("lugar_en_vidriera_de_producto")
         .set({ destacado, actualizado_por: quien.por, actualizado_en: quien.en })
         .where("empresa_id", "=", empresa)
         .where("producto_id", "=", renglon.id)
@@ -186,7 +186,7 @@ export function crearRepositorioDeOrdenDeCarta(db: Kysely<CatalogoDb>): Reposito
         .executeTakeFirst();
       if (hubo !== undefined) return;
       await db
-        .insertInto("lugar_en_carta_de_producto")
+        .insertInto("lugar_en_vidriera_de_producto")
         .values({
           empresa_id: empresa,
           producto_id: renglon.id,
@@ -199,7 +199,7 @@ export function crearRepositorioDeOrdenDeCarta(db: Kysely<CatalogoDb>): Reposito
     async estrellaDelProducto(empresa, productoId) {
       if (!esUuid(productoId)) return false;
       const f = await db
-        .selectFrom("lugar_en_carta_de_producto")
+        .selectFrom("lugar_en_vidriera_de_producto")
         .select("destacado")
         .where("empresa_id", "=", empresa)
         .where("producto_id", "=", productoId)

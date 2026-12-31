@@ -147,15 +147,15 @@ describe.skipIf(base === null)("recorrido de Familias: Desactivar y Reactivar", 
         async () =>
           (
             await mundo.mundo.dueno.query<{
-              agrupar_en_carta: boolean;
+              agrupar_en_vidriera: boolean;
               mayor_precio_primero: boolean;
             }>(
-              "select agrupar_en_carta, mayor_precio_primero from familia_de_producto where id = $1",
+              "select agrupar_en_vidriera, mayor_precio_primero from familia_de_producto where id = $1",
               [FAMILIA],
             )
           ).rows[0],
       )
-      .toEqual({ agrupar_en_carta: true, mayor_precio_primero: true });
+      .toEqual({ agrupar_en_vidriera: true, mayor_precio_primero: true });
     await pagina.waitForLoadState("networkidle");
     expect(await pagina.getByLabel("Agrupar en la carta").isChecked()).toBe(true);
     expect(await pagina.getByLabel("Mayor precio primero").isChecked()).toBe(true);

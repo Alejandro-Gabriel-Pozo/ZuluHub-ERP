@@ -234,7 +234,7 @@ describe.skipIf(base === null)("lectura pública del portal (0078 y 0083)", () =
     const a = await empresaConPortalGuardado();
     const b = await empresaConPortalGuardado();
     await c.dueno.query(
-      `update carta_publica set color_propio = '#4b2e83', logo_proveedor = 'CLOUDINARY', logo_cuenta = 'mi-cuenta', logo_id_publico = 'logos/h',
+      `update vidriera_publica set color_propio = '#4b2e83', logo_proveedor = 'CLOUDINARY', logo_cuenta = 'mi-cuenta', logo_id_publico = 'logos/h',
          logo_version = '1700000009', logo_extension = 'png' where sucursal_id = $1`,
       [a.e.sucursal],
     );
@@ -366,7 +366,7 @@ describe.skipIf(base === null)("lectura pública del portal (0078 y 0083)", () =
         `select ${col}::text as v from ${tabla}`,
       );
     expect(
-      (await q("carta_publica", "empresa_id", a.codigoDePortal)).map((f) => f.v).sort(),
+      (await q("vidriera_publica", "empresa_id", a.codigoDePortal)).map((f) => f.v).sort(),
     ).toEqual([a.e.empresa, a.e.empresa]);
     expect(
       (await q("sucursal", "empresa_id", a.codigoDePortal)).every((f) => f.v === a.e.empresa),
@@ -434,7 +434,7 @@ describe.skipIf(base === null)("lectura pública del portal (0078 y 0083)", () =
       comoPublicoDelPortal<{ codigo: string }>(
         c.propia.base.publico,
         g.codigo,
-        "select codigo from carta_publica",
+        "select codigo from vidriera_publica",
       );
     expect((await cartas()).map((f) => f.codigo)).toEqual([m.carta1.codigo]);
     expect((await vista(g.codigo))?.tarjetas.map((t) => t.codigoDeCarta)).toEqual([
@@ -487,7 +487,7 @@ describe.skipIf(base === null)("lectura pública del portal (0078 y 0083)", () =
 
   it("solo sale lo mostrable: carta fuera de línea, sucursal cerrada, tarjeta o zona oculta no aparecen, y nada se borró", async () => {
     const m = await empresaConPortalGuardado();
-    await c.dueno.query("update carta_publica set estado = 'FUERA_DE_LINEA' where id = $1", [
+    await c.dueno.query("update vidriera_publica set estado = 'FUERA_DE_LINEA' where id = $1", [
       m.carta2.id,
     ]);
     let p = await vista(m.codigoDePortal);
@@ -497,7 +497,7 @@ describe.skipIf(base === null)("lectura pública del portal (0078 y 0083)", () =
     expect(p?.tarjetas).toEqual([]);
     expect(p?.zonas).toEqual([]);
     await c.dueno.query("update sucursal set activa = true where id = $1", [m.e.sucursal]);
-    await c.dueno.query("update carta_publica set estado = 'EN_LINEA' where id = $1", [
+    await c.dueno.query("update vidriera_publica set estado = 'EN_LINEA' where id = $1", [
       m.carta2.id,
     ]);
     await c.dueno.query(

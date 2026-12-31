@@ -16,7 +16,7 @@ export type PublicoDePortalDb = TablasDePortal & {
     cuenta: string;
     estado: string;
   };
-  carta_publica: {
+  vidriera_publica: {
     id: string;
     empresa_id: string;
     sucursal_id: string;
@@ -117,7 +117,7 @@ export function crearLecturaPublicaDePortales(db: {
         .where("codigo", "=", codigo)
         .executeTakeFirst();
       if (fila === undefined) return null;
-      // La empresa que el portal ya mostró: desde acá las políticas de `carta_publica` y `sucursal` (0078) dejan ver las de ESA empresa y de ninguna otra.
+      // La empresa que el portal ya mostró: desde acá las políticas de `vidriera_publica` y `sucursal` (0078) dejan ver las de ESA empresa y de ninguna otra.
       await sql`select set_config('app.empresa_del_portal', ${fila.empresa_id}, true)`.execute(k);
       await sql`select set_config('app.id_del_portal', ${fila.id}, true)`.execute(k);
       const empresa = await k
@@ -148,7 +148,7 @@ export function crearLecturaPublicaDePortales(db: {
         .orderBy("id")
         .execute();
       const cartas = await k
-        .selectFrom("carta_publica")
+        .selectFrom("vidriera_publica")
         .select([
           "sucursal_id",
           "codigo",
@@ -212,7 +212,7 @@ export function crearLecturaPublicaDePortales(db: {
     async codigoDelPortalDeLaCarta(codigoDeCarta) {
       await sql`select set_config('app.codigo_de_carta', ${codigoDeCarta}, true)`.execute(k);
       const carta = await k
-        .selectFrom("carta_publica")
+        .selectFrom("vidriera_publica")
         .select(["empresa_id"])
         .where("codigo", "=", codigoDeCarta)
         .executeTakeFirst();

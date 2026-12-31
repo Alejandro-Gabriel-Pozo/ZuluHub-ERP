@@ -49,7 +49,7 @@ describe.skipIf(base === null)("recorrido de la raíz de la carta", () => {
     return codigo;
   };
   const estadoDeLaCarta = (id: string, estado: string) =>
-    mundo.mundo.dueno.query("update carta_publica set estado = $2 where id = $1", [id, estado]);
+    mundo.mundo.dueno.query("update vidriera_publica set estado = $2 where id = $1", [id, estado]);
 
   beforeAll(async () => {
     if (base === null) return;

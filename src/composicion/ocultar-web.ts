@@ -5,7 +5,7 @@ import {
 } from "../capacidades/experiencia/respuesta";
 import type { ContextoOperativo } from "../contexto/contexto";
 import type { ConsultasDeCatalogo } from "../modulos/catalogo/publico";
-import type { CasosDeUsoDeCarta } from "../modulos/carta/publico";
+import type { CasosDeUsoDeCarta } from "../modulos/vidriera/publico";
 import { err } from "../primitivas/resultado/resultado";
 import {
   aRespuesta,

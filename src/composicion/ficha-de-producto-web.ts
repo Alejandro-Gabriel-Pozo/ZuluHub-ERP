@@ -23,7 +23,7 @@ import type {
   EntradaDeEditarSeccionDeCartaDeProducto,
   SalidaDeEditarFotoDeProducto,
   SalidaDeEditarSeccionDeCartaDeProducto,
-} from "../modulos/carta/publico";
+} from "../modulos/vidriera/publico";
 import { ALICUOTAS_DEL_PRODUCTO } from "../modulos/fiscal/publico";
 import { err, type Resultado } from "../primitivas/resultado/resultado";
 import type { Transacciones } from "../puertos/transacciones";

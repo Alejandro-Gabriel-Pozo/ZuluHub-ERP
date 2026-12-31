@@ -107,11 +107,11 @@ describe.skipIf(base === null)("ventas: un producto oculto no se carga (carta re
     valorDe(await agregar(f, await abrir(f), f.producto));
   });
 
-  it("«No ofrecer hoy» (0174, `fuera_de_carta`) NO toca la venta: el mostrador y el salón cargan el producto igual, en el local y en toda la empresa", async () => {
+  it("«No ofrecer hoy» (0174, `fuera_de_vidriera`) NO toca la venta: el mostrador y el salón cargan el producto igual, en el local y en toda la empresa", async () => {
     const e = await m.escenario();
     const fuera = (sucursal: string | null) =>
       m.dueno.query(
-        "insert into disponibilidad_de_producto (empresa_id, producto_id, sucursal_id, oculto, fuera_de_carta, actualizado_por, actualizado_en) values ($1, $2, $3, false, true, null, now())",
+        "insert into disponibilidad_de_producto (empresa_id, producto_id, sucursal_id, oculto, fuera_de_vidriera, actualizado_por, actualizado_en) values ($1, $2, $3, false, true, null, now())",
         [e.empresa, e.producto, sucursal],
       );
     await fuera(e.sucursal);

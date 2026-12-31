@@ -18,6 +18,7 @@ import {
   type EscenarioDeVentas,
   type MundoDeVentas,
 } from "./ventas-apoyo";
+import { revertirElRenombre } from "./renombre-de-vidriera-apoyo";
 
 /**
  * La migración 0028 (E4 fase A: la cuenta y el ticket interno) contra el rol REAL de la aplicación y el dueño de la base. Se prueba: RLS
@@ -2733,6 +2734,7 @@ describe.skipIf(base === null)("migración 0028: ventas", () => {
       const aparte = await crearBaseAparte(base as NonNullable<typeof base>);
       const c = new pg.Client({ connectionString: aparte.base.dueno });
       await c.connect();
+      await revertirElRenombre(c);
       try {
         const sql = await readFile(ruta, "utf8");
         // Una sola fila: el numerador de una sucursal (la tabla más chica).
@@ -2806,6 +2808,7 @@ describe.skipIf(base === null)("migración 0028: ventas", () => {
       const aparte = await crearBaseAparte(base as NonNullable<typeof base>);
       const c = new pg.Client({ connectionString: aparte.base.dueno });
       await c.connect();
+      await revertirElRenombre(c);
       try {
         const sql = await readFile(ruta, "utf8");
         const { rows: antes } = await c.query<{ n: string }>(

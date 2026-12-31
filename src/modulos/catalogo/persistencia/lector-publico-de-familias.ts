@@ -12,7 +12,7 @@ import type { CatalogoDb } from "./esquema";
 export async function leerLasFamiliasDeLaCarta(
   k: Kysely<CatalogoDb>,
   empresa: string,
-  productos: readonly Readonly<{ id: string; seccion_de_carta_id: string | null }>[],
+  productos: readonly Readonly<{ id: string; seccion_de_vidriera_id: string | null }>[],
 ): Promise<readonly FamiliaLeida[]> {
   const familiasFilas = await k
     .selectFrom("familia_de_producto")
@@ -20,14 +20,14 @@ export async function leerLasFamiliasDeLaCarta(
       "id",
       "nombre",
       "activa",
-      "agrupar_en_carta",
-      "forma_en_la_carta",
+      "agrupar_en_vidriera",
+      "forma_en_la_vidriera",
       "mayor_precio_primero",
       "orden",
     ])
     .where("empresa_id", "=", empresa)
     .where("activa", "=", true)
-    .where("agrupar_en_carta", "=", true)
+    .where("agrupar_en_vidriera", "=", true)
     .orderBy(sql`lower(nombre)`)
     .orderBy("id")
     .execute();
@@ -41,14 +41,18 @@ export async function leerLasFamiliasDeLaCarta(
     .orderBy("posicion")
     .orderBy("producto_id")
     .execute();
-  const seccionDelProducto = new Map(productos.map((p) => [p.id, p.seccion_de_carta_id] as const));
+  const seccionDelProducto = new Map(
+    productos.map((p) => [p.id, p.seccion_de_vidriera_id] as const),
+  );
   return familiasFilas.map((f) => ({
     id: f.id,
     nombre: f.nombre,
     activa: f.activa,
-    agruparEnCarta: f.agrupar_en_carta,
+    agruparEnCarta: f.agrupar_en_vidriera,
     // Un valor que no es de la lista (no debería llegar: lo impide el CHECK) se lee como «sin elegir»: rige la regla automática.
-    formaEnLaCarta: esFormaDeLaFamiliaEnLaCarta(f.forma_en_la_carta) ? f.forma_en_la_carta : null,
+    formaEnLaCarta: esFormaDeLaFamiliaEnLaCarta(f.forma_en_la_vidriera)
+      ? f.forma_en_la_vidriera
+      : null,
     mayorPrecioPrimero: f.mayor_precio_primero,
     orden: f.orden,
     miembros: miembrosFilas

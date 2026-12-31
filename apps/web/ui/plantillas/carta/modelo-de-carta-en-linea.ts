@@ -2,7 +2,7 @@ import {
   CARA_POR_DEFECTO,
   CARAS_DE_VIDRIERA,
 } from "../../../../../src/capacidades/experiencia/vidriera/caras";
-import { PALETAS_DE_LA_CARTA } from "../../../../../src/capacidades/experiencia/vidriera/color-de-la-carta";
+import { PALETAS_DE_LA_CARTA } from "../../../../../src/capacidades/experiencia/vidriera/color-de-la-vidriera";
 import {
   MODELO_DE_RESERVA,
   MODELOS_ELEGIBLES_EN_LA_PANTALLA,

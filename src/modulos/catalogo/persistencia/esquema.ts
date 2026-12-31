@@ -56,7 +56,7 @@ export type CatalogoDb = TablasDeFichasDeOpcion &
       nombre_clave: string;
       es_obligatorio: boolean;
       admite_varias: boolean;
-      se_muestra_en_carta: Generated<boolean>;
+      se_muestra_en_vidriera: Generated<boolean>;
       aparece_en_la_guia: Generated<boolean>; // 0127: nace en false; un tamaño nunca lo tiene (CHECK)
       orden: number;
       activo: Generated<boolean>;
@@ -138,7 +138,7 @@ export const COLUMNAS_DE_CATALOGO = {
     "nombre_clave",
     "es_obligatorio",
     "admite_varias",
-    "se_muestra_en_carta",
+    "se_muestra_en_vidriera",
     "orden",
     "activo",
     "creado_en",
@@ -227,14 +227,14 @@ export const ERRORES_DE_CATALOGO_POR_RESTRICCION: Readonly<Record<string, string
   unidad_simbolo_uk: "NO_TRADUCIDA",
   unidad_id_dimension_uk: "NO_TRADUCIDA",
   unidad_una_base_uk: "NO_TRADUCIDA",
-  // seccion_de_carta
-  seccion_de_carta_pkey: "NO_TRADUCIDA",
-  seccion_de_carta_empresa_id_fkey: "NO_TRADUCIDA",
-  seccion_de_carta_id_empresa_uk: "NO_TRADUCIDA",
-  seccion_de_carta_nombre_ck: "NOMBRE_DE_SECCION_INVALIDO",
-  seccion_de_carta_nombre_clave_ck: "NOMBRE_DE_SECCION_INVALIDO",
-  seccion_de_carta_orden_ck: "ORDEN_INVALIDO",
-  seccion_de_carta_nombre_uk: "SECCION_DUPLICADA",
+  // seccion_de_vidriera
+  seccion_de_vidriera_pkey: "NO_TRADUCIDA",
+  seccion_de_vidriera_empresa_id_fkey: "NO_TRADUCIDA",
+  seccion_de_vidriera_id_empresa_uk: "NO_TRADUCIDA",
+  seccion_de_vidriera_nombre_ck: "NOMBRE_DE_SECCION_INVALIDO",
+  seccion_de_vidriera_nombre_clave_ck: "NOMBRE_DE_SECCION_INVALIDO",
+  seccion_de_vidriera_orden_ck: "ORDEN_INVALIDO",
+  seccion_de_vidriera_nombre_uk: "SECCION_DUPLICADA",
   // producto
   producto_pkey: "ID_REUTILIZADO",
   producto_empresa_id_fkey: "NO_TRADUCIDA",

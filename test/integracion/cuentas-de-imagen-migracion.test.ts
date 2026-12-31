@@ -13,10 +13,11 @@ import {
 import { comoEmpresa, crearBaseAparte, crearEntornoDePrueba } from "./entorno";
 import type { BaseDePruebas } from "./global";
 import { SesionDePrueba, esperarBloqueo } from "./sesiones";
+import { revertirElRenombre } from "./renombre-de-vidriera-apoyo";
 
 /**
  * 0102 (cuentas de imagen declaradas por empresa) contra una base real y con los roles reales: la forma de la tabla, el aislamiento entre empresas (aplicación y rol
- * público), el tope de 2 activas con dos altas SIMULTÁNEAS, que retirar no borra ni se deshace, la defensa en profundidad sobre `carta_publica` y la reversión.
+ * público), el tope de 2 activas con dos altas SIMULTÁNEAS, que retirar no borra ni se deshace, la defensa en profundidad sobre `vidriera_publica` y la reversión.
  */
 const base = inject("baseDePruebas");
 vi.setConfig({ testTimeout: 120_000 });
@@ -369,13 +370,13 @@ describe.skipIf(base === null)("migración 0102: cuentas de imagen declaradas", 
     }
   });
 
-  it("defensa en profundidad: `carta_publica` no guarda un logo de una cuenta no declarada, ni de otra empresa, ni retirada — aunque el servidor se olvide", async () => {
+  it("defensa en profundidad: `vidriera_publica` no guarda un logo de una cuenta no declarada, ni de otra empresa, ni retirada — aunque el servidor se olvide", async () => {
     const e = await empresaDeCarta(entorno, dueno);
     const carta = await cartaDeBase(dueno, e.empresa, e.s1);
     const poner = async (cuenta: string | null): Promise<string | null> =>
       enApp(e, async (s) => {
         const r = await s.intentar(
-          `update carta_publica set logo_proveedor = $2, logo_cuenta = $3, logo_id_publico = $4, logo_version = $5, logo_extension = $6 where id = $1`,
+          `update vidriera_publica set logo_proveedor = $2, logo_cuenta = $3, logo_id_publico = $4, logo_version = $5, logo_extension = $6 where id = $1`,
           cuenta === null
             ? [carta.id, null, null, null, null, null]
             : [
@@ -390,9 +391,9 @@ describe.skipIf(base === null)("migración 0102: cuentas de imagen declaradas", 
         if (r.ok) await s.confirmar();
         return r.ok ? null : `${r.codigo}:${r.restriccion ?? ""}`;
       });
-    expect(await poner("sin-declarar")).toBe("23514:carta_publica_logo_cuenta_declarada");
+    expect(await poner("sin-declarar")).toBe("23514:vidriera_publica_logo_cuenta_declarada");
     // La declara OTRA empresa: no alcanza.
-    expect(await poner("cuenta-de-b")).toBe("23514:carta_publica_logo_cuenta_declarada");
+    expect(await poner("cuenta-de-b")).toBe("23514:vidriera_publica_logo_cuenta_declarada");
     expect(await declarar(e, "mia")).toBeNull();
     expect(await poner("mia")).toBeNull();
     // Quitar el logo siempre se puede; un logo que NO cambia no se revalida aunque la cuenta se retire después.
@@ -404,7 +405,7 @@ describe.skipIf(base === null)("migración 0102: cuentas de imagen declaradas", 
     expect(
       await enApp(e, async (s) => {
         const r = await s.intentar(
-          "update carta_publica set nombre = 'Otro nombre' where id = $1",
+          "update vidriera_publica set nombre = 'Otro nombre' where id = $1",
           [carta.id],
         );
         return r.ok ? null : r.mensaje;
@@ -412,17 +413,17 @@ describe.skipIf(base === null)("migración 0102: cuentas de imagen declaradas", 
     ).toBeNull();
     expect(await poner(null)).toBeNull();
     // Y la cuenta retirada ya no vale para un logo nuevo.
-    expect(await poner("mia")).toBe("23514:carta_publica_logo_cuenta_declarada");
+    expect(await poner("mia")).toBe("23514:vidriera_publica_logo_cuenta_declarada");
     // Un alta directa con logo también pasa por la misma defensa.
     const alta = await enApp(e, async (s) => {
       const r = await s.intentar(
-        `insert into carta_publica (id, empresa_id, sucursal_id, codigo, nombre, estado, creado_por, logo_proveedor, logo_cuenta, logo_id_publico, logo_version, logo_extension)
+        `insert into vidriera_publica (id, empresa_id, sucursal_id, codigo, nombre, estado, creado_por, logo_proveedor, logo_cuenta, logo_id_publico, logo_version, logo_extension)
          values ($1, $2, $3, $4, 'Otra', 'FUERA_DE_LINEA', $5, 'CLOUDINARY', 'fantasma', 'logos/x', '1', 'png')`,
         [randomUUID(), e.empresa, e.s2, randomBytes(16).toString("base64url"), e.persona],
       );
       return r.ok ? null : `${r.codigo}:${r.restriccion ?? ""}`;
     });
-    expect(alta).toBe("23514:carta_publica_logo_cuenta_declarada");
+    expect(alta).toBe("23514:vidriera_publica_logo_cuenta_declarada");
   });
 
   it("modelo de confianza: solo la aplicación (con su empresa) escribe cuentas y logos; ningún otro rol (plataforma, grupo, trabajos, autenticación, captación) ni el público puede escribirlos, y sin contexto de empresa la aplicación tampoco", async () => {
@@ -443,7 +444,7 @@ describe.skipIf(base === null)("migración 0102: cuentas de imagen declaradas", 
          from information_schema.column_privileges
         where table_schema = 'public'
           and ((table_name = 'cuenta_de_imagen_declarada' and privilege_type in ('INSERT', 'UPDATE'))
-            or (table_name = 'carta_publica' and column_name like 'logo%' and privilege_type in ('INSERT', 'UPDATE')))
+            or (table_name = 'vidriera_publica' and column_name like 'logo%' and privilege_type in ('INSERT', 'UPDATE')))
           and grantee like 'pedernal%'`,
     );
     expect([...new Set(columnas.map((c) => c.rol))]).toEqual(["pedernal_app"]);
@@ -472,6 +473,7 @@ describe.skipIf(base === null)("migración 0102: cuentas de imagen declaradas", 
       await c.connect();
       try {
         await c.query("begin");
+        await revertirElRenombre(c);
         await c.query(guion);
         await c.query(guion);
         const { rows } = await c.query<{ tabla: string | null; fn: string | null }>(

@@ -17,8 +17,8 @@ export const MODULO_DE_CATALOGO = {
   requiere: ["administracion"],
   usaSiExiste: [],
   datosRequeridos: [],
-  // `modulos/carta` también exige `productos.editar` (secciones de la carta y a qué sección pertenece un producto: separación de la carta, DEC-CAT-046).
-  implementadoPor: ["modulos/catalogo", "modulos/carta"],
+  // `modulos/vidriera` también exige `productos.editar` (secciones de la carta y a qué sección pertenece un producto: separación de la carta, DEC-CAT-046).
+  implementadoPor: ["modulos/catalogo", "modulos/vidriera"],
   acciones: {
     "productos.ver": { capacidad: null, efecto: "LECTURA" },
     "productos.crear": { capacidad: null, efecto: "CREA_AMPLIA" },

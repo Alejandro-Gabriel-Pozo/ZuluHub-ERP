@@ -26,8 +26,8 @@ describe.skipIf(base === null)("familias: forma de mostrarla en la carta (select
     ).familiaId;
   const guardada = async (familiaId: string) =>
     (
-      await c.dueno.query<{ forma_en_la_carta: string | null; version: number }>(
-        "select forma_en_la_carta, version from familia_de_producto where id = $1",
+      await c.dueno.query<{ forma_en_la_vidriera: string | null; version: number }>(
+        "select forma_en_la_vidriera, version from familia_de_producto where id = $1",
         [familiaId],
       )
     ).rows[0];
@@ -37,7 +37,7 @@ describe.skipIf(base === null)("familias: forma de mostrarla en la carta (select
   it("nace sin forma elegida y elegir una la guarda, sube la versión y audita el antes y el después", async () => {
     const e = await c.escenario();
     const familiaId = await familia(e);
-    expect(await guardada(familiaId)).toEqual({ forma_en_la_carta: null, version: 1 });
+    expect(await guardada(familiaId)).toEqual({ forma_en_la_vidriera: null, version: 1 });
     const r = valorDe(
       await c.casos.editarFamilia(e.gerente, {
         familiaId,
@@ -46,7 +46,7 @@ describe.skipIf(base === null)("familias: forma de mostrarla en la carta (select
       }),
     );
     expect(r).toEqual({ version: 2, yaEstaba: false });
-    expect(await guardada(familiaId)).toEqual({ forma_en_la_carta: "TABLA", version: 2 });
+    expect(await guardada(familiaId)).toEqual({ forma_en_la_vidriera: "TABLA", version: 2 });
     const [auditoria] = await c.auditoria(e.empresa, "FAMILIA_EDITADA");
     expect(auditoria).toMatchObject({
       antes: { formaEnLaCarta: null },
@@ -85,18 +85,18 @@ describe.skipIf(base === null)("familias: forma de mostrarla en la carta (select
     await c.casos.editarFamilia(e.gerente, { familiaId, versionEsperada: 2, agruparEnPos: true });
     const fila = (
       await c.dueno.query<{
-        agrupar_en_carta: boolean;
+        agrupar_en_vidriera: boolean;
         agrupar_en_pos: boolean;
-        forma_en_la_carta: string | null;
+        forma_en_la_vidriera: string | null;
       }>(
-        "select agrupar_en_carta, agrupar_en_pos, forma_en_la_carta from familia_de_producto where id = $1",
+        "select agrupar_en_vidriera, agrupar_en_pos, forma_en_la_vidriera from familia_de_producto where id = $1",
         [familiaId],
       )
     ).rows[0];
     expect(fila).toEqual({
-      agrupar_en_carta: true,
+      agrupar_en_vidriera: true,
       agrupar_en_pos: true,
-      forma_en_la_carta: "DESCRIPCION",
+      forma_en_la_vidriera: "DESCRIPCION",
     });
   });
 
@@ -111,7 +111,7 @@ describe.skipIf(base === null)("familias: forma de mostrarla en la carta (select
     expect(resultados.filter((r) => r === "VERSION_DESACTUALIZADA")).toHaveLength(1);
     const fila = await guardada(familiaId);
     expect(fila?.version).toBe(2);
-    expect(["TABLA", "EN_FILA"]).toContain(fila?.forma_en_la_carta);
+    expect(["TABLA", "EN_FILA"]).toContain(fila?.forma_en_la_vidriera);
     expect(await auditorias(e)).toBe(1);
   });
 
@@ -151,7 +151,7 @@ describe.skipIf(base === null)("familias: forma de mostrarla en la carta (select
         formaEnLaCarta: "TABLA",
       }),
     ).toMatchObject({ ok: false, error: "FAMILIA_NO_ENCONTRADA" });
-    expect(await guardada(familiaId)).toEqual({ forma_en_la_carta: null, version: 1 });
+    expect(await guardada(familiaId)).toEqual({ forma_en_la_vidriera: null, version: 1 });
     expect(await auditorias(e)).toBe(0);
   });
 });

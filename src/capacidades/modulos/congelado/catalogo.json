@@ -4,7 +4,7 @@
   "requiere": ["administracion"],
   "usaSiExiste": [],
   "datosRequeridos": [],
-  "implementadoPor": ["modulos/catalogo", "modulos/carta"],
+  "implementadoPor": ["modulos/catalogo", "modulos/vidriera"],
   "acciones": {
     "productos.ver": {
       "capacidad": null,

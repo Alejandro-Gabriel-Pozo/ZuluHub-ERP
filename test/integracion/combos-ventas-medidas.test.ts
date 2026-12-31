@@ -39,7 +39,7 @@ describe.skipIf(base === null)("combos: vender una promoción con medida a elegi
     e = await m.escenario();
     const cafes = await seccionParaCombos(m, e.empresa, "Cafes");
     cafe = await productoDeBase(m.dueno, e.empresa, { nombre: nombreAlAzarDeProducto("Cafe") });
-    await m.dueno.query("update producto set seccion_de_carta_id = $2 where id = $1", [
+    await m.dueno.query("update producto set seccion_de_vidriera_id = $2 where id = $1", [
       cafe,
       cafes,
     ]);

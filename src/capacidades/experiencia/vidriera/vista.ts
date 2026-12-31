@@ -6,13 +6,13 @@ import type {
 } from "../../../puertos/vidriera-publica";
 import { ANCHO_DE_LA_FOTO_DE_TARJETA } from "../../activos/proveedores-de-imagen";
 import { CARA_POR_DEFECTO, type CaraDeVidriera } from "./caras";
-import { COLOR_POR_DEFECTO_DE_LA_CARTA } from "./color-de-la-carta";
+import { COLOR_POR_DEFECTO_DE_LA_CARTA } from "./color-de-la-vidriera";
 import { direccionesDeVidriera, slugDeNombre } from "./direccion";
 import { modeloEfectivo, type ModeloDeVidriera } from "./modelos";
 import { rutaDelLogoServido } from "./logo-publico";
 import { rutaDeLaPortadaServida } from "./portada-publica";
 import { rutaDeLaFotoDelProducto } from "./foto-publica";
-import { enlaceDeLaRed } from "../../../primitivas/texto/redes-de-carta";
+import { enlaceDeLaRed } from "../../../primitivas/texto/redes-de-la-vidriera";
 import { temaDeLaCarta, type TemaDeLaCarta } from "./tema-de-la-carta";
 import { LARGO_MAXIMO_DEL_NOMBRE_DE_ELECCION } from "../../../primitivas/texto/nombre-de-eleccion";
 import { guiaDeLaCarta, type VistaDeGuia } from "./guia";

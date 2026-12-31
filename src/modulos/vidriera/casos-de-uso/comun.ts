@@ -72,7 +72,7 @@ export async function exigirSucursalAbierta(
 
 /**
  * Traducción de las restricciones de la base a errores de negocio (ADR-004): el mapa es el del catálogo (`ERRORES_DE_CATALOGO_POR_RESTRICCION`, por `catalogo/publico.ts`),
- * porque las tablas que estas restricciones protegen (carta_publica, seccion_de_carta) siguen siendo del catálogo. Una restricción sin error de negocio (`NO_TRADUCIDA`) o que
+ * porque las tablas que estas restricciones protegen (vidriera_publica, seccion_de_vidriera) siguen siendo del catálogo. Una restricción sin error de negocio (`NO_TRADUCIDA`) o que
  * no figura sale como el `ErrorDePersistencia` tipado que ya es: nunca se traga ni se disfraza.
  */
 export function traducir<T>(

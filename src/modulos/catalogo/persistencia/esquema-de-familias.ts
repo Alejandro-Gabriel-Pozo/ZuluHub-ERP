@@ -5,7 +5,7 @@ import type { Generated } from "kysely";
  * `CatalogoDb`, a las columnas que compara su prueba y al mapa de restricciones.
  */
 export type TablasDeFamilias = {
-  seccion_de_carta: {
+  seccion_de_vidriera: {
     /** El que manda la aplicación (idempotencia); si no lo manda, lo genera la base. */
     id: Generated<string>;
     empresa_id: string;
@@ -26,11 +26,11 @@ export type TablasDeFamilias = {
     empresa_id: string;
     nombre: string;
     nombre_clave: string;
-    agrupar_en_carta: Generated<boolean>;
+    agrupar_en_vidriera: Generated<boolean>;
     agrupar_en_pos: Generated<boolean>;
     activa: Generated<boolean>;
     /** 0163: cómo se muestra en la carta pública (`DESCRIPCION`, `TABLA` o `EN_FILA`); `null` = la regla automática. */
-    forma_en_la_carta: string | null;
+    forma_en_la_vidriera: string | null;
     /** 0169: «Mayor precio primero»: los productos de la familia salen de mayor a menor precio en la carta y el POS; apagado = el orden de alta. */
     mayor_precio_primero: Generated<boolean>;
     /** 0081: el lugar y la estrella del renglón en la carta (por empresa). */
@@ -65,7 +65,7 @@ export type TablasDeFamilias = {
     aplicada_por: string | null;
     aplicada_en: Date;
   };
-  lugar_en_carta_de_producto: {
+  lugar_en_vidriera_de_producto: {
     empresa_id: string;
     producto_id: string;
     orden: Generated<number>;
@@ -77,7 +77,7 @@ export type TablasDeFamilias = {
 };
 
 export const COLUMNAS_DE_FAMILIAS = {
-  seccion_de_carta: [
+  seccion_de_vidriera: [
     "id",
     "empresa_id",
     "nombre",
@@ -96,7 +96,7 @@ export const COLUMNAS_DE_FAMILIAS = {
     "empresa_id",
     "nombre",
     "nombre_clave",
-    "agrupar_en_carta",
+    "agrupar_en_vidriera",
     "agrupar_en_pos",
     "activa",
     "creado_por",
@@ -107,7 +107,7 @@ export const COLUMNAS_DE_FAMILIAS = {
     "orden",
     "destacada",
     // 0163 y 0169 las agregan con ALTER TABLE: quedan al final.
-    "forma_en_la_carta",
+    "forma_en_la_vidriera",
     "mayor_precio_primero",
   ],
   miembro_de_familia: [
@@ -134,7 +134,7 @@ export const COLUMNAS_DE_FAMILIAS = {
     "aplicada_por",
     "aplicada_en",
   ],
-  lugar_en_carta_de_producto: [
+  lugar_en_vidriera_de_producto: [
     "empresa_id",
     "producto_id",
     "orden",
@@ -155,7 +155,7 @@ export const ERRORES_DE_FAMILIAS_POR_RESTRICCION: Readonly<Record<string, string
   familia_nombre_uk: "FAMILIA_DUPLICADA",
   familia_nombre_ck: "NOMBRE_DE_FAMILIA_INVALIDO",
   familia_nombre_clave_ck: "NOMBRE_DE_FAMILIA_INVALIDO",
-  familia_forma_en_la_carta_ck: "FORMA_DE_FAMILIA_INVALIDA",
+  familia_forma_en_la_vidriera_ck: "FORMA_DE_FAMILIA_INVALIDA",
   familia_orden_ck: "ORDEN_INVALIDO",
   familia_identidad_inmutable: "NO_TRADUCIDA",
   // miembro_de_familia
@@ -184,14 +184,14 @@ export const ERRORES_DE_FAMILIAS_POR_RESTRICCION: Readonly<Record<string, string
   aplicacion_sin_cambio_ck: "NO_TRADUCIDA",
   aplicacion_familia_fkey: "FAMILIA_NO_ENCONTRADA",
   aplicacion_inmutable: "NO_TRADUCIDA",
-  // lugar_en_carta_de_producto
-  lugar_en_carta_pk: "NO_TRADUCIDA",
-  lugar_en_carta_de_producto_empresa_id_fkey: "NO_TRADUCIDA",
-  lugar_en_carta_de_producto_actualizado_por_fkey: "NO_TRADUCIDA",
+  // lugar_en_vidriera_de_producto
+  lugar_en_vidriera_pk: "NO_TRADUCIDA",
+  lugar_en_vidriera_de_producto_empresa_id_fkey: "NO_TRADUCIDA",
+  lugar_en_vidriera_de_producto_actualizado_por_fkey: "NO_TRADUCIDA",
   lugar_orden_ck: "ORDEN_INVALIDO",
   lugar_producto_fkey: "PRODUCTO_NO_ENCONTRADO",
   lugar_identidad_inmutable: "NO_TRADUCIDA",
-  // seccion_de_carta (columnas de 0081)
+  // seccion_de_vidriera (columnas de 0081)
   seccion_orden_de_renglones_ck: "ORDEN_INVALIDO",
   seccion_version_del_orden_ck: "NO_TRADUCIDA",
   seccion_version_del_orden_salto: "NO_TRADUCIDA",
