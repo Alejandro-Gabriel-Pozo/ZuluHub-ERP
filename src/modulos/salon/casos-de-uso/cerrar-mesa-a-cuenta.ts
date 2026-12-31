@@ -22,17 +22,21 @@ type R<S> = Resultado<S, ErrorDeSalon>;
 /** La mesa cargada a la habitación de un huésped en la casa: como a cuenta, pero en vez del cliente, la estadía. */
 export type EntradaDeCerrarMesaALaHabitacion = Omit<
   EntradaDeCerrarMesaACuenta,
-  "clienteId" | "aprobacionDelExceso"
+  "clienteId" | "aprobacionDelExceso" | "excesoConfirmado"
 > &
   Readonly<{ estadiaId: string }>;
 
-type Mesa = Omit<EntradaDeCerrarMesaACuenta, "clienteId" | "aprobacionDelExceso">;
+type Mesa = Omit<
+  EntradaDeCerrarMesaACuenta,
+  "clienteId" | "aprobacionDelExceso" | "excesoConfirmado"
+>;
 
 /** A quién se le carga: lo arma cada caso de uso con SU campo, nunca se toma del pedido entero. */
 type Destino = Readonly<{
   clienteId?: string | undefined;
   estadiaId?: string | undefined;
   aprobacionDelExceso?: EntradaDeCerrarMesaACuenta["aprobacionDelExceso"];
+  excesoConfirmado?: EntradaDeCerrarMesaACuenta["excesoConfirmado"];
 }>;
 
 export type EntradaDeCerrarMesaACuenta = Readonly<{
@@ -45,6 +49,8 @@ export type EntradaDeCerrarMesaACuenta = Readonly<{
   totalEsperado: Readonly<{ moneda: string; monto: string }>;
   /** El motivo con el que quien cierra aprueba pasar el límite de crédito (solo cuenta si la venta lo supera y quien cierra puede aprobar: lo decide el servidor). */
   aprobacionDelExceso?: Readonly<{ motivo: string }> | undefined;
+  /** Cuánto se pasaba del límite en lo que se vio y confirmó (A-112 p.26). */
+  excesoConfirmado?: Readonly<{ moneda: string; monto: string }> | undefined;
   confirmaciones?: readonly string[] | undefined;
   /** La sucursal con la que trabaja quien cierra (la fija el servidor): una cuenta de OTRA, o sin sucursal de trabajo, es como si no existiera (`CUENTA_NO_ENCONTRADA`). */
   sucursalDeTrabajo: string;
@@ -87,6 +93,7 @@ async function cerrar(
     estadiaId: destino.estadiaId,
     totalEsperado: entrada.totalEsperado,
     aprobacionDelExceso: destino.aprobacionDelExceso,
+    excesoConfirmado: destino.excesoConfirmado,
     confirmaciones: entrada.confirmaciones,
   };
   const cerrada = await cerrarCuentaEnTx(tx, contexto, persona, pedido, {
@@ -144,6 +151,7 @@ export function armarCerrarMesaACuenta(dependencias: DependenciasDeSalon) {
           return cerrar(tx, dependencias, contexto, persona.valor, entrada, {
             clienteId: entrada.clienteId,
             aprobacionDelExceso: entrada.aprobacionDelExceso,
+            excesoConfirmado: entrada.excesoConfirmado,
           });
         },
       );

@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CAJ-191",
+  "fecha": "2026-12-31",
+  "quien": "padre",
+  "tipo": "PERMISOS",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "SUPUESTO. Bajar la caja del día a Excel tiene permiso propio (cajas.exportar): gerente y administrador, delegable. Sin conteo confirmado no salen los importes que el conteo ciego esconde.",
+  "que_cambia": "Quién puede llevarse la caja en una planilla y qué trae.",
+  "donde": "Padre 30/12/2026; src/capacidades/permisos/permisos-de-caja.ts"
+}
