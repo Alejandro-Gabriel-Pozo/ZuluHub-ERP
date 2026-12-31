@@ -334,7 +334,6 @@ export const FICHA_DE_CUENTA_CORRIENTE = {
       fuente: A2,
     },
     "cuenta_corriente.ficha.reactivar": { usos: ["botón de reactivar la cuenta"], fuente: A2 },
-
     ...TEXTOS_DE_LA_FICHA_DE_COBRAR_A_CUENTA,
     ...TEXTOS_DE_LA_FICHA_DE_COBRANZA_A_CUENTA,
     "cuenta_corriente.vender.titulo": {
@@ -365,10 +364,7 @@ export const FICHA_DE_CUENTA_CORRIENTE = {
       usos: ["aviso de la hoja cuando la venta pasa el límite del cliente"],
       fuente: VENDER,
     },
-    "cuenta_corriente.vender.se_pasa_en": {
-      usos: ["en el aviso del límite, cuánto se pasa la venta"],
-      fuente: VENDER,
-    },
+    "cuenta_corriente.vender.se_pasa_en": { usos: ["cuánto se pasa"], fuente: VENDER },
     "cuenta_corriente.vender.sin_permiso_para_aprobar": {
       usos: ["aviso de la hoja, solo a quien no tiene aprobar_exceso"],
       fuente: VENDER,
