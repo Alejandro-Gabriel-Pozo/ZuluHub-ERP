@@ -1,3 +1,12 @@
+import {
+  crearLecturaDeLosCargosDeUnSaldante,
+  type LecturaDeLosCargosDeUnSaldante,
+} from "../modulos/saldos_de_partes/publico";
+import {
+  crearLecturaDeNumerosDeComprobantesCargados,
+  type LecturaDeNumerosDeComprobantesCargados,
+  type VentaSinEmisionDb,
+} from "../modulos/venta_sin_emision/publico";
 import type { Contexto } from "../contexto/contexto";
 import { facturacionSinCobrarEnTx } from "./facturacion-sin-cobrar";
 import { armarDerechosEnTx } from "./tx-de-caja";
@@ -120,6 +129,11 @@ export type PiezasDeModulosEnTx = ReturnType<typeof crearRepositoriosDeCatalogo>
   Readonly<{ saldadoDeVentas: SaldadoDeVentas }> &
   /** Qué cubrió un cargo (con lo deshecho): el detalle de una factura a cuenta. */
   Readonly<{ historialDeCargos: LecturaDelHistorialDeUnCargo }> &
+  /** Para las referencias de la cuenta y del cierre: a qué cargos fue cada pago y el número de los comprobantes cargados. */
+  Readonly<{
+    cargosDeSaldantes: LecturaDeLosCargosDeUnSaldante;
+    numerosDeComprobantesCargados: LecturaDeNumerosDeComprobantesCargados;
+  }> &
   /** Qué ventas a cuenta todavía no tienen factura autorizada: compensar las frena. */
   Readonly<{ ventasDeLaCompensacion: VentasDeLaCompensacion }> &
   Readonly<{ notaDeCreditoPendiente: ReturnType<typeof armarNotaDeCreditoPendiente> }> &
@@ -166,6 +180,10 @@ export function armarPiezasDeModulosEnTx(
     ticketsConComprobanteCargado: armarTicketsConComprobanteCargado(db),
     saldadoDeVentas: armarSaldadoDeVentas(db),
     historialDeCargos: crearLecturaDelHistorialDeUnCargo(db.withTables<SaldosDb>()),
+    cargosDeSaldantes: crearLecturaDeLosCargosDeUnSaldante(db.withTables<SaldosDb>()),
+    numerosDeComprobantesCargados: crearLecturaDeNumerosDeComprobantesCargados(
+      db.withTables<VentaSinEmisionDb>(),
+    ),
     ventasDeLaCompensacion: armarVentasDeLaCompensacion(db),
     notaDeCreditoPendiente: armarNotaDeCreditoPendiente(db),
     facturasDeLosTickets: armarFacturasDeLosTickets(db),

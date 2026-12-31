@@ -1,3 +1,4 @@
+import type { ReferenciaADocumento } from "./vista-de-referencias";
 /** Los estados de la jornada y la severidad de un control, como los entrega el módulo del cierre (`EstadoConsultado`, `Severidad`): una capacidad no importa módulos; `lectura-del-cierre.ts` los asigna y `tsc` falla si dejan de coincidir. */
 type EstadoConsultado = "ABIERTA" | "EN_AUDITORIA" | "CERRADA" | "SIN_ACTIVIDAD";
 type Severidad = "BLOQUEA" | "RECONOCIBLE" | "INFORMA";
@@ -62,6 +63,8 @@ export type CobroDelCierre = Readonly<{
   ingreso: Readonly<{ concepto: string | null; quienPago: string | null }> | null;
   /** El ticket cobrado o, en un cobro a cuenta, todos a los que se aplicó; `enlace`: quien mira puede verlos (lo decide el servidor). */
   tickets: readonly Readonly<{ id: string; numero: number; enlace: boolean }>[];
+  /** Las facturas a cuenta que pagó, con el enlace ya decidido por permiso. */
+  facturas: readonly ReferenciaADocumento[];
   /** El cobro a cuenta de un cliente (Cuenta corriente): su fecha es la de la jornada que se mira. */
   aCuenta: boolean;
   /** La jornada está en cierre y quien mira puede corregir: la misma regla del caso de uso (la pantalla no decide). */

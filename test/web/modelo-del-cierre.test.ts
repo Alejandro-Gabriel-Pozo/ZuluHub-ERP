@@ -515,6 +515,7 @@ describe("los cobros", () => {
     anulado: false,
     correccionPosible: true,
     ultimaCorreccion: null,
+    facturas: [],
     tickets: [] as readonly { id: string; numero: number; enlace: boolean }[],
     aCuenta: false,
     ...cambios,

@@ -4,8 +4,11 @@ import { CATALOGO_DE_MODULOS } from "../capacidades/modulos/catalogo";
 import type { ContextoOperativo } from "../contexto/contexto";
 import {
   ORIGEN_DE_LA_COBRANZA_A_CUENTA,
+  ORIGEN_DEL_CARGO_DE_COMPROBANTE_CARGADO,
+  ORIGEN_DEL_CARGO_DE_FACTURA,
   ORIGEN_DEL_CARGO_DE_VENTA,
 } from "../modulos/cuenta_corriente/publico";
+import { documentosReferidos } from "./documentos-referidos";
 import { crearLecturaDeOrigenesDeCobros } from "./origenes-de-cobros";
 
 /**
@@ -118,7 +121,7 @@ describe("de qué es cada cobro", () => {
     expect(tx.lecturasDeVentas.ticketsPorCobranzaDelContexto).toHaveBeenCalledWith(["o1"]);
     expect(tx.asientos.porOrigen).not.toHaveBeenCalled();
     expect([...r.porOrigen]).toEqual([
-      ["o1", { aCuenta: false, tickets: [{ id: "t1", numero: 7 }] }],
+      ["o1", { aCuenta: false, tickets: [{ id: "t1", numero: 7 }], facturas: [] }],
     ]);
   });
 
@@ -160,13 +163,14 @@ describe("de qué es cada cobro", () => {
         { id: "t2", numero: 2 },
         { id: "t9", numero: 9 },
       ],
+      facturas: [],
     });
   });
 
   it("un cobro a cuenta sin aplicar es a cuenta y sin tickets; solo con excedente también cuenta", async () => {
     const { leer } = armar({ asientos: { "i1:2": { id: "a2" } } });
     const r = await dato(leer(CONTEXTO, [{ tipo: ORIGEN_DE_LA_COBRANZA_A_CUENTA, id: "i1" }]));
-    expect(r.porOrigen.get("i1")).toEqual({ aCuenta: true, tickets: [] });
+    expect(r.porOrigen.get("i1")).toEqual({ aCuenta: true, tickets: [], facturas: [] });
   });
 
   it("un ingreso sin asientos no es un cobro a cuenta; dos cobros del mismo ingreso se leen una vez", async () => {
@@ -176,5 +180,112 @@ describe("de qué es cada cobro", () => {
     expect(r.porOrigen.size).toBe(0);
     expect(tx.asientos.porOrigen).toHaveBeenCalledTimes(2);
     expect(tx.lecturasDeVentas.numerosDeTicketsDelContexto).not.toHaveBeenCalled();
+  });
+});
+
+const FACTURA = "0b9f6a1e-2c3d-4e5f-8a7b-9c0d1e2f3a4b";
+const CARGADA = "1c0a7b2f-3d4e-4f60-9b8c-0d1e2f3a4b5c";
+const SUCURSAL = "2d1b8c30-4e5f-4071-8c9d-1e2f3a4b5c6d";
+
+/** Las piezas que usa `documentosReferidos`, simuladas: qué permisos tiene la persona y en qué sucursales opera. */
+function piezas(acciones: readonly string[], alcance: "TODAS" | readonly string[] = "TODAS") {
+  const modulos = Object.keys(CATALOGO_DE_MODULOS);
+  return {
+    autorizacion: {
+      delActor: () =>
+        Promise.resolve({
+          rol: "GERENTE",
+          modulosActivados: modulos,
+          modulosHabilitados: modulos,
+          acciones,
+        }),
+      sucursalesDelActor: () => Promise.resolve(alcance),
+    },
+    comprobantes: {
+      obtener: (_empresa: string, id: string) =>
+        Promise.resolve(
+          id === FACTURA
+            ? { tipo: "FACTURA_B", numero: 12n, emisor: { puntoDeVentaNumero: 1 } }
+            : null,
+        ),
+    },
+    lecturas: { sucursalDelComprobante: () => Promise.resolve(SUCURSAL) },
+    numerosDeComprobantesCargados: {
+      numerosDe: () =>
+        Promise.resolve([
+          { id: CARGADA, tipo: "FACTURA_A", puntoDeVenta: 3, numero: 7, sucursalId: SUCURSAL },
+        ]),
+    },
+    lecturasDeVentas: { numerosDeTicketsDelContexto: () => Promise.resolve(new Map([["t1", 7]])) },
+  } as never;
+}
+
+const ORIGENES = [
+  { origenTipo: ORIGEN_DEL_CARGO_DE_FACTURA, origenId: FACTURA },
+  { origenTipo: ORIGEN_DEL_CARGO_DE_COMPROBANTE_CARGADO, origenId: CARGADA },
+  { origenTipo: ORIGEN_DEL_CARGO_DE_VENTA, origenId: "t1" },
+  { origenTipo: "saldo.inicial", origenId: "x" },
+];
+const referir = async (acciones: readonly string[], alcance?: "TODAS" | readonly string[]) => [
+  ...(
+    await documentosReferidos(piezas(acciones, alcance), REGLAS_DE_EMPRESA, CONTEXTO, ORIGENES)
+  ).values(),
+];
+const TODOS = ["comprobantes.ver", "ventas_cargadas.ver", "ventas.ver"];
+
+describe("el documento de un cargo y si se puede ir a él", () => {
+  it("con el permiso de cada destino: número impreso y enlace; lo que no es un documento no figura", async () => {
+    expect(await referir(TODOS)).toEqual([
+      {
+        destino: "FACTURA",
+        id: FACTURA,
+        tipo: "FACTURA_B",
+        numero: "00001-00000012",
+        enlace: true,
+      },
+      {
+        destino: "FACTURA_CARGADA",
+        id: CARGADA,
+        tipo: "FACTURA_A",
+        numero: "00003-00000007",
+        enlace: true,
+      },
+      { destino: "TICKET", id: "t1", tipo: null, numero: "7", enlace: true },
+    ]);
+  });
+
+  it("sin permiso se ve la referencia y no se enlaza", async () => {
+    expect((await referir([])).map((r) => r.enlace)).toEqual([false, false, false]);
+  });
+
+  it("de una sucursal que no es suya tampoco se enlaza la factura", async () => {
+    expect((await referir(TODOS, [])).map((r) => r.enlace)).toEqual([false, false, true]);
+  });
+});
+
+describe("un cobro a cuenta que pagó facturas", () => {
+  it("las nombra, además de los tickets", async () => {
+    const { tx, leer } = armar({
+      acciones: ["cajas.ver"],
+      asientos: { "i1:1": { id: "a1" } },
+      pares: { a1: [{ saldanteId: "a1", saldadoId: "c1" }] },
+      cargos: { c1: { id: "c1", origenTipo: ORIGEN_DEL_CARGO_DE_FACTURA, origenId: FACTURA } },
+    });
+    Object.assign(tx, {
+      comprobantes: {
+        obtener: () =>
+          Promise.resolve({ tipo: "FACTURA_B", numero: 12n, emisor: { puntoDeVentaNumero: 1 } }),
+      },
+    });
+    const r = await dato(leer(CONTEXTO, [{ tipo: ORIGEN_DE_LA_COBRANZA_A_CUENTA, id: "i1" }]));
+    expect(r.porOrigen.get("i1")?.facturas).toEqual([
+      {
+        destino: "FACTURA",
+        id: FACTURA,
+        tipo: "FACTURA_B",
+        numero: "00001-00000012",
+        enlace: false,
+      },
+    ]);
   });
 });

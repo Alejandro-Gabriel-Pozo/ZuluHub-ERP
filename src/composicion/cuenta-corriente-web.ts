@@ -1,3 +1,4 @@
+import type { ReferenciasDeUnMovimiento } from "../capacidades/experiencia/vista-de-referencias";
 import type { Respuesta } from "../capacidades/experiencia/respuesta";
 import type { ContextoOperativo } from "../contexto/contexto";
 import type { DependenciasDeRespuesta } from "./a-respuesta";
@@ -99,6 +100,10 @@ export type FichaDeCuentaParaLaPantalla = Readonly<{
   saldo: Importe;
   disponible: Importe;
   movimientos: readonly Readonly<{
+    /** El asiento de la fila: a él llegan los enlaces desde una factura. */
+    asientoId: string;
+    /** De qué documento es, qué cubrió y qué quedó a favor, con el enlace ya decidido por permiso. */
+    referencias: ReferenciasDeUnMovimiento | null;
     fecha: string;
     tipo:
       | "VENTA_A_CUENTA"
@@ -158,6 +163,8 @@ export function fichaDeLaCuenta(
       saldo: e.saldo,
       disponible: e.disponible,
       movimientos: e.lineas.map((l) => ({
+        asientoId: l.asientoId,
+        referencias: l.referencias,
         fecha: l.fechaDeNegocio,
         tipo: l.tipo,
         vence: l.venceEl,

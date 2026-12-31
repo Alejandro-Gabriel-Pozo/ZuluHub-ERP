@@ -7,6 +7,7 @@ import { fechaYHoraParaMostrar } from "../../../../../src/primitivas/tiempo/inst
 import { formatearImporte } from "../../patrones/formato-fiscal";
 import { datosDelIngreso } from "../caja/modelo-de-la-caja";
 import { nombreDelTipo } from "../caja/modelo-de-medios-de-pago";
+import { armarElVinculo, type Vinculo } from "../cuenta-corriente/modelo-de-referencias";
 
 export type CobroVisto = Readonly<{
   cobroId: string;
@@ -23,6 +24,8 @@ export type CobroVisto = Readonly<{
   ingreso: string | null;
   /** «Ticket N.º X» de cada ticket del cobro; `href` solo para quien puede verlos. */
   tickets: readonly Readonly<{ id: string; rotulo: string; href: string | null }>[];
+  /** Las facturas a cuenta que pagó; `href` solo para quien puede verlas. */
+  facturas: readonly Vinculo[];
   corregidoPor: string | null;
   motivo: string | null;
 }>;
@@ -77,6 +80,7 @@ export function armarElCobro(
       rotulo: texto({}, "ventas.ticket.numero", { numero: String(t.numero) }),
       href: t.enlace ? `/ventas/tickets-del-dia/${t.id}` : null,
     })),
+    facturas: c.facturas.map(armarElVinculo),
     corregidoPor:
       c.ultimaCorreccion === null
         ? null

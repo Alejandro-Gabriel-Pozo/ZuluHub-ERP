@@ -356,6 +356,21 @@
       "decision": "DEC-CCL-027"
     }
   },
+  "cuenta_corriente.movimiento.cubre": {
+    "porDefecto": "Cubre:",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-CCL-061"
+    }
+  },
+  "cuenta_corriente.movimiento.quedo_a_favor": {
+    "porDefecto": "Quedó a favor {importe}",
+    "marcadores": ["importe"],
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-CCL-061"
+    }
+  },
   "cuenta_corriente.factura.titulo": {
     "porDefecto": "Cuenta corriente",
     "usos": [
