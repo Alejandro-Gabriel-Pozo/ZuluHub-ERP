@@ -22,6 +22,7 @@ import { CLAVES_DE_ERRORES_DE_COMPRAS, type CodigoDeCompras } from "./respuesta-
 import { CLAVES_DE_ERRORES_DE_RESERVAS, type CodigoDeReservas } from "./respuesta-de-reservas";
 import { CLAVES_DE_ERRORES_DE_SALON, type CodigoDeSalon } from "./respuesta-de-salon";
 import { CLAVES_DE_ERRORES_DE_VENTAS, type CodigoDeVentas } from "./respuesta-de-ventas";
+import { NOMBRES_DE_PERMISO_PUBLICOS } from "./respuesta-de-ventas";
 import { CLAVES_DE_ERRORES_DE_USUARIOS, type CodigoDeUsuarios } from "./respuesta-de-usuarios";
 import { CLAVES_DE_ERRORES_FISCALES, type CodigoFiscal } from "./respuesta-fiscal";
 
@@ -270,6 +271,8 @@ function esFechaPublica(valor: unknown): valor is string {
 }
 
 function esParametroValido(nombre: string, valor: unknown): valor is string {
+  // El nombre de un permiso es de una lista cerrada, nunca texto libre.
+  if (nombre === "permiso") return NOMBRES_DE_PERMISO_PUBLICOS.includes(valor as string);
   if (PARAMETROS_QUE_SON_FECHA.includes(nombre)) return esFechaPublica(valor);
   if (PARAMETROS_QUE_SON_POSICION.includes(nombre)) return esPosicionPublica(valor);
   if (nombre === "saldo") return typeof valor === "string" && FORMA_DE_SALDO.test(valor);
