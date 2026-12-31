@@ -9,7 +9,6 @@ import { CampoImporte } from "../../../componentes/CampoImporte";
 import { CampoNumero } from "../../../componentes/CampoNumero";
 import { Selector } from "../../../componentes/Selector";
 import { formatearImporte } from "../../../patrones/formato-fiscal";
-import { ErrorDelDetalle } from "../../../patrones/ErrorDelDetalle";
 import { Texto } from "../../../primitivas/Texto";
 import { CamposEnDolares } from "../CamposEnDolares.cliente";
 import { CamposDelIvaImpreso } from "../CamposDelIvaImpreso.cliente";
@@ -38,6 +37,7 @@ import {
 } from "./modelo-de-nuevo-gasto";
 import type { TextosDeGastos } from "./textos-de-gastos";
 import { FormaDelReparto } from "./FormaDelReparto";
+import { AvisoDelReparto } from "./AvisoDelReparto";
 import estilos from "../nueva/NuevaCompra.module.css";
 import {
   SelectorDePuntoDeVenta,
@@ -291,7 +291,7 @@ export function BloqueDeGasto({
         >
           {deGastos.agregarRubro}
         </Boton>
-        {errorDeRubros === null ? null : <ErrorDelDetalle error={errorDeRubros} />}
+        {errorDeRubros === null ? null : <AvisoDelReparto error={errorDeRubros} />}
         <CamposDePercepciones
           valor={gasto.percepciones}
           alCambiar={(percepciones) => {
@@ -368,7 +368,7 @@ export function BloqueDeGasto({
           }}
           regla={REGLA_DE_PORCENTAJE_DE_LA_PARTE}
         />
-        {errorDeSucursales === null ? null : <ErrorDelDetalle error={errorDeSucursales} />}
+        {errorDeSucursales === null ? null : <AvisoDelReparto error={errorDeSucursales} />}
       </fieldset>
     </>
   );

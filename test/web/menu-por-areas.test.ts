@@ -734,6 +734,15 @@ describe("la tabla real: lo declarado por pantalla", () => {
         "/configuracion-fiscal",
         "fiscal.pantalla.config_titulo",
       ],
+      [
+        "configuracion",
+        "cuenta",
+        "empresa",
+        "reservas",
+        "reservas.configurar_cobro_de_senas",
+        "/configuracion",
+        "configuracion.titulo",
+      ],
       ["cajas", "cuenta", "empresa", "caja", "cajas.editar", "/caja/cajas", "caja.cajas.titulo"],
       [
         "medios-de-pago",
@@ -1048,6 +1057,7 @@ describe("las claves de las filas salen de la tabla (E-5)", () => {
     "libro-iva-compras",
     "gasto-por-rubro",
     "configuracion-fiscal",
+    "configuracion",
     "cajas",
     "medios-de-pago",
     "cuentas-de-cobro",

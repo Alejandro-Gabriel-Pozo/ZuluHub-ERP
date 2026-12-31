@@ -69,6 +69,8 @@ export const PERMISOS_DE_RESERVAS = {
   "estadias.habilitar_consumos": ["GERENTE", "ADMINISTRADOR"],
   // Cobrar la seña de una estadía (acta A-94, punto 10): recepción u operador, gerente y administrador, delegable. Además exige el permiso de Caja.
   "reservas.registrar_cobro": ["GERENTE", "ADMINISTRADOR", "OPERADOR"],
+  // Encender el cobro de señas de la empresa: el gerente (DEC-RES-137), delegable.
+  "reservas.configurar_cobro_de_senas": ["GERENTE"],
 } as const satisfies Record<
   keyof (typeof CATALOGO_DE_MODULOS)["reservas"]["acciones"],
   readonly RolDeEmpresa[]
