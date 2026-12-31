@@ -240,6 +240,86 @@
       "decision": "DEC-CAJ-174"
     }
   },
+  "caja.conteo.declarar": {
+    "porDefecto": "Confirmar conteo",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/caja/FormularioDeCierre.cliente.tsx",
+        "nombre": "FormularioDeCierre"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAJ-152"
+    }
+  },
+  "caja.conteo.volver_a_contar": {
+    "porDefecto": "Volver a contar",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/caja/FormularioDeCierre.cliente.tsx",
+        "nombre": "FormularioDeCierre"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAJ-152"
+    }
+  },
+  "caja.conteo.falta": {
+    "porDefecto": "Falta contar: {medio}",
+    "marcadores": ["medio"],
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/caja/FormularioDeCierre.cliente.tsx",
+        "nombre": "FormularioDeCierre"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAJ-185"
+    }
+  },
+  "caja.error.sin_conteo_declarado": {
+    "porDefecto": "Tocá «Confirmar conteo» antes de cerrar la caja.",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "src/composicion/errores-de-caja.ts",
+        "nombre": "traducirErrorDeCaja"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAJ-185"
+    }
+  },
+  "caja.error.conteo_cambio": {
+    "porDefecto": "Los datos cambiaron mientras los mirabas. Actualizá la pantalla e intentá de nuevo.",
+    "largoMaximo": 120,
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "src/composicion/errores-de-caja.ts",
+        "nombre": "traducirErrorDeCaja"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAJ-185"
+    }
+  },
+  "caja.error.efectivo_negativo_a_ciegas": {
+    "porDefecto": "La caja va a quedar en negativo en efectivo",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "src/composicion/errores-de-caja.ts",
+        "nombre": "traducirErrorDeCaja"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAJ-185"
+    }
+  },
   "caja.fuerte.titulo": {
     "porDefecto": "Caja fuerte",
     "usos": [

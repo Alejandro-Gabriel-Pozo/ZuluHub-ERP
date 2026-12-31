@@ -1,4 +1,5 @@
 import { TEXTOS_DE_LA_DIFERENCIA_DEL_ARQUEO } from "./textos-de-la-diferencia-del-arqueo";
+import { TEXTOS_DEL_CONTEO_CIEGO } from "./textos-del-conteo-ciego";
 import { TEXTOS_DEL_EFECTIVO_NEGATIVO } from "./textos-del-efectivo-negativo";
 import { TEXTOS_DE_CAJA_FUERTE } from "./textos-de-caja-fuerte";
 import { TEXTOS_DE_INGRESO_DE_DINERO } from "./textos-de-ingreso-de-dinero";
@@ -122,6 +123,7 @@ export const TEXTOS_DE_CAJA = {
   ...TEXTOS_DEL_TOPE_DE_DEVOLUCION,
   ...TEXTOS_DE_LA_DIFERENCIA_DEL_ARQUEO,
   ...TEXTOS_DEL_EFECTIVO_NEGATIVO,
+  ...TEXTOS_DEL_CONTEO_CIEGO,
   // DEC-CAJ-100 / DEC-CAJ-103 (aprobado por el dueño el 05/12/2026, «mensaje por motivo corregible»): una salida en efectivo, o una devolución en efectivo, que dejaría la caja por debajo de cero.
   ...TEXTOS_DE_CAJA_FUERTE,
   ...TEXTOS_DE_MOVIMIENTOS_DE_CAJA,

@@ -241,7 +241,7 @@ describe.skipIf(base === null)("arqueo exacto y corte de día", () => {
 
             const lineas = Object.fromEntries(cierre.valor.arqueo.map((l) => [l.medioDePagoId, l]));
             const delEfectivo = lineas[medios.efectivo];
-            expect(delEfectivo?.esperado.monto).toBe(textoDe(esperado.efectivo));
+            expect(delEfectivo?.esperado?.monto).toBe(textoDe(esperado.efectivo));
             expect(delEfectivo?.contado?.monto).toBe(textoDe(contadoEfectivo));
             expect(delEfectivo?.contadoMonedas?.monto).toBe(textoDe(monedas));
             expect(delEfectivo?.diferencia?.monto).toBe(
@@ -250,7 +250,7 @@ describe.skipIf(base === null)("arqueo exacto y corte de día", () => {
             for (const nombre of usados) {
               if (nombre === "efectivo") continue;
               const linea = lineas[medios[nombre]];
-              expect(linea?.esperado.monto, nombre).toBe(textoDe(esperado[nombre]));
+              expect(linea?.esperado?.monto, nombre).toBe(textoDe(esperado[nombre]));
               const declarada = otros.find((o) => o.nombre === nombre);
               if (declarada === undefined) {
                 expect(linea).toMatchObject({ conforme: true, contado: null, diferencia: null });
@@ -272,7 +272,7 @@ describe.skipIf(base === null)("arqueo exacto y corte de día", () => {
             expect(guardadas).toHaveLength(usados.size);
             for (const g of guardadas) {
               const linea = lineas[g.medio_de_pago_id];
-              expect(g.esperado).toBe(linea?.esperado.monto);
+              expect(g.esperado).toBe(linea?.esperado?.monto);
               expect(g.contado).toBe(linea?.contado?.monto ?? null);
               expect(g.diferencia).toBe(linea?.diferencia?.monto ?? null);
             }
@@ -284,7 +284,7 @@ describe.skipIf(base === null)("arqueo exacto y corte de día", () => {
               )
             )[0]?.t;
             const sumaDeLineas = cierre.valor.arqueo.reduce(
-              (suma, l) => suma + BigInt(l.esperado.monto.replace(".", "")),
+              (suma, l) => suma + BigInt(l.esperado?.monto.replace(".", "")),
               0n,
             );
             expect(total).toBe(textoDe(sumaDeLineas));
@@ -317,7 +317,7 @@ describe.skipIf(base === null)("arqueo exacto y corte de día", () => {
       }
       const resumen = await consultas().resumenDeSesion(ctxEn(m, 1, 10), { sesionId: sesion });
       // 0.10 + 0.20 + 999999999.99 + 0.01 = 1000000000.30, sin 0.30000000000000004 ni pérdida de centavos.
-      expect(resumen.ok && resumen.valor.lineas.map((l) => l.esperado.monto)).toEqual([
+      expect(resumen.ok && resumen.valor.lineas.map((l) => l.esperado?.monto)).toEqual([
         "1000000000.30",
       ]);
       const cierre = await casos().cerrarSesion(ctxEn(m, 1, 20), {

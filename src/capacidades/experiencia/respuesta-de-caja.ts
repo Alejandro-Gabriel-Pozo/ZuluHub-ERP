@@ -18,9 +18,13 @@ export const CLAVES_DE_ERRORES_DE_CAJA = {
   CAJA_SERVICIO_ABIERTO: "caja.error.servicio_abierto",
   // DEC-CAJ-170: cerrar con diferencia pide decir por qué.
   CAJA_FALTA_EXPLICAR_LA_DIFERENCIA: "caja.error.falta_explicar_la_diferencia",
+  // Conteo ciego (DEC-AUD-015): cerrar exige confirmar lo contado, y lo confirmado tiene que ser lo que se cierra.
+  CAJA_FALTA_CONFIRMAR_EL_CONTEO: "caja.error.sin_conteo_declarado",
+  CAJA_CONTEO_CAMBIO: "caja.error.conteo_cambio",
   CAJA_SIN_EFECTIVO_SUFICIENTE: "caja.error.sin_efectivo_suficiente",
   // C10 (dueño, 29/12): la caja quedaría bajo cero; la pantalla ofrece «Registrar igual».
   CAJA_EFECTIVO_NEGATIVO_AVISA: "caja.error.efectivo_negativo_avisa",
+  CAJA_EFECTIVO_NEGATIVO_A_CIEGAS: "caja.error.efectivo_negativo_a_ciegas",
   // DEC-CAJ-147: el movimiento es de un pago o reintegro de proveedor vigente.
   CAJA_SE_ANULA_EN_COMPRAS: "caja.error.se_anula_en_compras",
   CAJA_FUERTE_SIN_SALDO_SUFICIENTE: "caja.fuerte.error.sin_saldo",

@@ -24,6 +24,9 @@ describe("códigos públicos de la configuración de caja", () => {
       CAJA_DEVOLUCION_REQUIERE_NOTA_DE_CREDITO: "caja.error.devolucion_requiere_nota_de_credito",
       CAJA_DEVOLUCION_SUPERA_EL_TOPE: "caja.error.devolucion_supera_el_tope",
       CAJA_EFECTIVO_NEGATIVO_AVISA: "caja.error.efectivo_negativo_avisa",
+      CAJA_EFECTIVO_NEGATIVO_A_CIEGAS: "caja.error.efectivo_negativo_a_ciegas",
+      CAJA_FALTA_CONFIRMAR_EL_CONTEO: "caja.error.sin_conteo_declarado",
+      CAJA_CONTEO_CAMBIO: "caja.error.conteo_cambio",
       CAJA_INGRESO_SIN_IDENTIFICAR: "caja.salida.sin_identificar",
     });
     // Texto literal del dueño (28/12/2026, DEC-CAJ-151).
