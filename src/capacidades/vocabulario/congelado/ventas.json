@@ -692,6 +692,20 @@
       "decision": "DEC-VEN-120"
     }
   },
+  "ventas.error.devolucion_previa_por_otro_medio": {
+    "porDefecto": "Ya se devolvió una parte por otro medio. Devolvé el resto con «Devolver», en la ficha del ticket, y después anulalo.",
+    "largoMaximo": 160,
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "src/composicion/errores-de-cobrar.ts",
+        "nombre": "traducirErrorDeCobrar"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-VEN-195"
+    }
+  },
   "ventas.ticket.motivo": {
     "porDefecto": "Motivo"
   },
@@ -847,20 +861,6 @@
     ],
     "fuente": {
       "decision": "DEC-PAN-122"
-    }
-  },
-  "ventas.error.devolucion_previa_por_otro_medio": {
-    "porDefecto": "Ya se devolvió una parte por otro medio. Devolvé el resto con «Devolver», en la ficha del ticket, y después anulalo.",
-    "largoMaximo": 160,
-    "usos": [
-      {
-        "como": "FUNCION",
-        "archivo": "src/composicion/errores-de-cobrar.ts",
-        "nombre": "traducirErrorDeCobrar"
-      }
-    ],
-    "fuente": {
-      "decision": "DEC-VEN-195"
     }
   },
   "ventas.error.cobro_en_factura_cargada": {
