@@ -121,10 +121,18 @@ export function PantallaDeFichaDeCompra({
               )}
             </div>
           ))}
-          {f.anularPagoId !== null && accionDeAnularPago !== undefined ? (
+          {f.pagoParaLaHoja !== null && accionDeAnularPago !== undefined ? (
+            // Montada aunque ya no se ofrezca: un rechazo (otro anuló, se perdió el permiso) se sigue viendo.
             <HojaDeAnularPago
-              accion={accionDeAnularPago(f.anularPagoId)}
+              key={f.pagoParaLaHoja}
+              accion={accionDeAnularPago(f.pagoParaLaHoja)}
+              sinAbrir={f.anularPagoId === null}
               textos={{
+                devolverElegirCaja: textos.devolverElegirCaja,
+                devolverSinCajas: textos.devolverSinCajas,
+                devolverOtraCaja: textos.devolverOtraCaja,
+                cajaDondeEntra: textos.cajaDondeEntra,
+                sinElegir: textos.sinElegir,
                 anular: textos.anular,
                 motivo: textos.motivo,
                 cancelar: textos.cancelar,

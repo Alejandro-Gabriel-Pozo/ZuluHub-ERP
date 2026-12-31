@@ -18,6 +18,7 @@ export type DependenciasDePedidosDePagoWeb = Readonly<{
     ReturnType<Web["casosDeUsoDeCompras"]>,
     | "cerrarPedidoDePago"
     | "reenviarPedidoDePago"
+    | "marcarPedidoPorOtroMedio"
     | "enviarDatosDeTransferencia"
     | "reintentarAvisoDeCambio"
   >;
@@ -35,7 +36,7 @@ export type PedidoParaLaLista = Readonly<{
   proveedor: string | null;
   total: string;
   registradoEn: string;
-  correo: "ENVIADO" | "EN_COLA" | "FALLO" | "REBOTADO";
+  correo: "ENVIADO" | "EN_COLA" | "FALLO" | "REBOTADO" | "SIN_ENVIAR" | "OTRO_MEDIO";
   numeroDeEnvio: number;
   paraResolver: boolean;
   anulado: boolean;
@@ -44,6 +45,7 @@ export type PedidoParaLaLista = Readonly<{
 
 export type PedidoParaLaFicha = PedidoParaLaLista &
   Readonly<{
+    proveedorId: string;
     nota: string | null;
     motivoDeAnulacion: string | null;
     facturas: readonly Readonly<{
@@ -56,6 +58,7 @@ export type PedidoParaLaFicha = PedidoParaLaLista &
     }>[];
     pagadas: Readonly<{ n: number; de: number }> | null;
     faltanLosDatos: boolean;
+    actualizable: boolean;
     /** El primer renglón de cada aviso, con las mismas palabras del mail. */
     avisos: readonly Readonly<{
       avisoId: string;
@@ -77,7 +80,7 @@ type DeLaConsulta = Readonly<{
   proveedorNombre: string | null;
   total: string;
   registradoEn: string;
-  correo: "ENVIADO" | "EN_COLA" | "FALLO" | "REBOTADO";
+  correo: "ENVIADO" | "EN_COLA" | "FALLO" | "REBOTADO" | "SIN_ENVIAR" | "OTRO_MEDIO";
   numeroDeEnvio: number;
   paraResolver: boolean;
   anulado: boolean;
@@ -124,9 +127,11 @@ export function fichaDelPedidoDePago(
     (entrada) => d.consultas().obtenerPedidoDePago(contexto, entrada),
     (p) => ({
       ...aLaLista(p),
+      proveedorId: p.proveedorId,
       nota: p.nota,
       motivoDeAnulacion: p.motivoDeAnulacion,
       faltanLosDatos: p.faltanLosDatos,
+      actualizable: p.actualizable,
       pagadas: p.pagadas,
       avisos: p.avisos.map((a) => ({
         avisoId: a.avisoId,
@@ -189,6 +194,21 @@ export function reenviarElPedidoDePago(
     crudo,
     (entrada) => leer(formaDeReenviar, entrada),
     (entrada) => d.casosDeUso().reenviarPedidoDePago(contexto, entrada),
+    (salida) => ({ yaEstaba: salida.yaExistia }),
+  );
+}
+
+/** «Marcar enviado por otro medio» (DEC-COM-276). Tocar dos veces deja una sola marca. */
+export function marcarElPedidoPorOtroMedio(
+  d: DependenciasDePedidosDePagoWeb,
+  contexto: ContextoOperativo,
+  crudo: unknown,
+): Promise<Respuesta<Readonly<{ yaEstaba: boolean }>>> {
+  return accionDeCompras(
+    d.respuesta,
+    crudo,
+    (entrada) => leer(z.strictObject({ pedidoId: identificador }), entrada),
+    (entrada) => d.casosDeUso().marcarPedidoPorOtroMedio(contexto, entrada),
     (salida) => ({ yaEstaba: salida.yaExistia }),
   );
 }

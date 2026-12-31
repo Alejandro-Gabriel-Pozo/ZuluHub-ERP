@@ -26,6 +26,7 @@ const mov = (c: Record<string, unknown> = {}) => ({
   clase: "ENTRADA",
   motivo: "COMPRA",
   hechoEn: "2026-11-25T15:30:00.000Z",
+  registradoConFechaPasada: null,
   quien: "ana@ejemplo.com",
   nombre: "Harina",
   unidadId: "KILOGRAMO",
@@ -35,8 +36,9 @@ const mov = (c: Record<string, unknown> = {}) => ({
   ...c,
 });
 const armar = (movimientos: readonly ReturnType<typeof mov>[], siguiente: string | null = null) =>
-  armarLosMovimientos({ depositos: D, depositoId: "d2", movimientos, siguiente }, (clave) =>
-    texto({}, clave),
+  armarLosMovimientos(
+    { depositos: D, depositoId: "d2", movimientos, siguiente, ocultos: [] },
+    (clave) => texto({}, clave),
   );
 
 describe("la dirección de las pantallas de lectura", () => {

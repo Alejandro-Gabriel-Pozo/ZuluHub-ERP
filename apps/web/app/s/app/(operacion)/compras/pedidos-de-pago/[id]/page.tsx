@@ -8,7 +8,11 @@ import {
 import { BotonDeReenviarPedido } from "../../../../../../../ui/plantillas/compras/pedidos-de-pago/BotonDeReenviarPedido.cliente";
 import { puedeElegirElDestinatario } from "../../../../../../../servidor/pedir-pago";
 import { EnlaceDeAccion } from "../../../../../../../ui/componentes/EnlaceDeAccion";
-import { RUTA_DEL_DESTINATARIO_DE_PEDIDOS } from "../../../../../../../ui/plantillas/compras/rutas-de-compras";
+import {
+  RUTA_DEL_DESTINATARIO_DE_PEDIDOS,
+  rutaParaActualizarElPedido,
+  rutaDelPdfDelPedido,
+} from "../../../../../../../ui/plantillas/compras/rutas-de-compras";
 import { ErrorDelDetalle } from "../../../../../../../ui/patrones/ErrorDelDetalle";
 import { HojaDeAnularPedido } from "../../../../../../../ui/plantillas/compras/pedidos-de-pago/HojaDeAnularPedido.cliente";
 import { HojaDeCerrarPedido } from "../../../../../../../ui/plantillas/compras/pedidos-de-pago/HojaDeCerrarPedido.cliente";
@@ -17,6 +21,7 @@ import { textosDePedidos } from "../../../../../../../ui/plantillas/compras/pedi
 import {
   anularPedidoDesdeSuFichaAccion,
   cerrarPedidoAccion,
+  marcarPorOtroMedioAccion,
   enviarDatosDeTransferenciaAccion,
   reenviarPedidoAccion,
   reintentarAvisoAccion,
@@ -40,10 +45,21 @@ export default async function PaginaDelPedidoDePago({
       const reenviar =
         correo === "REBOTADO" && !anulado && !cerrado && (await puedeReenviarPedidos(contexto));
       const enviarDatos =
-        pedido.dato.faltanLosDatos && !anulado && !cerrado && (await puedeEnviarLosDatos(contexto));
+        pedido.dato.faltanLosDatos &&
+        !anulado &&
+        !cerrado &&
+        correo !== "OTRO_MEDIO" &&
+        (await puedeEnviarLosDatos(contexto));
       const reintentarAvisos = await puedeReenviarPedidos(contexto);
+      // Lo que el sistema no manda (sin correo, o el correo falló) se baja y se marca a mano; bajarlo sirve siempre que no esté anulado.
+      const puedeMandarAMano = !anulado && reintentarAvisos;
+      const marcar = puedeMandarAMano && (correo === "SIN_ENVIAR" || correo === "FALLO");
       // Se anula lo que no llegó o no se puede pagar así (la cuenta que salió tiene un problema o la reemplazaron): libera sus facturas para volver a pedir.
-      const anulable = !anulado && (correo === "FALLO" || correo === "REBOTADO" || paraResolver);
+      const anulable =
+        !anulado &&
+        (correo === "FALLO" || correo === "REBOTADO" || correo === "SIN_ENVIAR" || paraResolver);
+      // El correo no salió porque después se pagó algo (DEC-COM-282): se ofrece rehacerlo con el importe al día. El servidor vuelve a decidir.
+      const actualizable = puede && reintentarAvisos && pedido.dato.actualizable;
       return conTitulo(
         pedido.dato.etiqueta,
         <PantallaDeDetalleDePedido
@@ -62,6 +78,22 @@ export default async function PaginaDelPedidoDePago({
           }
           acciones={
             <>
+              {puedeMandarAMano ? (
+                <EnlaceDeAccion href={rutaDelPdfDelPedido(id)} variante="secundaria">
+                  {textos.descargar}
+                </EnlaceDeAccion>
+              ) : null}
+              {actualizable ? (
+                <EnlaceDeAccion href={rutaParaActualizarElPedido(pedido.dato.proveedorId, id)}>
+                  {textos.actualizarElImporte}
+                </EnlaceDeAccion>
+              ) : null}
+              {marcar ? (
+                <BotonDeReenviarPedido
+                  accion={marcarPorOtroMedioAccion.bind(null, id)}
+                  texto={textos.marcarPorOtroMedio}
+                />
+              ) : null}
               {enviarDatos ? (
                 <BotonDeReenviarPedido
                   accion={enviarDatosDeTransferenciaAccion.bind(null, id)}

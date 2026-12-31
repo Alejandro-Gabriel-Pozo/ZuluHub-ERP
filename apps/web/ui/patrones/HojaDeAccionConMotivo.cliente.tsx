@@ -40,6 +40,10 @@ export type PropsDeHojaDeAccionConMotivo<R extends ResultadoDeHoja> = Readonly<{
   campo: (campo: CampoDelMotivo) => ReactNode;
   /** Un enlace o botón junto al error (p. ej. «Corregir»); `undefined` no lleva. */
   accionDelError?: ((resultado: Extract<R, { estado: "ERROR" }>) => ReactNode) | undefined;
+  /** Lo que se muestra en lugar del error de un rechazo que la hoja sabe resolver (p. ej. elegir una caja); `undefined` muestra el error. */
+  enLugarDelError?: ((resultado: ResultadoDeHoja) => ReactNode | undefined) | undefined;
+  /** Como `incompleto`, pero según el resultado a la vista. */
+  incompletoSegun?: ((resultado: ResultadoDeHoja) => boolean) | undefined;
   /** `peligro` (anular): abre y confirma en rojo. `neutro` (cancelar una orden): abre secundario y confirma primario. */
   tono?: "peligro" | "neutro";
   /** El botón que abre, si no va con el color del tono: en una fila de una lista abre secundario y el rojo queda en la hoja. */
@@ -52,6 +56,10 @@ export type PropsDeHojaDeAccionConMotivo<R extends ResultadoDeHoja> = Readonly<{
   proposito?: PropositoDeSuperposicion;
   /** Lo que se dice sin conexión; si se pasa, la confirmación sale apagada sin conexión (no hay modo sin conexión). */
   sinConexion?: string | undefined;
+  /** Falta algo del campo de quien usa la hoja: la confirmación sale apagada. */
+  incompleto?: boolean | undefined;
+  /** Se puede confirmar sin motivo (confirmar lo que propone el sistema). El servidor decide si hacía falta. */
+  motivoOpcional?: boolean | undefined;
   /**
    * El resultado que es un aviso que se confirma con el mismo botón (p. ej. «el stock queda en negativo»): al aparecer, la hoja no atiende nada durante medio segundo (tampoco «Cancelar» ni cerrar) y al cerrarla se olvida, así que reabrirla arranca sin aviso.
    */
@@ -74,11 +82,15 @@ export function HojaDeAccionConMotivo<R extends ResultadoDeHoja>({
   textos,
   campo,
   accionDelError,
+  enLugarDelError,
+  incompletoSegun,
   tono = "peligro",
   varianteDeAbrir,
   sinAbrir,
   proposito = "editar",
   sinConexion,
+  motivoOpcional,
+  incompleto,
   esUnAvisoQueConfirma,
 }: PropsDeHojaDeAccionConMotivo<R>) {
   const router = useRouter();
@@ -129,7 +141,11 @@ export function HojaDeAccionConMotivo<R extends ResultadoDeHoja>({
     setMotivo("");
   }
 
-  const apagada = motivo.trim() === "" || (sinConexion !== undefined && !enLinea);
+  const apagada =
+    incompleto === true ||
+    incompletoSegun?.(resultado) === true ||
+    (motivoOpcional !== true && motivo.trim() === "") ||
+    (sinConexion !== undefined && !enLinea);
   return (
     <>
       {sinAbrir === true ? null : (
@@ -160,12 +176,14 @@ export function HojaDeAccionConMotivo<R extends ResultadoDeHoja>({
           <ProveedorDeEnvioDeFormulario value={enviando}>
             <Pila separacion={3}>
               {campo({ valor: motivo, alCambiar: setMotivo })}
-              {resultado.estado === "ERROR" ? (
-                <ErrorDeRespuesta
-                  error={resultado.error}
-                  accion={accionDelError?.(resultado as Extract<R, { estado: "ERROR" }>)}
-                />
-              ) : null}
+              {resultado.estado === "ERROR"
+                ? (enLugarDelError?.(resultado) ?? (
+                    <ErrorDeRespuesta
+                      error={resultado.error}
+                      accion={accionDelError?.(resultado as Extract<R, { estado: "ERROR" }>)}
+                    />
+                  ))
+                : null}
               {sinConexion === undefined || enLinea ? null : (
                 <Texto variante="suave">{sinConexion}</Texto>
               )}

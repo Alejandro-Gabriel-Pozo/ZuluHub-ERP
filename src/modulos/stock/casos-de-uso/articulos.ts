@@ -5,6 +5,7 @@ import { seControlaStockLaClase, seProduceLaClase } from "../../catalogo/publico
 import { esUuid } from "../persistencia/filas";
 import { autorizar, exigirAlcanceTotal, traducir } from "./comun";
 import type { DependenciasDeStock } from "./contrato";
+import { asegurarDepositoDeVentaEnTx } from "./deposito-de-venta";
 import type { ErrorDeStock } from "./errores";
 
 type R<S> = Resultado<S, ErrorDeStock>;
@@ -28,6 +29,7 @@ export type SalidaDeDejarDeControlar = Readonly<{ yaEstaba: boolean }>;
  * el insumo y la reventa se controlan (`CLASE_NO_CONTROLABLE`): lo impone la base, una sola vez, y el caso de uso traduce el error. Si el
  * producto ya tuvo artículo y se dejó de controlar, se reactiva el MISMO (su libro sigue). Repetición (`YA_ESTABA`): ya controlado devuelve
  * `yaExistia` sin escribir ni auditar.
+ * Al empezar a controlar, toda sucursal abierta sin ningún depósito recibe el «De venta» (`asegurarDepositoDeVentaEnTx`), en la misma transacción.
  *
  * Stock propio de un elaborado o vendible (E6, D94): solo con la perilla `produccion` y una receta vigente; la venta pasa a descontar ese artículo y no sus ingredientes.
  * Si hay cuentas abiertas con ese plato (PRO-D1, condición del dueño sobre DEC-PRO-001), al cerrarse descontarán el plato y no sus ingredientes: sin la confirmación de la persona
@@ -101,6 +103,9 @@ export function armarControlarArticulo(dependencias: DependenciasDeStock) {
               })
             : await tx.articulosDeStock.cambiarActivo(empresaId, existente.id, true);
         if (articulo === null) throw new Error("el artículo bloqueado desapareció");
+        for (const sucursal of await tx.sucursales.listarActivas(empresaId)) {
+          await asegurarDepositoDeVentaEnTx(tx, contexto, sucursal.id);
+        }
         await tx.auditoria.registrar({
           empresaId,
           actorPersonaId: contexto.personaId,

@@ -54,6 +54,8 @@ describe("los textos de producción, receta y lotes", () => {
       "Diferencia de la tanda",
       "Más de lo esperado",
       "Escribí cuánto quedó, con el 0 si no queda nada, o elegí «No sé».",
+      // Anular con el lote ya usado (DEC-PRO-116).
+      "De ese lote ya se usó una parte y la orden no se puede anular. Quien administra el stock puede corregir la diferencia con un ajuste.",
       "Cargá lo que quedó en la unidad del producto.",
       // produccion.html, textos sin fila en «Textos aprobados» aceptados por delegación (DEC-0555).
       "Todas",

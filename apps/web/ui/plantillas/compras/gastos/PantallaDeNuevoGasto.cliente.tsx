@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Respuesta } from "../../../../../../src/capacidades/experiencia/respuesta";
 import { Aviso } from "../../../componentes/Aviso";
 import {
@@ -138,6 +138,22 @@ export function PantallaDeNuevoGasto({
     envio.reiniciar();
   };
 
+  // Un solo rechazo a la vez (el del envío o, si no, el de la cuenta) y en un solo lugar: junto a los rubros, junto a las sucursales o abajo.
+  const error = estado.tipo === "rechazado" ? conElImporteEnPesos(estado.rechazo) : cuentas.error;
+  const errorDeRubros = error?.campo === "rubros" ? error : null;
+  const errorDeSucursales =
+    errorDeRubros === null && error?.codigo === "COMPRAS_GASTO_IMPUTACION_INVALIDA" ? error : null;
+
+  // Al rechazar «Guardar», el aviso de los porcentajes puede quedar arriba de lo que se ve en el celular: se llevan la vista y el foco hasta él. No al cotizar mientras se escribe.
+  const pantalla = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (estado.tipo !== "rechazado") return;
+    const aviso = pantalla.current?.querySelector<HTMLElement>("[data-aviso-del-reparto]");
+    aviso?.scrollIntoView({ block: "center" });
+    // El foco también va al aviso: se quedaba en «Guardar», que ya no está a la vista.
+    aviso?.focus({ preventScroll: true });
+  }, [estado]);
+
   const opcionesDeProveedor = (proveedores.dato ?? []).map((p) => ({
     valor: p.id,
     etiqueta: p.nombre,
@@ -160,7 +176,7 @@ export function PantallaDeNuevoGasto({
     );
 
   return (
-    <div className={estilos["pantalla"]}>
+    <div className={estilos["pantalla"]} ref={pantalla}>
       <AvisoDeCambiosSinGuardar hayCambios={sinGuardar} />
       <div className={estilos["proveedor"]}>
         <BuscadorEnLista
@@ -214,14 +230,13 @@ export function PantallaDeNuevoGasto({
         deGastos={deGastos}
         hoy={hoy}
         deshabilitado={!editable}
+        errorDeRubros={errorDeRubros}
+        errorDeSucursales={errorDeSucursales}
       />
 
-      {estado.tipo === "rechazado" ? (
-        <ErrorDelDetalle error={conElImporteEnPesos(estado.rechazo)} />
-      ) : null}
-      {estado.tipo !== "rechazado" && cuentas.error !== null ? (
-        <ErrorDelDetalle error={cuentas.error} />
-      ) : null}
+      {error === null || errorDeRubros !== null || errorDeSucursales !== null ? null : (
+        <ErrorDelDetalle error={error} />
+      )}
       {incierto ? (
         <Aviso
           tono="aviso"

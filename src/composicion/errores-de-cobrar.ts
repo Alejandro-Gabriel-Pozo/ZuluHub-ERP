@@ -16,6 +16,7 @@ import {
   type DependenciasDeRespuesta,
 } from "./a-respuesta";
 import type { ErrorDeEntrada } from "./entradas-de-facturacion";
+import { rechazoDeCortesia } from "./rechazo-de-cortesia";
 
 /**
  * De un error de cobrar o anular en el mostrador al código público que sale a la pantalla (ADR-016). Regla del dueño (2026-10-30, «mensaje genérico antes
@@ -63,6 +64,7 @@ const CODIGO_DE_COBRO_CORREGIBLE = {
   SIN_SESION_ABIERTA: "VENTAS_CAJA_CERRADA",
   CAJA_EN_CIERRE: "VENTAS_CAJA_EN_CIERRE",
   TICKET_ANULADO: "VENTAS_TICKET_YA_ANULADO",
+  CUENTA_MOSTRADA_CON_IMPORTE: "VENTAS_CUENTA_MOSTRADA_CON_IMPORTE",
   TICKET_EN_FACTURA_CARGADA: "VENTAS_TICKET_EN_FACTURA_CARGADA",
   VENTA_CON_PAGOS_EN_CUENTA: "VENTAS_VENTA_CON_PAGOS_EN_CUENTA",
   // El informe de anulaciones: los filtros que la persona puede corregir.
@@ -71,6 +73,7 @@ const CODIGO_DE_COBRO_CORREGIBLE = {
   PERIODO_INVERTIDO: "VENTAS_PERIODO_INVERTIDO",
   PERIODO_DEMASIADO_LARGO: "VENTAS_PERIODO_DEMASIADO_LARGO",
   DEMASIADAS_ANULACIONES: "VENTAS_DEMASIADAS_ANULACIONES",
+  DEMASIADAS_CORTESIAS: "VENTAS_DEMASIADAS_CORTESIAS",
   ANULACION_DE_VENTA_COMPENSADA: "VENTAS_VENTA_COMPENSADA",
   // «Cobrar deuda»: lo marcado ya no está, o lo que se quiere cobrar supera lo que hoy se debe (la pantalla no deja pasarse: si llega, la deuda cambió).
   DEUDA_CAMBIO: "VENTAS_DEUDA_CAMBIO",
@@ -102,6 +105,7 @@ export function traducirErrorDeCobrar(error: unknown): unknown {
   // Con el día en cierre o cerrado: los dos avisos aprobados (CD-4), no el genérico.
   const delDia = codigoDeJornada(error);
   if (delDia !== null) return { codigo: delDia };
+  if (error === "SIN_PERMISO_DE_CORTESIA") return rechazoDeCortesia();
   // La caja sin abrir o en cierre al cobrar, y el ticket ya anulado (DEC-PAN-122): cada uno dice qué hacer. El `cajaId` y la sesión del error no salen.
   const delCobro = motivoDeCobroCorregible(error);
   if (delCobro !== null) return { codigo: delCobro };
@@ -130,6 +134,8 @@ export function traducirErrorDeCobrar(error: unknown): unknown {
       ? CON_NOTA_PARCIAL
       : CON_FACTURA_VIGENTE;
   }
+  // El consumo de habitación que ya está en la factura de la estadía: el mismo aviso aprobado (DEC-CAJ-153).
+  if (error === "CONSUMO_FACTURADO") return CON_FACTURA_VIGENTE;
   if (typeof error === "string" && INESPERADOS_DEL_MODULO.has(error)) return error;
   if (
     typeof error === "object" &&

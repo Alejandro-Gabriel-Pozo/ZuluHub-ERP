@@ -18,13 +18,14 @@ export type InsumoSinCoberturaLeido = Readonly<{
 }>;
 
 export type NoDescontadoLeido = Readonly<{
+  renglon: string | null;
   productoId: string;
   nombre: string | null;
   motivo: string;
 }>;
 
 export interface LecturasDeCoberturaDeConsumo {
-  /** Lo que de ese origen (la venta o la anulación) no descontó stock, sin repetir producto y motivo. */
+  /** Lo que de ese origen (la venta o la anulación) no descontó stock, sin repetir renglón, producto y motivo. */
   noDescontados(
     empresa: EmpresaId,
     filtro: Readonly<{ alcance: AlcanceDeSucursales; entidad: string; entidadId: string }>,
@@ -43,9 +44,14 @@ export function crearLecturasDeCoberturaDeConsumo(
     async noDescontados(empresa, filtro) {
       if (!esUuid(filtro.entidadId)) return [];
       if (filtro.alcance !== "TODAS" && filtro.alcance.length === 0) return [];
-      const { rows } = await sql<{ producto_id: string; motivo: string; nombre: string | null }>`
-        select distinct on (a.despues ->> 'productoId', a.despues ->> 'motivo')
-               a.despues ->> 'productoId' as producto_id, a.despues ->> 'motivo' as motivo, p.nombre as nombre
+      const { rows } = await sql<{
+        renglon: string | null;
+        producto_id: string;
+        motivo: string;
+        nombre: string | null;
+      }>`
+        select distinct on (a.despues ->> 'renglon', a.despues ->> 'productoId', a.despues ->> 'motivo')
+               a.despues ->> 'renglon' as renglon, a.despues ->> 'productoId' as producto_id, a.despues ->> 'motivo' as motivo, p.nombre as nombre
           from auditoria_empresa a
           left join producto p
             on p.empresa_id = a.empresa_id and p.id = (a.despues ->> 'productoId')::uuid
@@ -56,8 +62,15 @@ export function crearLecturasDeCoberturaDeConsumo(
                ? sql``
                : sql`and a.despues ->> 'sucursalId' in (${sql.join([...filtro.alcance])})`
            }
-         order by a.despues ->> 'productoId', a.despues ->> 'motivo', a.id`.execute(db);
-      return rows.map((r) => ({ productoId: r.producto_id, motivo: r.motivo, nombre: r.nombre }));
+         order by a.despues ->> 'renglon', a.despues ->> 'productoId', a.despues ->> 'motivo', a.id`.execute(
+        db,
+      );
+      return rows.map((r) => ({
+        renglon: r.renglon,
+        productoId: r.producto_id,
+        motivo: r.motivo,
+        nombre: r.nombre,
+      }));
     },
     async deUnEjemplar(empresa, filtro) {
       if (!esUuid(filtro.ejemplarId)) return [];

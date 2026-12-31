@@ -8,9 +8,11 @@ import {
 import { ErrorDelDetalle } from "../../../../../../ui/patrones/ErrorDelDetalle";
 import { PantallaDeCargaDeComprobante } from "../../../../../../ui/plantillas/ventas-cargadas/PantallaDeCargaDeComprobante";
 import { RUTA_DE_CARGAR_COMPROBANTE } from "../../../../../../ui/plantillas/ventas-cargadas/rutas-de-ventas-cargadas";
+import { textosDeCobros } from "../../../../../../ui/plantillas/ventas-cargadas/textos-de-cobros";
 import { textosDeLaCargaDeComprobante } from "../../../../../../ui/plantillas/ventas-cargadas/textos-de-la-carga-de-comprobante";
 import {
   buscarClientesAccion,
+  buscarCobrosAccion,
   buscarFacturasAccion,
   buscarTicketsAccion,
   cargarComprobanteAccion,
@@ -38,6 +40,8 @@ export default async function PaginaDeCargarComprobante() {
         buscarClientes={buscarClientesAccion}
         buscarTickets={buscarTicketsAccion.bind(null, datos.dato.sucursal.id, null)}
         rutaDeCargar={RUTA_DE_CARGAR_COMPROBANTE}
+        buscarCobros={buscarCobrosAccion.bind(null, datos.dato.sucursal.id)}
+        textosDeCobros={textosDeCobros()}
       />
     );
   });

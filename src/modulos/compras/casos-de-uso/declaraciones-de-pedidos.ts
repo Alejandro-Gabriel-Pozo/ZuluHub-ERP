@@ -27,6 +27,17 @@ export const DECLARACIONES_DE_PEDIDOS = {
       },
     },
   },
+  // DEC-COM-282: reemplaza un pedido frenado por un pago; exige además el permiso de anular.
+  actualizarPedidoDePago: {
+    accion: "pedidos_de_pago.enviar",
+    repeticion: {
+      regla: "CLAVE_DE_IDEMPOTENCIA",
+      prueba: {
+        archivo: ARCHIVO_DE_PEDIDOS,
+        it: "C2: actualizar el importe dos veces (también a la vez) anula el viejo una vez y crea un solo pedido; si el nuevo no entra, el viejo queda como estaba",
+      },
+    },
+  },
   anularPedidoDePago: {
     accion: "pedidos_de_pago.anular",
     repeticion: {
@@ -34,6 +45,29 @@ export const DECLARACIONES_DE_PEDIDOS = {
       prueba: {
         archivo: ARCHIVO_DE_PEDIDOS,
         it: "I3: anular dos veces el mismo pedido (misma persona y motivo, también a la vez) deja un solo espejo y devuelve yaExistia; con otro motivo, PEDIDO_DE_PAGO_YA_ANULADO",
+      },
+    },
+  },
+  // DEC-COM-276: quien pide pagos asienta que lo mandó por su cuenta.
+  marcarPedidoPorOtroMedio: {
+    accion: "pedidos_de_pago.enviar",
+    repeticion: {
+      regla: "YA_ESTABA",
+      prueba: {
+        archivo: ARCHIVO_DE_PEDIDOS,
+        it: "0336: marcar enviado por otro medio dos veces (también a la vez) deja una marca y una auditoría; solo lo que el sistema no manda, sin anular y de la empresa",
+      },
+    },
+  },
+  // Bajar el pedido lleva el CBU: es de quien pide pagos.
+  leerPedidoParaDescargar: {
+    accion: "pedidos_de_pago.enviar",
+    repeticion: {
+      regla: "NO_APLICA",
+      motivo: "solo lee: no escribe nada, repetir devuelve el mismo texto",
+      prueba: {
+        archivo: ARCHIVO_DE_PEDIDOS,
+        it: "0336: el texto para descargar lo lee solo quien pide pagos de esa empresa, sin escribir, y no sale de un pedido anulado",
       },
     },
   },

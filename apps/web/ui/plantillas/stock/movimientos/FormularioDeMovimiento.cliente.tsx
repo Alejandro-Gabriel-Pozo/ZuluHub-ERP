@@ -1,7 +1,14 @@
 "use client";
 
 import { AvisoDeLoteVencido, tituloDeLoteVencido } from "../AvisoDeLoteVencido.cliente";
-import { useState } from "react";
+import {
+  AvisoDeCargaAMano,
+  avisoDeLaCarga,
+  CONFIRMACIONES_DE_CARGA,
+  type AvisoDeCarga,
+  type TextosDeAvisoDeCarga,
+} from "../AvisoDeCargaAMano.cliente";
+import { useRef, useState } from "react";
 import type { CodigoDeStock } from "../../../../../../src/capacidades/experiencia/respuesta-de-stock";
 import { AreaDeTexto } from "../../../componentes/AreaDeTexto";
 import { Boton } from "../../../componentes/Boton.cliente";
@@ -44,6 +51,7 @@ export type PropsDeFormularioDeMovimiento = Readonly<{
     lote: string;
     vence: string;
     detalle: string;
+    fecha: string;
     enviar: string;
     cancelar: string;
   }>;
@@ -52,8 +60,12 @@ export type PropsDeFormularioDeMovimiento = Readonly<{
   motivos: readonly Opcion[];
   sentidos: readonly Opcion[];
   hrefDeCancelar: string;
+  /** Los textos de los avisos de la carga a mano (fecha pasada y entrada parecida). */
+  aviso: TextosDeAvisoDeCarga;
   /** Si el servidor deja hacerlo hoy: si no, el botón sale apagado. Solo una ayuda: el guard decide. */
   puedeEnviar: boolean;
+  /** Por qué no puede (nombra el permiso que falta, DEC-PAN-138); se ve junto al botón apagado. */
+  motivoSinPermiso?: string | undefined;
 }>;
 
 /**
@@ -70,6 +82,8 @@ export function FormularioDeMovimiento({
   sentidos,
   hrefDeCancelar,
   puedeEnviar,
+  motivoSinPermiso,
+  aviso,
 }: PropsDeFormularioDeMovimiento) {
   const campos = CAMPOS_DEL_TIPO[tipo];
   const [deposito, setDeposito] = useState(depositos[0]?.valor ?? "");
@@ -85,13 +99,21 @@ export function FormularioDeMovimiento({
   const [detalle, setDetalle] = useState("");
   const [avisado, setAvisado] = useState(false);
   const [vencido, setVencido] = useState<string | null>(null);
+  const [fecha, setFecha] = useState("");
+  const [avisoDeCarga, setAvisoDeCarga] = useState<AvisoDeCarga | null>(null);
+  /** Los avisos de la carga ya aceptados: viajan en los envíos siguientes (otro aviso puede venir después). */
+  const aceptados = useRef(new Set<string>());
   /** Cambiar cualquier dato descarta la confirmación: lo que se confirma es lo que se vio. */
   const cambia = (poner: (valor: string) => void) => (valor: string) => {
     setAvisado(false);
+    aceptados.current.clear();
     poner(valor);
   };
   const conAviso: AccionDeFormulario = async (previo, datos) => {
     if (avisado) datos.set("confirmar", "1");
+    for (const nombre of CONFIRMACIONES_DE_CARGA) {
+      if (aceptados.current.has(nombre)) datos.set(nombre, "1");
+    }
     // Cuando la acción sale bien, Next redirige y el pedido no devuelve valor: por eso `| undefined`.
     const resultado: Awaited<ReturnType<AccionDeFormulario>> | undefined = await accion(
       previo,
@@ -99,6 +121,7 @@ export function FormularioDeMovimiento({
     );
     setAvisado(resultado?.error?.codigo === CODIGO_DE_AVISO);
     setVencido(tituloDeLoteVencido(resultado?.error));
+    setAvisoDeCarga(avisoDeLaCarga(resultado?.error));
     return resultado;
   };
   // El lote se pide solo en una ENTRADA de un artículo controlado por lote (el servidor igual decide).
@@ -220,6 +243,17 @@ export function FormularioDeMovimiento({
           autoComplete="off"
         />
       ) : null}
+      {tipo === "ENTRADA" || tipo === "SALIDA" ? (
+        <Campo
+          dato="fecha-de-movimiento-de-stock"
+          etiqueta={textos.fecha}
+          ayuda={textos.opcional}
+          nombre="fecha"
+          tipo="date"
+          valor={fecha}
+          alCambiar={cambia(setFecha)}
+        />
+      ) : null}
       {tipo === "ENTRADA" || tipo === "SALIDA" || tipo === "AJUSTAR" || tipo === "ANULAR" ? (
         <AreaDeTexto
           dato="detalle-de-movimiento-de-stock"
@@ -237,6 +271,18 @@ export function FormularioDeMovimiento({
           }}
         />
       )}
+      {avisoDeCarga === null ? null : (
+        <AvisoDeCargaAMano
+          aviso={avisoDeCarga}
+          textos={aviso}
+          alConfirmar={() => {
+            aceptados.current.add(avisoDeCarga.confirmacion);
+          }}
+          alCerrar={() => {
+            setAvisoDeCarga(null);
+          }}
+        />
+      )}
       <div className={estilos["acciones"]}>
         <a className={estilos["secundario"]} href={hrefDeCancelar}>
           {textos.cancelar}
@@ -244,7 +290,9 @@ export function FormularioDeMovimiento({
         {puedeEnviar && completo ? (
           <BotonDeEnvio>{textos.enviar}</BotonDeEnvio>
         ) : (
-          <Boton deshabilitado>{textos.enviar}</Boton>
+          <Boton deshabilitado motivo={motivoSinPermiso}>
+            {textos.enviar}
+          </Boton>
         )}
       </div>
     </FormularioDeAccion>

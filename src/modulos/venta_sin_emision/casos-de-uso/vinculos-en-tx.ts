@@ -44,7 +44,7 @@ export type ResultadoDeVincular = Readonly<{
 }>;
 
 /**
- * Vincula los cobros (ya validados) a un comprobante REGISTRADO, en la transacción del llamador. Cada vínculo es `INSERT ... ON CONFLICT DO NOTHING` sobre la única del cobro vigente: si otro pedido lo tomó a la
+ * Vincula los cobros (ya validados) a un comprobante REGISTRADO, en la transacción del llamador. A una NOTA DE CRÉDITO no se le vincula nada (`COBRO_EN_NOTA_DE_CREDITO`): es la única puerta a un vínculo, así que vale para cargar, completar, corregir y vincular. Cada vínculo es `INSERT ... ON CONFLICT DO NOTHING` sobre la única del cobro vigente: si otro pedido lo tomó a la
  * vez, quien pierde mira qué hay: el mismo cobro en este comprobante con el mismo importe es una repetición (no escribe de nuevo); cualquier otra cosa es `COBRO_YA_VINCULADO`. Lo que la base valida (misma sucursal,
  * cobro sin anular, importe no mayor que el del cobro) sale como error de persistencia que el caso de uso traduce.
  */
@@ -52,9 +52,11 @@ export async function vincularEnLaTransaccion(
   tx: TxDeVentaSinEmision,
   empresaId: EmpresaId,
   persona: PersonaId,
-  comprobanteId: string,
+  comprobante: Readonly<{ id: string; clase: string }>,
   cobros: readonly CobroAVincular[],
 ): Promise<Resultado<ResultadoDeVincular, ErrorDeVentaSinEmision | ErrorDePersistencia>> {
+  if (comprobante.clase === "NOTA_DE_CREDITO") return err("COBRO_EN_NOTA_DE_CREDITO");
+  const comprobanteId = comprobante.id;
   const nuevos: string[] = [];
   for (const cobro of cobros) {
     const creado = await tx.vinculosDeCobros.insertar(empresaId, {

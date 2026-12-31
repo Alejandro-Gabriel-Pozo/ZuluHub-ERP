@@ -121,6 +121,7 @@ describe("las estadías y las señas", () => {
     porFacturar: "3000.00",
     sinPasar: [],
     senas: [],
+    retenciones: [],
   };
   const armar = (estadia: object) =>
     armarLosPendientes({}, { tickets: [], siguiente: null, estadias: [{ ...base, ...estadia }] });
@@ -153,7 +154,7 @@ describe("las estadías y las señas", () => {
     );
   });
 
-  it("cada seña es una fila, con la fecha del cobro y el enlace a la cuenta", () => {
+  it("cada seña es una fila, con la fecha del cobro y el enlace a facturarla", () => {
     const m = armar({
       porFacturar: null,
       senas: [{ cobroId: COBRO, fecha: "2026-12-20", importe: "500.00" }],
@@ -161,13 +162,41 @@ describe("las estadías y las señas", () => {
     expect(m.filas).toEqual([
       {
         id: COBRO,
-        href: `/reservas/cuenta?estadia=${ESTADIA}&reserva=`,
+        href: `/facturacion/comprobantes/pendientes/sena?estadia=${ESTADIA}&cobro=${COBRO}`,
         titulo: "Ana Pérez",
         detalle: ["Habitación 101", "20/12/2026"],
         total: "$ 500,00",
         motivo: "Seña sin facturar",
       },
     ]);
+    expect(m.vacio).toBeNull();
+  });
+
+  it("cada penalidad retenida sin factura es una fila, con la fecha de la retención y el enlace a facturarla", () => {
+    const resolucionId = "3c4d5e6f-7a8b-4c9d-8e1f-2a3b4c5d6e7f";
+    const m = armar({
+      porFacturar: null,
+      retenciones: [{ resolucionId, cobroId: COBRO, fecha: "2026-12-22", importe: "200.00" }],
+    });
+    expect(m.filas).toEqual([
+      {
+        id: resolucionId,
+        href: `/facturacion/comprobantes/pendientes/sena?estadia=${ESTADIA}&cobro=${COBRO}&retencion=${resolucionId}`,
+        titulo: "Ana Pérez",
+        detalle: ["Habitación 101", "22/12/2026"],
+        total: "$ 200,00",
+        motivo: "Penalidad retenida sin facturar",
+      },
+    ]);
+    expect(m.vacio).toBeNull();
+  });
+
+  it("si las estadías no se pudieron mirar por falta de permiso, no afirma que no hay nada pendiente", () => {
+    const m = armarLosPendientes(
+      {},
+      { tickets: [], siguiente: null, estadias: [], estadiasSinPermiso: true },
+    );
+    expect(m.filas).toEqual([]);
     expect(m.vacio).toBeNull();
   });
 

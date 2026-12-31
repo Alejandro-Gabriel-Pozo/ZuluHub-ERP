@@ -218,6 +218,11 @@ export function estadoDelCobro(
   pagos: readonly PagoEnEdicion[],
   medios: readonly MedioParaCobrar[],
 ): EstadoDelCobro {
+  // Sin nada que cobrar (la mesa a $ 0, DEC-VEN-192): no hace falta ningún medio.
+  if (pagos.length === 0 && esImporteEnCero(total.monto)) {
+    const nada = { falta: "0.00", sobra: "0.00", vuelto: "0.00", netoEnEfectivo: "0.00" };
+    return { filas: [], vuelto: nada, listo: true };
+  }
   const medioDe = (pago: PagoEnEdicion) => medios.find((m) => m.id === pago.medioId);
   const filas = pagos.map((pago): EstadoDeUnaFila => {
     const erroresDeDatos: Partial<Record<DatoDelMedio, ErrorDeDato>> = {};
@@ -308,7 +313,12 @@ export function pedidoDeCobro(entrada: EntradaDelPedido): Readonly<Record<string
     ...datosParaEnviar(pago, medio),
   }));
   const lineas = sinLineas === true ? [] : lineasDelPedido(entrada.ids.lineas, entrada.cuenta);
-  if (cobros.length === 0 || lineas === null) return null;
+  // Sin cobros solo se cierra una cuenta que ya existe y está en cero.
+  if (
+    (cobros.length === 0 && !(sinLineas === true && esImporteEnCero(total.monto))) ||
+    lineas === null
+  )
+    return null;
   return {
     cuentaId: entrada.ids.cuentaId,
     ejemplarId: entrada.ids.ejemplarId,

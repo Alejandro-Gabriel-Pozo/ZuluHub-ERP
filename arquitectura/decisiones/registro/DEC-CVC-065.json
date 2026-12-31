@@ -1,0 +1,11 @@
+{
+  "id": "DEC-CVC-065",
+  "fecha": "2026-12-30",
+  "quien": "padre",
+  "tipo": "SIN_DECISION",
+  "estado": "CONFIRMADA",
+  "motivo": "Rótulos y avisos del selector de cobros que la maqueta v14 no tiene como fila de su inventario: solo nombran importes ya calculados o dicen qué hacer ante un rechazo.",
+  "decision": "Se aceptan los rótulos y avisos del selector de cobros que la maqueta v14 no redacta: suma, total, diferencia, desvincular, lista vacía y los tres rechazos con salida.",
+  "que_cambia": "Van a la hoja del dueño. Textos: Seleccionado; Total de la factura; Diferencia; Desvincular; Suma de cobros; lista vacía; cobro tomado; nota de crédito; único cobro. SUPUESTO para el dueño: único cobro sin corrección (anular y cargar). Revertir: el catálogo.",
+  "donde": "CVC-3, aceptados por Padre el 30/12/2026 (delegación de textos, fila 173); Pedernal-docs FICHA-CVC-4a-UI-elegir-y-vincular-cobros.md y maqueta v14; src/capacidades/vocabulario/catalogo-venta_sin_emision.ts"
+}

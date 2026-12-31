@@ -14,6 +14,9 @@ import { PantallaDeSalidaDeDinero } from "./PantallaDeSalidaDeDinero";
  * La pantalla «Salida de dinero» en Chromium (maqueta M2 `salida-de-dinero.html`): sin caja abierta el aviso con «Abrir caja»; el formulario manda su pedido con una clave y SIN empresa ni sucursal; el doble
  * toque es una sola salida; sin respuesta reintenta con la MISMA clave; el rechazo del servidor sale como el genérico; la salida registrada ofrece «Anular» con su motivo y queda «Anulado». Las acciones van simuladas.
  */
+const router = { refresh: vi.fn() };
+vi.mock("next/navigation", () => ({ useRouter: () => router }));
+
 const CATEGORIAS = [
   "RETIRO_DEL_DUENO",
   "GASTO_MENOR",
@@ -441,5 +444,208 @@ describe("el importe queda a la derecha", () => {
     rotulo.textContent =
       "Gasto menor de limpieza y descartables para el evento del salón principal";
     importesAlLadoYALaDerecha();
+  });
+});
+
+describe("Salida de dinero por cualquier medio (DEC-CAJ-166)", () => {
+  const MEDIOS = [
+    { medioDePagoId: "medio-ef", tipo: "EFECTIVO", nombre: null, cuentas: [] },
+    {
+      medioDePagoId: "medio-tr",
+      tipo: "TRANSFERENCIA",
+      nombre: null,
+      cuentas: [{ cuentaDeCobroId: "cuenta-1", nombre: "Banco Río" }],
+    },
+  ];
+  const conMedios = async (medios: typeof MEDIOS) => {
+    const { acciones, registrar } = armar();
+    await render(
+      <PantallaDeSalidaDeDinero
+        cajas={[CAJA]}
+        medios={medios}
+        categorias={CATEGORIAS}
+        categoriasConRubro={CON_RUBRO}
+        rubros={RUBROS}
+        puedeAdministrarRubros={false}
+        sucursales={SUCURSALES}
+        sucursalDeLaCajaId="suc-centro"
+        acciones={acciones}
+      />,
+    );
+    return registrar;
+  };
+  const registrarBoton = () => page.getByRole("button", { name: "Registrar salida" });
+
+  it("de entrada sale en efectivo, sin cuenta", async () => {
+    const registrar = await conMedios(MEDIOS);
+    await cargar();
+    await userEvent.click(registrarBoton());
+    expect(registrar.mock.calls[0]?.[0]).toMatchObject({
+      medioDePagoId: "medio-ef",
+      cuentaDeCobroId: null,
+    });
+  });
+
+  it("eligiendo transferencia y su cuenta, con doble toque sale una vez con ese medio", async () => {
+    const registrar = await conMedios(MEDIOS);
+    registrar.mockImplementation(() => new Promise(() => undefined));
+    await userEvent.selectOptions(page.getByLabelText("Medio"), "medio-tr");
+    await userEvent.selectOptions(page.getByLabelText("Cuenta de cobro"), "cuenta-1");
+    await cargar();
+    tocar(registrarBoton());
+    tocar(registrarBoton());
+    await vi.waitFor(() => {
+      expect(registrar).toHaveBeenCalledTimes(1);
+    });
+    expect(registrar.mock.calls[0]?.[0]).toMatchObject({
+      medioDePagoId: "medio-tr",
+      cuentaDeCobroId: "cuenta-1",
+    });
+  });
+
+  it("con un solo medio no hay nada que elegir", async () => {
+    await conMedios(MEDIOS.slice(0, 1));
+    expect(page.getByLabelText("Medio").elements()).toHaveLength(0);
+  });
+});
+
+describe("Salida de dinero: lo que pasa después de elegir el medio", () => {
+  const OTROS = [
+    { medioDePagoId: "medio-ef", tipo: "EFECTIVO", nombre: "Efectivo", cuentas: [] },
+    {
+      medioDePagoId: "medio-tr",
+      tipo: "TRANSFERENCIA",
+      nombre: "Transferencia",
+      cuentas: [{ cuentaDeCobroId: "cuenta-1", nombre: "Banco" }],
+    },
+  ] as const;
+
+  const registrarBoton = () => page.getByRole("button", { name: "Registrar salida" });
+  const conLosMedios = (
+    acciones: ReturnType<typeof armar>["acciones"],
+    medios: NonNullable<Parameters<typeof PantallaDeSalidaDeDinero>[0]["medios"]>,
+  ) => (
+    <PantallaDeSalidaDeDinero
+      cajas={[CAJA]}
+      medios={medios}
+      categorias={CATEGORIAS}
+      categoriasConRubro={CON_RUBRO}
+      rubros={RUBROS}
+      puedeAdministrarRubros={false}
+      sucursales={SUCURSALES}
+      sucursalDeLaCajaId="suc-centro"
+      acciones={acciones}
+    />
+  );
+
+  const elegirTransferencia = async () => {
+    await userEvent.selectOptions(page.getByLabelText("Medio"), "medio-tr");
+    await userEvent.selectOptions(page.getByLabelText("Cuenta de cobro"), "cuenta-1");
+    await userEvent.selectOptions(page.getByLabelText("Categoría"), "RETIRO_DEL_DUENO");
+    await userEvent.fill(page.getByLabelText("Importe"), "250");
+    await userEvent.fill(page.getByLabelText("Motivo"), "Retiro");
+  };
+
+  it("«Salida registrada» dice por qué medio y cuenta salió", async () => {
+    const { registrar, acciones } = armar();
+    await render(conLosMedios(acciones, OTROS));
+    await elegirTransferencia();
+    tocar(registrarBoton());
+    await expect.element(page.getByText("Transferencia · Banco")).toBeVisible();
+    expect(registrar).toHaveBeenCalledTimes(1);
+  });
+
+  it("si el medio se desactiva con la pantalla abierta, se releen las opciones y no sale por efectivo sin volver a elegir", async () => {
+    const { registrar, acciones } = armar();
+    registrar.mockImplementation(() =>
+      Promise.resolve({
+        ok: false,
+        error: {
+          codigo: "CAJA_ACCION_NO_PERMITIDA",
+          clave: "caja.error.accion_no_permitida",
+          presentacion: "AVISO",
+        },
+      }),
+    );
+    router.refresh.mockClear();
+    const vista = await render(conLosMedios(acciones, OTROS));
+    await elegirTransferencia();
+    tocar(registrarBoton());
+    await vi.waitFor(() => {
+      expect(router.refresh).toHaveBeenCalledTimes(1);
+    });
+    await vista.rerender(conLosMedios(acciones, [OTROS[0]]));
+    await expect.element(registrarBoton()).toBeDisabled();
+    await expect
+      .element(page.getByText("Ese medio de pago ya no está activo. Elegí otro."))
+      .toBeVisible();
+    expect(page.getByText("Esta acción no está permitida").elements()).toHaveLength(0);
+    await userEvent.selectOptions(page.getByLabelText("Medio"), "medio-ef");
+    await expect.element(registrarBoton()).toBeEnabled();
+    expect(
+      page.getByText("Ese medio de pago ya no está activo. Elegí otro.").elements(),
+    ).toHaveLength(0);
+  });
+
+  it("si se desactiva la cuenta, lo dice, el medio queda elegido y hay que elegir otra cuenta", async () => {
+    const { registrar, acciones } = armar();
+    registrar.mockImplementation(() =>
+      Promise.resolve({
+        ok: false,
+        error: {
+          codigo: "CAJA_ACCION_NO_PERMITIDA",
+          clave: "caja.error.accion_no_permitida",
+          presentacion: "AVISO",
+        },
+      }),
+    );
+    const vista = await render(conLosMedios(acciones, OTROS));
+    await elegirTransferencia();
+    tocar(registrarBoton());
+    await vi.waitFor(() => {
+      expect(registrar).toHaveBeenCalledTimes(1);
+    });
+    const conOtraCuenta = {
+      ...OTROS[1],
+      cuentas: [{ cuentaDeCobroId: "cuenta-2", nombre: "Otro banco" }],
+    };
+    await vista.rerender(conLosMedios(acciones, [OTROS[0], conOtraCuenta]));
+    await expect
+      .element(page.getByText("Esa cuenta de cobro ya no está activa. Elegí otra."))
+      .toBeVisible();
+    expect(
+      page.getByText("Ese medio de pago ya no está activo. Elegí otro.").elements(),
+    ).toHaveLength(0);
+    await expect.element(page.getByLabelText("Medio")).toHaveValue("medio-tr");
+    await expect.element(registrarBoton()).toBeDisabled();
+    await userEvent.selectOptions(page.getByLabelText("Cuenta de cobro"), "cuenta-2");
+    await expect.element(registrarBoton()).toBeEnabled();
+  });
+
+  it("si no le queda ninguna cuenta al medio, pide elegir el medio y no «otra» cuenta", async () => {
+    const { registrar, acciones } = armar();
+    registrar.mockImplementation(() =>
+      Promise.resolve({
+        ok: false,
+        error: {
+          codigo: "CAJA_ACCION_NO_PERMITIDA",
+          clave: "caja.error.accion_no_permitida",
+          presentacion: "AVISO",
+        },
+      }),
+    );
+    const vista = await render(conLosMedios(acciones, OTROS));
+    await elegirTransferencia();
+    tocar(registrarBoton());
+    await vi.waitFor(() => {
+      expect(registrar).toHaveBeenCalledTimes(1);
+    });
+    await vista.rerender(conLosMedios(acciones, [OTROS[0], { ...OTROS[1], cuentas: [] }]));
+    await expect
+      .element(page.getByText("Esa cuenta de cobro ya no está activa. Elegí el medio de nuevo."))
+      .toBeVisible();
+    await expect.element(registrarBoton()).toBeDisabled();
+    await userEvent.selectOptions(page.getByLabelText("Medio"), "medio-ef");
+    await expect.element(registrarBoton()).toBeEnabled();
   });
 });

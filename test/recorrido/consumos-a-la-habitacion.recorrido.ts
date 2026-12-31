@@ -233,6 +233,28 @@ describe.skipIf(base === null)("recorrido de cargar consumos a la habitación", 
     expect(vigilante.tomar()).toEqual([]);
   });
 
+  it("desde el menú, «Política de cancelación»: se precarga la de fábrica y «Guardar» con doble toque deja UNA versión", async () => {
+    await pagina.goto(`${mundo.url}/salon`);
+    await pagina.waitForLoadState("networkidle");
+    const menu = await abrirAreaDelMenu(pagina, "Ventas");
+    await menu.getByRole("link", { name: "Política de cancelación", exact: true }).click();
+    await pagina.waitForURL(`${mundo.url}/reservas/politica-de-cancelacion`);
+    await pagina.waitForLoadState("networkidle");
+    const dias = pagina.getByRole("textbox", { name: "Días antes de la entrada" });
+    expect(await dias.first().inputValue()).toBe("2");
+    await dias.first().fill("15");
+    await pagina
+      .getByRole("textbox", { name: "Texto para mostrar" })
+      .fill("• Con 3 días, se pierde.");
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+    await pagina.getByRole("button", { name: "Guardar" }).dblclick();
+    await pagina.getByText("Guardado").waitFor();
+    expect(
+      await contar("select count(*)::text as n from politica_de_cancelacion where empresa_id = $1"),
+    ).toBe(1);
+    expect(vigilante.tomar()).toEqual([]);
+  });
+
   it("desde la reserva se ve la cuenta y la noche se pasa con doble toque: un solo cargo", async () => {
     await pagina.goto(`${mundo.url}/reservas/reserva?id=${reservaId}`);
     await pagina.waitForLoadState("networkidle");
@@ -455,5 +477,73 @@ describe.skipIf(base === null)("recorrido de cargar consumos a la habitación", 
         "select count(*)::text as n from anulacion_de_cobro_de_reserva where empresa_id = $1",
       ),
     ).toBe(1);
+  });
+
+  it("una seña cobrada se factura desde «Pendientes de facturar»: de su fila, con doble toque, queda UNA factura de la seña", async () => {
+    await pagina.goto(`${mundo.url}/reservas/reserva?id=${reservaId}`);
+    await pagina.getByRole("link", { name: "Registrar cobro" }).click();
+    await pagina.getByRole("heading", { name: "Registrar cobro" }).waitFor();
+    await pagina.getByLabel("Importe", { exact: true }).fill("100");
+    await pagina.getByRole("button", { name: /^Cobrar \$\s?100,00$/ }).dblclick();
+    await pagina.waitForURL(/\/reservas\/cuenta\?/);
+    await pagina.goto(`${mundo.url}/facturacion/comprobantes`);
+    await pagina.waitForLoadState("networkidle");
+    await pagina.getByRole("link", { name: "Pendientes de facturar" }).click();
+    await pagina.waitForURL(/\/facturacion\/comprobantes\/pendientes$/);
+    await pagina.getByRole("link", { name: /Gómez, Luz.*Seña sin facturar/ }).click();
+    await pagina.waitForURL(/\/facturacion\/comprobantes\/pendientes\/sena\?/);
+    await pagina.waitForLoadState("networkidle");
+    await pagina.getByRole("combobox", { name: "IVA", exact: true }).selectOption("21");
+    await pagina.getByRole("checkbox", { name: "Contado" }).check();
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+    await pagina.getByRole("button", { name: "Siguiente" }).click();
+    await pagina.getByRole("region", { name: "Revisar" }).waitFor();
+    await pagina.getByRole("button", { name: "Emitir factura" }).dblclick();
+    await pagina.waitForURL(/\/facturacion\/comprobantes\/[0-9a-f-]{36}$/);
+    expect(
+      await contar("select count(*)::text as n from factura_de_sena where empresa_id = $1"),
+    ).toBe(1);
+    expect(vigilante.tomar()).toEqual([]);
+  });
+
+  it("dos pestañas: si en otra se cambia de sucursal, «Guardar» en esta no guarda en la otra y dice qué hacer", async () => {
+    const c = mundo.mundo.dueno;
+    const primera = (
+      await c.query<{ nombre: string }>(
+        "select nombre from sucursal where empresa_id = $1 order by creado_en limit 1",
+        [mundo.empresa],
+      )
+    ).rows[0]?.nombre as string;
+    await c.query("insert into sucursal (empresa_id, nombre) values ($1, 'Sucursal Norte')", [
+      mundo.empresa,
+    ]);
+    const elegir = async (otra: typeof pagina, actual: string | RegExp, nueva: string) => {
+      await otra.goto(`${mundo.url}/cuenta`);
+      await otra.waitForLoadState("networkidle");
+      await otra.getByRole("banner").getByRole("button", { name: actual }).click();
+      // La elección la escribe el servidor: se espera su respuesta antes de navegar.
+      await Promise.all([
+        otra.waitForResponse((r) => r.request().method() === "POST"),
+        otra.getByRole("dialog").getByRole("button", { name: nueva }).click(),
+      ]);
+      await otra.getByRole("banner").getByRole("button", { name: nueva }).waitFor();
+    };
+    await elegir(pagina, "Elegí una sucursal", primera);
+    await pagina.goto(`${mundo.url}/reservas/politica-de-cancelacion`);
+    await pagina.waitForLoadState("networkidle");
+    const segunda = await pagina.context().newPage();
+    await elegir(segunda, primera, "Sucursal Norte");
+    const versiones = () =>
+      contar("select count(*)::text as n from politica_de_cancelacion where empresa_id = $1");
+    const antes = await versiones();
+    await pagina.getByRole("textbox", { name: "Texto para mostrar" }).fill("Cambio de prueba");
+    await pagina.getByRole("button", { name: "Guardar" }).click();
+    await pagina.getByText(/Cambiaste de sucursal/).waitFor();
+    expect(await versiones()).toBe(antes);
+    await elegir(segunda, "Sucursal Norte", primera);
+    await pagina.getByRole("button", { name: "Guardar" }).click();
+    await pagina.getByText("Guardado").waitFor();
+    expect(await versiones()).toBe(antes + 1);
+    await segunda.close();
   });
 });

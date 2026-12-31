@@ -68,6 +68,9 @@ const CLAVES_DE_WEB = [
   "cobroDeReservas",
   "anulacionDeCobroDeReservas",
   "devolucionDeCobroDeReservas",
+  "resolucionDeSenaDeReservas",
+  "configuracionDeLaEmpresa",
+  "politicaDeCancelacion",
   "cobranzaACuenta",
   "lecturasDeCobrarDeuda",
   "consultasDeLaCobranzaACuenta",
@@ -202,7 +205,7 @@ describe("armarWeb por partes: las mismas claves que antes", () => {
   it("la lista de claves de Web es exactamente la de antes de partir el archivo", () => {
     const web = armarWeb(conexionesQueLanzan());
     expect(Object.keys(web).sort()).toEqual([...CLAVES_DE_WEB].sort());
-    expect(CLAVES_DE_WEB).toHaveLength(76);
+    expect(CLAVES_DE_WEB).toHaveLength(79);
   });
 
   it("cada entrada de Web se pide como función (no hay valores sueltos)", () => {

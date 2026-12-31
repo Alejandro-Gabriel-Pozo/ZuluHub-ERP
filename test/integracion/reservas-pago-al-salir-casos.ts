@@ -8,6 +8,7 @@ import type { TxDeApp } from "../../src/composicion/conexiones";
 import { cobrosDeSenaDeLaEstadiaEnTx } from "../../src/modulos/reservas/publico";
 import type { Transacciones } from "../../src/puertos/transacciones";
 import { ayudantesDeHabitaciones } from "./consumos-apoyo";
+import { configuracionDePrueba } from "./interruptor-apoyo";
 import { montarVentas, valorDe, type EscenarioDeVentas, type MundoDeVentas } from "./ventas-apoyo";
 
 /**
@@ -127,6 +128,47 @@ export function casosDelPagoAlSalir(): void {
         }),
       );
       expect((await cuenta(estadiaId)).saldo).toBe("150.00");
+    });
+
+    it("con el cobro de señas apagado no entra una seña y no queda nada escrito; el pago al salir entra igual; lo de otra empresa no se apaga", async () => {
+      const config = configuracionDePrueba(m);
+      const cambiar = async (encendido: boolean) => {
+        const [f] = valorDe(await config.interruptoresDeLaEmpresa(e.gerente));
+        valorDe(
+          await config.cambiarInterruptor(e.gerente, {
+            clave: "cobro_de_senas",
+            encendido,
+            numeroVisto: f?.numero ?? 0,
+          }),
+        );
+      };
+      const escrito = () =>
+        m.contar(
+          "select (select count(*) from cobro_de_reserva where empresa_id = $1) + (select count(*) from movimiento_de_dinero where empresa_id = $1) as n",
+          [e.empresa],
+        );
+      const adentro = await salida();
+      const yaSalido = await salida();
+      await salir(yaSalido);
+      await cambiar(false);
+      try {
+        const antes = await escrito();
+        expect(await cobrar(adentro, "50.00")).toEqual({
+          ok: false,
+          error: "COBRO_DE_SENAS_APAGADO",
+        });
+        expect(await escrito()).toBe(antes);
+        valorDe(await cobrar(yaSalido, "200.00"));
+        expect(await tipos(yaSalido)).toEqual(["PAGO"]);
+        const otra = await m.escenario();
+        expect(valorDe(await config.interruptoresDeLaEmpresa(otra.gerente))).toMatchObject([
+          { numero: 0 },
+        ]);
+      } finally {
+        await cambiar(true);
+      }
+      valorDe(await cobrar(adentro, "50.00"));
+      expect(await tipos(adentro)).toEqual(["SENA"]);
     });
 
     it("doble clic: un solo pago; dos personas a la vez por todo el saldo: entra uno", async () => {

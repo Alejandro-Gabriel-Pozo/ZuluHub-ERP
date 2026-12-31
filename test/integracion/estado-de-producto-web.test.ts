@@ -189,6 +189,19 @@ describe.skipIf(base === null)("desactivar y reactivar un producto desde la web"
     }
   });
 
+  it("limitado a sus sucursales: ni desactiva ni reactiva, y se dice por qué", async () => {
+    const e = await c.escenario();
+    const id = await producto(e);
+    for (const activo of [false, true]) {
+      const r = await cambiarElEstadoDelProducto(d, e.administradorDeUnaSucursal, {
+        productoId: id,
+        activo,
+      });
+      expect(codigoDe(r)).toBe("CATALOGO_NECESITA_TODAS_LAS_SUCURSALES");
+    }
+    expect(await activoEn(id)).toBe(true);
+  });
+
   it("una forma inválida no llega a la base (el genérico) y una clave de más se rechaza entera", async () => {
     const e = await c.escenario();
     const id = await producto(e);

@@ -295,6 +295,7 @@ describe.skipIf(base === null)("reserva de la web", () => {
       "salida",
       "salidaSiSaleHoy",
       "senaPendiente",
+      "senaResuelta",
       "telefono",
       "tipo",
       "titular",

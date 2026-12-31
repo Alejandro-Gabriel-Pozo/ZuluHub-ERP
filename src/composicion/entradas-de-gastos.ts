@@ -20,6 +20,10 @@ import {
   type EnDolaresWeb,
   formaDeConfirmado,
   confirmadoQueSale,
+  formaDeCotizarFactura,
+  formaDeLineaDeFactura,
+  entradaDeCotizarFactura,
+  type EntradaWebDeCotizarFactura,
   type PercepcionWeb,
 } from "./entradas-de-comprar";
 
@@ -36,7 +40,9 @@ const enBlancoEsNada = (valor: string | null | undefined): string | null =>
 
 const formaDelRenglon = z.strictObject({
   rubroId: identificador,
-  neto: decimal,
+  /** O el neto del renglón o, con `netoARepartir`, su porcentaje (que no se mezclen lo decide el dominio). */
+  neto: decimal.optional(),
+  porcentaje: decimal.optional(),
   alicuota: z.enum(ALICUOTAS_DE_COMPRA).nullish(),
 });
 
@@ -55,6 +61,8 @@ const formaDelGasto = z.strictObject({
   periodoDelGasto: texto.nullish(),
   enDolares: formaEnDolares.nullish(),
   renglones: z.array(formaDelRenglon).min(1),
+  /** «Repartir por porcentaje»: el neto del gasto, que el servidor reparte entre los renglones. */
+  netoARepartir: decimal.optional(),
   percepciones: formaDeLasPercepciones,
   totalSegunFactura: decimal,
   cuitDelProveedor: texto.nullish(),
@@ -64,6 +72,57 @@ const formaDelGasto = z.strictObject({
   confirmado: formaDeConfirmado.nullish(),
   imputaciones: z.array(formaDeLaImputacion).min(1),
 });
+
+/** La cotización de un gasto: la de una factura y, «por porcentaje», el neto a repartir y el porcentaje de cada renglón en lugar de su neto. */
+const formaDeCotizar = formaDeCotizarFactura.extend({
+  netoARepartir: decimal.optional(),
+  lineas: z
+    .array(
+      formaDeLineaDeFactura
+        .omit({ renglon: true })
+        .extend({ precioNeto: decimal.optional(), porcentaje: decimal.optional() }),
+    )
+    .min(1),
+});
+
+export type EntradaWebDeCotizarGasto = Omit<EntradaWebDeCotizarFactura, "lineas"> &
+  Readonly<{
+    netoARepartir?: string;
+    lineas: readonly Readonly<{
+      cantidadFacturada: string;
+      precioNeto?: string;
+      porcentaje?: string;
+      alicuota: string | null;
+    }>[];
+  }>;
+
+export function entradaDeCotizarGasto(
+  crudo: unknown,
+): Resultado<EntradaWebDeCotizarGasto, ErrorDeEntrada> {
+  const forma = leer(formaDeCotizar, crudo);
+  if (!forma.ok) return forma;
+  const { netoARepartir, lineas, ...factura } = forma.valor;
+  // Lo demás se lee con la MISMA entrada de la factura (una regla, un lugar): los netos van en cero solo para pasar su forma y se reponen después.
+  const comun = entradaDeCotizarFactura({
+    ...factura,
+    lineas: lineas.map((l) => ({
+      cantidadFacturada: l.cantidadFacturada,
+      precioNeto: "0",
+      alicuota: l.alicuota,
+    })),
+  });
+  if (!comun.ok) return comun;
+  return ok({
+    ...comun.valor,
+    ...(netoARepartir === undefined ? {} : { netoARepartir }),
+    lineas: lineas.map((l) => ({
+      cantidadFacturada: l.cantidadFacturada,
+      ...(l.precioNeto === undefined ? {} : { precioNeto: l.precioNeto }),
+      ...(l.porcentaje === undefined ? {} : { porcentaje: l.porcentaje }),
+      alicuota: l.alicuota ?? null,
+    })),
+  });
+}
 
 const formaDeRegistrar = z.strictObject({
   clave: identificador,
@@ -83,7 +142,13 @@ export type EntradaWebDeRegistrarGasto = Readonly<{
     periodo: string | null;
     periodoDelGasto?: string;
     enDolares?: EnDolaresWeb;
-    renglones: readonly Readonly<{ rubroId: string; neto: string; alicuota: string | null }>[];
+    renglones: readonly Readonly<{
+      rubroId: string;
+      neto?: string;
+      porcentaje?: string;
+      alicuota: string | null;
+    }>[];
+    netoARepartir?: string;
     percepciones: readonly PercepcionWeb[];
     totalSegunFactura: string;
     cuitDelProveedor: string | null;
@@ -115,9 +180,11 @@ export function entradaDeRegistrarGasto(
       ...(g.enDolares ? { enDolares: g.enDolares } : {}),
       renglones: g.renglones.map((r) => ({
         rubroId: r.rubroId,
-        neto: r.neto,
+        ...(r.neto === undefined ? {} : { neto: r.neto }),
+        ...(r.porcentaje === undefined ? {} : { porcentaje: r.porcentaje }),
         alicuota: r.alicuota ?? null,
       })),
+      ...(g.netoARepartir === undefined ? {} : { netoARepartir: g.netoARepartir }),
       percepciones: aPercepcionesWeb(g.percepciones),
       totalSegunFactura: g.totalSegunFactura,
       cuitDelProveedor: enBlancoEsNada(g.cuitDelProveedor),

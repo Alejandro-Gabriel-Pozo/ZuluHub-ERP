@@ -48,8 +48,8 @@ describe("qué crédito se puede reintegrar (una sola regla, lista cerrada)", ()
     ["compras.pago_a_proveedor", "RETENCION_PRACTICADA", false],
     // Lo que ya pagó facturas no es un saldo a favor.
     ["compras.pago_a_proveedor", "PAGO_A_PROVEEDOR", false],
-    // Un ajuste manual a favor no es plata puesta por la empresa (SUPUESTO de Diseño, DEC-COM-112).
-    ["compras.ajuste_de_saldo", "AJUSTE_DE_SALDO", false],
+    // El saldo a favor de un ajuste manual se reintegra (dueño, 29/12/2026, DEC-COM-279).
+    ["compras.ajuste_de_saldo", "AJUSTE_DE_SALDO", true],
     ["compras.ajuste_de_saldo", "CREDITO_A_FAVOR", false],
     // El cruce raro y lo desconocido nacen cerrados.
     ["compras.nota", "CREDITO_A_FAVOR", false],
@@ -68,7 +68,7 @@ describe("qué crédito se puede reintegrar (una sola regla, lista cerrada)", ()
     expect(origenDelLibroDelCredito("NOTA_DE_CREDITO")).toBe("compras.nota");
     expect(tipoDeCreditoDelOrigen("compras.pago_a_proveedor")).toBe("PAGO_A_CUENTA");
     expect(tipoDeCreditoDelOrigen("compras.nota")).toBe("NOTA_DE_CREDITO");
-    expect(tipoDeCreditoDelOrigen("compras.ajuste_de_saldo")).toBeNull();
+    expect(tipoDeCreditoDelOrigen("compras.ajuste_de_saldo")).toBe("AJUSTE_DE_SALDO");
     expect(tipoDeCreditoDelOrigen("")).toBeNull();
   });
 });

@@ -234,7 +234,7 @@ export const DATOS_DE_CAJA = {
     ficha: "src/modulos/caja/cobrar/opciones-de-cobro.ts",
     propositos: [
       COBRO_PROPOSITO(
-        "Medio de pago de cada fila de la hoja de cobro, de entre los medios activos que el servidor ofrece para la caja (también el de un ingreso de dinero).",
+        "Medio de pago de cada fila de la hoja de cobro, de entre los medios activos que el servidor ofrece para la caja (también el de un ingreso o una salida de dinero).",
       ),
       CORRECCION_PROPOSITO(
         "Medio al que pasa un cobro (elección cerrada entre los medios activos de la empresa que ofrece el servidor) en el diálogo «Corregir medio» del cierre del día.",
@@ -259,7 +259,7 @@ export const DATOS_DE_CAJA = {
     ficha: "src/modulos/caja/cobrar/opciones-de-cobro.ts",
     propositos: [
       COBRO_PROPOSITO(
-        "Cuenta de cobro, opcional, de la fila de cobro, de entre las cuentas activas de la sucursal que el servidor ofrece para ese medio (también la de un ingreso de dinero).",
+        "Cuenta de cobro, opcional, de la fila de cobro, de entre las cuentas activas de la sucursal que el servidor ofrece para ese medio (también la de un ingreso o una salida de dinero).",
       ),
       CORRECCION_PROPOSITO(
         "Cuenta de cobro de la corrección (elección cerrada entre las cuentas activas de la sucursal que admite el medio, o «Sin cuenta») en el diálogo «Corregir medio» del cierre del día.",

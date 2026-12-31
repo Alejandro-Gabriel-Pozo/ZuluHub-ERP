@@ -93,6 +93,8 @@ describe.skipIf(base === null)("entrada con lote de la web", () => {
       articuloId: articulo,
       cantidad: "5",
       motivo: entrada ? "COMPRA" : "MERMA",
+      // Estas pruebas cargan el mismo artículo varias veces: la persona ya vio el aviso de entrada parecida (DEC-STK-036).
+      confirmarParecida: "1",
       ...extra,
     });
 

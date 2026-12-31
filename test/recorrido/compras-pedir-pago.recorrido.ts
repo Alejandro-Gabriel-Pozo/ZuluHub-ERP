@@ -437,4 +437,128 @@ describe.skipIf(base === null)("recorrido de «Pedir el pago»", () => {
     await pagina.getByRole("dialog").waitFor({ state: "detached" });
     expect(vigilante.tomar()).toEqual([]);
   });
+
+  it("sin destinatario: avisa, «Guardar» con DOBLE CLIC arma UN pedido sin correo; se baja en PDF y se marca enviado por otro medio una vez (DEC-COM-276)", async () => {
+    const c = mundo.mundo.dueno;
+    await c.query("begin");
+    await c.query("set local session_replication_role = replica");
+    await c.query("delete from destinatario_de_pedidos where empresa_id = $1", [mundo.empresa]);
+    await c.query("commit");
+    const sinCorreo = () =>
+      contar(
+        "select count(*) as n from pedido_de_pago where empresa_id = $1 and destinatario is null",
+      );
+    await ir("/compras/gastos/nuevo");
+    await pagina.getByRole("combobox", { name: "Proveedor" }).pressSequentially("Distribuidora");
+    await pagina.getByRole("option", { name: /Distribuidora Central/ }).click();
+    await pagina.getByLabel("Tipo").selectOption("FACTURA_C");
+    await pagina.getByLabel("Punto de venta").selectOption("5");
+    await pagina.getByLabel("Número").fill("2003");
+    await pagina.getByLabel("Fecha de la factura").fill("2026-11-20");
+    await pagina.getByLabel("Rubro 1", { exact: true }).selectOption({ label: "Electricidad" });
+    await pagina.getByLabel("Neto de la línea").pressSequentially("700");
+    await pagina.getByLabel("Total según la factura").pressSequentially("700");
+    await pagina.getByLabel("Casa central").pressSequentially("100");
+    await pagina.getByRole("button", { name: "Guardar", exact: true }).click();
+    await pagina.waitForURL(/\/compras\/gastos\/[0-9a-f-]{36}/);
+
+    await ir(`/compras/proveedores/${proveedor}/pedir-pago`);
+    await pagina.getByText("Falta el destinatario").waitFor();
+    await pagina.getByRole("checkbox", { name: /00005-00002003/ }).check();
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+    await pagina.getByRole("button", { name: "Guardar", exact: true }).dblclick();
+    // Lleva al pedido, que es donde se baja y se marca.
+    await pagina.waitForURL(/\/compras\/pedidos-de-pago\/[0-9a-f-]{36}$/);
+    expect(await sinCorreo()).toBe(1);
+
+    await pagina.getByText("No se envía por correo.").waitFor();
+    // Se baja desde la propia página: el host del recorrido solo lo resuelve el navegador.
+    const href = await pagina.getByRole("link", { name: "Descargar" }).getAttribute("href");
+    const pdf = await pagina.evaluate(async (ruta) => {
+      const r = await fetch(ruta);
+      const inicio = new TextDecoder().decode((await r.arrayBuffer()).slice(0, 5));
+      return { estado: r.status, tipo: r.headers.get("content-type"), inicio };
+    }, href ?? "");
+    expect(pdf).toEqual({ estado: 200, tipo: "application/pdf", inicio: "%PDF-" });
+    await pagina.getByRole("button", { name: "Marcar enviado por otro medio" }).dblclick();
+    await pagina.getByText("Enviado por otro medio", { exact: true }).waitFor();
+    expect(
+      await contar("select count(*) as n from envio_por_otro_medio where empresa_id = $1"),
+    ).toBe(1);
+    expect(vigilante.tomar()).toEqual([]);
+  });
+
+  it("pedido frenado por un pago: detalle → «Actualizar el importe» viene con la factura elegida y un DOBLE CLIC deja el viejo anulado y UN pedido nuevo (DEC-COM-282)", async () => {
+    pagina = await contexto.newPage();
+    vigilante = await vigilar(pagina, HOST_DEL_RECORRIDO);
+    const c = mundo.mundo.dueno;
+    const viejo = (
+      await c.query<{ id: string }>(
+        "select id from pedido_de_pago where empresa_id = $1 and numero = 1",
+        [mundo.empresa],
+      )
+    ).rows[0]?.id as string;
+    // Lo que deja el trabajo del correo cuando hubo un pago después del pedido.
+    await c.query(
+      "insert into envio_de_pedido (empresa_id, pedido_id, intento, resultado, motivo) values ($1, $2, 1, 'FALLO_DEFINITIVO', 'Lo que se debe de una factura del pedido cambió antes de enviarse')",
+      [mundo.empresa, viejo],
+    );
+    const antes = await contar("select count(*) as n from pedido_de_pago where empresa_id = $1");
+    await ir(`/compras/pedidos-de-pago/${viejo}`);
+    await pagina.getByRole("link", { name: "Actualizar el importe" }).click();
+    await pagina.waitForURL(/\/pedir-pago\?actualiza=/);
+    await ir(`/compras/proveedores/${proveedor}/pedir-pago?actualiza=${viejo}`);
+    expect(await pagina.getByRole("checkbox").count()).toBe(1);
+    expect(await pagina.getByRole("checkbox").isChecked()).toBe(true);
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+    // En un celular (390 y 360) y con letra 28, nada se sale de la pantalla.
+    const tamano = pagina.viewportSize();
+    for (const [ancho, letra] of [
+      [390, "16px"],
+      [360, "16px"],
+      [360, "28px"],
+    ] as const) {
+      await pagina.setViewportSize({ width: ancho, height: 800 });
+      const sobra = await pagina.evaluate<number>(`(() => {
+        document.documentElement.style.fontSize = "${letra}";
+        return document.documentElement.scrollWidth - window.innerWidth;
+      })()`);
+      expect(sobra, `${String(ancho)} ${letra}`).toBeLessThanOrEqual(0);
+    }
+    await pagina.evaluate(`document.documentElement.style.fontSize = ""`);
+    if (tamano !== null) await pagina.setViewportSize(tamano);
+    // La factura tiene 30 MB de archivos: el primer intento avisa y se manda sin ellos.
+    await pagina.getByRole("button", { name: "Guardar", exact: true }).click();
+    await pagina.getByText(/^Los archivos de Distribuidora Central pesan más/).waitFor();
+    await pagina.getByRole("button", { name: "Mandar sin archivos", exact: true }).dblclick();
+    await pagina.waitForURL(/\/compras\/pedidos-de-pago\/[0-9a-f-]{36}$/);
+    expect(await contar("select count(*) as n from pedido_de_pago where empresa_id = $1")).toBe(
+      antes + 2,
+    );
+    expect(
+      await contar(
+        "select count(*) as n from pedido_de_pago where empresa_id = $1 and anula_a is not null",
+      ),
+    ).toBe(1);
+    // La pestaña que quedó vieja no ofrece nada: dice que los datos cambiaron.
+    await ir(`/compras/proveedores/${proveedor}/pedir-pago?actualiza=${viejo}`);
+    await pagina.getByText(/^Los datos cambiaron/).waitFor();
+    expect(await pagina.getByRole("checkbox").count()).toBe(0);
+    expect(vigilante.tomar()).toEqual([]);
+  });
+
+  it("sin el permiso de pedir pagos, la pantalla nombra el permiso que falta, también si se pierde con el formulario abierto (DEC-PAN-138)", async () => {
+    pagina = await contexto.newPage();
+    vigilante = await vigilar(pagina, HOST_DEL_RECORRIDO);
+    await ir(`/compras/proveedores/${proveedor}/pedir-pago`);
+    const c = mundo.mundo.dueno;
+    await c.query("begin");
+    await c.query("set local session_replication_role = replica");
+    await c.query("update membresia set rol = 'OPERADOR' where empresa_id = $1", [mundo.empresa]);
+    await c.query("commit");
+    await ir(`/compras/proveedores/${proveedor}/pedir-pago`);
+    await pagina.waitForLoadState("networkidle");
+    await pagina.getByText(/No tenés permiso.*pedi/i).waitFor();
+    expect(vigilante.tomar()).toEqual([]);
+  });
 });

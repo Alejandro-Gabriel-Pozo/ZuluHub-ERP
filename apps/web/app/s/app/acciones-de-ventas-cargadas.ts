@@ -2,6 +2,18 @@
 
 import type { ResultadoDeAccion } from "../../../servidor/acciones";
 import {
+  buscarLosCobrosDeLaPantalla,
+  desvincularElCobroDeLaPantalla,
+  vincularLosCobrosDeLaPantalla,
+} from "../../../servidor/cobros-de-ventas-cargadas";
+import type {
+  Cubierto,
+  FiltroDelSelector,
+  PaginaDeCobros,
+  ResultadoDeCobros,
+  ResultadoDeVinculo,
+} from "../../../ui/plantillas/ventas-cargadas/modelo-de-cobros";
+import {
   confirmarLaImportacionDeLaPantalla,
   subirElReporteDeLaPantalla,
 } from "../../../servidor/importacion-de-comprobantes";
@@ -144,4 +156,30 @@ export async function corregirComprobanteAccion(
     conservados,
     datos,
   );
+}
+
+/** Los cobros para vincular (CVC-3): la sucursal la liga la página con `.bind`; solo lee. */
+export async function buscarCobrosAccion(
+  sucursalId: string,
+  filtro: FiltroDelSelector,
+  despuesDe: PaginaDeCobros["siguiente"],
+): Promise<ResultadoDeCobros> {
+  return buscarLosCobrosDeLaPantalla(sucursalId, filtro, despuesDe);
+}
+
+/** «Vincular» desde el detalle: el comprobante lo liga la página con `.bind`; repetirlo no duplica. */
+export async function vincularCobrosAccion(
+  comprobanteId: string,
+  cobros: readonly Cubierto[],
+): Promise<ResultadoDeVinculo> {
+  return vincularLosCobrosDeLaPantalla(comprobanteId, cobros);
+}
+
+/** «Desvincular»: el comprobante lo liga la página con `.bind`; repetirlo no duplica. */
+export async function desvincularCobroAccion(
+  comprobanteId: string,
+  cobroId: string,
+  motivo: string,
+): Promise<ResultadoDeVinculo> {
+  return desvincularElCobroDeLaPantalla(comprobanteId, cobroId, motivo);
 }

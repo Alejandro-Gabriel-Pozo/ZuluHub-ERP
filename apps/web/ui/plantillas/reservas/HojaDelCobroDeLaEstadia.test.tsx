@@ -62,6 +62,9 @@ const hoja = (cambios: Partial<PropsDeHojaDelCobro> = {}) => (
       verificando: "Verificando el cobro. Todavía no se sabe si entró.",
       vincular: "Vincular cliente",
       verCuenta: "Ver cuenta",
+      fichasParecidas: "Hay fichas parecidas",
+      fichaNueva: "Crear una ficha nueva",
+      elegirUna: "Elegí una opción",
     }}
     textosDeCobrar={textosDeCobrar()}
     motivoSinPermiso={null}
@@ -156,7 +159,7 @@ describe("HojaDelCobroDeLaEstadia", () => {
     await expect.element(page.getByRole("link", { name: "Abrir caja" })).toBeVisible();
   });
 
-  it("con dos cajas no elige sola; sin cliente ofrece vincularlo; y no tiene violaciones de accesibilidad", async () => {
+  it("con dos cajas no elige sola; sin cliente ofrece vincularlo sin trabar el cobro; y no tiene violaciones de accesibilidad", async () => {
     await render(
       hoja({
         conCliente: false,
@@ -212,5 +215,70 @@ describe("HojaDelCobroDeLaEstadia", () => {
         expect(cobrar.scrollWidth).toBeLessThanOrEqual(cobrar.clientWidth + 1);
       },
     );
+  });
+
+  it("con fichas parecidas no elige sola: «Cobrar» espera la elección, que viaja en el pedido; axe", async () => {
+    const cobrar = vi.fn<Cobrar>(() => Promise.resolve(HECHO));
+    const parecidas = [{ parteId: "parte-1", nombre: "Ana Pérez", coincide: "mismo teléfono" }];
+    await render(hoja({ cobrar, conCliente: false, parecidas }));
+    await expect.element(boton()).toBeDisabled();
+    await expect.element(page.getByText("Elegí una opción")).toBeVisible();
+    expect(await violacionesDeAccesibilidad()).toEqual([]);
+    await page.getByRole("radio", { name: /Ana Pérez/ }).click();
+    await userEvent.click(boton());
+    await vi.waitFor(() => expect(cobrar).toHaveBeenCalledTimes(1));
+    expect(cobrar.mock.calls[0]?.[0]).toMatchObject({ ficha: "parte-1" });
+  });
+
+  it("si la ficha elegida deja de ofrecerse, vuelve a pedir la elección; «Crear una ficha nueva» manda NUEVA", async () => {
+    const cobrar = vi.fn<Cobrar>(() => Promise.resolve(HECHO));
+    const una = { parteId: "parte-1", nombre: "Ana Pérez", coincide: "mismo teléfono" };
+    const otra = { parteId: "parte-2", nombre: "Ana Pérez", coincide: "mismo nombre" };
+    const pantalla = await render(hoja({ cobrar, conCliente: false, parecidas: [una] }));
+    await page.getByRole("radio", { name: /Ana Pérez/ }).click();
+    await pantalla.rerender(hoja({ cobrar, conCliente: false, parecidas: [otra] }));
+    await expect.element(boton()).toBeDisabled();
+    await page.getByRole("radio", { name: "Crear una ficha nueva" }).click();
+    await userEvent.click(boton());
+    await vi.waitFor(() => expect(cobrar).toHaveBeenCalledTimes(1));
+    expect(cobrar.mock.calls[0]?.[0]).toMatchObject({ ficha: "NUEVA" });
+  });
+
+  it("con fichas parecidas entra en 360 con letra grande sin desplazarse al costado", async () => {
+    await page.viewport(360, 844);
+    document.documentElement.style.fontSize = "28px";
+    await render(
+      hoja({
+        conCliente: false,
+        parecidas: [
+          {
+            parteId: "parte-1",
+            nombre: "María de los Ángeles Fernández Etcheverry",
+            coincide: "mismo teléfono, mismo email, a.largo.de.verdad.para.probar@ejemplo.test",
+          },
+        ],
+      }),
+    );
+    expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(360);
+    expect(await violacionesDeAccesibilidad()).toEqual([]);
+  });
+
+  it("dos que no se pueden distinguir no se eligen: quedan «Vincular cliente» y la ficha nueva", async () => {
+    const igual = { nombre: "Juan Pérez", coincide: "mismo nombre", indistinguible: true };
+    await render(
+      hoja({
+        conCliente: false,
+        parecidas: [
+          { parteId: "parte-1", ...igual },
+          { parteId: "parte-2", ...igual },
+        ],
+      }),
+    );
+    for (const opcion of page.getByRole("radio", { name: /Juan Pérez/ }).all()) {
+      await expect.element(opcion).toBeDisabled();
+    }
+    await expect.element(page.getByRole("radio", { name: "Crear una ficha nueva" })).toBeEnabled();
+    await expect.element(page.getByRole("link", { name: "Vincular cliente" })).toBeVisible();
+    await expect.element(boton()).toBeDisabled();
   });
 });

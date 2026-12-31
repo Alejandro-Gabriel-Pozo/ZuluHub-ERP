@@ -1,3 +1,4 @@
+import { textosDeCobrar } from "../cobrar/textos-de-cobrar";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-react";
 import { page, userEvent } from "vitest/browser";
@@ -80,6 +81,7 @@ const catalogo = {
   secciones: [],
   productos,
   textos: textosDeLaVenta(),
+  textosDeCero: textosDeCobrar(),
   cotizar: vi.fn(() =>
     Promise.resolve({ ok: true as const, dato: { total: ARS("800.00"), lineas: [] } }),
   ),
@@ -284,6 +286,34 @@ describe("mesa dividida: a qué cuenta se escribe", () => {
     await userEvent.click(hoja.getByRole("button", { name: "Anular" }));
     await abrir();
     expect(hoja.getByText(CAMBIO).elements()).toHaveLength(0);
+  });
+
+  it("si otra persona ya anuló ese plato, la hoja se cierra y lo dice; un reintento propio no avisa nada", async () => {
+    const CAMBIO = "La cuenta cambió mientras la mirabas. Revisala y volvé a intentar.";
+    const hecho = (avisoId: string) =>
+      ({ ok: true, dato: { avisoId, yaExistia: true, trabajoId: "" } }) as never;
+    const a = acciones();
+    a.anular.mockImplementationOnce(() => Promise.resolve(hecho("el-aviso-de-otra-persona")));
+    a.anular.mockImplementationOnce((p) =>
+      Promise.resolve(hecho((p as { avisoId: string }).avisoId)),
+    );
+    await render(pantalla(a));
+    await userEvent.click(cuentaN(1));
+    const hoja = page.getByRole("dialog");
+    const anular = async () => {
+      await userEvent.click(page.getByRole("button", { name: "Anular" }).first());
+      await userEvent.fill(hoja.getByLabelText("Motivo"), "se cayó");
+      await userEvent.click(hoja.getByLabelText("Se perdió o se consumió"));
+      await userEvent.click(hoja.getByRole("button", { name: "Anular" }));
+    };
+    await anular();
+    await expect.element(page.getByText(CAMBIO)).toBeInTheDocument();
+    expect(hoja.elements()).toHaveLength(0);
+    await anular();
+    await vi.waitFor(() => {
+      expect(hoja.elements()).toHaveLength(0);
+    });
+    expect(page.getByText(CAMBIO).elements()).toHaveLength(0);
   });
 
   it("«Quitar» y «Enviar a cocina» van a la cuenta elegida", async () => {

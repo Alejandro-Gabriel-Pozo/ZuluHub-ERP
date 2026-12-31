@@ -1,3 +1,4 @@
+import { avisoDeStockAOcultos } from "../../../../../../ui/plantillas/cobrar/textos-de-cobrar";
 import { texto } from "../../../../../../../../src/capacidades/vocabulario/vocabulario";
 import { pantallaDeOperacion } from "../../../../../../pantallas/operacion";
 import { cargarLosMovimientos } from "../../../../../../servidor/existencias-y-libro-de-stock";
@@ -9,6 +10,7 @@ import { armarLosMovimientos } from "../../../../../../ui/plantillas/stock/movim
 import { PantallaDeMovimientos } from "../../../../../../ui/plantillas/stock/movimientos/PantallaDeMovimientos";
 import { pestanasDeStock } from "../../../../../../ui/plantillas/stock/pestanas-de-stock";
 import { PestanasDeStock } from "../../../../../../ui/plantillas/stock/PestanasDeStock";
+import { FormularioDeExportarMovimientos } from "../../../../../../ui/plantillas/stock/movimientos/FormularioDeExportarMovimientos.cliente";
 
 type PropsDePagina = Readonly<{
   searchParams: Promise<Record<string, string | string[] | undefined>>;
@@ -26,6 +28,15 @@ export default async function PaginaDeMovimientos({ searchParams }: PropsDePagin
         <PestanasDeStock
           pestanas={pestanasDeStock("movimientos", await puedeEnStock(contexto, "costos.ver"))}
         />
+        {(await puedeEnStock(contexto, "stock.exportar")) ? (
+          <FormularioDeExportarMovimientos
+            textos={{
+              desde: texto({}, "fiscal.pantalla.listado_rotulo_desde"),
+              hasta: texto({}, "fiscal.pantalla.listado_rotulo_hasta"),
+              exportar: texto({}, "compras.exportacion.exportar"),
+            }}
+          />
+        ) : null}
         <PantallaDeMovimientos
           vista={armarLosMovimientos(cargado.dato, (clave) => texto({}, clave))}
           textos={{
@@ -35,7 +46,15 @@ export default async function PaginaDeMovimientos({ searchParams }: PropsDePagin
             anular: texto({}, "stock.accion.anular"),
           }}
           puedeAnular={await puedeEnStock(contexto, "stock.anular")}
-          hrefDeAnular={RUTAS_DE_MOVIMIENTOS.anular}
+          hrefDeAnular={(id) =>
+            `${RUTAS_DE_MOVIMIENTOS.anular(id)}?${new URLSearchParams({ deposito: cargado.dato.depositoId ?? "" }).toString()}`
+          }
+          aviso={
+            cargado.dato.ocultos.length === 0 ? null : avisoDeStockAOcultos(cargado.dato.ocultos)
+          }
+          avisoDeCambio={
+            params["cambiaron"] === "1" ? texto({}, "error.fiscal_version_desactualizada") : null
+          }
         />
       </>
     );

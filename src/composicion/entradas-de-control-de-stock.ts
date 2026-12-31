@@ -26,3 +26,18 @@ export function leerElPedidoDeControlDeStock(
   const forma = leer(FORMA_DEL_PEDIDO, crudo);
   return forma.ok ? forma : err("PEDIDO_INVALIDO");
 }
+
+const FORMA_DEL_PEDIDO_DE_LOTE = z.strictObject({
+  productoId: identificador,
+  porLote: z.boolean(),
+});
+
+export type PedidoDeControlDeLote = z.output<typeof FORMA_DEL_PEDIDO_DE_LOTE>;
+
+/** Lo mismo para el tilde «Controlar por lote»: `porLote` es el estado que se quiere (no alterna). */
+export function leerElPedidoDeControlDeLote(
+  crudo: unknown,
+): Resultado<PedidoDeControlDeLote, "PEDIDO_INVALIDO"> {
+  const forma = leer(FORMA_DEL_PEDIDO_DE_LOTE, crudo);
+  return forma.ok ? forma : err("PEDIDO_INVALIDO");
+}

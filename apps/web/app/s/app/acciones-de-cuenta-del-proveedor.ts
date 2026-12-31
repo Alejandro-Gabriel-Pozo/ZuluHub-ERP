@@ -1,7 +1,7 @@
 "use server";
 
+import { anularElPagoACuentaDelProveedor } from "../../../servidor/anular-pago-a-cuenta";
 import {
-  anularElPagoACuentaDelProveedor,
   anularLaRetencionDelPago,
   aplicarElAnticipoDelProveedor,
   completarLosDatosDeLaRetencion,

@@ -101,6 +101,11 @@
     "marcadores": ["importe"],
     "largoMaximo": 200
   },
+  "fiscal.pantalla.sena_con_otra_alicuota": {
+    "porDefecto": "Hay {importe} de seña facturados con otra alícuota de IVA: esta factura no los descuenta. Para descontarlos, anulá la factura de la seña con una nota de crédito y facturala de nuevo.",
+    "marcadores": ["importe"],
+    "largoMaximo": 200
+  },
   "fiscal.pantalla.pendientes_titulo": {
     "porDefecto": "Pendientes de facturar"
   },
@@ -114,6 +119,18 @@
     "fuente": {
       "decision": "DEC-FIS-137"
     }
+  },
+  "error.fiscal_sena_supera_lo_pendiente": {
+    "porDefecto": "La seña es mayor que lo que queda por facturar de la estadía. Revisá sus facturas en la lista de comprobantes.",
+    "largoMaximo": 160
+  },
+  "error.fiscal_sena_de_reserva_cancelada": {
+    "porDefecto": "La reserva está cancelada. Consultá con administración qué hacer con esta seña.",
+    "largoMaximo": 160
+  },
+  "error.fiscal_sena_con_devoluciones": {
+    "porDefecto": "De esta seña ya se devolvió o se retuvo plata y por ahora no se puede facturar desde acá. Consultá con administración.",
+    "largoMaximo": 160
   },
   "error.fiscal_nota_en_tramite": {
     "porDefecto": "Hay una nota de crédito de {importe} en trámite en ARCA.",
@@ -141,6 +158,12 @@
   },
   "fiscal.pantalla.pendientes_sena_sin_facturar": {
     "porDefecto": "Seña sin facturar"
+  },
+  "fiscal.pantalla.pendientes_penalidad_sin_facturar": {
+    "porDefecto": "Penalidad retenida sin facturar",
+    "fuente": {
+      "decision": "DEC-RES-158"
+    }
   },
   "fiscal.pantalla.pendientes_falta_pasar": {
     "porDefecto": "Falta pasar a la cuenta: {noches}. La factura de la estadía espera esa carga. Pasalas vos, o pedíselo a alguien con el permiso «Pasar las noches a la cuenta».",

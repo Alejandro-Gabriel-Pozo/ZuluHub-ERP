@@ -10,9 +10,12 @@ import type { FechaCivil } from "../../../primitivas/tiempo/fecha-civil";
 import { hoyEnArgentina } from "../../../primitivas/tiempo/fecha-civil-hasta-hoy";
 import type { TxDeReservas } from "../casos-de-uso/contrato";
 import { cargosPorFacturar, elRenglonSePuedePasar } from "../casos-de-uso/cuenta-en-tx";
-import { senasDeLaEstadiaEnTx } from "../casos-de-uso/facturacion-en-tx";
+import {
+  retencionesDeLaEstadiaEnTx,
+  senasDeLaEstadiaEnTx,
+} from "../casos-de-uso/facturacion-en-tx";
 import type { CursorDeEstadiasPendientes } from "../persistencia/repositorio-de-pendientes-de-facturar";
-import { cobrosDeSenaDeLaEstadiaEnTx } from "./cobros-en-tx";
+import { senasFacturablesEnTx } from "./sena-para-facturar";
 import { nombresDeLoCobrado } from "./precio";
 
 /**
@@ -32,6 +35,13 @@ export type EstadiaPendiente = Readonly<{
   /** Las noches que ya se pueden pasar a la cuenta, con lo que cobra cada una. */
   sinPasar: readonly Readonly<{ noche: string; productos: readonly string[] }>[];
   senas: readonly Readonly<{ cobroId: string; fecha: string; importe: string }>[];
+  /** Lo retenido de una seña que todavía no se facturó (A-94 punto 12). */
+  retenciones: readonly Readonly<{
+    resolucionId: string;
+    cobroId: string;
+    fecha: string;
+    importe: string;
+  }>[];
 }>;
 
 export type EstadiasPendientes = Readonly<{
@@ -102,14 +112,14 @@ async function sinPasarDe(
     .map(([noche, productos]) => ({ noche, productos: [...productos] }));
 }
 
-/** Los cobros vigentes (los anulados no vienen) que no tienen una factura de seña que siga valiendo. El recibo no los saca. */
+/** Las señas que se pueden facturar (`sena-para-facturar.ts`) y no tienen una factura que siga valiendo. El recibo no las saca. */
 async function senasSinFacturaDe(
   tx: TxDeReservas,
   contexto: ContextoOperativo,
   estadiaId: string,
   sucursalId: string,
 ) {
-  const cobros = (await cobrosDeSenaDeLaEstadiaEnTx(tx, contexto, { estadiaId, sucursalId })) ?? [];
+  const cobros = await senasFacturablesEnTx(tx, contexto, { estadiaId, sucursalId });
   if (cobros.length === 0) return cobros;
   const facturadas = new Set(
     (await senasDeLaEstadiaEnTx(tx, contexto, estadiaId)).flatMap((s) =>
@@ -117,6 +127,13 @@ async function senasSinFacturaDe(
     ),
   );
   return cobros.filter((c) => !facturadas.has(c.cobroId));
+}
+
+/** El día de Argentina en que se cobró o se retuvo. */
+function diaDe(momento: Date): string {
+  const dia = hoyEnArgentina(momento);
+  if (!dia.ok) throw new RangeError(`un movimiento sin fecha: ${dia.error}`);
+  return dia.valor;
 }
 
 async function pendienteDe(
@@ -131,7 +148,12 @@ async function pendienteDe(
   const porFacturar = await porFacturarDe(tx, contexto, estadiaId);
   const sinPasar = await sinPasarDe(tx, contexto, fila, hoy);
   const sinFactura = await senasSinFacturaDe(tx, contexto, estadiaId, sucursalId);
-  if (porFacturar === null && sinPasar.length === 0 && sinFactura.length === 0) return null;
+  const retenidas = (await retencionesDeLaEstadiaEnTx(tx, contexto, estadiaId)).filter(
+    (r) => r.comprobanteId === null && !r.senaFacturada,
+  );
+  if ([sinPasar, sinFactura, retenidas].every((l) => l.length === 0) && porFacturar === null) {
+    return null;
+  }
   return {
     estadiaId,
     reservaId: fila.reservaId,
@@ -141,11 +163,17 @@ async function pendienteDe(
     salida: fila.salida,
     porFacturar,
     sinPasar,
-    senas: sinFactura.map((c) => {
-      const dia = hoyEnArgentina(c.creadoEn);
-      if (!dia.ok) throw new RangeError(`un cobro sin fecha: ${dia.error}`);
-      return { cobroId: c.cobroId, fecha: dia.valor, importe: c.total.monto };
-    }),
+    senas: sinFactura.map((c) => ({
+      cobroId: c.cobroId,
+      fecha: diaDe(c.creadoEn),
+      importe: c.total.monto,
+    })),
+    retenciones: retenidas.map((r) => ({
+      resolucionId: r.resolucionId,
+      cobroId: r.cobroId,
+      fecha: diaDe(r.retenidaEn),
+      importe: r.importe,
+    })),
   };
 }
 

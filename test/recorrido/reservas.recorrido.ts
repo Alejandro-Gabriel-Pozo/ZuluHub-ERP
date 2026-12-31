@@ -5,6 +5,7 @@ import { abrirAreaDelMenu } from "./apoyo/menu";
 import { HOST_DEL_RECORRIDO, armarMundoDelRecorrido, type MundoDelRecorrido } from "./apoyo/mundo";
 import { vigilar, violacionesGravesDeAxe, type Vigilante } from "./apoyo/vigilante";
 import { esperarLaAccion, otraPestana } from "./apoyo/accion";
+import { auditarPantallaChica } from "./apoyo/pantalla-chica";
 import { empresaId, personaId } from "../../src/primitivas/identificadores/marca";
 import { sumarDiasCiviles } from "../../src/primitivas/tiempo/fecha-civil";
 import { productoDeBase } from "../integracion/catalogo-apoyo";
@@ -1014,6 +1015,120 @@ describe.skipIf(base === null)("recorrido de tipos de habitación y habitaciones
     expect(vigilante.tomar()).toEqual([]);
   });
 
+  /** 390, 360 y letra de 28: lo que pide Diseño en el celular. Deja la página como estaba. */
+  const enCelular = async (mirar: (ancho: number) => Promise<void>): Promise<void> => {
+    try {
+      for (const [ancho, letra] of [
+        [390, ""],
+        [360, ""],
+        [390, "28px"],
+      ] as const) {
+        await pagina.setViewportSize({ width: ancho, height: 800 });
+        await pagina.evaluate(`document.documentElement.style.fontSize = "${letra}"`);
+        await mirar(ancho);
+      }
+    } finally {
+      await pagina.evaluate(`document.documentElement.style.fontSize = ""`);
+      await pagina.setViewportSize({ width: 1280, height: 720 });
+    }
+  };
+
+  it("bloquea la «301» con una reserva: avisa, «Bloquear igual» con DOBLE toque deja UN bloqueo y la reserva queda «Para resolver»", async () => {
+    const estadia = (
+      await mundo.mundo.dueno.query<{ recurso: string; entrada: string; salida: string }>(
+        `select e.recurso_id as recurso, e.entrada::text as entrada, e.salida::text as salida from estadia e join recurso r on r.id = e.recurso_id
+          where e.empresa_id = $1 and r.nombre = '301'`,
+        [mundo.empresa],
+      )
+    ).rows[0];
+    if (estadia === undefined) throw new Error("falta la reserva de la 301");
+    await pagina.goto(`${mundo.url}/reservas/bloqueos`);
+    await pagina.waitForLoadState("networkidle");
+    await pagina.getByRole("button", { name: "Bloquear habitación" }).click();
+    const alta = pagina.getByRole("dialog");
+    await alta.getByLabel("Habitación", { exact: true }).selectOption(estadia.recurso);
+    await alta.getByLabel("Desde", { exact: true }).fill(estadia.entrada);
+    await alta.getByLabel("Hasta", { exact: true }).fill(estadia.salida);
+    await alta.getByLabel("Motivo", { exact: true }).fill("Humedad");
+    await alta.getByText(/^Hay 1 reserva en esas noches\./).waitFor();
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+    await enCelular(async (ancho) => {
+      expect(await pagina.evaluate<number>("document.documentElement.scrollWidth")).toBe(ancho);
+      expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+      await alta.getByRole("button", { name: "Bloquear igual" }).scrollIntoViewIfNeeded();
+    });
+    const respuesta = pagina.waitForResponse((r) => r.request().method() === "POST");
+    await alta.getByRole("button", { name: "Bloquear igual" }).dblclick();
+    await respuesta;
+    await pagina.getByRole("heading", { name: "Para resolver" }).waitFor();
+    await pagina.getByText(/^Gómez, Luz · 301 · /).waitFor();
+    expect(
+      await contar(
+        "select count(*)::text as n from bloqueo where empresa_id = $1 and motivo = 'Humedad'",
+        [mundo.empresa],
+      ),
+    ).toBe(1);
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+    // En el Calendario se ven los dos: la reserva y, en su franja, el bloqueo; los dos se pueden tocar.
+    await pagina.goto(`${mundo.url}/reservas/calendario?desde=${estadia.entrada}`);
+    await pagina.waitForLoadState("networkidle");
+    const grilla = pagina.getByRole("main").getByRole("region", { name: "Calendario" });
+    const tocarLasDos = async (): Promise<void> => {
+      for (const barra of [/Humedad/, /Gómez, Luz/]) {
+        await grilla.getByRole("button", { name: barra }).first().click();
+        await pagina.getByRole("dialog").getByRole("button", { name: "Cerrar" }).click();
+      }
+    };
+    await tocarLasDos();
+    await enCelular(async (ancho) => {
+      expect(await pagina.evaluate<number>("document.documentElement.scrollWidth")).toBe(ancho);
+      expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+      await tocarLasDos();
+    });
+    // La 301 es la única de su tipo: se agrega la 302 para tener adónde cambiar.
+    await pagina.goto(`${mundo.url}/reservas/habitaciones`);
+    await pagina.waitForLoadState("networkidle");
+    await pagina.getByRole("button", { name: "Agregar habitación" }).click();
+    const nueva = pagina.getByRole("dialog");
+    await nueva.getByLabel("Nombre", { exact: true }).fill("302");
+    await nueva.getByLabel("Tipo").selectOption({ label: "Con precio" });
+    await nueva.getByRole("button", { name: "Guardar" }).click();
+    await pagina.getByText("302", { exact: true }).waitFor();
+    // En el celular (390 y 360, y con letra de 28) «Bloqueos» y sus ventanas no se corren de costado.
+    try {
+      for (const [ancho, letra] of [
+        [390, ""],
+        [360, ""],
+        [390, "28px"],
+      ] as const) {
+        await pagina.setViewportSize({ width: ancho, height: 800 });
+        await pagina.goto(`${mundo.url}/reservas/bloqueos`);
+        await pagina.waitForLoadState("networkidle");
+        await pagina.evaluate(`document.documentElement.style.fontSize = "${letra}"`);
+        expect(await pagina.evaluate<number>("document.documentElement.scrollWidth")).toBe(ancho);
+        expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+        await pagina.getByRole("button", { name: "Cambiar habitación" }).click();
+        const hoja = pagina.getByRole("dialog");
+        await hoja.getByLabel("Habitación", { exact: true }).waitFor();
+        expect(await pagina.evaluate<number>("document.documentElement.scrollWidth")).toBe(ancho);
+        expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+        await hoja.getByRole("button", { name: "Cancelar" }).click();
+      }
+    } finally {
+      await pagina.setViewportSize({ width: 1280, height: 720 });
+    }
+    // «Cambiar habitación» desde «Para resolver», con DOBLE toque: sale de la lista.
+    await pagina.goto(`${mundo.url}/reservas/bloqueos`);
+    await pagina.waitForLoadState("networkidle");
+    await pagina.getByRole("button", { name: "Cambiar habitación" }).click();
+    const cambiar = pagina.getByRole("dialog", { name: "Cambiar habitación · Gómez, Luz" });
+    await cambiar.getByLabel("Habitación", { exact: true }).waitFor();
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+    await cambiar.getByRole("button", { name: "Cambiar habitación" }).dblclick();
+    await pagina.getByRole("heading", { name: "Para resolver" }).waitFor({ state: "detached" });
+    expect(vigilante.tomar()).toEqual([]);
+  });
+
   it("«Sin precio»: desde el menú se llega a las habitaciones sin precio y de ahí a la reserva", async () => {
     await pagina.goto(`${mundo.url}/reservas/calendario`);
     await pagina.waitForLoadState("networkidle");
@@ -1025,6 +1140,59 @@ describe.skipIf(base === null)("recorrido de tipos de habitación y habitaciones
     expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
     await pagina.getByRole("main").getByRole("link", { name: "Ver reserva" }).first().click();
     await pagina.waitForURL(/\/reservas\/reserva\?id=/);
+    expect(vigilante.tomar()).toEqual([]);
+  });
+
+  it("«Configuración»: desde Cuenta, sin el plan «Cobro de señas» no se puede encender; con el plan está encendido sin tocarlo, se apaga con DOBLE toque (UN cambio) y se vuelve a encender", async () => {
+    const cambios = () =>
+      contar("select count(*)::text as n from interruptor_de_empresa where empresa_id = $1", [
+        mundo.empresa,
+      ]);
+    await pagina.goto(`${mundo.url}/cuenta`);
+    await pagina.getByRole("link", { name: "Configuración", exact: true }).first().click();
+    await pagina.waitForURL(`${mundo.url}/configuracion`);
+    await pagina.waitForLoadState("networkidle");
+    const principal = pagina.getByRole("main");
+    await principal.getByText("Apagado", { exact: true }).waitFor();
+    expect(await principal.getByRole("button", { name: "Encender" }).isDisabled()).toBe(true);
+    await principal.getByText("Esta función no está incluida en el plan de la empresa.").waitFor();
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+
+    // La plataforma se la da a la empresa: rige sin que el negocio toque nada.
+    await mundo.mundo.dueno.query(
+      `insert into ajuste_de_perilla (tenant_id, empresa_id, perilla, numero, valor, vigente_desde, motivo, asignado_por, creado_en)
+       select tenant_id, id, 'cobro_de_senas', 1, '1', $2, 'prueba', 'prueba', $2 from empresa where id = $1`,
+      [mundo.empresa, "2020-01-01T00:00:00Z"],
+    );
+    await pagina.reload();
+    await pagina.waitForLoadState("networkidle");
+    await principal.getByText("Encendido", { exact: true }).waitFor();
+    const respuesta = pagina.waitForResponse((r) => r.request().method() === "POST");
+    await principal.getByRole("button", { name: "Apagar" }).dblclick();
+    await respuesta;
+    await principal.getByText("Apagado", { exact: true }).waitFor();
+    expect(await cambios()).toBe(1);
+
+    // Pasada la espera del doble toque, se vuelve a encender.
+    await pagina.waitForTimeout(700);
+    await principal.getByRole("button", { name: "Encender" }).click();
+    await principal.getByText("Encendido", { exact: true }).waitFor();
+    expect(await cambios()).toBe(2);
+
+    // En el celular, con 390 y 360 de ancho y con letra de 28: sin desplazamiento al costado, botones tocables y sin faltas de accesibilidad.
+    const antes = pagina.viewportSize();
+    for (const [ancho, letra] of [
+      [390, ""],
+      [360, ""],
+      [360, "28px"],
+    ] as const) {
+      await pagina.setViewportSize({ width: ancho, height: 800 });
+      await pagina.evaluate(`document.documentElement.style.fontSize = "${letra}"`);
+      expect(await auditarPantallaChica(pagina), `${ancho} ${letra}`).toEqual([]);
+      expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+    }
+    await pagina.evaluate('document.documentElement.style.fontSize = ""');
+    if (antes !== null) await pagina.setViewportSize(antes);
     expect(vigilante.tomar()).toEqual([]);
   });
 });

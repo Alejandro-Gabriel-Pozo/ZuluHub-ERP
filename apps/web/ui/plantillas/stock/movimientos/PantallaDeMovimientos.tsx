@@ -1,4 +1,6 @@
 import { SelectorDeDeposito } from "../lectura/SelectorDeDeposito";
+import { Aviso } from "../../../componentes/Aviso";
+import { AvisoDeUnaVez } from "../../../patrones/AvisoDeUnaVez.cliente";
 import { Boton } from "../../../componentes/Boton.cliente";
 import { EnlaceDeAccion } from "../../../componentes/EnlaceDeAccion";
 import { Insignia } from "../../../componentes/Insignia";
@@ -11,6 +13,10 @@ export type PropsDePantallaDeMovimientos = Readonly<{
   /** Si el servidor deja anular hoy: si no, «Anular» sale apagado. Solo una ayuda: el guard decide. */
   puedeAnular: boolean;
   hrefDeAnular: (movimientoId: string) => string;
+  /** «El stock volvió a productos ocultos: …» tras anular (DEC-STK-041), ya resuelto; `null` sin nada que avisar. */
+  aviso?: string | null;
+  /** «Los datos cambiaron…» tras anular lo que otra persona ya había anulado; llega marcado en la dirección y se ve una sola vez. */
+  avisoDeCambio?: string | null;
 }>;
 
 /**
@@ -22,10 +28,16 @@ export function PantallaDeMovimientos({
   textos,
   puedeAnular,
   hrefDeAnular,
+  aviso = null,
+  avisoDeCambio = null,
 }: PropsDePantallaDeMovimientos) {
   return (
     <div className={estilos["raiz"]}>
       <SelectorDeDeposito rotulo={textos.depositos} opciones={vista.opciones} />
+      {aviso === null ? null : <Aviso tono="aviso">{aviso}</Aviso>}
+      {avisoDeCambio === null ? null : (
+        <AvisoDeUnaVez texto={avisoDeCambio} marca="cambiaron" tono="aviso" />
+      )}
       <ul className={estilos["lista"]}>
         {vista.tarjetas.map((t) => (
           <li key={t.id} className={estilos["tarjeta"]}>

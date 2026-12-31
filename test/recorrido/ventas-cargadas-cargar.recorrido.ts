@@ -115,7 +115,7 @@ describe.skipIf(base === null)("recorrido de «Cargar comprobante»", () => {
     await pagina.getByLabel("Importe", { exact: true }).fill("100000");
     await pagina.getByLabel("Medio de pago").selectOption("PENDIENTE");
     await pagina.getByLabel("Número de documento").fill(CUIT_DEL_RECEPTOR);
-    await pagina.getByText("Total: 121000.00").waitFor();
+    await pagina.getByText("Total: $ 121.000,00").waitFor();
     await sinViolacionesDeAxe();
     await pagina.getByRole("button", { name: "Guardar" }).dblclick();
     await pagina.getByText("Comprobante guardado").waitFor();
@@ -152,7 +152,7 @@ describe.skipIf(base === null)("recorrido de «Cargar comprobante»", () => {
     await pagina.getByLabel("Importe", { exact: true }).fill("50000");
     await pagina.getByLabel("Medio de pago").selectOption("PENDIENTE");
     await pagina.getByLabel("Número de documento").fill(CUIT_DEL_RECEPTOR);
-    await pagina.getByText("Total: 60500.00").waitFor();
+    await pagina.getByText("Total: $ 60.500,00").waitFor();
     await sinViolacionesDeAxe();
     await pagina.getByRole("button", { name: "Guardar" }).dblclick();
     await pagina.getByText("Comprobante guardado").waitFor();
@@ -242,7 +242,7 @@ describe.skipIf(base === null)("recorrido de «Cargar comprobante»", () => {
       .waitFor();
     await pagina.getByLabel("Motivo").fill("Importe mal cargado");
     await pagina.getByLabel("Importe", { exact: true }).fill("200000");
-    await pagina.getByText("Total: 242000.00").waitFor();
+    await pagina.getByText("Total: $ 242.000,00").waitFor();
     await sinViolacionesDeAxe();
     await pagina.getByRole("button", { name: "Guardar" }).dblclick();
     await pagina.waitForURL((url) => !url.pathname.endsWith(`/${original}/corregir`));
@@ -293,7 +293,7 @@ describe.skipIf(base === null)("recorrido de «Cargar comprobante»", () => {
     await opcion.waitFor();
     await opcion.check();
     await pagina.getByLabel("Número de documento").fill(CUIT_DEL_RECEPTOR);
-    await pagina.getByText("Total: 121000.00").waitFor();
+    await pagina.getByText("Total: $ 121.000,00").waitFor();
     await sinViolacionesDeAxe();
     await pagina.getByRole("button", { name: "Guardar" }).dblclick();
     await pagina.getByText("Comprobante guardado").waitFor();

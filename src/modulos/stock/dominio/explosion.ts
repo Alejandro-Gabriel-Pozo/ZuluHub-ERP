@@ -98,6 +98,8 @@ export type LineaVendida = Readonly<{
   unidadDeVentaId: CodigoDeUnidad;
   variante: VarianteElegida | null;
   opciones: readonly OpcionElegida[];
+  /** De qué renglón del ticket viene: no interviene en el cálculo, solo acompaña a lo que no se pueda descontar. */
+  renglon?: string | undefined;
 }>;
 
 export type EntradaDeExplosion = Readonly<{

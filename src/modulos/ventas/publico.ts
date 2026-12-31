@@ -174,6 +174,7 @@ export type {
   SalidaDeVenderYCobrar,
   LineaDeLaVenta,
 } from "./casos-de-uso/vender-y-cobrar";
+export { facturarAntesDeCobrarEncendida } from "./casos-de-uso/facturar-antes-de-cobrar";
 export { aporteDeVentas, type TxDeAporteDeVentas } from "./aporte-al-cierre";
 export { numeroDeCorreccion } from "./dominio/rotulo";
 export { COLUMNAS_DE_VENTAS, type VentasDb } from "./persistencia/esquema";
@@ -232,4 +233,4 @@ export {
   type SaldadoDeVentas,
 } from "./casos-de-uso/saldado-del-ticket";
 export type { SaldadoParaMostrar } from "./consultas/saldados";
-export { autorizacionDePrecioAbierto } from "./casos-de-uso/comun";
+export { autorizacionDeCortesia, autorizacionDePrecioAbierto } from "./casos-de-uso/comun";

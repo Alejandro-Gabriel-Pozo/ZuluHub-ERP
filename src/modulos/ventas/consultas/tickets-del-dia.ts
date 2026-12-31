@@ -102,7 +102,8 @@ export type ErrorDeTicketsDelDia =
   | ErrorDeAlcance
   | "IDENTIFICADOR_INVALIDO"
   | "DEMASIADOS_TICKETS"
-  | "FACTURACION_NO_DISPONIBLE";
+  | "FACTURACION_NO_DISPONIBLE"
+  | "SIN_PERMISO";
 
 /**
  * «Hoy» es la jornada de la caja abierta; sin caja abierta, o con más de una, la del reloj con la hora de corte de la sucursal (DDD:293, punto 2).
@@ -122,7 +123,7 @@ async function facturadosDe(
   contexto: ContextoOperativo,
   dependencias: DependenciasDeConsultasDeVentas,
   ticketIds: readonly string[],
-): Promise<Resultado<ReadonlyMap<string, string>, "FACTURACION_NO_DISPONIBLE">> {
+): Promise<Resultado<ReadonlyMap<string, string>, "FACTURACION_NO_DISPONIBLE" | "SIN_PERMISO">> {
   const documentos = await tx.documentos.vigentesDe(contexto.empresaId, ticketIds);
   if (documentos.length === 0) return ok(new Map());
   if (dependencias.facturador === undefined) return err("FACTURACION_NO_DISPONIBLE");
@@ -131,7 +132,9 @@ async function facturadosDe(
     contexto,
     documentos.map((d) => d.comprobanteId),
   );
-  if (!respuesta.ok) return err("FACTURACION_NO_DISPONIBLE");
+  // Ver la factura pide `comprobantes.ver`: a quien no lo tiene se le dice que es el permiso, no que facturación no anda.
+  if (!respuesta.ok)
+    return err(respuesta.error === "SIN_PERMISO" ? "SIN_PERMISO" : "FACTURACION_NO_DISPONIBLE");
   const vigencia = new Map(respuesta.valor.map((v) => [v.comprobanteId, v.vigente]));
   const facturados = new Map<string, string>();
   for (const d of documentos) {
@@ -216,6 +219,8 @@ export type CobroDeLaFicha = Readonly<{
 
 export type FichaDelTicketDelDia = Readonly<{
   ticketId: string;
+  /** Facturado y devuelto por encima de sus notas de crédito (DEC-CAJ-165). */
+  notaDeCreditoPendiente?: true;
   sucursalId: string;
   /** La mesa de la que es el ticket (entera o una parte); `null` si no es de una mesa. */
   mesa: MesaDeLaCuenta;
@@ -256,7 +261,11 @@ export type FichaDelTicketDelDia = Readonly<{
 }>;
 
 export type ErrorDeFichaDelTicketDelDia =
-  ErrorDeAlcance | "IDENTIFICADOR_INVALIDO" | "TICKET_NO_ENCONTRADO" | "FACTURACION_NO_DISPONIBLE";
+  | ErrorDeAlcance
+  | "IDENTIFICADOR_INVALIDO"
+  | "TICKET_NO_ENCONTRADO"
+  | "FACTURACION_NO_DISPONIBLE"
+  | "SIN_PERMISO";
 
 export async function fichaDelTicketDelDia(
   tx: TxDeConsultasDeVentas,
@@ -279,6 +288,10 @@ export async function fichaDelTicketDelDia(
   const anticipo = await anticipoDeLaAnulacion(tx, contexto, t, ficha.cobranza?.id ?? null);
   const facturados = await facturadosDe(tx, contexto, dependencias, [t.id]);
   if (!facturados.ok) return facturados;
+  const faltaLaNota =
+    ficha.cobranza !== null &&
+    facturados.valor.has(t.id) &&
+    (await tx.notaDeCreditoPendiente(contexto.empresaId, ficha.cobranza.id));
   const clientes = await clientesDe(tx, contexto, [
     { ticketId: t.id, cargadoAParteId: t.cargadoAParteId },
   ]);
@@ -322,6 +335,7 @@ export async function fichaDelTicketDelDia(
     numero: t.numero,
     numeroDeCorreccion: numeroDeCorreccion(t.ejemplarVigente),
     estado: t.estado,
+    ...(faltaLaNota ? { notaDeCreditoPendiente: true as const } : {}),
     fechaNegocio: t.fechaNegocio,
     ejemplarVigenteId: vigente.id,
     totalOriginal: importe(original.total),

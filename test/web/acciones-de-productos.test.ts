@@ -68,10 +68,12 @@ describe("la acción de servidor de los productos expuesta a Next", () => {
     delegadas.llamadas.length = 0;
     const datos = new FormData();
     datos.set("nombre", "Milanesa");
-    expect(await acciones.guardarFichaAccion("id-1", 4, true, { error: null }, datos)).toEqual({
+    expect(
+      await acciones.guardarFichaAccion("id-1", 4, true, false, { error: null }, datos),
+    ).toEqual({
       error: null,
     });
-    expect(delegadas.llamadas).toEqual([["id-1", 4, true, datos]]);
+    expect(delegadas.llamadas).toEqual([["id-1", 4, true, false, datos]]);
   });
 
   it("el precio delega con el producto, la clave del cambio, la fila vista y el formulario, sin el estado anterior", async () => {

@@ -53,5 +53,90 @@
   },
   "lotes.error.sin_permiso": {
     "porDefecto": "Esta acción no está permitida"
+  },
+  "stock.lotes.pantalla": {
+    "porDefecto": "Lotes",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-STK-002"
+    }
+  },
+  "stock.lotes.vence": {
+    "porDefecto": "Vence",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-STK-002"
+    }
+  },
+  "stock.lotes.sin_asignar": {
+    "porDefecto": "Sin asignar",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-STK-002"
+    }
+  },
+  "stock.lotes.vencimientos": {
+    "porDefecto": "Vencimientos",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-STK-002"
+    }
+  },
+  "stock.lotes.vencido": {
+    "porDefecto": "Vencido",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-STK-002"
+    }
+  },
+  "stock.lotes.vence_hoy": {
+    "porDefecto": "Vence hoy",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-STK-002"
+    }
+  },
+  "stock.lotes.dias": {
+    "porDefecto": "Vence en los próximos {dias} días",
+    "marcadores": ["dias"],
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-STK-002"
+    }
+  },
+  "stock.lotes.controlar": {
+    "porDefecto": "Controlar por lote",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-STK-005"
+    }
+  },
+  "stock.lotes.dejar_de_controlar": {
+    "porDefecto": "Dejar de controlar",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-STK-005"
+    }
+  },
+  "stock.lotes.reasignar": {
+    "porDefecto": "Reasignar",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-STK-005"
+    }
+  },
+  "stock.lotes.corregir": {
+    "porDefecto": "Corregir",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-STK-005"
+    }
+  },
+  "stock.lotes.fecha_de_vencimiento": {
+    "porDefecto": "Fecha de vencimiento",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-STK-005"
+    }
   }
 }

@@ -9,6 +9,7 @@ import { armarConsultasDeDepositos } from "./depositos";
 import { armarConsultaDeDiferenciaObservada } from "./diferencia-observada";
 import { armarConsultasDeExcepcionesDeNegativo } from "./excepciones-de-negativo";
 import { armarConsultasDeExistencias } from "./existencias";
+import { armarConsultasDePendientes } from "./pendientes";
 import { armarConsultasDeLibro } from "./libro";
 import { armarConsultasDelLibroDelDeposito } from "./libro-del-deposito";
 import { armarConsultasDeLotes } from "./lotes";
@@ -49,6 +50,8 @@ export function crearConsultasDeStock(d: DependenciasDeConsultasDeStock) {
     ...armarConsultaDeDiferenciaObservada(leer),
     // las excepciones de existencia negativa: el reporte del día y el aviso del cierre (DEC-STK-025)
     ...armarConsultasDeExcepcionesDeNegativo(leer),
+    // lo vendido que no se descontó (DEC-STK-030)
+    ...armarConsultasDePendientes(leer),
     // los avisos de insumos sin artículo ni receta, al cargar una opción y al vender (DEC-STK-026)
     ...armarConsultasDeCoberturaDeConsumo(leer),
   };

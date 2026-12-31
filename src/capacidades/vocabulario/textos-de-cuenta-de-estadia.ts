@@ -1,3 +1,4 @@
+import { TEXTOS_DE_ACCIONES_DE_ESTADIAS } from "./textos-de-acciones-de-estadias";
 import type { FuenteDeTexto } from "./uso-y-fuente-de-texto";
 
 /**
@@ -5,8 +6,12 @@ import type { FuenteDeTexto } from "./uso-y-fuente-de-texto";
  * declara `ficha-de-cuenta-de-estadia.ts`.
  */
 const DE_LA_CUENTA: FuenteDeTexto = { decision: "DEC-RES-115" };
+const DE_LAS_PARECIDAS: FuenteDeTexto = { decision: "DEC-RES-157" };
 const texto = (porDefecto: string, fuente: FuenteDeTexto = DE_LA_CUENTA) =>
   ({ porDefecto, usos: ["DE_FICHA"], fuente }) as const;
+
+const PERMISO_DE_SENAS =
+  TEXTOS_DE_ACCIONES_DE_ESTADIAS["roles.accion.reservas.configurar_cobro_de_senas"].porDefecto;
 
 export const TEXTOS_DE_CUENTA_DE_ESTADIA = {
   "reservas.cuenta.titulo": texto("Cuenta de la estadía"),
@@ -37,4 +42,65 @@ export const TEXTOS_DE_CUENTA_DE_ESTADIA = {
   },
   "reservas.cuenta.pasar": texto("Pasar las noches a la cuenta", { decision: "DEC-RES-063" }),
   "reservas.cuenta.devuelto": texto("Devuelto", { decision: "DEC-RES-134" }),
+  // Los dos de «Registrar cobro» sin cliente (SUPUESTO (DEC-RES-153)); van acá porque el catálogo de Reservas está en su tope de largo.
+  "reservas.error.ficha_con_ese_documento": {
+    ...texto("Ya hay una ficha con ese documento. Usá «Vincular cliente».", {
+      decision: "DEC-RES-153",
+    }),
+    largoMaximo: 120,
+  },
+  "reservas.error.clientes_distintos": {
+    ...texto(
+      "Las habitaciones de esta reserva tienen clientes distintos. Vinculá el de esta antes de cobrar.",
+      { decision: "DEC-RES-153" },
+    ),
+    largoMaximo: 120,
+  },
+  "reservas.sena.titulo": texto("Seña de la reserva cancelada", { decision: "DEC-RES-134" }),
+  "reservas.sena.retener": texto("Retener", { decision: "DEC-RES-134" }),
+  "reservas.sena.dejar_a_favor": texto("Dejar a favor del cliente", { decision: "DEC-RES-134" }),
+  "reservas.sena.propuesto": texto("Propuesto según la política del hotel", {
+    decision: "DEC-RES-134",
+  }),
+  // Lo ya resuelto y los dos rechazos: los propuso el orquestador, SUPUESTO (DEC-RES-154).
+  "reservas.sena.retenido": texto("Retenido", { decision: "DEC-RES-154" }),
+  "reservas.sena.dejado_a_favor": texto("Dejado a favor del cliente", { decision: "DEC-RES-154" }),
+  "reservas.error.sena_supera": {
+    ...texto("El importe supera lo que queda de la seña.", { decision: "DEC-RES-154" }),
+    largoMaximo: 120,
+  },
+  "reservas.error.sena_cambio": {
+    ...texto("La seña cambió mientras la mirabas. Revisala y volvé a intentar.", {
+      decision: "DEC-RES-154",
+    }),
+    largoMaximo: 120,
+  },
+  "reservas.error.penalidad_facturada": {
+    porDefecto:
+      "La penalidad ya está facturada: antes va la nota de crédito de esa factura, o pedísela a quien pueda emitir comprobantes.",
+    largoMaximo: 160,
+    fuente: { decision: "DEC-RES-158" },
+  },
+  // DEC-PAN-138: qué pasa, qué se puede hacer y quién lo resuelve (DEC-RES-155).
+  "reservas.error.senas_apagadas": {
+    // El permiso se puede dar a cualquier rol: se lo nombra como figura en «Roles», sin repetir el nombre.
+    porDefecto: `El cobro de señas está apagado: se puede cobrar al salir, o pedile a quien tenga el permiso «${PERMISO_DE_SENAS}» que lo encienda en Cuenta → Configuración.`,
+    largoMaximo: 200,
+    fuente: { decision: "DEC-RES-162" },
+  },
+  // «Avisá fichas parecidas, sin vincular sola» (DEC-RES-152), en la hoja de «Registrar cobro».
+  "reservas.cobro.fichas_parecidas": texto("Hay fichas parecidas", DE_LAS_PARECIDAS),
+  "reservas.cobro.ficha_nueva": texto("Crear una ficha nueva", DE_LAS_PARECIDAS),
+  "reservas.cobro.mismo_telefono": texto("mismo teléfono", DE_LAS_PARECIDAS),
+  "reservas.cobro.mismo_email": texto("mismo email", DE_LAS_PARECIDAS),
+  "reservas.cobro.mismo_nombre": texto("mismo nombre", DE_LAS_PARECIDAS),
+  // Para distinguir dos que se leerían igual.
+  "reservas.cobro.telefono_termina": {
+    ...texto("teléfono termina en {digitos}", DE_LAS_PARECIDAS),
+    marcadores: ["digitos"],
+  },
+  "reservas.cobro.documento_termina": {
+    ...texto("documento termina en {digitos}", DE_LAS_PARECIDAS),
+    marcadores: ["digitos"],
+  },
 } as const;

@@ -132,6 +132,9 @@ const detalle = (parcial: Record<string, unknown> = {}) => ({
     notas: [],
     registradoPor: null,
     registradoEn: "2026-12-10T12:00:00.000Z",
+    cobrosVinculados: [],
+    enCuentaCorriente: false,
+    sinCobroVinculado: false,
     completadoPor: null,
     completadoEn: null,
     anuladoPor: null,
@@ -157,6 +160,9 @@ vi.mock("../../apps/web/servidor/ventas-cargadas", async (importOriginal) => ({
     }),
 }));
 vi.mock("../../apps/web/app/s/app/acciones-de-ventas-cargadas", () => ({
+  buscarCobrosAccion: {
+    bind: () => () => Promise.resolve({ error: null, cobros: [], siguiente: null }),
+  },
   buscarClientesAccion: () => Promise.resolve({ error: null, clientes: [] }),
   buscarTicketsAccion: { bind: () => () => Promise.resolve({ error: null, tickets: [] }) },
   corregirComprobanteAccion: {
@@ -258,12 +264,11 @@ describe("la acción de corregir", () => {
     datos.set("importe-0", "1200.00");
     datos.set("total", "1452.00");
     datos.set("documento", "20123456786");
-    datos.set("cobro", "UN-MEDIO-AJENO");
     datos.set("empresaId", "otra");
     return datos;
   };
 
-  it("manda lo ligado y lo escrito, con el cobro CONSERVAR (el del formulario se ignora); si sale bien revalida y vuelve al detalle del nuevo", async () => {
+  it("manda lo ligado y lo escrito; sin el campo del cobro, CONSERVAR; si sale bien revalida y vuelve al detalle del nuevo", async () => {
     const { corregirElComprobanteDeLaPantalla } =
       await import("../../apps/web/servidor/ventas-cargadas");
     mundo.respuesta = { ok: true, dato: { id: "nuevo-id", yaExistia: false } };
@@ -292,6 +297,32 @@ describe("la acción de corregir", () => {
     ]);
     expect(mundo.revalidadas).toEqual(["/ventas-cargadas"]);
     expect(mundo.redirigidas).toEqual(["/ventas-cargadas/nuevo-id"]);
+  });
+
+  it("con cobros elegidos manda cada cobro con lo que cubre (CVC-3); con un medio, el medio", async () => {
+    const { corregirElComprobanteDeLaPantalla } =
+      await import("../../apps/web/servidor/ventas-cargadas");
+    mundo.respuesta = { ok: true, dato: { id: "nuevo-id", yaExistia: false } };
+    const conCobros = formulario();
+    conCobros.set("cobro", "COBROS");
+    conCobros.append("cobroElegido", "c-1|1000.00");
+    conCobros.append("cobroElegido", "c-2|452.00");
+    await corregirElComprobanteDeLaPantalla(ID, 4, CLAVE, conservados, conCobros);
+    const conMedio = formulario();
+    conMedio.set("cobro", "m-1");
+    await corregirElComprobanteDeLaPantalla(ID, 4, CLAVE, conservados, conMedio);
+    expect(
+      mundo.pedidos.map((p) => (p as { corregido: { cobro: unknown } }).corregido.cobro),
+    ).toEqual([
+      {
+        tipo: "COBROS",
+        cobros: [
+          { cobroId: "c-1", importeCubierto: "1000.00" },
+          { cobroId: "c-2", importeCubierto: "452.00" },
+        ],
+      },
+      { tipo: "MEDIO", medioDePagoId: "m-1" },
+    ]);
   });
 
   it("repetir el envío manda la misma clave (el servidor devuelve lo ya corregido)", async () => {

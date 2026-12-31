@@ -14,6 +14,7 @@ import type { ResultadoDeAccion } from "./acciones";
 import { web } from "./composicion";
 import { conLaEmpresa } from "./con-la-empresa";
 import { aLaLista, textoDe } from "./formularios-de-caja";
+import { errorConElPermisoQueFalta } from "./permisos-de-la-persona";
 import { dependenciasDeSesion } from "./sesion";
 import { laSucursalDeStock } from "./stock";
 
@@ -59,14 +60,23 @@ export async function corregirElLoteDeLaPagina(
   datos: FormData,
 ): Promise<ResultadoDeAccion> {
   return aLaLista(
-    await conLaEmpresa((contexto) =>
-      corregirElLote(dependencias, contexto, {
+    await conLaEmpresa(async (contexto) => {
+      const r = await corregirElLote(dependencias, contexto, {
         loteId,
         version,
         vence: textoDe(datos, "vence"),
         detalle: textoDe(datos, "detalle"),
-      }),
-    ),
+        // La confirmación del aviso de lote vencido: sin ella el aviso volvería sin fin.
+        confirmarVencido: textoDe(datos, "confirmarVencido"),
+      });
+      // Sin el permiso (lo perdió con la pantalla abierta) se nombra cuál falta (DEC-PAN-138).
+      return r.ok
+        ? r
+        : {
+            ok: false as const,
+            error: await errorConElPermisoQueFalta(contexto, r.error, ["lotes.corregir"]),
+          };
+    }),
     hrefDeLotes(articuloId),
   );
 }

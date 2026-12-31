@@ -103,6 +103,28 @@ const comparar = (a: string | null, b: string | null): number => {
   return a < b ? -1 : 1;
 };
 
+/**
+ * Un importe repartido por porcentaje («repartir en rubros por porcentaje», A-117 y DEC-COM-277): los mismos porcentajes permitidos que la imputación por sucursal (texto de hasta dos decimales, mayores que cero, que suman
+ * EXACTO 100,00) y la regla de centavos vigente (mayor resto; si empatan, mayor importe; si siguen, el orden recibido). Devuelve las partes en el mismo orden, que suman el importe al centavo; `null` si los porcentajes no valen.
+ */
+export function repartirPorPorcentaje(
+  importe: Importe,
+  porcentajes: readonly string[],
+): readonly Importe[] | null {
+  const centesimas: bigint[] = [];
+  for (const porcentaje of porcentajes) {
+    const valor = centesimasDe(porcentaje);
+    if (valor === null) return null;
+    centesimas.push(valor);
+  }
+  if (centesimas.reduce((suma, c) => suma + c, 0n) !== CENTESIMAS_DEL_TOTAL) return null;
+  return repartirSegunRegla(
+    importe,
+    centesimas.map((c) => exactoDeImporte(importeDesdeTexto(ARS, textoDeCentesimas(c)))),
+    REGLA_VIGENTE,
+  );
+}
+
 export function repartoDelGasto(
   conceptos: readonly ConceptoDelGasto[],
   imputaciones: readonly ImputacionPedida[],

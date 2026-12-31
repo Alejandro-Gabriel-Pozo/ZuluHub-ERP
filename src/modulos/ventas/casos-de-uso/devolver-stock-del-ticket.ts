@@ -25,7 +25,22 @@ export async function devolverStockDelTicket(
 ): Promise<Resultado<readonly string[], ErrorDeVentas>> {
   const aOcultos = new Set<string>();
   const platos = await platosADevolver(tx, ticket.empresaId, ticket.cuentaId);
-  for (const id of [ticket.originalId, ...platos]) {
+  // Lo que quedó «sin descontar» se cierra con el ticket, y lo ya descontado desde esa lista también vuelve.
+  const desdeLaLista = [
+    ...(await stock.cerrarPendientesEnTx(tx, contexto, {
+      ejemplarId: ticket.originalId,
+      incluye: (lineaId) => lineaId === null || !platos.seQuedan.has(lineaId),
+    })),
+  ];
+  for (const [ejemplarId, lineas] of platos.deOtros) {
+    desdeLaLista.push(
+      ...(await stock.cerrarPendientesEnTx(tx, contexto, {
+        ejemplarId,
+        incluye: (lineaId) => lineaId !== null && lineas.has(lineaId),
+      })),
+    );
+  }
+  for (const id of [ticket.originalId, ...platos.origenes, ...desdeLaLista]) {
     const devuelto = await stock.revertirSalidaEnTx(tx, contexto, {
       origen: { tipo: "EJEMPLAR_DE_TICKET", id },
       accion: "tickets.corregir",

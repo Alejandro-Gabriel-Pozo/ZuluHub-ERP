@@ -25,12 +25,18 @@ const SIGUIENTE_YA_APROBADO = {
   donde:
     "Pedernal-docs 11-especificaciones/decisiones-del-dueno-2026-11.md (03/11/2026, «Siguiente»); arquitectura/decisiones/registro/DEC-1023.json",
 } as const;
+const DESCARGA_A_EXCEL = {
+  decidio:
+    "textos ya aprobados por el dueño que se reutilizan para la descarga a Excel (DEC-STK-048, pendiente de su OK)",
+  donde: "arquitectura/decisiones/registro/DEC-STK-048.json",
+} as const;
 const USO_DE_LA_TARJETA = "modelo-de-movimientos.ts (rótulo de la tarjeta)";
 
 export const FICHA_DE_MOVIMIENTOS = {
   archivos: [
     "apps/web/app/s/app/(operacion)/stock/movimientos/page.tsx",
     "apps/web/ui/plantillas/stock/movimientos/PantallaDeMovimientos.tsx",
+    "apps/web/ui/plantillas/stock/movimientos/FormularioDeExportarMovimientos.cliente.tsx",
     "apps/web/ui/plantillas/stock/movimientos/modelo-de-movimientos.ts",
     "apps/web/ui/plantillas/stock/lectura/SelectorDeDeposito.tsx",
     "apps/web/ui/plantillas/stock/lectura/modelo-de-lectura.ts",
@@ -40,6 +46,12 @@ export const FICHA_DE_MOVIMIENTOS = {
   acceso: "stock.ver",
   botones: [
     {
+      id: "exportar",
+      texto: "compras.exportacion.exportar",
+      hace: { navega: "/stock/movimientos/exportar" },
+      sinPermiso: "AUSENTE",
+    },
+    {
       id: "anular",
       texto: "stock.accion.anular",
       hace: { navega: "/stock/movimientos/[id]/anular" },
@@ -48,6 +60,18 @@ export const FICHA_DE_MOVIMIENTOS = {
   ],
   estados: { ERROR: "GENERICO", SIN_PERMISO: "GENERICO" },
   textos: {
+    "compras.exportacion.exportar": {
+      usos: ["botón que baja los movimientos del período a Excel (solo con `stock.exportar`)"],
+      fuente: DESCARGA_A_EXCEL,
+    },
+    "fiscal.pantalla.listado_rotulo_desde": {
+      usos: ["primera fecha del período que se baja"],
+      fuente: DESCARGA_A_EXCEL,
+    },
+    "fiscal.pantalla.listado_rotulo_hasta": {
+      usos: ["última fecha del período que se baja"],
+      fuente: DESCARGA_A_EXCEL,
+    },
     "stock.pantalla.movimientos": {
       usos: ["título de la pantalla y de la pestaña"],
       fuente: MAQUETA_DE_STOCK,
@@ -88,6 +112,13 @@ export const FICHA_DE_MOVIMIENTOS = {
     "stock.motivo.vencimiento": { usos: [USO_DE_LA_TARJETA], fuente: MAQUETA_DE_STOCK },
     "stock.motivo.otra_salida": { usos: [USO_DE_LA_TARJETA], fuente: MAQUETA_DE_STOCK },
     "stock.motivo.correccion": { usos: [USO_DE_LA_TARJETA], fuente: MAQUETA_DE_STOCK },
+    "stock.carga_a_mano.fecha_pasada": {
+      usos: ["modelo-de-movimientos.ts (marca de una carga con fecha pasada, con las dos fechas)"],
+      fuente: {
+        decidio: "el dueño, 29/12/2026 (punto 58; DEC-STK-042)",
+        donde: "arquitectura/decisiones/registro/DEC-STK-042.json",
+      },
+    },
     "fiscal.pantalla.config_cert_siguiente": {
       usos: [
         "PantallaDeMovimientos.tsx (enlace a la página que sigue; se reutiliza el aprobado en fiscal)",

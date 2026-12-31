@@ -19,6 +19,20 @@ const VENTANAS_DE_MODIFICAR =
   "apps/web/ui/plantillas/reservas/VentanasDeModificarLaHabitacion.cliente.tsx";
 const CALENDARIO_DE_HABITACIONES =
   "apps/web/ui/plantillas/reservas/CalendarioDeHabitaciones.cliente.tsx";
+const HOJAS_DE_LA_SENA = "apps/web/ui/plantillas/reservas/ResolverLaSena.cliente.tsx";
+const DE_LA_SENA = (ficha: string, para: string): DefinicionDeDato => ({
+  ficha,
+  propositos: [
+    {
+      para,
+      fuente:
+        "arquitectura/decisiones/autorizaciones-del-dueno.md (A-103 punto 7 y A-112 punto 7); arquitectura/decisiones/registro/DEC-RES-134.json y DEC-RES-135.json; quién: recepción confirma lo propuesto, apartarse pide permiso propio",
+    },
+  ],
+  consumidores: [HOJAS_DE_LA_SENA],
+  ponerPor: ["estadias.cancelar", "estadias.cambiar_destino_de_sena"],
+  requiere: { modulo: "reservas", estadoDeEmpresa: ["ACTIVE"] },
+});
 const DOMINIO = "src/modulos/reservas/dominio/habitaciones.ts";
 const DOMINIO_DE_ARMADOS = "src/modulos/reservas/dominio/armados.ts";
 const DOMINIO_DE_BLOQUEOS = "src/modulos/reservas/dominio/bloqueos.ts";
@@ -138,6 +152,20 @@ export const DATOS_DE_RESERVAS = {
     ],
     consumidores: [VENTANAS_DE_TIPOS],
     ponerPor: ["tipos_de_habitacion.editar"],
+    requiere: REQUIERE_RESERVAS,
+  },
+  "ficha-para-el-cobro": {
+    // Sin primitiva: la elección de una de las fichas parecidas que el servidor ofrece, o una nueva (lista cerrada).
+    ficha: "src/modulos/reservas/casos-de-uso/fichas-parecidas.ts",
+    propositos: [
+      {
+        para: "A quién cobrarle cuando hay fichas de clientes parecidas al huésped: una de ellas o una nueva.",
+        fuente:
+          "arquitectura/decisiones/autorizaciones-del-dueno.md (A-112 punto 2) y arquitectura/decisiones/registro/DEC-RES-152.json (dueño: «Avisá fichas parecidas, sin vincular sola»); quién: quien registra cobros y puede ver clientes",
+      },
+    ],
+    consumidores: ["apps/web/ui/plantillas/reservas/HojaDelCobroDeLaEstadia.cliente.tsx"],
+    ponerPor: ["reservas.registrar_cobro"],
     requiere: REQUIERE_RESERVAS,
   },
   "encuadre-de-tipo-de-habitacion": {
@@ -347,4 +375,12 @@ export const DATOS_DE_RESERVAS = {
     ponerPor: ["estadias.editar"],
     requiere: REQUIERE_RESERVAS,
   },
+  "importe-de-resolucion-de-sena": DE_LA_SENA(
+    "src/primitivas/dinero/forma-del-importe.ts",
+    "Cuánto de la seña de una cancelada se retiene o se deja a favor: texto decimal con punto y hasta dos decimales.",
+  ),
+  "motivo-de-resolucion-de-sena": DE_LA_SENA(
+    "src/modulos/caja/dominio/texto.ts",
+    "Por qué se aparta de lo propuesto sobre la seña, o por qué se anula lo resuelto.",
+  ),
 } as const satisfies Readonly<Record<string, DefinicionDeDato>>;

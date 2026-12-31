@@ -168,6 +168,20 @@
       "decision": "DEC-CAJ-151"
     }
   },
+  "caja.error.devolucion_supera_lo_cobrado": {
+    "porDefecto": "El importe supera lo que se puede devolver.",
+    "largoMaximo": 120,
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "src/composicion/errores-de-caja.ts",
+        "nombre": "traducirErrorDeCaja"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAJ-181"
+    }
+  },
   "caja.arqueo.explicacion_de_la_diferencia": {
     "porDefecto": "¿Por qué hay diferencia?"
   },
@@ -407,6 +421,19 @@
     ],
     "fuente": {
       "decision": "DEC-CAJ-133"
+    }
+  },
+  "caja.movimiento.anulacion_de_pago_a_proveedor": {
+    "porDefecto": "Anulación de pago a proveedor",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/caja/modelo-de-la-caja.ts",
+        "nombre": "rotuloDelMovimiento"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAJ-184"
     }
   },
   "caja.movimientos.total_por_medio": {
@@ -898,6 +925,45 @@
     ],
     "fuente": {
       "decision": "DEC-CAJ-119"
+    }
+  },
+  "caja.salida.cuenta_no_activa": {
+    "porDefecto": "Esa cuenta de cobro ya no está activa. Elegí otra.",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/caja/FormularioDeSalidaDeDinero.cliente.tsx",
+        "nombre": "FormularioDeSalidaDeDinero"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAJ-183"
+    }
+  },
+  "caja.salida.cuenta_no_activa_sin_otra": {
+    "porDefecto": "Esa cuenta de cobro ya no está activa. Elegí el medio de nuevo.",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/caja/FormularioDeSalidaDeDinero.cliente.tsx",
+        "nombre": "FormularioDeSalidaDeDinero"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAJ-183"
+    }
+  },
+  "caja.salida.medio_no_activo": {
+    "porDefecto": "Ese medio de pago ya no está activo. Elegí otro.",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/caja/FormularioDeSalidaDeDinero.cliente.tsx",
+        "nombre": "FormularioDeSalidaDeDinero"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAJ-180"
     }
   },
   "caja.salida.sin_identificar": {

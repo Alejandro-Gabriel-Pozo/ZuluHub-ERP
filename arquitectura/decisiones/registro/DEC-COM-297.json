@@ -1,0 +1,10 @@
+{
+  "id": "DEC-COM-297",
+  "fecha": "2026-12-30",
+  "quien": "sesión",
+  "tipo": "CLIENTE",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Anular un ajuste de saldo con un reintegro vigente se rechaza con «Este ajuste tiene un reintegro. Primero anulá el reintegro.»",
+  "que_cambia": "La regla es del dueño (DEC-COM-279); el texto es de la sesión. Revertir: cambiar la clave compras.cuenta.error_ajuste_con_reintegro.",
+  "donde": "Dueño 29/12/2026, acta A-117, punto 55: «el mensaje lo dice»."
+}

@@ -791,6 +791,10 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/compras/proveedores/[id]"
     },
+    "compras.actualizarPedidoDePago": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/proveedores/[id]/pedir-pago"
+    },
     "compras.anularPedidoDePago": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/compras/facturas/[id]"
@@ -1121,6 +1125,14 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/compras/ordenes/[id]"
     },
+    "compras.leerPedidoParaDescargar": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/pedidos-de-pago/[id]"
+    },
+    "compras.marcarPedidoPorOtroMedio": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/pedidos-de-pago/[id]"
+    },
     "compras.obtenerPedidoDePago": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/compras/pedidos-de-pago/[id]"
@@ -1401,6 +1413,14 @@
     "cuenta_corriente.verEstadoDeCuenta": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/caja/cuenta-corriente"
+    },
+    "empresas.cambiarInterruptor": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/configuracion"
+    },
+    "empresas.interruptoresDeLaEmpresa": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/configuracion"
     },
     "empresas.crearSucursal": {
       "estado": "CON_PANTALLA",
@@ -2290,6 +2310,22 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/catalogo/productos/[id]/opciones/[grupoId]/consumo"
     },
+    "ventas.ticketsDeLosEjemplares": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/stock/sin-descontar"
+    },
+    "stock.pendientesDeDescontar": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/stock/sin-descontar"
+    },
+    "stock.descontarPendiente": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/stock/sin-descontar"
+    },
+    "stock.ajustarPendiente": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/stock/sin-descontar"
+    },
     "ventas.platosCompartidosAnulados": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/stock/excepciones"
@@ -2389,6 +2425,14 @@
     "stock.existenciasValorizadas": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/stock/valorizado"
+    },
+    "stock.exportarExistenciasDeStock": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/stock/valorizado"
+    },
+    "stock.exportarMovimientosDeStock": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/stock/movimientos"
     },
     "stock.fichaDeCocina": {
       "estado": "CON_PANTALLA",
@@ -2728,6 +2772,10 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/ventas/anulaciones"
     },
+    "ventas.informeDeCortesias": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/ventas/cortesias"
+    },
     "ventas.listarTickets": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/caja/cierre-del-dia"
@@ -2856,16 +2904,12 @@
       "ruta": "web:/s/app/ventas-cargadas/importar"
     },
     "venta_sin_emision.vincularCobrosAlComprobante": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "CVC-4a entrega el servidor del vínculo con los cobros de caja; la pantalla (el selector «Elegir cobros») es de CVC-3 y el módulo sigue en desarrollo, sin permisos para nadie.",
-      "tramo": "CVC-3: pantalla de carga y detalle de «Comprobantes de venta cargados».",
-      "vence": "2027-03-05"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/ventas-cargadas/[id]"
     },
     "venta_sin_emision.desvincularCobroDelComprobante": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "CVC-4a entrega el servidor del vínculo con los cobros de caja; la pantalla (el selector «Elegir cobros») es de CVC-3 y el módulo sigue en desarrollo, sin permisos para nadie.",
-      "tramo": "CVC-3: pantalla de carga y detalle de «Comprobantes de venta cargados».",
-      "vence": "2027-03-05"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/ventas-cargadas/[id]"
     },
     "venta_sin_emision.exportarComprobantesCargados": {
       "estado": "CON_PANTALLA",
@@ -2896,10 +2940,8 @@
       "vence": "2027-03-05"
     },
     "venta_sin_emision.cobrosParaVincular": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "Lista de cobros de caja para elegir qué vincular (CVC-4a-2); el selector «Elegir cobros» es de CVC-3. El módulo sigue en desarrollo, sin permisos para nadie.",
-      "tramo": "CVC-3: pantallas de «Comprobantes de venta cargados» (controles y selector de cobros).",
-      "vence": "2027-03-05"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/ventas-cargadas/cargar"
     },
     "venta_sin_emision.listarPuntosDeVentaExternos": {
       "estado": "CON_PANTALLA",
@@ -2960,6 +3002,10 @@
     "reservas.habitacionesParaCargar": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/salon/cuenta/[mesaId]/cobrar"
+    },
+    "reservas.fichasParecidasParaCobrar": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/cobro"
     },
     "reservas.cuentaDeLaEstadia": {
       "estado": "CON_PANTALLA",
@@ -3111,6 +3157,10 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/reservas/habitaciones"
     },
+    "reservas.listarParaResolver": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/bloqueos"
+    },
     "reservas.listarTiposDeHabitacion": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/reservas/tipos-de-habitacion"
@@ -3204,16 +3254,22 @@
       "ruta": "web:/s/app/reservas/reserva"
     },
     "reservas.anularResolucionDeSena": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "Anular una retención de seña o un «a favor»: el servidor; la pantalla es el tramo 3.",
-      "tramo": "Tramo 3: la pantalla.",
-      "vence": "2027-03-15"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/cuenta"
     },
     "reservas.cargarPoliticaDeCancelacion": {
       "estado": "SOLO_SERVIDOR",
       "motivo": "Cargar la política de cancelación de la sucursal: el servidor; la pantalla es el tramo 3.",
       "tramo": "Tramo 3: la pantalla.",
       "vence": "2027-03-15"
+    },
+    "reservas.verPoliticaDeCancelacion": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/politica-de-cancelacion"
+    },
+    "reservas.cargarPoliticaDeCancelacion": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/politica-de-cancelacion"
     },
     "reservas.anularCobroDeEstadia": {
       "estado": "CON_PANTALLA",
@@ -3228,10 +3284,8 @@
       "ruta": "web:/s/app/reservas/cobro"
     },
     "reservas.resolverSenaDeEstadia": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "Retener la seña de una cancelada o dejarla a favor: el servidor; la pantalla es el tramo 3.",
-      "tramo": "Tramo 3: la pantalla.",
-      "vence": "2027-03-15"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/cuenta"
     },
     "reservas.cobroDeLaClave": {
       "estado": "CON_PANTALLA",

@@ -4,6 +4,7 @@ import { sucursalId, type EmpresaId } from "../../../primitivas/identificadores/
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import {
   armarMensajeDelPedido,
+  textoDelPedidoParaDescargar,
   nombreDelTipoDeComprobante,
   rotuloDeFactura,
   type DatosDelMensaje,
@@ -44,7 +45,11 @@ export async function armarCorreoDelPedido(
   cuenta: CuentaQueSale | null,
 ): Promise<
   Resultado<
-    Readonly<{ mensaje: MensajeDelPedido; archivos: readonly ArchivoDelCorreo[] }>,
+    Readonly<{
+      mensaje: MensajeDelPedido;
+      textoParaDescargar: string;
+      archivos: readonly ArchivoDelCorreo[];
+    }>,
     "INCOMPLETO"
   >
 > {
@@ -136,7 +141,7 @@ export async function armarCorreoDelPedido(
     tamano: a.tamanoEnBytes,
   }));
   const conArchivo = new Set(adjuntosDelPedido.map((a) => a.objetivo.id));
-  const mensaje = armarMensajeDelPedido({
+  const datos: DatosDelMensaje = {
     numeroDelPedido: pedido.numero,
     proveedor,
     facturas: facturasDelMensaje.map((f) => ({
@@ -155,6 +160,10 @@ export async function armarCorreoDelPedido(
             cbu: cuenta.cbu,
             alias: cuenta.alias,
           },
+  };
+  return ok({
+    mensaje: armarMensajeDelPedido(datos),
+    textoParaDescargar: textoDelPedidoParaDescargar(datos),
+    archivos,
   });
-  return ok({ mensaje, archivos });
 }

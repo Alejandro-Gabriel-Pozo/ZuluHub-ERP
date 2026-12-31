@@ -1,0 +1,10 @@
+{
+  "id": "DEC-RES-152",
+  "fecha": "2026-12-30",
+  "quien": "dueño",
+  "tipo": "DINERO",
+  "estado": "CONFIRMADA",
+  "decision": "Al cobrar sin cliente y sin documento argentino: «Avisá fichas parecidas, sin vincular sola».",
+  "que_cambia": "Se ofrecen las fichas de cliente activas con el mismo teléfono, email o nombre y elige la persona, o crea una nueva.",
+  "donde": "src/modulos/reservas/casos-de-uso/fichas-parecidas.ts; DEC-RES-138. Palabras del dueño relevadas por el orquestador."
+}

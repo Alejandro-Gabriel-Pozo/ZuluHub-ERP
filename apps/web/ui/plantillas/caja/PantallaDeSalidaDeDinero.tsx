@@ -1,3 +1,4 @@
+import type { MedioDelIngreso } from "./modelo-de-ingreso-de-dinero";
 import { texto } from "../../../../../src/capacidades/vocabulario/vocabulario";
 import { Aviso } from "../../componentes/Aviso";
 import { EnlaceDeAccion } from "../../componentes/EnlaceDeAccion";
@@ -18,6 +19,8 @@ export type CajaAbiertaParaSalir = Readonly<{
 
 export type PropsDePantallaDeSalidaDeDinero = Readonly<{
   cajas: readonly CajaAbiertaParaSalir[];
+  /** Los medios activos con sus cuentas de la sucursal (los lee la página). */
+  medios?: readonly MedioDelIngreso[] | undefined;
   categorias: readonly string[];
   /** Las categorías que llevan rubro y sucursal imputada (las lee la página del dominio). */
   categoriasConRubro: readonly string[];
@@ -38,6 +41,7 @@ export type PropsDePantallaDeSalidaDeDinero = Readonly<{
  */
 export function PantallaDeSalidaDeDinero({
   cajas,
+  medios,
   categorias,
   categoriasConRubro,
   rubros,
@@ -68,6 +72,7 @@ export function PantallaDeSalidaDeDinero({
           cajaId={caja.cajaId}
           nombreDeLaCaja={caja.nombre}
           medioDePagoId={caja.medioDePagoId}
+          medios={medios}
           categorias={categorias}
           categoriasConRubro={categoriasConRubro}
           rubros={rubros}

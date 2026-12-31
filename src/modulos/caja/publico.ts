@@ -205,6 +205,7 @@ export { DECLARACIONES as DECLARACIONES_DE_CAJA } from "./casos-de-uso/declaraci
 export { DECLARACIONES_DE_CONSULTAS as DECLARACIONES_DE_CONSULTAS_DE_CAJA } from "./consultas/declaraciones";
 export { crearCasosDeUsoDeCaja, type CasosDeUsoDeCaja } from "./casos-de-uso/casos-de-uso";
 export { devueltoDeLaCobranza } from "./casos-de-uso/devuelto-de-la-cobranza";
+export { quedaNotaDeCreditoPendiente } from "./dominio/tope-de-devolucion";
 export type {
   DependenciasDeCaja,
   FacturacionDeLaCobranza,
@@ -307,7 +308,7 @@ export type {
   SalidaDeAnularMovimientoDeCaja,
 } from "./casos-de-uso/anular-movimiento";
 export { cajaParaVentas } from "./cobrar/caja-para-ventas";
-export { cajaParaCompras } from "./egreso/caja-para-compras";
+export { cajaParaCompras, claveDeEgreso } from "./egreso/caja-para-compras";
 export type {
   CajaParaCompras,
   EntradaDeAnularEgresoPorOrigen,

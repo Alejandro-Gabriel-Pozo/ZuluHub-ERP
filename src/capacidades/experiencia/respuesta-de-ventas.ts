@@ -1,4 +1,5 @@
 import type { ClaveDeTexto } from "../vocabulario/catalogo";
+import { texto } from "../vocabulario/vocabulario";
 
 /**
  * Los códigos públicos de negocio de ventas (ADR-016): lo ÚNICO que sale hacia la pantalla cuando una consulta o un caso de uso del mostrador no puede completarse por una regla del
@@ -14,6 +15,7 @@ export const CLAVES_DE_ERRORES_DE_VENTAS = {
   VENTAS_TICKET_EN_FACTURA_CARGADA: "ventas.error.ticket_en_factura",
   VENTAS_COBRO_EN_FACTURA_CARGADA: "ventas.error.cobro_en_factura_cargada",
   VENTAS_VENTA_A_CERO_A_CUENTA: "ventas.error.venta_a_cero_a_cuenta",
+  VENTAS_CUENTA_MOSTRADA_CON_IMPORTE: "ventas.error.cuenta_mostrada_con_importe",
   // Motivos que la persona puede corregir (DEC-PAN-122).
   VENTAS_CAJA_CERRADA: "ventas.error.caja_cerrada",
   VENTAS_CAJA_EN_CIERRE: "ventas.error.caja_en_cierre",
@@ -27,8 +29,21 @@ export const CLAVES_DE_ERRORES_DE_VENTAS = {
   VENTAS_PERIODO_INVERTIDO: "fiscal.pantalla.listado_error_fechas_invertidas",
   VENTAS_PERIODO_DEMASIADO_LARGO: "ventas.anulaciones.periodo_largo",
   VENTAS_DEMASIADAS_ANULACIONES: "ventas.anulaciones.demasiadas",
+  VENTAS_DEMASIADAS_CORTESIAS: "ventas.cortesias.demasiadas",
   VENTAS_DEUDA_CAMBIO: "ventas.error.deuda_cambio",
   VENTAS_VENTA_COMPENSADA: "ventas.error.venta_compensada",
+  // Quien no puede dar cortesías lee qué permiso le falta (DEC-PAN-138), con el texto ya aprobado.
+  VENTAS_SIN_PERMISO_DE_CORTESIA: "error.sin_permiso_con_nombre",
 } as const satisfies Record<string, ClaveDeTexto>;
+
+/** Los permisos que un código de la tabla puede nombrar, tal como se llaman en «Roles». */
+export const NOMBRES_DE_PERMISO_PUBLICOS: readonly string[] = [
+  texto({}, "roles.accion.cortesias.dar"),
+];
+
+/** Los marcadores que exige el texto de cada código. */
+export const PARAMETROS_DE_VENTAS = {
+  VENTAS_SIN_PERMISO_DE_CORTESIA: ["permiso"],
+} as const satisfies Partial<Record<keyof typeof CLAVES_DE_ERRORES_DE_VENTAS, readonly string[]>>;
 
 export type CodigoDeVentas = keyof typeof CLAVES_DE_ERRORES_DE_VENTAS;

@@ -8,6 +8,7 @@ import {
 } from "./stock-de-la-venta";
 
 const base = {
+  id: "l1",
   posicion: 1,
   productoId: "11111111-1111-4111-8111-111111111111",
   cantidad: "2.0000",
@@ -21,12 +22,19 @@ describe("renglonesParaStock", () => {
   it("arma un renglón por línea, en el orden dado, con la cantidad en texto decimal canónico y la unidad de venta", () => {
     const r = renglonesParaStock([
       base,
-      { ...base, posicion: 2, productoId: "22222222-2222-4222-8222-222222222222", cantidad: "0.5" },
+      {
+        ...base,
+        id: "l2",
+        posicion: 2,
+        productoId: "22222222-2222-4222-8222-222222222222",
+        cantidad: "0.5",
+      },
     ]);
     expect(r).toEqual({
       ok: true,
       valor: [
         {
+          renglon: "l1:0",
           posicion: 1,
           productoId: "11111111-1111-4111-8111-111111111111",
           cantidad: "2.0000",
@@ -34,6 +42,7 @@ describe("renglonesParaStock", () => {
           opciones: [],
         },
         {
+          renglon: "l2:0",
           posicion: 2,
           productoId: "22222222-2222-4222-8222-222222222222",
           cantidad: "0.5000",
@@ -65,6 +74,7 @@ describe("renglonesParaStock", () => {
       ok: true,
       valor: [
         {
+          renglon: "l1:0",
           posicion: 1,
           productoId: "11111111-1111-4111-8111-111111111111",
           cantidad: "2.0000",
@@ -128,6 +138,8 @@ describe("lineasParaStockDe (E8 §3.5)", () => {
     ]);
     expect(lineas).toEqual([
       {
+        id: "l1",
+        unidad: 0,
         posicion: 3,
         productoId: "22222222-2222-4222-8222-222222222222",
         cantidad: "1",
@@ -137,6 +149,8 @@ describe("lineasParaStockDe (E8 §3.5)", () => {
         opciones: [{ versionDeOpcionId: "55555555-5555-4555-8555-555555555555" }],
       },
       {
+        id: "l1",
+        unidad: 1,
         posicion: 3,
         productoId: "22222222-2222-4222-8222-222222222222",
         cantidad: "1",

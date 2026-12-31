@@ -6,6 +6,7 @@ import {
   formatearPuntoDeVenta,
 } from "../../patrones/formato-fiscal";
 import { rotuloDelMedio } from "../caja/modelo-de-la-caja";
+import { medioDeLosCobros } from "./modelo-de-cobros";
 import { nombreDe, type TipoVisible } from "../facturacion/modelo-del-detalle";
 import { RUTA_DE_VENTAS_CARGADAS, rutaDelComprobanteCargado } from "./rutas-de-ventas-cargadas";
 
@@ -37,6 +38,7 @@ export type FilaDeLaListaParaLaPantalla = Readonly<{
   motivoDeAnulacion: string | null;
   reemplazadaPor: Referencia | null;
   sobreLaFactura: Referencia | null;
+  sinCobroVinculado: boolean;
 }>;
 export type ListaParaLaPantalla = Readonly<{
   sucursal: Readonly<{ id: string; nombre: string; activa: boolean }>;
@@ -71,6 +73,11 @@ export type DetalleParaLaPantalla = FilaDeLaListaParaLaPantalla &
     }>[];
     registradoPor: string | null;
     registradoEn: string;
+    /** Los cobros de caja vinculados: de ellos sale el medio de pago. */
+    cobrosVinculados: readonly Readonly<{
+      medioTipo: string | null;
+      medioNombre: string | null;
+    }>[];
     reemplazaA:
       | (Referencia &
           Readonly<{
@@ -194,6 +201,8 @@ export type TarjetaDeComprobante = Readonly<{
   anulacion: string | null;
   /** «Sobre la factura {número}» en una nota. */
   sobre: string | null;
+  /** «Sin cobro vinculado» en una factura registrada sin ningún cobro. */
+  sinCobro: string | null;
 }>;
 
 /** El cliente como se lee: su nombre, si no su documento, si no «Consumidor final». */
@@ -238,6 +247,7 @@ export function armarLasTarjetas(lista: ListaParaLaPantalla): readonly TarjetaDe
     estado: estadoDeLaTarjeta(f.estado),
     anulada: f.estado === "ANULADO",
     anulacion: anulacionDe(f),
+    sinCobro: f.sinCobroVinculado ? texto({}, "ventas_cargadas.lista.sin_cobro_vinculado") : null,
     sobre:
       f.sobreLaFactura === null
         ? null
@@ -303,6 +313,14 @@ export function armarElDetalle(
       );
     }
   }
+  // Con cobros vinculados el medio sale de ellos (DEC-CVC-001); sin cobros, el que se eligió a mano.
+  const deLosCobros = medioDeLosCobros(d.cobrosVinculados);
+  const medio =
+    deLosCobros !== ""
+      ? deLosCobros
+      : d.medioDePago === null
+        ? null
+        : rotuloDelMedio(d.medioDePago.tipo, d.medioDePago.nombre);
   return {
     titulo: nombreDelComprobante(d.tipo, d.puntoNumero, d.numero),
     estado: estadoDeLaTarjeta(d.estado),
@@ -348,14 +366,9 @@ export function armarElDetalle(
       ...(d.cae === null
         ? []
         : [{ rotulo: texto({}, "fiscal.pantalla.rotulo_cae"), valor: d.cae }]),
-      ...(d.medioDePago === null
+      ...(medio === null
         ? []
-        : [
-            {
-              rotulo: texto({}, "ventas_cargadas.detalle.medio_de_pago"),
-              valor: rotuloDelMedio(d.medioDePago.tipo, d.medioDePago.nombre),
-            },
-          ]),
+        : [{ rotulo: texto({}, "ventas_cargadas.detalle.medio_de_pago"), valor: medio }]),
     ],
     conceptos: soloElTotal
       ? null

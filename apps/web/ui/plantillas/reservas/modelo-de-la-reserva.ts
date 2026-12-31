@@ -41,8 +41,7 @@ import type {
  * (`reservas.reserva.*` y los ya aprobados que la maqueta reusa); no se arma ningún texto nuevo, solo se unen los existentes.
  *
  * Reglas (cada una con su prueba en `test/web/modelo-de-la-reserva.test.ts`):
- *  - **Cada estado ofrece lo suyo y solo con el permiso de ESA acción** (una ayuda: el servidor vuelve a decidir al ejecutar). Confirmada: entrada, no se presentó y cancelar; en la casa: salida;
- *    finalizada, cancelada y no se presentó: solo se mira.
+ *  - **Cada estado ofrece lo suyo, con el permiso de ESA acción** (el servidor vuelve a decidir). Confirmada: entrada, no se presentó y cancelar; en la casa: salida; finalizada o cancelada: se mira.
  *  - **Solo lo que el servidor entregó.** El huésped muestra los datos que existen (el documento, solo del titular y solo si está completo); el producto, lo que se pudo leer; el motivo, solo en una cancelada.
  *  - **Del dinero, solo el precio** por noche y el total (DEC-RES-082, `modelo-del-precio.ts`).
  *  - **Modificar una habitación (DEC-RES-049)**: solo una abierta (confirmada o en la casa). «Editar» y «Cambiar producto» con `editarEstadia` (el segundo, además, si la habitación admite algún
@@ -85,6 +84,7 @@ export type DatosDeLaReserva = Readonly<{
     avisarDocumento?: boolean | undefined;
     porCobrar?: boolean | undefined;
     senaPendiente?: boolean | undefined;
+    senaResuelta?: boolean | undefined;
     version: number;
     habitacionId: string;
     titular: string;

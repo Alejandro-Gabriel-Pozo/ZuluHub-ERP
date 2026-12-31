@@ -22,13 +22,15 @@ const COMPLETO: GastoEscrito = {
   numero: "123",
   fecha: "2026-10-15",
   totalSegunFactura: "12100.00",
-  renglones: [{ id: 1, rubroId: RUBRO, neto: "10000.00", alicuota: "21" }],
+  renglones: [{ id: 1, rubroId: RUBRO, neto: "10000.00", porcentaje: "", alicuota: "21" }],
   porcentajes: { [CENTRO]: "60", [NORTE]: "40" },
 };
 
 describe("el modelo de «Nuevo gasto»", () => {
   it("nace con un renglón vacío (alícuota 21) y sin porcentajes: nada para mandar ni para cotizar", () => {
-    expect(GASTO_VACIO.renglones).toEqual([{ id: 1, rubroId: "", neto: "", alicuota: "21" }]);
+    expect(GASTO_VACIO.renglones).toEqual([
+      { id: 1, rubroId: "", neto: "", porcentaje: "", alicuota: "21" },
+    ]);
     expect(GASTO_VACIO.porcentajes).toEqual({});
     expect(gastoParaCotizar(GASTO_VACIO)).toBeNull();
     expect(armarElPedidoDelGasto(PROVEEDOR, GASTO_VACIO, false)).toBeNull();
@@ -137,7 +139,13 @@ describe("el modelo de «Nuevo gasto»", () => {
     };
     expect(idSiguienteDeRenglon(dos.renglones)).toBe(8);
     expect(idSiguienteDeRenglon([])).toBe(1);
-    expect(renglonDeGastoNuevo(3)).toEqual({ id: 3, rubroId: "", neto: "", alicuota: "21" });
+    expect(renglonDeGastoNuevo(3)).toEqual({
+      id: 3,
+      rubroId: "",
+      neto: "",
+      porcentaje: "",
+      alicuota: "21",
+    });
     const cambiado = conRenglon(dos, 7, { neto: "5" });
     expect(cambiado.renglones.map((r) => r.neto)).toEqual(["10000.00", "5"]);
     expect(cambiado.renglones[0]).toBe(dos.renglones[0]);

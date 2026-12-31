@@ -469,18 +469,21 @@ describe.skipIf(base === null)("cierre del día: lo que aporta caja", () => {
 
   // =============================================================================================
   describe("la jornada que no está en auditoría", () => {
-    it("corregir, declarar y dar el conforme con la jornada ABIERTA dan JORNADA_NO_EN_AUDITORIA y, cerrada, JORNADA_CERRADA: no escriben ni auditan", async () => {
+    it("declarar y dar el conforme con la jornada ABIERTA dan JORNADA_NO_EN_AUDITORIA; cerrada, ellos y corregir dan JORNADA_CERRADA: no escriben ni auditan", async () => {
       const m = await mundo();
       const j = await listo(m, [
         { medio: "TARJETA_CREDITO", cuenta: "terminal", importe: "100.00" },
       ]);
-      const intentar = async () => [
-        await corregir(m, j, 0, { medio: "TARJETA_DEBITO", cuenta: "terminal" }),
+      const soloDelCierre = async () => [
         await declarar(m, j, "TARJETA_CREDITO", "terminal", "100.00"),
         await caja.casos.darConformeGeneral(j.ctx(47), {
           claveDeIdempotencia: claveNueva(),
           ...j.entrada,
         }),
+      ];
+      const intentar = async () => [
+        await corregir(m, j, 0, { medio: "TARJETA_DEBITO", cuenta: "terminal" }),
+        ...(await soloDelCierre()),
       ];
       const antes = async () => [
         await correcciones(m),
@@ -495,7 +498,8 @@ describe.skipIf(base === null)("cierre del día: lo que aporta caja", () => {
         ]),
       ];
       const foto = await antes();
-      for (const r of await intentar())
+      // Corregir sí se puede con el día abierto (0267): se prueban los otros dos.
+      for (const r of await soloDelCierre())
         expect(r).toEqual({ ok: false, error: "JORNADA_NO_EN_AUDITORIA" });
       expect(await antes()).toEqual(foto);
 

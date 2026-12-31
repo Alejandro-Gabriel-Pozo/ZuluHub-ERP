@@ -28,6 +28,11 @@ const formaDeMovimiento = z.object({
   /** Solo en una ENTRADA de un artículo controlado por lote (STK-E2b): el código del lote y su vencimiento; el servidor valida la forma y las reglas. En blanco = ausente. */
   loteCodigo: texto.optional(),
   loteVence: texto.optional(),
+  /** El día (AAAA-MM-DD) de la entrada o la salida; en blanco = hoy. El servidor valida la forma y la regla. */
+  fecha: texto.optional(),
+  /** La persona vio el aviso de fecha pasada o de entrada parecida y lo confirmó (cada uno por separado). */
+  confirmarFecha: z.enum(["", "1"]).optional(),
+  confirmarParecida: z.enum(["", "1"]).optional(),
   confirmar: z.enum(["", "1"]).optional(),
   /** La persona vio «Este lote venció el…» y tocó «Cargar igual» (DEC-STK-039). Campo aparte: confirmar otra cosa no confirma esto. */
   confirmarVencido: z.enum(["", "1"]).optional(),
@@ -42,6 +47,9 @@ export type EntradaWebDeMovimiento = Readonly<{
   detalle: string | undefined;
   loteCodigo: string | undefined;
   loteVence: string | undefined;
+  fecha: string | undefined;
+  confirmarFecha?: boolean;
+  confirmarParecida?: boolean;
   /** La persona vio el aviso «va a quedar en negativo» y lo confirmó (solo sirve con el nivel AVISAR). */
   confirmar: boolean;
   confirmarVencido?: boolean;
@@ -51,7 +59,7 @@ export function entradaDeMovimiento(
 ): Resultado<EntradaWebDeMovimiento, ErrorDeEntrada> {
   const f = leer(formaDeMovimiento, crudo);
   if (!f.ok) return f;
-  const { confirmarVencido, ...valor } = f.valor;
+  const { confirmarVencido, confirmarFecha, confirmarParecida, ...valor } = f.valor;
   return f.ok
     ? ok({
         ...valor,
@@ -60,6 +68,9 @@ export function entradaDeMovimiento(
         detalle: enBlanco(f.valor.detalle),
         loteCodigo: enBlanco(f.valor.loteCodigo),
         loteVence: enBlanco(f.valor.loteVence),
+        fecha: enBlanco(f.valor.fecha),
+        ...(confirmarFecha === "1" ? { confirmarFecha: true } : {}),
+        ...(confirmarParecida === "1" ? { confirmarParecida: true } : {}),
         confirmar: f.valor.confirmar === "1",
       })
     : f;

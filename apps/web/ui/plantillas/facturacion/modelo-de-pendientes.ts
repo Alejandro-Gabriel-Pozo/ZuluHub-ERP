@@ -2,14 +2,19 @@ import {
   texto,
   type DiccionarioResuelto,
 } from "../../../../../src/capacidades/vocabulario/vocabulario";
-import { direccionDeEmitirDesdeUnTicket, direccionDePendientes } from "./filtros-del-listado";
+import {
+  direccionDeEmitirDesdeUnTicket,
+  direccionDeFacturarLaPenalidad,
+  direccionDeFacturarLaSena,
+  direccionDePendientes,
+} from "./filtros-del-listado";
 import { formatearFecha, formatearImporte } from "../../patrones/formato-fiscal";
 import { rutaDeFacturarLaEstadia, rutaDeLaCuenta } from "../reservas/rutas-de-reservas";
 
 /**
  * El modelo de vista de «Pendientes de facturar» (E1 §3.6; acta A-103): las ventas sin comprobante vigente y, después, las estadías con algo sin facturar y las señas sin factura, de la sucursal con
  * la que trabaja la persona. Es una lista blanca: de cada fila solo sale qué es, de cuándo, cuánto y el motivo (columna «Motivo», DEC-FIS-087). La venta lleva a Emitir desde su ticket; la estadía, a
- * facturarla o a su cuenta si todavía hay noches sin pasar; la seña, a la cuenta. Ningún importe se calcula acá. Chequeo: `test/web/pendientes-modelo.test.ts`.
+ * facturarla o a su cuenta si todavía hay noches sin pasar; la seña, a facturarla. Ningún importe se calcula acá. Chequeo: `test/web/pendientes-modelo.test.ts`.
  */
 
 /** Lo que la lista necesita de `PendientesDeFacturarParaLaPantalla`: un subconjunto estructural (la UI no importa la composición). */
@@ -31,8 +36,16 @@ export type PendientesParaMostrar = Readonly<{
     porFacturar: string | null;
     sinPasar: readonly Readonly<{ noche: string; productos: readonly string[] }>[];
     senas: readonly Readonly<{ cobroId: string; fecha: string; importe: string }>[];
+    /** Lo retenido de una seña que todavía no se facturó. */
+    retenciones: readonly Readonly<{
+      resolucionId: string;
+      cobroId: string;
+      fecha: string;
+      importe: string;
+    }>[];
   }>[];
   siguienteDeEstadias?: Readonly<{ entrada: string; estadiaId: string }> | null;
+  estadiasSinPermiso?: true;
 }>;
 
 type FilaDePendiente = Readonly<{
@@ -116,11 +129,21 @@ function filasDeLaEstadia(
   for (const s of e.senas) {
     filas.push({
       id: s.cobroId,
-      href: rutaDeLaCuenta(e.estadiaId, reservaId),
+      href: direccionDeFacturarLaSena(e.estadiaId, s.cobroId),
       titulo: e.titular,
       detalle: [habitacion, formatearFecha(s.fecha)],
       total: formatearImporte(s.importe),
       motivo: texto(d, "fiscal.pantalla.pendientes_sena_sin_facturar"),
+    });
+  }
+  for (const r of e.retenciones) {
+    filas.push({
+      id: r.resolucionId,
+      href: direccionDeFacturarLaPenalidad(e.estadiaId, r.cobroId, r.resolucionId),
+      titulo: e.titular,
+      detalle: [habitacion, formatearFecha(r.fecha)],
+      total: formatearImporte(r.importe),
+      motivo: texto(d, "fiscal.pantalla.pendientes_penalidad_sin_facturar"),
     });
   }
   return filas;
@@ -151,7 +174,7 @@ export function armarLosPendientes(
     filas,
     rotuloDelMotivo: texto(d, "fiscal.pantalla.pendientes_rotulo_motivo"),
     vacio:
-      filas.length === 0 && siguiente === null
+      filas.length === 0 && siguiente === null && pagina.estadiasSinPermiso !== true
         ? texto(d, "fiscal.pantalla.pendientes_vacio")
         : null,
     siguiente:

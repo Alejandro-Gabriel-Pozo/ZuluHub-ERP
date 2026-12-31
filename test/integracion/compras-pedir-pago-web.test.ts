@@ -4,7 +4,11 @@ import { crearLibroDeProveedores } from "../../src/composicion/libro-de-proveedo
 import { crearCorreoFalso } from "../../src/adaptadores/correo/correo-falso";
 import { CATALOGO_DE_MODULOS } from "../../src/capacidades/modulos/catalogo";
 import { PERMISOS_DE_EMPRESA, type ReglasDeEmpresa } from "../../src/capacidades/permisos/empresa";
-import { leerLoPedible, pedirElPago } from "../../src/composicion/pedir-pago-web";
+import {
+  leerLoPedible,
+  actualizarElPedido,
+  pedirElPago,
+} from "../../src/composicion/pedir-pago-web";
 import { crearManejadorDeEnviarPedidoDePago } from "../../src/modulos/compras/publico";
 import { empresaId as comoEmpresa } from "../../src/primitivas/identificadores/marca";
 import { nuevoId, valorDe } from "./clientes-apoyo";
@@ -162,11 +166,15 @@ describe.skipIf(base === null)("pedir el pago: composición web", () => {
     expect((await ofrecidas(m, proveedor)).facturas).toEqual([]);
   });
 
-  it("sin destinatario lo avisa y no crea nada", async () => {
+  it("sin destinatario avisa y arma el pedido igual, sin correo (DEC-COM-276)", async () => {
     const { m, factura, proveedor } = await armar(false);
-    expect((await ofrecidas(m, proveedor)).hayDestinatario).toBe(false);
-    expect((await pedirElPago(dependencias(), m.e.gerente, pedidoDe(factura))).ok).toBe(false);
-    expect(await contar("pedido_de_pago", m)).toBe(0);
+    expect(await ofrecidas(m, proveedor)).toMatchObject({
+      hayDestinatario: false,
+      porCorreo: false,
+    });
+    expect((await pedirElPago(dependencias(), m.e.gerente, pedidoDe(factura))).ok).toBe(true);
+    expect(await contar("pedido_de_pago", m)).toBe(1);
+    expect(await contar("trabajo", m)).toBe(0);
   });
 
   it("un doble toque (dos a la vez, misma clave) es UN pedido, UN trabajo y UN correo", async () => {
@@ -218,11 +226,18 @@ describe.skipIf(base === null)("pedir el pago: composición web", () => {
     expect(await contar("trabajo", m)).toBe(1);
   });
 
-  it("sin correo o recepción configurados no se ofrece ni se acepta", async () => {
+  it("sin correo o recepción configurados se arma sin mandarlo, y el formulario no puede pedir lo contrario", async () => {
     const { m, factura, proveedor } = await armar();
-    expect((await leerLoPedible(dependencias(false), m.e.gerente, proveedor)).ok).toBe(false);
-    expect((await pedirElPago(dependencias(false), m.e.gerente, pedidoDe(factura))).ok).toBe(false);
+    const antes = await leerLoPedible(dependencias(false), m.e.gerente, proveedor);
+    expect(antes).toMatchObject({ ok: true, dato: { porCorreo: false, hayDestinatario: true } });
+    const conCampoDeMas = await pedirElPago(dependencias(false), m.e.gerente, {
+      ...pedidoDe(factura),
+      sinCorreo: false,
+    });
+    expect(conCampoDeMas.ok).toBe(false);
     expect(await contar("pedido_de_pago", m)).toBe(0);
+    expect((await pedirElPago(dependencias(false), m.e.gerente, pedidoDe(factura))).ok).toBe(true);
+    expect(await contar("pedido_de_pago", m)).toBe(1);
     expect(await contar("trabajo", m)).toBe(0);
   });
 
@@ -241,5 +256,42 @@ describe.skipIf(base === null)("pedir el pago: composición web", () => {
       expect((await pedirElPago(dependencias(), quien, crudo)).ok).toBe(false);
     }
     expect(await contar("pedido_de_pago", m)).toBe(0);
+  });
+
+  it("actualizar un pedido que ya no corresponde dice que los datos cambiaron, no el genérico, y no crea nada", async () => {
+    const { m, factura } = await armar();
+    expect((await pedirElPago(dependencias(), m.e.gerente, pedidoDe(factura))).ok).toBe(true);
+    const { id } = (
+      await c.dueno.query<{ id: string }>("select id from pedido_de_pago where empresa_id = $1", [
+        m.e.empresa,
+      ])
+    ).rows[0] as { id: string };
+    // Su correo todavía puede salir: no hay nada que actualizar.
+    const r = await actualizarElPedido(dependencias(), m.e.gerente, {
+      ...pedidoDe(factura),
+      pedidoId: id,
+    });
+    expect(r).toMatchObject({ ok: false, error: { clave: "error.fiscal_version_desactualizada" } });
+    expect(await contar("pedido_de_pago", m)).toBe(1);
+  });
+
+  it("actualizar pidiendo más de lo que hoy se debe (entró un pago) dice que los datos cambiaron", async () => {
+    const { m, factura } = await armar();
+    expect((await pedirElPago(dependencias(), m.e.gerente, pedidoDe(factura))).ok).toBe(true);
+    const { id } = (
+      await c.dueno.query<{ id: string }>("select id from pedido_de_pago where empresa_id = $1", [
+        m.e.empresa,
+      ])
+    ).rows[0] as { id: string };
+    await c.dueno.query(
+      "insert into envio_de_pedido (empresa_id, pedido_id, intento, resultado, motivo) values ($1, $2, 1, 'FALLO_DEFINITIVO', 'Lo que se debe de una factura del pedido cambió antes de enviarse')",
+      [m.e.empresa, id],
+    );
+    const r = await actualizarElPedido(dependencias(), m.e.gerente, {
+      ...pedidoDe(factura, "999999.00"),
+      pedidoId: id,
+    });
+    expect(r).toMatchObject({ ok: false, error: { clave: "error.fiscal_version_desactualizada" } });
+    expect(await contar("pedido_de_pago", m)).toBe(1);
   });
 });

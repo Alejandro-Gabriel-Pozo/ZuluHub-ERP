@@ -84,6 +84,7 @@ export const VUELVE_A: Readonly<Record<string, string>> = {
   "/compras/proveedores/[id]/pedir-pago": "/compras/proveedores/[id]",
   "/compras/recepciones/recibir": "/compras/recepciones",
   // Cuenta, facturación y configuración
+  "/configuracion": "/cuenta",
   "/configuracion-fiscal": "/cuenta",
   "/cuenta/contacto-de-la-sucursal": "/cuenta",
   "/cuenta/roles": "/cuenta",
@@ -98,6 +99,7 @@ export const VUELVE_A: Readonly<Record<string, string>> = {
   "/facturacion/comprobantes/[id]": "/facturacion/comprobantes",
   "/facturacion/comprobantes/[id]/imprimir": "/facturacion/comprobantes/[id]",
   "/facturacion/comprobantes/pendientes": "/facturacion/comprobantes",
+  "/facturacion/comprobantes/pendientes/sena": "/facturacion/comprobantes/pendientes",
   // El cliente viaja en la consulta (`?cliente=`), no en la ruta.
   "/facturacion/comprobantes/por-cliente": "/clientes/[cliente]",
   // Salón, stock, ventas cargadas, presupuestos y reservas
@@ -196,6 +198,7 @@ export const SIN_VOLVER: Readonly<Record<string, string>> = {
   "/stock/excepciones": "es una pestaña de Stock",
   "/stock/lotes": "es una pestaña de Stock",
   "/stock/movimientos": "es una pestaña de Stock",
+  "/stock/sin-descontar": "es una pestaña de Stock",
   "/stock/valorizado": "es una pestaña de Stock",
 };
 

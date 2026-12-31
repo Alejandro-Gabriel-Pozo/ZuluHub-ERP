@@ -82,6 +82,15 @@ export async function salidasDelCierre(
   ];
 }
 
+export type PlatosAlAnular = Readonly<{
+  /** Orígenes de las salidas de los platos que vuelven. */
+  origenes: readonly string[];
+  /** Las líneas de ESTA cuenta cuyo plato otra cuenta sigue teniendo cobrado: no se tocan. */
+  seQuedan: ReadonlySet<string>;
+  /** Por cada ejemplar de OTRAS cuentas de un plato que vuelve, sus líneas de ese plato. */
+  deOtros: ReadonlyMap<string, ReadonlySet<string>>;
+}>;
+
 /**
  * Al anular el ticket de una cuenta: de cada plato compartido suyo que ya no le queda cobrado a NINGUNA otra, los orígenes donde pudo descontarse (esta cuenta u otra de la mesa, aunque su ticket ya esté
  * anulado). El que no descontó no tiene salida y devolverlo no hace nada. Mientras otra cuenta lo tenga cobrado, el plato queda descontado. Dos anulaciones a la vez chocan en la serializable.
@@ -90,7 +99,7 @@ export async function platosADevolver(
   tx: TxDeVentas,
   empresa: EmpresaId,
   cuentaId: CuentaId,
-): Promise<readonly string[]> {
+): Promise<PlatosAlAnular> {
   const vigentes = (await lineasDeCuenta(tx, empresa, cuentaId)).filter(
     (l) => l.estado === "VIGENTE",
   );
@@ -99,7 +108,9 @@ export async function platosADevolver(
     vigentes.map((l) => l.id),
   );
   const origenes = new Set<string>();
-  for (const { raizId, partes } of compartidos.values()) {
+  const seQuedan = new Set<string>();
+  const deOtros = new Map<string, Set<string>>();
+  for (const [lineaId, { raizId, partes }] of compartidos) {
     const cobradoEnOtra = partes.some(
       (p) =>
         p.cuentaId !== cuentaId &&
@@ -107,14 +118,21 @@ export async function platosADevolver(
         p.cuentaEstado === "CERRADA" &&
         p.ticketEstado !== "ANULADO",
     );
-    if (cobradoEnOtra) continue;
+    if (cobradoEnOtra) {
+      seQuedan.add(lineaId);
+      continue;
+    }
     for (const otra of new Set(partes.map((p) => p.cuentaId))) {
       const ticket = await tx.tickets.obtenerPorCuenta(empresa, otra);
       if (ticket === null) continue;
       const original = await tx.tickets.ejemplarDeNumero(empresa, ticket.id, 1);
       if (original === null) throw new Error("el ticket no tiene su ejemplar original");
       origenes.add(origenDelPlato(original.id, raizId));
+      if (otra === cuentaId) continue;
+      const lineas = deOtros.get(original.id) ?? new Set<string>();
+      for (const p of partes) if (p.cuentaId === otra) lineas.add(p.lineaId);
+      deOtros.set(original.id, lineas);
     }
   }
-  return [...origenes];
+  return { origenes: [...origenes], seQuedan, deOtros };
 }

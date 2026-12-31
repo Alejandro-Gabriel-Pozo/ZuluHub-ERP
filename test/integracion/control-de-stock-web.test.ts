@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
 import { errorDeCodigo } from "../../src/capacidades/experiencia/respuesta";
 import {
+  fijarElControlDeLote,
   fijarElControlDeStock,
   verElControlDeStock,
   type DependenciasDeControlDeStockWeb,
@@ -48,6 +49,7 @@ describe.skipIf(base === null)("el tilde «Se controla el stock» de la web", ()
   });
 
   const GENERICO = { ok: false, error: errorDeCodigo("CATALOGO_ACCION_NO_PERMITIDA") };
+  const SIN_PERMISO = { ok: false, error: errorDeCodigo("SIN_PERMISO") };
   const insumo = (empresa = e.empresa, activo = true) =>
     productoDeBase(c.dueno, empresa, { clase: "INSUMO", activo });
   const ver = (producto: string, quien = e.gerente) => verElControlDeStock(d, quien, producto);
@@ -61,7 +63,10 @@ describe.skipIf(base === null)("el tilde «Se controla el stock» de la web", ()
     r.ok ? r.dato : undefined;
 
   it("1. un producto nuevo nace sin tildar", async () => {
-    expect(await ver(await insumo())).toEqual({ ok: true, dato: { controlado: false } });
+    expect(await ver(await insumo())).toEqual({
+      ok: true,
+      dato: { controlado: false, porLote: false },
+    });
   });
 
   it("2. fijar «true» crea el artículo, deja UNA auditoría y se lee tildado", async () => {
@@ -71,7 +76,7 @@ describe.skipIf(base === null)("el tilde «Se controla el stock» de la web", ()
     expect(dato(r)).toEqual({ productoId: producto, controlado: true, yaEstaba: false });
     expect(await articulos(producto)).toBe(1);
     expect(await auditorias("ARTICULO_CONTROLADO")).toBe(antes + 1);
-    expect(await ver(producto)).toEqual({ ok: true, dato: { controlado: true } });
+    expect(await ver(producto)).toEqual({ ok: true, dato: { controlado: true, porLote: false } });
   });
 
   it("3. idempotencia: el mismo pedido dos veces deja un artículo y una auditoría; la segunda dice «ya estaba» (igual con «false»)", async () => {
@@ -129,7 +134,7 @@ describe.skipIf(base === null)("el tilde «Se controla el stock» de la web", ()
       [producto],
     );
     await fijar(producto, false);
-    expect(await ver(producto)).toEqual({ ok: true, dato: { controlado: false } });
+    expect(await ver(producto)).toEqual({ ok: true, dato: { controlado: false, porLote: false } });
     await fijar(producto, true);
     const despues = await c.filas<{ id: string; activo: boolean }>(
       "select id, activo from articulo_de_stock where producto_id = $1",
@@ -162,26 +167,38 @@ describe.skipIf(base === null)("el tilde «Se controla el stock» de la web", ()
       }),
     );
     expect(await fijar(harina.producto, false)).toEqual(GENERICO);
-    expect(await ver(harina.producto)).toEqual({ ok: true, dato: { controlado: true } });
+    expect(await ver(harina.producto)).toEqual({
+      ok: true,
+      dato: { controlado: true, porLote: false },
+    });
   });
 
   it("8. aislamiento: una empresa no ve ni cambia el control de un producto de otra", async () => {
     const ajeno = await insumo(otra.empresa);
     await fijar(ajeno, true, otra.gerente);
     const antes = await auditorias("ARTICULO_DEJADO_DE_CONTROLAR", otra.empresa);
-    expect(await ver(ajeno, e.gerente)).toEqual({ ok: true, dato: { controlado: false } });
+    expect(await ver(ajeno, e.gerente)).toEqual({
+      ok: true,
+      dato: { controlado: false, porLote: false },
+    });
     expect(await fijar(ajeno, false, e.gerente)).toEqual(GENERICO);
     expect(await fijar(ajeno, true, e.gerente)).toEqual(GENERICO);
-    expect(await ver(ajeno, otra.gerente)).toEqual({ ok: true, dato: { controlado: true } });
+    expect(await ver(ajeno, otra.gerente)).toEqual({
+      ok: true,
+      dato: { controlado: true, porLote: false },
+    });
     expect(await auditorias("ARTICULO_DEJADO_DE_CONTROLAR", otra.empresa)).toBe(antes);
   });
 
   it("9. permisos: el operador ve y no cambia; gerente y administrador cambian; un pedido con claves de más o mal formado sale como el genérico", async () => {
     const producto = await insumo();
-    expect(await fijar(producto, true, e.operador)).toEqual(GENERICO);
+    expect(await fijar(producto, true, e.operador)).toEqual(SIN_PERMISO);
     expect(await articulos(producto)).toBe(0);
     expect(dato(await fijar(producto, true, e.administrador))?.yaEstaba).toBe(false);
-    expect(await ver(producto, e.operador)).toEqual({ ok: true, dato: { controlado: true } });
+    expect(await ver(producto, e.operador)).toEqual({
+      ok: true,
+      dato: { controlado: true, porLote: false },
+    });
     expect(dato(await fijar(producto, false, e.gerente))?.controlado).toBe(false);
     for (const crudo of [
       { productoId: producto, controlado: true, empresaId: otra.empresa },
@@ -215,5 +232,81 @@ describe.skipIf(base === null)("el tilde «Se controla el stock» de la web", ()
     } finally {
       c.encenderModulos();
     }
+  });
+
+  it("limitado a sus sucursales: ni el stock ni el lote se cambian, y se dice por qué", async () => {
+    const producto = await insumo();
+    const alcance = { ok: false, error: errorDeCodigo("CATALOGO_NECESITA_TODAS_LAS_SUCURSALES") };
+    expect(await fijar(producto, true, e.administradorDeUnaSucursal)).toEqual(alcance);
+    expect(
+      await fijarElControlDeLote(d, e.administradorDeUnaSucursal, {
+        productoId: producto,
+        porLote: true,
+      }),
+    ).toEqual(alcance);
+    expect(await articulos(producto)).toBe(0);
+  });
+
+  describe("«Controlar por lote»", () => {
+    const lote = (producto: string, porLote: boolean, quien = e.gerente) =>
+      fijarElControlDeLote(d, quien, { productoId: producto, porLote });
+    const controlesDe = (producto: string) =>
+      c.contar(
+        `select count(*) as n from control_de_lote l join articulo_de_stock a on a.id = l.articulo_id
+          where a.producto_id = $1`,
+        [producto],
+      );
+    const conStock = async () => {
+      const producto = await insumo();
+      await fijar(producto, true);
+      return producto;
+    };
+    beforeAll(() => c.encenderPerilla("lotes"));
+    afterAll(() => c.apagarPerillas());
+
+    it("enciende, repite sin escribir, se lee, apaga sin borrar", async () => {
+      const producto = await conStock();
+      const antes = await auditorias("LOTE_CONTROLADO");
+      expect(dato(await lote(producto, true))).toMatchObject({ porLote: true, yaEstaba: false });
+      expect(dato(await lote(producto, true))).toMatchObject({ porLote: true, yaEstaba: true });
+      expect(await auditorias("LOTE_CONTROLADO")).toBe(antes + 1);
+      expect(dato(await ver(producto))).toEqual({ controlado: true, porLote: true });
+      expect(dato(await lote(producto, false))).toMatchObject({ porLote: false, yaEstaba: false });
+      expect(dato(await ver(producto))).toEqual({ controlado: true, porLote: false });
+      expect(await controlesDe(producto)).toBe(1);
+    });
+
+    it("dos personas a la vez: un solo control y una sola auditoría", async () => {
+      const producto = await conStock();
+      const antes = await auditorias("LOTE_CONTROLADO");
+      c.armarBarrera(2);
+      const resultados = await Promise.all([
+        lote(producto, true),
+        lote(producto, true, e.administrador),
+      ]);
+      c.soltarBarrera();
+
+      expect(resultados.some((r) => r.ok)).toBe(true);
+      expect(await controlesDe(producto)).toBe(1);
+      expect(await auditorias("LOTE_CONTROLADO")).toBe(antes + 1);
+    });
+
+    it("sin permiso, otra empresa, sin stock, con datos de más o sin la función: el genérico y nada escrito", async () => {
+      const producto = await conStock();
+      expect(await lote(producto, true, e.operador)).toEqual(SIN_PERMISO);
+      expect(await lote(producto, true, otra.gerente)).toEqual(GENERICO);
+      expect(await lote(await insumo(), true)).toEqual(GENERICO);
+      expect(
+        await fijarElControlDeLote(d, e.gerente, {
+          productoId: producto,
+          porLote: true,
+          empresaId: otra.empresa,
+        }),
+      ).toEqual(GENERICO);
+      c.apagarPerillas();
+      expect(await lote(producto, true)).toEqual(GENERICO);
+      c.encenderPerilla("lotes");
+      expect(await controlesDe(producto)).toBe(0);
+    });
   });
 });

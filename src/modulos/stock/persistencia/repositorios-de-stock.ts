@@ -1,3 +1,7 @@
+import {
+  crearLecturasDePendientesDeDescontar,
+  type LecturasDePendientesDeDescontar,
+} from "./pendientes-de-descontar";
 import type { Kysely } from "kysely";
 import type { ProductosParaStock } from "../../catalogo/publico";
 import type { StockDb } from "./esquema";
@@ -28,6 +32,7 @@ import {
   crearLecturasDeCoberturaDeConsumo,
   type LecturasDeCoberturaDeConsumo,
 } from "./lecturas-de-cobertura-de-consumo";
+import { crearLecturasParaExportar, type LecturasParaExportar } from "./lecturas-para-exportar";
 import { crearLecturasDeLotes, type LecturasDeLotes } from "./lecturas-de-lotes";
 import { crearLecturasDeRecetas, type LecturasDeRecetas } from "./lecturas-de-recetas";
 import {
@@ -52,6 +57,8 @@ export type RepositoriosDeStock = Readonly<{
   conteosDeStock: RepositorioDeConteos;
   composicionesDeStock: RepositorioDeComposiciones;
   costosDeStock: RepositorioDeCostos;
+  /** Lo que lee la exportación a Excel (solo lectura). */
+  exportacionDeStock: LecturasParaExportar;
   /** E6 (0032): lotes, control de lote y lotes de cada renglón del libro. */
   lotesDeStock: RepositorioDeLotes & LecturasDeLotes & RepositorioDeReasignaciones;
   productosParaStock: ProductosParaStock;
@@ -63,6 +70,7 @@ export type RepositoriosDeStock = Readonly<{
   excepcionesDeNegativoDeStock: LecturasDeExcepcionesDeNegativo;
   /** Los insumos que se vendieron sin artículo ni receta (DEC-STK-026): solo lectura de la auditoría del cierre. */
   coberturaDeConsumoDeStock: LecturasDeCoberturaDeConsumo;
+  pendientesDeStock: LecturasDePendientesDeDescontar;
 }>;
 
 export function crearRepositoriosDeStock(db: {
@@ -76,6 +84,7 @@ export function crearRepositoriosDeStock(db: {
     conteosDeStock: crearRepositorioDeConteos(conexion),
     composicionesDeStock: crearRepositorioDeComposiciones(conexion),
     costosDeStock: crearRepositorioDeCostos(conexion),
+    exportacionDeStock: crearLecturasParaExportar(conexion),
     lotesDeStock: {
       ...crearRepositorioDeLotes(conexion),
       ...crearLecturasDeLotes(conexion),
@@ -86,5 +95,6 @@ export function crearRepositoriosDeStock(db: {
     diferenciasObservadasDeStock: crearLecturasDeDiferenciaObservada(conexion),
     excepcionesDeNegativoDeStock: crearLecturasDeExcepcionesDeNegativo(conexion),
     coberturaDeConsumoDeStock: crearLecturasDeCoberturaDeConsumo(conexion),
+    pendientesDeStock: crearLecturasDePendientesDeDescontar(conexion),
   };
 }

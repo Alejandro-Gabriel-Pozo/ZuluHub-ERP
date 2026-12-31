@@ -8,7 +8,10 @@ export type PropsDeAgregarEnLaMesa = Readonly<{
   titulo: string;
   /** La cuenta a la que se agrega: al cambiar, el catálogo empieza de cero. */
   cuentaId: string;
-  catalogo: Pick<PropsDeCatalogoDeLaMesa, "secciones" | "productos" | "textos" | "cotizar">;
+  catalogo: Pick<
+    PropsDeCatalogoDeLaMesa,
+    "secciones" | "productos" | "textos" | "cotizar" | "textosDeCero"
+  >;
 }> &
   Pick<PropsDeCatalogoDeLaMesa, "ocupado" | "alAgregar" | "promociones" | "rotuloDeNota">;
 
@@ -23,6 +26,7 @@ export function AgregarEnLaMesa({ titulo, cuentaId, catalogo, ...resto }: PropsD
         productos={catalogo.productos}
         textos={catalogo.textos}
         cotizar={catalogo.cotizar}
+        textosDeCero={catalogo.textosDeCero}
         {...resto}
       />
     </>

@@ -1,3 +1,4 @@
+import type { Contexto } from "../contexto/contexto";
 import { crearAutenticacionDeBetterAuth } from "../adaptadores/autenticacion/autenticacion-de-better-auth";
 import { sumarCuentaDelComprobante, type ConCuenta } from "./cuenta-del-comprobante-cargado";
 import {
@@ -243,21 +244,18 @@ export type OpcionesDeConexiones = Readonly<{
   registrarDeIngreso?: (detalle: string) => void;
 }>;
 
-/**
- * Lo que recibe el trabajo de una transacción de la puerta de la aplicación, con la carga de autorización que le toca: la que lee cada vez
- * (escritura) o la que resuelve una vez lo que se repite (solo lectura). Es el ÚNICO lugar que arma `TxDeApp`.
- */
+/** El trabajo de la puerta de la aplicación, con la autorización que lee cada vez (escritura) o una sola (lectura). ÚNICO lugar que arma `TxDeApp`. */
 type ConexionDeTx = Parameters<ConfiguracionDeTransacciones<TxDeApp>["armar"]>[0];
 
 /** Escritura: solo acepta la carga que lee cada vez; la que memoriza no entra acá (`tsc` falla). */
-const armarTxDeEscritura = (db: ConexionDeTx, a: CargaDeAutorizacionSinMemoria): TxDeApp =>
-  armarTx(db, a);
+const armarTxDeEscritura = (db: ConexionDeTx, c: Contexto, a: CargaDeAutorizacionSinMemoria) =>
+  armarTx(db, c, a);
 /** Lectura: solo acepta la carga que resuelve una vez lo que se repite. */
-const armarTxDeLectura = (db: ConexionDeTx, a: CargaDeAutorizacionDeLectura): TxDeApp =>
-  armarTx(db, a);
+const armarTxDeLectura = (db: ConexionDeTx, c: Contexto, a: CargaDeAutorizacionDeLectura) =>
+  armarTx(db, c, a);
 
-function armarTx(db: ConexionDeTx, autorizacion: CargaDeAutorizacion): TxDeApp {
-  const piezasDeModulos = armarPiezasDeModulosEnTx(db);
+function armarTx(db: ConexionDeTx, c: Contexto, autorizacion: CargaDeAutorizacion): TxDeApp {
+  const piezasDeModulos = armarPiezasDeModulosEnTx(db, c);
   return sumarCuentaDelComprobante({
     tenants: crearRepositorioDeTenants(db.withTables<TenantsDb>()),
     empresas: crearRepositorioDeEmpresas(db.withTables<EmpresasDb>()),
@@ -335,13 +333,14 @@ export function armarConexiones(opciones: OpcionesDeConexiones = {}): Conexiones
         urls: { OPERATIVO: valores.PEDERNAL_DB_APP },
         clave: leerClaveDeContexto(valores[PEDERNAL_CLAVE_CONTEXTO]),
         rolDeSesion: opciones.rolDeSesionDeLaApp,
-        armar: (db) =>
-          armarTxDeEscritura(db, crearAutorizacionDePostgres(db.withTables<AutorizacionDb>())),
+        armar: (db, c) =>
+          armarTxDeEscritura(db, c, crearAutorizacionDePostgres(db.withTables<AutorizacionDb>())),
         // En lectura, los permisos se resuelven una vez por transacción (o por pedido, con `conLecturasCompartidas`); al escribir, la
         // fábrica no tiene cómo memorizar.
-        armarDeLectura: (db) =>
+        armarDeLectura: (db, c) =>
           armarTxDeLectura(
             db,
+            c,
             crearAutorizacionDeLecturaDePostgres(db.withTables<AutorizacionDb>()),
           ),
       }),

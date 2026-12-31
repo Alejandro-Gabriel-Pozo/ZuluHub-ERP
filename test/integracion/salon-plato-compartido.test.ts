@@ -485,4 +485,26 @@ describe.skipIf(base === null)("salón: plato compartido", () => {
     valorDe((await anularElTicket(w, w.uno)).hecho);
     expect(await existencia(w)).toBe("9.0000");
   });
+
+  it("sin depósito de venta, el plato compartido queda pendiente una vez y sigue mientras otra cuenta lo tenga cobrado", async () => {
+    const w = await dividida();
+    await m.dueno.query("update deposito set de_venta = false where id = $1", [w.deposito]);
+    valorDe(await cobrar(w, w.uno, "150.00"));
+    valorDe(await cobrar(w, w.dos, "150.00"));
+    const pendientes = () =>
+      m.filas<{ n: string }>(
+        `select count(*) as n from auditoria_empresa a where a.empresa_id = $1 and a.accion = 'STOCK_NO_DESCONTADO'
+           and not exists (select 1 from auditoria_empresa r where r.empresa_id = a.empresa_id and r.accion = 'STOCK_SIN_DESCONTAR_RESUELTO'
+             and r.entidad_id = a.entidad_id and r.despues ->> 'renglon' = a.despues ->> 'renglon')`,
+        [w.e.empresa],
+      );
+    // El compartido una vez, más la gaseosa propia de cada cuenta.
+    expect(Number((await pendientes())[0]?.n)).toBe(3);
+    valorDe((await anularElTicket(w, w.uno)).hecho);
+    // Se cierra la propia de la cuenta 1; el compartido sigue (lo tiene cobrado la 2) junto con la propia de la 2.
+    expect(Number((await pendientes())[0]?.n)).toBe(2);
+    valorDe((await anularElTicket(w, w.dos)).hecho);
+    expect(Number((await pendientes())[0]?.n)).toBe(0);
+    expect(await existencia(w)).toBe("10.0000");
+  });
 });

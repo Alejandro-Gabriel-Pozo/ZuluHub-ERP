@@ -18,6 +18,7 @@ import { DATOS_DE_COMPRAS_CORRECCION_DE_RECIBIDO } from "./registro-de-compras-c
 import { DATOS_DE_COMPRAS_GASTO_POR_RUBRO } from "./registro-de-compras-gasto-por-rubro";
 import { DATOS_DE_COMPRAS_LIBRO_IVA } from "./registro-de-compras-libro-iva";
 import { DATOS_DE_COMPRAS_ORDENES } from "./registro-de-compras-ordenes";
+import { DATOS_DE_STOCK_EXPORTACION } from "./registro-de-stock-exportacion";
 import { DATOS_DE_COMPRAS_GASTOS } from "./registro-de-compras-gastos";
 import { DATOS_DE_COMPRAS_RUBROS } from "./registro-de-compras-rubros";
 import { DATOS_DE_CONSUMO_DE_OPCION } from "./registro-de-consumo";
@@ -38,6 +39,7 @@ import { DATOS_DE_RECETAS } from "./registro-de-recetas";
 import { DATOS_DE_PRESUPUESTOS } from "./registro-de-presupuestos";
 import { DATOS_DEL_PRECIO_DE_RESERVAS } from "./registro-de-precio-de-reservas";
 import { DATOS_DE_RESERVAS } from "./registro-de-reservas";
+import { DATOS_DE_LA_POLITICA_DE_CANCELACION } from "./registro-de-politica-de-cancelacion";
 import { DATOS_DE_TARIFAS } from "./registro-de-tarifas";
 import { DATOS_DE_SALON } from "./registro-de-salon";
 import { DATOS_DE_STOCK_CONTEO } from "./registro-de-stock-conteo";
@@ -51,6 +53,7 @@ import { DATOS_DE_VENTAS } from "./registro-de-ventas";
 import { DATOS_DEL_CLIENTE_DE_LA_CARGA } from "./registro-de-cliente-de-la-carga";
 import { DATOS_DEL_CLIENTE_DE_LA_FACTURA } from "./registro-de-cliente-de-la-factura";
 import { DATOS_DE_VENTA_SIN_EMISION } from "./registro-de-venta-sin-emision";
+import { DATOS_DE_COBROS_DE_VENTA_CARGADA } from "./registro-de-cobros-de-venta-cargada";
 import type { DefinicionDeDato } from "./tipos-de-datos";
 
 export type { DefinicionDeDato } from "./tipos-de-datos";
@@ -102,6 +105,7 @@ export const FRAGMENTOS_DEL_REGISTRO = {
   "compras-ordenes": DATOS_DE_COMPRAS_ORDENES,
   "compras-rubros": DATOS_DE_COMPRAS_RUBROS,
   "compras-gastos": DATOS_DE_COMPRAS_GASTOS,
+  "stock-exportacion": DATOS_DE_STOCK_EXPORTACION,
   consumo: DATOS_DE_CONSUMO_DE_OPCION,
   "cuenta-corriente": DATOS_DE_CUENTA_CORRIENTE,
   familias: DATOS_DE_FAMILIAS,
@@ -120,6 +124,7 @@ export const FRAGMENTOS_DEL_REGISTRO = {
   recetas: DATOS_DE_RECETAS,
   presupuestos: DATOS_DE_PRESUPUESTOS,
   reservas: DATOS_DE_RESERVAS,
+  "politica-de-cancelacion": DATOS_DE_LA_POLITICA_DE_CANCELACION,
   "precio-de-reservas": DATOS_DEL_PRECIO_DE_RESERVAS,
   tarifas: DATOS_DE_TARIFAS,
   "cargar-reserva": DATOS_DE_CARGAR_RESERVA,
@@ -132,6 +137,7 @@ export const FRAGMENTOS_DEL_REGISTRO = {
   "stock-movimientos": DATOS_DE_STOCK_MOVIMIENTOS,
   ventas: DATOS_DE_VENTAS,
   "venta-sin-emision": DATOS_DE_VENTA_SIN_EMISION,
+  "cobros-de-venta-cargada": DATOS_DE_COBROS_DE_VENTA_CARGADA,
   "cliente-de-la-carga": DATOS_DEL_CLIENTE_DE_LA_CARGA,
   "cliente-de-la-factura": DATOS_DEL_CLIENTE_DE_LA_FACTURA,
 } as const;
@@ -158,6 +164,7 @@ export const REGISTRO_DE_DATOS = {
   ...DATOS_DE_COMPRAS_ORDENES,
   ...DATOS_DE_COMPRAS_RUBROS,
   ...DATOS_DE_COMPRAS_GASTOS,
+  ...DATOS_DE_STOCK_EXPORTACION,
   ...DATOS_DE_CONSUMO_DE_OPCION,
   ...DATOS_DE_CUENTA_CORRIENTE,
   ...DATOS_DE_FAMILIAS,
@@ -176,6 +183,7 @@ export const REGISTRO_DE_DATOS = {
   ...DATOS_DE_RECETAS,
   ...DATOS_DE_PRESUPUESTOS,
   ...DATOS_DE_RESERVAS,
+  ...DATOS_DE_LA_POLITICA_DE_CANCELACION,
   ...DATOS_DEL_PRECIO_DE_RESERVAS,
   ...DATOS_DE_TARIFAS,
   ...DATOS_DE_CARGAR_RESERVA,
@@ -188,6 +196,7 @@ export const REGISTRO_DE_DATOS = {
   ...DATOS_DE_STOCK_MOVIMIENTOS,
   ...DATOS_DE_VENTAS,
   ...DATOS_DE_VENTA_SIN_EMISION,
+  ...DATOS_DE_COBROS_DE_VENTA_CARGADA,
   ...DATOS_DEL_CLIENTE_DE_LA_CARGA,
   ...DATOS_DEL_CLIENTE_DE_LA_FACTURA,
 } as const satisfies Readonly<Record<string, DefinicionDeDato>>;

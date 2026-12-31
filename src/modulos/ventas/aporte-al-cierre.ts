@@ -13,6 +13,7 @@ import {
   type FilaDelDetalle,
 } from "./dominio/detalle-del-control";
 import { saldadaQueSeFactura, type SaldadoDeVentas } from "./casos-de-uso/saldado-del-ticket";
+import type { RepositorioDeDocumentos } from "./persistencia/repositorio-de-documentos";
 import type { LecturasDeVentas } from "./persistencia/repositorio-de-lecturas";
 import type { RepositorioDeServicios } from "./persistencia/repositorio-de-servicios";
 
@@ -37,6 +38,9 @@ export type TxDeAporteDeVentas = Readonly<{
   /** SAL-SRV: el servicio abierto de la sucursal (0119): un servicio sin cerrar impide empezar el cierre del día. */
   servicios: Pick<RepositorioDeServicios, "abiertoDeLaSucursal" | "cuentasConAnclaAbiertas">;
   saldadoDeVentas: Pick<SaldadoDeVentas, "deLosTickets">;
+  /** La perilla `facturar_antes_de_cobrar` (DEC-1243): con ella un EMITIDO sin comprobante también está pendiente de facturar. */
+  facturacionSinCobrar: Readonly<{ encendida(): Promise<boolean> }>;
+  documentos: Pick<RepositorioDeDocumentos, "vigentesDe">;
 }>;
 
 function control(
@@ -77,6 +81,7 @@ async function leerControles(
     empresaId,
     tickets.filter((t) => t.estado === "EMITIDO").map((t) => t.ticketId),
   );
+  const sinCobrar = await emitidosSinComprobante(tx, empresaId, tickets);
   return [
     // SAL-SRV: un servicio abierto de esta jornada (o de una anterior) BLOQUEA mientras se pueda cerrar. Con mesas abiertas no se puede (0119, lo exige la base) y el día se cierra igual (DEC-CAJ-168):
     // ahí solo avisa, y el servicio queda abierto hasta que se cobren o liberen. Uno de una jornada POSTERIOR no se cuenta.
@@ -158,12 +163,32 @@ async function leerControles(
       "pendientes_de_facturar",
       "INFORMA",
       "ventas.ticket",
-      // Cobrados en caja, y las ventas a cuenta saldadas con plata o compensación.
+      // Cobrados en caja, las ventas a cuenta saldadas con plata o compensación y, con la perilla, los emitidos sin comprobante.
       tickets
-        .filter((t) => t.estado === "COBRADO" || saldadaQueSeFactura(saldados.get(t.ticketId)))
+        .filter(
+          (t) =>
+            t.estado === "COBRADO" ||
+            saldadaQueSeFactura(saldados.get(t.ticketId)) ||
+            sinCobrar.has(t.ticketId),
+        )
         .map((t) => ({ numero: t.numero, id: t.ticketId, datos: t.totalVigente })),
     ),
   ];
+}
+
+/** Con «facturar antes de cobrar»: los EMITIDO que no van a una habitación y todavía no tienen comprobante. Con la perilla apagada, ninguno. */
+async function emitidosSinComprobante(
+  tx: TxDeAporteDeVentas,
+  empresaId: JornadaRef["empresaId"],
+  tickets: Awaited<ReturnType<TxDeAporteDeVentas["lecturasDeVentas"]["ticketsDeLaJornada"]>>,
+): Promise<ReadonlySet<string>> {
+  const emitidos = tickets.filter((t) => t.estado === "EMITIDO" && t.cargadoAEstadiaId === null);
+  if (emitidos.length === 0 || !(await tx.facturacionSinCobrar.encendida())) return new Set();
+  const ids = emitidos.map((t) => t.ticketId);
+  const conComprobante = new Set<string>(
+    (await tx.documentos.vigentesDe(empresaId, ids)).map((d) => d.ticketId),
+  );
+  return new Set(ids.filter((id) => !conComprobante.has(id)));
 }
 
 async function protegido<T>(leer: () => Promise<T>): Promise<Resultado<T, ErrorDeAporte>> {

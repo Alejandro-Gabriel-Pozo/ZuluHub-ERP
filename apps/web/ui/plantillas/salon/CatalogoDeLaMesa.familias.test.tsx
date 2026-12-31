@@ -1,3 +1,4 @@
+import { textosDeCobrar } from "../cobrar/textos-de-cobrar";
 import { describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-react";
 import { page, userEvent } from "vitest/browser";
@@ -64,6 +65,7 @@ async function catalogo(ocupado = false) {
       productos={productos}
       textos={textosDeLaVenta()}
       cotizar={cotizar}
+      textosDeCero={textosDeCobrar()}
       ocupado={ocupado}
       alAgregar={alAgregar}
     />,

@@ -13,6 +13,8 @@ export const RUTA_DE_RUBROS_DE_GASTO = `${RUTA_DE_COMPRAS}/rubros-de-gasto`;
 export const RUTA_DE_PEDIDOS_DE_PAGO = `${RUTA_DE_COMPRAS}/pedidos-de-pago`;
 export const rutaDelPedidoDePago = (pedidoId: string): string =>
   `${RUTA_DE_PEDIDOS_DE_PAGO}/${encodeURIComponent(pedidoId)}`;
+export const rutaDelPdfDelPedido = (pedidoId: string): string =>
+  `${rutaDelPedidoDePago(pedidoId)}/pdf`;
 export const RUTA_DEL_DESTINATARIO_DE_PEDIDOS = `${RUTA_DE_COMPRAS}/pedidos-de-pago/destinatario`;
 export const RUTA_DE_RESPUESTAS_DE_PEDIDOS = `${RUTA_DE_COMPRAS}/pedidos-de-pago/respuestas`;
 export const RUTA_DE_GASTOS = `${RUTA_DE_COMPRAS}/gastos`;
@@ -180,3 +182,7 @@ export const RUTA_DE_TOLERANCIAS = `${RUTA_DE_DIFERENCIAS}/tolerancias`;
 /** La ficha de un proveedor (donde se declaran o se piden sus puntos de venta). */
 export const rutaDelProveedor = (proveedorId: string): string =>
   `${RUTA_DE_COMPRAS}/proveedores/${encodeURIComponent(proveedorId)}`;
+
+/** El mismo formulario de pedir el pago, para reemplazar un pedido frenado por un pago (DEC-COM-282). */
+export const rutaParaActualizarElPedido = (proveedorId: string, pedidoId: string): string =>
+  `${rutaDePedirElPago(proveedorId)}?actualiza=${encodeURIComponent(pedidoId)}`;

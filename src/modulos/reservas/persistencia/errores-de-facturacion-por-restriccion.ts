@@ -1,5 +1,5 @@
 /**
- * La parte de `errores-por-restriccion.ts` que es de la factura de la estadía y de la seña (0301 y 0303). Ninguna tiene error de negocio propio: la decide antes la composición; la base es la red.
+ * La parte de `errores-por-restriccion.ts` que es de la factura de la estadía y de la seña (0301, 0303 y 0323). Ninguna tiene error de negocio propio: la decide antes la composición; la base es la red.
  */
 export const ERRORES_DE_FACTURACION_DE_ESTADIA_POR_RESTRICCION: Readonly<Record<string, string>> = {
   // 0301: las noches facturadas. La anulación de una noche facturada sale como error genérico hasta que tenga texto en la pantalla de la cuenta.
@@ -54,4 +54,22 @@ export const ERRORES_DE_FACTURACION_DE_ESTADIA_POR_RESTRICCION: Readonly<Record<
   sena_descontada_con_tope: "NO_TRADUCIDA",
   sena_descontada_con_su_total: "NO_TRADUCIDA",
   cobro_de_reserva_de_su_estadia_uk: "NO_TRADUCIDA",
+  // 0323: la factura de lo retenido.
+  factura_de_retencion_pkey: "NO_TRADUCIDA",
+  factura_de_retencion_comprobante_uk: "NO_TRADUCIDA",
+  factura_de_retencion_un_vigente_uk: "NO_TRADUCIDA",
+  factura_de_retencion_empresa_fkey: "NO_TRADUCIDA",
+  factura_de_retencion_estadia_fkey: "NO_TRADUCIDA",
+  factura_de_retencion_cobro_fkey: "NO_TRADUCIDA",
+  factura_de_retencion_resolucion_fkey: "NO_TRADUCIDA",
+  factura_de_retencion_comprobante_fkey: "NO_TRADUCIDA",
+  factura_de_retencion_hecha_por_fkey: "NO_TRADUCIDA",
+  factura_de_retencion_huella_ck: "NO_TRADUCIDA",
+  factura_de_retencion_aislamiento: "NO_TRADUCIDA",
+  factura_de_retencion_persona_del_contexto: "NO_TRADUCIDA",
+  factura_de_retencion_de_una_vigente: "NO_TRADUCIDA",
+  factura_de_retencion_sena_facturada: "NO_TRADUCIDA",
+  factura_de_retencion_de_su_importe: "NO_TRADUCIDA",
+  anulacion_de_resolucion_de_sena_facturada: "PENALIDAD_FACTURADA",
+  factura_de_sena_con_retencion_facturada: "NO_TRADUCIDA",
 };

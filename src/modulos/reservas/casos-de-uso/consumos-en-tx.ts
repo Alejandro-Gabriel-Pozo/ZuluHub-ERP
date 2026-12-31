@@ -17,7 +17,7 @@ import { bloquearCuentaYEstadia } from "./cuenta-en-tx";
 /** Las piezas de la transacción de Reservas que usan los consumos. */
 export type TxDeConsumo = Pick<
   TxDeReservas,
-  "estadias" | "cuentasDeEstadia" | "partes" | "auditoria" | "autorizacion"
+  "estadias" | "cuentasDeEstadia" | "facturacionDeEstadia" | "partes" | "auditoria" | "autorizacion"
 >;
 
 export type ErrorDelConsumo =
@@ -26,6 +26,8 @@ export type ErrorDelConsumo =
   /** Apagado por recepción, o la cuenta no puede ser del huésped (sin cliente, sin documento, agencia o empresa u otro responsable): mismo motivo (dueño, 25/12/2026). */
   | "ESTADIA_SIN_CONSUMOS"
   | "CUENTA_CERRADA"
+  /** Ya está en una factura de la estadía vigente: primero la nota de crédito (DEC-AUD-014). */
+  | "CONSUMO_FACTURADO"
   | "CARGO_A_HABITACION_RECHAZADO";
 
 type R<S> = Resultado<S, ErrorDelConsumo | ErrorDePersistencia>;
@@ -110,6 +112,12 @@ export async function anularConsumoEnTx(
   const cargo = await tx.cuentasDeEstadia.cargoVivoDeTicket(contexto.empresaId, dato.ticketId);
   // Un ticket cargado y vigente tiene su cargo (lo impone la base); si no está, es un estado imposible y no se confirma nada.
   if (cargo === null) throw new Error("un ticket cargado a una habitación no tiene cargo vivo");
+  // La base lo frena igual (`cargo_facturado_no_se_anula`); acá se dice por qué antes de escribir. La cuenta ya está tomada: facturar espera.
+  const facturados = await tx.facturacionDeEstadia.cargosConFactura(
+    contexto.empresaId,
+    cargo.cuentaId,
+  );
+  if (facturados.has(cargo.id)) return err("CONSUMO_FACTURADO");
   const inverso = await tx.cuentasDeEstadia.insertarCargo(contexto.empresaId, {
     sucursalId: tomadas.valor.estadia.sucursalId,
     cuentaId: cargo.cuentaId,

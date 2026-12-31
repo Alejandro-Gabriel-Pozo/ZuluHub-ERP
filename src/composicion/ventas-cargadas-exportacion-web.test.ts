@@ -28,6 +28,7 @@ const FILA: ComprobanteDeLaLista = {
   numero: 430,
   fecha: "2026-12-05",
   importe: "1210.00",
+  sinCobroVinculado: false,
   tratamiento: "CON_DESGLOSE",
   clienteId: null,
   clienteNombre: null,

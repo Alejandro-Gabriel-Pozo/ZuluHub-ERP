@@ -24,6 +24,7 @@ export const DECLARACIONES_DE_CONSULTAS = {
   correccionesDeLaJornada: { accion: "ventas.ver" },
   cortesiasDeLaJornada: { accion: "ventas.ver" },
   informeDeAnulaciones: { accion: "informe_de_anulaciones.ver" },
+  informeDeCortesias: { accion: "informe_de_cortesias.ver" },
 } as const satisfies Record<string, DeclaracionDeCaso>;
 
 /** El aviso de lo que no se descontó al cobrar (`consultas/stock-no-descontado.ts`, pieza aparte): lo ve quien cierra la cuenta, sin permiso de stock (DEC-STK-034). */
@@ -34,4 +35,5 @@ export const DECLARACIONES_DE_STOCK_NO_DESCONTADO = {
 /** Los platos compartidos de tickets anulados (`consultas/platos-compartidos-anulados.ts`): se miran desde Stock, con su permiso. */
 export const DECLARACIONES_DE_PLATOS_COMPARTIDOS_ANULADOS = {
   platosCompartidosAnulados: { accion: "stock.ver" },
+  ticketsDeLosEjemplares: { accion: "stock.ver" },
 } as const satisfies Record<string, DeclaracionDeCaso>;

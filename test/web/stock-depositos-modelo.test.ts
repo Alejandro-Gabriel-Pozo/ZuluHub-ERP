@@ -120,6 +120,7 @@ describe("las rutas y las pestañas de Stock", () => {
       ["Depósitos", "/stock/depositos", true],
       ["Lotes", "/stock/lotes", false],
       ["Excepciones", "/stock/excepciones", false],
+      ["Ventas sin descontar", "/stock/sin-descontar", false],
     ]);
     expect(PESTANAS_CONSTRUIDAS).toEqual([
       "existencias",
@@ -130,6 +131,7 @@ describe("las rutas y las pestañas de Stock", () => {
       "valorizado",
       "diferencias",
       "excepciones",
+      "sinDescontar",
     ]);
   });
 
@@ -141,6 +143,7 @@ describe("las rutas y las pestañas de Stock", () => {
       ["Depósitos", false],
       ["Lotes", false],
       ["Excepciones", false],
+      ["Ventas sin descontar", false],
     ]);
   });
 

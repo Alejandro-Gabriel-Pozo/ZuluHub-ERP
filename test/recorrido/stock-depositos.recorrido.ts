@@ -285,15 +285,62 @@ describe.skipIf(base === null || !stockAbierto)("recorrido de depósitos de stoc
     expect(vigilante.tomar()).toEqual([]);
 
     await tarjetas.first().getByRole("link", { name: "Anular" }).click();
-    await pagina.waitForURL(`${mundo.url}/stock/movimientos/*/anular`);
+    await pagina.waitForURL((url) => url.pathname.endsWith("/anular"));
     await pagina.getByLabel("Detalle").fill("Error de carga");
     expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+    // DOS PERSONAS: otra pestaña queda abierta en la misma anulación y envía después.
+    const otra = await contexto.newPage();
+    await otra.goto(pagina.url());
+    await otra.getByLabel("Detalle").fill("Error de carga");
     await pagina.getByRole("button", { name: "Anular" }).click();
     await pagina.waitForURL((url) => url.pathname === "/stock/movimientos");
     await pagina.getByText("Anulación", { exact: true }).waitFor();
     expect(await pagina.getByText("Anulado", { exact: true }).count()).toBe(1);
     expect(await pagina.getByRole("link", { name: "Anular" }).count()).toBe(0);
     expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+    expect(vigilante.tomar()).toEqual([]);
+
+    await otra.getByRole("button", { name: "Anular" }).click();
+    await otra.waitForURL((url) => url.searchParams.get("cambiaron") === "1");
+    await otra.getByText("Los datos cambiaron").waitFor();
+    expect(await otra.getByText("Anulación", { exact: true }).count()).toBe(1);
+    // El aviso se ve UNA vez: la marca sale de la dirección y al actualizar ya no está.
+    await otra.waitForURL((url) => !url.searchParams.has("cambiaron"));
+    await otra.reload();
+    await otra.getByText("Anulación", { exact: true }).waitFor();
+    expect(await otra.getByText("Los datos cambiaron").count()).toBe(0);
+    await otra.close();
+  });
+
+  it("una entrada con fecha pasada avisa, se confirma y queda marcada; otra del mismo artículo avisa la parecida (DEC-STK-036 y DEC-STK-042)", async () => {
+    const { articulo } = await articuloDeBase(mundo.mundo.dueno, { empresa: mundo.empresa });
+    const hace3Dias = new Date(Date.now() - 3 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+    const cargar = async (cantidad: string, fecha?: string) => {
+      await pagina.goto(`${mundo.url}/stock/movimientos/entrada`);
+      await pagina.waitForLoadState("networkidle");
+      await pagina.getByLabel("Artículo").selectOption(articulo);
+      await pagina.getByLabel("Cantidad").fill(cantidad);
+      if (fecha !== undefined) await pagina.getByLabel("Fecha").fill(fecha);
+      await pagina.getByRole("button", { name: "Registrar" }).click();
+    };
+    const confirmar = async () => {
+      // El botón del aviso ignora el segundo toque de un doble toque: se espera a que se pueda leer.
+      await pagina.waitForTimeout(1000);
+      await pagina.getByRole("dialog").getByRole("button", { name: "Cargar igual" }).click();
+    };
+
+    await cargar("7", hace3Dias);
+    await pagina.getByRole("heading", { name: "Cargado con fecha pasada" }).waitFor();
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+    await confirmar();
+    await pagina.waitForURL((url) => url.pathname === "/stock/movimientos");
+    await pagina.getByText("Cargado con fecha pasada").first().waitFor();
+
+    await cargar("7");
+    await pagina.getByRole("heading", { name: /^Ya hay una entrada parecida: 7 el / }).waitFor();
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+    await confirmar();
+    await pagina.waitForURL((url) => url.pathname === "/stock/movimientos");
     expect(vigilante.tomar()).toEqual([]);
   });
 

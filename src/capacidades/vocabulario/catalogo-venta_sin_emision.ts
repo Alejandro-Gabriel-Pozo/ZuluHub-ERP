@@ -1,3 +1,4 @@
+import { TEXTOS_DE_VENTA_SIN_EMISION_COBROS } from "./textos-de-cobros-de-venta-cargada";
 import type { FuenteDeTexto, UsosDeTexto } from "./uso-y-fuente-de-texto";
 
 /**
@@ -389,4 +390,6 @@ export const TEXTOS_DE_VENTA_SIN_EMISION = {
     usos: usoDeLaLista("textosDeComprobantesCargados"),
     fuente: { decision: "DEC-CVC-039" },
   },
+  // CVC-3: los del selector de cobros, en su archivo.
+  ...TEXTOS_DE_VENTA_SIN_EMISION_COBROS,
 } as const;

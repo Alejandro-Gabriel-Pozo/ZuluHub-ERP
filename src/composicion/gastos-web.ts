@@ -4,11 +4,11 @@ import type { EstadoDeGasto } from "../modulos/compras/publico";
 import { personaId } from "../primitivas/identificadores/marca";
 import { err, ok } from "../primitivas/resultado/resultado";
 import type { DependenciasDeRespuesta } from "./a-respuesta";
-import { entradaDeCotizarFactura } from "./entradas-de-comprar";
 import { entradaDeFichaDeFactura, entradaDeListarFacturas } from "./entradas-de-facturas";
 import {
   entradaDeAjustarImputacion,
   entradaDeAnularGasto,
+  entradaDeCotizarGasto,
   entradaDeRegistrarGasto,
 } from "./entradas-de-gastos";
 import { accionDeCompras } from "./errores-de-compras";
@@ -247,7 +247,7 @@ export function cotizarElGasto(
   return accionDeCompras(
     d.respuesta,
     crudo,
-    entradaDeCotizarFactura,
+    entradaDeCotizarGasto,
     (entrada) => d.consultas().cotizarGasto(contexto, entrada),
     (c) => ({
       lineas: c.lineas.map((l) => ({ netoDeLinea: l.netoDeLinea, ivaDeLinea: l.ivaDeLinea })),

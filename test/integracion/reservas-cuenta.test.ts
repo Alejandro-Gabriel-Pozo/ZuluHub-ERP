@@ -28,6 +28,8 @@ import { casosDeAnularElCobroDeEstadia } from "./reservas-anular-cobro-casos";
 import { casosDelCobroDeEstadia } from "./reservas-cobro-casos";
 import { casosDeDevolverElCobroDeEstadia } from "./reservas-devolver-cobro-casos";
 import { casosDeLaPoliticaDeCancelacion } from "./reservas-politica-de-cancelacion-casos";
+import { casosDeLasFichasParecidas } from "./reservas-fichas-parecidas-casos";
+import { casosDelInterruptor } from "./reservas-interruptor-casos";
 import { casosDeRetenerLaSena } from "./reservas-retener-sena-casos";
 import { casosDelPagoAlSalir } from "./reservas-pago-al-salir-casos";
 import { nombreUnico } from "./unicos";
@@ -873,6 +875,8 @@ describe.skipIf(base === null)("reservas: cuenta de la estadía", () => {
 casosDelCobroDeEstadia();
 casosDeAnularElCobroDeEstadia();
 casosDeDevolverElCobroDeEstadia();
+casosDelInterruptor();
+casosDeLasFichasParecidas();
 casosDeRetenerLaSena();
 casosDeLaPoliticaDeCancelacion();
 casosDelPagoAlSalir();

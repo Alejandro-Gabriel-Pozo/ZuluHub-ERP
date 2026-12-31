@@ -1,7 +1,9 @@
 import { sql, type Kysely, type UpdateObject } from "kysely";
+import { unirTramos } from "../dominio/bloqueos";
 import type { EmpresaId } from "../../../primitivas/identificadores/marca";
 import { esEstadoDeEstadia, type EstadoDeEstadia } from "../dominio/estadias";
 import type { ReservasDb } from "./esquema";
+import { crearRepositorioDeEstadiasBloqueos } from "./repositorio-de-estadias-bloqueos";
 import { crearRepositorioDeEstadiasCliente } from "./repositorio-de-estadias-cliente";
 import type { Estadia, RepositorioDeEstadias } from "./tipos-de-estadias";
 
@@ -11,6 +13,7 @@ export type {
   DatosDeLaEstadia,
   Estadia,
   EstadiaDeLaLista,
+  EstadiaParaResolver,
   FiltroDeEstadias,
   MotivoDeLiberacionDeEstadia,
   OcupacionDeEstadia,
@@ -21,6 +24,8 @@ export type {
 
 /** El conjunto de estados de una estadía, para quien filtra sin importar el dominio (las consultas no lo importan). */
 export { esEstadoDeEstadia, type EstadoDeEstadia };
+/** Los tramos como se muestran (la marca de bloqueo los parte solo por dentro); para las consultas, que no importan el dominio. */
+export { unirTramos };
 
 const COLUMNAS = [
   "id",
@@ -162,6 +167,7 @@ export function crearRepositorioDeEstadias(db: Kysely<ReservasDb>): RepositorioD
   };
   return {
     ...crearRepositorioDeEstadiasCliente(db),
+    ...crearRepositorioDeEstadiasBloqueos(db),
     async insertar(empresa, alta) {
       const fila = await db
         .insertInto("estadia")
@@ -202,6 +208,7 @@ export function crearRepositorioDeEstadias(db: Kysely<ReservasDb>): RepositorioD
           noches: sql<string>`daterange(${o.desde}::date, ${o.hasta}::date, '[)')`,
           estadia_id: o.estadiaId,
           bloqueo_id: null,
+          bajo_bloqueo_id: o.bajoBloqueoId ?? null,
           creada_en: o.creadaEn,
         })
         .execute();
@@ -210,6 +217,11 @@ export function crearRepositorioDeEstadias(db: Kysely<ReservasDb>): RepositorioD
       if (!ES_UUID.test(reservaId)) return [];
       const filas = await base(empresa).where("reserva_id", "=", reservaId).orderBy("id").execute();
       return filas.map(aEstadia);
+    },
+    async bloquearLasDeLaReserva(empresa, reservaId) {
+      if (!ES_UUID.test(reservaId)) return;
+      // Por id, como `vincularLasDeLaReserva`: dos a la vez se serializan sin trabarse.
+      await base(empresa).where("reserva_id", "=", reservaId).orderBy("id").forUpdate().execute();
     },
     async porId(empresa, id) {
       if (!ES_UUID.test(id)) return null;
@@ -228,13 +240,19 @@ export function crearRepositorioDeEstadias(db: Kysely<ReservasDb>): RepositorioD
           "recurso_id",
           sql<string>`lower(noches)::text`.as("desde"),
           sql<string>`upper(noches)::text`.as("hasta"),
+          "bajo_bloqueo_id",
         ])
         .where("empresa_id", "=", empresa)
         .where("estadia_id", "=", estadiaId)
         .where("vigente", "=", true)
         .orderBy(sql`lower(noches)`)
         .execute();
-      return filas.map((f) => ({ habitacionId: f.recurso_id, desde: f.desde, hasta: f.hasta }));
+      return filas.map((f) => ({
+        habitacionId: f.recurso_id,
+        desde: f.desde,
+        hasta: f.hasta,
+        bajoBloqueoId: f.bajo_bloqueo_id,
+      }));
     },
     async liberarOcupaciones(empresa, estadiaId, motivo, en) {
       const filas = await db

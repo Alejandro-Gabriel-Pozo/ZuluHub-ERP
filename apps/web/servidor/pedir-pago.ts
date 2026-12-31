@@ -1,8 +1,10 @@
 import "server-only";
+import { rutaDelPedidoDePago } from "../ui/plantillas/compras/rutas-de-compras";
 import type { Respuesta } from "../../../src/capacidades/experiencia/respuesta";
 import {
   leerLoPedible,
   pedirElPago,
+  actualizarElPedido,
   type DependenciasDePedirPagoWeb,
   type LoPedibleParaLaPantalla,
 } from "../../../src/composicion/pedir-pago-web";
@@ -13,7 +15,7 @@ import { envioDePedidosDisponibleAhora, web } from "./composicion";
 import { conLaEmpresa } from "./con-la-empresa";
 import { textoDe } from "./formularios-de-caja";
 import { dependenciasDeSesion } from "./sesion";
-import { permisosDeLaPersona } from "./permisos-de-la-persona";
+import { errorConElPermisoQueFalta, permisosDeLaPersona } from "./permisos-de-la-persona";
 
 /**
  * «Pedir el pago de facturas a Administración»: fina (ADR-015). La empresa y quién actúa salen de la SESIÓN; el proveedor y la clave del intento se ligan con `.bind`; del formulario salen solo la nota y las facturas
@@ -26,18 +28,24 @@ const dependencias: DependenciasDePedirPagoWeb = {
   respuesta: dependenciasDeSesion.respuesta,
 };
 
-export function cargarLoPedible(
+export async function cargarLoPedible(
   contexto: ContextoOperativo,
   proveedorId: string,
+  reemplaza?: string,
 ): Promise<Respuesta<LoPedibleParaLaPantalla>> {
-  return leerLoPedible(dependencias, contexto, proveedorId);
+  const r = await leerLoPedible(dependencias, contexto, proveedorId, reemplaza);
+  if (r.ok) return r;
+  // También al releer la pantalla después de un rechazo: el mensaje nombra el permiso que falta (DEC-PAN-138).
+  return {
+    ...r,
+    error: await errorConElPermisoQueFalta(contexto, r.error, ["pedidos_de_pago.enviar"]),
+  };
 }
 
-/** Si se ofrece pedir el pago: el permiso Y el envío configurado (sin correo o sin recepción no se ofrece). Solo ayuda para mostrar: el servidor vuelve a decidir al leer y al enviar. */
+/** Si se ofrece pedir el pago: el permiso, haya o no correo (DEC-COM-276). Solo ayuda para mostrar: el servidor vuelve a decidir al leer y al enviar. */
 export async function ofrecePedirElPago(contexto: ContextoOperativo): Promise<boolean> {
   const permisos = await permisosDeLaPersona(contexto);
-  if (permisos === null || !permisos.acciones.includes("pedidos_de_pago.enviar")) return false;
-  return envioDePedidosDisponibleAhora();
+  return permisos !== null && permisos.acciones.includes("pedidos_de_pago.enviar");
 }
 
 /** Si puede elegir el destinatario (para ofrecer el enlace cuando no hay ninguno). */
@@ -48,11 +56,7 @@ export async function puedeElegirElDestinatario(contexto: ContextoOperativo): Pr
 
 const CAMPO_DE_FACTURA = "factura:";
 
-export async function enviarElPedidoDelFormulario(
-  proveedorId: string,
-  clave: string,
-  datos: FormData,
-): Promise<ResultadoDePedirPago> {
+function delFormulario(proveedorId: string, clave: string, datos: FormData) {
   const facturas: { comprobanteId: string; importe: string }[] = [];
   for (const [campo, valor] of datos.entries()) {
     if (!campo.startsWith(CAMPO_DE_FACTURA) || typeof valor !== "string") continue;
@@ -60,15 +64,49 @@ export async function enviarElPedidoDelFormulario(
   }
   // Del navegador sale solo el «sí»: el proveedor es el ligado a la acción.
   const sinArchivosDe = textoDe(datos, "sinArchivos") === "si" ? [proveedorId] : [];
+  return { clave, nota: textoDe(datos, "nota"), facturas, sinArchivosDe };
+}
+
+export async function enviarElPedidoDelFormulario(
+  proveedorId: string,
+  clave: string,
+  datos: FormData,
+): Promise<ResultadoDePedirPago> {
   const r = await conLaEmpresa((contexto) =>
-    pedirElPago(dependencias, contexto, {
-      clave,
-      nota: textoDe(datos, "nota"),
-      facturas,
-      sinArchivosDe,
-    }),
+    pedirElPago(dependencias, contexto, delFormulario(proveedorId, clave, datos)),
   );
   return r.ok
-    ? { estado: "HECHO", ruta: rutaDeLaFichaDelProveedor(proveedorId) }
+    ? {
+        estado: "HECHO",
+        ruta:
+          r.dato.pedidoSinCorreo === null
+            ? rutaDeLaFichaDelProveedor(proveedorId)
+            : rutaDelPedidoDePago(r.dato.pedidoSinCorreo),
+      }
     : { estado: "ERROR", error: r.error };
+}
+
+/** El pedido que se reemplaza viaja ligado a la acción; al terminar se va al pedido nuevo. */
+export async function actualizarElPedidoDelFormulario(
+  proveedorId: string,
+  pedidoId: string,
+  clave: string,
+  datos: FormData,
+): Promise<ResultadoDePedirPago> {
+  const r = await conLaEmpresa((contexto) =>
+    actualizarElPedido(dependencias, contexto, {
+      ...delFormulario(proveedorId, clave, datos),
+      pedidoId,
+    }),
+  );
+  if (r.ok) return { estado: "HECHO", ruta: rutaDelPedidoDePago(r.dato.pedidoId) };
+  // Sin permiso, el mensaje nombra cuál falta (DEC-PAN-138), también si se perdió con la pantalla abierta.
+  const error = await conLaEmpresa(async (contexto) => ({
+    ok: true as const,
+    dato: await errorConElPermisoQueFalta(contexto, r.error, [
+      "pedidos_de_pago.enviar",
+      "pedidos_de_pago.anular",
+    ]),
+  }));
+  return { estado: "ERROR", error: error.ok ? error.dato : r.error };
 }

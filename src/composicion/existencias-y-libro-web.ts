@@ -57,6 +57,8 @@ export type MovimientoParaLaPantalla = Readonly<{
   clase: string;
   motivo: string;
   hechoEn: string;
+  /** Solo si se cargó con fecha pasada: cuándo se registró (DEC-STK-042). `null` en el resto. */
+  registradoConFechaPasada: string | null;
   /** Correo de quien lo registró; `null` si identidad no deja verlo. */
   quien: string | null;
   articuloId: string;
@@ -74,6 +76,8 @@ export type MovimientosParaLaPantalla = Readonly<{
   depositoId: string | null;
   movimientos: readonly MovimientoParaLaPantalla[];
   siguiente: string | null;
+  /** Productos ocultos a los que volvió stock la anulación recién hecha (DEC-STK-041). */
+  ocultos: readonly string[];
 }>;
 
 const MOTIVOS_DE_RECHAZO: ReadonlySet<unknown> = new Set<string>([
@@ -84,16 +88,25 @@ const MOTIVOS_DE_RECHAZO: ReadonlySet<unknown> = new Set<string>([
   "SIN_PERMISO",
 ]);
 
-const forma = z.object({ depositoId: identificador.optional(), despues: texto.optional() });
+const forma = z.object({
+  depositoId: identificador.optional(),
+  despues: texto.optional(),
+  anulacionId: identificador.optional(),
+});
 export type EntradaDeLectura = Readonly<{
   depositoId: string | undefined;
   despues: string | undefined;
+  anulacionId?: string | undefined;
 }>;
 
 export function entradaDeLectura(crudo: unknown): Resultado<EntradaDeLectura, ErrorDeEntrada> {
   const leida = leer(forma, crudo);
   return leida.ok
-    ? ok({ depositoId: leida.valor.depositoId, despues: leida.valor.despues })
+    ? ok({
+        depositoId: leida.valor.depositoId,
+        despues: leida.valor.despues,
+        ...(leida.valor.anulacionId === undefined ? {} : { anulacionId: leida.valor.anulacionId }),
+      })
     : leida;
 }
 
@@ -144,7 +157,11 @@ export type Elegido = Readonly<{
   depositoId: string | null;
 }>;
 const SIN_EXISTENCIAS: PaginaDeExistencias = { existencias: [], siguiente: null };
-const SIN_MOVIMIENTOS: PaginaDeMovimientosDeDeposito = { movimientos: [], siguiente: null };
+const SIN_MOVIMIENTOS: PaginaDeMovimientosDeDeposito = {
+  movimientos: [],
+  siguiente: null,
+  ocultos: [],
+};
 
 /** Las existencias del depósito elegido de la sucursal elegida, de a una página. */
 export function existenciasDelDeposito(
@@ -215,9 +232,11 @@ export function movimientosDelDeposito(
           pagina: SIN_MOVIMIENTOS,
           correos: new Map<string, string>(),
         });
-      const pagina = await d
-        .consultas()
-        .movimientosDelDeposito(contexto, { depositoId, despuesDe: cursor });
+      const pagina = await d.consultas().movimientosDelDeposito(contexto, {
+        depositoId,
+        despuesDe: cursor,
+        anulacionId: entrada.anulacionId,
+      });
       if (!pagina.ok) return pagina;
       const ids = [...new Set(pagina.valor.movimientos.map((m) => m.registradoPor))];
       const personas =
@@ -238,6 +257,7 @@ export function movimientosDelDeposito(
         clase: m.clase,
         motivo: m.motivo,
         hechoEn: m.hechoEn.toISOString(),
+        registradoConFechaPasada: m.fechaPasada ? m.registradoEn.toISOString() : null,
         quien: correos.get(m.registradoPor) ?? null,
         articuloId: m.articuloId,
         nombre: m.nombre,
@@ -247,6 +267,7 @@ export function movimientosDelDeposito(
         anulado: m.anulado,
         anulable: m.anulable,
       })),
+      ocultos: pagina.ocultos,
       siguiente: pagina.siguiente === null ? null : codificar(pagina.siguiente),
     }),
   );

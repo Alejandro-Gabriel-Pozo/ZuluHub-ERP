@@ -4,6 +4,7 @@ import { TEXTOS_DE_ANULAR_UN_TICKET_COBRADO } from "./textos-de-anular-un-ticket
 import { TEXTOS_DE_VENTAS_DEL_ENVIO } from "./textos-del-envio-sin-confirmar";
 import { TEXTOS_DEL_SERVICIO } from "./textos-del-servicio-de-la-sucursal";
 import { TEXTOS_DEL_INFORME_DE_ANULACIONES } from "./textos-del-informe-de-anulaciones";
+import { TEXTOS_DEL_REPORTE_DE_CORTESIAS } from "./textos-del-reporte-de-cortesias";
 /**
  * Los textos del módulo `ventas` (prefijo `ventas.`). Nació vacío (E0-T4): cada etapa que construye el módulo suma acá los suyos, cada uno con su
  * fuente verificable, sin tocar `catalogo.ts` (que ya lo incluye). Existe aparte para que E2, E3 y E4 no editen el mismo archivo.
@@ -369,6 +370,18 @@ export const TEXTOS_DE_VENTAS = {
     fuente: { decision: "DEC-CCL-041" },
   },
   // Venta a cuenta corriente de total 0 (`venderACuenta`, CC-5): texto propio aprobado por el dueño el 26/11/2026 («Apruebo el texto», sobre el aviso de ventas en $0; DEC-VEN-003).
+  // Cerrar en $ 0 una cuenta que el cliente ya vio con importe (DEC-VEN-193): texto propuesto por el orquestador.
+  "ventas.error.cuenta_mostrada_con_importe": {
+    porDefecto: "La cuenta ya se mostró con importe. Pedile a gerencia que la cierre.",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "src/composicion/errores-de-cobrar.ts",
+        nombre: "traducirErrorDeCobrar",
+      },
+    ],
+    fuente: { decision: "DEC-VEN-193" },
+  },
   "ventas.error.venta_a_cero_a_cuenta": {
     porDefecto: "No se puede cargar a cuenta una venta de $0.",
     usos: [
@@ -383,4 +396,5 @@ export const TEXTOS_DE_VENTAS = {
   ...TEXTOS_DEL_SERVICIO,
   ...TEXTOS_DE_CONSUMOS,
   ...TEXTOS_DEL_INFORME_DE_ANULACIONES,
+  ...TEXTOS_DEL_REPORTE_DE_CORTESIAS,
 } as const;

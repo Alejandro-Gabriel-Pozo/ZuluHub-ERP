@@ -10,3 +10,6 @@ export const rutaDeLaFichaDelTicket = (ticketId: string): string =>
 
 /** El informe de anulaciones (módulo y pantalla). La sucursal y el período viajan en la dirección. */
 export const RUTA_DE_ANULACIONES = "/ventas/anulaciones";
+
+/** El reporte de cortesías por usuario y día. La sucursal y el período viajan en la dirección. */
+export const RUTA_DE_CORTESIAS_DE_VENTAS = "/ventas/cortesias";

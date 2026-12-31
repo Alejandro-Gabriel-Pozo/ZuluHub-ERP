@@ -134,6 +134,13 @@ export const TEXTOS_DE_FISCAL_EMITIR = {
     marcadores: ["importe"],
     largoMaximo: 200,
   },
+  // SUPUESTO (DEC-FIS-140): seña de otra alícuota, se avisa sin bloquear. Texto fiscal pendiente del dueño.
+  "fiscal.pantalla.sena_con_otra_alicuota": {
+    porDefecto:
+      "Hay {importe} de seña facturados con otra alícuota de IVA: esta factura no los descuenta. Para descontarlos, anulá la factura de la seña con una nota de crédito y facturala de nuevo.",
+    marcadores: ["importe"],
+    largoMaximo: 200,
+  },
   "fiscal.pantalla.pendientes_titulo": { porDefecto: "Pendientes de facturar" },
   // Decisión 175 (lo menos posible) y el patrón del aviso vacío de `listado.html`; el vacío de comprobantes («Todavía no emitiste comprobantes») sería falso acá.
   "fiscal.pantalla.pendientes_vacio": { porDefecto: "No hay ventas pendientes de facturar" },
@@ -145,6 +152,22 @@ export const TEXTOS_DE_FISCAL_EMITIR = {
     largoMaximo: 160,
     usos: "pendiente",
     fuente: { decision: "DEC-FIS-137" },
+  },
+  // SUPUESTO (DEC-FIS-139): texto fiscal pendiente del dueño (DEC-PAN-138: ningún mensaje deja sin salida).
+  "error.fiscal_sena_supera_lo_pendiente": {
+    porDefecto:
+      "La seña es mayor que lo que queda por facturar de la estadía. Revisá sus facturas en la lista de comprobantes.",
+    largoMaximo: 160,
+  },
+  // SUPUESTO (DEC-FIS-141): textos fiscales pendientes del dueño.
+  "error.fiscal_sena_de_reserva_cancelada": {
+    porDefecto: "La reserva está cancelada. Consultá con administración qué hacer con esta seña.",
+    largoMaximo: 160,
+  },
+  "error.fiscal_sena_con_devoluciones": {
+    porDefecto:
+      "De esta seña ya se devolvió o se retuvo plata y por ahora no se puede facturar desde acá. Consultá con administración.",
+    largoMaximo: 160,
   },
   "error.fiscal_nota_en_tramite": {
     porDefecto: "Hay una nota de crédito de {importe} en trámite en ARCA.",
@@ -165,6 +188,11 @@ export const TEXTOS_DE_FISCAL_EMITIR = {
   "fiscal.pantalla.pendientes_lista_para_facturar": { porDefecto: "Lista para facturar" },
   // Dueño 29/12/2026, acta A-103 punto 1 (DEC-FIS-083).
   "fiscal.pantalla.pendientes_sena_sin_facturar": { porDefecto: "Seña sin facturar" },
+  // Lo retenido de una seña todavía sin factura (A-94 punto 12; DEC-RES-158).
+  "fiscal.pantalla.pendientes_penalidad_sin_facturar": {
+    porDefecto: "Penalidad retenida sin facturar",
+    fuente: { decision: "DEC-RES-158" },
+  },
   // Dueño 28/12/2026, texto 2 de la factura de la estadía (acta A-84; DEC-FIS-069).
   "fiscal.pantalla.pendientes_falta_pasar": {
     porDefecto:

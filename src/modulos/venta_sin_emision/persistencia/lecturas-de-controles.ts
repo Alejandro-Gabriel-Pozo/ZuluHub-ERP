@@ -1,14 +1,29 @@
 import { sql, type Kysely } from "kysely";
 import type { EmpresaId } from "../../../primitivas/identificadores/marca";
 import type { VentaSinEmisionDb } from "./esquema";
+import {
+  crearLecturasDeCobros,
+  delAlcance,
+  SIN_COBRO_VINCULADO,
+  type Alcance,
+  type LecturasDeCobros,
+} from "./lecturas-de-cobros";
+
+export type {
+  Alcance,
+  BusquedaDeCobro,
+  CobroParaVincular,
+  CobroVinculado,
+  CursorDeCobros,
+  FiltroDeCobros,
+  TipoDeCobro,
+} from "./lecturas-de-cobros";
 
 /**
  * Las lecturas de los controles de «Comprobantes de venta cargados» (CVC-4a-2; DEC-CVC-008): solo informan, nunca bloquean y nunca escriben. Cada una es UNA sola sentencia, así que lo que cruza varias tablas (comprobante,
  * vínculos, cobros y anulaciones de caja) se lee con un solo snapshot. Los importes salen como texto decimal (`numeric(18,2)`), nunca como `number`. Las páginas tienen orden total (el último campo es el `id`, único), así
  * que dos páginas seguidas no repiten ni saltean filas. `sucursales`: `null` es todo el alcance de la empresa; una lista vacía no ve nada (cierra, no supone).
  */
-
-export type Alcance = readonly string[] | null;
 
 /** Un tramo de números sin registro vigente en un (punto, tipo), de `desde` a `hasta` inclusive. */
 export type TramoSinNumero = Readonly<{
@@ -54,45 +69,9 @@ export type VinculoConCobroAnulado = Readonly<{
   importeCubierto: string;
 }>;
 
-export type TipoDeCobro = "TICKET" | "INGRESO_DE_DINERO" | "OTRO";
-
-export type CobroParaVincular = Readonly<{
-  cobroId: string;
-  sucursalId: string;
-  cajaId: string;
-  caja: string;
-  registradoEn: Date;
-  fechaDeNegocio: string;
-  medioTipo: string | null;
-  medioNombre: string | null;
-  importe: string;
-  /** Cuánto de este cobro se puede vincular hoy (0216): lo no devuelto de su origen que no cubren otros vínculos, hasta su importe. `null` si ya está vinculado. */
-  disponible: string | null;
-  tipo: TipoDeCobro;
-  /** Si el cobro ya está en un comprobante vigente: cuál (tipo, punto y número). */
-  vinculadoA: Readonly<{
-    comprobanteId: string;
-    tipo: string;
-    puntoNumero: number;
-    numero: number;
-  }> | null;
-}>;
-
 /** La posición de una página de comprobantes (orden: fecha del comprobante y id, de más nuevo a más viejo). */
 export type CursorDeComprobantes = Readonly<{ fecha: string; id: string }>;
-/** La posición de una página de cobros (orden: hora del movimiento e id, de más nuevo a más viejo). */
-export type CursorDeCobros = Readonly<{ registradoEn: Date; id: string }>;
-
-export type FiltroDeCobros = Readonly<{
-  /** `YYYY-MM-DD` de la jornada de caja (la fecha de negocio de la sesión), inclusive. */
-  desde?: string | undefined;
-  hasta?: string | undefined;
-  tipo?: TipoDeCobro | undefined;
-  sucursalId?: string | undefined;
-  soloLibres?: boolean | undefined;
-}>;
-
-export interface LecturasDeControles {
+export interface LecturasDeControles extends LecturasDeCobros {
   /** Los tramos de números sin registro vigente por (punto, tipo): entre el número inicial (o el menor cargado si no hay inicial) y el mayor cargado. Lo pendiente cuenta como cargado; lo anulado, no. */
   huecosDeNumeracion(
     empresa: EmpresaId,
@@ -120,22 +99,7 @@ export interface LecturasDeControles {
     despuesDe: string | null,
     limite: number,
   ): Promise<readonly VinculoConCobroAnulado[]>;
-  /** Los cobros de caja de las sucursales del alcance, sin anular, para elegir cuáles vincular. */
-  cobrosParaVincular(
-    empresa: EmpresaId,
-    alcance: Alcance,
-    filtro: FiltroDeCobros,
-    despuesDe: CursorDeCobros | null,
-    limite: number,
-  ): Promise<readonly CobroParaVincular[]>;
 }
-
-const ORIGEN_DE_TICKET = "ventas.cobranza_de_ticket";
-const ORIGEN_DE_INGRESO = "caja.movimiento_de_dinero";
-
-/** `AND <columna> = ANY(<alcance>)` o nada si el alcance es todo; una lista vacía no deja pasar nada. */
-const delAlcance = (columna: ReturnType<typeof sql.ref>, alcance: Alcance) =>
-  alcance === null ? sql`` : sql`AND ${columna} = ANY(${[...alcance]}::uuid[])`;
 
 type FilaDeFactura = {
   comprobante_id: string;
@@ -167,6 +131,7 @@ const aFactura = (f: FilaDeFactura): FacturaDelControl => ({
 
 export function crearLecturasDeControles(db: Kysely<VentaSinEmisionDb>): LecturasDeControles {
   return {
+    ...crearLecturasDeCobros(db),
     async huecosDeNumeracion(empresa, alcance, limite) {
       if (alcance !== null && alcance.length === 0) return [];
       const { rows } = await sql<{
@@ -215,8 +180,7 @@ export function crearLecturasDeControles(db: Kysely<VentaSinEmisionDb>): Lectura
           JOIN punto_de_venta_externo p ON p.empresa_id = c.empresa_id AND p.id = c.punto_de_venta_externo_id
          WHERE c.empresa_id = ${empresa} AND c.estado = 'REGISTRADO' AND c.clase = 'FACTURA'
            ${delAlcance(sql.ref("c.sucursal_id"), alcance)}
-           AND NOT EXISTS (SELECT 1 FROM vinculo_de_cobro_de_venta_cargada v
-                            WHERE v.empresa_id = c.empresa_id AND v.comprobante_id = c.id AND v.vigente)
+           AND ${SIN_COBRO_VINCULADO}
            ${despuesDe === null ? sql`` : sql`AND (c.fecha_del_comprobante, c.id) < (${despuesDe.fecha}::date, ${despuesDe.id}::uuid)`}
          ORDER BY c.fecha_del_comprobante DESC, c.id DESC
          LIMIT ${limite}`.execute(db);
@@ -295,84 +259,6 @@ export function crearLecturasDeControles(db: Kysely<VentaSinEmisionDb>): Lectura
         numero: r.numero,
         cobroId: r.cobro_id,
         importeCubierto: r.importe_cubierto,
-      }));
-    },
-
-    async cobrosParaVincular(empresa, alcance, filtro, despuesDe, limite) {
-      if (alcance !== null && alcance.length === 0) return [];
-      const tipo = filtro.tipo;
-      const { rows } = await sql<{
-        cobro_id: string;
-        sucursal_id: string;
-        caja_id: string;
-        caja: string;
-        registrado_en: Date;
-        fecha_de_negocio: string;
-        medio_tipo: string | null;
-        medio_nombre: string | null;
-        importe: string;
-        origen_tipo: string;
-        disponible: string | null;
-        comprobante_id: string | null;
-        comprobante_tipo: string | null;
-        punto_numero: number | null;
-        comprobante_numero: number | null;
-      }>`
-        SELECT m.id AS cobro_id, ca.sucursal_id, ca.id AS caja_id, ca.nombre AS caja, m.registrado_en,
-               s.fecha_negocio::text AS fecha_de_negocio, mp.tipo AS medio_tipo, mp.nombre AS medio_nombre,
-               m.importe::text AS importe, co.origen_tipo, d.disponible::text AS disponible,
-               cv.id AS comprobante_id, cv.tipo AS comprobante_tipo, pv.numero AS punto_numero, cv.numero AS comprobante_numero
-          FROM cobro co
-          JOIN movimiento_caja m ON m.empresa_id = co.empresa_id AND m.id = co.movimiento_id
-          JOIN sesion_caja s ON s.empresa_id = m.empresa_id AND s.id = m.sesion_id
-          JOIN caja ca ON ca.empresa_id = s.empresa_id AND ca.id = s.caja_id
-          LEFT JOIN medio_de_pago mp ON mp.empresa_id = m.empresa_id AND mp.id = m.medio_de_pago_id
-          LEFT JOIN vinculo_de_cobro_de_venta_cargada v
-                 ON v.empresa_id = co.empresa_id AND v.cobro_id = co.movimiento_id AND v.vigente
-          LEFT JOIN comprobante_de_venta_cargado cv ON cv.empresa_id = v.empresa_id AND cv.id = v.comprobante_id
-          LEFT JOIN punto_de_venta_externo pv ON pv.empresa_id = cv.empresa_id AND pv.id = cv.punto_de_venta_externo_id
-          -- 0216: la misma regla que aplica el disparador; solo se calcula para lo que todavía no está vinculado.
-          LEFT JOIN LATERAL (SELECT ventas_cargadas_disponible_del_cobro(co.empresa_id, co.movimiento_id) AS disponible WHERE v.id IS NULL) d ON true
-         WHERE co.empresa_id = ${empresa} ${delAlcance(sql.ref("ca.sucursal_id"), alcance)}
-           AND NOT EXISTS (SELECT 1 FROM movimiento_caja a WHERE a.empresa_id = m.empresa_id AND a.anula_a = m.id)
-           -- 0216: la plata ya usada en la cuenta de un cliente, devuelta o ya cubierta no se ofrece (lo ya vinculado se sigue mostrando).
-           AND (v.id IS NOT NULL OR d.disponible > 0)
-           ${filtro.sucursalId === undefined ? sql`` : sql`AND ca.sucursal_id = ${filtro.sucursalId}::uuid`}
-           ${filtro.desde === undefined ? sql`` : sql`AND s.fecha_negocio >= ${filtro.desde}::date`}
-           ${filtro.hasta === undefined ? sql`` : sql`AND s.fecha_negocio <= ${filtro.hasta}::date`}
-           ${tipo === "TICKET" ? sql`AND co.origen_tipo = ${ORIGEN_DE_TICKET}` : sql``}
-           ${tipo === "INGRESO_DE_DINERO" ? sql`AND co.origen_tipo = ${ORIGEN_DE_INGRESO}` : sql``}
-           ${tipo === "OTRO" ? sql`AND co.origen_tipo NOT IN (${ORIGEN_DE_TICKET}, ${ORIGEN_DE_INGRESO})` : sql``}
-           ${filtro.soloLibres === true ? sql`AND v.id IS NULL` : sql``}
-           ${despuesDe === null ? sql`` : sql`AND (m.registrado_en, m.id) < (${despuesDe.registradoEn}::timestamptz, ${despuesDe.id}::uuid)`}
-         ORDER BY m.registrado_en DESC, m.id DESC
-         LIMIT ${limite}`.execute(db);
-      return rows.map((r) => ({
-        cobroId: r.cobro_id,
-        sucursalId: r.sucursal_id,
-        cajaId: r.caja_id,
-        caja: r.caja,
-        registradoEn: r.registrado_en,
-        fechaDeNegocio: r.fecha_de_negocio,
-        medioTipo: r.medio_tipo,
-        medioNombre: r.medio_nombre,
-        importe: r.importe,
-        disponible: r.disponible,
-        tipo:
-          r.origen_tipo === ORIGEN_DE_TICKET
-            ? "TICKET"
-            : r.origen_tipo === ORIGEN_DE_INGRESO
-              ? "INGRESO_DE_DINERO"
-              : "OTRO",
-        vinculadoA:
-          r.comprobante_id === null
-            ? null
-            : {
-                comprobanteId: r.comprobante_id,
-                tipo: r.comprobante_tipo as string,
-                puntoNumero: r.punto_numero as number,
-                numero: r.comprobante_numero as number,
-              },
       }));
     },
   };

@@ -74,6 +74,8 @@ describe("tipos cerrados derivados del catálogo", () => {
       | "presupuestos.anular"
       | "motivos.administrar"
       | "informe_de_anulaciones.ver"
+      | "cortesias.dar"
+      | "informe_de_cortesias.ver"
       | "usuarios.invitar"
       | "usuarios.reenviar_invitacion"
       | "usuarios.apagar"
@@ -135,10 +137,12 @@ describe("tipos cerrados derivados del catálogo", () => {
       | "vidrieras.retirar_de_linea"
       | "vidrieras.administrar_portal"
       | "vidrieras.administrar_cuentas_de_imagen"
+      | "cuentas.anular_mostrada"
       | "stock.ver"
       | "stock.verificar_saldos"
       | "stock.ver_cobertura_de_consumo"
       | "costos.ver"
+      | "stock.exportar"
       | "stock.registrar_entrada"
       | "stock.registrar_salida"
       | "stock.transferir"
@@ -353,7 +357,9 @@ describe("tipos cerrados derivados del catálogo", () => {
       | "estadias.liquidar"
       | "estadias.cargar_consumo"
       | "estadias.habilitar_consumos"
+      | "consumos.anular"
       | "reservas.registrar_cobro"
+      | "reservas.configurar_cobro_de_senas"
     >();
     // Hoy ninguna acción exige una capacidad de sucursal.
     expectTypeOf<ClaveCapacidad>().toEqualTypeOf<never>();

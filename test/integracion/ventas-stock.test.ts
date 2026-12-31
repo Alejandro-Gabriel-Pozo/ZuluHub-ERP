@@ -619,6 +619,13 @@ describe.skipIf(base === null)("ventas con stock: cerrar descuenta, anular devue
       {
         entidad: "ejemplar_de_ticket",
         despues: {
+          renglon: expect.stringMatching(/^[0-9a-f-]{36}:0$/) as string,
+          venta: {
+            productoId: a.producto,
+            unidadDeVentaId: "UNIDAD",
+            varianteVersionDeOpcionId: null,
+            opciones: [],
+          },
           productoId: a.producto,
           cantidades: ["2.0000"],
           motivo: "SIN_DEPOSITO_DE_VENTA",

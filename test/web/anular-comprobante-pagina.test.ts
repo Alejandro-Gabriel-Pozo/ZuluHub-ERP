@@ -118,6 +118,9 @@ const detalle = (parcial: Record<string, unknown> = {}) => ({
     notas: [],
     registradoPor: null,
     registradoEn: "2026-12-10T12:00:00.000Z",
+    cobrosVinculados: [],
+    enCuentaCorriente: false,
+    sinCobroVinculado: false,
     completadoPor: null,
     completadoEn: null,
     anuladoPor: null,
@@ -132,6 +135,9 @@ vi.mock("../../apps/web/servidor/ventas-cargadas", async (importOriginal) => ({
   cargarElDetalleDelComprobante: () => Promise.resolve(mundo.detalle),
 }));
 vi.mock("../../apps/web/app/s/app/acciones-de-ventas-cargadas", () => ({
+  buscarCobrosAccion: {
+    bind: () => () => Promise.resolve({ error: null, cobros: [], siguiente: null }),
+  },
   anularComprobanteAccion: {
     bind: (...ligadas: unknown[]) => {
       mundo.ligadas.push(ligadas);
@@ -172,7 +178,10 @@ describe("la página «Anular»", () => {
 
   it("sin `anular` (o sin poder leer los permisos) no hay formulario ni se liga nada", async () => {
     mundo.acciones = ["ventas_cargadas.ver"];
-    expect(await html()).not.toContain("<form");
+    const sinPermiso = await html();
+    expect(sinPermiso).not.toContain("<form");
+    // Dice cuál falta, para saber a quién pedírselo.
+    expect(sinPermiso).toContain("«Anular los comprobantes cargados»");
     mundo.acciones = null;
     expect(await html()).not.toContain("<form");
     expect(mundo.ligadas).toEqual([]);

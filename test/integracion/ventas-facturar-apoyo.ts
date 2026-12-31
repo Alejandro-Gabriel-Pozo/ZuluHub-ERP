@@ -38,6 +38,7 @@ export type EscenarioDeFacturacionDeTickets = EscenarioDeVentas &
 
 export async function escenarioFacturable(
   m: MundoDeVentas,
+  condicionIva?: "MONOTRIBUTO",
 ): Promise<EscenarioDeFacturacionDeTickets> {
   const e = await m.escenario();
   const { rows } = await m.dueno.query<{ tenant_id: string; cuit: string; emisor: string }>(
@@ -57,7 +58,10 @@ export async function escenarioFacturable(
     persona,
     emisor: fila.emisor,
   };
-  const fiscal = await crearEscenarioDeFacturacion(m.dueno, { mundo });
+  const fiscal = await crearEscenarioDeFacturacion(m.dueno, {
+    mundo,
+    ...(condicionIva === undefined ? {} : { condicionIva }),
+  });
   await cargarCertificado(m.propia.base, fiscal, "HOMOLOGACION");
   const pvDeOtraSucursal = await crearPuntoDeVenta(m.dueno, mundo, {
     numero: 2,

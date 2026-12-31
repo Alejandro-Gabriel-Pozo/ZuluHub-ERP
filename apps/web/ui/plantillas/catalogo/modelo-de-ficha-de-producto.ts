@@ -97,6 +97,8 @@ export type FichaArmada = Readonly<{
   fotoVisible: Readonly<{ etiqueta: string; valor: boolean }> | null;
   /** Solo si el producto admite el tilde (la clase se controla y está activo): el texto de la casilla; si no, `null`. */
   etiquetaDelControlDeStock: string | null;
+  /** El rótulo de «Controlar por lote»; `null` cuando no hay casilla de stock. */
+  etiquetaDelControlDeLote: string | null;
   /** Lo que dice el diálogo que confirma el cambio del control de stock; `null` cuando no hay casilla. */
   confirmacionDelControlDeStock: Readonly<{
     titulo: string;
@@ -199,6 +201,7 @@ export function armarLaFicha(f: FichaDeLaPantalla, d: DiccionarioResuelto = {}):
             : "catalogo.dato.se_controla_el_stock",
         )
       : null,
+    etiquetaDelControlDeLote: f.admiteControlDeStock ? texto(d, "stock.lotes.controlar") : null,
     confirmacionDelControlDeStock: f.admiteControlDeStock
       ? {
           titulo: texto(

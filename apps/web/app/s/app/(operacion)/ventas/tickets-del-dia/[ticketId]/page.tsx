@@ -1,5 +1,8 @@
+import { texto } from "../../../../../../../../../src/capacidades/vocabulario/vocabulario";
+import { direccionDelDetalle } from "../../../../../../../ui/plantillas/facturacion/filtros-del-listado";
 import { pantallaDeOperacion } from "../../../../../../../pantallas/operacion";
 import {
+  errorConElPermisoQueFalta,
   ofertaConNombreDelPermiso,
   puedeLaAccion,
 } from "../../../../../../../servidor/permisos-de-la-persona";
@@ -30,7 +33,14 @@ export default async function PaginaDeLaFichaDelTicket({
   const { ticketId } = await params;
   return pantallaDeOperacion({ titulo: "ventas.tickets.titulo" }, async ({ contexto }) => {
     const ficha = await fichaDelTicketDeLaPagina(contexto, ticketId);
-    if (!ficha.ok) return <ErrorDelDetalle error={ficha.error} />;
+    if (!ficha.ok) {
+      // Un ticket facturado pide además ver comprobantes: se nombra el permiso que falta (DEC-PAN-138).
+      const error = await errorConElPermisoQueFalta(contexto, ficha.error, [
+        "ventas.ver",
+        "comprobantes.ver",
+      ]);
+      return <ErrorDelDetalle error={error} />;
+    }
     // La hoja de devolver (lo cobrado por medio y las devoluciones hechas): una lectura de caja con su propio permiso; si no se puede leer, la ficha sale igual sin «Devolver» ni la sección.
     const hoja =
       ficha.dato.cobranzaId === null
@@ -56,6 +66,12 @@ export default async function PaginaDeLaFichaDelTicket({
             await ofertaConNombreDelPermiso(contexto, "notas_de_credito.emitir"),
             facturaId,
           );
+    const enlaceAlComprobante =
+      ficha.dato.notaDeCreditoPendiente &&
+      facturaId !== undefined &&
+      (await puedeLaAccion(contexto, "comprobantes.ver"))
+        ? { href: direccionDelDetalle(facturaId), texto: texto({}, "fiscal.pantalla.titulo") }
+        : undefined;
     return (
       <ProveedorDelPermisoDeDevolver permiso={permisoDeDevolver}>
         <FichaDelTicket
@@ -69,6 +85,7 @@ export default async function PaginaDeLaFichaDelTicket({
           anular={anularElTicketAccion}
           accesoACompensar={accesoACompensar}
           accesoALaNota={accesoALaNota}
+          enlaceAlComprobante={enlaceAlComprobante}
           imprimir={papelDelTicketAccion}
         />
       </ProveedorDelPermisoDeDevolver>
