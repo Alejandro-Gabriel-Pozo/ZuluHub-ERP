@@ -37,7 +37,6 @@ describe("traducirErrorDelCierre: de un error del cierre, de caja, de ventas o d
     "MONEDA_NO_SOPORTADA",
     "MOTIVO_INVALIDO",
     "COBRO_NO_ENCONTRADO",
-    "COBRO_SIN_EFECTO",
     "MEDIO_NO_ENCONTRADO",
     "MEDIO_INACTIVO",
     "MEDIO_NO_DECLARABLE",
@@ -62,16 +61,23 @@ describe("traducirErrorDelCierre: de un error del cierre, de caja, de ventas o d
     ["JORNADA_CON_IMPEDIMENTOS", { codigo: "JORNADA_CON_IMPEDIMENTOS", impedimentos: [] }],
     ["APORTE_NO_DISPONIBLE", { codigo: "APORTE_NO_DISPONIBLE", modulo: "caja" }],
     ["CONTROLES_QUE_BLOQUEAN", { codigo: "CONTROLES_QUE_BLOQUEAN", claves: ["caja.x"] }],
-    [
-      "MEDIO_DEL_COBRO_CAMBIO",
-      { codigo: "MEDIO_DEL_COBRO_CAMBIO", vigente: { medioDePagoId: "x", cuentaDeCobroId: null } },
-    ],
   ])(
     "el error con forma de objeto %s es el genérico y no deja salir sus datos",
     (_codigo, error) => {
       expect(traducirErrorDelCierre(error)).toEqual(GENERICO);
     },
   );
+
+  it("el cobro que cambió o se anuló con la hoja abierta dice que actualice, sin dejar salir sus datos", () => {
+    const esperado = { codigo: "CIERRE_DATOS_CAMBIARON" };
+    expect(traducirErrorDelCierre("COBRO_SIN_EFECTO")).toEqual(esperado);
+    expect(
+      traducirErrorDelCierre({
+        codigo: "MEDIO_DEL_COBRO_CAMBIO",
+        vigente: { medioDePagoId: "x", cuentaDeCobroId: null },
+      }),
+    ).toEqual(esperado);
+  });
 
   it("CONTROLES_SIN_RECONOCER dice qué falta, sin las claves (DEC-CAJ-144)", () => {
     expect(

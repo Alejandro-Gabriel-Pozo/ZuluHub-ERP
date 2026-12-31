@@ -6,6 +6,7 @@ import {
   enviarLosDatosDesdeSuFicha,
   reenviarElPedidoDesdeSuFicha,
   reintentarElAvisoDesdeSuFicha,
+  marcarPorOtroMedioDesdeSuFicha,
 } from "../../../servidor/pedidos-de-pago";
 import type { ResultadoDeReenviarPedido } from "../../../ui/plantillas/compras/pedidos-de-pago/BotonDeReenviarPedido.cliente";
 import type { ResultadoDeAnularPedido } from "../../../ui/plantillas/compras/pedidos-de-pago/HojaDeAnularPedido.cliente";
@@ -62,4 +63,14 @@ export async function reintentarAvisoAccion(
   void previo;
   void datos;
   return reintentarElAvisoDesdeSuFicha(pedidoId, avisoId);
+}
+
+export async function marcarPorOtroMedioAccion(
+  pedidoId: string,
+  previo: ResultadoDeReenviarPedido,
+  datos: FormData,
+): Promise<ResultadoDeReenviarPedido> {
+  void previo;
+  void datos;
+  return marcarPorOtroMedioDesdeSuFicha(pedidoId);
 }

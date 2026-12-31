@@ -14,8 +14,7 @@ import type { ResultadoDeAccion } from "./acciones";
 import { web } from "./composicion";
 import { conLaEmpresa } from "./con-la-empresa";
 import { fijarElControl, fijarElLote } from "./control-de-stock";
-import { puedeControlarElStock } from "./ofertas-de-catalogo";
-import { puedeEnStock } from "./ofertas-de-stock";
+import { errorConElPermisoQueFalta } from "./permisos-de-la-persona";
 import { textoDe } from "./formularios-de-caja";
 import { dependenciasDeSesion } from "./sesion";
 
@@ -28,11 +27,11 @@ import { dependenciasDeSesion } from "./sesion";
  *
  * El tilde «Se controla el stock» viaja en el mismo formulario y con el mismo «Guardar», pero son DOS transacciones, en este orden: primero el control (módulo `stock`) y después la ficha
  * (módulo `catalogo`). Si el control falla, la ficha NO se guarda; si el control entra y la ficha se rechaza (otra persona guardó antes), el tilde queda cambiado y la pantalla muestra el
- * error de la ficha: no es un estado inválido (el tilde no depende de los datos de la ficha) y repetir «Guardar» es seguro (los dos casos de uso responden «ya estaba» sin escribir). El
- * control solo se toca si la página lo dibujó (`controlVisto !== null`) y la persona puede cambiarlo (`puedeControlarElStock`, calculado de nuevo acá: una casilla apagada no viaja en el
- * formulario y no debe leerse como «desmarcar»). La casilla marcada viaja como `on`; desmarcada no viaja.
+ * error de la ficha: no es un estado inválido (el tilde no depende de los datos de la ficha) y repetir «Guardar» es seguro (los dos casos de uso responden «ya estaba» sin escribir).
  *
- * «Controlar por lote» sigue las mismas reglas (`loteVisto`), después del control de stock y solo si el producto sigue controlándolo. El permiso es el de la dirección pedida.
+ * `controlVisto` y `loteVisto` llegan SOLO de una casilla que la página dibujó encendible (`null` si no se dibujó o salió apagada: una casilla apagada no viaja en el formulario y no debe
+ * leerse como «desmarcar»). El permiso lo decide el caso de uso: si se perdió con la ficha abierta, el rechazo nombra cuál pedir. «Controlar por lote» va después y solo si el producto
+ * sigue controlando stock. La casilla marcada viaja como `on`; desmarcada no viaja.
  */
 
 const dependencias: DependenciasDeFichaDeProductoWeb = {
@@ -67,6 +66,18 @@ const booleanoSiVino = (datos: FormData, nombre: string): boolean | undefined =>
   return valor === "true" ? true : valor === "false" ? false : undefined;
 };
 
+/** El mismo rechazo, nombrando el permiso si es eso lo que falta (DEC-PAN-138). */
+async function conElPermiso(
+  contexto: ContextoOperativo,
+  rechazo: Extract<Respuesta<unknown>, { ok: false }>,
+  accion: Parameters<typeof errorConElPermisoQueFalta>[2][number],
+) {
+  return {
+    ok: false as const,
+    error: await errorConElPermisoQueFalta(contexto, rechazo.error, [accion]),
+  };
+}
+
 /** Guarda los datos del producto; si sale bien, vuelve a su ficha (con la versión nueva); si no, devuelve el error ya traducido. */
 export async function guardarLaFicha(
   productoId: string,
@@ -76,33 +87,35 @@ export async function guardarLaFicha(
   datos: FormData,
 ): Promise<ResultadoDeAccion> {
   const respuesta = await conLaEmpresa(async (contexto) => {
-    if (controlVisto !== null && (await puedeControlarElStock(contexto))) {
-      const pedido = datos.get("seControlaElStock") === "on";
-      if (pedido !== controlVisto) {
-        const control = await fijarElControl(
+    const pedidoDeStock = datos.get("seControlaElStock") === "on";
+    if (controlVisto !== null && pedidoDeStock !== controlVisto) {
+      const control = await fijarElControl(
+        contexto,
+        productoId,
+        pedidoDeStock,
+        datos.get("confirmarCuentasAbiertas") === "1",
+      );
+      if (!control.ok) {
+        return conElPermiso(
           contexto,
-          productoId,
-          pedido,
-          datos.get("confirmarCuentasAbiertas") === "1",
+          control,
+          pedidoDeStock ? "articulos.controlar" : "articulos.dejar_de_controlar",
         );
-        if (!control.ok) return control;
       }
     }
-    const sigueControlado =
-      controlVisto === true &&
-      (!(await puedeControlarElStock(contexto)) || datos.get("seControlaElStock") === "on");
-    if (
-      loteVisto !== null &&
-      sigueControlado &&
-      (await puedeEnStock(contexto, loteVisto ? "lotes.dejar_de_controlar" : "lotes.controlar"))
-    ) {
-      const pedido = datos.get("controlarPorLote") === "on";
-      if (pedido !== loteVisto) {
-        const lote = await fijarElLote(contexto, productoId, pedido);
-        if (!lote.ok) return lote;
+    const pedidoDeLote = datos.get("controlarPorLote") === "on";
+    const dejaElStock = controlVisto === true && !pedidoDeStock;
+    if (loteVisto !== null && !dejaElStock && pedidoDeLote !== loteVisto) {
+      const lote = await fijarElLote(contexto, productoId, pedidoDeLote);
+      if (!lote.ok) {
+        return conElPermiso(
+          contexto,
+          lote,
+          pedidoDeLote ? "lotes.controlar" : "lotes.dejar_de_controlar",
+        );
       }
     }
-    return guardarLaFichaDeProducto(dependencias, contexto, {
+    const guardada = await guardarLaFichaDeProducto(dependencias, contexto, {
       productoId,
       versionEsperada,
       nombre: textoDe(datos, "nombre"),
@@ -114,6 +127,7 @@ export async function guardarLaFicha(
       foto: textoSiVino(datos, "foto"),
       fotoVisible: booleanoSiVino(datos, "fotoVisible"),
     });
+    return guardada.ok ? guardada : conElPermiso(contexto, guardada, "productos.editar");
   });
   if (!respuesta.ok) return { error: respuesta.error };
   redirect(conAvisoDeGuardado(rutaDeLaFicha(respuesta.dato.productoId)));

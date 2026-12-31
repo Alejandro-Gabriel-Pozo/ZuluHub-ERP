@@ -554,6 +554,8 @@ describe.skipIf(base === null)("0037 compras: la migración contra una base real
     }
     // Las migraciones posteriores que dependen de compras (N3: 0063) se revierten antes: sus tablas apuntan a las de 0037.
     const POSTERIORES = [
+      // La marca de «enviado por otro medio» (0336) apunta a los pedidos: se baja antes que ellos.
+      join(CARPETA_DE_MIGRACIONES, "reversiones", "0336_revertir_pedido_sin_correo.sql"),
       // La confirmación de datos fiscales (0335) apunta a los comprobantes: se baja antes que ellos.
       join(
         CARPETA_DE_MIGRACIONES,
@@ -627,7 +629,7 @@ describe.skipIf(base === null)("0037 compras: la migración contra una base real
         for (const posterior of POSTERIORES) {
           // La reversión de los adjuntos (0195) avisa si ya no están: al repetir la reversión de compras no hay nada que bajar.
           if (
-            /(0333_revertir_datos_fiscales_sin_confirmar|0235_revertir_regla_de_reparto|0233_revertir_devolucion_cubierta_no_se_anula|0221_revertir_devolucion_cubierta_por_nota|0195_revertir_adjuntos_de_compras|0196_revertir_pedidos_de_pago|0206_revertir_respuestas_de_pedidos|0207_revertir_cierre_de_pedido|0208_revertir_autenticidad_de_respuestas|0280_revertir_adjuntos_de_respuestas|0281_revertir_cuenta_bancaria_y_rebotes|0282_revertir_respuesta_de_aplicacion_sobre_pedido)\.sql$/.test(
+            /(0336_revertir_pedido_sin_correo|0333_revertir_datos_fiscales_sin_confirmar|0235_revertir_regla_de_reparto|0233_revertir_devolucion_cubierta_no_se_anula|0221_revertir_devolucion_cubierta_por_nota|0195_revertir_adjuntos_de_compras|0196_revertir_pedidos_de_pago|0206_revertir_respuestas_de_pedidos|0207_revertir_cierre_de_pedido|0208_revertir_autenticidad_de_respuestas|0280_revertir_adjuntos_de_respuestas|0281_revertir_cuenta_bancaria_y_rebotes|0282_revertir_respuesta_de_aplicacion_sobre_pedido)\.sql$/.test(
               posterior,
             ) &&
             ((
