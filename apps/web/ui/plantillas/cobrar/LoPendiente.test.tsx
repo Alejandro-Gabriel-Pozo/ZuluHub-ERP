@@ -321,6 +321,7 @@ describe("«Ver si entró» en las hojas que mandan su propio envío", () => {
                       disponible: TOTAL,
                       excedido: false,
                       puedeAprobarElExceso: false,
+                      pideAprobacion: true,
                       saldoDespues: TOTAL,
                       excedeEn: { moneda: "ARS", monto: "0.00" },
                     },

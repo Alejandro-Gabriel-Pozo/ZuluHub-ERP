@@ -19,6 +19,24 @@ import { fijarElCorteDelRecorrido } from "./apoyo/corte-de-jornada";
 const base = inject("baseDePruebas");
 const DESDE = "2026-01-01T00:00:00.000Z";
 
+/** En la pantalla: cada renglón del importe (no el final del párrafo) dentro de la ventana y sin nada encima. Va como texto: las pruebas de Node no conocen los tipos del navegador. */
+const SE_VE_EL_IMPORTE = `(() => {
+  const caminante = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (let t = caminante.nextNode(); t !== null; t = caminante.nextNode()) {
+    const desde = t.textContent.indexOf("Se pasa en");
+    if (desde < 0) continue;
+    const rango = document.createRange();
+    const importe = t.textContent.indexOf("300,00", desde);
+    rango.setStart(t, importe);
+    rango.setEnd(t, importe + "300,00".length);
+    return [...rango.getClientRects()].every((r) => {
+      const arriba = document.elementFromPoint((r.left + r.right) / 2, (r.top + r.bottom) / 2);
+      return r.top >= 0 && r.bottom <= window.innerHeight && arriba !== null && t.parentElement.contains(arriba);
+    });
+  }
+  return false;
+})()`;
+
 describe.skipIf(base === null)("recorrido de cuenta corriente: abrir y vender a cuenta", () => {
   let mundo: MundoDelRecorrido;
   let navegador: Browser;
@@ -147,12 +165,12 @@ describe.skipIf(base === null)("recorrido de cuenta corriente: abrir y vender a 
       await c.query("rollback");
       throw error;
     }
-    // Dos clientes: uno se habilita desde la pantalla; el otro ya tiene la cuenta con un límite chico (la venta de $ 800 se lo pasa).
+    // Dos clientes: uno se habilita desde la pantalla; el otro ya tiene la cuenta con límite cero (la venta de $ 800 se lo pasa y pide aprobación); al final se le carga un límite chico.
     agencia = await clienteDeBase("Agencia Cóndor Viajes");
     constructora = await clienteDeBase("Constructora Patagonia");
     await consulta(
       `insert into cuenta_del_cliente (empresa_id, parte_id, plazo_dias, limite, clave_idempotencia, huella, habilitada_por)
-       values ($1, $2, 60, '500.00', $3, $4, $5)`,
+       values ($1, $2, 60, '0.00', $3, $4, $5)`,
       [mundo.empresa, constructora, `recorrido-${"b".repeat(20)}`, "1".repeat(64), persona],
     );
     const ejecutable = process.env["PEDERNAL_NAVEGADOR"];
@@ -210,7 +228,7 @@ describe.skipIf(base === null)("recorrido de cuenta corriente: abrir y vender a 
     expect(vigilante.tomar()).toEqual([]);
   });
 
-  it("un cliente al que la venta le pasa el límite: la hoja avisa, «Confirmar» queda apagado y no se escribe nada; el gerente no ve la frase de permiso", async () => {
+  it("con límite cero, pasarlo sigue pidiendo aprobación: la hoja avisa, «Confirmar» queda apagado y no se escribe nada; el gerente no ve la frase de permiso", async () => {
     await abrirLaHojaDesdeLaVentaRapida();
     await elegirCliente(constructora);
     await pagina.getByText("Esta venta supera el límite de crédito del cliente.").waitFor();
@@ -289,5 +307,44 @@ describe.skipIf(base === null)("recorrido de cuenta corriente: abrir y vender a 
     } finally {
       await ponerRol("GERENTE");
     }
+  });
+
+  it("con un límite que no es cero avisa cuánto se pasa, deja confirmar y la venta queda en «Para revisar»", async () => {
+    await consulta("update cuenta_del_cliente set limite = '500.00' where parte_id = $1", [
+      constructora,
+    ]);
+    await abrirLaHojaDesdeLaVentaRapida();
+    await elegirCliente(constructora);
+    const importe = pagina.getByText("Se pasa en $ 300,00.", { exact: false });
+    await importe.waitFor();
+    // En el celular, con letra normal y grande, el importe se ve junto a «Confirmar»: nada lo tapa y está dentro de la pantalla.
+    const antes = pagina.viewportSize();
+    for (const [ancho, alto, letra] of [
+      [390, 844, 16],
+      [360, 740, 16],
+      [390, 844, 28],
+      [360, 740, 28],
+    ] as const) {
+      await pagina.setViewportSize({ width: ancho, height: alto });
+      await pagina.evaluate(`document.documentElement.style.fontSize = "${String(letra)}px"`);
+      // Lo que mira quien va a confirmar: el botón. El importe tiene que verse sin tocar nada más.
+      await pagina
+        .getByRole("button", { name: "Confirmar venta a cuenta", exact: true })
+        .scrollIntoViewIfNeeded();
+      // El importe mismo (no el final del párrafo): cada uno de sus renglones dentro de la pantalla y sin nada encima.
+      const visible = await pagina.evaluate<boolean>(SE_VE_EL_IMPORTE);
+      await pagina.screenshot({
+        path: `${process.env["PEDERNAL_CAPTURAS"] ?? "test-results"}/limite-${ancho}-${letra}.png`,
+      });
+      expect(visible, `${ancho}x${alto}, letra ${letra}`).toBe(true);
+    }
+    await pagina.evaluate('document.documentElement.style.fontSize = ""');
+    if (antes !== null) await pagina.setViewportSize(antes);
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+    await pagina.getByRole("button", { name: "Confirmar venta a cuenta", exact: true }).click();
+    await pagina.getByText(/^Ticket N\.º \d+$/).waitFor();
+    expect(await cargosDe(constructora)).toBe(1);
+    await ir("/para-revisar");
+    await pagina.getByRole("cell", { name: "Límite de crédito superado", exact: true }).waitFor();
   });
 });

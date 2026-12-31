@@ -18,6 +18,8 @@ export type TextosDeSaldos = TextosDeCuenta &
     registrarAjuste: string;
     recuperarSaldoAFavor: string;
     registrarReintegro: string;
+    /** «Los datos cambiaron mientras los mirabas…» (ya aprobado): otra persona usó o anuló el saldo elegido. */
+    datosCambiaron: string;
     reintegroDelProveedor: string;
     debemosMas: string;
     debemosMenos: string;
@@ -40,6 +42,7 @@ export function textosDeSaldos(): TextosDeSaldos {
     ajustarSaldo: texto({}, "compras.cuenta.ajustar_saldo"),
     registrarAjuste: texto({}, "compras.cuenta.registrar_ajuste"),
     recuperarSaldoAFavor: texto({}, "compras.cuenta.recuperar_saldo_a_favor"),
+    datosCambiaron: texto({}, "cierre.error.datos_cambiaron"),
     registrarReintegro: texto({}, "compras.cuenta.registrar_reintegro"),
     reintegroDelProveedor: texto({}, "compras.cuenta.reintegro_del_proveedor"),
     debemosMas: texto({}, "compras.cuenta.debemos_mas"),

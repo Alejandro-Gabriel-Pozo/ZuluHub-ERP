@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
 import {
   armarMarcarRevisada,
@@ -117,6 +118,53 @@ describe.skipIf(base === null)("Para revisar: marcar y desmarcar", () => {
       error: "EXCEPCION_NO_ENCONTRADA",
     });
     expect(await contar(id)).toEqual({ marcas: 0, constancias: 0 });
+  });
+
+  it("los dos registros del límite de crédito (venta y comprobante) se ven con su importe, antes y después de marcarlos", async () => {
+    const ticket = randomUUID();
+    await m.dueno.query("begin");
+    await m.dueno.query("set local session_replication_role = replica");
+    await m.dueno.query(
+      `insert into ticket (id, empresa_id, sucursal_id, cuenta_id, numero, fecha_negocio, estado, total, ejemplar_vigente, emitido_por, emitido_en)
+       values ($1, $2, $3, gen_random_uuid(), 91, current_date, 'ANULADO', 800, 1, $4, now())`,
+      [ticket, e.empresa, e.sucursal, e.operador.personaId],
+    );
+    await m.dueno.query("commit");
+    const registrar = async (entidad: string, entidadId: string, despues: object) => {
+      const [fila] = await m.filas<{ id: string }>(
+        `insert into auditoria_empresa (empresa_id, accion, entidad, entidad_id, despues)
+         values ($1, 'CONTROL_EXCEPCION', $2, $3, $4::jsonb) returning id::text as id`,
+        [e.empresa, entidad, entidadId, JSON.stringify(despues)],
+      );
+      return fila?.id as string;
+    };
+    const venta = await registrar("ticket", ticket, {
+      control: "ventas.limite_de_credito",
+      exceso: "10.00",
+    });
+    const comprobante = await registrar("comprobante_cargado_a_cuenta", randomUUID(), {
+      control: "ventas.limite_de_credito",
+      sucursalId: e.sucursal,
+      exceso: "25.00",
+    });
+    expect(await estado(venta)).toMatchObject({
+      tipo: "LIMITE_SUPERADO",
+      ticket: 91,
+      importe: "10.00",
+      revisadaPor: null,
+    });
+    expect(await estado(comprobante)).toMatchObject({
+      tipo: "LIMITE_SUPERADO",
+      importe: "25.00",
+      revisadaPor: null,
+    });
+    for (const id of [venta, comprobante]) {
+      valorDe(await marcar(e.gerente, pedido(id)));
+      expect(await estado(id)).toMatchObject({
+        tipo: "LIMITE_SUPERADO",
+        revisadaPor: e.gerente.personaId,
+      });
+    }
   });
 
   it("lo propio se muestra y se cuenta aparte; lo revisado deja de contar", async () => {

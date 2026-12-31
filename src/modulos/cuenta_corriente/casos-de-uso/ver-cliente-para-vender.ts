@@ -52,6 +52,8 @@ export type ClienteParaVender = Readonly<{
   excedido: boolean;
   /** ¿Quien consulta tiene `cuenta_corriente.aprobar_exceso`? Lo decide el servidor: la pantalla solo elige qué mostrar cuando la venta pasa el límite (nunca autoriza nada). */
   puedeAprobarElExceso: boolean;
+  /** Límite en cero: pasarlo sigue pidiendo aprobación (DEC-1221); con otro límite avisa y deja seguir. */
+  pideAprobacion: boolean;
   /** Solo si se pasó `totalDeLaVenta`: el saldo del cliente con esta venta cargada. */
   saldoDespues?: ImporteJson;
   /** Solo si se pasó `totalDeLaVenta`: cuánto pasaría del límite (cero si no pasa). */
@@ -167,6 +169,7 @@ export function armarVerClienteParaVender(dependencias: DependenciasDeCuentaCorr
           disponible: importeAJson(disponible),
           excedido,
           puedeAprobarElExceso: puedeAprobar.ok,
+          pideAprobacion: ficha.limite.unidades === 0n,
           ...(prevision === null ? {} : prevision),
         });
       },

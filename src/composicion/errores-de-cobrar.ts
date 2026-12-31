@@ -99,12 +99,18 @@ const PIDE_CONFIRMAR_EL_NEGATIVO = {
   codigo: "STOCK_CONTROL_AVISA" satisfies CodigoDeStock,
 } as const;
 
+const SUPERA_EL_LIMITE = {
+  codigo: "VENTAS_SUPERA_EL_LIMITE" satisfies CodigoDeVentas,
+} as const;
+
 /** El error tal como lo entiende `aRespuesta`: lo ya público o inesperado pasa igual; el resto del negocio, el genérico. */
 export function traducirErrorDeCobrar(error: unknown): unknown {
   if (clasificarError(error).tipo === "PUBLICO") return error;
   // Con el día en cierre o cerrado: los dos avisos aprobados (CD-4), no el genérico.
   const delDia = codigoDeJornada(error);
   if (delDia !== null) return { codigo: delDia };
+  // Pasa el límite y no se confirmó ese exceso: la hoja vuelve a pedir el cliente y muestra el importe nuevo (no el genérico).
+  if (error === "LIMITE_SIN_CONFIRMAR") return SUPERA_EL_LIMITE;
   if (error === "SIN_PERMISO_DE_CORTESIA") return rechazoDeCortesia();
   // La caja sin abrir o en cierre al cobrar, y el ticket ya anulado (DEC-PAN-122): cada uno dice qué hacer. El `cajaId` y la sesión del error no salen.
   const delCobro = motivoDeCobroCorregible(error);

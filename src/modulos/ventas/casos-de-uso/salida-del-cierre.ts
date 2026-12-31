@@ -35,6 +35,8 @@ export type EntradaDeCerrarCuenta = Readonly<{
    * `cuenta_corriente.aprobar_exceso` (lo decide el servidor): si no, el cierre no se hace. Sin cliente se ignora.
    */
   aprobacionDelExceso?: Readonly<{ motivo: string }> | undefined;
+  /** Cuánto se pasaba del límite en lo que se vio y confirmó (A-112 p.26). */
+  excesoConfirmado?: Readonly<{ moneda: string; monto: string }> | undefined;
 }>;
 
 export type SalidaDeCerrarCuenta = Readonly<{
