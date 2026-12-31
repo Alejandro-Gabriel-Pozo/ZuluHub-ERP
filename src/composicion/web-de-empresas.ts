@@ -9,10 +9,13 @@ import {
 import { crearGanchoDeSucursalDeStock } from "../modulos/stock/publico";
 import { APORTES_AL_CIERRE } from "./aportes-al-cierre";
 import { perezoso } from "./perezoso";
+import { armarRevisionEnWeb } from "./revision-en-web";
 import type { BaseDeWeb } from "./web-base";
 
-export function armarWebDeEmpresas({ conexiones, reglas }: BaseDeWeb) {
+export function armarWebDeEmpresas(base: BaseDeWeb) {
+  const { conexiones, reglas } = base;
   return {
+    ...armarRevisionEnWeb(base),
     casosDeUsoDeEmpresas: perezoso(() =>
       crearCasosDeUsoDeEmpresas({
         transacciones: conexiones.transaccionesDeApp(),

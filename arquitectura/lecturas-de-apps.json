@@ -74,6 +74,12 @@
     "apps/web/app/s/app/acciones-de-facturar-tickets.ts"
   ],
   "test/web/contraste-de-superficies.test.ts": ["apps/web/ui/tokens.css"],
+  "test/web/ficha-de-para-revisar.test.ts": [
+    "apps/web/app/s/app/(operacion)/para-revisar/**",
+    "apps/web/servidor/para-revisar.ts",
+    "apps/web/ui/navegacion/menu*",
+    "apps/web/ui/plantillas/para-revisar/*"
+  ],
   "test/web/ventanas-de-reservas-que-solo-preguntan.test.ts": [
     "apps/web/ui/plantillas/reservas/*.tsx"
   ],
