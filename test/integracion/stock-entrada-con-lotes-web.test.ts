@@ -104,14 +104,13 @@ describe.skipIf(base === null)("entrada con lote de la web", () => {
     for (const encenderAntes of [false, true]) {
       const a = await controlado();
       c.apagarPerillas();
-      let movimientoId = "";
       try {
         const entrada = await entrar(a.articulo);
         if (!entrada.ok) throw new Error(JSON.stringify(entrada));
-        movimientoId = entrada.dato.movimientoId;
+        const movimientoId = entrada.dato.movimientoId;
         if (encenderAntes) c.encenderPerilla("lotes");
         const pedido = { clave: randomUUID(), movimientoId, detalle: "Cargado por error" };
-        const [una, dos] = await aLaVez(
+        const juntas = await aLaVez(
           c,
           [
             () => anularElMovimiento(d, e.gerente, pedido),
@@ -119,8 +118,8 @@ describe.skipIf(base === null)("entrada con lote de la web", () => {
           ],
           0,
         );
-        expect([una.ok, dos.ok]).toEqual([true, true]);
-        expect([una, dos].filter((r) => r.ok && r.dato.yaExistia)).toHaveLength(1);
+        expect(juntas.map((r) => r.ok && r.dato.yaExistia).sort()).toEqual([false, true]);
+        expect(juntas.every((r) => r.ok)).toBe(true);
         const repetida = await anularElMovimiento(d, e.gerente, pedido);
         expect(repetida).toMatchObject({ ok: true, dato: { yaExistia: true } });
         // Con otra clave tampoco se descuenta de nuevo: lo anulado no se anula dos veces.

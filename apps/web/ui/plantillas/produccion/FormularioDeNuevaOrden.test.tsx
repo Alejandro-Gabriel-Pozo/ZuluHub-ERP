@@ -56,9 +56,9 @@ const formulario = (
 
 describe("FormularioDeNuevaOrden", () => {
   it("con la función de lotes apagada no pide «Vence» (DEC-STK-043) y no lo manda", async () => {
-    const accion = vi.fn(async (_previo: unknown, datos: FormData) => {
+    const accion = vi.fn((_previo: unknown, datos: FormData) => {
       void datos;
-      return { error: null };
+      return Promise.resolve({ error: null });
     });
     await render(formulario(accion, true, PRODUCTOS, false));
     expect(page.getByLabelText("Vence").query()).toBeNull();
