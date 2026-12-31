@@ -3,11 +3,24 @@ import {
   type DiccionarioResuelto,
 } from "../../../../../src/capacidades/vocabulario/vocabulario";
 import { rutaDeLaParteNuevaPrecargada } from "../clientes/precarga-de-parte";
-import type { DatosDeLaReserva } from "./modelo-de-la-reserva";
 import type { OfertasDelPrecio } from "./modelo-del-precio";
 import { puede, type OfertasDeLaPantalla } from "./modelo-de-reservas";
 import { rutaParaVolverDeClientes } from "./rutas-de-reservas";
 import type { AvisoDelHuesped } from "./vista-de-la-reserva";
+
+/** Lo que el aviso mira de la reserva (lo entrega `modelo-de-la-reserva.ts`, que la usa: importarlo de ahí armaría un ciclo). */
+type ReservaDelAviso = Readonly<{
+  id: string;
+  huesped: Readonly<{
+    titular: string;
+    telefono: string | null;
+    email: string | null;
+    documentoTipo: string | null;
+    documentoNumero: string | null;
+    yaSeAlojo?: boolean | undefined;
+  }>;
+  habitaciones: readonly Readonly<{ estado: string; conCliente: boolean }>[];
+}>;
 
 /**
  * El aviso del huésped que ya se alojó antes (DEC-RES-045) y el del huésped con pasaporte (DEC-RES-166: su ficha no se crea sola, porque la estadía no guarda el país) y, dentro, «Crear cliente a partir de este huésped» (DEC-RES-048).
@@ -15,7 +28,7 @@ import type { AvisoDelHuesped } from "./vista-de-la-reserva";
  * precargado con TODO el titular en «Nombre» (sin partir por coma) y el documento, el teléfono y el correo solo si la estadía los tiene.
  */
 export function avisoDelHuesped(
-  datos: DatosDeLaReserva,
+  datos: ReservaDelAviso,
   ofertas: Partial<OfertasDeLaPantalla & OfertasDelPrecio>,
   hayFicha: boolean,
   d: DiccionarioResuelto,
