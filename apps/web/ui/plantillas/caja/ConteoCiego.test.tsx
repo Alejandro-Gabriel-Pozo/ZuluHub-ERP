@@ -150,6 +150,26 @@ describe("Contar a ciegas", () => {
     await expect.element(boton("Cerrar caja")).toBeVisible();
   });
 
+  // Hallazgo de Diseño: lo encienden, «Cerrar caja» pide confirmar y, ya confirmado, ese aviso no puede quedar (manda a un botón que no está).
+  it("el pedido de confirmar se va al confirmar el conteo", async () => {
+    cerrar.mockResolvedValueOnce({
+      ok: false,
+      error: errorDeCodigo("CAJA_FALTA_CONFIRMAR_EL_CONTEO"),
+    });
+    const abierto = { ...CONTEO, conteoCiego: false };
+    const { rerender } = await render(formulario(undefined, abierto));
+    await userEvent.fill(page.getByLabelText("$ 20.000", { exact: true }), "2");
+    for (const contado of page.getByLabelText("Contado").elements()) {
+      await userEvent.fill(contado, "0");
+    }
+    tocar(boton("Cerrar caja"));
+    await expect.element(page.getByText(/Tocá «Confirmar conteo»/)).toBeVisible();
+    await rerender(formulario(undefined, CIEGO));
+    tocar(boton("Confirmar conteo"));
+    await expect.element(boton("Volver a contar")).toBeVisible();
+    expect(page.getByText(/Tocá «Confirmar conteo»/).elements()).toHaveLength(0);
+  });
+
   it.each([360, 390])(
     "en el celular (%i px), donde estaba «Confirmar conteo» no queda ningún botón que cancele ni cierre",
     async (ancho) => {

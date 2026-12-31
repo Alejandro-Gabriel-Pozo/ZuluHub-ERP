@@ -12,6 +12,10 @@ vi.mock("../../src/composicion/configuracion-web", () => {
   const rechazo = () => Promise.resolve({ ok: false, error: errorDeCodigo("SIN_PERMISO") });
   return { verLaConfiguracion: rechazo, cambiarUnaFuncion: rechazo };
 });
+const empresa = vi.hoisted(() => ({
+  activos: ["reservas"] as string[],
+  funcionesEncendidas: ["cobro_de_senas"] as string[],
+}));
 vi.mock("../../apps/web/servidor/composicion", () => ({
   web: {
     configuracionDeLaEmpresa: () => ({}),
@@ -19,7 +23,11 @@ vi.mock("../../apps/web/servidor/composicion", () => ({
       permisosDelActor: () =>
         Promise.resolve({
           ok: true,
-          valor: { acciones: [], modulos: { activos: ["reservas"], enSoloLectura: [] } },
+          valor: {
+            acciones: [],
+            modulos: { activos: empresa.activos, enSoloLectura: [] },
+            funcionesEncendidas: empresa.funcionesEncendidas,
+          },
         }),
     }),
   },
@@ -50,6 +58,24 @@ describe("el permiso que falta en «Configuración»", () => {
     expect(await s.cambiarLaFuncion({ clave: "conteo_ciego" })).toMatchObject({
       ok: false,
       error: { parametros: { permiso: "Configurar la caja" } },
+    });
+  });
+
+  it("al entrar nombra los de las opciones que la empresa puede usar: los dos, o solo el de la caja si el plan no incluye las señas", async () => {
+    const s = await import("../../apps/web/servidor/configuracion");
+    empresa.activos = ["reservas", "caja"];
+    expect(await s.cargarLaConfiguracion({} as ContextoOperativo)).toMatchObject({
+      error: {
+        clave: "error.sin_permiso_con_varios_nombres",
+        parametros: { permisos: "«Encender o apagar el cobro de señas», «Configurar la caja»" },
+      },
+    });
+    empresa.funcionesEncendidas = [];
+    expect(await s.cargarLaConfiguracion({} as ContextoOperativo)).toMatchObject({
+      error: {
+        clave: "error.sin_permiso_con_nombre",
+        parametros: { permiso: "Configurar la caja" },
+      },
     });
   });
 });
