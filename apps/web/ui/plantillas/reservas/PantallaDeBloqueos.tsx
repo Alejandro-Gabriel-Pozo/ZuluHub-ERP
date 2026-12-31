@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { EnlaceDeAccion } from "../../componentes/EnlaceDeAccion";
 import { Insignia } from "../../componentes/Insignia";
 import type { AccionDeFormulario } from "../../patrones/FormularioDeAccion.cliente";
 import { FiltroDeLevantados } from "./FiltroDeLevantados.cliente";
@@ -6,11 +7,16 @@ import type { ListaDeBloqueosArmada } from "./modelo-de-bloqueos";
 import type { PestanasArmadas } from "./modelo-de-pestanas";
 import { PestanasDeReservas } from "./PestanasDeReservas";
 import estilos from "./Reservas.module.css";
-import { VentanaDeBloqueo, VentanaDeLevantar } from "./VentanasDeBloqueos.cliente";
+import {
+  VentanaDeBloqueo,
+  VentanaDeCambiarHabitacion,
+  VentanaDeLevantar,
+} from "./VentanasDeBloqueos.cliente";
 
 type AccionesDeBloqueos = Readonly<{
   crear: (clave: string) => AccionDeFormulario;
   levantar: (bloqueoId: string) => AccionDeFormulario;
+  cambiarDeHabitacion: (estadiaId: string, versionEsperada: number) => AccionDeFormulario;
 }>;
 
 export type PropsDePantallaDeBloqueos = Readonly<{
@@ -61,8 +67,39 @@ export function PantallaDeBloqueos({
             habitaciones={lista.bloquear.habitaciones}
             hoy={lista.bloquear.hoy}
             manana={lista.bloquear.manana}
+            reservas={lista.bloquear.reservas}
           />
         </div>
+      )}
+      {lista.paraResolver === null ? null : (
+        <section aria-labelledby="para-resolver">
+          <h2 id="para-resolver">{lista.paraResolver.titulo}</h2>
+          <ul className={estilos["lista"]}>
+            {lista.paraResolver.filas.map((fila) => (
+              <li key={fila.id} className={estilos["fila"]}>
+                <p className={estilos["detalle"]}>{fila.texto}</p>
+                <div className={estilos["acciones"]}>
+                  {fila.cambiar === null ? null : (
+                    <VentanaDeCambiarHabitacion
+                      key={`${fila.id}-${String(fila.cambiar.versionEsperada)}`}
+                      abrir={fila.cambiar.texto}
+                      titulo={fila.cambiar.titulo}
+                      libres={fila.cambiar.libres}
+                      sinLibres={fila.cambiar.sinLibres}
+                      accion={acciones.cambiarDeHabitacion(fila.id, fila.cambiar.versionEsperada)}
+                      textos={textos}
+                    />
+                  )}
+                  {fila.enlace === null ? null : (
+                    <EnlaceDeAccion href={fila.enlace.href} variante="secundaria">
+                      {fila.enlace.texto}
+                    </EnlaceDeAccion>
+                  )}
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
       {lista.vacio === null ? null : <p className={estilos["detalle"]}>{lista.vacio}</p>}
       <FiltroDeLevantados etiqueta={lista.verLevantados}>

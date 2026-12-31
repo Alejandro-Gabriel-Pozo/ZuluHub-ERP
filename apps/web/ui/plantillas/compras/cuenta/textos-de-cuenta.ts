@@ -53,6 +53,10 @@ export type TextosDeCuenta = Readonly<{
   motivo: string;
   importe: string;
   sinElegir: string;
+  devolverElegirCaja: string;
+  devolverSinCajas: string;
+  devolverOtraCaja: string;
+  cajaDondeEntra: string;
   anular: string;
   anulado: string;
   cancelar: string;
@@ -129,6 +133,10 @@ export function textosDeCuenta(): TextosDeCuenta {
     motivo: texto({}, "ventas.ticket.motivo"),
     importe: texto({}, "ventas.cobro.importe"),
     sinElegir: texto({}, "catalogo.dato.sin_elegir"),
+    devolverElegirCaja: texto({}, "compras.pagos.devolver_elegir_caja"),
+    devolverSinCajas: texto({}, "compras.pagos.devolver_sin_cajas"),
+    devolverOtraCaja: texto({}, "compras.pagos.devolver_otra_caja"),
+    cajaDondeEntra: texto({}, "compras.pagos.caja_donde_entra"),
     anular: texto({}, "ventas.ticket.anular"),
     anulado: texto({}, "caja.estado.anulado"),
     cancelar: texto({}, "catalogo.accion.cancelar"),

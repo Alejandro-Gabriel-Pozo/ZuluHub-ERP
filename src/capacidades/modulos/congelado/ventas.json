@@ -14,6 +14,14 @@
       "capacidad": null,
       "efecto": "LECTURA"
     },
+    "cortesias.dar": {
+      "capacidad": null,
+      "efecto": "CREA_AMPLIA"
+    },
+    "informe_de_cortesias.ver": {
+      "capacidad": null,
+      "efecto": "LECTURA"
+    },
     "cuentas.abrir": {
       "capacidad": null,
       "efecto": "CREA_AMPLIA"
