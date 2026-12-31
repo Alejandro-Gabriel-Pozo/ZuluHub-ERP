@@ -24,7 +24,7 @@ import {
 /**
  * La ficha de datos de un producto de la web (`ficha-de-producto-web.ts`, A1 T2a) contra una base real y los roles reales: lo que la pantalla recibe, qué se escribe y qué se
  * audita, que una empresa no toca los productos de otra, que el permiso y el módulo en desarrollo los decide el caso de uso, dos guardados a la vez (uno gana, el otro recibe el
- * genérico, la versión sube una sola vez), el mismo guardado repetido (no escribe ni audita de nuevo) y que lo que esta pantalla no edita (la descripción, una alícuota que no
+ * aviso de que los datos cambiaron, la versión sube una sola vez), el mismo guardado repetido (no escribe ni audita de nuevo) y que lo que esta pantalla no edita (la descripción, una alícuota que no
  * ofrece, una sección desactivada) no se pierde. Los casos de uso en sí tienen sus pruebas en `catalogo-casos-de-uso.test.ts` y `catalogo-concurrencia.test.ts`.
  */
 
@@ -33,6 +33,7 @@ vi.setConfig({ testTimeout: 120_000 });
 const RONDAS = 5;
 
 const GENERICO = "CATALOGO_ACCION_NO_PERMITIDA";
+const CAMBIARON = "FISCAL_VERSION_DESACTUALIZADA";
 
 describe.skipIf(base === null)("ficha de datos de un producto de la web", () => {
   let c: Awaited<ReturnType<typeof montarCatalogo>>;
@@ -233,24 +234,23 @@ describe.skipIf(base === null)("ficha de datos de un producto de la web", () => 
     expect(await version(id)).toBe(2);
   });
 
-  it("dos pestañas: la que guarda después con la versión vieja recibe el genérico y no escribe", async () => {
+  it("dos pestañas: la que guarda después con la versión vieja lee que los datos cambiaron y no escribe", async () => {
     const id = await nuevoProducto();
     expect(codigoDe(await guardar(id, 1, { nombre: "Primera pestaña" }))).toBe("OK");
     const segunda = await guardar(id, 1, { nombre: "Segunda pestaña" });
-    expect(segunda).toMatchObject({ ok: false, error: { codigo: GENERICO } });
-    expect(JSON.stringify(segunda)).not.toContain("VERSION");
+    expect(segunda).toMatchObject({ ok: false, error: { codigo: CAMBIARON } });
     expect((await fila(id))?.["nombre"]).toBe("Primera pestaña");
     expect(await version(id)).toBe(2);
   });
 
-  it(`dos guardados a la vez con la misma versión (${String(RONDAS)} rondas): uno gana, el otro recibe el genérico, la versión sube una sola vez`, async () => {
+  it(`dos guardados a la vez con la misma versión (${String(RONDAS)} rondas): uno gana, el otro lee que los datos cambiaron, la versión sube una sola vez`, async () => {
     for (let ronda = 0; ronda < RONDAS; ronda += 1) {
       const id = await nuevoProducto();
       const [a, b] = await Promise.all([
         guardar(id, 1, { nombre: `Ganador A ${String(ronda)}` }),
         guardar(id, 1, { nombre: `Ganador B ${String(ronda)}` }),
       ]);
-      expect([codigoDe(a), codigoDe(b)].sort()).toEqual([GENERICO, "OK"]);
+      expect([codigoDe(a), codigoDe(b)].sort()).toEqual([CAMBIARON, "OK"]);
       expect(await version(id)).toBe(2);
       expect(await auditorias(id)).toBe(1);
       const nombre = String((await fila(id))?.["nombre"]);
@@ -394,7 +394,7 @@ describe.skipIf(base === null)("ficha de datos de un producto de la web", () => 
     expect((await fila(id))?.["foto_cuenta"]).toBe("mi-cafe");
   });
 
-  it(`dos guardados a la vez con foto distinta (${String(RONDAS)} rondas): uno gana, el otro el genérico, y la foto del ganador es la que queda`, async () => {
+  it(`dos guardados a la vez con foto distinta (${String(RONDAS)} rondas): uno gana, el otro lee que los datos cambiaron, y la foto del ganador es la que queda`, async () => {
     for (let ronda = 0; ronda < RONDAS; ronda += 1) {
       const id = await nuevoProducto();
       const fotoA = direccionCanonica({
@@ -415,7 +415,7 @@ describe.skipIf(base === null)("ficha de datos de un producto de la web", () => 
         guardar(id, 1, { nombre: `Ganador foto A ${String(ronda)}`, foto: fotoA }),
         guardar(id, 1, { nombre: `Ganador foto B ${String(ronda)}`, foto: fotoB }),
       ]);
-      expect([codigoDe(a), codigoDe(b)].sort()).toEqual([GENERICO, "OK"]);
+      expect([codigoDe(a), codigoDe(b)].sort()).toEqual([CAMBIARON, "OK"]);
       // Dos bumps de versión en la transacción ganadora (producto + foto); la perdedora revierte entera, no suma nada.
       expect(await version(id)).toBe(3);
       const ganoA = codigoDe(a) === "OK";

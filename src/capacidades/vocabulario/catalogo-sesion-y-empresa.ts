@@ -105,6 +105,13 @@ export const TEXTOS_DE_SESION_Y_EMPRESA = {
   "cuenta.titulo": { porDefecto: "Cuenta" },
   "cuenta.cerrar_sesion": { porDefecto: "Cerrar sesión" },
   "cuenta.cerrando": { porDefecto: "Cerrando sesión…" },
+  // La pantalla «Configuración» de la empresa: lo que el negocio enciende o apaga (DEC-RES-156).
+  "configuracion.titulo": { porDefecto: "Configuración" },
+  "configuracion.cobro_de_senas": { porDefecto: "Cobro de señas" },
+  "configuracion.encendido": { porDefecto: "Encendido" },
+  "configuracion.apagado": { porDefecto: "Apagado" },
+  "configuracion.encender": { porDefecto: "Encender" },
+  "configuracion.apagar": { porDefecto: "Apagar" },
   "sucursal.etiqueta": { porDefecto: "Sucursal" },
   "sucursal.elegir": { porDefecto: "Elegí una sucursal" },
   // Fuente: Dueño, 2026-11-05: primera prueba real en Preview (el desplegable de Ingresos Brutos arrancaba sin invitar a elegir); texto aprobado «Elegí una opción».

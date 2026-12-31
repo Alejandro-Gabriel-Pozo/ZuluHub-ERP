@@ -6,6 +6,8 @@ import { fechaCivilDesdeTexto } from "../../../primitivas/tiempo/fecha-civil";
 import type { ErrorDePersistencia } from "../../../puertos/transacciones";
 import { cargarEstadosDeLaEmpresa } from "../../empresas/publico";
 import { ES_UUID } from "../casos-de-uso/pedido-de-comprobante";
+import { MAXIMO_DE_COBROS_POR_COMPROBANTE } from "../casos-de-uso/vinculos-en-tx";
+import { centavosDeUnImporte } from "../../../primitivas/comprobante-fiscal/desglose";
 import type { DependenciasDeVentaSinEmision, TxDeVentaSinEmision } from "../casos-de-uso/contrato";
 import type { ErrorDeVentaSinEmision } from "../casos-de-uso/errores";
 import { armarConsultasDeComprobantes } from "./comprobantes";
@@ -30,6 +32,8 @@ type Pagina<T, C> = Readonly<{ filas: readonly T[]; siguiente: C | null }>;
 const LIMITE_POR_OMISION = 50;
 const LIMITE_MAXIMO = 100;
 const MAXIMO_DE_TRAMOS = 500;
+/** El mayor `integer` de la base: un número de ticket no pasa de ahí. */
+export const MAYOR_NUMERO_DE_TICKET = 2147483647;
 
 /** El límite pedido (1 a 100; 50 si no viene); cualquier otra cosa se rechaza. */
 function limiteValido(limite: number | undefined): Resultado<number, "LIMITE_INVALIDO"> {
@@ -98,6 +102,11 @@ export type EntradaDeCobrosParaVincular = Readonly<{
   sucursalId?: string | undefined;
   /** Solo los que no están en ningún comprobante vigente. */
   soloLibres?: boolean | undefined;
+  /** Número de ticket o importe exacto (texto decimal) del cobro buscado. */
+  buscar?:
+    Readonly<{ ticketNumero?: number | undefined; importe?: string | undefined }> | undefined;
+  /** Solo estos cobros (de 1 a 50): para saber cuáles de los elegidos se pueden vincular todavía. */
+  cobroIds?: readonly string[] | undefined;
   limite?: number | undefined;
   despuesDe?: Readonly<{ registradoEn: Date; id: string }> | undefined;
 }>;
@@ -215,6 +224,29 @@ export function crearConsultasDeVentaSinEmision(dependencias: DependenciasDeVent
       if (entrada.sucursalId !== undefined && !ES_UUID.test(entrada.sucursalId)) {
         return err("IDENTIFICADOR_INVALIDO");
       }
+      const buscar = entrada.buscar;
+      if (
+        buscar !== undefined &&
+        ((buscar.ticketNumero === undefined && buscar.importe === undefined) ||
+          (buscar.ticketNumero !== undefined &&
+            !(
+              Number.isInteger(buscar.ticketNumero) &&
+              buscar.ticketNumero >= 1 &&
+              buscar.ticketNumero <= MAYOR_NUMERO_DE_TICKET
+            )) ||
+          (buscar.importe !== undefined && centavosDeUnImporte(buscar.importe) === null))
+      ) {
+        return err("FILTRO_INVALIDO");
+      }
+      const cobroIds = entrada.cobroIds;
+      if (
+        cobroIds !== undefined &&
+        (cobroIds.length < 1 ||
+          cobroIds.length > MAXIMO_DE_COBROS_POR_COMPROBANTE ||
+          !cobroIds.every((id) => ES_UUID.test(id)))
+      ) {
+        return err("FILTRO_INVALIDO");
+      }
       const despuesDe = entrada.despuesDe;
       if (
         despuesDe !== undefined &&
@@ -236,6 +268,8 @@ export function crearConsultasDeVentaSinEmision(dependencias: DependenciasDeVent
             tipo: entrada.tipo,
             sucursalId: entrada.sucursalId,
             soloLibres: entrada.soloLibres,
+            buscar,
+            cobroIds,
           },
           despuesDe ?? null,
           limite.valor + 1,

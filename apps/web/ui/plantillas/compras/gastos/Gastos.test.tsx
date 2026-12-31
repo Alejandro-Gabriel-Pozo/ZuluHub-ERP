@@ -736,6 +736,101 @@ describe("Nuevo gasto", () => {
     });
   });
 
+  it("por porcentaje: viaja el neto a repartir y el porcentaje de cada rubro, sin netos calculados en la pantalla; un doble toque es UN pedido", async () => {
+    const servidor = servidorFalso();
+    await render(pantalla(servidor));
+    await cargarElGasto();
+    await userEvent.selectOptions(page.getByLabelText("Repartir por"), "PORCENTAJE");
+    await expect.element(boton("Guardar")).toBeDisabled();
+    await userEvent.type(page.getByLabelText("Neto a repartir"), "10000");
+    await userEvent.click(boton("Agregar rubro"));
+    await userEvent.selectOptions(page.getByLabelText("Rubro 2"), RUBRO_GAS);
+    await userEvent.type(page.getByLabelText("Porcentaje", { exact: true }).nth(0), "70");
+    await userEvent.type(page.getByLabelText("Porcentaje", { exact: true }).nth(1), "30");
+    expect(await violacionesDeAccesibilidad(document.body)).toEqual([]);
+    tocar(boton("Guardar"));
+    tocar(boton("Guardar"));
+    await vi.waitFor(() => expect(servidor.pedidos).toHaveLength(1));
+    const pedido = servidor.pedidos[0] as { gasto: Record<string, unknown> };
+    expect(pedido.gasto["netoARepartir"]).toBe("10000.00");
+    expect(pedido.gasto["renglones"]).toEqual([
+      { rubroId: RUBRO_LUZ, porcentaje: "70", alicuota: "21" },
+      { rubroId: RUBRO_GAS, porcentaje: "30", alicuota: "21" },
+    ]);
+    expect(servidor.cotizadas.at(-1)).toMatchObject({
+      netoARepartir: "10000.00",
+      lineas: [
+        { cantidadFacturada: "1", porcentaje: "70", alicuota: "21" },
+        { cantidadFacturada: "1", porcentaje: "30", alicuota: "21" },
+      ],
+    });
+  });
+
+  it.each([
+    ["rubros", { codigo: "COMPRAS_GASTO_IMPUTACION_INVALIDA", campo: "rubros" }, "Agregar rubro"],
+    [
+      "rubros en cero",
+      { codigo: "COMPRAS_GASTO_RUBRO_SIN_IMPORTE", campo: "rubros" },
+      "Agregar rubro",
+    ],
+    [
+      "sucursales",
+      { codigo: "COMPRAS_GASTO_IMPUTACION_INVALIDA" },
+      "Sin sucursal (administración central)",
+    ],
+  ] as const)(
+    "el aviso de porcentajes de %s sale junto a lo que hay que corregir",
+    async (_caso, de, junto) => {
+      const error = errorDeCodigo(de.codigo);
+      const servidor = servidorFalso(() =>
+        Promise.resolve({
+          ok: false,
+          error: "campo" in de ? { ...error, campo: de.campo } : error,
+        }),
+      );
+      await render(pantalla(servidor));
+      await cargarElGasto();
+      tocar(boton("Guardar"));
+      const texto =
+        de.codigo === "COMPRAS_GASTO_RUBRO_SIN_IMPORTE"
+          ? "Cada rubro tiene que llevar algo del gasto. Revisá los porcentajes."
+          : "Los porcentajes tienen que sumar 100";
+      await expect.element(page.getByText(texto)).toBeVisible();
+      const aviso = page.getByText(texto).element();
+      const ancla = (
+        junto === "Agregar rubro" ? boton(junto) : page.getByLabelText(junto)
+      ).element();
+      // Está después de lo que hay que corregir y en su mismo grupo.
+      expect(aviso.closest("fieldset")).toBe(ancla.closest("fieldset"));
+      expect(ancla.compareDocumentPosition(aviso) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      expect(await violacionesDeAccesibilidad(document.body)).toEqual([]);
+    },
+  );
+
+  it("al rechazar «Guardar», la vista va hasta el aviso de los rubros aunque haya quedado arriba del pie", async () => {
+    const error = {
+      ...errorDeCodigo("COMPRAS_GASTO_RUBRO_SIN_IMPORTE"),
+      campo: "rubros",
+    };
+    const servidor = servidorFalso(() => Promise.resolve({ ok: false, error }));
+    await render(pantalla(servidor));
+    await cargarElGasto();
+    boton("Guardar").element().scrollIntoView({ block: "end" });
+    tocar(boton("Guardar"));
+    const texto = "Cada rubro tiene que llevar algo del gasto. Revisá los porcentajes.";
+    await expect.element(page.getByText(texto)).toBeVisible();
+    await vi.waitFor(() => {
+      const caja = page.getByText(texto).element().getBoundingClientRect();
+      expect(caja.top).toBeGreaterThanOrEqual(0);
+      expect(caja.bottom).toBeLessThanOrEqual(window.innerHeight);
+      // Y el foco queda en el aviso, no en «Guardar».
+      expect(document.activeElement?.hasAttribute("data-aviso-del-reparto")).toBe(true);
+    });
+    // El foco cae en un grupo que se llama como su texto: un lector de pantalla lo lee.
+    await expect.element(page.getByRole("group", { name: texto })).toHaveFocus();
+    expect(await violacionesDeAccesibilidad(document.body)).toEqual([]);
+  });
+
   it("percepciones (PERCEP-1): los seis campos por tipo; sale la lista por tipo con el cargo; «otro tributo» sin descripción deja «Guardar» apagado", async () => {
     const servidor = servidorFalso();
     await render(pantalla(servidor));

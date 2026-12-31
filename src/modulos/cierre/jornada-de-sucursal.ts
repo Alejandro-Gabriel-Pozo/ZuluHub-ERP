@@ -67,6 +67,24 @@ async function exigirEnAuditoriaEnTx(
 }
 
 /**
+ * Para corregir el medio de un cobro (0267): la jornada existe y no está cerrada (abierta o en auditoría), tomada con `FOR SHARE` hasta el final de la transacción.
+ */
+async function exigirSinCerrarEnTx(
+  tx: TxDeJornadas,
+  empresa: EmpresaId,
+  sucursal: SucursalId,
+  fechaDeNegocio: FechaCivil,
+): Promise<Resultado<null, "JORNADA_NO_ENCONTRADA" | "JORNADA_CERRADA">> {
+  const jornada = await tx.jornadas.bloquearCompartida({
+    empresa,
+    sucursal,
+    fecha: fechaDeNegocio,
+  });
+  if (jornada === null) return err("JORNADA_NO_ENCONTRADA");
+  return jornada.estado === "CERRADA" ? err("JORNADA_CERRADA") : ok(null);
+}
+
+/**
  * El estado de la jornada, SIN bloquearla (para mostrar o decidir sin proteger nada): `SIN_ACTIVIDAD` si todavía no existe. Quien
  * necesita que el estado no cambie hasta el final de su transacción usa `asegurarAbiertaEnTx` o `exigirEnAuditoriaEnTx`.
  */
@@ -83,11 +101,13 @@ async function estadoDeJornada(
 export interface JornadaDeSucursal {
   asegurarAbiertaEnTx: typeof asegurarAbiertaEnTx;
   exigirEnAuditoriaEnTx: typeof exigirEnAuditoriaEnTx;
+  exigirSinCerrarEnTx: typeof exigirSinCerrarEnTx;
   estadoDeJornada: typeof estadoDeJornada;
 }
 
 export const jornadaDeSucursal: JornadaDeSucursal = {
   asegurarAbiertaEnTx,
   exigirEnAuditoriaEnTx,
+  exigirSinCerrarEnTx,
   estadoDeJornada,
 };

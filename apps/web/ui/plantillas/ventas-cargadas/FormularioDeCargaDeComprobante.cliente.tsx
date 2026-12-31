@@ -9,21 +9,18 @@ import { OpcionesExcluyentes } from "../../componentes/OpcionesExcluyentes";
 import { Selector } from "../../componentes/Selector";
 import { BotonDeEnvio } from "../../patrones/BotonDeEnvio.cliente";
 import { ErrorDeRespuesta } from "../../patrones/ErrorDeRespuesta";
+import { formatearImporte } from "../../patrones/formato-fiscal";
 import { ProveedorDeEnvioDeFormulario } from "../../patrones/EnvioDeFormulario.cliente";
 import { sinReiniciar } from "../../patrones/sin-reinicio";
 import { Pila } from "../../primitivas/Pila";
 import { Texto } from "../../primitivas/Texto";
-import { ClienteYTickets } from "./ClienteYTickets.cliente";
-import type {
-  ClienteParaElegir,
-  ResultadoDeClientes,
-  ResultadoDeTickets,
-} from "./modelo-de-cliente-y-tickets";
+import { useCobroDeLaCarga, type CobrosDeLaCorreccion } from "./CobrosDelFormulario.cliente";
+import type { BuscarCobros } from "./modelo-de-cobros";
+import type { TextosDeCobros } from "./textos-de-cobros";
+import type { ResultadoDeClientes, ResultadoDeTickets } from "./modelo-de-cliente-y-tickets";
 import { BuscadorDeFacturaDeLaNota } from "./BuscadorDeFacturaDeLaNota.cliente";
 import {
   CLASES_DE_LA_CARGA,
-  COBRO_CONSERVADO,
-  COBRO_PENDIENTE,
   letraDelTipo,
   letrasDelPunto,
   numeroSugerido,
@@ -53,10 +50,14 @@ export type PropsDeFormularioDeCargaDeComprobante = Readonly<{
   buscarTickets: (clienteId: string, fecha: string) => Promise<ResultadoDeTickets>;
   datos: DatosDeLaCarga;
   textos: TextosDeLaCargaDeComprobante;
+  /** Los cobros de caja de la sucursal (CVC-3) y los textos de esa sección; en una nota de crédito no se ofrecen. */
+  buscarCobros: BuscarCobros;
+  textosDeCobros: TextosDeCobros;
   /** Adónde lleva «Cargar otro»: la misma pantalla, que abre con otro id de intento. */
   rutaDeCargar: string;
   /** Con valores iniciales y textos de corrección el formulario CORRIGE una factura (CVC-3d-2b): precargado, con motivo, sin elegir la clase ni el cobro. */
-  correccion?: Readonly<{ inicial: ValoresInicialesDeLaCarga; textos: TextosDeLaCorreccion }>;
+  correccion?: CobrosDeLaCorreccion &
+    Readonly<{ inicial: ValoresInicialesDeLaCarga; textos: TextosDeLaCorreccion }>;
 }>;
 
 const SIN_RESULTADO: ResultadoDeLaCarga = { error: null, guardado: null };
@@ -77,6 +78,8 @@ export function FormularioDeCargaDeComprobante({
   textos,
   rutaDeCargar,
   correccion,
+  buscarCobros,
+  textosDeCobros,
 }: PropsDeFormularioDeCargaDeComprobante) {
   const inicial = correccion?.inicial;
   const puntoInicial =
@@ -95,9 +98,7 @@ export function FormularioDeCargaDeComprobante({
   const [renglones, setRenglones] = useState<readonly RenglonDeLaCarga[]>(
     inicial?.renglones ?? [renglonNuevo(datos, 0)],
   );
-  const [cobro, setCobro] = useState(correccion === undefined ? "" : COBRO_CONSERVADO);
   const [motivo, setMotivo] = useState("");
-  const [cliente, setCliente] = useState<ClienteParaElegir | null>(inicial?.cliente ?? null);
   const [documento, setDocumento] = useState(inicial?.documento ?? "");
   const [nombre, setNombre] = useState(inicial?.nombre ?? "");
   const [cae, setCae] = useState(inicial?.cae ?? "");
@@ -108,11 +109,28 @@ export function FormularioDeCargaDeComprobante({
   const sugerido =
     letra === "" ? null : numeroSugerido(datos, puntoId, letra as LetraDeLaCarga, clase);
   const totales = letra === "" ? null : totalesDeLaCarga(letra as LetraDeLaCarga, renglones, clase);
+  const cobroDeLaCarga = useCobroDeLaCarga({
+    datos,
+    clase,
+    total: totales?.total ?? null,
+    correccion,
+    textos,
+    textosDeCobros,
+    buscarCobros,
+    fecha,
+    inicial,
+    buscarClientes,
+    buscarTickets,
+  });
+  const { cobroQueViaja } = cobroDeLaCarga;
   // El total que se ve es el que viaja (el servidor lo recalcula y rechaza si no cierra); se agrega acá, dentro de la acción, para que el estado del envío siga a la acción de React.
   const [resultado, enviar, enviando] = useActionState(
-    (previo: ResultadoDeLaCarga, formData: FormData) => {
+    async (previo: ResultadoDeLaCarga, formData: FormData) => {
       formData.set("total", totales?.total ?? "");
-      return accion(previo, formData);
+      cobroDeLaCarga.ponerEnElFormulario(formData);
+      const respuesta = await accion(previo, formData);
+      if (respuesta.error !== null) await cobroDeLaCarga.revisarLosElegidos();
+      return respuesta;
     },
     SIN_RESULTADO,
   );
@@ -177,220 +195,199 @@ export function FormularioDeCargaDeComprobante({
     );
   }
   return (
-    <form action={enviar} onReset={sinReiniciar}>
-      <ProveedorDeEnvioDeFormulario value={enviando}>
-        <Pila separacion={3}>
-          <Texto>{`${textos.sucursal}: ${datos.sucursal.nombre}`}</Texto>
-          {correccion === undefined ? null : (
-            <Campo
-              dato="motivo-de-la-correccion-de-un-comprobante-cargado"
-              etiqueta={correccion.textos.motivo}
-              nombre="motivo"
-              autoComplete="off"
-              valor={motivo}
-              alCambiar={setMotivo}
-              ayuda={correccion.textos.ayuda}
-            />
-          )}
-          {correccion !== undefined ? null : (
-            <OpcionesExcluyentes
-              dato="clase-de-la-carga-de-comprobante"
-              nombre="clase"
-              valor={clase}
-              alCambiar={elegirClase}
-              opciones={CLASES_DE_LA_CARGA.map((valor) => ({
-                valor,
-                etiqueta:
-                  valor === "FACTURA"
-                    ? textos.tipoFactura
-                    : valor === "NOTA_CREDITO"
-                      ? textos.tipoNotaDeCredito
-                      : textos.tipoNotaDeDebito,
-              }))}
-            />
-          )}
-          {clase === "FACTURA" || buscar === undefined ? null : (
-            <BuscadorDeFacturaDeLaNota
-              buscar={buscar}
-              elegida={factura}
-              alElegir={elegirFactura}
-              mostrarElSaldo={clase === "NOTA_CREDITO"}
-              textos={textos}
-            />
-          )}
-          <Selector
-            dato="punto-de-venta-externo-de-la-carga-de-comprobante"
-            etiqueta={textos.puntoDeVenta}
-            nombre="punto"
-            valor={puntoId}
-            alCambiar={elegirPunto}
-            textoDeElegir={textos.elegir}
-            opciones={datos.puntos
-              .filter((p) => factura === null || p.id === factura.puntoId)
-              .map((p) => ({ valor: p.id, etiqueta: String(p.numero).padStart(5, "0") }))}
-          />
-          <Selector
-            dato="letra-de-la-carga-de-comprobante"
-            etiqueta={textos.letra}
-            nombre="letra"
-            valor={letra}
-            alCambiar={elegirLetra}
-            opciones={letras.map((l) => ({ valor: l, etiqueta: l }))}
-          />
-          <Campo
-            dato="fecha-de-la-carga-de-comprobante"
-            etiqueta={textos.fecha}
-            nombre="fecha"
-            tipo="date"
-            maximo={datos.fecha}
-            valor={fecha}
-            alCambiar={setFecha}
-          />
-          <Campo
-            dato="numero-de-la-carga-de-comprobante"
-            etiqueta={textos.numero}
-            nombre="numero"
-            inputMode="numeric"
-            autoComplete="off"
-            valor={numero}
-            alCambiar={setNumero}
-            ayuda={
-              sugerido === null || correccion !== undefined
-                ? undefined
-                : textoDeLaSugerencia(textos.numeroSugerido, sugerido)
-            }
-          />
-          <Texto>{textos.conceptos}</Texto>
-          {renglones.map((renglon, i) => (
-            <Pila key={renglon.clave} separacion={2}>
-              <Selector
-                dato="concepto-de-la-carga-de-comprobante"
-                etiqueta={textos.concepto}
-                nombre={`concepto-${i}`}
-                valor={renglon.conceptoId}
-                alCambiar={(valor) => {
-                  elegirConcepto(renglon.clave, valor);
-                }}
-                opciones={datos.conceptos.map((c) => ({ valor: c.id, etiqueta: c.nombre }))}
+    <>
+      <form action={enviar} onReset={sinReiniciar}>
+        <ProveedorDeEnvioDeFormulario value={enviando}>
+          <Pila separacion={3}>
+            <Texto>{`${textos.sucursal}: ${datos.sucursal.nombre}`}</Texto>
+            {correccion === undefined ? null : (
+              <Campo
+                dato="motivo-de-la-correccion-de-un-comprobante-cargado"
+                etiqueta={correccion.textos.motivo}
+                nombre="motivo"
+                autoComplete="off"
+                valor={motivo}
+                alCambiar={setMotivo}
+                ayuda={correccion.textos.ayuda}
               />
-              <Selector
-                dato="alicuota-de-la-carga-de-comprobante"
-                etiqueta={textos.alicuota}
-                nombre={`alicuota-${i}`}
-                valor={renglon.alicuota}
-                alCambiar={(valor) => {
-                  cambiarRenglon(renglon.clave, { alicuota: valor });
-                }}
-                opciones={Object.entries(textos.alicuotas).map(([valor, etiqueta]) => ({
+            )}
+            {correccion !== undefined ? null : (
+              <OpcionesExcluyentes
+                dato="clase-de-la-carga-de-comprobante"
+                nombre="clase"
+                valor={clase}
+                alCambiar={elegirClase}
+                opciones={CLASES_DE_LA_CARGA.map((valor) => ({
                   valor,
-                  etiqueta,
+                  etiqueta:
+                    valor === "FACTURA"
+                      ? textos.tipoFactura
+                      : valor === "NOTA_CREDITO"
+                        ? textos.tipoNotaDeCredito
+                        : textos.tipoNotaDeDebito,
                 }))}
               />
-              <CampoImporte
-                dato="importe-de-la-carga-de-comprobante"
-                etiqueta={letra === "B" ? textos.importeConIva : textos.importe}
-                nombre={`importe-${i}`}
-                valor={renglon.importe}
-                alCambiar={(valor) => {
-                  cambiarRenglon(renglon.clave, { importe: valor });
-                }}
-                ayuda={letra === "B" ? textos.importeConIvaAyuda : textos.importeSinIva}
+            )}
+            {clase === "FACTURA" || buscar === undefined ? null : (
+              <BuscadorDeFacturaDeLaNota
+                buscar={buscar}
+                elegida={factura}
+                alElegir={elegirFactura}
+                mostrarElSaldo={clase === "NOTA_CREDITO"}
+                textos={textos}
               />
-              {renglones.length > 1 ? (
-                <Boton
-                  variante="secundaria"
-                  alTocar={() => {
-                    quitarRenglon(renglon.clave);
-                  }}
-                >
-                  {textos.quitar}
-                </Boton>
-              ) : null}
-            </Pila>
-          ))}
-          {sePuedeAgregarUnRenglon(renglones) ? (
-            <Boton variante="secundaria" alTocar={agregarRenglon}>
-              {textos.agregarConcepto}
-            </Boton>
-          ) : null}
-          {totales === null ? null : (
-            <Pila separacion={1}>
-              <Texto>{`${textos.netoGravado}: ${totales.neto}`}</Texto>
-              <Texto>{`${textos.iva}: ${totales.iva}`}</Texto>
-              <Texto>{`${textos.total}: ${totales.total}`}</Texto>
-            </Pila>
-          )}
-          {correccion !== undefined ? null : (
+            )}
             <Selector
-              dato="cobro-de-la-carga-de-comprobante"
-              etiqueta={textos.medioDePago}
-              nombre="cobro"
-              valor={cobro}
-              alCambiar={setCobro}
+              dato="punto-de-venta-externo-de-la-carga-de-comprobante"
+              etiqueta={textos.puntoDeVenta}
+              nombre="punto"
+              valor={puntoId}
+              alCambiar={elegirPunto}
               textoDeElegir={textos.elegir}
-              opciones={[
-                ...datos.medios.map((m) => ({ valor: m.id, etiqueta: m.nombre ?? m.tipo })),
-                { valor: COBRO_PENDIENTE, etiqueta: textos.pendienteDeCobro },
-              ]}
+              opciones={datos.puntos
+                .filter((p) => factura === null || p.id === factura.puntoId)
+                .map((p) => ({ valor: p.id, etiqueta: String(p.numero).padStart(5, "0") }))}
             />
-          )}
-          {cobro === COBRO_PENDIENTE || inicial?.aCuenta === true ? (
-            <ClienteYTickets
-              buscarClientes={buscarClientes}
-              buscarTickets={buscarTickets}
-              elegido={cliente}
-              alElegir={setCliente}
-              fecha={fecha}
-              total={totales?.total ?? ""}
-              conTickets={clase === "FACTURA"}
-              textos={textos.clienteYTickets}
+            <Selector
+              dato="letra-de-la-carga-de-comprobante"
+              etiqueta={textos.letra}
+              nombre="letra"
+              valor={letra}
+              alCambiar={elegirLetra}
+              opciones={letras.map((l) => ({ valor: l, etiqueta: l }))}
             />
-          ) : null}
-          <Campo
-            dato="documento-del-receptor-de-la-carga-de-comprobante"
-            etiqueta={textos.numeroDeDocumento}
-            nombre="documento"
-            autoComplete="off"
-            valor={documento}
-            alCambiar={setDocumento}
-          />
-          <Campo
-            dato="nombre-del-receptor-de-la-carga-de-comprobante"
-            etiqueta={textos.nombre}
-            nombre="nombre"
-            autoComplete="off"
-            valor={nombre}
-            alCambiar={setNombre}
-          />
-          <Campo
-            dato="cae-de-la-carga-de-comprobante"
-            etiqueta={textos.cae}
-            nombre="cae"
-            inputMode="numeric"
-            autoComplete="off"
-            valor={cae}
-            alCambiar={setCae}
-            ayuda={textos.caeAyuda}
-          />
-          {resultado.error === null ? null : <ErrorDeRespuesta error={resultado.error} />}
-          {sePuedeGuardarLaCarga({
-            puntoId,
-            letra,
-            fecha,
-            numero,
-            cobro,
-            documento,
-            clase,
-            factura: factura?.id ?? "",
-            totales,
-          }) &&
-          (correccion === undefined || motivo.trim() !== "") ? (
-            <BotonDeEnvio>{textos.guardar}</BotonDeEnvio>
-          ) : (
-            <Boton deshabilitado>{textos.guardar}</Boton>
-          )}
-        </Pila>
-      </ProveedorDeEnvioDeFormulario>
-    </form>
+            <Campo
+              dato="fecha-de-la-carga-de-comprobante"
+              etiqueta={textos.fecha}
+              nombre="fecha"
+              tipo="date"
+              maximo={datos.fecha}
+              valor={fecha}
+              alCambiar={setFecha}
+            />
+            <Campo
+              dato="numero-de-la-carga-de-comprobante"
+              etiqueta={textos.numero}
+              nombre="numero"
+              inputMode="numeric"
+              autoComplete="off"
+              valor={numero}
+              alCambiar={setNumero}
+              ayuda={
+                sugerido === null || correccion !== undefined
+                  ? undefined
+                  : textoDeLaSugerencia(textos.numeroSugerido, sugerido)
+              }
+            />
+            <Texto>{textos.conceptos}</Texto>
+            {renglones.map((renglon, i) => (
+              <Pila key={renglon.clave} separacion={2}>
+                <Selector
+                  dato="concepto-de-la-carga-de-comprobante"
+                  etiqueta={textos.concepto}
+                  nombre={`concepto-${i}`}
+                  valor={renglon.conceptoId}
+                  alCambiar={(valor) => {
+                    elegirConcepto(renglon.clave, valor);
+                  }}
+                  opciones={datos.conceptos.map((c) => ({ valor: c.id, etiqueta: c.nombre }))}
+                />
+                <Selector
+                  dato="alicuota-de-la-carga-de-comprobante"
+                  etiqueta={textos.alicuota}
+                  nombre={`alicuota-${i}`}
+                  valor={renglon.alicuota}
+                  alCambiar={(valor) => {
+                    cambiarRenglon(renglon.clave, { alicuota: valor });
+                  }}
+                  opciones={Object.entries(textos.alicuotas).map(([valor, etiqueta]) => ({
+                    valor,
+                    etiqueta,
+                  }))}
+                />
+                <CampoImporte
+                  dato="importe-de-la-carga-de-comprobante"
+                  etiqueta={letra === "B" ? textos.importeConIva : textos.importe}
+                  nombre={`importe-${i}`}
+                  valor={renglon.importe}
+                  alCambiar={(valor) => {
+                    cambiarRenglon(renglon.clave, { importe: valor });
+                  }}
+                  ayuda={letra === "B" ? textos.importeConIvaAyuda : textos.importeSinIva}
+                />
+                {renglones.length > 1 ? (
+                  <Boton
+                    variante="secundaria"
+                    alTocar={() => {
+                      quitarRenglon(renglon.clave);
+                    }}
+                  >
+                    {textos.quitar}
+                  </Boton>
+                ) : null}
+              </Pila>
+            ))}
+            {sePuedeAgregarUnRenglon(renglones) ? (
+              <Boton variante="secundaria" alTocar={agregarRenglon}>
+                {textos.agregarConcepto}
+              </Boton>
+            ) : null}
+            {totales === null ? null : (
+              <Pila separacion={1}>
+                <Texto>{`${textos.netoGravado}: ${formatearImporte(totales.neto)}`}</Texto>
+                <Texto>{`${textos.iva}: ${formatearImporte(totales.iva)}`}</Texto>
+                <Texto>{`${textos.total}: ${formatearImporte(totales.total)}`}</Texto>
+              </Pila>
+            )}
+            {cobroDeLaCarga.seccion}
+            <Campo
+              dato="documento-del-receptor-de-la-carga-de-comprobante"
+              etiqueta={textos.numeroDeDocumento}
+              nombre="documento"
+              autoComplete="off"
+              valor={documento}
+              alCambiar={setDocumento}
+            />
+            <Campo
+              dato="nombre-del-receptor-de-la-carga-de-comprobante"
+              etiqueta={textos.nombre}
+              nombre="nombre"
+              autoComplete="off"
+              valor={nombre}
+              alCambiar={setNombre}
+            />
+            <Campo
+              dato="cae-de-la-carga-de-comprobante"
+              etiqueta={textos.cae}
+              nombre="cae"
+              inputMode="numeric"
+              autoComplete="off"
+              valor={cae}
+              alCambiar={setCae}
+              ayuda={textos.caeAyuda}
+            />
+            {resultado.error === null ? null : <ErrorDeRespuesta error={resultado.error} />}
+            {sePuedeGuardarLaCarga({
+              puntoId,
+              letra,
+              fecha,
+              numero,
+              cobro: cobroQueViaja,
+              documento,
+              clase,
+              factura: factura?.id ?? "",
+              totales,
+            }) &&
+            cobroDeLaCarga.alcanza &&
+            (correccion === undefined || motivo.trim() !== "") ? (
+              <BotonDeEnvio>{textos.guardar}</BotonDeEnvio>
+            ) : (
+              <Boton deshabilitado>{textos.guardar}</Boton>
+            )}
+          </Pila>
+        </ProveedorDeEnvioDeFormulario>
+      </form>
+      {cobroDeLaCarga.hoja}
+    </>
   );
 }

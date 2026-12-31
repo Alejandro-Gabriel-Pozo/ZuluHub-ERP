@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CVC-066",
+  "fecha": "2026-12-30",
+  "quien": "padre",
+  "tipo": "DINERO",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "A una nota de crédito no se le vinculan cobros (el servidor lo rechaza); facturas y notas de débito sí. Al corregir una factura se pueden cambiar sus cobros con el mismo selector.",
+  "que_cambia": "Un ticket no puede quedar como facturado por una nota que descuenta, y un cobro mal elegido se arregla corrigiendo la factura. Revertir: quitar el rechazo del caso de uso y la opción COBROS de la corrección; sin migración.",
+  "donde": "CVC-3, respuestas de Padre del 30/12/2026 (P1 y P2); src/modulos/venta_sin_emision/casos-de-uso/vinculos-en-tx.ts; src/composicion/entradas-de-venta-sin-emision.ts"
+}

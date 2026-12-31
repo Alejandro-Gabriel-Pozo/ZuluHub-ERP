@@ -10,6 +10,7 @@ import { sucursalId, type PersonaId } from "../../../primitivas/identificadores/
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import { dejarConstancia } from "../casos-de-uso/comun";
 import type { TxDeCaja } from "../casos-de-uso/contrato";
+import { sumarImportes } from "../dominio/importes";
 import { decidirEgresoDeEfectivo, type ErrorDeEgresoDeEfectivo } from "../dominio/movimiento";
 
 export const CONTROL_DE_EFECTIVO_NEGATIVO = "caja.efectivo_negativo" as const;
@@ -76,6 +77,39 @@ export async function dejarConstanciaDelSaldo(
   await dejarConstancia(tx, contexto, persona, {
     accion: registro.accion,
     entidad: "movimiento_caja",
+    entidadId: registro.entidadId,
+    despues: registro.despues,
+  });
+}
+
+/**
+ * Corregir el medio de un cobro puede sacar efectivo de la caja abierta y dejar lo esperado bajo cero (0267). No se traba: queda el mismo registro de excepción que dejan los egresos (sale en
+ * «Para revisar»), sin aviso aceptado porque la pantalla no pregunta. Se llama después de insertar la corrección, en la misma transacción; el que llama sabe que la caja no está cerrada.
+ */
+export async function dejarConstanciaSiLaCorreccionDejaNegativo(
+  tx: TxDeCaja,
+  contexto: ContextoOperativo,
+  persona: PersonaId,
+  e: Readonly<{ sucursalId: string; sesionId: string; correccionId: string }>,
+): Promise<void> {
+  const efectivo = await tx.mediosDePago.obtenerEfectivo(contexto.empresaId);
+  if (efectivo === null) throw new Error("invariante rota: una sesión sin medio efectivo");
+  const esperado = (await tx.movimientos.paraSumar(contexto.empresaId, e.sesionId)).filter(
+    (m) => m.medioDePagoId === efectivo.id && m.cuentaDeCobroId === null,
+  );
+  if (sumarImportes(esperado.map((m) => m.importe)).unidades >= 0n) return;
+  const nivel = await tx.niveles.nivel(
+    CONTROL_DE_EFECTIVO_NEGATIVO,
+    { empresaId: contexto.empresaId, sucursalId: sucursalId(e.sucursalId) },
+    true,
+  );
+  const registro = registroDeExcepcion(
+    { control: CONTROL_DE_EFECTIVO_NEGATIVO, nivel, confirmado: false },
+    { entidad: "correccion_de_medio", entidadId: e.correccionId },
+  );
+  await dejarConstancia(tx, contexto, persona, {
+    accion: registro.accion,
+    entidad: "correccion_de_medio",
     entidadId: registro.entidadId,
     despues: registro.despues,
   });

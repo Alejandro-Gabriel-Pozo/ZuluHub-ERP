@@ -1,5 +1,7 @@
+import type { RepositorioDeInterruptores } from "../../empresas/publico";
 import type { ReglasDeEmpresa } from "../../../capacidades/permisos/empresa";
 import { exigirPerilla, type ErrorDePerilla } from "../../../capacidades/planes/derechos";
+import { INTERRUPTORES_DEL_NEGOCIO } from "../../../capacidades/planes/interruptores-del-negocio";
 import type { ClavePerilla } from "../../../capacidades/planes/perillas";
 import type { ContextoOperativo } from "../../../contexto/contexto";
 import { importeAJson, importeATexto, type ImporteJson } from "../../../primitivas/dinero/importe";
@@ -41,13 +43,21 @@ export type SalidaDeRegistrarCobro = Readonly<{
 
 /** La transacción del cobro, además, lee lo que el plan enciende. */
 export type TxDeCobroDeReservas = TxDeReservas &
-  Readonly<{ derechos: Pick<LecturaDeDerechosDeUso, "deLaEmpresa"> }>;
+  Readonly<{
+    derechos: Pick<LecturaDeDerechosDeUso, "deLaEmpresa">;
+    interruptoresDeEmpresa: Pick<RepositorioDeInterruptores, "ultimo">;
+  }>;
 
 export type DependenciasDeCobroDeReservas<Tx extends TxDeCobroDeReservas, E> = Readonly<{
   transacciones: Transacciones<Tx>;
   reglas: ReglasDeEmpresa;
   sena: SenaParaReservas<Tx, E>;
 }>;
+
+/** Lo que el negocio dejó en su configuración (DEC-RES-137); sin haberlo tocado, el valor por defecto de la función. */
+const cobraSenas = async (tx: TxDeCobroDeReservas, contexto: ContextoOperativo): Promise<boolean> =>
+  (await tx.interruptoresDeEmpresa.ultimo(contexto.empresaId, "cobro_de_senas"))?.encendido ??
+  INTERRUPTORES_DEL_NEGOCIO.cobro_de_senas.porDefecto;
 
 /** Qué se pidió, para reconocer la repetición: la misma clave con otro pedido es `CLAVE_REUTILIZADA`. */
 const huellaDelPedido = (e: EntradaDeRegistrarCobro): string =>
@@ -70,7 +80,7 @@ const huellaDelPedido = (e: EntradaDeRegistrarCobro): string =>
 /**
  * Cobrar la seña de una estadía (guard `reservas.registrar_cobro`, y el de Caja `ingresos_de_dinero.registrar` que exige la pieza de la seña; la sucursal en el alcance; la caja abierta): la plata
  * entra a la caja, queda como seña del cliente y atada a la estadía, todo junto o nada. Sin cliente vinculado, usa el de la reserva o arma la ficha, y vincula sus habitaciones en la misma transacción (DEC-RES-138). No se cobra una estadía cancelada o que no se presentó, ni más que el saldo (una noche sin
- * precio no se cobra), y solo si el plan de la empresa enciende `cobro_de_senas`. Repetición (`YA_ESTABA`): el mismo id con el mismo pedido devuelve lo hecho. Concurrencia: la cuenta y la estadía se toman `FOR UPDATE`; dos cobros a la vez se serializan.
+ * precio no se cobra), y solo si el plan de la empresa enciende `cobro_de_senas`; con el cobro de señas apagado por el negocio, solo entra el pago al salir. Repetición (`YA_ESTABA`): el mismo id con el mismo pedido devuelve lo hecho. Concurrencia: la cuenta y la estadía se toman `FOR UPDATE`; dos cobros a la vez se serializan.
  */
 export function armarRegistrarCobroDeEstadia<Tx extends TxDeCobroDeReservas, E>(
   d: DependenciasDeCobroDeReservas<Tx, E>,
@@ -179,6 +189,11 @@ export function armarRegistrarCobroDeEstadia<Tx extends TxDeCobroDeReservas, E>(
             cobradoPor: persona,
             cobradoEn: contexto.ahora,
           });
+          // Si es seña o pago al salir lo decide la base al guardarlo (0311). Apagar el cobro de señas corta solo la seña; al rechazarla se deshace todo.
+          const guardado = await tx.cobrosDeEstadia.porId(contexto.empresaId, id);
+          if (guardado?.tipo !== "PAGO" && !(await cobraSenas(tx, contexto))) {
+            return err("COBRO_DE_SENAS_APAGADO");
+          }
           await dejarConstancia(tx, contexto, persona, {
             accion: "COBRO_DE_ESTADIA_REGISTRADO",
             entidad: "estadia",

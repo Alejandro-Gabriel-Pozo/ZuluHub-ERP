@@ -29,7 +29,8 @@ export type PedidoDeLista = Readonly<{
   proveedorId: string;
   total: string;
   nota: string | null;
-  destinatario: string;
+  /** `null` = se armó sin mandarlo por correo. */
+  destinatario: string | null;
   registradoEn: string;
   registradoPor: string;
   anulado: boolean;
@@ -37,8 +38,8 @@ export type PedidoDeLista = Readonly<{
   cerrado: boolean;
   /** La razón social o el nombre; `null` si no se puede mostrar. */
   proveedorNombre: string | null;
-  /** Del ÚLTIMO envío pedido: `ENVIADO` si salió; `EN_COLA` si todavía no; `FALLO` si falló definitivamente; `REBOTADO` si salió y la dirección lo rechazó. */
-  correo: "ENVIADO" | "EN_COLA" | "FALLO" | "REBOTADO";
+  /** Del ÚLTIMO envío pedido: `ENVIADO` si salió; `EN_COLA` si todavía no; `FALLO` si falló definitivamente; `REBOTADO` si salió y la dirección lo rechazó; `SIN_ENVIAR` si se armó sin correo; `OTRO_MEDIO` si se marcó enviado por otro medio. */
+  correo: "ENVIADO" | "EN_COLA" | "FALLO" | "REBOTADO" | "SIN_ENVIAR" | "OTRO_MEDIO";
   /** El número del último envío pedido (1, salvo que se haya reenviado). */
   numeroDeEnvio: number;
   /** La cuenta que salió en el mail se marcó con problema o la reemplazaron, y el pedido sigue sin anular y con algo sin pagar: no hay que pagarlo así. */
@@ -97,6 +98,7 @@ async function estadoDelEnvio(
   pedidoId: string,
   envios: readonly EnvioRegistrado[],
   anulado: boolean,
+  destinatario: string | null,
 ): Promise<EstadoDelEnvio> {
   const reenvios = await tx.pedidosDePago.reenviosDe(empresaId, pedidoId);
   const numeroDeEnvio = reenvios.at(-1)?.numeroDeEnvio ?? 1;
@@ -132,7 +134,9 @@ async function estadoDelEnvio(
     if (avisos.some((a) => a.conRespuesta)) paraResolver = true;
   }
   let correo: PedidoDeLista["correo"] = "EN_COLA";
-  if (rebotado) correo = "REBOTADO";
+  if ((await tx.pedidosDePago.otroMedioDe(empresaId, pedidoId)) !== null) correo = "OTRO_MEDIO";
+  else if (destinatario === null) correo = "SIN_ENVIAR";
+  else if (rebotado) correo = "REBOTADO";
   else if (enviado) correo = "ENVIADO";
   else if (deEste.some((e) => e.resultado === "FALLO_DEFINITIVO")) correo = "FALLO";
   return { correo, numeroDeEnvio, paraResolver };
@@ -209,7 +213,7 @@ export function armarConsultasDePedidosDePago(
               aLista(
                 p,
                 anulado,
-                await estadoDelEnvio(tx, contexto.empresaId, p.id, envios, anulado),
+                await estadoDelEnvio(tx, contexto.empresaId, p.id, envios, anulado, p.destinatario),
                 cierre !== null,
                 nombres.get(p.proveedorId) ?? null,
               ),
@@ -289,7 +293,14 @@ export function armarConsultasDePedidosDePago(
             ...aLista(
               p,
               espejoId !== null,
-              await estadoDelEnvio(tx, contexto.empresaId, p.id, envios, espejoId !== null),
+              await estadoDelEnvio(
+                tx,
+                contexto.empresaId,
+                p.id,
+                envios,
+                espejoId !== null,
+                p.destinatario,
+              ),
               cierre !== null,
               nombres.get(p.proveedorId) ?? null,
             ),

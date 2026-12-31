@@ -128,6 +128,8 @@ export function registrarElMovimiento(
         depositoId: e.depositoId,
         motivo: e.motivo,
         detalle: e.detalle,
+        ...(e.fecha === undefined ? {} : { fecha: e.fecha }),
+        confirmaFechaPasada: e.confirmarFecha === true,
       };
       // Los lotes (STK-E2b): solo una ENTRADA trae el suyo, y con código (un vencimiento sin código no es un lote). Campos de lote en una salida, o un vencimiento solo, son un pedido mal formado: nunca se ignoran
       // en silencio. Es UN lote por renglón desde la pantalla (SUPUESTO, DEC-STK-007): su cantidad es la del renglón. Que el artículo lleve control, la forma del código y la fecha los valida el servidor.
@@ -159,6 +161,8 @@ export function registrarElMovimiento(
         ? d.casosDeUso().registrarEntrada(contexto, {
             ...base,
             renglones,
+            avisarParecida: true,
+            confirmaParecida: e.confirmarParecida === true,
             ...confirmacionDeVencido(e.confirmarVencido),
           })
         : d
@@ -234,7 +238,7 @@ export function anularElMovimiento(
   d: DependenciasDeMovimientosWeb,
   contexto: ContextoOperativo,
   crudo: unknown,
-): Promise<Respuesta<Readonly<{ yaExistia: boolean }>>> {
+): Promise<Respuesta<Readonly<{ yaExistia: boolean; anulacionId: string; depositoId: string }>>> {
   return accionDeStock(
     d.respuesta,
     crudo,
@@ -245,6 +249,10 @@ export function anularElMovimiento(
         movimientoId: e.movimientoId,
         detalle: e.detalle ?? "",
       }),
-    (s) => ({ yaExistia: s.yaExistia }),
+    (s) => ({
+      yaExistia: s.yaExistia,
+      anulacionId: s.anulacionId,
+      depositoId: s.depositoId,
+    }),
   );
 }

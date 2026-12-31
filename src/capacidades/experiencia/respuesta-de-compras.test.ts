@@ -20,6 +20,7 @@ describe("códigos públicos de compras", () => {
       COMPRAS_RUBRO_YA_EXISTE: "compras.rubro.ya_existe",
       COMPRAS_GASTO_IMPUTACION_INVALIDA: "compras.gasto.suma_de_porcentajes",
       COMPRAS_GASTO_IMPUTACION_CAMBIO: "compras.gasto.imputacion_cambio",
+      COMPRAS_GASTO_RUBRO_SIN_IMPORTE: "compras.gasto.rubro_sin_importe",
       COMPRAS_AJUSTE_CON_REINTEGRO: "compras.cuenta.error_ajuste_con_reintegro",
       COMPRAS_REINTEGRO_SUPERA_EL_SALDO: "compras.cuenta.error_reintegro_supera_el_saldo",
       COMPRAS_FACTURA_NO_CORRESPONDE_AL_NIVEL: "compras.error.factura_no_corresponde_al_nivel",
@@ -96,6 +97,9 @@ describe("códigos públicos de compras", () => {
     expect(texto("COMPRAS_GASTO_IMPUTACION_INVALIDA")).toBe("Los porcentajes tienen que sumar 100");
     expect(texto("COMPRAS_GASTO_IMPUTACION_CAMBIO")).toBe(
       "La imputación cambió mientras la mirabas; revisá la vigente",
+    );
+    expect(texto("COMPRAS_GASTO_RUBRO_SIN_IMPORTE")).toBe(
+      "Cada rubro tiene que llevar algo del gasto. Revisá los porcentajes.",
     );
     expect(texto("COMPRAS_AJUSTE_CON_REINTEGRO")).toBe(
       "Este ajuste tiene un reintegro. Primero anulá el reintegro.",

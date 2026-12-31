@@ -1121,6 +1121,14 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/compras/ordenes/[id]"
     },
+    "compras.leerPedidoParaDescargar": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/pedidos-de-pago/[id]"
+    },
+    "compras.marcarPedidoPorOtroMedio": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/pedidos-de-pago/[id]"
+    },
     "compras.obtenerPedidoDePago": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/compras/pedidos-de-pago/[id]"
@@ -1401,6 +1409,14 @@
     "cuenta_corriente.verEstadoDeCuenta": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/caja/cuenta-corriente"
+    },
+    "empresas.cambiarInterruptor": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/configuracion"
+    },
+    "empresas.interruptoresDeLaEmpresa": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/configuracion"
     },
     "empresas.crearSucursal": {
       "estado": "CON_PANTALLA",
@@ -2872,16 +2888,12 @@
       "ruta": "web:/s/app/ventas-cargadas/importar"
     },
     "venta_sin_emision.vincularCobrosAlComprobante": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "CVC-4a entrega el servidor del vínculo con los cobros de caja; la pantalla (el selector «Elegir cobros») es de CVC-3 y el módulo sigue en desarrollo, sin permisos para nadie.",
-      "tramo": "CVC-3: pantalla de carga y detalle de «Comprobantes de venta cargados».",
-      "vence": "2027-03-05"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/ventas-cargadas/[id]"
     },
     "venta_sin_emision.desvincularCobroDelComprobante": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "CVC-4a entrega el servidor del vínculo con los cobros de caja; la pantalla (el selector «Elegir cobros») es de CVC-3 y el módulo sigue en desarrollo, sin permisos para nadie.",
-      "tramo": "CVC-3: pantalla de carga y detalle de «Comprobantes de venta cargados».",
-      "vence": "2027-03-05"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/ventas-cargadas/[id]"
     },
     "venta_sin_emision.exportarComprobantesCargados": {
       "estado": "CON_PANTALLA",
@@ -2912,10 +2924,8 @@
       "vence": "2027-03-05"
     },
     "venta_sin_emision.cobrosParaVincular": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "Lista de cobros de caja para elegir qué vincular (CVC-4a-2); el selector «Elegir cobros» es de CVC-3. El módulo sigue en desarrollo, sin permisos para nadie.",
-      "tramo": "CVC-3: pantallas de «Comprobantes de venta cargados» (controles y selector de cobros).",
-      "vence": "2027-03-05"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/ventas-cargadas/cargar"
     },
     "venta_sin_emision.listarPuntosDeVentaExternos": {
       "estado": "CON_PANTALLA",
