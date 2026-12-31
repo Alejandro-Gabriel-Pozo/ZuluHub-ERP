@@ -20,8 +20,34 @@ export function seCobraDe(saldo: string, estado: EstadoDelCobro): string | null 
   return seCobra.unidades > 0n ? importeATexto(seCobra) : null;
 }
 
-/** Lo que viaja al servidor: la estadía la agrega la página; ni sucursal, ni cliente, ni total. */
+/** Una ficha parecida para elegir, con lo que coincide ya dicho. */
+export type FichaParaElegir = Readonly<{
+  parteId: string;
+  nombre: string;
+  coincide: string;
+  /** Otra se lee igual y no hay dato que las separe: no se elige desde acá, se usa «Vincular cliente». */
+  indistinguible?: boolean;
+}>;
+
+export const FICHA_NUEVA = "NUEVA";
+
+/** Lo elegido vale solo mientras siga ofrecido; sin fichas parecidas no se elige nada (`undefined`), y sin elegir todavía, vacío. */
+export function fichaElegida(
+  parecidas: readonly FichaParaElegir[],
+  eleccion: string,
+): string | undefined {
+  if (parecidas.length === 0) return undefined;
+  const ofrecida = parecidas.some((f) => f.parteId === eleccion && f.indistinguible !== true);
+  return eleccion === FICHA_NUEVA || ofrecida ? eleccion : "";
+}
+
+/** Lo que viaja al servidor: la estadía la agrega la página; ni sucursal, ni total; del cliente, solo la ficha elegida entre las parecidas. */
 export const pedidoDelCobro = (
   cajaId: string,
   cobros: readonly Readonly<Record<string, unknown>>[],
-): Readonly<Record<string, unknown>> => ({ cajaId, cobros });
+  ficha: string | undefined,
+): Readonly<Record<string, unknown>> => ({
+  cajaId,
+  cobros,
+  ...(ficha === undefined ? {} : { ficha }),
+});
