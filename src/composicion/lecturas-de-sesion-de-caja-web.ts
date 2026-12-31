@@ -24,7 +24,8 @@ export type LineaEsperadaParaLaPantalla = Readonly<{
   medioNombre: string | null;
   cuentaDeCobroId: string | null;
   cuentaNombre: string | null;
-  esperado: ImporteJson;
+  /** `null`: conteo ciego sin confirmar (DEC-AUD-017). */
+  esperado: ImporteJson | null;
 }>;
 
 export type MovimientoParaLaPantalla = Readonly<{
@@ -117,6 +118,9 @@ export type ConteoParaLaPantalla = Readonly<{
   /** Los billetes que se cuentan, de mayor a menor, y la cantidad máxima de cada uno: lo dice el dominio, la pantalla no los repite. */
   denominaciones: readonly number[];
   cantidadMaximaDeBilletes: number;
+  conteoCiego: boolean;
+  /** Cuántos conteos se confirmaron en este cierre (conteo ciego). */
+  declaraciones: number;
 }>;
 
 type Lectura<D> = () => Promise<Resultado<D, unknown>>;
@@ -282,6 +286,8 @@ export function cargarElConteo(
       lineas: cierre.lineas.map((l) => ({ ...jsonDe(l), contarConBilletes: l.contarConBilletes })),
       denominaciones: DENOMINACIONES_DE_BILLETES,
       cantidadMaximaDeBilletes: CANTIDAD_MAXIMA_DE_BILLETES,
+      conteoCiego: cierre.conteoCiego,
+      declaraciones: cierre.declaraciones,
     }),
   );
 }

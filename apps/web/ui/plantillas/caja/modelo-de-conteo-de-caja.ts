@@ -28,7 +28,8 @@ type LineaDelConteo = Readonly<{
   medioNombre: string | null;
   cuentaDeCobroId: string | null;
   cuentaNombre: string | null;
-  esperado: ImporteJson;
+  /** `null`: conteo ciego sin confirmar. */
+  esperado: ImporteJson | null;
   /** El efectivo (`true`) se cuenta SIEMPRE por billetes y monedas y no admite «conforme». */
   contarConBilletes: boolean;
 }>;
@@ -39,6 +40,9 @@ export type ConteoDeLaCaja = Readonly<{
   /** Los billetes que se cuentan, de mayor a menor. */
   denominaciones: readonly number[];
   cantidadMaximaDeBilletes: number;
+  /** Conteo ciego (DEC-AUD-015): lo esperado recién se ve al confirmar el conteo. */
+  conteoCiego?: boolean | undefined;
+  declaraciones?: number | undefined;
 }>;
 
 /** Una línea de un medio que no es el efectivo (con su cuenta, si la tiene). */
@@ -49,12 +53,13 @@ export type FilaDeMedio = Readonly<{
   cuentaDeCobroId: string | null;
   titulo: string;
   cuenta: string | null;
-  esperado: string;
-  esperadoParaMostrar: string;
+  /** `null`: todavía no se puede ver. */
+  esperado: string | null;
+  esperadoParaMostrar: string | null;
 }>;
 
 export type VistaDelConteo = Readonly<{
-  efectivo: Readonly<{ esperado: string; esperadoParaMostrar: string }>;
+  efectivo: Readonly<{ esperado: string | null; esperadoParaMostrar: string | null }>;
   billetes: readonly Readonly<{ denominacion: number; etiqueta: string }>[];
   /** La regla de la cantidad de billetes: entera, hasta el tope del dominio. */
   reglaDeBilletes: ReglaDeNumero;
@@ -90,14 +95,18 @@ export const reglaDeBilletes = (cantidadMaxima: number): ReglaDeNumero => ({
   enterosMaximos: String(cantidadMaxima).length,
 });
 
+const paraMostrar = (monto: string | null): string | null =>
+  monto === null ? null : formatearImporteSinCortes(monto);
+
 export function vistaDelConteo(c: ConteoDeLaCaja): VistaDelConteo {
-  const esperadoDelEfectivo = sumaDeImportes(
-    c.lineas.filter((l) => l.contarConBilletes).map((l) => l.esperado),
-  );
+  const delEfectivo = c.lineas.filter((l) => l.contarConBilletes);
+  const esperados = delEfectivo.flatMap((l) => (l.esperado === null ? [] : [l.esperado]));
+  const esperadoDelEfectivo =
+    esperados.length === delEfectivo.length ? sumaDeImportes(esperados) : null;
   return {
     efectivo: {
       esperado: esperadoDelEfectivo,
-      esperadoParaMostrar: formatearImporteSinCortes(esperadoDelEfectivo),
+      esperadoParaMostrar: paraMostrar(esperadoDelEfectivo),
     },
     billetes: c.denominaciones.map((d) => ({ denominacion: d, etiqueta: etiquetaDeBillete(d) })),
     reglaDeBilletes: reglaDeBilletes(c.cantidadMaximaDeBilletes),
@@ -109,8 +118,8 @@ export function vistaDelConteo(c: ConteoDeLaCaja): VistaDelConteo {
         cuentaDeCobroId: l.cuentaDeCobroId,
         titulo: rotuloDelMedio(l.medioTipo, l.medioNombre),
         cuenta: rotuloDeLaCuenta(l.medioTipo, l.cuentaNombre),
-        esperado: l.esperado.monto,
-        esperadoParaMostrar: formatearImporteSinCortes(l.esperado.monto),
+        esperado: l.esperado?.monto ?? null,
+        esperadoParaMostrar: paraMostrar(l.esperado?.monto ?? null),
       })),
   };
 }
@@ -159,9 +168,9 @@ export type DiferenciaParaMostrar = Readonly<{
 /** La diferencia del efectivo contra lo esperado (vacía mientras no se contó). */
 export function diferenciaDelEfectivo(
   total: string | null,
-  esperado: string,
+  esperado: string | null,
 ): DiferenciaParaMostrar {
-  const dif = diferenciaDe(total, esperado);
+  const dif = esperado === null ? null : diferenciaDe(total, esperado);
   return dif === null
     ? { texto: "", tono: null }
     : { texto: formatearImporteSinCortes(dif), tono: tonoDeLaDiferencia(dif) };
@@ -174,7 +183,8 @@ export function diferenciaDeUnMedio(
   conforme: boolean,
 ): DiferenciaParaMostrar {
   if (conforme) return { texto: texto({}, "caja.conforme"), tono: null };
-  const dif = contado === "" ? null : diferenciaDe(contado, fila.esperado);
+  const dif =
+    contado === "" || fila.esperado === null ? null : diferenciaDe(contado, fila.esperado);
   return dif === null
     ? { texto: texto({}, "caja.sin_declarar"), tono: null }
     : { texto: formatearImporteSinCortes(dif), tono: tonoDeLaDiferencia(dif) };
