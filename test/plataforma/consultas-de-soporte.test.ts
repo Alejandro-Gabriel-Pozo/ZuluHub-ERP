@@ -743,6 +743,7 @@ describe("verConfiguracion", () => {
         "comprobantes.descartar",
         "comprobantes.emitir",
         "comprobantes.emitir_manual",
+        "comprobantes.emitir_ventas_impagas",
         "comprobantes.quitar_factura_t",
         "comprobantes.reintentar",
         "comprobantes.ver",

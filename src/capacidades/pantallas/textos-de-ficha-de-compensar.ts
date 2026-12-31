@@ -11,6 +11,14 @@ const FUENTE: FuenteDeTexto = {
   donde: "arquitectura/decisiones/registro/DEC-CCL-024.json",
 };
 const MODELO = "textos-de-compensar.ts";
+const DEL_DUENO: FuenteDeTexto = {
+  decidio: "el dueño, 26/12/2026 (actas A-78 y A-79)",
+  donde: "arquitectura/decisiones/registro/DEC-FIS-150.json",
+};
+const DEL_ORQUESTADOR: FuenteDeTexto = {
+  decidio: "el orquestador, 31/12/2026, pendiente de OK del dueño",
+  donde: "arquitectura/decisiones/registro/DEC-FIS-151.json",
+};
 
 export const TEXTOS_DE_LA_FICHA_DE_COMPENSAR = {
   "cuenta_corriente.compensar.titulo": {
@@ -46,5 +54,17 @@ export const TEXTOS_DE_LA_FICHA_DE_COMPENSAR = {
   "cuenta_corriente.compensar.hechas": {
     usos: ["título de la lista de compensaciones hechas, con su «Anular»"],
     fuente: FUENTE,
+  },
+  "cuenta_corriente.compensar.facturar": {
+    usos: ["acceso a facturar la venta elegida que no tiene factura autorizada"],
+    fuente: DEL_ORQUESTADOR,
+  },
+  "cuenta_corriente.compensar.ver_comprobante": {
+    usos: ["acceso al comprobante que ARCA todavía no contestó"],
+    fuente: DEL_ORQUESTADOR,
+  },
+  "cuenta_corriente.compensar.pedile_que_la_facture": {
+    usos: ["aviso a quien compensa y no puede facturar esa venta"],
+    fuente: DEL_DUENO,
   },
 } as const satisfies Readonly<Partial<Record<ClaveDeTexto, TextoDeFicha>>>;
