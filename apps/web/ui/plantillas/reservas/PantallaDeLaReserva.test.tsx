@@ -233,6 +233,19 @@ describe("PantallaDeLaReserva", () => {
     expect(await violacionesDeAccesibilidad()).toEqual([]);
   });
 
+  it.each(["RESERVAS_DESHACER_CON_FACTURA", "RESERVAS_DESHACER_CON_COBRO"] as const)(
+    "el rechazo %s también lleva a la cuenta",
+    async (codigo) => {
+      const a = acciones({ error: errorDeCodigo(codigo) });
+      await render(pantalla({ ...TODAS, verCuenta: true }, a));
+      await userEvent.click(tarjeta("201").getByRole("button", { name: "Deshacer" }));
+      const ventana = page.getByRole("dialog");
+      await new Promise((listo) => setTimeout(listo, ESPERA_ANTES_DE_CONFIRMAR_MS + 100));
+      await userEvent.click(ventana.getByRole("button", { name: "Deshacer" }));
+      await expect.element(ventana.getByRole("link", { name: "Ver cuenta" })).toBeVisible();
+    },
+  );
+
   it("avisa las noches sin precio junto a «Registrar salida» y no la traba: un doble toque manda una sola", async () => {
     const a = acciones();
     const sinPrecio = (total: string | null): DatosDeLaReserva => ({

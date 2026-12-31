@@ -84,6 +84,13 @@ export function AccionesDeLaHabitacion({
   );
 }
 
+/** Lo que hay que anular antes está en la cuenta: la seña, la factura o lo cobrado al salir. */
+const RECHAZOS_QUE_SE_RESUELVEN_EN_LA_CUENTA: ReadonlySet<string> = new Set([
+  "RESERVAS_DESHACER_SENA",
+  "RESERVAS_DESHACER_CON_FACTURA",
+  "RESERVAS_DESHACER_CON_COBRO",
+]);
+
 /** «Deshacer · Habitación 101»: dice qué se deshace; el motivo se ofrece siempre y el servidor lo exige cuando lo deshecho no es propio (lo escrito se conserva). */
 function VentanaDeDeshacer({
   abrir,
@@ -112,7 +119,7 @@ function VentanaDeDeshacer({
       proposito="confirmar"
       esperarAntesDeConfirmar
       salidaDelRechazo={(codigo) =>
-        codigo === "RESERVAS_DESHACER_SENA" && cuenta !== undefined ? (
+        RECHAZOS_QUE_SE_RESUELVEN_EN_LA_CUENTA.has(codigo) && cuenta !== undefined ? (
           <EnlaceDeAccion variante="secundaria" href={cuenta.href}>
             {cuenta.texto}
           </EnlaceDeAccion>
