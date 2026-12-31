@@ -109,8 +109,8 @@ export function traducirErrorDeCobrar(error: unknown): unknown {
   // Con el día en cierre o cerrado: los dos avisos aprobados (CD-4), no el genérico.
   const delDia = codigoDeJornada(error);
   if (delDia !== null) return { codigo: delDia };
-  // Pasa el límite y no se confirmó ese exceso: la hoja vuelve a pedir el cliente y muestra el importe nuevo (no el genérico).
-  if (error === "LIMITE_SIN_CONFIRMAR") return SUPERA_EL_LIMITE;
+  // Pasa el límite (sin confirmar ese exceso, o sin la aprobación que pide el límite cero): la hoja vuelve a pedir el cliente y lo dice una sola vez, sin el genérico al lado.
+  if (error === "LIMITE_SIN_CONFIRMAR" || error === "EXCEDE_EL_LIMITE") return SUPERA_EL_LIMITE;
   if (error === "SIN_PERMISO_DE_CORTESIA") return rechazoDeCortesia();
   // La caja sin abrir o en cierre al cobrar, y el ticket ya anulado (DEC-PAN-122): cada uno dice qué hacer. El `cajaId` y la sesión del error no salen.
   const delCobro = motivoDeCobroCorregible(error);
