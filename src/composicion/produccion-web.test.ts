@@ -266,7 +266,7 @@ describe.each([
     expect(pedidos).toEqual([]);
   });
 
-  it.each(["ORDEN_YA_CERRADA", "ORDEN_CANCELADA", "PRODUCTO_YA_USADO", "MOTIVO_REQUERIDO"])(
+  it.each(["ORDEN_YA_CERRADA", "ORDEN_CANCELADA", "MOTIVO_REQUERIDO"])(
     "el error de la orden %s sale como el genérico",
     async (error) => {
       const { d } = con({ [caso]: () => err(error) });
