@@ -238,7 +238,7 @@ export function anularElMovimiento(
   d: DependenciasDeMovimientosWeb,
   contexto: ContextoOperativo,
   crudo: unknown,
-): Promise<Respuesta<Readonly<{ yaExistia: boolean }>>> {
+): Promise<Respuesta<Readonly<{ yaExistia: boolean; anulacionId: string; depositoId: string }>>> {
   return accionDeStock(
     d.respuesta,
     crudo,
@@ -249,6 +249,10 @@ export function anularElMovimiento(
         movimientoId: e.movimientoId,
         detalle: e.detalle ?? "",
       }),
-    (s) => ({ yaExistia: s.yaExistia }),
+    (s) => ({
+      yaExistia: s.yaExistia,
+      anulacionId: s.anulacionId,
+      depositoId: s.depositoId,
+    }),
   );
 }

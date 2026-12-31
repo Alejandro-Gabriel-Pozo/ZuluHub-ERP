@@ -1763,5 +1763,12 @@
       "decision": "DEC-RES-154"
     },
     "largoMaximo": 120
+  },
+  "reservas.error.senas_apagadas": {
+    "porDefecto": "El cobro de señas está apagado: se puede cobrar al salir, o pedile al gerente que lo encienda en Cuenta → Configuración.",
+    "largoMaximo": 160,
+    "fuente": {
+      "decision": "DEC-RES-155"
+    }
   }
 }

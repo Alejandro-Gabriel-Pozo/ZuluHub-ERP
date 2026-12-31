@@ -18,6 +18,8 @@ const formaDeCorregir = z
     version: entero,
     vence: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
     detalle: texto,
+    /** La persona vio «Este lote venció el…» y confirmó. */
+    confirmarVencido: z.enum(["", "1"]).optional(),
   })
   .strict();
 const formaDeReasignar = z
@@ -38,6 +40,7 @@ export type EntradaDeCorregirLoteWeb = Readonly<{
   version: number;
   vence: string;
   detalle: string;
+  confirmarVencido?: "" | "1" | undefined;
 }>;
 export type EntradaDeReasignarLoteWeb = Readonly<{
   clave: string;

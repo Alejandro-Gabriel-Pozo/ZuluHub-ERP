@@ -28,6 +28,9 @@ export const direccionDelPdf = (id: string): string => `${direccionDelDetalle(id
 export const direccionDeEmitir = (): string => `${RUTA_DEL_LISTADO}/emitir`;
 /** La lista de tickets cobrados pendientes de facturar. «pendientes» no es un uuid: no se confunde con el detalle de ningún comprobante. */
 export const direccionDePendientes = (): string => `${RUTA_DEL_LISTADO}/pendientes`;
+/** Facturar una seña cobrada: se llega desde su fila de Pendientes. */
+export const direccionDeFacturarLaSena = (estadiaId: string, cobroId: string): string =>
+  `${direccionDePendientes()}/sena?estadia=${encodeURIComponent(estadiaId)}&cobro=${encodeURIComponent(cobroId)}`;
 /** Emitir desde un ticket: su id es un uuid que sale de la consulta de ventas, nunca de un texto libre. */
 export const direccionDeEmitirDesdeUnTicket = (ticketId: string): string =>
   `${direccionDeEmitir()}/venta/${ticketId}`;

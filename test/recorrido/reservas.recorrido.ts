@@ -5,6 +5,7 @@ import { abrirAreaDelMenu } from "./apoyo/menu";
 import { HOST_DEL_RECORRIDO, armarMundoDelRecorrido, type MundoDelRecorrido } from "./apoyo/mundo";
 import { vigilar, violacionesGravesDeAxe, type Vigilante } from "./apoyo/vigilante";
 import { esperarLaAccion, otraPestana } from "./apoyo/accion";
+import { auditarPantallaChica } from "./apoyo/pantalla-chica";
 import { empresaId, personaId } from "../../src/primitivas/identificadores/marca";
 import { sumarDiasCiviles } from "../../src/primitivas/tiempo/fecha-civil";
 import { productoDeBase } from "../integracion/catalogo-apoyo";
@@ -1025,6 +1026,59 @@ describe.skipIf(base === null)("recorrido de tipos de habitación y habitaciones
     expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
     await pagina.getByRole("main").getByRole("link", { name: "Ver reserva" }).first().click();
     await pagina.waitForURL(/\/reservas\/reserva\?id=/);
+    expect(vigilante.tomar()).toEqual([]);
+  });
+
+  it("«Configuración»: desde Cuenta, sin el plan «Cobro de señas» no se puede encender; con el plan está encendido sin tocarlo, se apaga con DOBLE toque (UN cambio) y se vuelve a encender", async () => {
+    const cambios = () =>
+      contar("select count(*)::text as n from interruptor_de_empresa where empresa_id = $1", [
+        mundo.empresa,
+      ]);
+    await pagina.goto(`${mundo.url}/cuenta`);
+    await pagina.getByRole("link", { name: "Configuración", exact: true }).first().click();
+    await pagina.waitForURL(`${mundo.url}/configuracion`);
+    await pagina.waitForLoadState("networkidle");
+    const principal = pagina.getByRole("main");
+    await principal.getByText("Apagado", { exact: true }).waitFor();
+    expect(await principal.getByRole("button", { name: "Encender" }).isDisabled()).toBe(true);
+    await principal.getByText("Esta función no está incluida en el plan de la empresa.").waitFor();
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+
+    // La plataforma se la da a la empresa: rige sin que el negocio toque nada.
+    await mundo.mundo.dueno.query(
+      `insert into ajuste_de_perilla (tenant_id, empresa_id, perilla, numero, valor, vigente_desde, motivo, asignado_por, creado_en)
+       select tenant_id, id, 'cobro_de_senas', 1, '1', $2, 'prueba', 'prueba', $2 from empresa where id = $1`,
+      [mundo.empresa, "2020-01-01T00:00:00Z"],
+    );
+    await pagina.reload();
+    await pagina.waitForLoadState("networkidle");
+    await principal.getByText("Encendido", { exact: true }).waitFor();
+    const respuesta = pagina.waitForResponse((r) => r.request().method() === "POST");
+    await principal.getByRole("button", { name: "Apagar" }).dblclick();
+    await respuesta;
+    await principal.getByText("Apagado", { exact: true }).waitFor();
+    expect(await cambios()).toBe(1);
+
+    // Pasada la espera del doble toque, se vuelve a encender.
+    await pagina.waitForTimeout(700);
+    await principal.getByRole("button", { name: "Encender" }).click();
+    await principal.getByText("Encendido", { exact: true }).waitFor();
+    expect(await cambios()).toBe(2);
+
+    // En el celular, con 390 y 360 de ancho y con letra de 28: sin desplazamiento al costado, botones tocables y sin faltas de accesibilidad.
+    const antes = pagina.viewportSize();
+    for (const [ancho, letra] of [
+      [390, ""],
+      [360, ""],
+      [360, "28px"],
+    ] as const) {
+      await pagina.setViewportSize({ width: ancho, height: 800 });
+      await pagina.evaluate(`document.documentElement.style.fontSize = "${letra}"`);
+      expect(await auditarPantallaChica(pagina), `${ancho} ${letra}`).toEqual([]);
+      expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+    }
+    await pagina.evaluate('document.documentElement.style.fontSize = ""');
+    if (antes !== null) await pagina.setViewportSize(antes);
     expect(vigilante.tomar()).toEqual([]);
   });
 });
