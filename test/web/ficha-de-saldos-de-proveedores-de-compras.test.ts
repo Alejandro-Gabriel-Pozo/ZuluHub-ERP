@@ -35,7 +35,7 @@ describe("ficha de los saldos de proveedores de compras", () => {
       "utf8",
     );
     const claves = [...fuente.matchAll(/texto\(\{\}, "([^"]+)"\)/g)].map((m) => m[1] ?? "");
-    expect(claves.length).toBe(18);
+    expect(claves.length).toBe(19);
     for (const clave of claves) expect(Object.keys(FICHA.textos)).toContain(clave);
   });
 

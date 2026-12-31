@@ -188,10 +188,10 @@ export default async function PaginaDeLaFichaDelProveedor({
                     }}
                     textos={textosDeCuenta()}
                     recuperar={
-                      saldos !== null &&
-                      saldos.acciones.recuperar &&
-                      saldos.cuenta.creditosReintegrables.length > 0 ? (
+                      // Queda montada aunque no quede saldo: con la hoja abierta tras un rechazo, desmontarla parecería que se registró.
+                      saldos !== null && saldos.acciones.recuperar ? (
                         <HojaDeRecuperarSaldo
+                          ofrecida={saldos.cuenta.creditosReintegrables.length > 0}
                           accion={recuperarSaldoAccion.bind(
                             null,
                             ficha.parteId,

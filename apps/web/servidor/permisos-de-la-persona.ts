@@ -3,7 +3,7 @@ import "server-only";
  * Parte dedicada de `modulos.ts` (archivo central, ver su encabezado): La base común de las ofertas de botones: lee los permisos de la persona una vez por pedido (la única llamada a permisosDelActor de servidor/) y decide si una acción se ofrece y con qué motivo.
  */
 import { cache } from "react";
-import type { ErrorPublico } from "../../../src/capacidades/experiencia/respuesta";
+import type { ErrorPublico, Respuesta } from "../../../src/capacidades/experiencia/respuesta";
 import type { ContextoOperativo } from "../../../src/contexto/contexto";
 import { claveDelNombreDeLaAccion } from "../../../src/capacidades/vocabulario/nombre-de-la-accion";
 import { texto } from "../../../src/capacidades/vocabulario/vocabulario";
@@ -136,4 +136,18 @@ export async function errorConElPermisoQueFalta(
     clave: "error.sin_permiso_con_nombre",
     parametros: { permiso: texto({}, claveDelNombreDeLaAccion(falta) as ClaveDeTexto) },
   };
+}
+
+/** La respuesta tal cual si salió; si la rechazaron por permiso, con el nombre del que falta (DEC-PAN-138), también si se perdió con la pantalla abierta. */
+export async function diciendoElPermiso<D>(
+  contexto: ContextoOperativo,
+  respuesta: Respuesta<D>,
+  accion: ClaveAccion,
+): Promise<Respuesta<D>> {
+  return respuesta.ok
+    ? respuesta
+    : {
+        ...respuesta,
+        error: await errorConElPermisoQueFalta(contexto, respuesta.error, [accion]),
+      };
 }

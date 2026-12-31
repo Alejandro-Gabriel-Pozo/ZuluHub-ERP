@@ -23,7 +23,7 @@ import type { ResultadoDeReenviarPedido } from "../ui/plantillas/compras/pedidos
 import { web } from "./composicion";
 import { conLaEmpresa } from "./con-la-empresa";
 import { textoDe } from "./formularios-de-caja";
-import { permisosDeLaPersona } from "./permisos-de-la-persona";
+import { diciendoElPermiso, permisosDeLaPersona } from "./permisos-de-la-persona";
 import { dependenciasDeSesion } from "./sesion";
 
 /** «Pedidos de pago»: fina (ADR-015). La empresa y quién actúa salen de la SESIÓN; el pedido se liga con `.bind`; permiso, alcance y repetición los decide el servidor. Leer NO escribe. */
@@ -36,14 +36,18 @@ const dependencias: DependenciasDePedidosDePagoWeb = {
 export function cargarLosPedidosDePago(
   contexto: ContextoOperativo,
 ): Promise<Respuesta<readonly PedidoParaLaLista[]>> {
-  return listarLosPedidosDePago(dependencias, contexto);
+  return listarLosPedidosDePago(dependencias, contexto).then((r) =>
+    diciendoElPermiso(contexto, r, "pedidos_de_pago.ver"),
+  );
 }
 
 export function cargarElPedidoDePago(
   contexto: ContextoOperativo,
   pedidoId: string,
 ): Promise<Respuesta<PedidoParaLaFicha>> {
-  return fichaDelPedidoDePago(dependencias, contexto, pedidoId);
+  return fichaDelPedidoDePago(dependencias, contexto, pedidoId).then((r) =>
+    diciendoElPermiso(contexto, r, "pedidos_de_pago.ver"),
+  );
 }
 
 /** Si se ofrecen «Anular» y «Cerrar pedido» (la misma acción, DEC-COM-205). Solo ayuda para mostrar. */
@@ -55,8 +59,12 @@ export async function puedeAnularPedidos(contexto: ContextoOperativo): Promise<b
 export async function cerrarElPedidoDesdeSuFicha(
   pedidoId: string,
 ): Promise<ResultadoDeCerrarPedido> {
-  const r = await conLaEmpresa((contexto) =>
-    cerrarElPedidoDePago(dependencias, contexto, { pedidoId }),
+  const r = await conLaEmpresa(async (contexto) =>
+    diciendoElPermiso(
+      contexto,
+      await cerrarElPedidoDePago(dependencias, contexto, { pedidoId }),
+      "pedidos_de_pago.anular",
+    ),
   );
   if (!r.ok) return { error: r.error };
   revalidatePath(rutaDelPedidoDePago(pedidoId));
@@ -67,11 +75,15 @@ export async function anularElPedidoDesdeSuFicha(
   pedidoId: string,
   datos: FormData,
 ): Promise<ResultadoDeAnularPedido> {
-  const r = await conLaEmpresa((contexto) =>
-    anularElPedidoDePago(
-      { casosDeUso: web.casosDeUsoDeCompras, respuesta: dependenciasDeSesion.respuesta },
+  const r = await conLaEmpresa(async (contexto) =>
+    diciendoElPermiso(
       contexto,
-      { pedidoId, motivo: textoDe(datos, "motivo") },
+      await anularElPedidoDePago(
+        { casosDeUso: web.casosDeUsoDeCompras, respuesta: dependenciasDeSesion.respuesta },
+        contexto,
+        { pedidoId, motivo: textoDe(datos, "motivo") },
+      ),
+      "pedidos_de_pago.anular",
     ),
   );
   return r.ok
@@ -89,8 +101,12 @@ export async function reenviarElPedidoDesdeSuFicha(
   pedidoId: string,
   numeroRebotado: number,
 ): Promise<ResultadoDeReenviarPedido> {
-  const r = await conLaEmpresa((contexto) =>
-    reenviarElPedidoDePago(dependencias, contexto, { pedidoId, numeroRebotado }),
+  const r = await conLaEmpresa(async (contexto) =>
+    diciendoElPermiso(
+      contexto,
+      await reenviarElPedidoDePago(dependencias, contexto, { pedidoId, numeroRebotado }),
+      "pedidos_de_pago.enviar",
+    ),
   );
   if (!r.ok) return { error: r.error };
   revalidatePath(rutaDelPedidoDePago(pedidoId));
@@ -106,8 +122,12 @@ export async function puedeEnviarLosDatos(contexto: ContextoOperativo): Promise<
 export async function enviarLosDatosDesdeSuFicha(
   pedidoId: string,
 ): Promise<ResultadoDeReenviarPedido> {
-  const r = await conLaEmpresa((contexto) =>
-    enviarLosDatosDeTransferencia(dependencias, contexto, { pedidoId }),
+  const r = await conLaEmpresa(async (contexto) =>
+    diciendoElPermiso(
+      contexto,
+      await enviarLosDatosDeTransferencia(dependencias, contexto, { pedidoId }),
+      "cuentas_bancarias.gestionar",
+    ),
   );
   if (!r.ok) return { error: r.error };
   revalidatePath(rutaDelPedidoDePago(pedidoId));
@@ -118,8 +138,12 @@ export async function reintentarElAvisoDesdeSuFicha(
   pedidoId: string,
   avisoId: string,
 ): Promise<ResultadoDeReenviarPedido> {
-  const r = await conLaEmpresa((contexto) =>
-    reintentarElAviso(dependencias, contexto, { avisoId }),
+  const r = await conLaEmpresa(async (contexto) =>
+    diciendoElPermiso(
+      contexto,
+      await reintentarElAviso(dependencias, contexto, { avisoId }),
+      "pedidos_de_pago.enviar",
+    ),
   );
   if (!r.ok) return { error: r.error };
   revalidatePath(rutaDelPedidoDePago(pedidoId));
@@ -129,8 +153,12 @@ export async function reintentarElAvisoDesdeSuFicha(
 export async function marcarPorOtroMedioDesdeSuFicha(
   pedidoId: string,
 ): Promise<ResultadoDeReenviarPedido> {
-  const r = await conLaEmpresa((contexto) =>
-    marcarElPedidoPorOtroMedio(dependencias, contexto, { pedidoId }),
+  const r = await conLaEmpresa(async (contexto) =>
+    diciendoElPermiso(
+      contexto,
+      await marcarElPedidoPorOtroMedio(dependencias, contexto, { pedidoId }),
+      "pedidos_de_pago.enviar",
+    ),
   );
   if (!r.ok) return { error: r.error };
   revalidatePath(rutaDelPedidoDePago(pedidoId));
