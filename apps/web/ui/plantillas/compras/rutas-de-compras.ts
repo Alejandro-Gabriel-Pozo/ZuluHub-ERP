@@ -13,6 +13,8 @@ export const RUTA_DE_RUBROS_DE_GASTO = `${RUTA_DE_COMPRAS}/rubros-de-gasto`;
 export const RUTA_DE_PEDIDOS_DE_PAGO = `${RUTA_DE_COMPRAS}/pedidos-de-pago`;
 export const rutaDelPedidoDePago = (pedidoId: string): string =>
   `${RUTA_DE_PEDIDOS_DE_PAGO}/${encodeURIComponent(pedidoId)}`;
+export const rutaDelPdfDelPedido = (pedidoId: string): string =>
+  `${rutaDelPedidoDePago(pedidoId)}/pdf`;
 export const RUTA_DEL_DESTINATARIO_DE_PEDIDOS = `${RUTA_DE_COMPRAS}/pedidos-de-pago/destinatario`;
 export const RUTA_DE_RESPUESTAS_DE_PEDIDOS = `${RUTA_DE_COMPRAS}/pedidos-de-pago/respuestas`;
 export const RUTA_DE_GASTOS = `${RUTA_DE_COMPRAS}/gastos`;

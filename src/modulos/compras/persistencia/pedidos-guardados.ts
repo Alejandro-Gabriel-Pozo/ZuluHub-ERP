@@ -19,7 +19,8 @@ export type PedidoGuardado = Readonly<{
   numero: number | null;
   proveedorId: string;
   nota: string | null;
-  destinatario: string;
+  /** `null` = se armó sin mandarlo por correo (0336). */
+  destinatario: string | null;
   /** El secreto de la dirección de respuesta: solo lo lee el trabajo que arma el mail. Nunca va a una pantalla, a un registro ni a la auditoría. */
   tokenDeRespuesta: string | null;
   total: string;
@@ -34,7 +35,8 @@ export type PedidoGuardado = Readonly<{
 export type PedidoNuevo = Readonly<{
   proveedorId: string;
   nota: string | null;
-  destinatario: string;
+  /** `null` = se armó sin mandarlo por correo (0336). */
+  destinatario: string | null;
   tokenDeRespuesta: string;
   total: string;
   claveDeIdempotencia: string;
