@@ -51,6 +51,8 @@ export type TxDeConsultasDeStock = RepositoriosDeStock &
     autorizacion: CargaDeAutorizacion;
     /** E6: la jornada de cada sucursal (zona y corte) para decidir lo vencido y lo disponible de los lotes. */
     sucursales: Pick<RepositorioDeSucursales, "jornadaDe">;
+    /** La perilla `lotes`: apagada, los formularios no piden lote. */
+    derechos: Pick<LecturaDeDerechosDeUso, "deLaEmpresa">;
   }>;
 
 export type DependenciasDeConsultasDeStock = Readonly<{
