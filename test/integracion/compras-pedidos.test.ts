@@ -1,4 +1,12 @@
 import { createHash } from "node:crypto";
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
+import { sql } from "kysely";
+import pg from "pg";
+import { ok } from "../../src/primitivas/resultado/resultado";
+import { crearBaseAparte } from "./entorno";
+import { CARPETA_DE_MIGRACIONES } from "./marcas-apoyo";
+import { reaplicarMigraciones } from "./reaplicar-migraciones";
 import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
 import { crearLibroDeProveedores } from "../../src/composicion/libro-de-proveedores";
 import { CATALOGO_DE_MODULOS } from "../../src/capacidades/modulos/catalogo";
@@ -162,6 +170,87 @@ describe.skipIf(base === null)("compras: pedido de pago a Administración", () =
       "enviar_pedido_de_pago",
     ]);
 
+  it("0336: sin destinatario o sin correo el pedido se arma igual, sin destinatario y sin trabajo de correo", async () => {
+    const m = await armarMundo(c);
+    const factura = await gastoDe(c, m, "10000.00", "12100.00");
+    const armado = valorDe(await enviar(m, [{ comprobanteId: factura, importe: "100.00" }]));
+    expect(armado.pedidos).toHaveLength(1);
+    const { m: otro, factura: suya } = await listo();
+    valorDe(
+      await enviar(otro, [{ comprobanteId: suya, importe: "100.00" }], undefined, {
+        sinCorreo: true,
+      }),
+    );
+    for (const mundo of [m, otro]) {
+      expect(await pedidos(mundo, "destinatario is null")).toBe(1);
+      expect(await trabajos(mundo)).toBe(0);
+    }
+  });
+
+  it("0336: marcar enviado por otro medio dos veces (también a la vez) deja una marca y una auditoría; solo lo que el sistema no manda, sin anular y de la empresa", async () => {
+    const m = await armarMundo(c);
+    const factura = await gastoDe(c, m, "10000.00", "12100.00");
+    const pedidoId = valorDe(await enviar(m, [{ comprobanteId: factura, importe: "100.00" }]))
+      .pedidos[0]?.pedidoId as string;
+    const marcar = (quien = m.e.gerente, id = pedidoId) =>
+      c.casos.marcarPedidoPorOtroMedio(quien, { pedidoId: id });
+    const marcas = () =>
+      c.contar("select count(*) as n from envio_por_otro_medio where empresa_id = $1", [
+        m.e.empresa,
+      ]);
+    expect(codigoDe(await marcar(m.e.operador))).toBe("SIN_PERMISO");
+    const ajeno = await armarMundo(c);
+    expect(codigoDe(await marcar(ajeno.e.gerente))).toBe("PEDIDO_DE_PAGO_NO_ENCONTRADO");
+    expect(await marcas()).toBe(0);
+    c.armarBarrera(2);
+    let rs;
+    try {
+      rs = await Promise.all([marcar(), marcar(m.e.administrador)]);
+    } finally {
+      c.soltarBarrera();
+    }
+    expect(rs.map((r) => valorDe(r).yaExistia).sort()).toEqual([false, true]);
+    expect(valorDe(await marcar()).yaExistia).toBe(true);
+    expect(await marcas()).toBe(1);
+    expect(await c.auditoria(m.e.empresa, "PEDIDO_DE_PAGO_ENVIADO_POR_OTRO_MEDIO")).toHaveLength(1);
+
+    // Uno que está en la cola del correo no se marca: todavía puede salir.
+    const { m: conCorreo, factura: suya } = await listo();
+    const enCola = valorDe(await enviar(conCorreo, [{ comprobanteId: suya, importe: "100.00" }]))
+      .pedidos[0]?.pedidoId as string;
+    expect(codigoDe(await marcar(conCorreo.e.gerente, enCola))).toBe("PEDIDO_DE_PAGO_INVALIDO");
+    // Ni uno anulado.
+    const factura2 = await gastoDe(c, m, "10000.00", "12100.00");
+    const anulado = valorDe(await enviar(m, [{ comprobanteId: factura2, importe: "100.00" }]))
+      .pedidos[0]?.pedidoId as string;
+    valorDe(
+      await c.casos.anularPedidoDePago(m.e.gerente, { pedidoId: anulado, motivo: "Mal armado" }),
+    );
+    expect(codigoDe(await marcar(m.e.gerente, anulado))).toBe("PEDIDO_DE_PAGO_YA_ANULADO");
+    expect(await marcas()).toBe(1);
+  });
+
+  it("0336: el texto para descargar lo lee solo quien pide pagos de esa empresa, sin escribir, y no sale de un pedido anulado", async () => {
+    const m = await armarMundo(c);
+    const factura = await gastoDe(c, m, "10000.00", "12100.00");
+    const pedidoId = valorDe(await enviar(m, [{ comprobanteId: factura, importe: "100.00" }]))
+      .pedidos[0]?.pedidoId as string;
+    const leer = (quien = m.e.gerente) => c.casos.leerPedidoParaDescargar(quien, { pedidoId });
+    const texto = valorDe(await leer()).texto;
+    expect(texto).toContain("PP-000001");
+    expect(texto).toContain("$ 100,00");
+    // Bajado no hay adjuntos ni correo que responder.
+    expect(texto).not.toContain("respondé este correo");
+    expect(texto).not.toMatch(/adjunt/i);
+    expect(valorDe(await leer(m.e.administrador)).texto).toBe(texto);
+    expect(codigoDe(await leer(m.e.operador))).toBe("SIN_PERMISO");
+    const ajeno = await armarMundo(c);
+    expect(codigoDe(await leer(ajeno.e.gerente))).toBe("PEDIDO_DE_PAGO_NO_ENCONTRADO");
+    expect(await trabajos(m)).toBe(0);
+    valorDe(await c.casos.anularPedidoDePago(m.e.gerente, { pedidoId, motivo: "Mal armado" }));
+    expect(codigoDe(await leer())).toBe("PEDIDO_DE_PAGO_NO_ENCONTRADO");
+  });
+
   it("I2: enviar el mismo pedido dos veces (misma clave, también a la vez) deja un pedido, un trabajo y una auditoría y devuelve yaExistia; con otro contenido, PEDIDO_DE_PAGO_CLAVE_REUTILIZADA", async () => {
     const { m, factura } = await listo();
     const clave = nuevoId().replaceAll("-", "");
@@ -212,7 +301,7 @@ describe.skipIf(base === null)("compras: pedido de pago a Administración", () =
     expect(await trabajos(m)).toBe(1);
   });
 
-  it("pedir más de lo que se debe, una factura de otra empresa, un importe inválido o sin destinatario se rechaza sin escribir", async () => {
+  it("pedir más de lo que se debe, una factura de otra empresa, un importe inválido se rechaza sin escribir", async () => {
     const { m, factura } = await listo();
     const otro = await listo();
     expect(codigoDe(await enviar(m, [{ comprobanteId: factura, importe: "12100.01" }]))).toBe(
@@ -228,14 +317,7 @@ describe.skipIf(base === null)("compras: pedido de pago a Administración", () =
     expect(codigoDe(await enviar(m, [{ comprobanteId: otro.factura, importe: "10.00" }]))).toBe(
       "COMPROBANTE_NO_ENCONTRADO",
     );
-    // Sin destinatario configurado.
-    const sin = await armarMundo(c);
-    const f = await gastoDe(c, sin, "1000.00", "1210.00");
-    expect(codigoDe(await enviar(sin, [{ comprobanteId: f, importe: "10.00" }]))).toBe(
-      "DESTINATARIO_NO_CONFIGURADO",
-    );
     expect(await pedidos(m)).toBe(0);
-    expect(await pedidos(sin)).toBe(0);
     expect(await trabajos(m)).toBe(0);
   });
 
@@ -511,10 +593,136 @@ describe.skipIf(base === null)("compras: pedido de pago a Administración", () =
       return { m, factura, pedidoId: p?.pedidoId ?? "" };
     };
     const envios = (m: MundoDePagos) =>
-      c.dueno.query(
+      c.dueno.query<{ resultado: string; message_id: string | null; motivo: string | null }>(
         "select resultado, message_id, motivo from envio_de_pedido where empresa_id = $1 order by intento",
         [m.e.empresa],
       );
+
+    const marcar = (m: MundoDePagos, pedidoId: string) =>
+      c.casos.marcarPedidoPorOtroMedio(m.e.gerente, { pedidoId });
+    const filaDeEnvio = (m: MundoDePagos, pedidoId: string, resultado: string) =>
+      c.dueno.query(
+        "insert into envio_de_pedido (empresa_id, pedido_id, intento, resultado, motivo) values ($1, $2, 1, $3, 'prueba')",
+        [m.e.empresa, pedidoId, resultado],
+      );
+
+    it("0336: tras un fallo definitivo se marca, y el trabajo que corra después no manda ningún correo", async () => {
+      const { m, pedidoId } = await nuevoPedido();
+      expect(codigoDe(await marcar(m, pedidoId))).toBe("PEDIDO_DE_PAGO_INVALIDO");
+      await filaDeEnvio(m, pedidoId, "FALLO_DEFINITIVO");
+      expect(valorDe(await marcar(m, pedidoId)).yaExistia).toBe(false);
+      const correo = crearCorreoFalso();
+      expect((await manejadorCon(correo)(trabajoDe(m, pedidoId), ahora)).tipo).toBe("HECHO");
+      expect(correo.enviados()).toHaveLength(0);
+      expect((await envios(m)).rows.filter((e) => e.resultado === "ENVIADO")).toHaveLength(0);
+    });
+
+    it("0336: un reenvío pedido y todavía sin fila de envío impide marcar, en el caso de uso y en la base", async () => {
+      const { m, pedidoId } = await nuevoPedido();
+      await filaDeEnvio(m, pedidoId, "FALLO_DEFINITIVO");
+      // El reenvío encolado, puesto a mano sin sus disparadores: solo importa que existe y no tiene fila de envío.
+      await c.dueno.query("begin");
+      await c.dueno.query("set local session_replication_role = replica");
+      await c.dueno.query(
+        "insert into reenvio_de_pedido (empresa_id, pedido_id, numero_de_envio, motivo, destinatario, pedido_por) values ($1, $2, 2, 'REBOTE', 'administracion@hotel.com', $3)",
+        [m.e.empresa, pedidoId, m.e.personaDelGerente],
+      );
+      await c.dueno.query("commit");
+      expect(codigoDe(await marcar(m, pedidoId))).toBe("PEDIDO_DE_PAGO_INVALIDO");
+      const directo = await c.dependencias.transacciones.ejecutar(
+        { contexto: m.e.gerente },
+        async (tx) => {
+          await tx.pedidosDePago.anotarOtroMedio(
+            comoEmpresaId(m.e.empresa),
+            pedidoId,
+            m.e.gerente.personaId as NonNullable<typeof m.e.gerente.personaId>,
+          );
+          return ok(null);
+        },
+      );
+      expect(JSON.stringify(directo)).toContain("envio_por_otro_medio_sin_correo_ck");
+    });
+
+    it("0336: marcar y anular a la vez deja un solo espejo y a lo sumo una marca, sin error suelto", async () => {
+      const m = await armarMundo(c);
+      const factura = await gastoDe(c, m, "10000.00", "12100.00");
+      const pedidoId = valorDe(await enviar(m, [{ comprobanteId: factura, importe: "100.00" }]))
+        .pedidos[0]?.pedidoId as string;
+      c.armarBarrera(2);
+      let rs;
+      try {
+        rs = await Promise.all([
+          marcar(m, pedidoId),
+          c.casos.anularPedidoDePago(m.e.administrador, { pedidoId, motivo: "Mal armado" }),
+        ]);
+      } finally {
+        c.soltarBarrera();
+      }
+      const [marca, anulacion] = rs;
+      expect(codigoDe(anulacion)).toBe("ok");
+      if (!marca.ok) expect(codigoDe(marca)).toBe("PEDIDO_DE_PAGO_YA_ANULADO");
+      expect(await pedidos(m, "anula_a is not null")).toBe(1);
+    });
+
+    it("0336: con el rol de la aplicación la marca no se cambia ni se borra, no vale con otra persona ni con un pedido de otra empresa", async () => {
+      const m = await armarMundo(c);
+      const factura = await gastoDe(c, m, "10000.00", "12100.00");
+      const pedidoId = valorDe(await enviar(m, [{ comprobanteId: factura, importe: "100.00" }]))
+        .pedidos[0]?.pedidoId as string;
+      valorDe(await marcar(m, pedidoId));
+      const comoLaApp = async (quien: MundoDePagos, orden: ReturnType<typeof sql>) =>
+        JSON.stringify(
+          await c.dependencias.transacciones.ejecutar({ contexto: quien.e.gerente }, async (tx) => {
+            await orden.execute(tx.db);
+            return ok(null);
+          }),
+        );
+      expect(
+        await comoLaApp(m, sql`update envio_por_otro_medio set registrado_en = now()`),
+      ).toContain('"ok":false');
+      expect(await comoLaApp(m, sql`delete from envio_por_otro_medio`)).toContain('"ok":false');
+      const otra = await armarMundo(c);
+      expect(
+        await comoLaApp(
+          otra,
+          sql`insert into envio_por_otro_medio (empresa_id, pedido_id, registrado_por) values (${otra.e.empresa}, ${pedidoId}, ${otra.e.personaDelGerente})`,
+        ),
+      ).toContain('"ok":false');
+      expect(
+        await comoLaApp(
+          m,
+          sql`insert into envio_por_otro_medio (empresa_id, pedido_id, registrado_por) values (${m.e.empresa}, ${pedidoId}, ${otra.e.personaDelGerente})`,
+        ),
+      ).toContain('"ok":false');
+      expect(
+        await c.contar("select count(*) as n from envio_por_otro_medio where empresa_id = $1", [
+          m.e.empresa,
+        ]),
+      ).toBe(1);
+    });
+
+    it("0336: la reversión FRENA con datos guardados; en una base limpia deshace, se puede repetir y vuelve a aplicarse", async () => {
+      const reversion = await readFile(
+        join(CARPETA_DE_MIGRACIONES, "reversiones/0336_revertir_pedido_sin_correo.sql"),
+        "utf8",
+      );
+      // Con las filas que dejaron las pruebas anteriores de este archivo.
+      await expect(c.dueno.query(reversion)).rejects.toThrow(/no se revierte 0336/);
+      const aparte = await crearBaseAparte(base as NonNullable<typeof base>);
+      try {
+        const limpio = new pg.Client({ connectionString: aparte.base.dueno });
+        await limpio.connect();
+        try {
+          await limpio.query(reversion);
+          await limpio.query(reversion);
+        } finally {
+          await limpio.end();
+        }
+        await reaplicarMigraciones(aparte.base.dueno, CARPETA_DE_MIGRACIONES);
+      } finally {
+        await aparte.destruir();
+      }
+    });
 
     it("manda UN correo con el texto del pedido; repetir el trabajo (también a la vez) no manda otro ni registra otro ENVIADO", async () => {
       const { m, pedidoId } = await nuevoPedido();

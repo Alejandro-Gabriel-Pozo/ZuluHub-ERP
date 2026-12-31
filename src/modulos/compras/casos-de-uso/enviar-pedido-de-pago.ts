@@ -40,6 +40,8 @@ export type EntradaDeEnviarPedido = Readonly<{
   facturas: readonly Readonly<{ comprobanteId: string; importe: string }>[];
   /** Los proveedores cuyo pedido sale SIN archivos porque la persona lo eligió (dueño: cuando pasan el tope del correo). */
   sinArchivosDe?: readonly string[] | undefined;
+  /** Lo pone el SERVIDOR cuando no hay correo o recepción configurados (nunca el navegador): el pedido se arma y no se manda (DEC-COM-276). */
+  sinCorreo?: boolean | undefined;
 }>;
 export type PedidoCreado = Readonly<{
   pedidoId: string;
@@ -47,6 +49,8 @@ export type PedidoCreado = Readonly<{
   proveedorId: string;
   total: string;
   yaExistia: boolean;
+  /** `false`: se armó sin mandarlo (sin correo o sin destinatario). */
+  porCorreo: boolean;
 }>;
 export type SalidaDeEnviarPedido = Readonly<{ pedidos: readonly PedidoCreado[] }>;
 
@@ -149,10 +153,12 @@ export function armarEnviarPedidoDePago(dependencias: DependenciasDeCompras) {
                 proveedorId,
                 total: previo.total,
                 yaExistia: true,
+                porCorreo: previo.destinatario !== null,
               });
               continue;
             }
-            if (destinatario === null) return err("DESTINATARIO_NO_CONFIGURADO");
+            // Sin destinatario o sin correo no sale ningún mail: se guarda sin destinatario, que es como se sabe que no se mandó.
+            const para = entrada.sinCorreo === true ? null : (destinatario?.direccion ?? null);
             const abiertos = await dependencias.libroDeProveedores.cargosAbiertosDelProveedor(
               tx,
               contexto,
@@ -195,7 +201,7 @@ export function armarEnviarPedidoDePago(dependencias: DependenciasDeCompras) {
             const creado = await tx.pedidosDePago.insertar(empresaId, {
               proveedorId,
               nota,
-              destinatario: destinatario.direccion,
+              destinatario: para,
               tokenDeRespuesta: generarToken(),
               total: textoDeImporte(total),
               claveDeIdempotencia: clave,
@@ -204,12 +210,14 @@ export function armarEnviarPedidoDePago(dependencias: DependenciasDeCompras) {
               lineas,
               archivos: [...archivos.values()],
             });
-            await tx.trabajos.encolar({
-              empresaId,
-              tipo: TRABAJO_ENVIAR_PEDIDO_DE_PAGO,
-              datos: { pedidoId: creado.id },
-              claveDeIdempotencia: claveDelEnvioDelPedido(creado.id),
-            });
+            if (para !== null) {
+              await tx.trabajos.encolar({
+                empresaId,
+                tipo: TRABAJO_ENVIAR_PEDIDO_DE_PAGO,
+                datos: { pedidoId: creado.id },
+                claveDeIdempotencia: claveDelEnvioDelPedido(creado.id),
+              });
+            }
             await tx.auditoria.registrar({
               empresaId,
               actorPersonaId: persona,
@@ -223,6 +231,7 @@ export function armarEnviarPedidoDePago(dependencias: DependenciasDeCompras) {
                 facturas: lineas.length,
                 archivos: archivos.size,
                 ...(sinArchivos ? { sinArchivosPorEleccion: true } : {}),
+                ...(para === null ? { sinCorreo: true } : {}),
               },
             });
             creados.push({
@@ -231,6 +240,7 @@ export function armarEnviarPedidoDePago(dependencias: DependenciasDeCompras) {
               proveedorId,
               total: textoDeImporte(total),
               yaExistia: false,
+              porCorreo: para !== null,
             });
           }
           return ok({ pedidos: creados });

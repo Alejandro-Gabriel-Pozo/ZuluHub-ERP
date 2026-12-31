@@ -100,6 +100,7 @@ export const FICHA_DE_CUENTA_DE_ESTADIA = {
     "reservas.sena.dejado_a_favor": de(A_CONFIRMAR),
     "reservas.error.sena_supera": de(A_CONFIRMAR),
     "reservas.error.sena_cambio": de(A_CONFIRMAR),
+    "reservas.error.senas_apagadas": de(A_CONFIRMAR),
     "ventas.cobro.importe": de(YA_APROBADO),
     "fiscal.pantalla.emitir_titulo": de(YA_APROBADO),
     "fiscal.pantalla.aviso_no_suma_deuda": de({

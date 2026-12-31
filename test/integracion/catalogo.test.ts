@@ -105,6 +105,7 @@ const TABLAS_DE_NEGOCIO = [
   "pedido_de_pago_factura", // 0196
   "pedido_de_pago_archivo", // 0196
   "envio_de_pedido", // 0196
+  "envio_por_otro_medio", // 0336
   "respuesta_de_pedido", // 0206
   "cierre_de_pedido", // 0207
   "correo_sin_pedido", // 0280
@@ -336,6 +337,7 @@ const TABLAS_DE_NEGOCIO = [
   "devolucion_de_cobro_de_reserva", // 0310
   "resolucion_de_sena", // 0312
   "anulacion_de_resolucion_de_sena", // 0312
+  "interruptor_de_empresa", // 0322
   "politica_de_cancelacion", // 0313
   "tramo_de_cancelacion", // 0313
   "bloqueo", // 0172
@@ -387,6 +389,9 @@ const RESTRICCIONES_DE_DISPARADORES = [
   "empresa_zona_horaria_ck",
   "tenant_instalacion_single",
   "sucursal_ultima_activa", // 0005
+  "interruptor_de_empresa_persona_del_contexto", // 0322
+  "interruptor_de_empresa_momento", // 0322
+  "interruptor_de_empresa_numero_invalido", // 0322
   "tenant_marca_inmutable", // 0007
 ];
 
@@ -770,6 +775,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "devolucion_de_cobro_de_reserva:SELECT", // 0310
           "resolucion_de_sena:SELECT", // 0312
           "anulacion_de_resolucion_de_sena:SELECT", // 0312
+          "interruptor_de_empresa:SELECT", // 0322
           "politica_de_cancelacion:SELECT", // 0313
           "tramo_de_cancelacion:SELECT", // 0313
           "bloqueo:SELECT", // 0172
@@ -852,6 +858,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "pedido_de_pago_factura:SELECT", // 0196
           "pedido_de_pago_archivo:SELECT", // 0196
           "envio_de_pedido:SELECT", // 0196
+          "envio_por_otro_medio:SELECT", // 0336
           "respuesta_de_pedido:SELECT", // 0206
           "cierre_de_pedido:SELECT", // 0207
           "correo_sin_pedido:SELECT", // 0280
@@ -2351,6 +2358,9 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
         "reenvio_de_pedido.motivo",
         "reenvio_de_pedido.destinatario",
         "reenvio_de_pedido.pedido_por",
+        "envio_por_otro_medio.empresa_id", // 0336
+        "envio_por_otro_medio.pedido_id", // 0336
+        "envio_por_otro_medio.registrado_por", // 0336
         "envio_de_pedido.numero_de_envio",
         "aviso_de_cambio.empresa_id",
         "aviso_de_cambio.pedido_id",
@@ -3187,6 +3197,10 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
             "anulado_por",
             "anulado_en",
           ].map((c) => `anulacion_de_resolucion_de_sena.${c}`),
+          // 0322: lo que el negocio enciende o apaga
+          ...["id", "empresa_id", "clave", "numero", "encendido", "cambiado_por"].map(
+            (c) => `interruptor_de_empresa.${c}`,
+          ),
           ...["id", "empresa_id", "sucursal_id", "texto", "creada_por"].map(
             (c) => `politica_de_cancelacion.${c}`,
           ),
@@ -5001,11 +5015,11 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
     it("toda restricción de las tablas de un módulo tiene su traducción declarada, y no sobra ninguna", async () => {
       const restricciones = await filas<{ nombre: string }>(
         `select conname as nombre from pg_constraint
-         where conrelid = any(array['public.tenant','public.empresa','public.sucursal']::regclass[])
+         where conrelid = any(array['public.tenant','public.empresa','public.sucursal','public.interruptor_de_empresa']::regclass[])
            and contype in ('p', 'u', 'c', 'f', 'x')
          union
          select indexname as nombre from pg_indexes
-         where schemaname = 'public' and tablename in ('tenant', 'empresa', 'sucursal')
+         where schemaname = 'public' and tablename in ('tenant', 'empresa', 'sucursal', 'interruptor_de_empresa')
            and indexdef like 'CREATE UNIQUE INDEX%' and indexname not like '%pkey' and indexname not like '%_key'`,
       );
       const declaradas = new Set([

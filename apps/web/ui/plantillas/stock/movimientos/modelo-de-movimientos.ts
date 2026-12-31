@@ -51,6 +51,7 @@ export type MovimientosDeLaComposicion = Readonly<{
     anulable: boolean;
   }>[];
   siguiente: string | null;
+  ocultos: readonly string[];
 }>;
 
 type TarjetaDeMovimiento = Readonly<{
@@ -73,6 +74,8 @@ export type VistaDeMovimientos = Readonly<{
   opciones: readonly Readonly<{ id: string; nombre: string; href: string; actual: boolean }>[];
   tarjetas: readonly TarjetaDeMovimiento[];
   hrefDeSiguiente: string | null;
+  /** Productos ocultos a los que volvió stock la anulación recién hecha. */
+  ocultos: readonly string[];
 }>;
 
 /** La cantidad ya formateada, con «+» si no es negativa (el «-» ya viene del texto). */
@@ -99,6 +102,7 @@ export function armarLosMovimientos(
   const rotulo = (tabla: Readonly<Record<string, ClaveDeTexto>>, codigo: string): string | null =>
     Object.hasOwn(tabla, codigo) ? textoDe(tabla[codigo] as ClaveDeTexto) : null;
   return {
+    ocultos: dato.ocultos,
     opciones: dato.depositos.map((d) => ({
       id: d.id,
       nombre: d.nombre,

@@ -8,7 +8,10 @@ import {
 import { legibleYTocable } from "../../pruebas/ayudas-de-emision";
 import { tocar, violacionesDeAccesibilidad } from "../../pruebas/ayudas";
 import type { AccionDeFormulario } from "../../patrones/FormularioDeAccion.cliente";
-import { FormularioDeFichaDeProducto } from "./FormularioDeFichaDeProducto.cliente";
+import {
+  FormularioDeFichaDeProducto,
+  type PropsDeFormularioDeFichaDeProducto,
+} from "./FormularioDeFichaDeProducto.cliente";
 import {
   armarLaFicha,
   type FichaArmada,
@@ -53,8 +56,8 @@ const formulario = (
   ficha: FichaArmada = armarLaFicha(FICHA),
   accion: AccionDeFormulario = ok,
   puedeGuardar = true,
-  controlDeStock: Readonly<{ marcada: boolean; puedeCambiar: boolean }> | null = null,
-  controlDeLote: Readonly<{ marcada: boolean; puedeCambiar: boolean }> | null = null,
+  controlDeStock: PropsDeFormularioDeFichaDeProducto["controlDeStock"] = null,
+  controlDeLote: PropsDeFormularioDeFichaDeProducto["controlDeLote"] = null,
 ) => (
   <FormularioDeFichaDeProducto
     ficha={ficha}
@@ -437,6 +440,29 @@ describe("FormularioDeFichaDeProducto", () => {
     await porLote().click();
     await guardar().click();
     await expect.poll(() => enviado?.get("controlarPorLote")).toBe("on");
+  });
+
+  it("una casilla apagada dice por qué, enlazado a la casilla, y axe no marca faltas", async () => {
+    const motivo = "No tenés permiso para hacer esto. Pedíselo a alguien con el permiso «X».";
+    await render(
+      formulario(
+        armarLaFicha(INSUMO),
+        ok,
+        true,
+        { marcada: true, puedeCambiar: false, motivo },
+        {
+          marcada: false,
+          puedeCambiar: false,
+          motivo,
+        },
+      ),
+    );
+    for (const nombre of ["Se controla el stock", "Controlar por lote"]) {
+      const elemento = page.getByRole("checkbox", { name: nombre });
+      await expect.element(elemento).toBeDisabled();
+      await expect.element(elemento).toHaveAccessibleDescription(motivo);
+    }
+    expect(await violacionesDeAccesibilidad()).toEqual([]);
   });
 
   it("«Se controla el stock»: sin control (null) no se dibuja; con control, va marcada o no según lo guardado", async () => {

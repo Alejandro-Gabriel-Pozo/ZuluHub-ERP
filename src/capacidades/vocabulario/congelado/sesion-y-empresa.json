@@ -167,6 +167,24 @@
   "cuenta.cerrando": {
     "porDefecto": "Cerrando sesión…"
   },
+  "configuracion.titulo": {
+    "porDefecto": "Configuración"
+  },
+  "configuracion.cobro_de_senas": {
+    "porDefecto": "Cobro de señas"
+  },
+  "configuracion.encendido": {
+    "porDefecto": "Encendido"
+  },
+  "configuracion.apagado": {
+    "porDefecto": "Apagado"
+  },
+  "configuracion.encender": {
+    "porDefecto": "Encender"
+  },
+  "configuracion.apagar": {
+    "porDefecto": "Apagar"
+  },
   "sucursal.etiqueta": {
     "porDefecto": "Sucursal"
   },
