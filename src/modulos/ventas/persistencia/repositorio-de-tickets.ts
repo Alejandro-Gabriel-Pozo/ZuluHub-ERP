@@ -163,7 +163,7 @@ type FilaDeTicket = Readonly<{
   emitido_por: string;
   emitido_en: Date;
   cargado_a_parte_id: string | null;
-  cargado_a_estadia_id: string | null;
+  cargado_a_renglon_de_reserva_id: string | null;
   version: number;
 }>;
 
@@ -181,7 +181,7 @@ function aTicket(f: FilaDeTicket): Ticket {
     emitidoPor: personaId(f.emitido_por),
     emitidoEn: f.emitido_en,
     cargadoAParteId: f.cargado_a_parte_id,
-    cargadoAEstadiaId: f.cargado_a_estadia_id,
+    cargadoAEstadiaId: f.cargado_a_renglon_de_reserva_id,
     version: f.version,
   };
 }
@@ -205,7 +205,7 @@ export function crearRepositorioDeTickets(db: Kysely<VentasDb>): RepositorioDeTi
         "emitido_por",
         "emitido_en",
         "cargado_a_parte_id",
-        "cargado_a_estadia_id",
+        "cargado_a_renglon_de_reserva_id",
         "version",
       ]);
 
@@ -244,7 +244,7 @@ export function crearRepositorioDeTickets(db: Kysely<VentasDb>): RepositorioDeTi
           emitido_en: alta.emitidoEn,
           sesion_de_caja_id: alta.sesionDeCajaId ?? null,
           cargado_a_parte_id: alta.cargadoAParteId ?? null,
-          cargado_a_estadia_id: alta.cargadoAEstadiaId ?? null,
+          cargado_a_renglon_de_reserva_id: alta.cargadoAEstadiaId ?? null,
           servicio_id: alta.servicioId ?? null,
         })
         .returning(["id", sql<string>`fecha_negocio::text`.as("fecha_negocio")])

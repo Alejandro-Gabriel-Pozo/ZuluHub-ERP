@@ -63,8 +63,8 @@ describe("catálogo de orígenes", () => {
       "PROPINA_DE_TICKET",
       "CORRECCION_DE_TICKET",
       "SUSCRIPCION",
-      "ESTADIA",
-      "REEMISION_DE_ESTADIA",
+      "RESERVA",
+      "REEMISION_DE_RESERVA",
       // La factura de una seña cobrada (0303) y su reemisión tras un rechazo.
       "SENA_DE_ESTADIA",
       "REEMISION_DE_SENA_DE_ESTADIA",

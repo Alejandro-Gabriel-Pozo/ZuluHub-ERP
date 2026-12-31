@@ -2,8 +2,6 @@ import { randomUUID } from "node:crypto";
 import pg from "pg";
 import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
 import { type Respuesta } from "../../src/capacidades/experiencia/respuesta";
-import { CATALOGO_DE_MODULOS } from "../../src/capacidades/modulos/catalogo";
-import { PERMISOS_DE_EMPRESA } from "../../src/capacidades/permisos/empresa";
 import { bloquearLaHabitacion, levantarElBloqueo } from "../../src/composicion/bloqueos-web";
 import { MAXIMO_DE_TIPOS, verElCalendario } from "../../src/composicion/calendario-web";
 import {
@@ -22,6 +20,7 @@ import {
   crearEntornoDeReservas,
   crearMundoDeReservas,
   type MundoDeReservas,
+  REGLAS_CON_RESERVAS_EN_DESARROLLO,
 } from "./reservas-apoyo";
 import { personaConRolPropio } from "./roles-propios-apoyo";
 import { nombreUnico } from "./unicos";
@@ -577,9 +576,8 @@ describe.skipIf(base === null)("calendario de la web", () => {
     expect(codigo(await ver(mundo))).toBe(GENERICO);
   });
 
-  it("MÓDULO EN DESARROLLO: con el catálogo real de hoy no sale ningún dato", async () => {
-    const reales = { catalogo: CATALOGO_DE_MODULOS, permisos: PERMISOS_DE_EMPRESA };
-    const consultas = armarConsultasDeReservas(entorno, reales);
+  it("MÓDULO EN DESARROLLO: no sale ningún dato", async () => {
+    const consultas = armarConsultasDeReservas(entorno, REGLAS_CON_RESERVAS_EN_DESARROLLO);
     const cerrado: DependenciasDeReservasWeb = {
       casosDeUso: () => casos,
       consultas: () => consultas,

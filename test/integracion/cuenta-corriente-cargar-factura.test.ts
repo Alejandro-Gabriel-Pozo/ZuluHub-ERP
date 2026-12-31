@@ -210,7 +210,7 @@ describe.skipIf(base === null)("cuenta corriente: cargar la factura a la cuenta 
     };
     try {
       expect(await aCuenta()).toBe("121.00");
-      expect(await aCuenta({ origen_tipo: "ESTADIA", importe_a_cuenta: "21.00" })).toBe("21.00");
+      expect(await aCuenta({ origen_tipo: "RESERVA", importe_a_cuenta: "21.00" })).toBe("21.00");
       expect(await aCuenta({ origen_tipo: "EJEMPLAR_DE_TICKET" })).toBeNull();
       expect(await aCuenta({ condicion_de_venta: ["CONTADO"] })).toBeNull();
     } finally {
