@@ -40,11 +40,7 @@ export default async function PaginaDeMovimientos({ searchParams }: PropsDePagin
             `${RUTAS_DE_MOVIMIENTOS.anular(id)}?${new URLSearchParams({ deposito: cargado.dato.depositoId ?? "" }).toString()}`
           }
           aviso={
-            params["cambiaron"] === "1"
-              ? texto({}, "error.fiscal_version_desactualizada")
-              : cargado.dato.ocultos.length === 0
-                ? null
-                : avisoDeStockAOcultos(cargado.dato.ocultos)
+            cargado.dato.ocultos.length === 0 ? null : avisoDeStockAOcultos(cargado.dato.ocultos)
           }
           avisoDeCambio={
             params["cambiaron"] === "1" ? texto({}, "error.fiscal_version_desactualizada") : null
