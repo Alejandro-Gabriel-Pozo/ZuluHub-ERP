@@ -48,6 +48,11 @@ export interface RepositorioDeEstadiasDeshacer {
     estadiaId: string,
     en: Date,
   ): Promise<readonly TramoDeNoches[]>;
+  /** Lo que impide volver atrás una entrada o una salida: una factura de la estadía que sigue valiendo, o un cobro hecho al salir sin anular. */
+  trabasDeEntradaOSalida(
+    empresa: EmpresaId,
+    estadiaId: string,
+  ): Promise<Readonly<{ facturaVigente: boolean; cobroAlSalir: boolean }>>;
   /** ¿Entró o salió plata, se facturó o cambió el precio desde ese momento? */
   huboMovimientosDesde(empresa: EmpresaId, estadiaId: string, desde: Date): Promise<boolean>;
   /** Vuelve la estadía al estado anterior. `false` si no estaba como se esperaba. */

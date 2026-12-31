@@ -63,6 +63,19 @@ describe.skipIf(base === null)("recorrido de tipos de habitación y habitaciones
   });
 
   /** Abre la ventana del botón, espera lo que no deja confirmar recién abierta (decisión 171) y confirma con DOBLE toque. */
+  /** Abre la pregunta, la mira en el celular y vuelve sin hacer nada. */
+  const mirarLaPreguntaEnCelular = async (donde: Locator, boton: string): Promise<void> => {
+    await donde.getByRole("button", { name: boton }).click();
+    const ventana = pagina.getByRole("dialog");
+    await ventana.waitFor();
+    await enCelular(async (ancho) => {
+      expect(await pagina.evaluate<number>("document.documentElement.scrollWidth")).toBe(ancho);
+      expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+      await ventana.getByRole("button", { name: boton }).scrollIntoViewIfNeeded();
+    });
+    await ventana.getByRole("button", { name: "Volver" }).click();
+    await ventana.waitFor({ state: "detached" });
+  };
   const confirmarEnLaVentana = async (donde: Locator, boton: string): Promise<void> => {
     await donde.getByRole("button", { name: boton }).click();
     const ventana = pagina.getByRole("dialog");
@@ -598,6 +611,8 @@ describe.skipIf(base === null)("recorrido de tipos de habitación y habitaciones
 
     // «102»: «Registrar entrada» con DOBLE toque (el servidor devuelve lo ya hecho) y después «Registrar salida».
     const entrada = pagina.waitForResponse((r) => r.request().method() === "POST");
+    await mirarLaPreguntaEnCelular(h102, "Registrar entrada");
+    await mirarLaPreguntaEnCelular(h103, "No se presentó");
     await confirmarEnLaVentana(h102, "Registrar entrada");
     await entrada;
     await h102.getByText("En la casa", { exact: true }).waitFor();
@@ -611,6 +626,7 @@ describe.skipIf(base === null)("recorrido de tipos de habitación y habitaciones
     expect(await h102.getByRole("button", { name: "Registrar entrada" }).count()).toBe(0);
     expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
     const salida = pagina.waitForResponse((r) => r.request().method() === "POST");
+    await mirarLaPreguntaEnCelular(h102, "Registrar salida");
     await confirmarEnLaVentana(h102, "Registrar salida");
     await salida;
     await h102.getByText("Finalizada", { exact: true }).waitFor();

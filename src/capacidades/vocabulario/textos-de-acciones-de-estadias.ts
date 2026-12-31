@@ -31,11 +31,11 @@ export const TEXTOS_DE_ACCIONES_DE_ESTADIAS = {
     undefined,
     { decision: "DEC-RES-140" },
   ),
-  // SUPUESTO hasta que el dueño apruebe el nombre del permiso (DEC-RES-161).
+  // SUPUESTO hasta que el dueño apruebe el nombre del permiso (DEC-RES-163).
   "roles.accion.estadias.deshacer": nombreDeAccionDeRol(
     "Deshacer lo de otra persona o con movimientos",
     undefined,
-    { decision: "DEC-RES-161" },
+    { decision: "DEC-RES-163" },
   ),
   // Precio pactado de Reservas (T3): SUPUESTO hasta que el orquestador apruebe el inventario de textos (DEC-RES-061).
   "roles.accion.estadias.pactar_precio": nombreDeAccionDeRol(

@@ -126,6 +126,36 @@ export function casosDeAnularElCobroDeEstadia(): void {
       enLibro: antes.enLibro + 1,
     });
 
+    it("con lo cobrado al salir no se deshace la salida; anulado el cobro, sí", async () => {
+      const estadiaId = await h.estadia(e.gerente, e.sucursal);
+      valorDe(
+        await h.casos.pactarPrecio(e.gerente, {
+          id: randomUUID(),
+          estadiaId,
+          productoId: e.producto,
+          total: "200",
+        }),
+      );
+      valorDe(await h.casos.registrarSalida(e.gerente, { estadiaId }));
+      const cobroId = randomUUID();
+      valorDe(await cobrar(estadiaId, "100.00", cobroId));
+      const deshacer = async () => {
+        const { rows } = await m.dueno.query<{ version: number }>(
+          "select version from estadia where id = $1",
+          [estadiaId],
+        );
+        return h.casos.deshacerCambioDeEstadia(e.gerente, {
+          id: randomUUID(),
+          estadiaId,
+          versionEsperada: rows[0]?.version as number,
+          motivo: "Se registro antes de tiempo",
+        });
+      };
+      expect(await deshacer()).toEqual({ ok: false, error: "COBRO_AL_SALIR" });
+      valorDe(await anular({ estadiaId, cobroId }));
+      expect(valorDe(await deshacer()).estadia.estado).toBe("EN_CASA");
+    });
+
     it("anula entera: caja, cuenta del cliente y registro; el saldo vuelve, el cobro queda en la historia y se puede volver a cobrar todo", async () => {
       const s = await conSena("80.00");
       const antes = await escrito();

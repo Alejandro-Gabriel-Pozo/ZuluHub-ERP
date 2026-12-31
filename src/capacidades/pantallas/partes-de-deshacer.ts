@@ -1,12 +1,12 @@
 import type { FuenteDeTexto } from "./tipos-de-ficha-de-reservas";
 
-/** Lo que la ficha «Reserva» suma para confirmar y deshacer (DEC-RES-162). */
+/** Lo que la ficha «Reserva» suma para confirmar y deshacer (DEC-RES-164). */
 
 const DELEGADO: FuenteDeTexto = {
   decidio:
-    "por delegación del dueño (fila 173 de decisiones-del-dueno-2026-11.md), 31/12/2026: las preguntas antes de registrar y los textos de «Deshacer», acta A-112 punto 5 (DEC-RES-162)",
+    "por delegación del dueño (fila 173 de decisiones-del-dueno-2026-11.md), 31/12/2026: las preguntas antes de registrar y los textos de «Deshacer», acta A-112 punto 5 (DEC-RES-164)",
   donde:
-    "Pedernal-docs 11-especificaciones/decisiones-del-dueno-2026-11.md (fila 173) y arquitectura/decisiones/registro/DEC-RES-162.json del repositorio de código",
+    "Pedernal-docs 11-especificaciones/decisiones-del-dueno-2026-11.md (fila 173) y arquitectura/decisiones/registro/DEC-RES-164.json del repositorio de código",
 };
 
 export const TEXTOS_DE_LA_FICHA_DE_DESHACER = {
@@ -33,6 +33,14 @@ export const TEXTOS_DE_LA_FICHA_DE_DESHACER = {
   },
   "reservas.error.deshacer_sena": { usos: ["rechazo del servidor al deshacer"], fuente: DELEGADO },
   "reservas.error.deshacer_cuenta_cerrada": {
+    usos: ["rechazo del servidor al deshacer"],
+    fuente: DELEGADO,
+  },
+  "reservas.error.deshacer_con_factura": {
+    usos: ["rechazo del servidor al deshacer"],
+    fuente: DELEGADO,
+  },
+  "reservas.error.deshacer_con_cobro": {
     usos: ["rechazo del servidor al deshacer"],
     fuente: DELEGADO,
   },

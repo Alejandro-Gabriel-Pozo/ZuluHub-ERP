@@ -66,7 +66,7 @@ export async function esDeshacerDirecto(
 /**
  * Deshacer lo último que se hizo con una estadía: la entrada, la salida, el «no vino» o la cancelación. No borra nada: anota quién, cuándo y qué, y en la MISMA transacción vuelve el estado,
  * retoma la habitación (si otro la tomó o está bloqueada, `RECURSO_OCUPADO`) y deja la cuenta coherente con cargos inversos. Cobros, devoluciones y facturas no se tocan. Con la cuenta
- * cerrada o la seña resuelta no se deshace. Concurrencia: la cuenta y la estadía `FOR UPDATE`; la versión impide deshacer algo posterior a lo visto. Repetición: el mismo id devuelve `yaEstaba`.
+ * cerrada o la seña resuelta no se deshace; la entrada y la salida, además, no con una factura vigente o un cobro hecho al salir. Concurrencia: la cuenta y la estadía `FOR UPDATE`; la versión impide deshacer algo posterior a lo visto. Repetición: el mismo id devuelve `yaEstaba`.
  */
 export function armarDeshacerCambioDeEstadia(dependencias: DependenciasDeReservas) {
   return async function deshacerCambioDeEstadia(
@@ -112,6 +112,12 @@ export function armarDeshacerCambioDeEstadia(dependencias: DependenciasDeReserva
             e.id,
           );
           if (resoluciones.some((r) => !r.anulada)) return err("SENA_RESUELTA");
+          // Con factura vigente o con lo cobrado al salir no se vuelve atrás la entrada ni la salida: antes se anula (la factura, con nota de crédito).
+          if (hecha.accion === "ENTRADA" || hecha.accion === "SALIDA") {
+            const trabas = await tx.estadias.trabasDeEntradaOSalida(contexto.empresaId, e.id);
+            if (trabas.facturaVigente) return err("FACTURA_VIGENTE");
+            if (trabas.cobroAlSalir) return err("COBRO_AL_SALIR");
+          }
 
           const directo = await esDeshacerDirecto(tx, contexto, e, hecha, persona);
           if (!directo.ok) return directo;

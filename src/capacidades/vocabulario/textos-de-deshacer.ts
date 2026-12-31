@@ -1,7 +1,7 @@
 import type { FuenteDeTexto } from "./uso-y-fuente-de-texto";
 
-/** Confirmar la entrada, la salida y el «no vino», y deshacerlos (acta A-112 punto 5): DEC-RES-162. */
-const DE_DESHACER: FuenteDeTexto = { decision: "DEC-RES-162" };
+/** Confirmar la entrada, la salida y el «no vino», y deshacerlos (acta A-112 punto 5): DEC-RES-164. */
+const DE_DESHACER: FuenteDeTexto = { decision: "DEC-RES-164" };
 
 const t = <const T extends string>(porDefecto: T) => ({
   porDefecto,
@@ -33,5 +33,11 @@ export const TEXTOS_DE_DESHACER = {
   "reservas.error.deshacer_sena": t("Primero anulá lo que se hizo con la seña."),
   "reservas.error.deshacer_cuenta_cerrada": t(
     "La cuenta ya está cerrada. Consultá con administración.",
+  ),
+  "reservas.error.deshacer_con_factura": t(
+    "Hay una factura emitida. Antes hay que anularla con una nota de crédito: pedíselo a administración.",
+  ),
+  "reservas.error.deshacer_con_cobro": t(
+    "Hay un cobro hecho al salir. Antes hay que anularlo en la cuenta: pedíselo a gerencia o administración.",
   ),
 } as const;

@@ -24,6 +24,8 @@ describe("códigos públicos de Reservas", () => {
       RESERVAS_DESHACER_OCUPADA: "reservas.error.deshacer_ocupada",
       RESERVAS_DESHACER_SENA: "reservas.error.deshacer_sena",
       RESERVAS_DESHACER_CUENTA_CERRADA: "reservas.error.deshacer_cuenta_cerrada",
+      RESERVAS_DESHACER_CON_FACTURA: "reservas.error.deshacer_con_factura",
+      RESERVAS_DESHACER_CON_COBRO: "reservas.error.deshacer_con_cobro",
       RESERVAS_BLOQUEO_RESERVAS_CAMBIARON: "reservas.error.bloqueo_reservas_cambiaron",
       RESERVAS_SENAS_APAGADAS: "reservas.error.senas_apagadas",
       RESERVAS_TIPO_DE_EMPRESA_YA_EXISTE: "reservas.error.tipo_de_empresa_ya_existe",

@@ -128,6 +128,19 @@ export function crearRepositorioDeEstadiasDeshacer(
         .execute();
       return filas.map(aTramo);
     },
+    async trabasDeEntradaOSalida(empresa, estadiaId) {
+      const r = await sql<{ factura: boolean; cobro: boolean }>`
+        SELECT (EXISTS (SELECT 1 FROM facturacion_de_estadia f WHERE f.empresa_id = ${empresa} AND f.estadia_id = ${estadiaId}
+                          AND facturacion_de_estadia_sigue_valiendo(f.empresa_id, f.id))
+             OR EXISTS (SELECT 1 FROM factura_t_de_estadia t WHERE t.empresa_id = ${empresa} AND t.estadia_id = ${estadiaId}
+                          AND factura_t_vigente(t.empresa_id, t.id))) AS factura,
+          EXISTS (SELECT 1 FROM cobro_de_reserva c WHERE c.empresa_id = ${empresa} AND c.estadia_id = ${estadiaId} AND c.tipo = 'PAGO'
+                    AND NOT EXISTS (SELECT 1 FROM anulacion_de_cobro_de_reserva a WHERE a.empresa_id = c.empresa_id AND a.cobro_id = c.id)) AS cobro
+      `.execute(db);
+      const fila = r.rows[0];
+      // Sin respuesta se traba (cierra, no abre).
+      return { facturaVigente: fila?.factura ?? true, cobroAlSalir: fila?.cobro ?? true };
+    },
     async huboMovimientosDesde(empresa, estadiaId, desde) {
       const r = await sql<{ hubo: boolean }>`
         SELECT EXISTS (SELECT 1 FROM cargo_de_folio WHERE empresa_id = ${empresa} AND estadia_id = ${estadiaId} AND cargado_en >= ${desde})

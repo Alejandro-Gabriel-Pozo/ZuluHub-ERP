@@ -372,12 +372,19 @@ describe.skipIf(base === null)("reservas: deshacer", () => {
       const leer = (f: string) =>
         readFile(new URL(`../../migraciones/${f}`, import.meta.url), "utf8");
       const reversion = await leer("reversiones/0315_revertir_deshacer_de_estadia.sql");
-      await expect(dueno.query(reversion)).rejects.toMatchObject({ code: "55000" });
+      for (let intento = 0; intento < 2; intento++) {
+        await expect(dueno.query(reversion)).rejects.toMatchObject({ code: "55000" });
+      }
+      expect((await dueno.query("select 1 from deshacer_de_estadia limit 1")).rowCount).toBe(1);
       const aparte = await crearBaseAparte(base as NonNullable<typeof base>);
       const c = new pg.Client({ connectionString: aparte.base.dueno });
       await c.connect();
       try {
         await c.query(reversion);
+        await c.query(reversion);
+        expect(
+          (await c.query("select to_regclass('public.deshacer_de_estadia') as t")).rows,
+        ).toEqual([{ t: null }]);
         await c.query(await leer("0315_deshacer_de_estadia.sql"));
       } finally {
         await c.end();

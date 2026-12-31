@@ -704,7 +704,7 @@
     "largoMaximo": 120,
     "usos": ["DE_FICHA"],
     "fuente": {
-      "decision": "DEC-RES-162"
+      "decision": "DEC-RES-164"
     },
     "marcadores": ["titular"]
   },
@@ -713,7 +713,7 @@
     "largoMaximo": 120,
     "usos": ["DE_FICHA"],
     "fuente": {
-      "decision": "DEC-RES-162"
+      "decision": "DEC-RES-164"
     },
     "marcadores": ["titular"]
   },
@@ -722,7 +722,7 @@
     "largoMaximo": 120,
     "usos": ["DE_FICHA"],
     "fuente": {
-      "decision": "DEC-RES-162"
+      "decision": "DEC-RES-164"
     },
     "marcadores": ["titular"]
   },
@@ -731,7 +731,7 @@
     "largoMaximo": 120,
     "usos": ["DE_FICHA"],
     "fuente": {
-      "decision": "DEC-RES-162"
+      "decision": "DEC-RES-164"
     }
   },
   "reservas.error.deshacer_con_permiso": {
@@ -739,7 +739,7 @@
     "largoMaximo": 120,
     "usos": ["DE_FICHA"],
     "fuente": {
-      "decision": "DEC-RES-162"
+      "decision": "DEC-RES-164"
     }
   },
   "reservas.error.deshacer_ocupada": {
@@ -747,7 +747,7 @@
     "largoMaximo": 120,
     "usos": ["DE_FICHA"],
     "fuente": {
-      "decision": "DEC-RES-162"
+      "decision": "DEC-RES-164"
     }
   },
   "reservas.error.deshacer_sena": {
@@ -755,7 +755,7 @@
     "largoMaximo": 120,
     "usos": ["DE_FICHA"],
     "fuente": {
-      "decision": "DEC-RES-162"
+      "decision": "DEC-RES-164"
     }
   },
   "reservas.error.deshacer_cuenta_cerrada": {
@@ -763,7 +763,23 @@
     "largoMaximo": 120,
     "usos": ["DE_FICHA"],
     "fuente": {
-      "decision": "DEC-RES-162"
+      "decision": "DEC-RES-164"
+    }
+  },
+  "reservas.error.deshacer_con_factura": {
+    "porDefecto": "Hay una factura emitida. Antes hay que anularla con una nota de crédito: pedíselo a administración.",
+    "largoMaximo": 120,
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-164"
+    }
+  },
+  "reservas.error.deshacer_con_cobro": {
+    "porDefecto": "Hay un cobro hecho al salir. Antes hay que anularlo en la cuenta: pedíselo a gerencia o administración.",
+    "largoMaximo": 120,
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-164"
     }
   },
   "reservas.calendario.titulo": {
