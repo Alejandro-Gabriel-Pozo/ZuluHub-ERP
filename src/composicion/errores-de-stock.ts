@@ -31,7 +31,7 @@ type ErrorPropio = Exclude<Extract<ErrorDeStock, string>, MotivoDeRechazo>;
 const DATOS_CAMBIARON = "FISCAL_VERSION_DESACTUALIZADA" satisfies CodigoFiscal;
 const GENERICO = "STOCK_ACCION_NO_PERMITIDA" satisfies CodigoDeStock;
 
-const CODIGO_DE_ERROR_PROPIO: Readonly<Record<ErrorPropio, CodigoDeStock>> = {
+const CODIGO_DE_ERROR_PROPIO: Readonly<Record<ErrorPropio, CodigoDeStock | CodigoFiscal>> = {
   NOMBRE_DUPLICADO: "STOCK_NOMBRE_DUPLICADO",
   TRANSFERENCIA_AL_MISMO_DEPOSITO: "STOCK_TRANSFERENCIA_AL_MISMO_DEPOSITO",
   DETALLE_REQUERIDO: "STOCK_DETALLE_REQUERIDO",
