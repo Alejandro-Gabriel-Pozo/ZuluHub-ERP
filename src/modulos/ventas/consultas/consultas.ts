@@ -381,7 +381,6 @@ export function crearConsultasDeVentas(dependencias: DependenciasDeConsultasDeVe
         if (t === null) return err("TICKET_NO_ENCONTRADO");
         const alcance = exigirSucursal(p.alcance, t.ticket.sucursalId);
         if (!alcance.ok) return alcance;
-        // Falla cerrado: cobrado, sí; emitido, con la perilla o como venta a cuenta; de cortesía o anulado, nunca.
         const facturable = await facturabilidadAhora(tx, contexto, t.ticket);
         if (facturable === "NO") return err("TICKET_NO_FACTURABLE");
         if (facturable === "CON_PERMISO_PROPIO") {

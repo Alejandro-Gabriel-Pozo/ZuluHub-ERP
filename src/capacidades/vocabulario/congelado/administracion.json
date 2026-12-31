@@ -311,6 +311,19 @@
       "decision": "DEC-FIS-130"
     }
   },
+  "roles.accion.comprobantes.emitir_ventas_impagas": {
+    "porDefecto": "Facturar ventas a cuenta sin cobrar",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-FIS-152"
+    }
+  },
   "roles.accion.armados.ver": {
     "porDefecto": "Ver los armados",
     "usos": [
@@ -1063,19 +1076,6 @@
     ],
     "fuente": {
       "decision": "DEC-IDE-002"
-    }
-  },
-  "roles.accion.comprobantes.emitir_ventas_impagas": {
-    "porDefecto": "Facturar ventas a cuenta sin cobrar",
-    "usos": [
-      {
-        "como": "FUNCION",
-        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
-        "nombre": "textoDeLaAccion"
-      }
-    ],
-    "fuente": {
-      "decision": "DEC-FIS-152"
     }
   },
   "roles.accion.comprobantes.emitir_manual": {
