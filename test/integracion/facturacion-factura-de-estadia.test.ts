@@ -1196,12 +1196,8 @@ describe.skipIf(base === null)("emitir la factura de una estadía (noches y cons
   });
 
   const avisoDeAlicuota = async (p: Preparada) => {
-    const {
-      facturacionId: _clave,
-      puntoDeVentaId: _pv,
-      condicionDeVenta: _cv,
-      ...seleccion
-    } = p.entrada();
+    const { estadiaId, sucursalId, noches, consumos, receptor } = p.entrada();
+    const seleccion = { estadiaId, sucursalId, noches, consumos, receptor };
     return valorDe(await previsualizarFacturaDeEstadia(dependencias(), p.alFacturar, seleccion))
       .senaConOtraAlicuota;
   };
