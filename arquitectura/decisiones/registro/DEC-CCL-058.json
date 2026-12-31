@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CCL-058",
+  "fecha": "2026-12-31",
+  "quien": "dueño",
+  "tipo": "PERMISOS",
+  "estado": "CONFIRMADA",
+  "decision": "En una factura a cuenta corriente, quien no tiene el permiso de ver la cuenta corriente ve solo cuánto falta cobrar o que no falta nada, sin el detalle de los cobros.",
+  "que_cambia": "El operador (recepción) puede saber si la factura sigue abierta. El detalle de cobros sigue pidiendo cuenta_corriente.ver (gerente y administrador). La pantalla todavía no está construida; sus textos y enlaces son supuestos.",
+  "donde": "Dueño 31/12/2026, por el orquestador: respondió «a» a la pregunta de qué ve el operador en una factura a cuenta: (a) solo falta cobrar o cancelada, sin detalle; (b) nada, lo mira un gerente; (c) todo."
+}
