@@ -12,9 +12,9 @@ import {
   comprobanteId,
   exigirComprobanteEnAlcance,
   numeroImpreso,
+  vigenciaDeComprobantesEnTx,
 } from "../modulos/fiscal/publico";
 import { restar, type Importe } from "../primitivas/dinero/importe";
-import type { EmpresaId } from "../primitivas/identificadores/marca";
 import { err, ok, type Resultado } from "../primitivas/resultado/resultado";
 import type { ErrorDePersistencia, Transacciones } from "../puertos/transacciones";
 import { crearApoyoDeLaExportacionDeCuentaCorriente } from "./apoyo-de-exportacion-de-cuenta-corriente";
@@ -23,7 +23,8 @@ import type { TxDeApp } from "./conexiones";
 /**
  * CON QUÉ SE CUBRIÓ una factura a cuenta corriente y cuánto falta (DEC-CCL-058; dueño: «saber que esta abierto y poder rastrear porqué»). Con `comprobantes.ver` se sabe cuánto falta; el detalle
  * (cada cobro, nota o compensación, también lo anulado) solo con `cuenta_corriente.ver`, y si falta no sale del servidor. Una sola foto `serializable`: la lista y lo que falta no se contradicen.
- * En la factura de un TICKET vendido a cuenta la deuda es del ticket: se muestra la de ese ticket (lo que quedó a cuenta, no lo cobrado en el mostrador). `null`: no hay deuda en ninguna cuenta. Solo lectura.
+ * En la factura de un TICKET vendido a cuenta la deuda es del ticket: se muestra la de ese ticket (lo que quedó a cuenta, no lo cobrado en el mostrador) y SOLO en la factura que hoy vale: una anulada por el
+ * total no la muestra, así la misma deuda nunca figura en dos facturas. `null`: no hay deuda que mostrar en esta factura. Solo lectura.
  */
 export type MovimientoDeCobertura = Readonly<{
   asientoId: string;
@@ -58,15 +59,32 @@ const TIPO_DE_LA_CLASE: ReadonlyMap<string, TipoDeCobertura> = new Map<string, T
 export type ErrorAlVerLaCobertura =
   MotivoDeRechazo | "COMPROBANTE_NO_ENCONTRADO" | ErrorDePersistencia;
 
-/** El cargo que dejó esa factura: el suyo (estadía o a mano) o, si es la factura de un ticket vendido a cuenta, el del ticket. */
-async function cargoDeLaFactura(tx: TxDeApp, empresa: EmpresaId, comprobante: string) {
-  const marca = await tx.facturasCargadas.deLaFactura(empresa, comprobante);
+/**
+ * El cargo que muestra esa factura: el suyo (estadía o a mano) o, si es la factura de un ticket vendido a cuenta, el del ticket. En el segundo caso solo mientras la factura VALE: la marca `vigente` del
+ * puntero recién cambia al volver a facturar, así que además decide fiscal (rechazada, descartada o anulada por el total no vale; con nota parcial, sí).
+ */
+async function cargoDeLaFactura(
+  tx: TxDeApp,
+  contexto: ContextoOperativo,
+  reglas: ReglasDeEmpresa,
+  comprobante: ReturnType<typeof comprobanteId>,
+) {
+  const { empresaId } = contexto;
+  const marca = await tx.facturasCargadas.deLaFactura(empresaId, comprobante);
   if (marca !== null) {
-    return marca.asientoId === null ? null : tx.asientos.obtener(empresa, marca.asientoId);
+    return marca.asientoId === null ? null : tx.asientos.obtener(empresaId, marca.asientoId);
   }
-  const documento = await tx.documentos.delComprobante(empresa, comprobante);
-  if (documento === null) return null;
-  return tx.asientos.porOrigen(empresa, ORIGEN_DEL_CARGO_DE_VENTA, documento.ticketId, 1);
+  const documento = await tx.documentos.delComprobante(empresaId, comprobante);
+  if (documento === null || !documento.vigente) return null;
+  const vigencia = await vigenciaDeComprobantesEnTx(
+    tx,
+    contexto,
+    { comprobanteIds: [comprobante] },
+    reglas,
+  );
+  // Ante la duda no se muestra una deuda.
+  if (!vigencia.ok || vigencia.valor[0]?.vigente !== true) return null;
+  return tx.asientos.porOrigen(empresaId, ORIGEN_DEL_CARGO_DE_VENTA, documento.ticketId, 1);
 }
 
 export function crearVerComoSeCubrioLaFactura(
@@ -94,7 +112,7 @@ export function crearVerComoSeCubrioLaFactura(
           const enAlcance = await exigirComprobanteEnAlcance(tx, contexto, id);
           if (!enAlcance.ok) return enAlcance;
           const { empresaId } = contexto;
-          const cargo = await cargoDeLaFactura(tx, empresaId, id);
+          const cargo = await cargoDeLaFactura(tx, contexto, d.reglas, id);
           if (cargo === null) return ok(null);
           const saldo = await tx.saldos.estadoDeAsiento(empresaId, cargo.id);
           if (saldo === null) return err("COMPROBANTE_NO_ENCONTRADO");
