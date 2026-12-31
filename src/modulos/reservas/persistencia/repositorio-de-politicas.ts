@@ -13,6 +13,8 @@ export type PoliticaDeCancelacion = Readonly<{
 
 export interface RepositorioDePoliticas {
   porId(empresa: EmpresaId, id: string): Promise<PoliticaDeCancelacion | null>;
+  /** La última cargada en esa sucursal: la que toman las reservas nuevas. `null`: ninguna, rige la de fábrica. */
+  vigente(empresa: EmpresaId, sucursalId: string): Promise<PoliticaDeCancelacion | null>;
   /** La versión que regía cuando se cargó la estadía (los dos momentos los pone la base). Sin ninguna, `[]`: rige la de fábrica. */
   tramosDeLaEstadia(empresa: EmpresaId, estadiaId: string): Promise<readonly TramoDeCancelacion[]>;
   insertar(
@@ -36,22 +38,34 @@ export function crearRepositorioDePoliticas(db: Kysely<ReservasDb>): Repositorio
       porcentajeQueSeDevuelve: f.porcentaje_que_devuelve,
       destinoDeLoNoDevuelto: f.destino_de_lo_no_devuelto,
     }));
+  const porId = async (empresa: EmpresaId, id: string): Promise<PoliticaDeCancelacion | null> => {
+    const f = await db
+      .selectFrom("politica_de_cancelacion")
+      .select(["id", "sucursal_id", "texto"])
+      .where("empresa_id", "=", empresa)
+      .where("id", "=", id)
+      .executeTakeFirst();
+    return f === undefined
+      ? null
+      : {
+          id: f.id,
+          sucursalId: f.sucursal_id,
+          texto: f.texto,
+          tramos: await tramosDe(empresa, id),
+        };
+  };
   return {
-    async porId(empresa, id) {
+    porId,
+    async vigente(empresa, sucursalId) {
       const f = await db
         .selectFrom("politica_de_cancelacion")
-        .select(["id", "sucursal_id", "texto"])
+        .select("id")
         .where("empresa_id", "=", empresa)
-        .where("id", "=", id)
+        .where("sucursal_id", "=", sucursalId)
+        .orderBy("creada_en", "desc")
+        .limit(1)
         .executeTakeFirst();
-      return f === undefined
-        ? null
-        : {
-            id: f.id,
-            sucursalId: f.sucursal_id,
-            texto: f.texto,
-            tramos: await tramosDe(empresa, id),
-          };
+      return f === undefined ? null : porId(empresa, f.id);
     },
     async tramosDeLaEstadia(empresa, estadiaId) {
       const f = await db
