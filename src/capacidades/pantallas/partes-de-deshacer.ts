@@ -56,6 +56,10 @@ export const TEXTOS_DE_LA_FICHA_DE_DESHACER = {
     usos: ["rechazo del servidor al deshacer"],
     fuente: DELEGADO,
   },
+  "reservas.error.deshacer_con_cargados_sin_permiso": {
+    usos: ["el mismo rechazo, a quien no puede anularlos"],
+    fuente: DELEGADO,
+  },
   "reservas.reserva.preguntar_deshacer_entrada": { usos: ["qué se deshace"], fuente: DELEGADO },
   "reservas.reserva.preguntar_deshacer_salida": { usos: ["qué se deshace"], fuente: DELEGADO },
   "reservas.reserva.preguntar_deshacer_no_show": { usos: ["qué se deshace"], fuente: DELEGADO },

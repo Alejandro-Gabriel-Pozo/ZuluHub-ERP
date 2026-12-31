@@ -375,7 +375,7 @@ export function casosDeAnularElCobroDeEstadia(): void {
           motivo: "Se registro antes de tiempo",
         });
       };
-      expect(await deshacer()).toEqual({ ok: false, error: "ENTRADA_CON_CARGADOS" });
+      expect(await deshacer()).toEqual({ ok: false, error: "ENTRADA_CON_COBROS" });
       valorDe(await anular({ estadiaId, cobroId }));
       expect(valorDe(await deshacer()).estadia.estado).toBe("CONFIRMADA");
     });

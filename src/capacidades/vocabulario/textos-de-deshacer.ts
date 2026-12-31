@@ -60,4 +60,10 @@ export const TEXTOS_DE_DESHACER = {
   "reservas.error.deshacer_con_cargados": t(
     "La estadía tiene consumos o pagos cargados. Anulalos o registrá la salida.",
   ),
+  "reservas.error.deshacer_con_cargados_sin_permiso": {
+    ...t(
+      "La estadía tiene consumos o pagos cargados. Pedíselo a alguien con el permiso «{permiso}», o registrá la salida.",
+    ),
+    marcadores: ["permiso"],
+  },
 } as const;

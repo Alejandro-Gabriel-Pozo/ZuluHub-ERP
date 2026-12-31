@@ -95,7 +95,8 @@ const RECHAZOS_QUE_SE_RESUELVEN_EN_LA_CUENTA: ReadonlySet<string> = new Set([
   "RESERVAS_DESHACER_SENA",
   "RESERVAS_DESHACER_CON_FACTURA",
   "RESERVAS_DESHACER_CON_COBRO",
-  "RESERVAS_DESHACER_CON_CARGADOS",
+  "RESERVAS_DESHACER_CON_CONSUMOS",
+  "RESERVAS_DESHACER_CON_PAGOS",
 ]);
 
 /** «Deshacer · Habitación 101»: dice qué se deshace; el motivo se ofrece siempre y el servidor lo exige cuando lo deshecho no es propio (lo escrito se conserva). */

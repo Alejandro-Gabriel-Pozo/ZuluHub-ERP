@@ -286,7 +286,8 @@ describe("PantallaDeLaReserva", () => {
   it.each([
     "RESERVAS_DESHACER_CON_FACTURA",
     "RESERVAS_DESHACER_CON_COBRO",
-    "RESERVAS_DESHACER_CON_CARGADOS",
+    "RESERVAS_DESHACER_CON_CONSUMOS",
+    "RESERVAS_DESHACER_CON_PAGOS",
   ] as const)("el rechazo %s también lleva a la cuenta", async (codigo) => {
     const a = acciones({ error: errorDeCodigo(codigo) });
     await render(pantalla({ ...TODAS, verCuenta: true }, a));

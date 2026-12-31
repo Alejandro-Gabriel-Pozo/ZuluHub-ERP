@@ -248,8 +248,8 @@ describe.skipIf(base === null)("consumos a la habitación", () => {
     const venta = valorDe(await vender(pedido(estadia)));
     const deshacer = await deshacerLaEntrada(estadia);
     expect((await Promise.all([deshacer(), deshacer()])).map(error)).toEqual([
-      "ENTRADA_CON_CARGADOS",
-      "ENTRADA_CON_CARGADOS",
+      "ENTRADA_CON_CONSUMOS",
+      "ENTRADA_CON_CONSUMOS",
     ]);
     expect(await estadoDe(estadia)).toBe("EN_CASA");
     valorDe(await anular(venta));
@@ -263,7 +263,7 @@ describe.skipIf(base === null)("consumos a la habitación", () => {
       const deshacer = await deshacerLaEntrada(estadia);
       const [venta, deshecho] = await Promise.all([vender(pedido(estadia)), deshacer()]);
       if (venta.ok) {
-        expect(error(deshecho)).toBe("ENTRADA_CON_CARGADOS");
+        expect(error(deshecho)).toBe("ENTRADA_CON_CONSUMOS");
         expect(await estadoDe(estadia)).toBe("EN_CASA");
         expect(await h.cuentaDe(estadia)).toMatchObject({ cargos: 1, saldo: "1000.00" });
       } else {

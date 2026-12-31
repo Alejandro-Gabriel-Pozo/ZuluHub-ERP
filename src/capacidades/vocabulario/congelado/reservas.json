@@ -860,6 +860,15 @@
       "decision": "DEC-RES-164"
     }
   },
+  "reservas.error.deshacer_con_cargados_sin_permiso": {
+    "porDefecto": "La estadía tiene consumos o pagos cargados. Pedíselo a alguien con el permiso «{permiso}», o registrá la salida.",
+    "largoMaximo": 200,
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-164"
+    },
+    "marcadores": ["permiso"]
+  },
   "reservas.calendario.titulo": {
     "porDefecto": "Calendario",
     "usos": ["DE_FICHA"],
