@@ -826,6 +826,8 @@ describe("Nuevo gasto", () => {
       // Y el foco queda en el aviso, no en «Guardar».
       expect(document.activeElement?.hasAttribute("data-aviso-del-reparto")).toBe(true);
     });
+    // El foco cae en un grupo que se llama como su texto: un lector de pantalla lo lee.
+    await expect.element(page.getByRole("group", { name: texto })).toHaveFocus();
     expect(await violacionesDeAccesibilidad(document.body)).toEqual([]);
   });
 
