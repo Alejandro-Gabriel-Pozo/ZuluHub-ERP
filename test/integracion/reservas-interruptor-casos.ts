@@ -129,7 +129,7 @@ export function casosDelInterruptor(): void {
       const g = e.gerente.personaId as string;
       for (const intento of [
         alta(otra.empresa, "cobro_de_senas", g, 2),
-        alta(e.empresa, "facturar_antes_de_cobrar", g),
+        alta(e.empresa, "clave_que_no_esta_en_la_lista", g),
         alta(e.empresa, "cobro_de_senas", e.administrador.personaId as string, 3),
         alta(e.empresa, "cobro_de_senas", g, 9),
         sql`update interruptor_de_empresa set encendido = true where empresa_id = ${e.empresa}`,
@@ -174,6 +174,47 @@ export function casosDelInterruptor(): void {
         expect(await hay()).toEqual({ tabla: null, renglones: "0" });
         await c.query(await leerMigracion("0322_interruptor_de_empresa.sql"));
         expect((await hay())?.tabla).not.toBeNull();
+      } finally {
+        await c.end();
+        await aparte.destruir();
+      }
+    });
+
+    it("0362 suma dos claves a la lista; con cambios en ellas no se revierte y sin ellos vuelve a la lista de 0322", async () => {
+      const NOMBRE = "0362_claves_de_interruptor_de_caja_y_facturacion.sql";
+      const reversion = await leerMigracion(
+        "reversiones/0362_revertir_claves_de_interruptor_de_caja_y_facturacion.sql",
+      );
+      const aparte = await crearBaseAparte(base as NonNullable<typeof base>);
+      const c = new pg.Client({ connectionString: aparte.base.dueno });
+      await c.connect();
+      try {
+        const lista = async () =>
+          (
+            await c.query<{ alta: string; renglones: string }>(
+              `select pg_get_expr(polwithcheck, polrelid) as alta,
+                      (select count(*) from migracion where nombre = $1) as renglones
+                 from pg_policy where polname = 'interruptor_de_empresa_app_alta'`,
+              [NOMBRE],
+            )
+          ).rows[0];
+        for (const clave of ["cobro_de_senas", "conteo_ciego", "facturar_antes_de_cobrar"])
+          expect((await lista())?.alta).toContain(clave);
+        await c.query(reversion);
+        await c.query(reversion);
+        expect((await lista())?.renglones).toBe("0");
+        expect((await lista())?.alta).toContain("cobro_de_senas");
+        expect((await lista())?.alta).not.toMatch(/conteo_ciego|facturar_antes_de_cobrar/);
+        await c.query(await leerMigracion(NOMBRE));
+        expect((await lista())?.alta).toContain("conteo_ciego");
+        // Con un cambio de una clave nueva, la reversión frena y la lista queda como estaba.
+        await c.query("set session_replication_role = replica");
+        await c.query(
+          `insert into interruptor_de_empresa (empresa_id, clave, numero, encendido, cambiado_por)
+           values (uuidv7(), 'conteo_ciego', 1, true, uuidv7())`,
+        );
+        await expect(c.query(reversion)).rejects.toThrow(/sin decisión del dueño/);
+        expect((await lista())?.alta).toContain("conteo_ciego");
       } finally {
         await c.end();
         await aparte.destruir();

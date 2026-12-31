@@ -174,6 +174,31 @@ describe.skipIf(base === null)("facturación F5: casos de uso contra una base re
     };
   }
 
+  /**
+   * Emite a las 23:59 de Argentina (de mañana: los datos fiscales y el certificado ya rigen) y deja `creado_en`, que la base pone con SU reloj,
+   * en ese mismo instante. Así la prueba no depende de la hora en que corre y lo que sigue (6 u 11 minutos después) cruza el corte de día.
+   */
+  async function emitirAlFiloDeLaMedianoche(
+    p: Awaited<ReturnType<typeof preparar>>,
+  ): Promise<SalidaDeEmitir> {
+    const manana = new Date(ahoraDeLaCorrida().getTime() + 24 * 60 * 60_000)
+      .toISOString()
+      .slice(0, 10);
+    p.reloj.actual = new Date(`${manana}T23:59:00-03:00`);
+    const salida = await p.emitir();
+    // La base no deja tocar un comprobante: solo acá, para que su `creado_en` sea el del reloj de la prueba.
+    await dueno.query("set session_replication_role = replica");
+    try {
+      await dueno.query("update comprobante set creado_en = $2 where id = $1", [
+        salida.comprobanteId,
+        p.reloj.actual,
+      ]);
+    } finally {
+      await dueno.query("set session_replication_role = origin");
+    }
+    return salida;
+  }
+
   const tomado = (e: EscenarioDeCasos, datos: TrabajoTomado["datos"]): TrabajoTomado => ({
     id: randomUUID(),
     empresaId: empresaId(e.empresa),
@@ -767,7 +792,7 @@ describe.skipIf(base === null)("facturación F5: casos de uso contra una base re
 
     it("incierto que nunca llegó: la consulta da «no existe», la serie se libera y sale con el MISMO número", async () => {
       const p = await preparar();
-      const { comprobanteId: id } = await p.emitir();
+      const { comprobanteId: id } = await emitirAlFiloDeLaMedianoche(p);
       p.falsa.programar("INCIERTO");
       await p.validar(id);
       p.reloj.avanzar(6);
@@ -961,7 +986,7 @@ describe.skipIf(base === null)("facturación F5: casos de uso contra una base re
 
     it("reencola los PENDIENTE huérfanos de más de 10 minutos (su trabajo agotó los intentos)", async () => {
       const p = await preparar();
-      const { comprobanteId: id } = await p.emitir();
+      const { comprobanteId: id } = await emitirAlFiloDeLaMedianoche(p);
       await terminarTrabajos(id, "FALLIDO");
       expect(await p.reconciliar()).toMatchObject({ ok: true, valor: { reencolados: 0 } });
       p.reloj.avanzar(11);
