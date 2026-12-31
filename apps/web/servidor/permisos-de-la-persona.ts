@@ -138,6 +138,29 @@ export async function errorConElPermisoQueFalta(
   };
 }
 
+/**
+ * Para una pantalla que junta funciones con permisos distintos: al entrar no se sabe cuál quería usar la persona, así que se nombran TODOS los que le faltan (con uno solo, como siempre).
+ */
+export async function errorConLosPermisosQueSirven(
+  contexto: ContextoOperativo,
+  error: ErrorPublico,
+  acciones: readonly ClaveAccion[],
+): Promise<ErrorPublico> {
+  if (error.codigo !== "SIN_PERMISO") return error;
+  const permisos = await permisosDeLaPersona(contexto);
+  const faltan = permisos === null ? [] : acciones.filter((a) => !permisos.acciones.includes(a));
+  if (faltan.length < 2) return errorConElPermisoQueFalta(contexto, error, faltan);
+  return {
+    ...error,
+    clave: "error.sin_permiso_con_varios_nombres",
+    parametros: {
+      permisos: faltan
+        .map((a) => `«${texto({}, claveDelNombreDeLaAccion(a) as ClaveDeTexto)}»`)
+        .join(", "),
+    },
+  };
+}
+
 /** La respuesta tal cual si salió; si la rechazaron por permiso, con el nombre del que falta (DEC-PAN-138), también si se perdió con la pantalla abierta. */
 export async function diciendoElPermiso<D>(
   contexto: ContextoOperativo,

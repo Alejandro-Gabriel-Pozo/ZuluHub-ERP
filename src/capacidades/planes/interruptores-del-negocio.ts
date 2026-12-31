@@ -1,15 +1,31 @@
-import type { ClaveAccion } from "../modulos/catalogo";
+import type { ClaveAccion, ClaveModulo } from "../modulos/catalogo";
 import type { ClavePerilla } from "./perillas";
 
 /**
- * Las funciones del plan que además enciende el propio negocio desde su configuración, con la acción que pide cambiarla (DEC-RES-137). Rigen si el plan las incluye Y están encendidas; sin fila vale
- * `porDefecto`, que declara cada una. Es la MISMA lista cerrada que la política de alta de `interruptor_de_empresa` (0322): sumar una es una migración que la amplía.
+ * SUMAR UNA OPCIÓN A «CONFIGURACIÓN» es una fila acá (más su permiso y su texto, que el compilador pide): la pantalla, el menú y el aviso de «falta el permiso» salen de esta lista.
+ *
+ * Las funciones que enciende el propio negocio desde su configuración, con la acción que pide cambiarla (DEC-RES-137). Las que además dependen del plan llevan su `perilla`: rigen si el plan las incluye Y están
+ * encendidas; con `perilla: null` no dependen del plan. Sin fila vale `porDefecto`, que declara cada una. Sus claves son parte de la lista cerrada de la política de alta de `interruptor_de_empresa`: sumar una
+ * que no esté ahí es una migración que la amplíe.
  */
 export const INTERRUPTORES_DEL_NEGOCIO = {
   // Encendido sin tocarlo: las empresas que ya cobraban señas siguen igual (DEC-RES-155).
-  cobro_de_senas: { accion: "reservas.configurar_cobro_de_senas", porDefecto: true },
-} as const satisfies Partial<
-  Record<ClavePerilla, Readonly<{ accion: ClaveAccion; porDefecto: boolean }>>
+  cobro_de_senas: {
+    modulo: "reservas",
+    accion: "reservas.configurar_cobro_de_senas",
+    porDefecto: true,
+    perilla: "cobro_de_senas",
+  },
+  // Arqueo ciego de la caja (DEC-AUD-015): apagado hasta que el negocio lo encienda.
+  conteo_ciego: { modulo: "caja", accion: "caja.configurar", porDefecto: false, perilla: null },
+} as const satisfies Record<
+  string,
+  Readonly<{
+    modulo: ClaveModulo;
+    accion: ClaveAccion;
+    porDefecto: boolean;
+    perilla: ClavePerilla | null;
+  }>
 >;
 
 export type ClaveDeInterruptor = keyof typeof INTERRUPTORES_DEL_NEGOCIO;

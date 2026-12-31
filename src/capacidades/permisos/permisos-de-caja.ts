@@ -7,6 +7,8 @@ export const PERMISOS_DE_CAJA = {
   // (decisión 18); el operador hace el cierre del día (161) y anula y corrige con todo auditado (155).
   // Caja (e3 §3.8 y e3b §4.7; fuente de cada fila: `e0-cimientos-especificacion.md` §3.1.1). Las cajas adicionales las
   // habilita el plan y las crea el gerente (decisión 124).
+  // DEC-AUD-015: el arqueo ciego lo enciende el gerente (delegable).
+  "caja.configurar": ["GERENTE"],
   "cajas.ver": ["GERENTE", "ADMINISTRADOR", "OPERADOR"],
   // Bajar la caja del día a Excel (DEC-CAJ-191): gerente y administrador; delegable a un rol propio.
   "cajas.exportar": ["GERENTE", "ADMINISTRADOR"],

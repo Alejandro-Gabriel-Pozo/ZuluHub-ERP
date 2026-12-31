@@ -1,5 +1,6 @@
 import { TEXTOS_DE_ACCIONES_DE_ANULACIONES } from "./textos-de-acciones-de-anulaciones";
 import { TEXTOS_DE_ACCIONES_DE_CORTESIAS } from "./textos-de-acciones-de-cortesias";
+import { TEXTOS_DE_ACCIONES_DEL_CONTEO_CIEGO } from "./textos-del-conteo-ciego";
 import { TEXTOS_DE_ACCIONES_DE_ARMADOS } from "./textos-de-acciones-de-armados";
 import { TEXTOS_DE_ACCIONES_DE_CAJA_FUERTE } from "./textos-de-acciones-de-caja-fuerte";
 import { TEXTOS_DE_ACCIONES_DE_COMPENSACION } from "./textos-de-acciones-de-compensacion";
@@ -24,4 +25,5 @@ export const TEXTOS_DE_ACCIONES_DE_OTROS_MODULOS = {
   ...TEXTOS_DE_ACCIONES_DE_PRESUPUESTOS,
   ...TEXTOS_DE_ACCIONES_DE_MOTIVOS,
   ...TEXTOS_DE_ACCIONES_DE_NOMBRE_PARA_MOSTRAR,
+  ...TEXTOS_DE_ACCIONES_DEL_CONTEO_CIEGO,
 } as const;
