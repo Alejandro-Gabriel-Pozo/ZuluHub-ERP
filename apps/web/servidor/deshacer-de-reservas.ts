@@ -33,7 +33,7 @@ async function conQuienLoAnula(
   if (falta === undefined) return error;
   return {
     ...error,
-    clave: "reservas.error.deshacer_con_cargados_sin_permiso",
+    clave: `${error.clave}_sin_permiso` as ErrorPublico["clave"],
     parametros: { permiso: texto({}, claveDelNombreDeLaAccion(falta) as ClaveDeTexto) },
   };
 }

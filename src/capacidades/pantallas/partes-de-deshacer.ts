@@ -52,11 +52,19 @@ export const TEXTOS_DE_LA_FICHA_DE_DESHACER = {
     usos: ["rechazo del servidor al deshacer"],
     fuente: DELEGADO,
   },
-  "reservas.error.deshacer_con_cargados": {
+  "reservas.error.deshacer_con_consumos": {
     usos: ["rechazo del servidor al deshacer"],
     fuente: DELEGADO,
   },
-  "reservas.error.deshacer_con_cargados_sin_permiso": {
+  "reservas.error.deshacer_con_consumos_sin_permiso": {
+    usos: ["el mismo rechazo, a quien no puede anularlos"],
+    fuente: DELEGADO,
+  },
+  "reservas.error.deshacer_con_pagos": {
+    usos: ["rechazo del servidor al deshacer"],
+    fuente: DELEGADO,
+  },
+  "reservas.error.deshacer_con_pagos_sin_permiso": {
     usos: ["el mismo rechazo, a quien no puede anularlos"],
     fuente: DELEGADO,
   },

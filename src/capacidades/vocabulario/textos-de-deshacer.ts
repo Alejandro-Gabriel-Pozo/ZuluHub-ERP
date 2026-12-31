@@ -57,12 +57,21 @@ export const TEXTOS_DE_DESHACER = {
   "reservas.error.deshacer_con_cobro": t(
     "Hay un cobro hecho al salir. Antes hay que anularlo en la cuenta: avisale a un administrador.",
   ),
-  "reservas.error.deshacer_con_cargados": t(
-    "La estadía tiene consumos o pagos cargados. Anulalos o registrá la salida.",
+  "reservas.error.deshacer_con_consumos": t(
+    "La estadía tiene consumos cargados. Anulalos o registrá la salida.",
   ),
-  "reservas.error.deshacer_con_cargados_sin_permiso": {
+  "reservas.error.deshacer_con_consumos_sin_permiso": {
     ...t(
-      "La estadía tiene consumos o pagos cargados. Pedíselo a alguien con el permiso «{permiso}», o registrá la salida.",
+      "La estadía tiene consumos cargados. Pedíselo a alguien con el permiso «{permiso}», o registrá la salida.",
+    ),
+    marcadores: ["permiso"],
+  },
+  "reservas.error.deshacer_con_pagos": t(
+    "La estadía tiene pagos cargados. Anulalos o registrá la salida.",
+  ),
+  "reservas.error.deshacer_con_pagos_sin_permiso": {
+    ...t(
+      "La estadía tiene pagos cargados. Pedíselo a alguien con el permiso «{permiso}», o registrá la salida.",
     ),
     marcadores: ["permiso"],
   },

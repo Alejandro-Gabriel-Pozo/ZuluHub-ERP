@@ -233,7 +233,8 @@ describe("PantallaDeLaReserva", () => {
       .element(ventana.getByText("La habitación está bloqueada del 14/12/2026 al 15/12/2026."))
       .toBeVisible();
     try {
-      document.documentElement.style.fontSize = "28px";
+      // 34 px y no 28: con las tipografías del CI la cabecera se salía a 28 y acá no.
+      document.documentElement.style.fontSize = "34px";
       for (const ancho of [360, 390]) {
         await page.viewport(ancho, 1800);
         const caja = ventana.element() as HTMLElement;

@@ -64,12 +64,15 @@ describe("el permiso que falta al deshacer", () => {
     const deshacer = async () =>
       (await s.deshacerElCambioDeReservas("e", 1, "c", "en_casa", new FormData())).error;
     const nombrados: unknown[] = [];
-    for (const codigo of ["RESERVAS_DESHACER_CON_CONSUMOS", "RESERVAS_DESHACER_CON_PAGOS"]) {
+    for (const codigo of [
+      "RESERVAS_DESHACER_CON_CONSUMOS",
+      "RESERVAS_DESHACER_CON_PAGOS",
+    ] as const) {
       mundo.codigo = codigo;
       mundo.acciones = [];
       const error = await deshacer();
       expect(error?.codigo).toBe(codigo);
-      expect(error?.clave).toBe("reservas.error.deshacer_con_cargados_sin_permiso");
+      expect(error?.clave).toBe(`${errorDeCodigo(codigo).clave}_sin_permiso`);
       nombrados.push(error?.parametros?.["permiso"]);
       mundo.acciones = [
         "tickets.corregir",
@@ -78,7 +81,7 @@ describe("el permiso que falta al deshacer", () => {
         "movimientos_caja.anular",
         "devoluciones.registrar",
       ];
-      expect((await deshacer())?.clave).toBe("reservas.error.deshacer_con_cargados");
+      expect((await deshacer())?.clave).toBe(errorDeCodigo(codigo).clave);
     }
     expect(new Set(nombrados).size).toBe(2);
   });
