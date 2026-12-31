@@ -5,6 +5,6 @@
   "tipo": "CLIENTE",
   "estado": "PENDIENTE_DE_OK",
   "decision": "El detalle de una factura a cuenta muestra «Cuenta corriente», lo que la cubrió (lo anulado sigue a la vista como «Anulado»), y «Falta cobrar» o «Saldada».",
-  "que_cambia": "Textos nuevos, supuestos para la hoja del dueño: «Saldada» y «Todavía no se cobró nada de esta factura.». Quién ve el detalle lo decidió el dueño (DEC-CCL-058).",
+  "que_cambia": "SUPUESTOS para la hoja: «Saldada», «Todavía no se cobró nada de esta factura.», y la factura de un ticket a cuenta aún sin bloque (su deuda es del ticket; va en el 2.º PR). Quién ve el detalle: DEC-CCL-058.",
   "donde": "src/capacidades/vocabulario/catalogo-cuenta_corriente.ts; plan aprobado por Diseño el 31/12/2026"
 }
