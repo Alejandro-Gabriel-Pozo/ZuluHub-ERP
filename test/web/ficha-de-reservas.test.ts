@@ -107,6 +107,7 @@ describe("ficha de la pantalla «reserva»", () => {
       "estadias.ajustar_precio",
       "estadias.cancelar",
       "estadias.dar_cortesia",
+      "estadias.deshacer",
       "estadias.editar",
       "estadias.editar",
       "estadias.editar",

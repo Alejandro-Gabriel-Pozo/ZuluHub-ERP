@@ -699,6 +699,73 @@
       "decision": "DEC-RES-160"
     }
   },
+  "reservas.reserva.preguntar_entrada": {
+    "porDefecto": "¿Registrar la entrada de {titular}?",
+    "largoMaximo": 120,
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-162"
+    },
+    "marcadores": ["titular"]
+  },
+  "reservas.reserva.preguntar_salida": {
+    "porDefecto": "¿Registrar la salida de {titular}?",
+    "largoMaximo": 120,
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-162"
+    },
+    "marcadores": ["titular"]
+  },
+  "reservas.reserva.preguntar_no_show": {
+    "porDefecto": "¿{titular} no se presentó?",
+    "largoMaximo": 120,
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-162"
+    },
+    "marcadores": ["titular"]
+  },
+  "reservas.reserva.deshacer": {
+    "porDefecto": "Deshacer",
+    "largoMaximo": 120,
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-162"
+    }
+  },
+  "reservas.error.deshacer_con_permiso": {
+    "porDefecto": "Ya hubo movimientos en esta estadía. Pedile a gerencia o administración que lo deshaga.",
+    "largoMaximo": 120,
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-162"
+    }
+  },
+  "reservas.error.deshacer_ocupada": {
+    "porDefecto": "La habitación ya está ocupada esas noches. Elegí otra o consultá con gerencia.",
+    "largoMaximo": 120,
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-162"
+    }
+  },
+  "reservas.error.deshacer_sena": {
+    "porDefecto": "Primero anulá lo que se hizo con la seña.",
+    "largoMaximo": 120,
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-162"
+    }
+  },
+  "reservas.error.deshacer_cuenta_cerrada": {
+    "porDefecto": "La cuenta ya está cerrada. Consultá con administración.",
+    "largoMaximo": 120,
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-162"
+    }
+  },
   "reservas.calendario.titulo": {
     "porDefecto": "Calendario",
     "usos": ["DE_FICHA"],

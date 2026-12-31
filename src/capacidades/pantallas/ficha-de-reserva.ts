@@ -1,3 +1,4 @@
+import { BOTON_DE_DESHACER, TEXTOS_DE_LA_FICHA_DE_DESHACER } from "./partes-de-deshacer";
 import type { FichaDePantalla } from "./tipos-de-ficha-de-reservas";
 
 /**
@@ -162,6 +163,7 @@ export const FICHA_DE_RESERVA = {
       hace: { envia: "estadias.cancelar" },
       sinPermiso: "AUSENTE",
     },
+    BOTON_DE_DESHACER,
     {
       id: "registrar-salida",
       texto: "reservas.reserva.registrar_salida",
@@ -364,6 +366,7 @@ export const FICHA_DE_RESERVA = {
       USO_DE_LA_VENTANA,
     ),
     "catalogo.accion.cancelar": de(USO_DEL_MODELO, "título de la ventana de cancelar"),
+    ...TEXTOS_DE_LA_FICHA_DE_DESHACER,
     "reservas.reserva.cancelar_habitacion": {
       usos: [USO_DEL_MODELO, "botón de la habitación confirmada", "botón que confirma la ventana"],
       fuente: {

@@ -12,6 +12,7 @@ import { ProveedorDeEnvioDeFormulario } from "../../patrones/EnvioDeFormulario.c
 import type { AccionDeFormulario } from "../../patrones/FormularioDeAccion.cliente";
 import { Superposicion } from "../../patrones/Superposicion";
 import { sinReiniciar } from "../../patrones/sin-reinicio";
+import { useEsperaTrasElAviso } from "../../patrones/useEsperaTrasElAviso";
 import { Pila } from "../../primitivas/Pila";
 import estilos from "./Reservas.module.css";
 
@@ -43,6 +44,8 @@ export type PropsDeVentanaDeReservas = Readonly<{
    * vuelve al paso anterior sin cerrar). Sin esto, envía directo.
    */
   confirmacion?: Readonly<{ texto: string; confirmar: string }> | undefined;
+  /** Recién abierta, no confirma (la espera de la decisión 171): el segundo toque de quien tocó dos veces no hace lo que no leyó. */
+  esperarAntesDeConfirmar?: boolean | undefined;
   /** Si al tocar el botón hay que abrir; sin dato, siempre. */
   puedeAbrir?: (() => boolean) | undefined;
   children: ReactNode;
@@ -67,6 +70,7 @@ export function VentanaDeReservas({
   proposito = "editar",
   confirmacion,
   puedeAbrir,
+  esperarAntesDeConfirmar = false,
   children,
 }: PropsDeVentanaDeReservas) {
   const alcance = useContext(ContextoDeAlcance);
@@ -76,6 +80,9 @@ export function VentanaDeReservas({
   // El resultado que había al abrir: la ventana queda abierta hasta que llega OTRO resultado sin error (el envío salió bien). Se deriva en vez de cerrarla desde un efecto.
   const [abiertaCon, setAbiertaCon] = useState<Resultado | null>(null);
   const abierta = abiertaCon !== null && (resultado === abiertaCon || resultado.error !== null);
+  const recienAbierta = useEsperaTrasElAviso(
+    esperarAntesDeConfirmar && abierta ? abiertaCon : null,
+  );
   // Con un rechazo, el foco va al aviso y lo trae a la vista: con el formulario largo quedaba arriba, fuera de la pantalla, y parecía que el botón no había hecho nada.
   const aviso = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -116,7 +123,13 @@ export function VentanaDeReservas({
         cerrable={!enviando}
         etiquetaDeCerrar={cerrar}
       >
-        <form action={enviar} onReset={sinReiniciar}>
+        <form
+          action={enviar}
+          onReset={sinReiniciar}
+          onSubmit={(evento) => {
+            if (recienAbierta()) evento.preventDefault();
+          }}
+        >
           <ProveedorDeEnvioDeFormulario value={enviando}>
             <Pila separacion={3}>
               {resultado.error === null ? null : (

@@ -62,6 +62,15 @@ describe.skipIf(base === null)("recorrido de tipos de habitación y habitaciones
     await mundo?.cerrar();
   });
 
+  /** Abre la ventana del botón, espera lo que no deja confirmar recién abierta (decisión 171) y confirma con DOBLE toque. */
+  const confirmarEnLaVentana = async (donde: Locator, boton: string): Promise<void> => {
+    await donde.getByRole("button", { name: boton }).click();
+    const ventana = pagina.getByRole("dialog");
+    await ventana.waitFor();
+    await pagina.waitForTimeout(600);
+    await ventana.getByRole("button", { name: boton }).dblclick();
+  };
+
   it("sin tipos, «Habitaciones» lleva a «Tipos de habitación» en lugar de ofrecer agregar", async () => {
     const r = await pagina.goto(`${mundo.url}/reservas/habitaciones`);
     await pagina.waitForLoadState("networkidle");
@@ -589,7 +598,7 @@ describe.skipIf(base === null)("recorrido de tipos de habitación y habitaciones
 
     // «102»: «Registrar entrada» con DOBLE toque (el servidor devuelve lo ya hecho) y después «Registrar salida».
     const entrada = pagina.waitForResponse((r) => r.request().method() === "POST");
-    await h102.getByRole("button", { name: "Registrar entrada" }).dblclick();
+    await confirmarEnLaVentana(h102, "Registrar entrada");
     await entrada;
     await h102.getByText("En la casa", { exact: true }).waitFor();
     expect(await enEstado("102", "EN_CASA")).toBe(1);
@@ -602,11 +611,29 @@ describe.skipIf(base === null)("recorrido de tipos de habitación y habitaciones
     expect(await h102.getByRole("button", { name: "Registrar entrada" }).count()).toBe(0);
     expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
     const salida = pagina.waitForResponse((r) => r.request().method() === "POST");
-    await h102.getByRole("button", { name: "Registrar salida" }).click();
+    await confirmarEnLaVentana(h102, "Registrar salida");
     await salida;
     await h102.getByText("Finalizada", { exact: true }).waitFor();
     expect(await enEstado("102", "FINALIZADA")).toBe(1);
-    expect(await h102.getByRole("button").count()).toBe(0);
+    // Lo único que queda es deshacer: con DOBLE toque vuelve a la casa, una sola vez, y se registra la salida de nuevo.
+    expect(await h102.getByRole("button").allTextContents()).toEqual(["Deshacer"]);
+    await h102.getByRole("button", { name: "Deshacer" }).click();
+    const hoja = pagina.getByRole("dialog");
+    await enCelular(async (ancho) => {
+      expect(await pagina.evaluate<number>("document.documentElement.scrollWidth")).toBe(ancho);
+      expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+      await hoja.getByRole("button", { name: "Deshacer" }).scrollIntoViewIfNeeded();
+    });
+    await hoja.getByRole("button", { name: "Volver" }).click();
+    await confirmarEnLaVentana(h102, "Deshacer");
+    await h102.getByText("En la casa", { exact: true }).waitFor();
+    expect(
+      await contar("select count(*)::text as n from deshacer_de_estadia where empresa_id = $1", [
+        mundo.empresa,
+      ]),
+    ).toBe(1);
+    await confirmarEnLaVentana(h102, "Registrar salida");
+    await h102.getByText("Finalizada", { exact: true }).waitFor();
 
     // «103»: «Cancelar» pide el motivo; sin motivo no se ofrece confirmar.
     await h103.getByRole("button", { name: "Cancelar habitación" }).click();
@@ -630,7 +657,7 @@ describe.skipIf(base === null)("recorrido de tipos de habitación y habitaciones
         [mundo.empresa],
       ),
     ).toBe(0);
-    expect(await h103.getByRole("button").count()).toBe(0);
+    expect(await h103.getByRole("button").allTextContents()).toEqual(["Deshacer"]);
     expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
 
     // Un id que no existe, o mal escrito, sale como el genérico y sin datos.
@@ -725,7 +752,7 @@ describe.skipIf(base === null)("recorrido de tipos de habitación y habitaciones
     const alojada = await deLaReserva("104");
     let principal = await abrir(alojada);
     const registrar = pagina.waitForResponse((r) => r.request().method() === "POST");
-    await principal.getByRole("button", { name: "Registrar entrada" }).click();
+    await confirmarEnLaVentana(principal, "Registrar entrada");
     await registrar;
     await principal.getByText("En la casa", { exact: true }).waitFor();
 
@@ -745,11 +772,10 @@ describe.skipIf(base === null)("recorrido de tipos de habitación y habitaciones
     const dosHabitaciones = await deLaReserva("106");
     principal = await abrir(dosHabitaciones);
     const entrada = pagina.waitForResponse((r) => r.request().method() === "POST");
-    await principal
-      .getByRole("listitem")
-      .filter({ hasText: "Habitación 106" })
-      .getByRole("button", { name: "Registrar entrada" })
-      .click();
+    await confirmarEnLaVentana(
+      principal.getByRole("listitem").filter({ hasText: "Habitación 106" }),
+      "Registrar entrada",
+    );
     await entrada;
     await principal.getByText("En la casa", { exact: true }).waitFor();
     principal = await abrir(dosHabitaciones);

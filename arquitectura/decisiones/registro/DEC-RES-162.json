@@ -1,0 +1,10 @@
+{
+  "id": "DEC-RES-162",
+  "fecha": "2026-12-31",
+  "quien": "padre",
+  "tipo": "CLIENTE",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Entrada, salida y «no vino» piden confirmar con una pregunta; «Deshacer» abre una ventana con «Motivo» y sus rechazos dicen quién lo resuelve.",
+  "que_cambia": "SUPUESTOS: el motivo se ve siempre y lo exige el servidor cuando hace falta; textos de las preguntas y de los cuatro rechazos.",
+  "donde": "Dueño, acta A-112 punto 5; orquestador 30/12/2026."
+}

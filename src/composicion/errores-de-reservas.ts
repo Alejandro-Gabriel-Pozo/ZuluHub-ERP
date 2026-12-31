@@ -146,3 +146,20 @@ export function accionDeReservasDeLaEmpresa<E, S, D>(
 ): Promise<Respuesta<D>> {
   return correrLaAccion(respuesta, crudo, leerElPedido, hacer, presentar, traducir);
 }
+
+/**
+ * «Deshacer» (0315): cada rechazo dice qué pasó y quién lo resuelve. La habitación tomada por otro y la cuenta cerrada tienen acá su propio texto; lo demás, como al modificar la estadía.
+ */
+const AL_DESHACER: Readonly<Record<string, CodigoDeReservas>> = {
+  DESHACER_CON_PERMISO: "RESERVAS_DESHACER_CON_PERMISO",
+  RECURSO_OCUPADO: "RESERVAS_DESHACER_OCUPADA",
+  SENA_RESUELTA: "RESERVAS_DESHACER_SENA",
+  CUENTA_CERRADA: "RESERVAS_DESHACER_CUENTA_CERRADA",
+};
+
+export function traducirErrorAlDeshacer(error: unknown): unknown {
+  if (typeof error === "string" && Object.hasOwn(AL_DESHACER, error)) {
+    return { codigo: AL_DESHACER[error] };
+  }
+  return traducirErrorAlModificarLaEstadia(error);
+}

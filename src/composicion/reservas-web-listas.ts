@@ -62,6 +62,7 @@ export type DependenciasDeReservasWeb = Readonly<{
     | "vincularReservaConCliente"
     | "editarEstadia"
     | "reprogramarEstadia"
+    | "deshacerCambioDeEstadia"
     | "cambiarArmadoDeLaEstadia"
     | "vincularEstadiaConCliente"
     | "ajustarPrecio"

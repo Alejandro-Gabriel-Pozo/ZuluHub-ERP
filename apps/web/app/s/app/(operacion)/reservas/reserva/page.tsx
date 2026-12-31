@@ -33,6 +33,7 @@ import {
   vincularFichaDelTitularAccion,
   vincularHabitacionConClienteAccion,
 } from "../../../acciones-de-reservas";
+import { deshacerCambioAccion } from "../../../acciones-de-deshacer-de-reservas";
 import {
   ajustarPrecioDeLaNocheAccion,
   copiarPrecioDeLaNocheAccion,
@@ -43,7 +44,11 @@ import {
 } from "../../../acciones-del-precio";
 
 /** La acción de servidor de cada botón, ya ligada a su estadía. */
-const ligar = (accion: AccionDeLaHabitacion, estadiaId: string): AccionDeFormulario => {
+const ligar = (
+  accion: AccionDeLaHabitacion,
+  estadiaId: string,
+  version: number,
+): AccionDeFormulario => {
   switch (accion) {
     case "entrada":
       return registrarEntradaAccion.bind(null, estadiaId);
@@ -53,6 +58,8 @@ const ligar = (accion: AccionDeLaHabitacion, estadiaId: string): AccionDeFormula
       return marcarNoShowAccion.bind(null, estadiaId);
     case "cancelar":
       return cancelarEstadiaAccion.bind(null, estadiaId);
+    case "deshacer":
+      return deshacerCambioAccion.bind(null, estadiaId, version, nuevaClaveDeReservas());
   }
 };
 
@@ -137,7 +144,7 @@ export default async function PaginaDeLaReserva({
     const modificar: Record<string, AccionesDeModificar> = {};
     for (const t of reserva.habitaciones.tarjetas) {
       const ligadas: Record<string, AccionDeFormulario> = {};
-      for (const b of t.botones) ligadas[b.accion] = ligar(b.accion, t.id);
+      for (const b of t.botones) ligadas[b.accion] = ligar(b.accion, t.id, t.version);
       acciones[t.id] = ligadas;
       // La estadía y la versión que se ve viajan ligadas (no en un campo): con otra versión en la base, el servidor rechaza sin pisar.
       const m = t.modificar;

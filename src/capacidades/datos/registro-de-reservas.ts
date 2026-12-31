@@ -348,6 +348,18 @@ export const DATOS_DE_RESERVAS = {
     ponerPor: ["estadias.cancelar"],
     requiere: REQUIERE_RESERVAS,
   },
+  "motivo-de-deshacer-de-la-estadia": {
+    ficha: "src/primitivas/texto/motivo-de-cancelacion-de-estadia.ts",
+    propositos: [
+      {
+        para: "Por qué se deshace la entrada, la salida, el «no vino» o la cancelación: lo exige el servidor cuando deshace gerencia o administración; de 1 a 200 caracteres.",
+        fuente: "acta A-112 punto 5 (dueño); DEC-RES-162 del repositorio de código",
+      },
+    ],
+    consumidores: ["apps/web/ui/plantillas/reservas/AccionesDeLaHabitacion.cliente.tsx"],
+    ponerPor: ["estadias.deshacer"],
+    requiere: REQUIERE_RESERVAS,
+  },
   "cliente-de-la-estadia": {
     ficha: "src/modulos/reservas/casos-de-uso/estadias-cliente.ts",
     propositos: [
