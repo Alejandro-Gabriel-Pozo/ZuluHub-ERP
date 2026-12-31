@@ -95,6 +95,7 @@ export const TEXTOS_DE_MOTIVOS_CORREGIBLES_DE_COMPRAS = {
   "compras.error.libro_de_toda_la_empresa": {
     porDefecto:
       "El Libro IVA es de toda la empresa. Pedíselo a alguien con acceso a todas las sucursales.",
+    largoMaximo: 120,
     usos: [
       {
         como: "FUNCION",
