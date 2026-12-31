@@ -46,6 +46,9 @@ export const TEXTOS_DE_CLIENTES = {
   "clientes.error.email_invalido": { porDefecto: "El email no es válido" },
   "clientes.error.telefono_invalido": { porDefecto: "El teléfono no es válido" },
   "clientes.error.dni_invalido": { porDefecto: "El DNI no es válido" },
+  "clientes.error.pais_invalido": {
+    porDefecto: "Escribí el país con sus dos letras en mayúsculas. Ejemplo: BR para Brasil.",
+  },
   "clientes.error.empresa_solo_cuit_o_extranjero": {
     porDefecto: "Una empresa solo admite CUIT o documento extranjero",
   },

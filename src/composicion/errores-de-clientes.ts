@@ -13,7 +13,7 @@ import {
 import type { ErrorDeEntrada } from "./entradas-de-facturacion";
 
 /**
- * De un error del directorio de clientes y proveedores al código público que sale a la pantalla (ADR-016). Ocho respuestas con texto propio, las que la maqueta aprobada del
+ * De un error del directorio de clientes y proveedores al código público que sale a la pantalla (ADR-016). Nueve respuestas con texto propio: la del país (DEC-RES-168) y ocho que la maqueta aprobada del
  * 09/11/2026 redacta (`directorio.html`, fila «Errores»): el nombre que falta, el CUIT, el DNI y el documento de una empresa que no valen, el documento repetido (también el
  * de alguien desactivado), el email y el teléfono. TODO lo demás que el dominio rechaza sale como el genérico «Esta acción no está permitida» (dueño, 30/10/2026, interfaz sobria).
  * El guard, la empresa que no opera y la base ya traen su propio código y pasan SIN CAMBIOS. Los errores propios del módulo van en una tabla exhaustiva por tipo: un error nuevo
@@ -46,6 +46,8 @@ const CODIGO_DE_ERROR_PROPIO: Readonly<Record<ErrorPropio, CodigoDeClientes>> = 
 
 /** El campo del formulario al que se asocia el error de un documento (el número); el nombre, el email y el teléfono se llaman como su campo. */
 const CAMPO_DEL_DOCUMENTO = "documentoNumero";
+/** El país de un pasaporte o de un documento extranjero (el domicilio de la web es siempre «AR», así que `PAIS_*` solo puede venir del documento). */
+const CAMPO_DEL_PAIS = "documentoPais";
 
 type ConTexto = Readonly<{ codigo: CodigoDeClientes; campo: string }>;
 
@@ -58,6 +60,8 @@ const DATO_CON_TEXTO_PROPIO: Readonly<Record<string, ConTexto>> = {
     codigo: "CLIENTES_EMPRESA_SOLO_CUIT",
     campo: CAMPO_DEL_DOCUMENTO,
   },
+  PAIS_REQUERIDO: { codigo: "CLIENTES_PAIS_INVALIDO", campo: CAMPO_DEL_PAIS },
+  PAIS_INVALIDO: { codigo: "CLIENTES_PAIS_INVALIDO", campo: CAMPO_DEL_PAIS },
   EMAIL_INVALIDO: { codigo: "CLIENTES_EMAIL_INVALIDO", campo: "email" },
   TELEFONO_INVALIDO: { codigo: "CLIENTES_TELEFONO_INVALIDO", campo: "telefono" },
 };
