@@ -789,6 +789,22 @@ describe.skipIf(base === null)("caja: devolver dinero de un cobro de ticket", ()
         [primera.devolucionId, pesos("1500.00"), true],
       ]);
       expect(r.devoluciones.every((d) => d.motivo !== null && d.registradoPor !== "")).toBe(true);
+      // Cada pedido dice por qué medio salió la plata: uno, o varios con su importe; la anulada lo conserva.
+      expect(r.devoluciones[0]?.porMedio).toEqual([
+        {
+          medioDePagoId: m.medios.TRANSFERENCIA,
+          cuentaDeCobroId: null,
+          importe: pesos("2000.00"),
+        },
+      ]);
+      expect(
+        Object.fromEntries(
+          (r.devoluciones[1]?.porMedio ?? []).map((l) => [l.medioDePagoId, l.importe]),
+        ),
+      ).toEqual({
+        [m.medios.EFECTIVO]: pesos("1000.00"),
+        [m.medios.TRANSFERENCIA]: pesos("500.00"),
+      });
       // Lo vigente es lo que cuenta para el tope: la anulada no se descuenta.
       expect(r.yaDevuelto).toEqual(pesos("2000.00"));
       expect(r.quedaPorDevolver).toEqual(pesos("8000.00"));

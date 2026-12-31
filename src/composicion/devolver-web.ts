@@ -73,6 +73,13 @@ export type DevolucionParaLaPantalla = Readonly<{
   /** El correo de quien la registró; `null` si no se puede mostrar. */
   registradaPor: string | null;
   anulada: boolean;
+  /** Por qué medio salió la plata, con los nombres para escribirlo (también si el medio ya está dado de baja). */
+  porMedio: readonly Readonly<{
+    medioTipo: string;
+    medioNombre: string | null;
+    cuentaNombre: string | null;
+    importe: ImporteJson;
+  }>[];
 }>;
 
 const esTipoDeMedio = (tipo: string): tipo is TipoDeMedio =>
@@ -228,6 +235,13 @@ export function datosDeLaHojaDeDevolver(
         registradaEn: x.registradoEn,
         registradaPor: correoDe(x.registradoPor),
         anulada: x.anulada,
+        porMedio: x.porMedio.map((l) => ({
+          medioTipo: medios.get(l.medioDePagoId)?.tipo ?? "",
+          medioNombre: medios.get(l.medioDePagoId)?.nombre ?? null,
+          cuentaNombre:
+            l.cuentaDeCobroId === null ? null : (cuentas.get(l.cuentaDeCobroId)?.nombre ?? null),
+          importe: l.importe,
+        })),
       })),
     }),
   );
