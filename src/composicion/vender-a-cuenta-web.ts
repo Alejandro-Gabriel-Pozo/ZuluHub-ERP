@@ -183,6 +183,7 @@ export function venderLaVentaACuenta(
         totalEsperado: entrada.totalEsperado,
         confirmaciones: entrada.confirmaciones,
         clienteId: entrada.clienteId,
+        excesoConfirmado: entrada.excesoConfirmado,
       }),
     presentarLaVentaACuenta,
   );
@@ -213,6 +214,7 @@ export function cerrarLaMesaACuenta(
         ejemplarId: entrada.ejemplarId,
         clienteId: entrada.clienteId,
         totalEsperado: entrada.totalEsperado,
+        excesoConfirmado: entrada.excesoConfirmado,
         confirmaciones: entrada.confirmaciones,
         sucursalDeTrabajo,
       }),

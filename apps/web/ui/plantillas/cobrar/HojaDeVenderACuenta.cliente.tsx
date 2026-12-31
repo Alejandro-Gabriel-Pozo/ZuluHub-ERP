@@ -11,6 +11,7 @@ import { VolverConPalabra } from "../../componentes/VolverConPalabra";
 import { Selector } from "../../componentes/Selector";
 import { AvisoDeEnvio } from "../../patrones/AvisoDeEnvio";
 import { ErrorDeRespuesta } from "../../patrones/ErrorDeRespuesta";
+import { useEsperaTrasElAviso } from "../../patrones/useEsperaTrasElAviso";
 import { formatearImporte } from "../../patrones/formato-fiscal";
 import estilos from "./Cobrar.module.css";
 import { pideConfirmarElNegativo } from "./confirmaciones-de-la-venta";
@@ -37,7 +38,7 @@ export type PropsDeHojaDeVenderACuenta = Readonly<{
   pedidoDeLaVenta: (
     clienteId: string,
     confirmaElNegativo: boolean,
-    confirmaElLimite: boolean,
+    excesoVisto: Readonly<{ moneda: string; monto: string }> | undefined,
   ) => Readonly<Record<string, unknown>> | null;
   /** Solo la mesa: la cuenta de consumo ABIERTA donde se vende (la venta rápida no tiene cuenta hasta confirmar). */
   cuentaDeConsumoId?: string | undefined;
@@ -151,6 +152,11 @@ export function HojaDeVenderACuenta({
       volverAVer.current(clienteIdActual.current);
   }, [rechazo]);
 
+  // Pasar el límite sin haberlo confirmado no es un error aparte: lo dice el aviso, con el importe nuevo, y un toque seguido no lo confirma sin leerlo.
+  const porElLimite = rechazo?.codigo === "VENTAS_SUPERA_EL_LIMITE" ? rechazo : null;
+  const recienRechazada = useEsperaTrasElAviso(porElLimite);
+  const otroRechazo = porElLimite === null ? rechazo : null;
+
   const cliente = vista.tipo === "listo" ? vista.cliente : null;
   const excede = cliente !== null && superaElLimite(cliente);
   const pideAprobacion = excede && cliente.pideAprobacion;
@@ -158,12 +164,13 @@ export function HojaDeVenderACuenta({
   const puedeConfirmar = cliente !== null && !pideAprobacion && !suspendida && clienteId !== "";
 
   const alConfirmar = () => {
-    if (!puedeConfirmar) return;
+    // Recién aparecido el aviso nuevo, un segundo toque no confirma lo que todavía no se leyó.
+    if (!puedeConfirmar || recienRechazada()) return;
     // DEC-STK-011: tras el aviso «Va a quedar en negativo. ¿Confirmás?» (la venta no escribió nada), «Confirmar» reenvía la venta confirmando ese aviso.
     const pedido = pedidoDeLaVenta(
       clienteId,
       pideConfirmarElNegativo(envio.estado.tipo === "rechazado" ? envio.estado.rechazo : null),
-      excede,
+      excede ? (cliente.excedeEn ?? undefined) : undefined,
     );
     if (pedido !== null) enviar(pedido);
   };
@@ -225,21 +232,9 @@ export function HojaDeVenderACuenta({
                 </li>
               )}
             </ul>
-            {excede ? (
-              <Aviso tono="peligro">
-                {textos.superaElLimite}
-                {pideAprobacion
-                  ? cliente.puedeAprobarElExceso
-                    ? null
-                    : ` ${textos.sinPermisoParaAprobar}`
-                  : ` ${textos.sePasaEn.replace("{importe}", formatearImporte(cliente.excedeEn?.monto ?? ""))}`}
-              </Aviso>
-            ) : null}
           </>
         )}
-        {envio.estado.tipo === "rechazado" ? (
-          <ErrorDeRespuesta error={envio.estado.rechazo} />
-        ) : null}
+        {otroRechazo === null ? null : <ErrorDeRespuesta error={otroRechazo} />}
         {inesperado === null ? null : <ErrorDeRespuesta error={inesperado} />}
         {excede && !congelado ? (
           <Boton
@@ -264,6 +259,22 @@ export function HojaDeVenderACuenta({
             tabIndex={0}
           >
             <AvisoDeEnvio operacion="venta_a_cuenta" envio={envio} />
+          </div>
+        )}
+        {/* El límite pasado va en el pie, pegado al botón: en el cuerpo, en un teléfono, quedaba tapado. */}
+        {!excede || envio.estado.tipo === "incierto" ? null : (
+          <div
+            className={estilos["avisoDelPie"]}
+            role="region"
+            aria-label={textos.confirmar}
+            tabIndex={0}
+          >
+            <Aviso tono="peligro">
+              {/* El importe va primero: con letra grande el pie se desliza, y es lo que no puede quedar sin ver. */}
+              {pideAprobacion
+                ? `${textos.superaElLimite}${cliente.puedeAprobarElExceso ? "" : ` ${textos.sinPermisoParaAprobar}`}`
+                : `${textos.sePasaEn.replace("{importe}", formatearImporte(cliente.excedeEn?.monto ?? ""))} ${textos.superaElLimite}`}
+            </Aviso>
           </div>
         )}
         <Boton

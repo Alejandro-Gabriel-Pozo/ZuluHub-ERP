@@ -49,16 +49,18 @@ export type EntradaDeVenderACuenta = Readonly<{
   clienteId: string;
   /** El motivo con el que quien vende aprueba pasar el límite de crédito; solo cuenta con `cuenta_corriente.aprobar_exceso`. */
   aprobacionDelExceso?: Readonly<{ motivo: string }> | undefined;
+  /** Cuánto se pasaba del límite en lo que se vio y confirmó (A-112 p.26). */
+  excesoConfirmado?: Readonly<{ moneda: string; monto: string }> | undefined;
 }>;
 
 /** La venta rápida cargada a la habitación de un huésped en la casa: la misma venta, sin cobro; en vez del cliente, la estadía. */
 export type EntradaDeVenderALaHabitacion = Omit<
   EntradaDeVenderACuenta,
-  "clienteId" | "aprobacionDelExceso"
+  "clienteId" | "aprobacionDelExceso" | "excesoConfirmado"
 > &
   Readonly<{ estadiaId: string }>;
 
-type Venta = Omit<EntradaDeVenderACuenta, "clienteId" | "aprobacionDelExceso">;
+type Venta = Omit<EntradaDeVenderACuenta, "clienteId" | "aprobacionDelExceso" | "excesoConfirmado">;
 
 /** A quién se le carga: lo arma cada caso de uso con SU campo, nunca se toma del pedido entero. */
 type Destino =
@@ -66,6 +68,7 @@ type Destino =
       a: "CLIENTE";
       clienteId: string;
       aprobacionDelExceso?: EntradaDeVenderACuenta["aprobacionDelExceso"];
+      excesoConfirmado?: EntradaDeVenderACuenta["excesoConfirmado"];
       estadiaId?: undefined;
     }>
   | Readonly<{
@@ -73,6 +76,7 @@ type Destino =
       estadiaId: string;
       clienteId?: undefined;
       aprobacionDelExceso?: undefined;
+      excesoConfirmado?: undefined;
     }>;
 
 /** El mismo tope de líneas que `venderYCobrar`: una venta a cuenta es la misma venta de mostrador, sin cobro. */
@@ -299,6 +303,7 @@ async function vender(
       estadiaId: destino.estadiaId,
       totalEsperado: entrada.totalEsperado,
       aprobacionDelExceso: destino.aprobacionDelExceso,
+      excesoConfirmado: destino.excesoConfirmado,
     },
     opciones,
   );
@@ -316,6 +321,7 @@ export function armarVenderACuenta(dependencias: DependenciasDeVentas) {
           a: "CLIENTE",
           clienteId: entrada.clienteId,
           aprobacionDelExceso: entrada.aprobacionDelExceso,
+          excesoConfirmado: entrada.excesoConfirmado,
         }),
     );
     return traducir(resultado, dependencias.stock);

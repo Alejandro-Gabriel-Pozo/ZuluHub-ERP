@@ -345,7 +345,9 @@ describe("PantallaDeCobro: vender a cuenta corriente", () => {
     await abrirYElegir("c-constructora");
     await expect
       .element(
-        page.getByText(/supera el límite de crédito del cliente\. Se pasa en \$ 30\.000,00\./),
+        page.getByText(
+          /Se pasa en \$ 30\.000,00\. Esta venta supera el límite de crédito del cliente\./,
+        ),
       )
       .toBeVisible();
     expect(page.getByText(/No tenés permiso/).elements()).toHaveLength(0);
@@ -353,7 +355,44 @@ describe("PantallaDeCobro: vender a cuenta corriente", () => {
     await vi.waitFor(() => {
       expect(confirmar).toHaveBeenCalledTimes(1);
     });
-    expect(pedidoDe(confirmar, 0)).toMatchObject({ confirmaciones: ["LIMITE_DE_CREDITO"] });
+    expect(pedidoDe(confirmar, 0)).toMatchObject({
+      excesoConfirmado: { moneda: "ARS", monto: "30000.00" },
+    });
+  });
+
+  it("si el servidor rechaza porque ahora se pasa por más, se ve el aviso con el número nuevo y sin el genérico; el segundo envío lleva ese número", async () => {
+    let consultas = 0;
+    let envios = 0;
+    const { confirmar } = await cobro({
+      ver: () => {
+        consultas += 1;
+        const excedeEn = importe(consultas === 1 ? "30000.00" : "90000.00");
+        return Promise.resolve({
+          ok: true,
+          dato: { ...EXCEDE, pideAprobacion: false, excedeEn },
+        });
+      },
+      confirmar: () => {
+        envios += 1;
+        return Promise.resolve(
+          envios === 1
+            ? { ok: false, error: errorDeCodigo("VENTAS_SUPERA_EL_LIMITE") }
+            : { ok: true, dato: VENDIDA },
+        );
+      },
+    });
+    await abrirYElegir("c-constructora");
+    await userEvent.click(boton("Confirmar venta a cuenta"));
+    await expect.element(page.getByText(/Se pasa en \$ 90\.000,00\./)).toBeVisible();
+    expect(page.getByText(/Esta acción no está permitida/).elements()).toHaveLength(0);
+    await new Promise((listo) => setTimeout(listo, 600));
+    await userEvent.click(boton("Confirmar venta a cuenta"));
+    await vi.waitFor(() => {
+      expect(confirmar).toHaveBeenCalledTimes(2);
+    });
+    expect(pedidoDe(confirmar, 1)).toMatchObject({
+      excesoConfirmado: { moneda: "ARS", monto: "90000.00" },
+    });
   });
 
   it("«Elegir otro cliente» limpia la elección y se puede vender a otro dentro del límite", async () => {

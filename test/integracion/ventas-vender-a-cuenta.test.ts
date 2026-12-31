@@ -229,7 +229,7 @@ describe.skipIf(base === null)("ventas: venta a cuenta corriente (CC-5)", () => 
 
   it("pasar el límite AVISA y deja seguir: confirmando se vende y queda UNA excepción; con límite cero sigue pidiendo aprobación (A-112 p.26, DEC-1221)", async () => {
     const c = await a.cliente(e, { limite: "999.99" });
-    const confirmada = pedido(e, c, { confirmaciones: ["LIMITE_DE_CREDITO"] });
+    const confirmada = pedido(e, c, { excesoConfirmado: { moneda: "ARS", monto: "0.01" } });
     const r = valorDe(await vender(e.operador, confirmada));
     valorDe(await vender(e.operador, confirmada));
     expect(await a.saldo(e, c)).toBe("1000.00");
@@ -247,9 +247,30 @@ describe.skipIf(base === null)("ventas: venta a cuenta corriente (CC-5)", () => 
     expect(excepciones[0]?.entidad_id).toBe(r.ticketId);
 
     const enCero = await a.cliente(e, { limite: "0.00" });
-    const p = pedido(e, enCero, { confirmaciones: ["LIMITE_DE_CREDITO"] });
+    const p = pedido(e, enCero, { excesoConfirmado: { moneda: "ARS", monto: "1000.00" } });
     expect(await vender(e.gerente, p)).toEqual({ ok: false, error: "EXCEDE_EL_LIMITE" });
     expect(await huellaDeBase(p.cuentaId)).toEqual(nada);
+  });
+
+  it("dos ventas a la vez que vieron el MISMO exceso: entra una y la otra recibe el aviso con lo que ahora se pasa; con el número nuevo, entra (A-112 p.26)", async () => {
+    const c = await a.cliente(e, { limite: "999.99" });
+    const visto = { excesoConfirmado: { moneda: "ARS", monto: "0.01" } };
+    const dos = [pedido(e, c, visto), pedido(e, c, visto)] as const;
+    const resultados = await Promise.all(dos.map((p) => vender(e.gerente, p)));
+    expect(resultados.filter((r) => r.ok)).toHaveLength(1);
+    expect(resultados.filter((r) => !r.ok)).toEqual([{ ok: false, error: "LIMITE_SIN_CONFIRMAR" }]);
+    expect(await a.saldo(e, c)).toBe("1000.00");
+
+    // Con el exceso de ahora (1000,01) confirmado, la otra entra; con un centavo menos, no.
+    const casi = pedido(e, c, { excesoConfirmado: { moneda: "ARS", monto: "1000.00" } });
+    expect(await vender(e.gerente, casi)).toEqual({ ok: false, error: "LIMITE_SIN_CONFIRMAR" });
+    valorDe(
+      await vender(
+        e.gerente,
+        pedido(e, c, { excesoConfirmado: { moneda: "ARS", monto: "1000.01" } }),
+      ),
+    );
+    expect(await a.saldo(e, c)).toBe("2000.00");
   });
 
   it("sin persona o sin membresía en la empresa, no pasa nada y no se escribe nada; el operador de una sucursal ajena recibe SUCURSAL_FUERA_DE_ALCANCE", async () => {

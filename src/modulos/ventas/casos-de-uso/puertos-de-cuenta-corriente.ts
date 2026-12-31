@@ -18,8 +18,8 @@ export type EntradaDeCargoACuenta = Readonly<{
   fechaDeNegocio: FechaCivil;
   /** El motivo con el que quien cierra aprueba pasar el límite del cliente; solo cuenta si el cargo lo supera. */
   aprobacion?: Readonly<{ motivo: string }> | undefined;
-  /** Quien vende ya vio el aviso de que pasa el límite. */
-  confirmoElLimite?: boolean | undefined;
+  /** Cuánto se pasaba del límite en lo que quien vende vio y confirmó (texto decimal en pesos); si ahora se pasa por más, no se carga. */
+  excesoConfirmado?: string | undefined;
 }>;
 
 /** Los motivos por los que la cuenta corriente no deja cargar (todos salen de ventas como el genérico: el negocio decide qué mostrar). */

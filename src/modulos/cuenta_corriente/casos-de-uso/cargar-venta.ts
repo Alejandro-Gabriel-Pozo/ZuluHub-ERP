@@ -59,8 +59,8 @@ export type EntradaDelCargoDeVenta = Readonly<{
   fechaDeNegocio: FechaCivil;
   /** El motivo con el que quien cierra aprueba pasar el límite; solo se mira si el cargo lo supera. */
   aprobacion?: Readonly<{ motivo: string }> | undefined;
-  /** Quien vende ya vio el aviso de que pasa el límite. */
-  confirmoElLimite?: boolean | undefined;
+  /** Cuánto se pasaba del límite en lo que quien vende vio y confirmó (texto decimal en pesos). */
+  excesoConfirmado?: string | undefined;
 }>;
 
 /** El control de pasar el límite de crédito (catálogo de controles). */
@@ -70,7 +70,7 @@ export type ErrorDelCargoDeVenta =
   | "CLIENTE_SIN_CUENTA_HABILITADA"
   | "CUENTA_SUSPENDIDA"
   | "EXCEDE_EL_LIMITE"
-  /** El control avisa (`ventas.limite_de_credito` en `AVISAR`) y quien vende todavía no confirmó: no se escribió nada. */
+  /** El control avisa (`ventas.limite_de_credito` en `AVISAR`) y quien vende no confirmó este exceso (no confirmó, o vio uno menor): no se escribió nada. */
   | "LIMITE_SIN_CONFIRMAR"
   | MotivoDeRechazo
   | ErrorDelLibro;
@@ -140,11 +140,11 @@ export async function cargarVentaEnTx(
       { empresaId: contexto.empresaId, sucursalId: aSucursalId(entrada.sucursalId) },
       true,
     );
-    const decision = decidirControl(
-      CONTROL_DEL_LIMITE,
-      nivel,
-      entrada.confirmoElLimite === true ? [CONTROL_DEL_LIMITE] : [],
-    );
+    // Confirmar vale por lo que se VIO: si otra venta entró mientras tanto y ahora se pasa por más, hay que volver a mirar (la ficha está bloqueada: el exceso es el de esta transacción).
+    const visto = entrada.excesoConfirmado;
+    const cubre =
+      visto !== undefined && restar(exceso, importeDesdeTexto(ARS, visto)).unidades <= 0n;
+    const decision = decidirControl(CONTROL_DEL_LIMITE, nivel, cubre ? [CONTROL_DEL_LIMITE] : []);
     if (!decision.ok) return err("LIMITE_SIN_CONFIRMAR");
     excepcion = decision.valor;
   }

@@ -89,7 +89,7 @@ export const superaElLimite = (cliente: ClienteElegidoAlVender): boolean =>
 /**
  * El pedido de «Confirmar venta a cuenta» (CC-5 B1b; la forma de `entradaDeVenderACuenta` y `entradaDeCerrarLaMesaACuenta`, que el servidor vuelve a leer con lista de permitidos): lo mismo que el de cobrar, sin caja ni
  * cobros, con el CLIENTE elegido. Los ids (cuenta, ejemplar, líneas) son los MISMOS del intento de cobro de la pantalla: repetir el envío devuelve el mismo ticket y no vuelve a cargar nada. Nunca lleva la aprobación de un exceso
- * (pasar el límite se confirma en `confirmaciones`; con límite cero la aprobación no se ofrece acá). `sinLineas`: la cuenta ya existe (la mesa). Devuelve `null` si hay líneas que no se pueden mandar: nunca un pedido a medias.
+ * (pasar el límite se confirma con `excesoConfirmado`; con límite cero la aprobación no se ofrece acá). `sinLineas`: la cuenta ya existe (la mesa). Devuelve `null` si hay líneas que no se pueden mandar: nunca un pedido a medias.
  */
 export function pedidoDeVenderACuenta(
   entrada: Readonly<{
@@ -98,6 +98,8 @@ export function pedidoDeVenderACuenta(
     cuenta: readonly LineaDeLaVenta[];
     total: Readonly<{ moneda: string; monto: string }>;
     confirmaciones?: readonly string[] | undefined;
+    /** Cuánto se pasaba del límite en lo que se ve al confirmar; el servidor no carga si ahora se pasa por más. */
+    excesoConfirmado?: Readonly<{ moneda: string; monto: string }> | undefined;
     sinLineas?: boolean | undefined;
   }>,
 ): Readonly<Record<string, unknown>> | null {
@@ -111,5 +113,13 @@ export function pedidoDeVenderACuenta(
     ...(entrada.sinLineas === true ? {} : { lineas }),
     totalEsperado: { moneda: entrada.total.moneda, monto: entrada.total.monto },
     ...(entrada.confirmaciones === undefined ? {} : { confirmaciones: entrada.confirmaciones }),
+    ...(entrada.excesoConfirmado === undefined
+      ? {}
+      : {
+          excesoConfirmado: {
+            moneda: entrada.excesoConfirmado.moneda,
+            monto: entrada.excesoConfirmado.monto,
+          },
+        }),
   };
 }

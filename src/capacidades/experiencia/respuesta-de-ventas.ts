@@ -30,6 +30,8 @@ export const CLAVES_DE_ERRORES_DE_VENTAS = {
   VENTAS_DEMASIADAS_ANULACIONES: "ventas.anulaciones.demasiadas",
   VENTAS_DEUDA_CAMBIO: "ventas.error.deuda_cambio",
   VENTAS_VENTA_COMPENSADA: "ventas.error.venta_compensada",
+  // Pasar el límite de crédito sin haber confirmado ese exceso: el mismo aviso de la hoja, sin el genérico (A-112 p.26).
+  VENTAS_SUPERA_EL_LIMITE: "cuenta_corriente.vender.supera_el_limite",
 } as const satisfies Record<string, ClaveDeTexto>;
 
 export type CodigoDeVentas = keyof typeof CLAVES_DE_ERRORES_DE_VENTAS;

@@ -17,11 +17,7 @@ const total = (t: string) => importeDesdeTexto(ARS, t);
 
 describe("confirmacionesDesdeTexto (lista de permitidos)", () => {
   it("sin confirmaciones o con las declaradas pasa", () => {
-    expect(CONFIRMACIONES_DE_VENTA).toEqual([
-      "VENTA_A_CERO",
-      "EXISTENCIA_NEGATIVA",
-      "LIMITE_DE_CREDITO",
-    ]);
+    expect(CONFIRMACIONES_DE_VENTA).toEqual(["VENTA_A_CERO", "EXISTENCIA_NEGATIVA"]);
     expect(confirmacionesDesdeTexto(undefined)).toEqual({ ok: true, valor: [] });
     expect(confirmacionesDesdeTexto(["VENTA_A_CERO"])).toEqual({
       ok: true,
