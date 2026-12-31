@@ -1,3 +1,4 @@
+import { TEXTOS_DEL_PERMISO_DE_FACTURAR_IMPAGAS } from "./textos-de-facturar-a-cuenta";
 import { TEXTOS_DE_ACCIONES_SOBRE_LO_DE_OTROS } from "./textos-de-acciones-sobre-lo-de-otros";
 import { nombreDeAccionDeRol } from "./nombre-de-accion-de-rol";
 import { TEXTOS_DE_ACCIONES_DE_ESTADIAS } from "./textos-de-acciones-de-estadias";
@@ -63,6 +64,7 @@ export const TEXTOS_DE_ACCIONES_DE_ROLES = {
   "roles.accion.emisores.validar_regla": nombre("Confirmar la regla del emisor fiscal"),
   "roles.accion.comprobantes.emitir": nombre("Emitir comprobantes"),
   "roles.accion.comprobantes.ver": nombre("Ver los comprobantes"),
+  ...TEXTOS_DEL_PERMISO_DE_FACTURAR_IMPAGAS,
   "roles.accion.comprobantes.emitir_manual": nombre("Emitir un comprobante a mano"),
   "roles.accion.notas_de_credito.emitir": nombre("Emitir notas de crédito"),
   "roles.accion.comprobantes.descartar": nombre("Descartar un comprobante pendiente"),

@@ -29,6 +29,11 @@ describe("códigos públicos de ventas", () => {
       VENTAS_DEMASIADAS_ANULACIONES: "ventas.anulaciones.demasiadas",
       VENTAS_DEUDA_CAMBIO: "ventas.error.deuda_cambio",
       VENTAS_VENTA_COMPENSADA: "ventas.error.venta_compensada",
+      VENTAS_COMPENSAR_SIN_FACTURA: "ventas.error.compensar_sin_factura",
+      VENTAS_COMPENSAR_SIN_AUTORIZAR: "ventas.error.compensar_sin_autorizar",
+      VENTAS_COMPENSAR_FACTURA_RECHAZADA: "ventas.error.compensar_factura_rechazada",
+      VENTAS_COMPENSAR_FACTURA_ANULADA: "ventas.error.compensar_factura_anulada",
+      VENTAS_FACTURAR_SIN_COBRAR_SIN_PERMISO: "ventas.error.facturar_sin_cobrar_sin_permiso",
       VENTAS_COBRO_EN_FACTURA_CARGADA: "ventas.error.cobro_en_factura_cargada",
       VENTAS_CUENTA_MOSTRADA_CON_IMPORTE: "ventas.error.cuenta_mostrada_con_importe",
     });

@@ -1065,6 +1065,19 @@
       "decision": "DEC-IDE-002"
     }
   },
+  "roles.accion.comprobantes.emitir_ventas_impagas": {
+    "porDefecto": "Facturar ventas a cuenta sin cobrar",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-FIS-152"
+    }
+  },
   "roles.accion.comprobantes.emitir_manual": {
     "porDefecto": "Emitir un comprobante a mano",
     "usos": [

@@ -53,6 +53,10 @@ function aErrorDeFacturar(error: unknown): unknown {
   if ((error as { error?: unknown } | string) === "COBRO_EN_FACTURA_CARGADA") {
     return { codigo: "VENTAS_COBRO_EN_FACTURA_CARGADA" };
   }
+  // La venta a cuenta impaga sin el permiso: se dice a quién pedírselo (A-78).
+  if ((error as { error?: unknown } | string) === "SIN_PERMISO_PARA_FACTURAR_SIN_COBRAR") {
+    return { codigo: "VENTAS_FACTURAR_SIN_COBRAR_SIN_PERMISO" };
+  }
   return traducirErrorFiscal(esFallida(error) ? error.causa : error);
 }
 

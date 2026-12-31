@@ -4,6 +4,7 @@ import type { Respuesta } from "../../../../../src/capacidades/experiencia/respu
 import {
   anularLaCompensacionDeLaParte,
   compensarLasCuentasDeLaParte,
+  type ResultadoDeCompensarLasCuentas,
 } from "../../../servidor/compensacion";
 
 // Las acciones de servidor de «Compensar cuentas» (D), expuestas a Next. Finas a propósito (ADR-015, punto 2): lo que hacen vive en `servidor/compensacion.ts`.
@@ -11,7 +12,9 @@ import {
 
 type Hecho = Readonly<{ yaExistia: boolean }>;
 
-export async function compensarCuentasAccion(pedido: unknown): Promise<Respuesta<Hecho>> {
+export async function compensarCuentasAccion(
+  pedido: unknown,
+): Promise<Respuesta<ResultadoDeCompensarLasCuentas>> {
   return compensarLasCuentasDeLaParte(pedido);
 }
 

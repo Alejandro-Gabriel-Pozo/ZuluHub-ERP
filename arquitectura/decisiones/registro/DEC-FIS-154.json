@@ -1,0 +1,10 @@
+{
+  "id": "DEC-FIS-154",
+  "fecha": "2026-12-31",
+  "quien": "padre",
+  "tipo": "COMERCIAL",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Un comprobante de venta cargado a mano cuenta como factura para compensar. Con la perilla apagada, la venta a cuenta que se debe no figura en «Pendientes de facturar» hasta que se intenta facturarla.",
+  "que_cambia": "SUPUESTO. Cambiar cualquiera de las dos cuesta una condición y sus pruebas.",
+  "donde": "Orquestador 31/12/2026. src/composicion/ventas-de-la-compensacion.ts y src/modulos/ventas/consultas/pendientes-de-facturar.ts"
+}

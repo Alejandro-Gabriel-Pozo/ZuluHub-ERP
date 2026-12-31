@@ -1,0 +1,10 @@
+{
+  "id": "DEC-FIS-153",
+  "fecha": "2026-12-31",
+  "quien": "padre",
+  "tipo": "COMERCIAL",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Una empresa sin el módulo Facturación compensa como hasta ahora, sin exigir factura.",
+  "que_cambia": "SUPUESTO: exigirla la dejaría sin salida. Cambiarlo cuesta una condición en compensar.",
+  "donde": "Orquestador 31/12/2026. src/modulos/cuenta_corriente/casos-de-uso/compensar-cuentas.ts"
+}

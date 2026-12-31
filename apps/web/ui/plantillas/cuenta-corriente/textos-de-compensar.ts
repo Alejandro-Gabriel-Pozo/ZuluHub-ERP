@@ -28,6 +28,8 @@ export type TextosDeCompensar = Readonly<{
   resultado: string;
   saldoActual: string;
   saldoDespues: string;
+  facturar: string;
+  verComprobante: string;
 }>;
 
 export function textosDeCompensar(): TextosDeCompensar {
@@ -54,5 +56,7 @@ export function textosDeCompensar(): TextosDeCompensar {
     resultado: texto({}, "ventas.cobro.resultado"),
     saldoActual: texto({}, "cuenta_corriente.vender.saldo_actual"),
     saldoDespues: texto({}, "cuenta_corriente.vender.saldo_despues"),
+    facturar: texto({}, "cuenta_corriente.compensar.facturar"),
+    verComprobante: texto({}, "cuenta_corriente.compensar.ver_comprobante"),
   };
 }
