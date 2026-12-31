@@ -216,7 +216,7 @@ describe("PantallaDeLaReserva", () => {
 
   it("«Deshacer» dice qué se deshace; un rechazo conserva el motivo escrito y, si es por la seña, lleva a la cuenta", async () => {
     const a = acciones({ error: errorDeCodigo("RESERVAS_DESHACER_SENA") });
-    await render(pantalla(TODAS, a));
+    await render(pantalla({ ...TODAS, verCuenta: true }, a));
     await userEvent.click(tarjeta("201").getByRole("button", { name: "Deshacer" }));
     const ventana = page.getByRole("dialog");
     await expect
