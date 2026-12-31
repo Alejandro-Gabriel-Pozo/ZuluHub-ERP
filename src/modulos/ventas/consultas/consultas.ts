@@ -36,7 +36,7 @@ import {
   facturarAntesDeCobrarEncendida,
   facturabilidadAhora,
 } from "../casos-de-uso/facturar-antes-de-cobrar";
-import { exigirPermisoDeFacturarSinCobrar } from "../casos-de-uso/permiso-de-facturar-sin-cobrar";
+import { exigirQueSePuedaFacturar } from "../casos-de-uso/permiso-de-facturar-sin-cobrar";
 import { reunirPendientes } from "./pendientes-de-facturar";
 import {
   fichaDelTicketDelDia,
@@ -235,7 +235,6 @@ export function crearConsultasDeVentas(dependencias: DependenciasDeConsultasDeVe
           })),
           renglones: ficha.renglonesDelVigente,
           cobranza: ficha.cobranza,
-          // Hasta que exista la emisión (E1) todo ticket cobrado está pendiente de facturar (§3.12).
           pendienteDeFacturar: (await facturabilidadAhora(tx, contexto, t)) !== "NO",
         });
       }),
@@ -381,12 +380,8 @@ export function crearConsultasDeVentas(dependencias: DependenciasDeConsultasDeVe
         if (t === null) return err("TICKET_NO_ENCONTRADO");
         const alcance = exigirSucursal(p.alcance, t.ticket.sucursalId);
         if (!alcance.ok) return alcance;
-        const facturable = await facturabilidadAhora(tx, contexto, t.ticket);
-        if (facturable === "NO") return err("TICKET_NO_FACTURABLE");
-        if (facturable === "CON_PERMISO_PROPIO") {
-          const puede = await exigirPermisoDeFacturarSinCobrar(tx, contexto, dependencias.reglas);
-          if (!puede.ok) return puede;
-        }
+        const puede = await exigirQueSePuedaFacturar(tx, contexto, dependencias.reglas, t.ticket);
+        if (!puede.ok) return puede;
         return ok({
           ticketId: t.ticket.id,
           numero: t.ticket.numero,
