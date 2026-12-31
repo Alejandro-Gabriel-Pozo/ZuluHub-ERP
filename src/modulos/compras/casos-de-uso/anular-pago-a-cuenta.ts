@@ -7,6 +7,7 @@ import type { PagoACuentaGuardado } from "../persistencia/repositorio-de-pagos-a
 import { autorizar, exigirAlcanceDelComprobante, traducir } from "./comun";
 import type { DependenciasDeCompras } from "./contrato";
 import type { ErrorDeCompras } from "./errores";
+import { devolverElEfectivo, type ConIngresoDeCaja } from "./devolver-el-efectivo";
 import { alcanceDelPagoExistente, exigirAlcanceDeLosCentros } from "./pago-a-cuenta-comun";
 
 type R<S> = Resultado<S, ErrorDeCompras>;
@@ -16,17 +17,19 @@ export type EntradaDeAnularPagoACuenta = Readonly<{
   clave: string;
   pagoId: string;
   motivo: string;
+  /** Solo si la caja de la que salió el efectivo ya está cerrada: la caja abierta donde entra. */
+  devolverEnCajaId?: string | undefined;
 }>;
 export type SalidaDeAnularPagoACuenta = Readonly<{ anulado: true; yaExistia: boolean }>;
 
 /**
  * Anular un pago a cuenta o un anticipo (Compras CP-2a): queda el espejo del pago y el de TODAS sus retenciones (nada se borra), con quién, cuándo y por qué; las imputaciones que hizo al pagar se deshacen y la deuda de las
  * facturas vuelve. Anular el pago no puede dejar sin efecto el certificado de una retención ante ARCA: eso es manual. Guard `comprobantes_de_proveedor.anular_pago`. Si el pago sacó efectivo de una caja, la anulación lo devuelve
- * en la misma transacción (con la caja cerrada, `EGRESO_DE_CAJA_NO_ANULABLE` y NO se anula nada). Un saldo a favor del pago ya aplicado a otra factura frena con `ANTICIPO_APLICADO`: primero se deshace esa aplicación.
+ * en la misma transacción (con la caja en cierre no se anula nada; ya cerrada, hay que indicar en qué caja abierta entra la plata, `devolverElEfectivo`). Un saldo a favor del pago ya aplicado a otra factura frena con `ANTICIPO_APLICADO`: primero se deshace esa aplicación.
  * Repetición: el mismo pedido (misma clave y mismo motivo) devuelve lo hecho (`yaExistia`) aunque el estado haya cambiado; la misma clave con otro contenido es `CLAVE_REUTILIZADA`; otra clave sobre un pago ya anulado es `PAGO_YA_ANULADO` y no escribe. Dos anulaciones a la vez dejan UNA (la única del espejo en la base). ORDEN DE BLOQUEO: los comprobantes que imputó, por id ascendente,
  * y después la parte del libro.
  */
-export function armarAnularPagoACuenta(dependencias: DependenciasDeCompras) {
+export function armarAnularPagoACuenta(dependencias: DependenciasDeCompras & ConIngresoDeCaja) {
   return async function anularPagoACuenta(
     contexto: ContextoOperativo,
     entrada: EntradaDeAnularPagoACuenta,
@@ -38,7 +41,14 @@ export function armarAnularPagoACuenta(dependencias: DependenciasDeCompras) {
     if (!motivo.ok) return motivo;
     if (!esUuid(entrada.clave)) return err("IDENTIFICADOR_INVALIDO");
     if (!esUuid(entrada.pagoId)) return err("PAGO_NO_ENCONTRADO");
-    const huella = huellaDeComando("anular_pago_a_cuenta", [entrada.pagoId, motivo.valor], []);
+    // La caja elegida es parte del pedido; sin ella la huella es la de siempre.
+    const huella = huellaDeComando(
+      "anular_pago_a_cuenta",
+      entrada.devolverEnCajaId === undefined
+        ? [entrada.pagoId, motivo.valor]
+        : [entrada.pagoId, motivo.valor, entrada.devolverEnCajaId],
+      [],
+    );
     return traducir(
       await dependencias.transacciones.ejecutar(
         { contexto },
@@ -99,12 +109,15 @@ export function armarAnularPagoACuenta(dependencias: DependenciasDeCompras) {
           });
           if (!enElLibro.ok) return err(enElLibro.error);
           if (pago.cajaId !== null) {
-            const devuelto = await dependencias.egresoDeCaja.anular(tx, contexto, {
+            const medios = await tx.pagosACuentaDeProveedor.mediosDe(empresaId, pago.id);
+            const devuelto = await devolverElEfectivo(dependencias, tx, contexto, {
               pagoId: pago.id,
               motivo: motivo.valor,
-              cajaId: pago.cajaId,
+              cajaDeOrigenId: pago.cajaId,
+              devolverEnCajaId: entrada.devolverEnCajaId,
+              efectivo: medios.find((l) => l.medio === "EFECTIVO")?.importe ?? "0.00",
             });
-            if (!devuelto.ok) return err(devuelto.error);
+            if (!devuelto.ok) return devuelto;
           }
           await tx.pagosACuentaDeProveedor.anular(empresaId, pago, {
             por: persona,
@@ -119,7 +132,14 @@ export function armarAnularPagoACuenta(dependencias: DependenciasDeCompras) {
             entidad: "pago_a_proveedor",
             entidadId: pago.id,
             antes: { estado: "VIGENTE", tipo: pago.tipo, importe: pago.importe },
-            despues: { estado: "ANULADO", motivo: motivo.valor, retenciones: retenciones.length },
+            despues: {
+              estado: "ANULADO",
+              motivo: motivo.valor,
+              retenciones: retenciones.length,
+              ...(entrada.devolverEnCajaId === undefined
+                ? {}
+                : { devolverEnCajaId: entrada.devolverEnCajaId }),
+            },
           });
           return ok({ anulado: true, yaExistia: false });
         },

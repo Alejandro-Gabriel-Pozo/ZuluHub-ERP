@@ -31,6 +31,17 @@ export type IngresoDeCaja = Readonly<{
   ): Promise<
     Resultado<Readonly<{ movimientoId: string; yaExistia: boolean }>, CodigoDeIngresoDeCaja>
   >;
+  /**
+   * Anular un PAGO cuyo efectivo salió de una caja ya cerrada (dueño, 29/12/2026, acta A-116): la plata entra HOY a la caja abierta que se indica, con un movimiento nuevo que nombra el original. Una sola vez por pago;
+   * caja comprueba que sea la sucursal y el importe de lo que salió y que aquella sesión ya no esté abierta.
+   */
+  devolverPago(
+    tx: TxDeCompras,
+    contexto: ContextoOperativo,
+    entrada: Readonly<{ cajaId: string; pagoId: string; importe: string; motivo: string }>,
+  ): Promise<
+    Resultado<Readonly<{ movimientoId: string; yaExistia: boolean }>, CodigoDeIngresoDeCaja>
+  >;
   anular(
     tx: TxDeCompras,
     contexto: ContextoOperativo,

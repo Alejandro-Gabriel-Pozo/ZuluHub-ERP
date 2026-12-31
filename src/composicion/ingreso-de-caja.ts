@@ -19,6 +19,8 @@ type ErrorAlAnularIngreso = Extract<
 >["error"];
 
 function codigoDeIngreso(error: ErrorAlIngresar): CodigoDeIngresoDeCaja {
+  // La caja elegida es de otra sucursal que la del efectivo que salió (el importe lo sacó compras de las líneas del mismo pago).
+  if (error === "INGRESO_NO_COINCIDE_CON_EL_EGRESO") return "CAJA_DE_OTRA_SUCURSAL";
   if (typeof error === "object") {
     return error.codigo === "SIN_SESION_ABIERTA" ? "SIN_SESION_ABIERTA" : "CAJA_EN_CIERRE";
   }
@@ -45,29 +47,42 @@ function codigoDeAnulacionDeIngreso(error: ErrorAlAnularIngreso): CodigoDeIngres
 }
 
 export function crearIngresoDeCaja(reglas: Pick<ReglasDeEmpresa, "catalogo">): IngresoDeCaja {
+  /** Mete efectivo de un origen de compras en una caja abierta. Sin el módulo Caja activo no entra (mismo criterio que la salida). */
+  const entrar = async (
+    tx: Parameters<IngresoDeCaja["registrar"]>[0],
+    contexto: Parameters<IngresoDeCaja["registrar"]>[1],
+    entrada: Readonly<{ cajaId: string; importe: string; motivo: string }>,
+    origen: Parameters<typeof cajaParaCompras.registrarIngresoEnTx>[2]["origen"],
+  ): ReturnType<IngresoDeCaja["registrar"]> => {
+    const sinCaja = await rechazoSinModuloDeCaja(reglas, tx, contexto);
+    if (sinCaja !== null) return { ok: false, error: sinCaja };
+    const txDeCaja = comoTxDeCaja(tx);
+    // La sucursal es la de la propia caja y tiene que estar dentro del alcance de quien opera: sin caja o fuera del alcance, falla cerrado y no se escribe nada.
+    const caja = await txDeCaja.cajas.obtener(contexto.empresaId, entrada.cajaId);
+    if (caja === null) return { ok: false, error: "CAJA_NO_ENCONTRADA" };
+    if (!exigirSucursal(await tx.autorizacion.sucursalesDelActor(contexto), caja.sucursalId).ok) {
+      return { ok: false, error: "CAJA_DE_OTRA_SUCURSAL" };
+    }
+    const r = await cajaParaCompras.registrarIngresoEnTx(txDeCaja, contexto, {
+      cajaId: entrada.cajaId,
+      sucursalId: caja.sucursalId,
+      origen,
+      importe: { moneda: "ARS", monto: entrada.importe },
+      motivo: entrada.motivo,
+    });
+    return r.ok
+      ? { ok: true, valor: { movimientoId: r.valor.movimientoId, yaExistia: r.valor.yaExistia } }
+      : { ok: false, error: codigoDeIngreso(r.error) };
+  };
   return {
-    async registrar(tx, contexto, entrada) {
-      // Sin el módulo Caja activo no entra efectivo, con el mismo criterio que la salida. `anular` no lo mira: es una corrección. Chequeo: `test/integracion/compras-pago-sin-caja.test.ts`.
-      const sinCaja = await rechazoSinModuloDeCaja(reglas, tx, contexto);
-      if (sinCaja !== null) return { ok: false, error: sinCaja };
-      const txDeCaja = comoTxDeCaja(tx);
-      // La sucursal es la de la propia caja y tiene que estar dentro del alcance de quien registra el reintegro: sin caja o fuera del alcance, falla cerrado y no se escribe nada.
-      const caja = await txDeCaja.cajas.obtener(contexto.empresaId, entrada.cajaId);
-      if (caja === null) return { ok: false, error: "CAJA_NO_ENCONTRADA" };
-      if (!exigirSucursal(await tx.autorizacion.sucursalesDelActor(contexto), caja.sucursalId).ok) {
-        return { ok: false, error: "CAJA_DE_OTRA_SUCURSAL" };
-      }
-      const r = await cajaParaCompras.registrarIngresoEnTx(txDeCaja, contexto, {
-        cajaId: entrada.cajaId,
-        sucursalId: caja.sucursalId,
-        origen: { tipo: "REINTEGRO_DE_PROVEEDOR", id: entrada.reintegroId },
-        importe: { moneda: "ARS", monto: entrada.importe },
-        motivo: entrada.motivo,
-      });
-      return r.ok
-        ? { ok: true, valor: { movimientoId: r.valor.movimientoId, yaExistia: r.valor.yaExistia } }
-        : { ok: false, error: codigoDeIngreso(r.error) };
-    },
+    // Chequeo: `test/integracion/compras-pago-sin-caja.test.ts`.
+    registrar: (tx, contexto, entrada) =>
+      entrar(tx, contexto, entrada, { tipo: "REINTEGRO_DE_PROVEEDOR", id: entrada.reintegroId }),
+    devolverPago: (tx, contexto, entrada) =>
+      entrar(tx, contexto, entrada, {
+        tipo: "ANULACION_DE_PAGO_A_PROVEEDOR",
+        id: entrada.pagoId,
+      }),
     async anular(tx, contexto, entrada) {
       const txDeCaja = comoTxDeCaja(tx);
       const r = await cajaParaCompras.anularIngresoEnTx(txDeCaja, contexto, {

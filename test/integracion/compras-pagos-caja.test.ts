@@ -415,6 +415,49 @@ describe.skipIf(base === null)("compras: pago en efectivo desde la caja", () => 
     expect(await movimientos(m.caja.sesionId)).toBe(2);
   });
 
+  it("A-116: con la caja cerrada, anular el pago mete la plata en la caja abierta elegida, una sola vez aunque llegue dos veces a la vez", async () => {
+    for (let ronda = 0; ronda < RONDAS; ronda++) {
+      const m = await armar();
+      const pago = valorDe(await c.casos.declararPago(m.e.gerente, pedido(m, m.caja.cajaId)));
+      valorDe(
+        await c.cajaCasos.cerrarSesion(m.e.gerente, {
+          sesionId: m.caja.sesionId,
+          conteo: conteoDe("7580.00"),
+          otros: [],
+          conformeGeneral: false,
+          observacion: null,
+        }),
+      );
+      const hoy = await c.cajaAbierta(m.e, "1000.00");
+      const anular = (quien: typeof m.e.gerente) =>
+        c.casos.anularPago(quien, {
+          pagoId: pago.pagoId,
+          motivo: "Error de carga",
+          devolverEnCajaId: hoy.cajaId,
+        });
+      // Sin elegir caja no se anula nada.
+      expect(
+        await c.casos.anularPago(m.e.gerente, { pagoId: pago.pagoId, motivo: "Error" }),
+      ).toEqual({ ok: false, error: "CAJA_CERRADA_PARA_ANULAR" });
+      c.armarBarrera(2);
+      try {
+        const rs = await Promise.all([anular(m.e.gerente), anular(m.e.administrador)]);
+        expect(rs.filter((r) => r.ok)).toHaveLength(1);
+      } finally {
+        c.soltarBarrera();
+      }
+      expect(await esperado(hoy.sesionId)).toBe("3420.00");
+      expect(await movimientos(hoy.sesionId)).toBe(2);
+      // La caja cerrada no se toca.
+      expect(await movimientos(m.caja.sesionId)).toBe(2);
+      const [estado] = await c.filas<{ estado: string }>(
+        "select estado from pago_de_comprobante where id = $1",
+        [pago.pagoId],
+      );
+      expect(estado?.estado).toBe("ANULADO");
+    }
+  });
+
   it("D5: anular una compra pagada en efectivo NO deja anulado el pago con el egreso vivo: falla y todo queda como estaba", async () => {
     const m = await armar();
     const pago = valorDe(await c.casos.declararPago(m.e.gerente, pedido(m, m.caja.cajaId)));
