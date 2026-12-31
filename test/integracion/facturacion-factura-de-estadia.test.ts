@@ -238,7 +238,7 @@ describe.skipIf(base === null)("factura del alojamiento de una estadía", () => 
 
   it("la base sigue rechazando un origen que no está en la lista", async () => {
     const p = await preparar();
-    await expect(crearComprobante(dueno, p.e, { origen_tipo: "RESERVA" })).rejects.toThrow(
+    await expect(crearComprobante(dueno, p.e, { origen_tipo: "ESTADIA" })).rejects.toThrow(
       /comprobante_origen_tipo_ck/,
     );
   });
@@ -299,9 +299,13 @@ describe.skipIf(base === null)("factura del alojamiento de una estadía", () => 
   it("la reversión de 0300 frena si hay facturas de estadía", async () => {
     const p = await preparar();
     exito(await p.casos.emitirFacturaDeOrigen(p.como(), deEstadia(p.e)));
-    const sql = readFileSync("migraciones/reversiones/0300_revertir_origen_estadia.sql", "utf8");
+    // Antes que 0300 se revierte 0364, y esa frena con facturas: no se llega a tocar el origen.
+    const sql = readFileSync(
+      "migraciones/reversiones/0364_revertir_renombrar_estadia_a_reserva.sql",
+      "utf8",
+    );
     await dueno.query("begin");
-    await expect(dueno.query(sql)).rejects.toThrow(/hay facturas de estadía/);
+    await expect(dueno.query(sql)).rejects.toThrow(/0364 no se revierte/);
     await dueno.query("rollback");
   });
 });

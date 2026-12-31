@@ -45,6 +45,15 @@ const REVERSION = new URL(
   "../../migraciones/reversiones/0254_revertir_consumos_a_la_habitacion.sql",
   import.meta.url,
 );
+// 0364 renombró la columna que 0254 creó: para bajar 0254 primero se baja 0364.
+const MIGRACION_DE_0364 = new URL(
+  "../../migraciones/0364_renombrar_estadia_a_reserva.sql",
+  import.meta.url,
+);
+const REVERSION_DE_0364 = new URL(
+  "../../migraciones/reversiones/0364_revertir_renombrar_estadia_a_reserva.sql",
+  import.meta.url,
+);
 vi.setConfig({ testTimeout: 180_000 });
 
 const monto = (v: string) => ({ moneda: "ARS", monto: v });
@@ -795,7 +804,7 @@ describe.skipIf(base === null)("consumos a la habitación", () => {
   it("la reversión de la 0254 frena (55000) con consumos cargados y no borra nada", async () => {
     const estadia = await estadiaEnCasa();
     valorDe(await vender(pedido(estadia)));
-    const reversion = await readFile(REVERSION, "utf8");
+    const reversion = `${await readFile(REVERSION_DE_0364, "utf8")}\n${await readFile(REVERSION, "utf8")}`;
     await expect(m.dueno.query(reversion)).rejects.toMatchObject({ code: "55000" });
     expect(await h.cuentaDe(estadia)).toEqual({ cuentas: 1, cargos: 1, saldo: "1000.00" });
   });
@@ -813,10 +822,12 @@ describe.skipIf(base === null)("consumos a la habitación", () => {
       ).rows[0]?.n;
     try {
       const reversion = await readFile(REVERSION, "utf8");
+      await dueno.query(await readFile(REVERSION_DE_0364, "utf8"));
       await dueno.query(reversion);
       await dueno.query(reversion);
       expect(await columnas()).toBe("0");
       await dueno.query(await readFile(MIGRACION, "utf8"));
+      await dueno.query(await readFile(MIGRACION_DE_0364, "utf8"));
       expect(await columnas()).toBe("3");
     } finally {
       await dueno.end();

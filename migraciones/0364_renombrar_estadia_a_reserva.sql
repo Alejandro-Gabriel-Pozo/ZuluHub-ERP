@@ -10,7 +10,7 @@ LOCK TABLE public.ticket, public.comprobante IN ACCESS EXCLUSIVE MODE;
 
 ALTER TABLE public.ticket RENAME COLUMN cargado_a_estadia_id TO cargado_a_renglon_de_reserva_id;
 ALTER TABLE public.ticket RENAME CONSTRAINT ticket_estadia_cargada_fkey TO ticket_renglon_de_reserva_cargado_fkey;
-ALTER TABLE public.ticket RENAME CONSTRAINT ticket_habitacion_ck TO ticket_cargado_a_renglon_de_reserva_ck;
+ALTER TABLE public.ticket RENAME CONSTRAINT ticket_habitacion_ck TO ticket_renglon_de_reserva_cargado_ck;
 ALTER INDEX public.ticket_cargado_a_estadia_ix RENAME TO ticket_cargado_a_renglon_de_reserva_ix;
 
 ALTER TABLE public.comprobante DROP CONSTRAINT comprobante_origen_tipo_ck;

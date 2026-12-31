@@ -28,7 +28,7 @@ $$;
 
 ALTER TABLE public.ticket RENAME COLUMN cargado_a_renglon_de_reserva_id TO cargado_a_estadia_id;
 ALTER TABLE public.ticket RENAME CONSTRAINT ticket_renglon_de_reserva_cargado_fkey TO ticket_estadia_cargada_fkey;
-ALTER TABLE public.ticket RENAME CONSTRAINT ticket_cargado_a_renglon_de_reserva_ck TO ticket_habitacion_ck;
+ALTER TABLE public.ticket RENAME CONSTRAINT ticket_renglon_de_reserva_cargado_ck TO ticket_habitacion_ck;
 ALTER INDEX public.ticket_cargado_a_renglon_de_reserva_ix RENAME TO ticket_cargado_a_estadia_ix;
 
 CREATE OR REPLACE FUNCTION public.cargo_de_consumo_validar_alta()

@@ -241,7 +241,7 @@ export const ERRORES_DE_VENTAS_POR_RESTRICCION: Readonly<Record<string, string>>
   ticket_cargado_a_parte_inmutable: "INVARIANTE_DE_VENTAS",
   // 0254: cargar a la habitación (los de la cuenta de la estadía llegan por acá porque la transacción es la de ventas).
   ticket_renglon_de_reserva_cargado_fkey: "ESTADIA_NO_ENCONTRADA",
-  ticket_cargado_a_renglon_de_reserva_ck: "INVARIANTE_DE_VENTAS",
+  ticket_renglon_de_reserva_cargado_ck: "INVARIANTE_DE_VENTAS",
   ticket_estadia_no_en_casa: "ESTADIA_NO_EN_CASA",
   ticket_estadia_sin_consumos: "ESTADIA_SIN_CONSUMOS",
   ticket_cargado_a_estadia_inmutable: "INVARIANTE_DE_VENTAS",
