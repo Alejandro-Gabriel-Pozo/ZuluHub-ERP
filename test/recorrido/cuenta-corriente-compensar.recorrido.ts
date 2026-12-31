@@ -12,6 +12,7 @@ import { importeDesdeTexto } from "../../src/primitivas/dinero/importe";
 import { ARS } from "../../src/primitivas/dinero/moneda";
 import { empresaId, personaId } from "../../src/primitivas/identificadores/marca";
 import { comoEmpresa, crearEntornoDePrueba, type TxDePrueba } from "../integracion/entorno";
+import { crearEscenario } from "../integracion/facturacion-apoyo";
 import { ahoraDeLaCorrida } from "../integracion/reloj-de-la-corrida";
 import { HOST_DEL_RECORRIDO, armarMundoDelRecorrido, type MundoDelRecorrido } from "./apoyo/mundo";
 import { sembrarTicketsACuenta, type TicketsACuentaSembrados } from "./apoyo/tickets-a-cuenta";
@@ -59,6 +60,29 @@ describe.skipIf(base === null)("recorrido de cuenta corriente: compensar cuentas
         "cuenta_corriente",
       ],
       activarModulosEnDesarrollo: true,
+    });
+    // Datos fiscales y punto de venta, como en `facturacion-ticket.recorrido.ts`: la venta se factura antes de compensarla.
+    const fila = async <T extends Record<string, unknown>>(texto: string): Promise<T> =>
+      (await consulta<T>(texto, [mundo.empresa]))[0] as T;
+    const { cuit, tenant_id: tenant } = await fila<{ cuit: string; tenant_id: string }>(
+      "select cuit, tenant_id from empresa where id = $1",
+    );
+    await crearEscenario(mundo.mundo.dueno, {
+      mundo: {
+        tenant,
+        empresa: mundo.empresa,
+        cuit,
+        sucursal: (await fila<{ id: string }>("select id from sucursal where empresa_id = $1")).id,
+        persona: (
+          await fila<{ persona_id: string }>(
+            "select persona_id from membresia where empresa_id = $1",
+          )
+        ).persona_id,
+        emisor: (
+          await fila<{ id: string }>("select id from emisor where empresa_id = $1 and es_principal")
+        ).id,
+      },
+      razonSocial: "Panadería Zulú SA",
     });
     sembrado = await sembrarTicketsACuenta(mundo, { precio: "1000.00", cantidad: 1 });
     // El mismo cliente es también proveedor, con una factura de $600 que le debemos (un cargo A_PAGAR del libro).
@@ -145,7 +169,61 @@ describe.skipIf(base === null)("recorrido de cuenta corriente: compensar cuentas
     );
     await importes.nth(1).fill("600");
     await pagina.getByRole("textbox", { name: "Referencia", exact: true }).fill("Acuerdo del mes");
-    await pagina.getByRole("button", { name: "Compensar", exact: true }).dblclick();
+
+    // La venta todavía no tiene factura (A-78): el servidor no escribe nada y lo dice. En el celular, el segundo toque de un doble toque no puede caer en «Facturar».
+    const escritorio = pagina.viewportSize() ?? { width: 1280, height: 720 };
+    const compensar = () => pagina.getByRole("button", { name: "Compensar", exact: true });
+    for (const ancho of [390, 360]) {
+      await pagina.setViewportSize({ width: ancho, height: 844 });
+      for (const demora of [100, 200, 300, 450, 700]) {
+        await compensar().scrollIntoViewIfNeeded();
+        const caja = await compensar().boundingBox();
+        expect(caja).not.toBeNull();
+        const x = (caja?.x ?? 0) + (caja?.width ?? 0) / 2;
+        const y = (caja?.y ?? 0) + (caja?.height ?? 0) / 2;
+        await pagina.mouse.click(x, y);
+        await pagina.waitForTimeout(demora);
+        await pagina.mouse.click(x, y);
+        await pagina.getByText(/Facturá primero esta venta\. Después compensala\./).waitFor();
+        await pagina.getByRole("link", { name: "Facturar", exact: true }).waitFor();
+        expect(pagina.url()).toContain(`/${c}/compensar`);
+        expect(await importes.nth(0).inputValue()).not.toBe("");
+      }
+    }
+    expect(await asientos("anula_a is null")).toBe("0");
+    // Desde el aviso se llega directo a facturar esa venta (A-78, cita 3, punto 7); ARCA (simulada) la autoriza y recién ahí se compensa.
+    await pagina.setViewportSize(escritorio);
+    await pagina.getByRole("link", { name: "Facturar", exact: true }).click();
+    await pagina.waitForURL(
+      `**/facturacion/comprobantes/emitir/venta/${sembrado.tickets[0]?.ticketId}`,
+    );
+    await pagina.waitForLoadState("networkidle");
+    // El cliente de la venta viene propuesto; a su ficha le faltan el domicilio y la condición de IVA.
+    await pagina.getByRole("textbox", { name: "Domicilio" }).fill("Belgrano 100, Neuquén");
+    await pagina
+      .getByRole("combobox", { name: "Condición frente al IVA" })
+      .selectOption({ label: "IVA Responsable Inscripto" });
+    await pagina.getByRole("checkbox", { name: "Contado" }).check();
+    await pagina.getByRole("button", { name: "Siguiente" }).click();
+    await pagina.getByRole("button", { name: "Emitir factura" }).click();
+    await pagina.waitForURL(/\/facturacion\/comprobantes\/[0-9a-f-]{36}$/);
+    await expect
+      .poll(
+        async () =>
+          (
+            await consulta<{ estado: string }>(
+              "select estado from comprobante where empresa_id = $1",
+              [mundo.empresa],
+            )
+          ).map((r) => r.estado),
+        { timeout: 30_000 },
+      )
+      .toEqual(["AUTORIZADO"]);
+    await ir(`${RUTA_DE_LA_CUENTA_CORRIENTE}/${c}/compensar`);
+    await importes.nth(0).fill("600");
+    await importes.nth(1).fill("600");
+    await pagina.getByRole("textbox", { name: "Referencia", exact: true }).fill("Acuerdo del mes");
+    await compensar().dblclick();
     // La página se relee: la lista de compensaciones hechas dice que ya es la hoja nueva.
     await pagina.getByRole("heading", { name: "Compensaciones hechas" }).waitFor();
     expect(await asientos("anula_a is null")).toBe("2");

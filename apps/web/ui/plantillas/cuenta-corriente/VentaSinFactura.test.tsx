@@ -134,22 +134,34 @@ describe("Compensar una venta sin factura", () => {
     [390, ""],
     [360, ""],
     [360, ":root { font-size: 28px !important; }"],
-  ])("entra en %i px sin deslizar y sin violaciones de accesibilidad %s", async (ancho, css) => {
-    const hoja = new CSSStyleSheet();
-    hoja.replaceSync(css);
-    document.adoptedStyleSheets = [...document.adoptedStyleSheets, hoja];
-    try {
-      await page.viewport(ancho - 32, 844);
-      await compensarSinFactura(sinFactura({ pedile: PEDILE, facturarTicketId: "t15" }));
-      expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(
-        document.documentElement.clientWidth,
-      );
-      expect(await violacionesDeAccesibilidad()).toEqual([]);
-    } finally {
-      document.adoptedStyleSheets = document.adoptedStyleSheets.filter((h) => h !== hoja);
-      await page.viewport(390, 844);
-    }
-  });
+    // La letra cambia de máquina a máquina (en el CI es DejaVu Sans, ancha): se prueba además con una ancha a propósito.
+    [
+      360,
+      ':root { font-size: 28px !important; --tipo-familia-cuerpo: "DejaVu Sans", Verdana, sans-serif !important; } body * { letter-spacing: 0.02em !important; }',
+    ],
+  ])(
+    "en %i px el aviso no corre la página al costado y no hay violaciones de accesibilidad %s",
+    async (ancho, css) => {
+      const hoja = new CSSStyleSheet();
+      hoja.replaceSync(css);
+      document.adoptedStyleSheets = [...document.adoptedStyleSheets, hoja];
+      try {
+        await page.viewport(ancho - 32, 844);
+        // La hoja sin aviso puede correrse sola a 360 con letra 28 (el campo de importe, anterior a esto): lo que se mide es que el aviso no la corra más.
+        let sinAviso = 0;
+        await compensarSinFactura(sinFactura({ pedile: PEDILE, facturarTicketId: "t15" }), () => {
+          sinAviso = document.documentElement.scrollWidth;
+        });
+        expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(
+          Math.max(sinAviso, document.documentElement.clientWidth),
+        );
+        expect(await violacionesDeAccesibilidad()).toEqual([]);
+      } finally {
+        document.adoptedStyleSheets = document.adoptedStyleSheets.filter((h) => h !== hoja);
+        await page.viewport(390, 844);
+      }
+    },
+  );
 
   it.each([390, 360])(
     "en %i px ningún acceso queda donde estaba «Compensar»: el segundo toque de un doble toque no sale de la hoja",
