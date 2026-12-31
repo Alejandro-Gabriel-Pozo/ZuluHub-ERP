@@ -29,6 +29,8 @@ describe("la página de rechazo de una descarga", () => {
     expect(html).toContain('<meta name="viewport" content="width=device-width, initial-scale=1">');
     expect(html).toContain(`<style nonce="${pedido.nonce}">`);
     expect(html).toContain("min-height:3rem");
+    // Siempre clara: declarar el modo oscuro a medias dejaba el enlace ilegible.
+    expect(html).not.toContain("color-scheme");
     expect(html).toContain(`<title>${titulo}</title>`);
     expect(html.match(/<h1>/g)).toHaveLength(1);
     expect(html).toMatch(/<main>\n<h1>.*<\/main>/s);

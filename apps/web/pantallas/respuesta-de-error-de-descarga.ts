@@ -14,8 +14,9 @@ import type { OrigenDeLaDescarga } from "./origenes-de-descarga";
  * compila sin decir de dónde salió.
  * Previene: una descarga rechazada que deja a la persona en una página sin título ni salida. Chequeo: `test/web/*-descarga.test.ts` y el recorrido del libro IVA (estilo aplicado en la app construida).
  */
+// Sin `color-scheme`: la página queda siempre clara (con «dark» a medias, «Volver» salía lila claro sobre blanco y no se leía).
 const ESTILO = [
-  "body{margin:0;font-family:system-ui,sans-serif;line-height:1.5;color-scheme:light dark}",
+  "body{margin:0;font-family:system-ui,sans-serif;line-height:1.5}",
   "main{max-width:40rem;margin:0 auto;padding:1rem;overflow-wrap:anywhere}",
   "a{display:inline-flex;align-items:center;min-height:3rem;min-width:3rem;padding:0 1rem;border:2px solid currentColor;border-radius:0.5rem;font-weight:600}",
 ].join("");
