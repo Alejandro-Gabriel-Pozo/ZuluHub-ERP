@@ -1763,7 +1763,7 @@ describe.skipIf(base === null)("emitir la factura de una estadía (noches y cons
           total: "200",
         }),
       );
-      const q: Preparada = { ...p, estadiaId };
+      const q: Preparada = { ...p, estadiaId: estadiaId as Preparada["estadiaId"] };
       const cobroId = await cobrarSena(q, "100.00");
       await antes?.(q, cobroId);
       valorDe(await h.casos.cancelarEstadia(p.e.gerente, { estadiaId, motivo: "No viaja" }));
@@ -1823,7 +1823,7 @@ describe.skipIf(base === null)("emitir la factura de una estadía (noches y cons
       const { p, cobroId } = await cancelada();
       const resolucionId = await retener(p, cobroId, "80.00");
       expect((await pendientes(p))?.retenciones).toEqual([
-        { resolucionId, cobroId, fecha: expect.any(String), importe: "80.00" },
+        { resolucionId, cobroId, fecha: expect.any(String) as unknown, importe: "80.00" },
       ]);
       const vista = valorDe(
         await verRetencionPorFacturar(dependencias(), p.alFacturar, {
@@ -1950,8 +1950,11 @@ describe.skipIf(base === null)("emitir la factura de una estadía (noches y cons
       await cliente.connect();
       try {
         const tabla = async () =>
-          (await cliente.query("select to_regclass('public.factura_de_retencion') as t")).rows[0]
-            ?.t;
+          (
+            await cliente.query<{ t: string | null }>(
+              "select to_regclass('public.factura_de_retencion')::text as t",
+            )
+          ).rows[0]?.t;
         await cliente.query(reversion);
         await cliente.query(reversion);
         expect(await tabla()).toBeNull();

@@ -77,6 +77,9 @@ const conEstadias = armarLosPendientes(
           { noche: "2026-11-10", productos: ["Alojamiento", "Desayuno"] },
         ],
         senas: [{ cobroId: T2, fecha: "2026-11-01", importe: "50000.00" }],
+        retenciones: [
+          { resolucionId: SUCURSAL, cobroId: T2, fecha: "2026-11-05", importe: "1234567890.12" },
+        ],
       },
     ],
   },
@@ -165,7 +168,8 @@ describe("pendientes de facturar", () => {
     expect(document.querySelectorAll('a[href^="/reservas/cuenta?"]').length).toBe(1);
     expect(
       document.querySelectorAll('a[href^="/facturacion/comprobantes/pendientes/sena?"]').length,
-    ).toBe(1);
+    ).toBe(2);
+    await expect.element(page.getByText("Penalidad retenida sin facturar")).toBeVisible();
     expect(await violacionesDeAccesibilidad(document.body, { pagina: true })).toEqual([]);
     legibleYTocable();
     expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(360);
