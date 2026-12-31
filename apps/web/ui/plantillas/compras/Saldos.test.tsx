@@ -18,7 +18,8 @@ import { textosDeSaldos } from "./cuenta/textos-de-saldos";
  * doble toque es UN solo envío con todo lo que hay que mandar; la lista entra por la fila con el nombre completo; en el estado de cuenta «Anulado» va solo en el original, el registro nuevo dice «Anulación» y solo un ajuste vigente
  * ofrece «Anular»; sin permiso de ajustar no hay botones. Sin violaciones de accesibilidad (axe).
  */
-vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
+const refrescar = vi.hoisted(() => vi.fn());
+vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: refrescar }) }));
 
 type Accion = (previo: ResultadoDeCuenta, datos: FormData) => Promise<ResultadoDeCuenta>;
 const textos = textosDeSaldos();
@@ -563,6 +564,70 @@ describe("HojaDeRecuperarSaldo", () => {
     tocar(recuperar(dialogo));
     await expect.element(dialogo.getByText("Esta acción no está permitida")).toBeVisible();
     await expect.element(dialogo.getByLabelText("Motivo")).toHaveValue("Pide de más");
+  });
+
+  const SUPERA = {
+    codigo: "COMPRAS_REINTEGRO_SUPERA_EL_SALDO",
+    clave: "compras.cuenta.error_reintegro_supera_el_saldo",
+    presentacion: "AVISO",
+  } as never;
+  const pedirDeMas = async () => {
+    const dialogo = await abrir("Recuperar saldo a favor");
+    await userEvent.selectOptions(dialogo.getByLabelText("Medio"), "TRANSFERENCIA");
+    await userEvent.fill(dialogo.getByLabelText("Importe"), "80000");
+    await userEvent.fill(dialogo.getByLabelText("Motivo"), "Pide de más");
+    tocar(recuperar(dialogo));
+    return dialogo;
+  };
+  const rechaza = () => vi.fn<Accion>(() => Promise.resolve({ estado: "ERROR", error: SUPERA }));
+
+  it("ante un rechazo relee con la hoja abierta: se ve lo que queda, sin perder lo escrito", async () => {
+    refrescar.mockClear();
+    const accion = rechaza();
+    const pantalla = await render(hojaDeRecuperar(accion));
+    const dialogo = await pedirDeMas();
+    await expect
+      .element(
+        dialogo.getByText("El importe supera el saldo a favor disponible. Cargá un importe menor."),
+      )
+      .toBeInTheDocument();
+    await vi.waitFor(() => expect(refrescar).toHaveBeenCalled());
+    await pantalla.rerender(hojaDeRecuperar(accion, [{ ...ANTICIPO, abierto: "20000.00" }, NOTA]));
+    await expect
+      .element(dialogo.getByRole("option", { name: "10/11/2026 · $ 20.000,00" }))
+      .toBeInTheDocument();
+    await expect.element(dialogo.getByLabelText("Motivo")).toHaveValue("Pide de más");
+  });
+
+  it("si el saldo elegido ya no está (lo usó o anuló otra persona) dice que los datos cambiaron, no elige otro y apaga «Registrar reintegro», aunque ya no quede ninguno", async () => {
+    const accion = rechaza();
+    const pantalla = await render(hojaDeRecuperar(accion));
+    const dialogo = await pedirDeMas();
+    await expect.element(dialogo.getByText(/El importe supera/)).toBeInTheDocument();
+    await pantalla.rerender(
+      <HojaDeRecuperarSaldo
+        accion={accion}
+        creditos={[]}
+        cajas={CAJAS}
+        hoy="2026-12-05"
+        textos={textos}
+        ofrecida={false}
+      />,
+    );
+    await expect.element(dialogo.getByText(/Los datos cambiaron/)).toBeVisible();
+    await expect.element(recuperar(dialogo)).toBeDisabled();
+    await expect.element(dialogo.getByLabelText("Motivo")).toHaveValue("Pide de más");
+  });
+
+  it("al cerrar y reabrir no quedan el importe, el motivo ni el rechazo anteriores", async () => {
+    await render(hojaDeRecuperar(rechaza()));
+    const dialogo = await pedirDeMas();
+    await expect.element(dialogo.getByText(/El importe supera/)).toBeInTheDocument();
+    await userEvent.click(dialogo.getByRole("button", { name: "Cancelar" }));
+    const otra = await abrir("Recuperar saldo a favor");
+    await expect.element(otra.getByLabelText("Importe")).toHaveValue("");
+    await expect.element(otra.getByLabelText("Motivo")).toHaveValue("");
+    expect(otra.getByText(/El importe supera/).elements()).toHaveLength(0);
   });
 });
 

@@ -157,15 +157,31 @@ describe.skipIf(base === null)("composición web: recuperar un saldo a favor", (
     expect(await auditorias(m, "REINTEGRO_DE_PROVEEDOR_REGISTRADO")).toBe(1);
   });
 
-  it("la misma clave con otro contenido, o pedir más de lo que hay, es el genérico y no escribe un segundo reintegro", async () => {
+  it("la misma clave con otro contenido es el genérico, pedir más de lo que queda lo dice, y ninguno escribe un segundo reintegro", async () => {
     const m = await armarMundo(c);
     const a = await anticipo(m);
     const p = pedido(m, a);
     dato(await registrarUnReintegro(d, m.e.gerente, p));
     esGenerico(await registrarUnReintegro(d, m.e.gerente, { ...p, importe: "301.00" }));
-    esGenerico(await registrarUnReintegro(d, m.e.gerente, pedido(m, a, { importe: "800.00" })));
+    expect(
+      await registrarUnReintegro(d, m.e.gerente, pedido(m, a, { importe: "800.00" })),
+    ).toMatchObject({ ok: false, error: { codigo: "COMPRAS_REINTEGRO_SUPERA_EL_SALDO" } });
     expect(await cabeceras(m)).toBe(1);
     expect(await auditorias(m, "REINTEGRO_DE_PROVEEDOR_REGISTRADO")).toBe(1);
+  });
+
+  it("DOS PERSONAS A LA VEZ recuperan el mismo saldo: entra una sola y la otra lee que supera lo disponible", async () => {
+    const m = await armarMundo(c);
+    const a = await anticipo(m);
+    const rs = await Promise.all([
+      registrarUnReintegro(d, m.e.gerente, pedido(m, a, { importe: "800.00" })),
+      registrarUnReintegro(d, m.e.gerente, pedido(m, a, { importe: "800.00" })),
+    ]);
+    expect(rs.filter((r) => r.ok)).toHaveLength(1);
+    expect(rs.find((r) => !r.ok)).toMatchObject({
+      error: { codigo: "COMPRAS_REINTEGRO_SUPERA_EL_SALDO" },
+    });
+    expect(await cabeceras(m)).toBe(1);
   });
 
   it("LISTA DE PERMITIDOS: un campo de más, el efectivo, un saldo mal escrito o un motivo en blanco son el genérico y no queda nada", async () => {

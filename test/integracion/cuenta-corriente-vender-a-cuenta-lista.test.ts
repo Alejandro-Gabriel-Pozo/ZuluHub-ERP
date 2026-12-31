@@ -182,6 +182,7 @@ describe.skipIf(base === null)("cuenta corriente: vender a cuenta, lista y previ
         "disponible",
         "estado",
         "excedido",
+        "pideAprobacion",
         "puedeAprobarElExceso",
         "saldo",
       ]);

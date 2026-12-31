@@ -186,6 +186,7 @@ export const FICHA_DE_SALDOS_DE_PROVEEDORES_DE_COMPRAS = {
       ],
       DEL_REINTEGRO,
     ),
+    ...de(["cierre.error.datos_cambiaron"], DEL_REINTEGRO),
   },
   estadoDeLaFicha: "EN_CONSTRUCCION",
 } as const satisfies FichaDeSaldosDeProveedoresDeCompras;
