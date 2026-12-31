@@ -173,19 +173,34 @@ describe.skipIf(base === null)("recorrido de cuenta corriente: compensar cuentas
     // La venta todavía no tiene factura (A-78): el servidor no escribe nada y lo dice. En el celular, el segundo toque de un doble toque no puede caer en «Facturar».
     const escritorio = pagina.viewportSize() ?? { width: 1280, height: 720 };
     const compensar = () => pagina.getByRole("button", { name: "Compensar", exact: true });
-    for (const ancho of [390, 360]) {
+    for (const ancho of [390, 360, 412]) {
       await pagina.setViewportSize({ width: ancho, height: 844 });
-      for (const demora of [100, 200, 300, 450, 700]) {
+      // [demora entre toques, a qué altura del botón se toca]: arriba, al medio y abajo, que es donde caía otro enlace.
+      for (const [demora, alto] of [
+        [100, 0.2],
+        [150, 0.9],
+        [200, 0.5],
+        [300, 0.9],
+        [450, 0.2],
+        [700, 0.9],
+      ] as const) {
+        // Cada intento arranca con la hoja recién abierta, sin aviso: es cuando el aviso nuevo corre lo que hay debajo del dedo.
+        await ir(`${RUTA_DE_LA_CUENTA_CORRIENTE}/${c}/compensar`);
+        await importes.nth(0).fill("600");
+        await importes.nth(1).fill("600");
         await compensar().scrollIntoViewIfNeeded();
         const caja = await compensar().boundingBox();
         expect(caja).not.toBeNull();
         const x = (caja?.x ?? 0) + (caja?.width ?? 0) / 2;
-        const y = (caja?.y ?? 0) + (caja?.height ?? 0) / 2;
+        const y = (caja?.y ?? 0) + (caja?.height ?? 0) * alto;
         await pagina.mouse.click(x, y);
         await pagina.waitForTimeout(demora);
         await pagina.mouse.click(x, y);
         await pagina.getByText(/Facturá primero esta venta\. Después compensala\./).waitFor();
         await pagina.getByRole("link", { name: "Facturar", exact: true }).waitFor();
+        // Si el segundo toque cayó en un enlace, la navegación tarda un momento: se la espera antes de mirar dónde quedó.
+        await pagina.waitForTimeout(1_000);
+        await pagina.waitForLoadState("networkidle");
         expect(pagina.url()).toContain(`/${c}/compensar`);
         expect(await importes.nth(0).inputValue()).not.toBe("");
       }

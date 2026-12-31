@@ -125,7 +125,7 @@ export function PantallaDeCompensar({
       {estado.desiguales ? <p role="status">{textos.ladosDesiguales}</p> : null}
       {envio.estado.tipo === "rechazado" ? <ErrorDeRespuesta error={envio.estado.rechazo} /> : null}
       {inesperado === null ? null : <ErrorDeRespuesta error={inesperado} />}
-      <div className={estilos["acciones"]}>
+      <div className={estilos["accionesDeCompensar"]}>
         <EnlaceDeAccion href={hrefDeLaFicha} variante="secundaria">
           {textos.verCuenta}
         </EnlaceDeAccion>
