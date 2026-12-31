@@ -1,5 +1,5 @@
 import type { EmpresaId } from "../../../primitivas/identificadores/marca";
-import type { OcupacionDeEstadia } from "./tipos-de-estadias";
+import type { TramoDeNoches } from "../dominio/bloqueos";
 
 /** Lo que se puede deshacer de una estadía (0315). */
 export type AccionDeshacible = "ENTRADA" | "SALIDA" | "NO_SHOW" | "CANCELACION";
@@ -41,13 +41,13 @@ export interface RepositorioDeEstadiasDeshacer {
     empresa: EmpresaId,
     estadiaId: string,
     salidaEn: Date,
-  ): Promise<readonly OcupacionDeEstadia[]>;
+  ): Promise<readonly TramoDeNoches[]>;
   /** Las noches que liberó una cancelación o un «no vino». */
   nochesLiberadasEn(
     empresa: EmpresaId,
     estadiaId: string,
     en: Date,
-  ): Promise<readonly OcupacionDeEstadia[]>;
+  ): Promise<readonly TramoDeNoches[]>;
   /** ¿Entró o salió plata, se facturó o cambió el precio desde ese momento? */
   huboMovimientosDesde(empresa: EmpresaId, estadiaId: string, desde: Date): Promise<boolean>;
   /** Vuelve la estadía al estado anterior. `false` si no estaba como se esperaba. */
