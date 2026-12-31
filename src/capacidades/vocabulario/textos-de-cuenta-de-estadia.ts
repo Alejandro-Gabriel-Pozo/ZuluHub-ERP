@@ -84,4 +84,13 @@ export const TEXTOS_DE_CUENTA_DE_ESTADIA = {
   "reservas.cobro.mismo_telefono": texto("mismo teléfono", DE_LAS_PARECIDAS),
   "reservas.cobro.mismo_email": texto("mismo email", DE_LAS_PARECIDAS),
   "reservas.cobro.mismo_nombre": texto("mismo nombre", DE_LAS_PARECIDAS),
+  // Para distinguir dos que se leerían igual.
+  "reservas.cobro.telefono_termina": {
+    ...texto("teléfono termina en {digitos}", DE_LAS_PARECIDAS),
+    marcadores: ["digitos"],
+  },
+  "reservas.cobro.documento_termina": {
+    ...texto("documento termina en {digitos}", DE_LAS_PARECIDAS),
+    marcadores: ["digitos"],
+  },
 } as const;

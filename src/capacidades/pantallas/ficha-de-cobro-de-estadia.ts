@@ -72,6 +72,8 @@ export const FICHA_DE_COBRO_DE_ESTADIA = {
     "reservas.cobro.mismo_telefono": de(DE_LAS_PARECIDAS),
     "reservas.cobro.mismo_email": de(DE_LAS_PARECIDAS),
     "reservas.cobro.mismo_nombre": de(DE_LAS_PARECIDAS),
+    "reservas.cobro.telefono_termina": de(DE_LAS_PARECIDAS),
+    "reservas.cobro.documento_termina": de(DE_LAS_PARECIDAS),
     "selector.elegir_una_opcion": de(YA_APROBADO),
   },
 } as const satisfies FichaDePantalla;

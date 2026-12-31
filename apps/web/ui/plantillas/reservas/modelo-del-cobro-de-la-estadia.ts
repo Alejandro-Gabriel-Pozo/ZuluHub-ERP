@@ -21,7 +21,13 @@ export function seCobraDe(saldo: string, estado: EstadoDelCobro): string | null 
 }
 
 /** Una ficha parecida para elegir, con lo que coincide ya dicho. */
-export type FichaParaElegir = Readonly<{ parteId: string; nombre: string; coincide: string }>;
+export type FichaParaElegir = Readonly<{
+  parteId: string;
+  nombre: string;
+  coincide: string;
+  /** Otra se lee igual y no hay dato que las separe: no se elige desde acá, se usa «Vincular cliente». */
+  indistinguible?: boolean;
+}>;
 
 export const FICHA_NUEVA = "NUEVA";
 
@@ -31,7 +37,8 @@ export function fichaElegida(
   eleccion: string,
 ): string | undefined {
   if (parecidas.length === 0) return undefined;
-  return eleccion === FICHA_NUEVA || parecidas.some((f) => f.parteId === eleccion) ? eleccion : "";
+  const ofrecida = parecidas.some((f) => f.parteId === eleccion && f.indistinguible !== true);
+  return eleccion === FICHA_NUEVA || ofrecida ? eleccion : "";
 }
 
 /** Lo que viaja al servidor: la estadía la agrega la página; ni sucursal, ni total; del cliente, solo la ficha elegida entre las parecidas. */

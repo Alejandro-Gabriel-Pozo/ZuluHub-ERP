@@ -14,6 +14,7 @@ import {
 import { claveDeDocumento, entradaDeParte } from "./casos-de-uso/partes-comun";
 import { nombreCompletoDeParte, normalizarParaBusqueda } from "./dominio/busqueda";
 import { validarDatosDeParte } from "./dominio/datos-de-parte";
+import { distinguirParecidas, type Distincion, type PistaDeParecido } from "./dominio/distinguir";
 import { digitosDeTelefono, razonesDeDuplicado, type RazonDeDuplicado } from "./dominio/duplicados";
 import {
   documentoDeParteDesdeDatos,
@@ -38,6 +39,9 @@ export type ClienteParecido = Readonly<{
   parteId: string;
   nombre: string;
   coincide: readonly RazonDeDuplicado[];
+  /** Solo si otra se leería igual: lo que la distingue (`dominio/distinguir.ts`). */
+  pistas: readonly PistaDeParecido[];
+  indistinguible: boolean;
 }>;
 
 /** Lo que otro módulo necesita de una parte para operar con ella (comprar, facturar). */
@@ -167,11 +171,10 @@ export function crearDirectorioDePartes(): DirectorioDePartes {
           .filter((r) => r.activo && r.rol === "CUSTOMER")
           .map((r) => r.parteId),
       );
-      return candidatas
+      const parecidas = candidatas
         .filter((p) => clientes.has(p.id))
         .map((p) => ({
-          parteId: p.id,
-          nombre: nombreParaMostrar(p),
+          ficha: p,
           coincide: razonesDeDuplicado(buscado, {
             email: p.email,
             telefono: p.telefono,
@@ -179,6 +182,20 @@ export function crearDirectorioDePartes(): DirectorioDePartes {
           }),
         }))
         .filter((c) => c.coincide.length > 0);
+      const distinciones = distinguirParecidas(
+        parecidas.map(({ ficha, coincide }) => ({
+          seLee: `${normalizarParaBusqueda(juntar(nombreParaMostrar(ficha)))}|${coincide.join()}`,
+          telefonoDigitos: digitosDeTelefono(ficha.telefono),
+          documentoNumero: ficha.documento?.numero ?? null,
+          email: ficha.email,
+        })),
+      );
+      return parecidas.map(({ ficha, coincide }, i) => ({
+        parteId: ficha.id,
+        nombre: nombreParaMostrar(ficha),
+        coincide,
+        ...(distinciones[i] as Distincion),
+      }));
     },
     async contactosDe(tx, empresa, parteId, cambiadosDesde) {
       if (!esUuid(parteId)) return null;

@@ -262,4 +262,23 @@ describe("HojaDelCobroDeLaEstadia", () => {
     expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(360);
     expect(await violacionesDeAccesibilidad()).toEqual([]);
   });
+
+  it("dos que no se pueden distinguir no se eligen: quedan «Vincular cliente» y la ficha nueva", async () => {
+    const igual = { nombre: "Juan Pérez", coincide: "mismo nombre", indistinguible: true };
+    await render(
+      hoja({
+        conCliente: false,
+        parecidas: [
+          { parteId: "parte-1", ...igual },
+          { parteId: "parte-2", ...igual },
+        ],
+      }),
+    );
+    for (const opcion of page.getByRole("radio", { name: /Juan Pérez/ }).all()) {
+      await expect.element(opcion).toBeDisabled();
+    }
+    await expect.element(page.getByRole("radio", { name: "Crear una ficha nueva" })).toBeEnabled();
+    await expect.element(page.getByRole("link", { name: "Vincular cliente" })).toBeVisible();
+    await expect.element(boton()).toBeDisabled();
+  });
 });

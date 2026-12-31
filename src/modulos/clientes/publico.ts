@@ -89,3 +89,4 @@ export {
 export { ERRORES_DE_CLIENTES_POR_RESTRICCION } from "./persistencia/errores-por-restriccion";
 export { normalizarParaBusqueda } from "./dominio/busqueda";
 export type { RazonDeDuplicado } from "./dominio/duplicados";
+export type { PistaDeParecido } from "./dominio/distinguir";

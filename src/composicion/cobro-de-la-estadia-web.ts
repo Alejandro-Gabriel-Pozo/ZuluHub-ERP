@@ -1,6 +1,7 @@
 import { z } from "zod";
 import type { Respuesta } from "../capacidades/experiencia/respuesta";
 import type { ContextoOperativo } from "../contexto/contexto";
+import type { PistaDeParecido } from "../modulos/clientes/publico";
 import { MAXIMO_DE_COBROS_POR_TICKET } from "../primitivas/dinero/limites-de-cobro";
 import { ok, type Resultado } from "../primitivas/resultado/resultado";
 import { aRespuesta, aRespuestaDeExcepcion, errDelRechazo } from "./a-respuesta";
@@ -49,6 +50,9 @@ export type HojaDelCobroDeLaEstadia = Readonly<{
     parteId: string;
     nombre: string;
     coincide: readonly ("EMAIL" | "TELEFONO" | "NOMBRE")[];
+    /** Con otra que se leería igual: lo que la distingue; `indistinguible`, ni así. */
+    pistas: readonly PistaDeParecido[];
+    indistinguible: boolean;
   }>[];
   sucursal: string | null;
   cajas: CajasParaCobrarParaLaPantalla["cajas"];

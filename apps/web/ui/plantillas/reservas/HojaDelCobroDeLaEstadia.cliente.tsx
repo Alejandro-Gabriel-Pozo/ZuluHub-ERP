@@ -196,7 +196,11 @@ export function HojaDelCobroDeLaEstadia({
           varias={false}
           opciones={[
             // Lo que coincide va en la etiqueta: como nota a la derecha no baja de renglón y corre la pantalla con letra grande.
-            ...parecidas.map((f) => ({ id: f.parteId, etiqueta: `${f.nombre} · ${f.coincide}` })),
+            ...parecidas.map((f) => ({
+              id: f.parteId,
+              etiqueta: `${f.nombre} · ${f.coincide}`,
+              deshabilitada: f.indistinguible === true,
+            })),
             { id: FICHA_NUEVA, etiqueta: textos.fichaNueva },
           ]}
           valor={elegida === undefined || elegida === "" ? [] : [elegida]}

@@ -24,6 +24,11 @@ const COINCIDE = {
   NOMBRE: "reservas.cobro.mismo_nombre",
 } as const;
 
+const TERMINA = {
+  TELEFONO: "reservas.cobro.telefono_termina",
+  DOCUMENTO: "reservas.cobro.documento_termina",
+} as const;
+
 const unico = (v: string | string[] | undefined): string => (typeof v === "string" ? v : "");
 
 // `/reservas/cobro?estadia=<id>&reserva=<id>`: cobrar la seña de una estadía. Cobrar pide `reservas.registrar_cobro` e `ingresos_de_dinero.registrar` y una caja abierta: todo lo vuelve a decidir el servidor.
@@ -70,7 +75,13 @@ export default async function PaginaDelCobro({
           parecidas={hoja.parecidas.map((f) => ({
             parteId: f.parteId,
             nombre: f.nombre,
-            coincide: f.coincide.map((c) => texto(d, COINCIDE[c])).join(", "),
+            coincide: [
+              ...f.coincide.map((c) => texto(d, COINCIDE[c])),
+              ...f.pistas.map((p) =>
+                p.tipo === "EMAIL" ? p.email : texto(d, TERMINA[p.tipo], { digitos: p.termina }),
+              ),
+            ].join(", "),
+            indistinguible: f.indistinguible,
           }))}
           cajas={cajas}
           opciones={hoja.opciones}

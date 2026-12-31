@@ -181,9 +181,13 @@ export function casosDeLasFichasParecidas(): void {
         [porEmail]: "EMAIL",
         [porNombre]: "NOMBRE",
       });
-      expect(lista.every((f) => Object.keys(f).sort().join() === "coincide,nombre,parteId")).toBe(
-        true,
-      );
+      expect(
+        lista.every(
+          (f) =>
+            Object.keys(f).sort().join() === "coincide,indistinguible,nombre,parteId,pistas" &&
+            f.pistas.length === 0,
+        ),
+      ).toBe(true);
       const antes = await escrito();
       expect(await fallo(cobrar(id))).toBe("HAY_FICHAS_PARECIDAS");
       expect(await escrito()).toEqual(antes);
@@ -193,6 +197,18 @@ export function casosDeLasFichasParecidas(): void {
       expect(await clienteDe(id)).toBe(porEmail);
       expect((await escrito()).fichas).toBe(antes.fichas);
       expect(await ofrecidas(id)).toEqual([]);
+    });
+
+    it("dos homónimos se distinguen con el final del teléfono; solo quien puede ver clientes recibe ese dato", async () => {
+      const una = await ficha({ nombre: "Juan Homonimo", telefono: "11 4000-1111" });
+      const dos = await ficha({ nombre: "Juan Homonimo", telefono: "11 4000-2222" });
+      const id = await estadia({ titular: "Juan Homonimo" });
+      const lista = await ofrecidas(id);
+      expect(Object.fromEntries(lista.map((f) => [f.parteId, f.pistas]))).toEqual({
+        [una]: [{ tipo: "TELEFONO", termina: "1111" }],
+        [dos]: [{ tipo: "TELEFONO", termina: "2222" }],
+      });
+      expect(lista.map((f) => f.indistinguible)).toEqual([false, false]);
     });
 
     it("«NUEVA» arma otra ficha aunque haya parecidas; sin parecidas cobra como siempre", async () => {
@@ -314,7 +330,15 @@ export function casosDeLasFichasParecidas(): void {
       expect(await verElCobroDeLaEstadia(d, e.gerente, e.sucursal, id)).toMatchObject({
         ok: true,
         dato: {
-          parecidas: [{ parteId: vieja, nombre: "Ficha De Pantalla", coincide: ["TELEFONO"] }],
+          parecidas: [
+            {
+              parteId: vieja,
+              nombre: "Ficha De Pantalla",
+              coincide: ["TELEFONO"],
+              pistas: [],
+              indistinguible: false,
+            },
+          ],
         },
       });
       const pedir = (elegida?: string) =>
