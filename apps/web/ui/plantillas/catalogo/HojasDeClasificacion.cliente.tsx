@@ -9,6 +9,7 @@ import { Campo } from "../../componentes/Campo";
 import { Selector } from "../../componentes/Selector";
 import { ErrorDelDetalle } from "../../patrones/ErrorDelDetalle";
 import { Superposicion } from "../../patrones/Superposicion";
+import { useEsperaTrasElAviso } from "../../patrones/useEsperaTrasElAviso";
 import type { EnvioConClave } from "../../patrones/useEnvioConClave";
 import { Pila } from "../../primitivas/Pila";
 import { Texto } from "../../primitivas/Texto";
@@ -219,6 +220,10 @@ export function HojaDeAcciones({
 }: PropsDeHojaDeAcciones) {
   const { envio, enviarCon } = useEnvioFijado<object, unknown>(alternar);
   useAlTerminar(envio, alCerrar);
+  // El motivo va debajo de los botones para no correrlos; y recién aparecido, un toque repetido no cuenta (decisión 171).
+  const recienRechazado = useEsperaTrasElAviso(
+    envio.estado.tipo === "rechazado" ? envio.estado.rechazo : null,
+  );
   return (
     <Superposicion
       abierta
@@ -236,8 +241,14 @@ export function HojaDeAcciones({
           )}
           {nodo.caminoDelPadre === "" ? null : <Texto como="span">{nodo.caminoDelPadre}</Texto>}
         </div>
-        <Resultado envio={envio} />
-        <div className={estilos["acciones"]}>
+        <div
+          className={estilos["acciones"]}
+          onClickCapture={(evento) => {
+            if (!recienRechazado()) return;
+            evento.preventDefault();
+            evento.stopPropagation();
+          }}
+        >
           <Boton variante="secundaria" deshabilitado={!nodo.admiteHijos} alTocar={alCrear}>
             {texto({}, "catalogo.clasificacion.crear")}
           </Boton>
@@ -264,6 +275,7 @@ export function HojaDeAcciones({
             {texto({}, "catalogo.accion.cancelar")}
           </Boton>
         </div>
+        <Resultado envio={envio} />
       </Pila>
     </Superposicion>
   );
