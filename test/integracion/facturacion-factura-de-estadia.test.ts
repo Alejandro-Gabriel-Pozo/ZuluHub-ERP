@@ -13,7 +13,7 @@ import {
   type EntradaDeFacturaDeOrigen,
 } from "../../src/modulos/fiscal/publico";
 import { cantidadDesdeTexto } from "../../src/primitivas/cantidad/cantidad";
-import { importeDesdeTexto } from "../../src/primitivas/dinero/importe";
+import { importeATexto, importeDesdeTexto } from "../../src/primitivas/dinero/importe";
 import { ARS } from "../../src/primitivas/dinero/moneda";
 import { precioUnitarioDesdeTexto } from "../../src/primitivas/dinero/precio-unitario";
 import { sucursalId } from "../../src/primitivas/identificadores/marca";
@@ -43,7 +43,6 @@ import { ahoraDeLaCorrida } from "./reloj-de-la-corrida";
 import { montarSalon, type MundoDeSalon } from "./salon-apoyo";
 import { escenarioFacturable, receptorConsumidorFinal } from "./ventas-facturar-apoyo";
 import { crearCobroDeReservas } from "../../src/composicion/cobro-de-reservas";
-import { importeATexto } from "../../src/primitivas/dinero/importe";
 import { emitirFacturaDeSena } from "../../src/composicion/factura-de-sena";
 import {
   emitirFacturaDeRetencion,
@@ -54,6 +53,7 @@ import { crearResolucionDeSenaDeReservas } from "../../src/composicion/resolucio
 import { listarEstadiasPendientes } from "../../src/composicion/estadias-pendientes-de-facturar";
 import { emitirDesdeSena, verSenaAFacturar } from "../../src/composicion/factura-de-sena-web";
 import { crearManejadorDeCargarFacturaACuenta } from "../../src/composicion/facturas-a-cuenta";
+import { crearVerElFolio } from "../../src/composicion/folio-de-la-estadia";
 import { facturasACuentaPendientesEnTx } from "../../src/composicion/facturas-a-cuenta-de-la-estadia";
 import { armarConexiones, type Conexiones } from "../../src/composicion/conexiones";
 import { comoEmpresa } from "./entorno";
@@ -674,6 +674,39 @@ describe.skipIf(base === null)("emitir la factura de una estadía (noches y cons
       expect(await debeLaEmpresa(p)).toEqual(esperado);
       expect(await debeLaEmpresa(p)).toEqual(esperado);
       expect(await debeLaEmpresa(await preparar(), p.estadiaId)).toEqual([]);
+    });
+
+    it("el folio: con los permisos dice quién debe y qué factura; sin verlas, solo que el resto está a cuenta; otra sucursal no lo ve", async () => {
+      const p = await preparar();
+      const agencia = await empresaCliente(p);
+      await habilitar(p, agencia);
+      const factura = await emitida(p, aCuenta(p, agencia));
+      const ver = (contexto: ContextoOperativo, sucursalId = p.e.sucursal) =>
+        crearVerElFolio({
+          transacciones: () => delApp().transaccionesDeApp(),
+          reglas: m.reglas,
+          // La cuenta de lo que debe el huésped es de Reservas: acá entra como dato.
+          faltaCobrarDirecto: () => Promise.resolve(importeDesdeTexto(ARS, "250.00")),
+        })(contexto, { estadiaId: p.estadiaId, sucursalId });
+
+      const todo = valorDe(await ver(p.e.gerente));
+      expect(todo.cerrado).toBe(false);
+      expect(todo.lineas).toEqual([
+        { tipo: "FALTA_COBRAR", importe: "250.00" },
+        {
+          tipo: "A_CUENTA",
+          cliente: "Agencia",
+          numero: expect.stringMatching(/^\d+-\d+$/),
+          importe: "3000.00",
+          comprobanteId: factura,
+        },
+      ]);
+      expect(valorDe(await ver(p.e.gerente))).toEqual(todo);
+      expect(valorDe(await ver(p.e.operador)).lineas).toEqual([
+        { tipo: "FALTA_COBRAR", importe: "250.00" },
+        { tipo: "RESTO_A_CUENTA" },
+      ]);
+      expect((await ver(p.e.gerente, randomUUID())).ok).toBe(false);
     });
 
     it("una factura de contado no figura", async () => {
