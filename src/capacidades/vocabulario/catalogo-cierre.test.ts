@@ -60,6 +60,8 @@ describe("catalogo-cierre: los textos aprobados, exactamente", () => {
       "cierre.error.controles_cambiaron": "Cambió algo mientras mirabas. Revisá y volvé a cerrar",
       "cierre.error.datos_cambiaron":
         "Los datos cambiaron mientras los mirabas. Actualizá la pantalla e intentá de nuevo.",
+      "cierre.error.cobro_sin_correccion":
+        "Este cobro se anuló o se devolvió: ya no se puede corregir su medio.",
       "cierre.error.caja_en_cierre":
         "La caja se está contando. Cancelá el cierre para corregir el medio.",
       "cierre.error.falta_reconocer":

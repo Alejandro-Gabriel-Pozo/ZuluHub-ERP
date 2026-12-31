@@ -68,9 +68,11 @@ describe("traducirErrorDelCierre: de un error del cierre, de caja, de ventas o d
     },
   );
 
-  it("el cobro que cambió o se anuló con la hoja abierta dice que actualice, sin dejar salir sus datos", () => {
+  it("el cobro que cambió con la hoja abierta dice que actualice; el anulado o devuelto, que ya no se corrige", () => {
     const esperado = { codigo: "CIERRE_DATOS_CAMBIARON" };
-    expect(traducirErrorDelCierre("COBRO_SIN_EFECTO")).toEqual(esperado);
+    expect(traducirErrorDelCierre("COBRO_SIN_EFECTO")).toEqual({
+      codigo: "CIERRE_COBRO_SIN_CORRECCION",
+    });
     expect(
       traducirErrorDelCierre({
         codigo: "MEDIO_DEL_COBRO_CAMBIO",
