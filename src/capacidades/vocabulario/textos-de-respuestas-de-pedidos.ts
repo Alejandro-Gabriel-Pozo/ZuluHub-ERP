@@ -98,6 +98,27 @@ export const TEXTOS_DE_RESPUESTAS_DE_PEDIDOS = {
     usos: USO_DE_PEDIDOS,
     fuente: DE_LA_PANTALLA_DE_PEDIDOS,
   },
+  // DEC-COM-276 (dueño, 29/12/2026): la marca de un pedido que se mandó por fuera del sistema, con sus palabras.
+  "compras.pedidos_de_pago.por_otro_medio": {
+    porDefecto: "Enviado por otro medio",
+    usos: USO_DE_PEDIDOS,
+    fuente: { decision: "DEC-COM-276" },
+  },
+  "compras.pedidos_de_pago.falta_destinatario": {
+    porDefecto: "Falta el destinatario",
+    usos: USO_DE_PEDIDOS,
+    fuente: { decision: "DEC-COM-293" },
+  },
+  "compras.pedidos_de_pago.marcar_por_otro_medio": {
+    porDefecto: "Marcar enviado por otro medio",
+    usos: USO_DE_PEDIDOS,
+    fuente: { decision: "DEC-COM-293" },
+  },
+  "compras.pedidos_de_pago.no_va_por_correo": {
+    porDefecto: "No se envía por correo.",
+    usos: USO_DE_PEDIDOS,
+    fuente: { decision: "DEC-COM-294" },
+  },
   "compras.pedidos_de_pago.no_se_pudo_enviar": {
     porDefecto: "No se pudo enviar",
     usos: USO_DE_PEDIDOS,

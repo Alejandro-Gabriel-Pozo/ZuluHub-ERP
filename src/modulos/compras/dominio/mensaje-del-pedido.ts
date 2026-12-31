@@ -170,7 +170,7 @@ const contenidoDe = (d: DatosDelMensaje): ContenidoDelPedido => {
   };
 };
 
-const textoDelPedido = (c: ContenidoDelPedido): string => {
+const textoDelPedido = (c: ContenidoDelPedido, porCorreo = true): string => {
   const p = PALABRAS_DEL_CORREO;
   const lineas = [p.titulo.toUpperCase(), c.proveedor, c.pedido, "", p.saludo, ""];
   for (const f of c.filas) {
@@ -181,8 +181,9 @@ const textoDelPedido = (c: ContenidoDelPedido): string => {
   if (c.cuenta === null || c.cbu === null) lineas.push(p.pendiente);
   else lineas.push(p.datos, ...c.cuenta, c.cbu, ...(c.alias === null ? [] : [c.alias]));
   if (c.nota !== null) lineas.push("", `${p.nota} ${c.nota}`);
-  if (c.adjuntos !== null) lineas.push("", c.adjuntos.frase, ...c.adjuntos.faltan);
-  lineas.push("", p.cierre, "");
+  // Bajado para mandarlo por otro medio no lleva archivos ni hay un correo que responder.
+  if (porCorreo && c.adjuntos !== null) lineas.push("", c.adjuntos.frase, ...c.adjuntos.faltan);
+  lineas.push("", ...(porCorreo ? [p.cierre, ""] : []));
   return lineas.join("\n");
 };
 
@@ -194,3 +195,7 @@ export function armarMensajeDelPedido(d: DatosDelMensaje): MensajeDelPedido {
     html: htmlDelPedido(c),
   };
 }
+
+/** El mismo pedido como texto para bajarlo y mandarlo por otro medio (DEC-COM-276): sin la frase de los adjuntos ni el pedido de responder el correo. */
+export const textoDelPedidoParaDescargar = (d: DatosDelMensaje): string =>
+  textoDelPedido(contenidoDe(d), false);

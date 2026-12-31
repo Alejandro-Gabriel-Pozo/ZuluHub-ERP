@@ -70,7 +70,7 @@ type FilaDePedido = {
   numero: number | null;
   proveedor_id: string;
   nota: string | null;
-  destinatario: string;
+  destinatario: string | null;
   token_de_respuesta: string | null;
   total: string;
   clave_idempotencia: string;

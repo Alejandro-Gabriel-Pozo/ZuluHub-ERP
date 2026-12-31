@@ -30,6 +30,15 @@ const YA_APROBADO = {
   donde: "Pedernal-docs 11-especificaciones/dia-uno-stock-inventario-de-textos-2026-11-25.md §1.7",
 } as const;
 
+const AVISO_DE_VENCIDO = {
+  decidio: "el dueño, 29/12/2026 (DEC-STK-039)",
+  donde: "arquitectura/decisiones/registro/DEC-STK-039.json",
+} as const;
+const REDACCION_DE_VENCIDO = {
+  decidio: "por delegación del dueño el orquestador aceptó la redacción (DEC-STK-046)",
+  donde: "arquitectura/decisiones/registro/DEC-STK-046.json",
+} as const;
+
 export const FICHA_DE_CORREGIR_LOTE = {
   archivos: [
     "apps/web/app/s/app/(operacion)/stock/lotes/corregir/page.tsx",
@@ -65,6 +74,16 @@ export const FICHA_DE_CORREGIR_LOTE = {
     "stock.lotes.fecha_de_vencimiento": {
       usos: ["FormularioDeCorregirLote.cliente.tsx (rótulo del campo)"],
       fuente: ESCRITURA_APROBADA,
+    },
+    "stock.lote_vencido.titulo": {
+      usos: ["aviso al corregir a una fecha ya pasada"],
+      fuente: AVISO_DE_VENCIDO,
+    },
+    "stock.lote_vencido.corregir": { usos: ["aviso de vencido (botón)"], fuente: AVISO_DE_VENCIDO },
+    "stock.lotes.quedara_vencido": { usos: ["aviso de vencido"], fuente: REDACCION_DE_VENCIDO },
+    "stock.carga_a_mano.registrar_igual": {
+      usos: ["aviso de vencido (botón)"],
+      fuente: REDACCION_DE_VENCIDO,
     },
     "stock.accion.detalle": {
       usos: ["FormularioDeCorregirLote.cliente.tsx (por qué se corrige; obligatorio)"],
