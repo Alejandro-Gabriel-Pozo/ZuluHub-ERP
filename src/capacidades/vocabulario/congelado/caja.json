@@ -7,10 +7,7 @@
   },
   "caja.medios.aviso_efectivo_doble": {
     "porDefecto": "Hay dos medios \"Efectivo\" activos. En el arqueo usá \"{real}\" y no \"{manual}\".",
-    "marcadores": [
-      "real",
-      "manual"
-    ],
+    "marcadores": ["real", "manual"],
     "usos": [
       {
         "como": "FUNCION",
@@ -158,12 +155,7 @@
   },
   "caja.error.devolucion_supera_el_tope": {
     "porDefecto": "Se puede devolver hasta {importe}. De este ticket se cobraron {cobrado}, ya se devolvieron {devuelto} y {afavor} quedaron a favor del cliente.",
-    "marcadores": [
-      "importe",
-      "cobrado",
-      "devuelto",
-      "afavor"
-    ],
+    "marcadores": ["importe", "cobrado", "devuelto", "afavor"],
     "largoMaximo": 200,
     "usos": [
       {
@@ -211,9 +203,7 @@
   },
   "caja.error.efectivo_negativo_avisa": {
     "porDefecto": "La caja va a quedar en {saldo} en efectivo",
-    "marcadores": [
-      "saldo"
-    ],
+    "marcadores": ["saldo"],
     "usos": [
       {
         "como": "FUNCION",
@@ -578,9 +568,7 @@
   "caja.ingreso.anular_pedi_permiso": {
     "porDefecto": "Si hay que devolverle plata al cliente, pedíselo a alguien con el permiso «{permiso}».",
     "largoMaximo": 160,
-    "marcadores": [
-      "permiso"
-    ],
+    "marcadores": ["permiso"],
     "usos": [
       {
         "como": "FUNCION",

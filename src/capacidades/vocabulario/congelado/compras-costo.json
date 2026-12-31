@@ -93,10 +93,7 @@
   },
   "compras.pedidos_de_pago.factura_ya_pedida": {
     "porDefecto": "La {comprobante} ya se pidió en el pedido {pedido}, que está cerrado. Si la pedís de nuevo, revisá que no se haya pagado.",
-    "marcadores": [
-      "comprobante",
-      "pedido"
-    ],
+    "marcadores": ["comprobante", "pedido"],
     "largoMaximo": 160,
     "usos": [
       {
@@ -280,10 +277,7 @@
   },
   "compras.pedidos_de_pago.pagado_pendiente": {
     "porDefecto": "Pagado {pagado} · Pendiente {pendiente}",
-    "marcadores": [
-      "pagado",
-      "pendiente"
-    ],
+    "marcadores": ["pagado", "pendiente"],
     "usos": [
       {
         "como": "FUNCION",
@@ -297,10 +291,7 @@
   },
   "compras.pedidos_de_pago.pagadas": {
     "porDefecto": "{n} de {total} pagadas",
-    "marcadores": [
-      "n",
-      "total"
-    ],
+    "marcadores": ["n", "total"],
     "usos": [
       {
         "como": "FUNCION",
@@ -314,9 +305,7 @@
   },
   "compras.pedidos_de_pago.archivos_exceden": {
     "porDefecto": "Los archivos de {proveedor} pesan más de lo que admite un mail. Sacá facturas o mandalo sin archivos.",
-    "marcadores": [
-      "proveedor"
-    ],
+    "marcadores": ["proveedor"],
     "largoMaximo": 120,
     "usos": [
       {
@@ -396,9 +385,7 @@
   },
   "compras.pedidos_de_pago.imagenes_del_correo": {
     "porDefecto": "Imágenes dentro del correo ({cantidad})",
-    "marcadores": [
-      "cantidad"
-    ],
+    "marcadores": ["cantidad"],
     "usos": [
       {
         "como": "FUNCION",
@@ -547,9 +534,7 @@
   },
   "compras.cuentas.chequeado_con": {
     "porDefecto": "Confirmado con {contacto}",
-    "marcadores": [
-      "contacto"
-    ],
+    "marcadores": ["contacto"],
     "usos": [
       {
         "como": "FUNCION",
@@ -577,9 +562,7 @@
   },
   "compras.cuentas.ultimo_pago": {
     "porDefecto": "Último pago con este CBU: {fecha}",
-    "marcadores": [
-      "fecha"
-    ],
+    "marcadores": ["fecha"],
     "usos": [
       {
         "como": "FUNCION",
@@ -927,9 +910,7 @@
   },
   "compras.cuentas.problema_anterior": {
     "porDefecto": "Este CBU ya tuvo un problema el {fecha}.",
-    "marcadores": [
-      "fecha"
-    ],
+    "marcadores": ["fecha"],
     "usos": [
       {
         "como": "FUNCION",
@@ -995,9 +976,7 @@
   },
   "compras.pagos.es_el_del_pedido": {
     "porDefecto": "¿Este pago es el del pedido {pedido}?",
-    "marcadores": [
-      "pedido"
-    ],
+    "marcadores": ["pedido"],
     "usos": [
       {
         "como": "FUNCION",
@@ -1141,9 +1120,7 @@
   },
   "compras.pagos.otro_pago_mientras_mirabas": {
     "porDefecto": "Se registró otro pago de esta factura mientras mirabas la pantalla: $ {importe}. Si el tuyo es otro pago, registralo igual: lo que supere la deuda queda a favor del proveedor.",
-    "marcadores": [
-      "importe"
-    ],
+    "marcadores": ["importe"],
     "largoMaximo": 200,
     "usos": [
       {
@@ -1611,9 +1588,7 @@
   },
   "compras.error.diferencia_a_revisar": {
     "porDefecto": "La diferencia con el total de la factura es de $ {importe}. Podés escribir el motivo. Si está bien, volvé a tocar el botón.",
-    "marcadores": [
-      "importe"
-    ],
+    "marcadores": ["importe"],
     "largoMaximo": 200,
     "usos": [
       {
@@ -1642,9 +1617,7 @@
   },
   "compras.factura.iva_impreso": {
     "porDefecto": "IVA {alicuota} según la factura",
-    "marcadores": [
-      "alicuota"
-    ],
+    "marcadores": ["alicuota"],
     "usos": [
       {
         "como": "FUNCION",
@@ -1719,9 +1692,7 @@
   },
   "compras.error.fecha_anterior_a_los_datos_fiscales": {
     "porDefecto": "La fecha es anterior al {fecha}, desde cuando rigen los datos fiscales cargados. Cambiá la fecha o pedile a un administrador que cargue los datos de ese período.",
-    "marcadores": [
-      "fecha"
-    ],
+    "marcadores": ["fecha"],
     "largoMaximo": 200,
     "usos": [
       {
@@ -1820,9 +1791,7 @@
   },
   "compras.reemplazo.motivo_por_defecto": {
     "porDefecto": "Reemplazada por la factura {numero}",
-    "marcadores": [
-      "numero"
-    ],
+    "marcadores": ["numero"],
     "usos": [
       {
         "como": "FUNCION",
@@ -1855,9 +1824,7 @@
   },
   "compras.factura.costo_no_cambia_al_anular": {
     "porDefecto": "El costo del stock no cambia. Tomaron el costo de esta factura: {productos}",
-    "marcadores": [
-      "productos"
-    ],
+    "marcadores": ["productos"],
     "usos": [
       {
         "como": "FUNCION",
