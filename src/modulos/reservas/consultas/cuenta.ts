@@ -1,4 +1,10 @@
-import { importeDesdeJson, restar } from "../../../primitivas/dinero/importe";
+import {
+  importeATexto,
+  importeDesdeJson,
+  importeDesdeTexto,
+  restar,
+} from "../../../primitivas/dinero/importe";
+import { ARS } from "../../../primitivas/dinero/moneda";
 import { senasDeLaEstadiaEnTx } from "../casos-de-uso/facturacion-en-tx";
 import { exigirSucursal } from "../../../capacidades/permisos/alcance";
 import { exigirAccion } from "../../../capacidades/permisos/exigir";
@@ -16,7 +22,9 @@ import { cargarEstadosDeLaEmpresa } from "../../empresas/publico";
 import { ES_UUID, hoyDelPedido } from "../casos-de-uso/comun";
 import type { DependenciasDeReservas, TxDeReservas } from "../casos-de-uso/contrato";
 import type { ErrorDeReservas } from "../casos-de-uso/errores";
+import { propuestaDeLaSena, type TipoDeResolucion } from "../casos-de-uso/propuesta-de-sena";
 import type { Cargo, Cuenta } from "../persistencia/repositorio-de-cuenta";
+import type { Estadia } from "../persistencia/repositorio-de-estadias";
 import {
   elRenglonSePuedePasar,
   nochesSinPrecio,
@@ -49,7 +57,8 @@ export type CuentaDeLaEstadia = Readonly<{
   saldo: string;
   /** Los cobros de seña de la estadía, en el orden en que se hicieron; uno anulado sigue en la lista y no cuenta en el saldo. */
   cobros: readonly (Omit<CobroDeSenaConHistoria, "cajaCerrada" | "descontado"> &
-    Readonly<{ sePuedeAnular: boolean; sePuedeDevolver: boolean }>)[];
+    Readonly<{ sePuedeAnular: boolean; sePuedeDevolver: boolean }> &
+    ResolucionDeUnCobro)[];
   /** Las noches pactadas que todavía no se pasaron a la cuenta, con si hoy se pueden pasar y, si no, desde qué día. */
   sinPasar: readonly (Renglon & Readonly<{ sePuedePasar: boolean; desde: string | null }>)[];
   /** El encabezado: qué habitación, de quién y cuándo. */
@@ -65,6 +74,20 @@ export type CuentaDeLaEstadia = Readonly<{
   productos: readonly Readonly<{ id: string; nombre: string }>[];
   /** Lo que la pantalla avisa del cliente de la estadía: sin cliente no hay a quién abrirle la cuenta; sin documento puede hacer falta para facturar. */
   delCliente: "SIN_CLIENTE" | "SIN_DOCUMENTO" | null;
+}>;
+
+type ResolucionDeUnCobro = Readonly<{
+  /** Las retenciones y los «a favor» vigentes de la seña. */
+  resoluciones: readonly Readonly<{ id: string; tipo: TipoDeResolucion; importe: string }>[];
+  /** Con una cancelada o no presentada: lo que falta resolver, lo propuesto retener y qué se ofrece. `null` si no hay nada que resolver. */
+  porResolver: Readonly<{
+    propuesto: string;
+    destino: TipoDeResolucion;
+    /** Lo que queda de la seña sin usar ni dejar a favor. */
+    libre: string;
+    retener: boolean;
+    aFavor: boolean;
+  }> | null;
 }>;
 
 export async function loDelCliente(
@@ -168,7 +191,8 @@ export function crearConsultasDeCuenta(dependencias: DependenciasDeReservas) {
             cuenta === null
               ? "0.00"
               : await tx.cuentasDeEstadia.sumaDeLosCargos(contexto.empresaId, cuenta.id);
-          const cobros = await cobrosConSuOferta(tx, contexto, estadia);
+          const delCliente = await loDelCliente(tx, contexto, estadia.parteId);
+          const cobros = await cobrosConSuOferta(tx, contexto, estadia, delCliente === null);
           return ok({
             cuenta,
             cargos,
@@ -202,7 +226,7 @@ export function crearConsultasDeCuenta(dependencias: DependenciasDeReservas) {
                 c.productoId === null ? [] : [{ productoId: c.productoId }],
               ),
             ]),
-            delCliente: await loDelCliente(tx, contexto, estadia.parteId),
+            delCliente,
           });
         },
       );
@@ -217,7 +241,8 @@ export function crearConsultasDeCuenta(dependencias: DependenciasDeReservas) {
 async function cobrosConSuOferta(
   tx: TxDeReservas,
   contexto: ContextoOperativo,
-  estadia: Readonly<{ id: string; sucursalId: string }>,
+  estadia: Estadia,
+  clienteIdentificado: boolean,
 ) {
   const todos = await todosLosCobrosDeLaEstadiaEnTx(tx, contexto, {
     estadiaId: estadia.id,
@@ -229,8 +254,44 @@ async function cobrosConSuOferta(
       .filter((s) => s.factura !== null)
       .map((s) => s.cobroId),
   );
+  const resoluciones = (
+    await tx.cobrosDeEstadia.resolucionesDeLaEstadia(contexto.empresaId, estadia.id)
+  ).filter((r) => !r.anulada);
+  const sinResolver = estadia.estado === "CANCELADA" || estadia.estado === "NO_SHOW";
+  const porResolverDe = async (
+    c: CobroDeSenaConHistoria,
+  ): Promise<ResolucionDeUnCobro["porResolver"]> => {
+    if (!sinResolver || c.anulado || c.tipo !== "SENA") return null;
+    const guardado = await tx.cobrosDeEstadia.porId(contexto.empresaId, c.cobroId);
+    if (guardado === null) return null;
+    const libre = restar(
+      importeDesdeTexto(ARS, guardado.libreEnLaCuenta),
+      importeDesdeJson(c.aFavor),
+    );
+    if (libre.unidades <= 0n) return null;
+    const vigente = (tipo: TipoDeResolucion) =>
+      resoluciones.some((r) => r.cobroId === c.cobroId && r.tipo === tipo);
+    const retener = !vigente("RETENCION");
+    const aFavor = clienteIdentificado && !vigente("A_FAVOR");
+    if (!retener && !aFavor) return null;
+    const { importe, destino } = await propuestaDeLaSena(tx, contexto, estadia, c, libre);
+    return {
+      propuesto: importeATexto(importe),
+      destino,
+      libre: importeATexto(libre),
+      retener,
+      aFavor,
+    };
+  };
+  const porResolver = new Map<string, ResolucionDeUnCobro["porResolver"]>();
+  // De a una: la transacción no admite consultas a la vez.
+  for (const c of todos) porResolver.set(c.cobroId, await porResolverDe(c));
   return todos.map(({ cajaCerrada, descontado, ...c }) => ({
     ...c,
+    resoluciones: resoluciones
+      .filter((r) => r.cobroId === c.cobroId)
+      .map((r) => ({ id: r.id, tipo: r.tipo, importe: r.importe })),
+    porResolver: porResolver.get(c.cobroId) ?? null,
     sePuedeAnular:
       !c.anulado &&
       !descontado &&

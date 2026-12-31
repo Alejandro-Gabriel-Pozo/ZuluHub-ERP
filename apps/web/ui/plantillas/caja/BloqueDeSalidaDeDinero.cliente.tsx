@@ -1,5 +1,6 @@
 "use client";
 
+import { nombreDelMedioDelIngreso, type MedioDelIngreso } from "./modelo-de-ingreso-de-dinero";
 import { useState } from "react";
 import type { Respuesta } from "../../../../../src/capacidades/experiencia/respuesta";
 import { texto } from "../../../../../src/capacidades/vocabulario/vocabulario";
@@ -25,6 +26,7 @@ export type PropsDeBloqueDeSalidaDeDinero = Readonly<{
   cajaId: string;
   nombreDeLaCaja: string;
   medioDePagoId: string;
+  medios?: readonly MedioDelIngreso[] | undefined;
   categorias: readonly string[];
   categoriasConRubro: readonly string[];
   rubros: readonly OpcionDeImputacion[] | null;
@@ -48,6 +50,7 @@ export function BloqueDeSalidaDeDinero({
   cajaId,
   nombreDeLaCaja,
   medioDePagoId,
+  medios,
   categorias,
   categoriasConRubro,
   rubros,
@@ -66,6 +69,7 @@ export function BloqueDeSalidaDeDinero({
         <FormularioDeSalidaDeDinero
           cajaId={cajaId}
           medioDePagoId={medioDePagoId}
+          medios={medios}
           categorias={categorias}
           categoriasConRubro={categoriasConRubro}
           rubros={rubros}
@@ -81,6 +85,7 @@ export function BloqueDeSalidaDeDinero({
         <ResultadoDeLaSalida
           salida={vista.salida}
           categorias={categorias}
+          medio={nombreDeDondeSalio(vista.salida, medioDePagoId, medios)}
           anulada={vista.tipo === "anulada"}
           anulando={vista.tipo === "registrada" && vista.anulando}
           anular={acciones.anular}
@@ -102,9 +107,25 @@ export function BloqueDeSalidaDeDinero({
   );
 }
 
+/** «Transferencia · Banco»: lo elegido al registrar; sin elegir, el efectivo de la sesión. */
+function nombreDeDondeSalio(
+  { valores }: SalidaRegistrada,
+  efectivoId: string,
+  medios: readonly MedioDelIngreso[] = [],
+): string {
+  const id = valores.medioDePagoId === "" ? efectivoId : valores.medioDePagoId;
+  const medio = medios.find((m) => m.medioDePagoId === id);
+  if (medio === undefined) return "";
+  const cuenta = medio.cuentas.find((c) => c.cuentaDeCobroId === valores.cuentaDeCobroId);
+  return [nombreDelMedioDelIngreso(medio), ...(cuenta === undefined ? [] : [cuenta.nombre])].join(
+    " · ",
+  );
+}
+
 function ResultadoDeLaSalida({
   salida,
   categorias,
+  medio,
   anulada,
   anulando,
   anular,
@@ -115,6 +136,8 @@ function ResultadoDeLaSalida({
 }: Readonly<{
   salida: SalidaRegistrada;
   categorias: readonly string[];
+  /** Por qué medio (y cuenta) salió la plata; vacío si la pantalla no lo sabe. */
+  medio: string;
   anulada: boolean;
   anulando: boolean;
   anular: AccionesDeSalidaDeDinero["anular"];
@@ -140,6 +163,7 @@ function ResultadoDeLaSalida({
         <span className={estilos["suave"]}>{categoria?.etiqueta}</span>
         <span className={estilos["importe"]}>{formatearImporte(salida.valores.importe)}</span>
       </div>
+      {medio === "" ? null : <div className={estilos["suave"]}>{medio}</div>}
       <div className={estilos["suave"]}>{salida.valores.motivo}</div>
       {anulando ? (
         <HojaDeAnularLaSalida

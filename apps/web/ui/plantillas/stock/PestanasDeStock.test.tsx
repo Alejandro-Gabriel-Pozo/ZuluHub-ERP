@@ -8,7 +8,7 @@ import { PESTANAS_CONSTRUIDAS, RUTAS_DE_STOCK } from "./rutas-de-stock";
 
 /** Las pestañas de Stock en Chromium (maqueta `stock.html`, 09/11/2026): solo las de pantallas construidas, la actual marcada, accesibles. */
 describe("PestanasDeStock", () => {
-  it("hoy son cinco enlaces (Existencias, Movimientos, Conteo, Depósitos y Lotes), con el actual marcado", async () => {
+  it("sin costos son siete enlaces, con el actual marcado", async () => {
     await render(<PestanasDeStock pestanas={pestanasDeStock("movimientos")} />);
     await expect
       .element(page.getByRole("link", { name: "Existencias" }))
@@ -25,7 +25,7 @@ describe("PestanasDeStock", () => {
     await expect
       .element(page.getByRole("link", { name: "Lotes" }))
       .toHaveAttribute("href", "/stock/lotes");
-    expect(page.getByRole("link").elements()).toHaveLength(6);
+    expect(page.getByRole("link").elements()).toHaveLength(7);
     expect(await violacionesDeAccesibilidad()).toEqual([]);
   });
 
@@ -34,7 +34,7 @@ describe("PestanasDeStock", () => {
     await expect
       .element(page.getByRole("link", { name: "Valorizado" }))
       .toHaveAttribute("aria-current", "page");
-    expect(page.getByRole("link").elements()).toHaveLength(8);
+    expect(page.getByRole("link").elements()).toHaveLength(9);
     expect(
       page
         .getByRole("link")

@@ -1,4 +1,9 @@
-import { DEL_GASTO, NUEVO_GASTO, REGISTRAR_UN_GASTO } from "./del-gasto-de-compras";
+import {
+  DEL_GASTO,
+  NUEVO_GASTO,
+  FORMA_DEL_REPARTO,
+  REGISTRAR_UN_GASTO,
+} from "./del-gasto-de-compras";
 import { DE_LA_CUENTA, PAGAR_A_CUENTA, PANEL_DE_CUENTA } from "./del-pago-a-cuenta-de-compras";
 import type { DefinicionDeDato, Proposito } from "./tipos-de-datos";
 
@@ -230,7 +235,7 @@ export const DATOS_DE_COMPRAS_FACTURA_Y_PAGO = {
         "Alícuota de IVA de cada renglón de un gasto con factura A (la elige quien carga; el sistema no la deduce del rubro).",
       ),
     ],
-    consumidores: [BLOQUE_DE_FACTURA, FORMULARIO_DE_NOTA, NUEVO_GASTO],
+    consumidores: [BLOQUE_DE_FACTURA, FORMULARIO_DE_NOTA, NUEVO_GASTO, FORMA_DEL_REPARTO],
     ponerPor: [...REGISTRAR_COMPRA_CON_FACTURA, ...REGISTRAR_UNA_NOTA, ...REGISTRAR_UN_GASTO],
     requiere: REQUIERE_COMPRAS,
   },

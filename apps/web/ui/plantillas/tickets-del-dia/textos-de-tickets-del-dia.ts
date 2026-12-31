@@ -27,6 +27,7 @@ export type TextosDeTicketsDelDia = Readonly<{
   devolucionSinStock: string;
   devoluciones: string;
   noPermitido: string;
+  notaDeCreditoPendiente: string;
 }>;
 
 export function textosDeTicketsDelDia(): TextosDeTicketsDelDia {
@@ -52,6 +53,7 @@ export function textosDeTicketsDelDia(): TextosDeTicketsDelDia {
     devolucionSinStock: texto({}, "ventas.ticket.devolucion_sin_stock"),
     devoluciones: texto({}, "ventas.ticket.devoluciones"),
     noPermitido: texto({}, "ventas.error.accion_no_permitida"),
+    notaDeCreditoPendiente: texto({}, "compras.devolucion_proveedor.nota_pendiente"),
   };
 }
 

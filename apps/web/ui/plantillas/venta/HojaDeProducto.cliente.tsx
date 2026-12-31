@@ -30,6 +30,8 @@ export type LineaElegida = Readonly<{
   cantidad: number;
   /** La nota libre para la cocina («sin cebolla», SAL-G): solo la pide la mesa del salón; vacía = sin nota. */
   nota?: string | undefined;
+  /** La persona confirmó el aviso de una línea a $ 0 (la mesa lo manda al agregarla). */
+  confirmaCero?: true | undefined;
 }>;
 
 export type PropsDeHojaDeProducto = Readonly<{

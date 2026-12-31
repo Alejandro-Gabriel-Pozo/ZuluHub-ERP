@@ -118,6 +118,10 @@ export function armarCuentaDelComprobante(
       }));
     },
 
+    async estaEnLaCuenta(contexto, comprobanteId) {
+      return (await piezas.comprobantesACuenta.marcaDe(contexto.empresaId, comprobanteId)) !== null;
+    },
+
     ticketsIncluidos(contexto, comprobanteId) {
       return piezas.comprobantesACuenta.ticketsIncluidos(contexto.empresaId, comprobanteId);
     },

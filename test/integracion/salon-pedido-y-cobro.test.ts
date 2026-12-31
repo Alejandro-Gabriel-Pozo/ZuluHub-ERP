@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
+import { precioDeBase, productoDeBase } from "./catalogo-apoyo";
 import { montarSalon, type MundoDeSalon } from "./salon-apoyo";
 import { nuevaClave, nuevoId, valorDe, type EscenarioDeVentas } from "./ventas-apoyo";
 
@@ -494,6 +495,57 @@ describe.skipIf(base === null)("salón: pedido, envío, cambio de mesa y cobro",
         await m.salon.tomarPedido(e.gerente, { comensales: 2, cuentaId: nuevoId(), mesaId: id }),
       ).yaExistia,
     ).toBe(false);
+  });
+
+  it("mesa en $ 0 (DEC-VEN-192): se cierra sin medios de pago, queda con quién y cuándo, y aunque llegue dos veces a la vez deja un solo ticket y ningún cobro", async () => {
+    const { id } = await mesa();
+    const cuenta = await pedido(id);
+    const gratis = await productoDeBase(m.dueno, e.empresa, { nombre: "Cortesía de la casa" });
+    await precioDeBase(m.dueno, {
+      empresa: e.empresa,
+      producto: gratis,
+      precio: "0.00",
+      desde: "2026-01-01T00:00:00Z",
+    });
+    valorDe(
+      await m.salon.agregarAlPedido(e.gerente, {
+        cuentaId: cuenta,
+        lineaId: nuevoId(),
+        productoId: gratis,
+        opcionIds: [],
+        cantidad: "1",
+        confirmaciones: ["VENTA_A_CERO"],
+      }),
+    );
+    valorDe(await enviar(cuenta));
+    const enCero = cobro(cuenta, "0.00", {
+      cobro: { cajaId: caja.cajaId, cobros: [] },
+      confirmaciones: ["VENTA_A_CERO"],
+    });
+    const [a, b] = await Promise.all([
+      m.salon.cobrarMesa(e.gerente, enCero),
+      m.salon.cobrarMesa(e.gerente, enCero),
+    ]);
+    expect([a.ok, b.ok]).toEqual([true, true]);
+    expect(
+      await m.filas<{ estado: string; total: string }>(
+        "select estado, total::text from ticket where cuenta_id = $1",
+        [cuenta],
+      ),
+    ).toEqual([{ estado: "CORTESIA", total: "0.00" }]);
+    expect(
+      await m.contar(
+        "select count(*) as n from auditoria_empresa a join ticket t on t.id::text = a.entidad_id where t.cuenta_id = $1 and a.accion = 'CORTESIA_REGISTRADA'",
+        [cuenta],
+      ),
+    ).toBe(1);
+    expect(
+      await m.contar(
+        "select count(*) as n from cobranza_de_ticket c join ticket t on t.id = c.ticket_id where t.cuenta_id = $1",
+        [cuenta],
+      ),
+    ).toBe(0);
+    expect(await cuentaDeLaMesa(id)).toBeUndefined();
   });
 
   it("P5: cobrar sin caja con sesión no deja ticket, ni número consumido, ni cobro: la mesa sigue ocupada", async () => {

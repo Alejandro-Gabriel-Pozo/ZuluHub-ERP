@@ -12,7 +12,7 @@ import { DECLARACIONES_DE_CONSULTAS } from "./declaraciones";
 const ID = "0b9f6a1e-2c3d-4e5f-8a7b-9c0d1e2f3a4b";
 const contexto = { empresaId: "e1" } as unknown as ContextoOperativo;
 
-const montar = (articulo: { activo: boolean } | null) => {
+const montar = (articulo: { activo: boolean } | null, lote?: { activo: boolean }) => {
   const m = { acciones: [] as string[], buscados: [] as unknown[] };
   const leer = ((_c: unknown, accion: string, trabajo: (tx: unknown) => Promise<unknown>) => {
     m.acciones.push(accion);
@@ -20,8 +20,11 @@ const montar = (articulo: { activo: boolean } | null) => {
       articulosDeStock: {
         porProducto: (empresa: unknown, productoId: unknown) => {
           m.buscados.push([empresa, productoId]);
-          return Promise.resolve(articulo);
+          return Promise.resolve(articulo === null ? null : { id: "a1", ...articulo });
         },
+      },
+      lotesDeStock: {
+        controlesDe: () => Promise.resolve(new Map(lote === undefined ? [] : [["a1", lote]])),
       },
     }).then((valor) => ok(valor));
   }) as unknown as Lector;
@@ -35,24 +38,37 @@ describe("controlDeStockDelProducto", () => {
 
   it("con un artículo activo está controlado; la lectura va con la empresa del contexto", async () => {
     const { m, consulta } = montar({ activo: true });
-    expect(await consulta(contexto, { productoId: ID })).toEqual(ok({ controlado: true }));
+    expect(await consulta(contexto, { productoId: ID })).toEqual(
+      ok({ controlado: true, porLote: false }),
+    );
     expect(m.acciones).toEqual(["stock.ver"]);
     expect(m.buscados).toEqual([["e1", ID]]);
   });
 
+  it("`porLote` es el control de lote activo del artículo", async () => {
+    for (const activo of [true, false]) {
+      const { consulta } = montar({ activo: true }, { activo });
+      expect(await consulta(contexto, { productoId: ID })).toEqual(
+        ok({ controlado: true, porLote: activo }),
+      );
+    }
+  });
+
   it("con un artículo inactivo o sin artículo no está controlado", async () => {
     expect(await montar({ activo: false }).consulta(contexto, { productoId: ID })).toEqual(
-      ok({ controlado: false }),
+      ok({ controlado: false, porLote: false }),
     );
     expect(await montar(null).consulta(contexto, { productoId: ID })).toEqual(
-      ok({ controlado: false }),
+      ok({ controlado: false, porLote: false }),
     );
   });
 
   it("un id que no es UUID (o que no es texto) responde «no controlado» sin leer la base", async () => {
     for (const productoId of ["no-es-un-uuid", "", 7 as unknown as string]) {
       const { m, consulta } = montar({ activo: true });
-      expect(await consulta(contexto, { productoId })).toEqual(ok({ controlado: false }));
+      expect(await consulta(contexto, { productoId })).toEqual(
+        ok({ controlado: false, porLote: false }),
+      );
       expect(m.buscados).toEqual([]);
     }
   });

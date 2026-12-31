@@ -2,7 +2,7 @@ import type { ClaveDeTexto } from "../vocabulario/catalogo";
 
 /**
  * Los códigos públicos de negocio de «Comprobantes de venta cargados» (ADR-016; CVC-3a): lo ÚNICO que sale hacia la pantalla cuando un caso de uso del módulo no puede completarse por una regla del negocio.
- * Hay nueve (los tres últimos, de los tickets incluidos, DEC-VEN-131): el genérico «Esta acción no está permitida» (`ventas_cargadas.error.accion_no_permitida`: interfaz sobria, dueño 30/10/2026), el aviso de un punto cuyo número ya es el de un punto del sistema
+ * Hay doce (tres, de los tickets incluidos, DEC-VEN-131; los tres últimos, del selector de cobros): el genérico «Esta acción no está permitida» (`ventas_cargadas.error.accion_no_permitida`: interfaz sobria, dueño 30/10/2026), el aviso de un punto cuyo número ya es el de un punto del sistema
  * (F8, DEC-CVC-012) el de un concepto con nombre repetido (maqueta v14, fila 33; DEC-CVC-012), el de un número ya cargado (f7) y, desde CVC-3d-1, los dos de corregir y anular (la versión que cambió usa el código de Fiscal, sin texto nuevo): la factura con notas vigentes (f50) y el comprobante ya anulado (DEC-CVC-049). Cómo se llega de un error del módulo a uno de estos lo decide `src/composicion/errores-de-venta-sin-emision.ts`
  * (tabla exhaustiva por tipo: un error nuevo del módulo no compila hasta que se le dé su código).
  *
@@ -24,6 +24,10 @@ export const CLAVES_DE_ERRORES_DE_VENTA_SIN_EMISION = {
   VENTA_SIN_EMISION_FACTURA_MENOR_QUE_TICKETS: "ventas_cargadas.error.factura_menor_que_tickets",
   // 0275 (dueño, 29/12/2026): la venta de ese cobro ya tiene factura electrónica (DEC-CVC-064).
   VENTA_SIN_EMISION_COBRO_DE_VENTA_FACTURADA: "ventas_cargadas.error.cobro_de_venta_facturada",
+  // CVC-3 (selector de cobros): los tres rechazos que dicen qué hacer.
+  VENTA_SIN_EMISION_COBRO_YA_VINCULADO: "ventas_cargadas.error.cobro_ya_vinculado",
+  VENTA_SIN_EMISION_COBRO_EN_NOTA_DE_CREDITO: "ventas_cargadas.error.cobro_en_nota_de_credito",
+  VENTA_SIN_EMISION_UNICO_COBRO: "ventas_cargadas.error.unico_cobro",
 } as const satisfies Record<string, ClaveDeTexto>;
 
 export type CodigoDeVentaSinEmision = keyof typeof CLAVES_DE_ERRORES_DE_VENTA_SIN_EMISION;

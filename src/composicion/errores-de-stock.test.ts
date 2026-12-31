@@ -95,6 +95,52 @@ describe("traducirErrorDeStock", () => {
     const disfrazado = { toString: () => "NOMBRE_DUPLICADO" };
     expect(traducirErrorDeStock(disfrazado)).toBe(disfrazado);
   });
+
+  it("un lote que otra persona corrigió y un movimiento ya anulado dicen que los datos cambiaron", () => {
+    for (const error of ["LOTE_DESACTUALIZADO", "MOVIMIENTO_YA_ANULADO"]) {
+      expect(traducirErrorDeStock(error), error).toEqual({
+        codigo: "FISCAL_VERSION_DESACTUALIZADA",
+      });
+    }
+  });
+
+  it("una fecha fuera de rango dice desde y hasta cuándo se puede", () => {
+    expect(
+      traducirErrorDeStock({
+        error: "FECHA_DE_CARGA_FUERA_DE_RANGO",
+        desde: "2000-01-01",
+        hasta: "2026-11-19",
+      }),
+    ).toEqual({
+      codigo: "STOCK_FECHA_FUERA_DE_RANGO",
+      parametros: { desde: "01/01/2000", hasta: "19/11/2026" },
+    });
+  });
+
+  it("los avisos de la carga a mano salen con su código y solo con la fecha y la cantidad (DEC-STK-036 y DEC-STK-042)", () => {
+    expect(traducirErrorDeStock({ error: "FECHA_PASADA_SIN_CONFIRMAR", conteo: null })).toEqual({
+      codigo: "STOCK_FECHA_PASADA_AVISA",
+    });
+    expect(
+      traducirErrorDeStock({ error: "FECHA_PASADA_SIN_CONFIRMAR", conteo: "2026-11-20" }),
+    ).toEqual({
+      codigo: "STOCK_CONTEO_POSTERIOR_AVISA",
+      parametros: { fecha: "20/11/2026" },
+    });
+    expect(
+      traducirErrorDeStock({ error: "ENTRADA_PARECIDA", cantidad: "6.5000", fecha: "2026-11-18" }),
+    ).toEqual({
+      codigo: "STOCK_ENTRADA_PARECIDA_AVISA",
+      parametros: { cantidadDeStock: "6.5", fecha: "18/11/2026" },
+    });
+    expect(
+      traducirErrorDeStock({
+        error: "ENTRADA_PARECIDA",
+        cantidad: "600.0000",
+        fecha: "2026-11-18",
+      }),
+    ).toMatchObject({ parametros: { cantidadDeStock: "600" } });
+  });
 });
 
 describe("accionDeStock", () => {

@@ -15,6 +15,7 @@ import { cuitUnico } from "./unicos";
 import { asignarPlan, CARPETA_DE_MIGRACIONES, crearPlanPublicado } from "./marcas-apoyo";
 import {
   armarCasosDeVentaSinEmision,
+  armarConsultasDeVentaSinEmision,
   crearCobrosDePrueba,
   crearEntornoDeVentaSinEmision,
   crearMundoDeVentaSinEmision,
@@ -391,6 +392,14 @@ describe.skipIf(base === null)(
         cobros: [{ cobroId: caja.cobros[0]!, importeCubierto: "1210.00" }],
       });
       expect(error(r)).toBe("COMPROBANTE_EN_CUENTA_CORRIENTE");
+      // El detalle lo dice, así la pantalla no ofrece «Elegir cobros» (CVC-3).
+      const detalle = valor(
+        await armarConsultasDeVentaSinEmision(entorno).detalleDelComprobanteCargado(
+          e.m.ctx(),
+          c.id,
+        ),
+      );
+      expect([detalle.enCuentaCorriente, detalle.cobrosVinculados]).toEqual([true, []]);
       expect(
         await filas("select 1 from vinculo_de_cobro_de_venta_cargada where comprobante_id = $1", [
           c.id,

@@ -121,7 +121,6 @@ describe.skipIf(base === null)("stock propio de elaborados y vendibles (PRO-A)",
   it("idempotencia: repetir no escribe ni audita; apagar con existencia no borra el libro y volver a encender reactiva el MISMO artículo", async () => {
     c.encenderPerilla("produccion");
     const { producto } = await conReceta("ELABORADO");
-    const dep = await c.deposito(e, { deVenta: true });
     const primero = valorDe(await c.casos.controlarArticulo(e.gerente, { productoId: producto }));
     const repetido = valorDe(await c.casos.controlarArticulo(e.gerente, { productoId: producto }));
     expect(repetido).toEqual({ articuloId: primero.articuloId, yaExistia: true });
@@ -130,6 +129,12 @@ describe.skipIf(base === null)("stock propio de elaborados y vendibles (PRO-A)",
         (r) => r["entidad_id"] === primero.articuloId,
       ),
     ).toHaveLength(1);
+    // El depósito «De venta» nace al controlar la primera materia prima de la receta.
+    const dep = (
+      await c.filas<{ id: string }>("select id from deposito where sucursal_id = $1 and de_venta", [
+        e.sucursal,
+      ])
+    )[0]?.id as string;
     // Le entra stock propio y se apaga: el libro y el saldo siguen.
     valorDe(
       await c.casos.registrarEntrada(e.gerente, {

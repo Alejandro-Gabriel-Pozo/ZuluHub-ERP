@@ -63,6 +63,7 @@ const CODIGO_DE_COBRO_CORREGIBLE = {
   SIN_SESION_ABIERTA: "VENTAS_CAJA_CERRADA",
   CAJA_EN_CIERRE: "VENTAS_CAJA_EN_CIERRE",
   TICKET_ANULADO: "VENTAS_TICKET_YA_ANULADO",
+  CUENTA_MOSTRADA_CON_IMPORTE: "VENTAS_CUENTA_MOSTRADA_CON_IMPORTE",
   TICKET_EN_FACTURA_CARGADA: "VENTAS_TICKET_EN_FACTURA_CARGADA",
   VENTA_CON_PAGOS_EN_CUENTA: "VENTAS_VENTA_CON_PAGOS_EN_CUENTA",
   // El informe de anulaciones: los filtros que la persona puede corregir.
@@ -130,6 +131,8 @@ export function traducirErrorDeCobrar(error: unknown): unknown {
       ? CON_NOTA_PARCIAL
       : CON_FACTURA_VIGENTE;
   }
+  // El consumo de habitación que ya está en la factura de la estadía: el mismo aviso aprobado (DEC-CAJ-153).
+  if (error === "CONSUMO_FACTURADO") return CON_FACTURA_VIGENTE;
   if (typeof error === "string" && INESPERADOS_DEL_MODULO.has(error)) return error;
   if (
     typeof error === "object" &&

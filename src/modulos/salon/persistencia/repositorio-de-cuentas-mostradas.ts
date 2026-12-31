@@ -21,6 +21,8 @@ export interface RepositorioDeCuentasMostradas {
   registrar(empresa: EmpresaId, marca: MarcaDeCuentaMostrada): Promise<void>;
   heredar(empresa: EmpresaId, desde: string, hacia: string): Promise<void>;
   estaMostrada(empresa: EmpresaId, cuentaId: string): Promise<boolean>;
+  /** La primera vez que la cuenta se vio por cualquier origen (las heredadas cuentan con su fecha original); `null` si nunca. */
+  primeraVez(empresa: EmpresaId, cuentaId: string): Promise<Date | null>;
 }
 
 export function crearRepositorioDeCuentasMostradas(
@@ -41,6 +43,18 @@ export function crearRepositorioDeCuentasMostradas(
         .onConflict((c) => c.columns(["empresa_id", "cuenta_id", "origen"]).doNothing())
         .execute();
     },
+    async primeraVez(empresa, cuentaId) {
+      const marca = await db
+        .selectFrom("cuenta_mostrada")
+        .select("mostrada_en")
+        .where("empresa_id", "=", empresa)
+        .where("cuenta_id", "=", cuentaId)
+        .orderBy("mostrada_en")
+        .limit(1)
+        .executeTakeFirst();
+      return marca?.mostrada_en ?? null;
+    },
+
     async estaMostrada(empresa, cuentaId) {
       const marca = await db
         .selectFrom("cuenta_mostrada")

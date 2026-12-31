@@ -35,13 +35,17 @@ export function ListaDeComprobantesCargados({
                 <span className={estilos["importe"]}>{t.importe}</span>
               </span>
               <span className={estilos["suave"]}>{t.linea}</span>
-              {t.estado === null && t.anulacion === null && t.sobre === null ? null : (
+              {t.estado === null &&
+              t.anulacion === null &&
+              t.sobre === null &&
+              t.sinCobro === null ? null : (
                 <span className={estilos["suave"]}>
                   {t.estado === null ? null : (
                     <Insignia tono={t.anulada ? "aviso" : "neutro"}>{t.estado}</Insignia>
                   )}
                   {t.anulacion === null ? null : ` ${t.anulacion}`}
                   {t.sobre === null ? null : ` ${t.sobre}`}
+                  {t.sinCobro === null ? null : ` · ${t.sinCobro}`}
                 </span>
               )}
             </a>

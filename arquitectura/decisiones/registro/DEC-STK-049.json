@@ -1,0 +1,10 @@
+{
+  "id": "DEC-STK-049",
+  "fecha": "2026-12-30",
+  "quien": "padre",
+  "tipo": "PERMISOS",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "«Ventas sin descontar» la mira quien tiene stock.ver; «Descontar» y «Ya lo ajusté» exigen stock.ajustar (gerente y administrador).",
+  "que_cambia": "El operador ve la lista sin botones. «Ya lo ajusté» deja quién y cuándo y no mueve stock. Si se corrige: cambiar la acción que piden esos dos casos de uso.",
+  "donde": "Supuesto aceptado por el orquestador el 30/12/2026. src/modulos/stock/casos-de-uso/declaraciones.ts"
+}

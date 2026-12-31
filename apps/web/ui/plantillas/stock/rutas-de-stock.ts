@@ -16,6 +16,8 @@ export const RUTAS_DE_STOCK = {
   diferencias: "/stock/diferencias",
   /** «Excepciones» (DEC-STK-025): el stock que quedó en negativo, día por día; para quien puede mirar stock. */
   excepciones: "/stock/excepciones",
+  /** «Ventas sin descontar» (DEC-STK-030): lo vendido que no se pudo descontar. */
+  sinDescontar: "/stock/sin-descontar",
   /** La revisión y el resultado de un conteo (FP-STK-11 y FP-STK-12): no es pestaña, se llega desde Conteo. */
   revisarConteo: "/stock/conteo/revisar",
   /** Corregir y Reasignar un lote (FP-STK-16): no son pestañas, se llega desde los lotes de un artículo. */
@@ -36,6 +38,7 @@ export const PESTANAS_CONSTRUIDAS = [
   "valorizado",
   "diferencias",
   "excepciones",
+  "sinDescontar",
 ] as const;
 
 /** Una pestaña de Stock: adónde lleva, su texto ya resuelto y si es la pantalla actual. */

@@ -24,7 +24,13 @@ const deLaEstadia: DependenciasDeCobroDeLaEstadiaWeb = {
   sucursales: web.consultasDeEmpresas,
 };
 
-const PERMISOS_PARA_COBRAR = ["reservas.registrar_cobro", "ingresos_de_dinero.registrar"] as const;
+const PERMISOS_PARA_COBRAR = [
+  "reservas.registrar_cobro",
+  "ingresos_de_dinero.registrar",
+  // Los dos de la ficha que el cobro arma cuando la habitación no tiene cliente.
+  "estadias.editar",
+  "partes.crear",
+] as const;
 
 /** ¿El plan de la empresa enciende el cobro de señas? Decide si se ofrece; cobrar lo vuelve a exigir el servidor. Sin permisos legibles, `false`. */
 export async function cobroDeSenasEncendido(contexto: ContextoOperativo): Promise<boolean> {

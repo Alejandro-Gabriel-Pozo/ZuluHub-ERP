@@ -1,5 +1,11 @@
-import type { ClaveAccion } from "../modulos/catalogo";
-import type { ClaveDeTexto } from "../vocabulario/catalogo";
+import type { FichaDeVentasCargadas, FuenteDeTexto } from "./tipos-de-ficha-de-ventas-cargadas";
+import {
+  ARCHIVOS_DE_LOS_COBROS,
+  BOTONES_DE_LOS_COBROS,
+  TEXTOS_DE_LOS_COBROS,
+} from "./cobros-de-venta-cargada-en-la-ficha";
+
+export type { FichaDeVentasCargadas };
 
 /**
  * LA FICHA DE LAS PANTALLAS DE «COMPROBANTES DE VENTA CARGADOS» (DDD:174: toda pantalla nueva nace con ficha; CVC-3a-2 y CVC-3b-2). Cuatro rutas, aceptadas por delegación (fila 174, DEC-CVC-034, DEC-CVC-036 y la ficha CVC-3b):
@@ -20,36 +26,6 @@ import type { ClaveDeTexto } from "../vocabulario/catalogo";
  * NO ESTÁN (no hay texto aprobado): un botón de alta propio, Desactivar, Reactivar y Corregir número inicial de un punto, el texto de la lista vacía de puntos, el rechazo de un número repetido entre externos,
  * Reactivar y renombrar un concepto.
  */
-
-type FuenteDeTexto = Readonly<{ decidio: string; donde: string }>;
-type TextoDeFicha = Readonly<{ usos: readonly string[]; fuente: FuenteDeTexto }>;
-type BotonDeFicha = Readonly<{
-  id: string;
-  texto: ClaveDeTexto;
-  hace:
-    Readonly<{ navega: string }> | Readonly<{ abre: string }> | Readonly<{ envia: ClaveAccion }>;
-  /** El botón ausente es solo una ayuda: decide el servidor. */
-  sinPermiso: "AUSENTE";
-  /** La acción que lo ofrece. */
-  permiso: ClaveAccion;
-}>;
-type PantallaDeFicha = Readonly<{
-  id: string;
-  ruta: string;
-  titulo: ClaveDeTexto;
-  /** La acción que exige la lectura de la pantalla. */
-  acceso: ClaveAccion;
-}>;
-
-export type FichaDeVentasCargadas = Readonly<{
-  archivos: readonly string[];
-  pantallas: readonly PantallaDeFicha[];
-  botones: readonly BotonDeFicha[];
-  /** El error y la falta de permiso salen con el mensaje genérico aprobado (salvo los avisos con texto propio de la maqueta). */
-  estados: Readonly<Record<"ERROR" | "SIN_PERMISO", "GENERICO">>;
-  textos: Readonly<Partial<Record<ClaveDeTexto, TextoDeFicha>>>;
-  estadoDeLaFicha: "EN_CONSTRUCCION" | "TERMINADA";
-}>;
 
 const DE_LA_MAQUETA: FuenteDeTexto = {
   decidio:
@@ -90,6 +66,7 @@ const DEL_TIPO: FuenteDeTexto = {
 
 export const FICHA_DE_VENTAS_CARGADAS = {
   archivos: [
+    ...ARCHIVOS_DE_LOS_COBROS,
     "apps/web/app/s/app/(operacion)/ventas-cargadas/conceptos/page.tsx",
     "apps/web/app/s/app/(operacion)/ventas-cargadas/[id]/page.tsx",
     "apps/web/app/s/app/(operacion)/ventas-cargadas/page.tsx",
@@ -188,6 +165,7 @@ export const FICHA_DE_VENTAS_CARGADAS = {
       sinPermiso: "AUSENTE",
       permiso: "ventas_cargadas.administrar_conceptos",
     },
+    ...BOTONES_DE_LOS_COBROS,
   ],
   estados: { ERROR: "GENERICO", SIN_PERMISO: "GENERICO" },
   textos: {
@@ -345,6 +323,7 @@ export const FICHA_DE_VENTAS_CARGADAS = {
       ],
       fuente: DEL_TIPO,
     },
+    ...TEXTOS_DE_LOS_COBROS,
     "fiscal.pantalla.consumidor_final": {
       usos: [USO_DE_LA_LISTA, "cliente de una tarjeta sin receptor"],
       fuente: YA_EXISTENTE,

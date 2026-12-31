@@ -297,6 +297,38 @@ describe.skipIf(base === null || !stockAbierto)("recorrido de depósitos de stoc
     expect(vigilante.tomar()).toEqual([]);
   });
 
+  it("una entrada con fecha pasada avisa, se confirma y queda marcada; otra del mismo artículo avisa la parecida (DEC-STK-036 y DEC-STK-042)", async () => {
+    const { articulo } = await articuloDeBase(mundo.mundo.dueno, { empresa: mundo.empresa });
+    const hace3Dias = new Date(Date.now() - 3 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+    const cargar = async (cantidad: string, fecha?: string) => {
+      await pagina.goto(`${mundo.url}/stock/movimientos/entrada`);
+      await pagina.waitForLoadState("networkidle");
+      await pagina.getByLabel("Artículo").selectOption(articulo);
+      await pagina.getByLabel("Cantidad").fill(cantidad);
+      if (fecha !== undefined) await pagina.getByLabel("Fecha").fill(fecha);
+      await pagina.getByRole("button", { name: "Registrar" }).click();
+    };
+    const confirmar = async () => {
+      // El botón del aviso ignora el segundo toque de un doble toque: se espera a que se pueda leer.
+      await pagina.waitForTimeout(1000);
+      await pagina.getByRole("dialog").getByRole("button", { name: "Cargar igual" }).click();
+    };
+
+    await cargar("7", hace3Dias);
+    await pagina.getByRole("heading", { name: "Cargado con fecha pasada" }).waitFor();
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+    await confirmar();
+    await pagina.waitForURL((url) => url.pathname === "/stock/movimientos");
+    await pagina.getByText("Cargado con fecha pasada").first().waitFor();
+
+    await cargar("7");
+    await pagina.getByRole("heading", { name: /^Ya hay una entrada parecida: 7 el / }).waitFor();
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+    await confirmar();
+    await pagina.waitForURL((url) => url.pathname === "/stock/movimientos");
+    expect(vigilante.tomar()).toEqual([]);
+  });
+
   it("la Carga inicial se registra una sola vez (doble clic) con su valor y resumen a la vista; sobre un depósito con existencia avisa y «Registrar» la confirma", async () => {
     const { articulo } = await articuloDeBase(mundo.mundo.dueno, { empresa: mundo.empresa });
     const existencia = async () =>

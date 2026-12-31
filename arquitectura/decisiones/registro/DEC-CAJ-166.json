@@ -5,6 +5,6 @@
   "tipo": "DINERO",
   "estado": "CONFIRMADA",
   "decision": "«Salida de dinero» admite todos los medios; solo el efectivo mueve el conteo de la caja y lo demás queda registrado con su medio.",
-  "que_cambia": "Vale lo del 19/11. Corrige DEC-VEN-008 en que solo sacaba efectivo; quién la ve no cambia. Sin construir.",
+  "que_cambia": "Vale lo del 19/11. Corrige DEC-VEN-008 en que solo sacaba efectivo; quién la ve no cambia. Construido en la pantalla «Salida de dinero» (medio y cuenta).",
   "donde": "Dueño 29/12/2026, acta A-113, punto 40 (enunciado del orquestador)."
 }

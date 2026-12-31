@@ -41,7 +41,7 @@ import {
   leerElPedidoDeLaFicha,
   leerElPedidoDeLaFoto,
 } from "./entradas-de-ficha-de-producto";
-import { traducirErrorDeCatalogo } from "./errores-de-catalogo";
+import { errorDeAlcanceDeLaFicha, traducirErrorDeCatalogo } from "./errores-de-catalogo";
 import type { Web } from "./web";
 
 /** El cuerpo `editarProductoEnTx` de catálogo, o uno falso en las pruebas sin base: igual forma, sin transacción propia (la abre quien llama). */
@@ -289,8 +289,17 @@ export async function guardarLaFichaDeProducto(
     // Dos traducciones, igual que antes de combinar las escrituras: primero la de persistencia a negocio (acá: la que cada `armarX`
     // aplicaba sola al salir de SU transacción), después la de negocio a público (`traducirErrorDeCatalogo`, la de siempre).
     const deNegocio = traducirErroresDeCatalogo(resultado);
+    // Dos personas guardando la misma ficha: a la segunda se le dice que los datos cambiaron (texto ya aprobado, DEC-RES-049), no el genérico.
+    if (!deNegocio.ok && deNegocio.error === "VERSION_DESACTUALIZADA") {
+      return {
+        ok: false,
+        error: errorAPublico({ codigo: "FISCAL_VERSION_DESACTUALIZADA" }, d.respuesta),
+      };
+    }
     return aRespuesta(
-      deNegocio.ok ? deNegocio : err(traducirErrorDeCatalogo(deNegocio.error)),
+      deNegocio.ok
+        ? deNegocio
+        : err(errorDeAlcanceDeLaFicha(deNegocio.error) ?? traducirErrorDeCatalogo(deNegocio.error)),
       d.respuesta,
       (salida) => ({ productoId: producto.id, version: salida.version }),
     );

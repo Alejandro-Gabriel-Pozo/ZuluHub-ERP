@@ -1,6 +1,14 @@
+import type { Contexto } from "../contexto/contexto";
+import { facturacionSinCobrarEnTx } from "./facturacion-sin-cobrar";
+import { armarDerechosEnTx } from "./tx-de-caja";
 import type { ConfiguracionDeTransacciones } from "../adaptadores/postgres/transacciones";
 import { armarAnonimizacionDePartesEnTx } from "./anonimizacion-de-partes";
 import { crearRepositoriosDeCatalogo } from "../modulos/catalogo/publico";
+import {
+  crearRepositorioDeInterruptores,
+  type EmpresasDb,
+  type RepositorioDeInterruptores,
+} from "../modulos/empresas/publico";
 import {
   crearRepositorioDeMotivos,
   type MotivosDb,
@@ -48,6 +56,7 @@ import { armarTxDeSaldos } from "./libro-de-saldos";
 import { crearRepositoriosDeProduccion } from "../modulos/produccion/publico";
 import { crearRepositoriosDeStock } from "../modulos/stock/publico";
 import { crearRepositoriosDeVentas, type SaldadoDeVentas } from "../modulos/ventas/publico";
+import { armarNotaDeCreditoPendiente } from "./facturacion-de-la-cobranza";
 import { armarLecturasDeLaVentaSaldada, armarSaldadoDeVentas } from "./saldado-de-ventas";
 
 /**
@@ -57,6 +66,7 @@ import { armarLecturasDeLaVentaSaldada, armarSaldadoDeVentas } from "./saldado-d
  * `Tx` angosta de cada módulo. Vive en su archivo para que `conexiones.ts` no pase el tope de líneas; cada módulo nuevo suma el suyo acá.
  */
 export type PiezasDeModulosEnTx = ReturnType<typeof crearRepositoriosDeCatalogo> &
+  Readonly<{ interruptoresDeEmpresa: RepositorioDeInterruptores }> &
   Readonly<{ tiposPorSucursal: TiposPorSucursal }> &
   ReturnType<typeof crearRepositoriosDeVentas> &
   ReturnType<typeof crearRepositoriosDeStock> &
@@ -92,15 +102,20 @@ export type PiezasDeModulosEnTx = ReturnType<typeof crearRepositoriosDeCatalogo>
   Readonly<{ ticketsConComprobanteCargado: TicketsConComprobanteCargado }> &
   /** Con qué se saldó cada venta a cuenta (ventas lo usa para facturar y para mostrar el estado). */
   Readonly<{ saldadoDeVentas: SaldadoDeVentas }> &
+  Readonly<{ notaDeCreditoPendiente: ReturnType<typeof armarNotaDeCreditoPendiente> }> &
+  /** La perilla `facturar_antes_de_cobrar` para el control del cierre del día (DEC-1243), que no recibe el contexto. */
+  Readonly<{ facturacionSinCobrar: ReturnType<typeof facturacionSinCobrarEnTx> }> &
   /** Lo que «Comprobantes de venta cargados» lee de fiscal (CVC-2b y 2c): los puntos del sistema ACTIVOS (DEC-CVC-014), las letras del emisor en una fecha y el tope de consumidor final. */
   PiezasDeFiscalParaVentaSinEmision;
 
 export function armarPiezasDeModulosEnTx(
   db: Parameters<ConfiguracionDeTransacciones<unknown>["armar"]>[0],
+  contexto: Contexto,
 ): PiezasDeModulosEnTx {
   const catalogo = crearRepositoriosDeCatalogo(db);
   return {
     ...catalogo,
+    interruptoresDeEmpresa: crearRepositorioDeInterruptores(db.withTables<EmpresasDb>()),
     roles: crearRepositorioDeRoles(db.withTables<IdentidadDb>()),
     ...crearRepositoriosDeVentas(db),
     ...crearRepositoriosDeStock(db),
@@ -126,6 +141,8 @@ export function armarPiezasDeModulosEnTx(
     ...armarPiezasDeFiscalParaVentaSinEmision(db),
     ticketsConComprobanteCargado: armarTicketsConComprobanteCargado(db),
     saldadoDeVentas: armarSaldadoDeVentas(db),
+    notaDeCreditoPendiente: armarNotaDeCreditoPendiente(db),
+    facturacionSinCobrar: facturacionSinCobrarEnTx(armarDerechosEnTx(db), contexto),
   };
 }
 

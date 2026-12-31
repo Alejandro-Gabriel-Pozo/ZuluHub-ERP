@@ -10,6 +10,7 @@ import type {
 } from "./modelo-de-carga-de-comprobante";
 import { textosDeCorregirComprobante } from "./textos-de-corregir-comprobante";
 import { textosDeLaCargaDeComprobante } from "./textos-de-la-carga-de-comprobante";
+import { textosDeCobros } from "./textos-de-cobros";
 
 /**
  * La pantalla «Corregir» (CVC-3d-2b) en un navegador real: el formulario de la carga precargado con lo que dice la factura, el motivo con su ayuda, sin elegir la clase ni el cobro, «Guardar» apagado hasta escribir el
@@ -61,6 +62,13 @@ const corregir = (accion: Accion) => (
     rutaDeCargar="/ventas-cargadas"
     buscarClientes={() => Promise.resolve({ error: null, clientes: [] })}
     buscarTickets={() => Promise.resolve({ error: null, tickets: [] })}
+    buscarCobros={() => Promise.resolve({ error: null, cobros: [], siguiente: null })}
+    textosDeCobros={textosDeCobros()}
+    cobros={{
+      comprobanteId: "88888888-8888-4888-8888-888888888888",
+      cobros: [],
+      total: "1210.00",
+    }}
   />
 );
 const SIN_RESULTADO: ResultadoDeLaCarga = { error: null, guardado: null };

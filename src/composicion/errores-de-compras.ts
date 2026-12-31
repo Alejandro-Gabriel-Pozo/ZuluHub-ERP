@@ -47,6 +47,8 @@ const CODIGO_DE_ERROR_PROPIO: Readonly<Record<ErrorPropio, CodigoDeCompras | Cod
   DOCUMENTO_SIN_SALDO: "COMPRAS_ACCION_NO_PERMITIDA",
   DOCUMENTO_YA_VINCULADO: "COMPRAS_ACCION_NO_PERMITIDA",
   IMPUTACION_INVALIDA: "COMPRAS_GASTO_IMPUTACION_INVALIDA",
+  REPARTO_EN_RUBROS_INVALIDO: "COMPRAS_GASTO_IMPUTACION_INVALIDA",
+  RUBRO_SIN_IMPORTE: "COMPRAS_GASTO_RUBRO_SIN_IMPORTE",
   PERIODO_INVALIDO: "COMPRAS_ACCION_NO_PERMITIDA",
   MOTIVO_DE_CONDICION_REQUERIDO: "COMPRAS_MOTIVO_DE_CONDICION_REQUERIDO",
   DATOS_FISCALES_SIN_CARGAR: "COMPRAS_DATOS_FISCALES_SIN_CARGAR",
@@ -178,6 +180,7 @@ const CODIGO_DE_ERROR_PROPIO: Readonly<Record<ErrorPropio, CodigoDeCompras | Cod
   AJUSTE_INVALIDO: "COMPRAS_ACCION_NO_PERMITIDA",
   AJUSTE_NO_ENCONTRADO: "COMPRAS_ACCION_NO_PERMITIDA",
   AJUSTE_YA_ANULADO: "COMPRAS_ACCION_NO_PERMITIDA",
+  AJUSTE_CON_REINTEGRO: "COMPRAS_AJUSTE_CON_REINTEGRO",
   PAGO_YA_ANULADO: "COMPRAS_ACCION_NO_PERMITIDA",
   ADJUNTO_NO_ENCONTRADO: "COMPRAS_ACCION_NO_PERMITIDA",
   ADJUNTO_YA_ANULADO: "COMPRAS_ACCION_NO_PERMITIDA",
@@ -228,7 +231,7 @@ const CODIGO_DE_ERROR_PROPIO: Readonly<Record<ErrorPropio, CodigoDeCompras | Cod
   PUNTO_DE_VENTA_NO_DECLARADO: "COMPRAS_PUNTO_DE_VENTA_NO_DECLARADO",
   RECEPCION_EXCEDE_LA_ORDEN: "COMPRAS_ACCION_NO_PERMITIDA",
   RECEPCION_EXCEDE_LA_ORDEN_SIN_CONFIRMAR: "COMPRAS_ACCION_NO_PERMITIDA",
-  EXPORTACION_DEMASIADO_GRANDE: "COMPRAS_ACCION_NO_PERMITIDA",
+  EXPORTACION_DEMASIADO_GRANDE: "COMPRAS_RESULTADO_DEMASIADO_GRANDE",
   RECEPCION_NO_ENCONTRADA: "COMPRAS_ACCION_NO_PERMITIDA",
   RECEPCION_SEPARADA_NO_CORRESPONDE_AL_NIVEL: "COMPRAS_NIVEL_SIN_ORDEN_Y_RECEPCION",
   RECEPCION_YA_ANULADA: "COMPRAS_ACCION_NO_PERMITIDA",
@@ -253,6 +256,12 @@ const CODIGO_DE_ERROR_PROPIO: Readonly<Record<ErrorPropio, CodigoDeCompras | Cod
   VINCULO_SUPERA_LO_DEVUELTO: "COMPRAS_ACCION_NO_PERMITIDA",
 };
 
+/** Los rechazos del reparto de un gasto en rubros: llevan su campo. */
+const ERRORES_DE_LOS_RUBROS: ReadonlySet<string> = new Set([
+  "REPARTO_EN_RUBROS_INVALIDO",
+  "RUBRO_SIN_IMPORTE",
+] satisfies ErrorPropio[]);
+
 /** La cantidad la rechazan compras y stock con el mismo nombre y el mismo sentido: un solo texto, el aprobado. */
 const NOMBRE_DE_LA_CANTIDAD = "CANTIDAD_INVALIDA";
 
@@ -264,6 +273,12 @@ const OBJETO_CON_TEXTO_PROPIO: Readonly<Record<string, CodigoDeCompras>> = {
 
 const GENERICO = { codigo: "COMPRAS_ACCION_NO_PERMITIDA" satisfies CodigoDeCompras } as const;
 
+/** El libro IVA y el informe por rubro pasan el tope como la exportación (son errores de consulta, fuera de la tabla): el mismo aviso (dueño, 29/12: nunca incompleta sin decirlo). */
+const CONSULTAS_QUE_PASAN_EL_TOPE: ReadonlySet<string> = new Set([
+  "LIBRO_DEMASIADO_GRANDE",
+  "INFORME_DEMASIADO_GRANDE",
+]);
+
 /** El error del caso de uso o de la consulta tal como lo entiende `aRespuesta`: un código público de compras o, si no es de compras, el mismo error. */
 export function traducirErrorDeCompras(error: unknown): unknown {
   if (typeof error === "string") {
@@ -272,7 +287,12 @@ export function traducirErrorDeCompras(error: unknown): unknown {
       return { ...GENERICO, campo: "archivos" };
     }
     if (Object.hasOwn(CODIGO_DE_ERROR_PROPIO, error)) {
-      return { codigo: CODIGO_DE_ERROR_PROPIO[error as ErrorPropio] };
+      const codigo = CODIGO_DE_ERROR_PROPIO[error as ErrorPropio];
+      // Los del reparto en rubros van marcados: la pantalla los muestra junto a los rubros y no junto a las sucursales (DEC-PAN-138).
+      return ERRORES_DE_LOS_RUBROS.has(error) ? { codigo, campo: "rubros" } : { codigo };
+    }
+    if (CONSULTAS_QUE_PASAN_EL_TOPE.has(error)) {
+      return { codigo: "COMPRAS_RESULTADO_DEMASIADO_GRANDE" satisfies CodigoDeCompras };
     }
     if (error === NOMBRE_DE_LA_CANTIDAD) {
       return { codigo: "COMPRAS_CANTIDAD_INVALIDA" satisfies CodigoDeCompras };

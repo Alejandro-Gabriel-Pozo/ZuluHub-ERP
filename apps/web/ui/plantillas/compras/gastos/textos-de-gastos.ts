@@ -10,6 +10,9 @@ export type TextosDeGastos = Readonly<{
   nuevo: string;
   rubro: string;
   porcentaje: string;
+  repartirPor: string;
+  importe: string;
+  netoARepartir: string;
   sinSucursal: string;
   periodo: string;
   periodoDelGasto: string;
@@ -42,6 +45,9 @@ export function textosDeGastos(): TextosDeGastos {
     nuevo: texto({}, "compras.gasto.nuevo"),
     rubro: texto({}, "compras.gasto.rubro"),
     porcentaje: texto({}, "compras.gasto.porcentaje"),
+    repartirPor: texto({}, "compras.gasto.repartir_por"),
+    importe: texto({}, "ventas.cobro.importe"),
+    netoARepartir: texto({}, "compras.gasto.neto_a_repartir"),
     sinSucursal: texto({}, "compras.gasto.sin_sucursal"),
     periodo: texto({}, "compras.gasto.periodo"),
     periodoDelGasto: texto({}, "compras.gasto.periodo_del_gasto"),

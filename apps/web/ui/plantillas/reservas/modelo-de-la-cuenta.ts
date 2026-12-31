@@ -42,6 +42,18 @@ export type CuentaLeida = Readonly<{
         /** Lo dice el servidor: es una seña, sin factura y con algo sin devolver. */
         sePuedeDevolver?: boolean;
         devuelto?: string;
+        resoluciones?: readonly Readonly<{
+          id: string;
+          tipo: "RETENCION" | "A_FAVOR";
+          importe: string;
+        }>[];
+        porResolver?: Readonly<{
+          propuesto: string;
+          destino: "RETENCION" | "A_FAVOR";
+          libre: string;
+          retener: boolean;
+          aFavor: boolean;
+        }> | null;
       }>[]
     | undefined;
   cargos: readonly Readonly<{
@@ -89,6 +101,8 @@ export type CuentaArmada = Readonly<{
     anulables: readonly string[];
     /** Los que todavía se pueden devolver (quien mira decide si se ofrece). */
     devolvibles: readonly string[];
+    /** Por cobro: lo que se puede resolver de su seña y lo ya resuelto (para anularlo). */
+    senas: ReadonlyMap<string, SenaPorResolver>;
   }> | null;
   /** «Emitir factura»; `null` si no hay nada en la cuenta o quien mira no puede emitir. */
   facturar: Readonly<{ texto: string; href: string }> | null;
@@ -112,6 +126,42 @@ export type CuentaArmada = Readonly<{
   }> | null;
   volver: string;
 }>;
+
+type SenaPorResolver = Readonly<{
+  /** El importe propuesto retener (texto decimal) y con formato; `null` sin nada que resolver. */
+  porResolver: Readonly<{
+    propuesto: string;
+    destino: "RETENCION" | "A_FAVOR";
+    propuestoConFormato: string;
+    libre: string;
+    retener: boolean;
+    aFavor: boolean;
+  }> | null;
+  resoluciones: readonly Readonly<{ id: string; detalle: string }>[];
+}>;
+
+/** «Retenido $ x» o «Dejado a favor del cliente $ x»: lo ya resuelto (SUPUESTO (DEC-RES-154)). */
+function detalleDeResolucion(
+  r: Readonly<{ tipo: "RETENCION" | "A_FAVOR"; importe: string }>,
+  d: DiccionarioResuelto,
+): string {
+  const clave = r.tipo === "RETENCION" ? "reservas.sena.retenido" : "reservas.sena.dejado_a_favor";
+  return `${texto(d, clave)} ${formatearImporte(r.importe)}`;
+}
+
+function senaDe(
+  c: NonNullable<CuentaLeida["cobros"]>[number],
+  d: DiccionarioResuelto,
+): SenaPorResolver {
+  const p = c.porResolver ?? null;
+  return {
+    porResolver: p === null ? null : { ...p, propuestoConFormato: formatearImporte(p.propuesto) },
+    resoluciones: (c.resoluciones ?? []).map((r) => ({
+      id: r.id,
+      detalle: detalleDeResolucion(r, d),
+    })),
+  };
+}
 
 /** Lo que la persona puede hacer para destrabar el pase; `motivo` dice a quién pedírselo. */
 type OfertaParaDestrabar = Readonly<{ permitida: boolean; motivo: string | null }>;
@@ -220,6 +270,7 @@ export function armarLaCuenta(
             devolvibles: (cuenta.cobros ?? [])
               .filter((c) => c.sePuedeDevolver === true)
               .map((c) => c.id),
+            senas: new Map((cuenta.cobros ?? []).map((c) => [c.id, senaDe(c, d)])),
           },
     noches: {
       titulo: texto(d, "reservas.cuenta.noches_sin_pasar"),
@@ -233,16 +284,19 @@ export function armarLaCuenta(
   };
 }
 
-/** «Anulado», o cuánto se devolvió; vacío si el cobro está entero. */
+/** «Anulado», o cuánto se devolvió, se retuvo o se dejó a favor; vacío si el cobro está entero. */
 function notaDelCobro(
   c: NonNullable<CuentaLeida["cobros"]>[number],
   d: DiccionarioResuelto,
 ): string {
   if (c.anulado === true) return texto(d, "ventas.ticket.anulado");
   const devuelto = c.devuelto ?? "0.00";
-  return importeDesdeTexto(ARS, devuelto).unidades > 0n
-    ? `${texto(d, "reservas.cuenta.devuelto")} ${formatearImporte(devuelto)}`
-    : "";
+  return [
+    ...(importeDesdeTexto(ARS, devuelto).unidades > 0n
+      ? [`${texto(d, "reservas.cuenta.devuelto")} ${formatearImporte(devuelto)}`]
+      : []),
+    ...(c.resoluciones ?? []).map((r) => detalleDeResolucion(r, d)),
+  ].join(" · ");
 }
 
 const sinClienteNiCuenta = (cuenta: CuentaLeida): boolean =>

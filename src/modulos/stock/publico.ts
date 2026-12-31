@@ -5,6 +5,7 @@
  */
 // Lo que stock revisa al cierre del día: el puerto de `cierre` que la composición registra (E5-T8).
 export { aporteDeStock, CONTROLES_DE_STOCK, type TxDeAporteDeStock } from "./aporte-al-cierre";
+export { crearGanchoDeSucursalDeStock } from "./gancho-de-sucursal";
 export { DECLARACIONES as DECLARACIONES_DE_STOCK } from "./casos-de-uso/declaraciones";
 export { DECLARACIONES_DE_CONSULTAS as DECLARACIONES_DE_CONSULTAS_DE_STOCK } from "./consultas/declaraciones";
 export { crearCasosDeUsoDeStock, type CasosDeUsoDeStock } from "./casos-de-uso/casos-de-uso";

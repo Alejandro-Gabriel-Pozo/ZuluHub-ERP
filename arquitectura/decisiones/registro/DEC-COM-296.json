@@ -1,0 +1,10 @@
+{
+  "id": "DEC-COM-296",
+  "fecha": "2026-12-30",
+  "quien": "padre",
+  "tipo": "CLIENTE",
+  "estado": "CONFIRMADA",
+  "decision": "Gasto en rubros: «Repartir por», «Neto a repartir» y, si un rubro queda en $ 0,00, «Cada rubro tiene que llevar algo del gasto. Revisá los porcentajes.»",
+  "que_cambia": "Textos descriptivos; el aviso del rubro en cero es supuesto para la hoja del dueño. Cada aviso de porcentajes sale junto a lo que hay que corregir.",
+  "donde": "Aceptados por el orquestador el 30/12/2026 (delegación de textos)."
+}

@@ -7,21 +7,16 @@ import {
   importeDesdeTexto,
   importesIguales,
   restar,
-  sumar,
   type Importe,
   type ImporteJson,
 } from "../../../primitivas/dinero/importe";
 import { ARS } from "../../../primitivas/dinero/moneda";
 import { huellaDeComando } from "../../../primitivas/libro/publico";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
-import { horaDelDiaDesdeTexto, minutosDelDia } from "../../../primitivas/tiempo/hora-del-dia";
-import { inicioDelDiaEnArgentina } from "../../../primitivas/tiempo/instante-en-argentina";
 import type { ErrorDePersistencia, Transacciones } from "../../../puertos/transacciones";
 import { motivoObligatorio } from "../../caja/publico";
 import { todosLosCobrosDeLaEstadiaEnTx } from "../consultas/cobros-en-tx";
 import { loDelCliente } from "../consultas/cuenta";
-import { propuestaDeCancelacion } from "../dominio/cancelacion";
-import type { Estadia } from "../persistencia/repositorio-de-estadias";
 import {
   dejarConstancia,
   ES_UUID,
@@ -33,10 +28,11 @@ import type { TxDeReservas } from "./contrato";
 import { bloquearCuentaYEstadia } from "./cuenta-en-tx";
 import { DECLARACIONES_DE_COBRO } from "./declaraciones-de-cobro";
 import type { ErrorDeReservas } from "./errores";
+import { propuestaDeLaSena, type TipoDeResolucion } from "./propuesta-de-sena";
 import type { RetencionDeSenaParaReservas } from "./puertos-de-cobro";
 import { traducirErrores } from "./traducir";
 
-export type TipoDeResolucion = "RETENCION" | "A_FAVOR";
+export type { TipoDeResolucion };
 
 export type EntradaDeResolverSena = Readonly<{
   /** Lo genera la pantalla por intento: es el id de la resolución y la clave de idempotencia. */
@@ -45,6 +41,8 @@ export type EntradaDeResolverSena = Readonly<{
   cobroId: string;
   tipo: TipoDeResolucion;
   importe: ImporteJson;
+  /** Lo que quedaba de la seña cuando se abrió la hoja: si ya no es eso, se avisa que cambió. */
+  libreVisto?: string | undefined;
   /** Obligatorio si se aparta de lo propuesto. */
   motivo?: string | undefined;
 }>;
@@ -68,31 +66,12 @@ type ErrorDeResolucion =
   | "COBRO_NO_ENCONTRADO"
   | "COBRO_YA_ANULADO"
   | "IMPORTE_SUPERA_LA_SENA"
+  | "SENA_CAMBIO"
   | "CLIENTE_SIN_IDENTIFICAR"
   | "SENA_YA_RESUELTA"
   | "RESOLUCION_NO_ENCONTRADA"
   | "RESOLUCION_YA_ANULADA"
   | "CLAVE_REUTILIZADA";
-
-const HORA_EN_MS = 60 * 60 * 1000;
-
-/** Las horas de aviso: de la cancelación a la hora de entrada de la habitación, en hora de Argentina. No presentarse no avisó nada. */
-async function horasDeAviso(
-  tx: TxDeReservas,
-  contexto: ContextoOperativo,
-  estadia: Estadia,
-): Promise<number> {
-  if (estadia.estado !== "CANCELADA") return 0;
-  const cancelada = await tx.estadias.canceladaEn(contexto.empresaId, estadia.id);
-  const habitacion = await tx.habitaciones.porId(contexto.empresaId, estadia.habitacionId);
-  const hora = habitacion === null ? null : horaDelDiaDesdeTexto(habitacion.horaEntrada);
-  if (cancelada === null || hora === null || !hora.ok) {
-    throw new Error("invariante rota: una cancelada sin cuándo o sin hora de entrada");
-  }
-  const entrada =
-    inicioDelDiaEnArgentina(estadia.entrada).getTime() + minutosDelDia(hora.valor) * 60_000;
-  return (entrada - cancelada.getTime()) / HORA_EN_MS;
-}
 
 const importeValido = (importe: ImporteJson): Importe | null => {
   if (importe.moneda !== ARS) return null;
@@ -183,19 +162,11 @@ export function armarResolverSenaDeEstadia<Tx extends TxDeReservas, E>(
             importeDesdeTexto(ARS, guardado.libreEnLaCuenta),
             importeDesdeTexto(ARS, cobro.aFavor.monto),
           );
+          if (entrada.libreVisto !== undefined && entrada.libreVisto !== importeATexto(libre)) {
+            return err("SENA_CAMBIO");
+          }
           if (importe.unidades > libre.unidades) return err("IMPORTE_SUPERA_LA_SENA");
-          const sugerido = propuestaDeCancelacion(
-            await tx.politicasDeCancelacion.tramosDeLaEstadia(contexto.empresaId, estadia.id),
-            await horasDeAviso(tx, contexto, estadia),
-            {
-              total: importeDesdeTexto(ARS, cobro.total.monto),
-              yaResuelto: sumar(
-                importeDesdeTexto(ARS, cobro.retenido.monto),
-                importeDesdeTexto(ARS, cobro.aFavor.monto),
-              ),
-              libre,
-            },
-          );
+          const sugerido = await propuestaDeLaSena(tx, contexto, estadia, cobro, libre);
           // De este tipo, lo propuesto es eso solo si es el destino del tramo; si no, cero.
           const propuesto = sugerido.destino === entrada.tipo ? sugerido.importe : importeCero(ARS);
           if (!importesIguales(importe, propuesto)) {

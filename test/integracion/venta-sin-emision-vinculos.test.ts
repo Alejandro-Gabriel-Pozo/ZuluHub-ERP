@@ -412,6 +412,62 @@ describe.skipIf(base === null)("venta sin emisión: vínculo con los cobros de c
     });
   });
 
+  describe("nota de crédito (DEC-CVC-066)", () => {
+    const notaDeUnaFactura = async () => {
+      const factura = await comprobante();
+      return comprobante({ tipo: "NOTA_CREDITO_A", facturaAsociadaId: factura.id });
+    };
+
+    it("no se le vincula ningún cobro, ni dos a la vez: no queda vínculo ni auditoría y el cobro sigue libre para una factura", async () => {
+      const nota = await notaDeUnaFactura();
+      const [a] = await cobros("10.00");
+      const respuestas = await Promise.all([
+        vincular(nota.id, [a as string, "10.00"]),
+        vincular(nota.id, [a as string, "10.00"]),
+      ]);
+      expect(respuestas.map(error)).toEqual([
+        "COBRO_EN_NOTA_DE_CREDITO",
+        "COBRO_EN_NOTA_DE_CREDITO",
+      ]);
+      expect(await vigentes(nota.id)).toBe(0);
+      expect(await auditorias("COBROS_VINCULADOS_A_COMPROBANTE_DE_VENTA_CARGADO", nota.id)).toBe(0);
+      const factura = await comprobante();
+      expect((await vincular(factura.id, [a as string, "10.00"])).ok).toBe(true);
+    });
+
+    it("tampoco al cargarla: la nota no queda", async () => {
+      const factura = await comprobante();
+      const [a] = await cobros("10.00");
+      const numero = siguiente();
+      const r = await casos.cargarComprobante(m.ctx(), {
+        clave: clave(),
+        puntoId,
+        tipo: "NOTA_CREDITO_A",
+        numero,
+        fecha: HOY,
+        facturaAsociadaId: factura.id,
+        receptorDocumento: cuitUnico(),
+        lineas: [{ conceptoId, alicuota: "21", importe: "100.00" }],
+        total: "121.00",
+        cobro: { tipo: "COBROS", cobros: [{ cobroId: a as string, importeCubierto: "10.00" }] },
+      });
+      expect(error(r)).toBe("COBRO_EN_NOTA_DE_CREDITO");
+      expect(
+        await contar(
+          "select count(*) as n from comprobante_de_venta_cargado where empresa_id = $1 and tipo = 'NOTA_CREDITO_A' and numero = $2",
+          [m.empresa, numero],
+        ),
+      ).toBe(0);
+    });
+
+    it("a una nota de débito sí: es un cargo que se cobra", async () => {
+      const factura = await comprobante();
+      const nota = await comprobante({ tipo: "NOTA_DEBITO_A", facturaAsociadaId: factura.id });
+      const [a] = await cobros("10.00");
+      expect((await vincular(nota.id, [a as string, "10.00"])).ok).toBe(true);
+    });
+  });
+
   describe("desvincular", () => {
     it("desvincular dos veces el mismo cobro: la segunda devuelve yaEstaba y no escribe ni audita; quedan quién, cuándo y el motivo", async () => {
       const [a, b] = await cobros("200.00", "100.00");

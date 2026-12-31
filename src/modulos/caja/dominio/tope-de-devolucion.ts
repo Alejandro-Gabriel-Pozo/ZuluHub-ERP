@@ -76,3 +76,9 @@ export function decidirContraElTope(
   }
   return pendiente.unidades > 0n ? rechazo(pendiente) : err("DEVOLUCION_REQUIERE_NOTA_DE_CREDITO");
 }
+
+/** Un ticket facturado del que ya volvió más de lo que sus notas de crédito autorizadas cubren: falta esa nota (dueño, DEC-CAJ-165). */
+export const quedaNotaDeCreditoPendiente = (
+  d: Pick<DatosDelTope, "facturado" | "devuelto" | "puestoAFavor" | "acreditadoFirme">,
+): boolean =>
+  d.facturado && restar(sumar(d.devuelto, d.puestoAFavor), d.acreditadoFirme).unidades > 0n;

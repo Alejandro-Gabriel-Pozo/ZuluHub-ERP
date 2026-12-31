@@ -1,5 +1,5 @@
 import { TEXTOS_DE_STOCK_COBERTURA } from "./textos-de-cobertura-de-stock";
-import { TEXTOS_DE_LOTE_VENCIDO } from "./textos-de-lote-vencido";
+import { TEXTOS_DE_CARGA_A_MANO } from "./textos-de-carga-a-mano";
 /**
  * Los textos del módulo `stock` (prefijo `stock.`, E5 §10). Ninguno es nuevo: todos salen de la lista que el dueño aprobó el 09/11/2026 en el
  * prototipo `stock.html`, sección «Textos nuevos» (decisión D125), que es la fuente de cada grupo de abajo (`10-ux-ui/prototipos-gastronomia/
@@ -9,6 +9,9 @@ import { TEXTOS_DE_LOTE_VENCIDO } from "./textos-de-lote-vencido";
  * existe, y el aviso «falta receta» no tiene pantalla (contrato `excepciones`; D175). Cada clave de motivo es el código del motivo sembrado en
  * minúsculas (`COMPRA` → `stock.motivo.compra`) y cada clave de uso de depósito, el código del uso (`CUARENTENA` → `stock.deposito.cuarentena`).
  */
+/** Lo común a los textos de «Ventas sin descontar». */
+const DE_LA_LISTA = { usos: ["DE_FICHA"], fuente: { decision: "DEC-STK-030" } } as const;
+
 export const TEXTOS_DE_STOCK = {
   // stock.html «Textos nuevos» (D125), fila «Pantallas».
   "stock.pantalla.stock": { porDefecto: "Stock" },
@@ -70,6 +73,7 @@ export const TEXTOS_DE_STOCK = {
   "stock.error.transferencia_al_mismo_deposito": {
     porDefecto: "El origen y el destino no pueden ser el mismo",
   },
+  "stock.error.pendiente_ya_resuelto": { porDefecto: "Ya estaba resuelto", ...DE_LA_LISTA },
   "stock.error.detalle_requerido": { porDefecto: "Escribí el detalle" },
   "stock.error.cantidad_invalida": { porDefecto: "La cantidad tiene que ser mayor que cero" },
   "stock.error.conteo_en_curso": { porDefecto: "Ya hay un conteo abierto en este depósito" },
@@ -151,69 +155,6 @@ export const TEXTOS_DE_STOCK = {
     usos: ["DE_FICHA"],
     fuente: { decision: "DEC-STK-009" },
   },
-  // Lotes (STK-E, lectura): «Lotes» (L-01) lo aprobó el dueño el 25/11/2026 (fila 449) y el resto de los rótulos (L-03, L-04, L-10, L-11, L-12, L-16) los aceptó el orquestador por delegación (fila 173); DEC-STK-002.
-  "stock.lotes.pantalla": {
-    porDefecto: "Lotes",
-    usos: ["DE_FICHA"],
-    fuente: { decision: "DEC-STK-002" },
-  },
-  "stock.lotes.vence": {
-    porDefecto: "Vence",
-    usos: ["DE_FICHA"],
-    fuente: { decision: "DEC-STK-002" },
-  },
-  "stock.lotes.sin_asignar": {
-    porDefecto: "Sin asignar",
-    usos: ["DE_FICHA"],
-    fuente: { decision: "DEC-STK-002" },
-  },
-  "stock.lotes.vencimientos": {
-    porDefecto: "Vencimientos",
-    usos: ["DE_FICHA"],
-    fuente: { decision: "DEC-STK-002" },
-  },
-  "stock.lotes.vencido": {
-    porDefecto: "Vencido",
-    usos: ["DE_FICHA"],
-    fuente: { decision: "DEC-STK-002" },
-  },
-  "stock.lotes.vence_hoy": {
-    porDefecto: "Vence hoy",
-    usos: ["DE_FICHA"],
-    fuente: { decision: "DEC-STK-002" },
-  },
-  "stock.lotes.dias": {
-    porDefecto: "Vence en los próximos {dias} días",
-    marcadores: ["dias"],
-    usos: ["DE_FICHA"],
-    fuente: { decision: "DEC-STK-002" },
-  },
-  // Lotes (STK-E1, escritura): Controlar por lote (L-05), Dejar de controlar (L-06), Reasignar (L-07), Corregir (L-08) y «El lote no tiene tanta existencia» (L-15) los aprobó el dueño el 25/11/2026 (fila 449); «Fecha de vencimiento» (L-09), el orquestador por delegación (fila 173); DEC-STK-005.
-  "stock.lotes.controlar": {
-    porDefecto: "Controlar por lote",
-    usos: ["DE_FICHA"],
-    fuente: { decision: "DEC-STK-005" },
-  },
-  "stock.lotes.dejar_de_controlar": {
-    porDefecto: "Dejar de controlar",
-    usos: ["DE_FICHA"],
-    fuente: { decision: "DEC-STK-005" },
-  },
-  "stock.lotes.reasignar": {
-    porDefecto: "Reasignar",
-    usos: ["DE_FICHA"],
-    fuente: { decision: "DEC-STK-005" },
-  },
-  "stock.lotes.corregir": {
-    porDefecto: "Corregir",
-    usos: ["DE_FICHA"],
-    fuente: { decision: "DEC-STK-005" },
-  },
-  "stock.lotes.fecha_de_vencimiento": {
-    porDefecto: "Fecha de vencimiento",
-    usos: ["DE_FICHA"],
-    fuente: { decision: "DEC-STK-005" },
-  },
   "stock.error.vencimiento_pasado": {
     porDefecto: "La fecha de vencimiento ya pasó",
     usos: ["DE_FICHA"],
@@ -288,6 +229,42 @@ export const TEXTOS_DE_STOCK = {
     porDefecto: "Platos compartidos de tickets anulados",
     usos: ["DE_FICHA"],
     fuente: { decision: "DEC-STK-031" },
+  },
+  // «Ventas sin descontar» (DEC-STK-030): los textos los aceptó el orquestador (30/12/2026); el nombre de la lista es del dueño.
+  "stock.sin_descontar.pantalla": { porDefecto: "Ventas sin descontar", ...DE_LA_LISTA },
+  "stock.sin_descontar.descontar": { porDefecto: "Descontar", ...DE_LA_LISTA },
+  "stock.sin_descontar.ya_ajustado": { porDefecto: "Ya lo ajusté", ...DE_LA_LISTA },
+  "stock.sin_descontar.vacio": { porDefecto: "No hay ventas sin descontar", ...DE_LA_LISTA },
+  "stock.sin_descontar.hay_mas": { porDefecto: "Hay más pendientes", ...DE_LA_LISTA },
+  "stock.sin_descontar.motivo_sin_deposito": {
+    porDefecto: "Falta el depósito «De venta»",
+    ...DE_LA_LISTA,
+  },
+  "stock.sin_descontar.motivo_unidad": {
+    porDefecto: "La unidad de la receta no corresponde",
+    ...DE_LA_LISTA,
+  },
+  "stock.sin_descontar.motivo_conversion": {
+    porDefecto: "La cantidad de la receta no se puede convertir",
+    ...DE_LA_LISTA,
+  },
+  "stock.sin_descontar.motivo_niveles": {
+    porDefecto: "La receta tiene demasiados niveles",
+    ...DE_LA_LISTA,
+  },
+  "stock.sin_descontar.motivo_por_peso": {
+    porDefecto: "Opción en un producto por peso",
+    ...DE_LA_LISTA,
+  },
+  "stock.sin_descontar.motivo_sin_detalle": {
+    porDefecto: "No se puede recalcular: se anotó sin el detalle de la venta",
+    ...DE_LA_LISTA,
+  },
+  "stock.sin_descontar.conteo": {
+    porDefecto: "Hay un conteo del {fecha}. Puede que esto ya esté contado.",
+    marcadores: ["fecha"],
+    usos: ["DE_FICHA"],
+    fuente: { decision: "DEC-STK-030" },
   },
   "stock.excepciones.vacio": {
     porDefecto: "Sin excepciones en el día",
@@ -396,5 +373,5 @@ export const TEXTOS_DE_STOCK = {
     fuente: { decision: "DEC-STK-023" },
   },
   ...TEXTOS_DE_STOCK_COBERTURA,
-  ...TEXTOS_DE_LOTE_VENCIDO,
+  ...TEXTOS_DE_CARGA_A_MANO,
 } as const;

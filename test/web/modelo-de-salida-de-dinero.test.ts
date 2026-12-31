@@ -70,6 +70,8 @@ describe("modelo de «Salida de dinero»", () => {
       referencia: "Ticket 123",
       rubroId: "rubro-1",
       sucursalImputadaId: "sucursal-1",
+      medioDePagoId: "",
+      cuentaDeCobroId: "",
     };
     const sinRubro = armarElPedidoDeSalida(
       "clave-del-intento-0001",
@@ -110,6 +112,16 @@ describe("modelo de «Salida de dinero»", () => {
       rubroId: "rubro-1",
       sucursalImputadaId: "sucursal-1",
     });
+    // Elegido otro medio y su cuenta, viajan esos en lugar del efectivo de la sesión.
+    expect(
+      armarElPedidoDeSalida(
+        "clave-del-intento-0001",
+        "caja-1",
+        "medio-ef",
+        { ...valores, medioDePagoId: "medio-tr", cuentaDeCobroId: "cuenta-1" },
+        CON_RUBRO,
+      ),
+    ).toMatchObject({ medioDePagoId: "medio-tr", cuentaDeCobroId: "cuenta-1" });
     expect(Object.keys(pedido)).not.toContain("empresaId");
     expect(armarElPedidoDeAnulacionDeSalida("clave-0002", "mov-1", "Error")).toEqual({
       claveDeIdempotencia: "clave-0002",

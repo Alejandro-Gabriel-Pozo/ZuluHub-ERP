@@ -42,6 +42,8 @@ const formaDeCorregir = z.object({
   cobroId: identificador,
   medioDestinoId: identificador,
   cuentaDestinoId: identificador.nullable(),
+  medioVistoId: identificador,
+  cuentaVistaId: identificador.nullable(),
   motivo: texto,
 });
 const formaDeDeclarar = z.object({
@@ -75,6 +77,9 @@ export type EntradaWebDeCorregirElMedio = Readonly<{
   cobroId: string;
   medioDestinoId: string;
   cuentaDestinoId: string | null;
+  /** Lo que la hoja estaba mostrando del cobro: si cambió, el servidor no lo pisa. */
+  medioVistoId: string;
+  cuentaVistaId: string | null;
   motivo: string;
 }>;
 export type EntradaWebDeDeclararElTotal = Readonly<{

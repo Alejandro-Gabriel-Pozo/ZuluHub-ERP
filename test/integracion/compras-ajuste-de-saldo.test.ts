@@ -405,6 +405,99 @@ describe.skipIf(base === null)("compras: el ajuste manual del saldo de un provee
     expect(await ajustes(otra)).toBe(1);
   });
 
+  describe("reintegrar el saldo a favor de un ajuste (dueño, 29/12: A-117 punto 55)", () => {
+    const aFavor = async (m: MundoDePagos, importe = "500.00") => {
+      const ajuste = valorDe(await ajustar(m, { direccion: "DEBEMOS_MENOS", importe }));
+      const [asiento] = await c.filas<{ origen_id: string }>(
+        "select origen_id from asiento_de_saldo where id = $1",
+        [ajuste.ajusteId],
+      );
+      return { ajusteId: ajuste.ajusteId, origenId: asiento?.origen_id ?? "" };
+    };
+    const reintegrar = (
+      m: MundoDePagos,
+      origenId: string,
+      importe: string,
+      extra: Record<string, unknown> = {},
+    ) =>
+      c.casos.registrarReintegroDeProveedor(m.e.gerente, {
+        clave: nuevoId(),
+        proveedorId: m.proveedor,
+        fecha: "2026-10-11",
+        medios: [{ medio: "TRANSFERENCIA", importe }],
+        creditos: [{ tipo: "AJUSTE_DE_SALDO", id: origenId, orden: 1, importe }],
+        motivo: "El proveedor devolvió la bonificación",
+        ...extra,
+      });
+
+    it("se reintegra hasta lo disponible y no más; el ajuste no se anula hasta anular el reintegro", async () => {
+      const m = await armarMundo(c);
+      const a = await aFavor(m);
+      expect(codigoDe(await reintegrar(m, a.origenId, "500.01"))).toBe(
+        "APLICACION_EXCEDE_LO_DISPONIBLE",
+      );
+      const r = valorDe(await reintegrar(m, a.origenId, "300.00"));
+      expect(codigoDe(await anular(m, a.ajusteId))).toBe("AJUSTE_CON_REINTEGRO");
+      expect(await espejos(m)).toBe(0);
+      valorDe(
+        await c.casos.anularReintegro(m.e.gerente, {
+          clave: nuevoId(),
+          reintegroId: r.reintegroId,
+          motivo: "Se cargó por error",
+        }),
+      );
+      expect(valorDe(await anular(m, a.ajusteId)).anulado).toBe(true);
+    });
+
+    it("un ajuste «Debemos más» no es un saldo a favor", async () => {
+      const m = await armarMundo(c);
+      const ajuste = valorDe(await ajustar(m));
+      const [asiento] = await c.filas<{ origen_id: string }>(
+        "select origen_id from asiento_de_saldo where id = $1",
+        [ajuste.ajusteId],
+      );
+      expect(codigoDe(await reintegrar(m, asiento?.origen_id ?? "", "1.00"))).toBe(
+        "CREDITO_NO_REINTEGRABLE",
+      );
+    });
+
+    it("el mismo reintegro dos veces a la vez deja UNO; dos distintos que juntos pasan el saldo, gana uno", async () => {
+      const m = await armarMundo(c);
+      const a = await aFavor(m);
+      const clave = nuevoId();
+      const iguales = await enParalelo([
+        () => reintegrar(m, a.origenId, "100.00", { clave }),
+        () => reintegrar(m, a.origenId, "100.00", { clave }),
+      ]);
+      expect(new Set(iguales.map((r) => valorDe(r).reintegroId)).size).toBe(1);
+      const distintos = await enParalelo([
+        () => reintegrar(m, a.origenId, "300.00"),
+        () => reintegrar(m, a.origenId, "300.00"),
+      ]);
+      expect(distintos.filter((r) => r.ok)).toHaveLength(1);
+      expect(distintos.filter((r) => !r.ok).map(codigoDe)).toEqual([
+        "APLICACION_EXCEDE_LO_DISPONIBLE",
+      ]);
+    });
+
+    it("anular el ajuste y reintegrarlo a la vez: entra uno solo de los dos", async () => {
+      const m = await armarMundo(c);
+      const a = await aFavor(m);
+      const [anulacion, reintegro] = await enParalelo<{ ok: boolean }>([
+        () => anular(m, a.ajusteId),
+        () => reintegrar(m, a.origenId, "500.00"),
+      ]);
+      expect([anulacion?.ok, reintegro?.ok].filter(Boolean)).toHaveLength(1);
+      const [vivos] = await c.filas<{ n: number }>(
+        `select count(*)::int as n from imputacion_de_saldo i join asiento_de_saldo a on a.id = i.saldado_id
+          where i.empresa_id = $1 and a.clase = 'REINTEGRO_DE_PROVEEDOR'`,
+        [m.e.empresa],
+      );
+      expect(vivos?.n).toBe(reintegro?.ok === true ? 1 : 0);
+      expect(await espejos(m)).toBe(anulacion?.ok === true ? 1 : 0);
+    });
+  });
+
   it("CONCURRENCIA: dos ajustes distintos a la vez sobre el mismo proveedor entran los dos y el saldo es la suma exacta", async () => {
     for (let ronda = 0; ronda < RONDAS; ronda++) {
       const m = await armarMundo(c);

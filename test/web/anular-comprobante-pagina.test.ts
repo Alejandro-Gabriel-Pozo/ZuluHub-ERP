@@ -118,6 +118,9 @@ const detalle = (parcial: Record<string, unknown> = {}) => ({
     notas: [],
     registradoPor: null,
     registradoEn: "2026-12-10T12:00:00.000Z",
+    cobrosVinculados: [],
+    enCuentaCorriente: false,
+    sinCobroVinculado: false,
     completadoPor: null,
     completadoEn: null,
     anuladoPor: null,
@@ -132,6 +135,9 @@ vi.mock("../../apps/web/servidor/ventas-cargadas", async (importOriginal) => ({
   cargarElDetalleDelComprobante: () => Promise.resolve(mundo.detalle),
 }));
 vi.mock("../../apps/web/app/s/app/acciones-de-ventas-cargadas", () => ({
+  buscarCobrosAccion: {
+    bind: () => () => Promise.resolve({ error: null, cobros: [], siguiente: null }),
+  },
   anularComprobanteAccion: {
     bind: (...ligadas: unknown[]) => {
       mundo.ligadas.push(ligadas);

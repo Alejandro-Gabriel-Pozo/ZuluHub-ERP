@@ -6,9 +6,9 @@ import { z } from "zod";
 import {
   BYTES_MAXIMOS_DEL_ARCHIVO,
   LINEAS_MAXIMAS_POR_COMPROBANTE,
-  MAXIMO_DE_COBROS_POR_COMPROBANTE,
 } from "../modulos/venta_sin_emision/publico";
 import type { Resultado } from "../primitivas/resultado/resultado";
+import { cobroConCobros, fechaDeFiltro } from "./entradas-de-cobros-de-venta-cargada";
 import {
   decimal,
   entero,
@@ -133,7 +133,6 @@ const formaDeDesactivarConcepto = z.strictObject({
 });
 const formaDeLista = z.strictObject({ incluirDesactivados: z.boolean().optional() });
 /** Una fecha de filtro llega como `AAAA-MM-DD`; que sea un día real del calendario y que `desde` no pase de `hasta` lo decide la consulta. */
-const fechaDeFiltro = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 const formaDeLaListaDeComprobantes = z.strictObject({
   sucursalElegida: identificador.optional(),
   estado: z.enum(["CARGADO", "ANULADO"]).optional(),
@@ -185,13 +184,7 @@ const formaDeLaLinea = z.strictObject({
 const formaDelCobro = z.discriminatedUnion("tipo", [
   z.strictObject({ tipo: z.literal("MEDIO"), medioDePagoId: identificador }),
   z.strictObject({ tipo: z.literal("A_CUENTA") }),
-  z.strictObject({
-    tipo: z.literal("COBROS"),
-    cobros: z
-      .array(z.strictObject({ cobroId: identificador, importeCubierto: decimal }))
-      .min(1)
-      .max(MAXIMO_DE_COBROS_POR_COMPROBANTE),
-  }),
+  cobroConCobros,
 ]);
 const formaDeCargarComprobante = z.strictObject({
   clave: texto,
@@ -226,6 +219,7 @@ const formaDelCobroDeLaCorreccion = z.discriminatedUnion("tipo", [
   z.strictObject({ tipo: z.literal("MEDIO"), medioDePagoId: identificador }),
   z.strictObject({ tipo: z.literal("A_CUENTA") }),
   z.strictObject({ tipo: z.literal("CONSERVAR") }),
+  cobroConCobros,
 ]);
 const formaDeCorregirComprobante = z.strictObject({
   clave: texto,

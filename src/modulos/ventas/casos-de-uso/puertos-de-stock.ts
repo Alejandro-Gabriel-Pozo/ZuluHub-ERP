@@ -123,6 +123,12 @@ export type StockDeVentas<Tx = never> = Readonly<{
     contexto: ContextoOperativo,
     entrada: EntradaDePerdidaDeStock,
   ): Promise<Resultado<SalidaDeStockDeVenta, ErrorDelStock | ExistenciaNegativaSinConfirmar>>;
+  /** Al anular un ticket: cierra lo que quedó «sin descontar» de un ejemplar y devuelve los orígenes ya descontados desde esa lista, para revertirlos. */
+  cerrarPendientesEnTx(
+    tx: Tx,
+    contexto: ContextoOperativo,
+    entrada: Readonly<{ ejemplarId: string; incluye: (lineaId: string | null) => boolean }>,
+  ): Promise<readonly string[]>;
   /** Anula la salida de un ejemplar (anular el ticket). No exige el módulo activo: devolver lo ya descontado siempre se puede. */
   revertirSalidaEnTx(
     tx: Tx,

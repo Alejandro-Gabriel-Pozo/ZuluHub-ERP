@@ -156,7 +156,7 @@ describe("HojaDelCobroDeLaEstadia", () => {
     await expect.element(page.getByRole("link", { name: "Abrir caja" })).toBeVisible();
   });
 
-  it("con dos cajas no elige sola; sin cliente ofrece vincularlo; y no tiene violaciones de accesibilidad", async () => {
+  it("con dos cajas no elige sola; sin cliente ofrece vincularlo sin trabar el cobro; y no tiene violaciones de accesibilidad", async () => {
     await render(
       hoja({
         conCliente: false,

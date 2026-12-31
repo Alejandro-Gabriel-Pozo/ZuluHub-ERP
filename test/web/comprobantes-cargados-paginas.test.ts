@@ -313,6 +313,9 @@ const unDetalle = (parcial: Record<string, unknown> = {}) =>
     ],
     registradoPor: "ana@ejemplo.com",
     registradoEn: "2026-12-12T14:02:00.000Z",
+    cobrosVinculados: [],
+    enCuentaCorriente: false,
+    sinCobroVinculado: false,
     completadoPor: null,
     completadoEn: null,
     anuladoPor: null,
@@ -352,6 +355,75 @@ describe("el detalle de un comprobante cargado", () => {
     expect(delContenido(marcado)).not.toContain("<button");
     expect(marcado).not.toContain("Volver");
     expect(marcado).not.toContain("Cobros vinculados");
+  });
+
+  it("«Cobros vinculados»: cada cobro con lo que cubre, el medio sale de ellos; «Elegir cobros» con su permiso y «Desvincular» con el de corregir", async () => {
+    const cobro = {
+      cobroId: C2,
+      tipo: "TICKET",
+      ticketNumero: 1842,
+      caja: "Caja 1",
+      registradoEn: "2026-12-12T14:30:00.000Z",
+      medioTipo: "EFECTIVO",
+      medioNombre: "Efectivo de recepción",
+      importe: "150000.00",
+      importeCubierto: "150000.00",
+      disponible: "150000.00",
+    };
+    mundo.detalle = unDetalle({ cobrosVinculados: [cobro] });
+    mundo.acciones = ["ventas_cargadas.ver", "ventas_cargadas.vincular_cobros"];
+    const operador = await detalle(C1);
+    for (const texto of [
+      "Cobros vinculados",
+      "Ticket 1842 · Caja 1 · 12/12/2026 11:30",
+      "Efectivo de recepción",
+      "Suma de cobros: $ 150.000,00",
+      "Diferencia: $ 67.800,00",
+      "Elegir cobros",
+    ]) {
+      expect(operador, texto).toContain(texto);
+    }
+    expect(operador).not.toContain("Desvincular");
+    mundo.acciones = ["ventas_cargadas.ver", "ventas_cargadas.corregir"];
+    const gerente = await detalle(C1);
+    expect(gerente).toContain("Desvincular");
+    expect(gerente).not.toContain("Elegir cobros");
+  });
+
+  it("el único cobro de una factura cuyo medio sale de él no se desvincula: se corrige la factura", async () => {
+    const cobro = {
+      cobroId: C2,
+      tipo: "INGRESO_DE_DINERO",
+      ticketNumero: null,
+      caja: "Caja 1",
+      registradoEn: "2026-12-12T14:30:00.000Z",
+      medioTipo: "EFECTIVO",
+      medioNombre: null,
+      importe: "217800.00",
+      importeCubierto: "217800.00",
+      disponible: "217800.00",
+    };
+    mundo.detalle = unDetalle({ cobrosVinculados: [cobro], medioDePago: null });
+    mundo.acciones = ["ventas_cargadas.ver", "ventas_cargadas.corregir"];
+    const marcado = await detalle(C1);
+    expect(marcado).toContain("Para cambiar el único cobro, corregí la factura.");
+    expect(marcado).not.toContain(">Desvincular<");
+  });
+
+  it("en una nota de crédito no se ofrecen cobros; en la cuenta corriente no se ofrece «Elegir cobros»", async () => {
+    mundo.acciones = [
+      "ventas_cargadas.ver",
+      "ventas_cargadas.vincular_cobros",
+      "ventas_cargadas.corregir",
+    ];
+    mundo.detalle = unDetalle({ clase: "NOTA_DE_CREDITO", tipo: "NOTA_CREDITO_A" });
+    const nota = await detalle(C1);
+    expect(nota).not.toContain("Cobros vinculados");
+    expect(nota).not.toContain("Elegir cobros");
+    mundo.detalle = unDetalle({ enCuentaCorriente: true, sinCobroVinculado: true });
+    const aCuenta = await detalle(C1);
+    expect(aCuenta).toContain("Sin cobro vinculado");
+    expect(aCuenta).not.toContain("Elegir cobros");
   });
 
   it("un tique o una factura T muestran solo el total: sin conceptos ni IVA aunque el comprobante los traiga", async () => {

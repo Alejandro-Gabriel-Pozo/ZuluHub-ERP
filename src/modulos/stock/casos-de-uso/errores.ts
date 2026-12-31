@@ -41,6 +41,10 @@ export type ErrorDeStock =
   | "YA_HAY_DEPOSITO_DE_VENTA"
   | "ES_EL_DE_VENTA"
   | "DEPOSITO_NO_ENCONTRADO"
+  /** «Ventas sin descontar»: ya lo cerró otra persona (o se anuló su ticket). */
+  | "PENDIENTE_YA_RESUELTO"
+  | "PENDIENTE_NO_RECALCULABLE"
+  | "PENDIENTE_SIN_NADA_QUE_DESCONTAR"
   | "DEPOSITO_DESACTUALIZADO"
   | "DEPOSITO_CON_EXISTENCIA"
   | "DEPOSITO_CON_CONTEO_ABIERTO"
@@ -78,6 +82,12 @@ export type ErrorDeStock =
   | Readonly<{ error: "LOTE_VENCIDO_SIN_CONFIRMAR"; fecha: string }>
   /** La carga inicial sobre un depósito que ya tiene existencia: es un AVISO (nada se escribió); confirmar con `confirmaExistenciaPrevia` la registra igual (P-8). */
   | Readonly<{ error: "YA_HAY_EXISTENCIA" }>
+  /** La carga a mano es de un día anterior (DEC-STK-042): AVISO (nada se escribió); se confirma con `confirmaFechaPasada`. `conteo`: el día del último conteo aplicado desde ese día, o `null`. */
+  | Readonly<{ error: "FECHA_PASADA_SIN_CONFIRMAR"; conteo: string | null }>
+  /** Hay una entrada reciente del mismo artículo (DEC-STK-036): AVISO; se confirma con `confirmaParecida`. */
+  | Readonly<{ error: "ENTRADA_PARECIDA"; cantidad: string; fecha: string }>
+  /** El día que se escribió en la carga a mano es futuro o anterior al 2000: `desde` y `hasta` (el día de negocio en curso) para decirlo. */
+  | Readonly<{ error: "FECHA_DE_CARGA_FUERA_DE_RANGO"; desde: string; hasta: string }>
   // conteos
   | "CONTEO_NO_ENCONTRADO"
   | "CONTEO_EN_CURSO"

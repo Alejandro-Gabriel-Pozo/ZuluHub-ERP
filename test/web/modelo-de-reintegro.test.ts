@@ -52,7 +52,7 @@ describe("los medios del reintegro", () => {
 
 describe("el saldo elegido viaja como tipo:id:orden", () => {
   it("se escribe y se lee igual (los tipos son los del dominio)", () => {
-    expect(["PAGO_A_CUENTA", "NOTA_DE_CREDITO"]).toEqual([...TIPOS_DE_CREDITO]);
+    expect(["PAGO_A_CUENTA", "NOTA_DE_CREDITO", "AJUSTE_DE_SALDO"]).toEqual([...TIPOS_DE_CREDITO]);
     expect(valorDelCredito(anticipo)).toBe(`PAGO_A_CUENTA:${ID}:1`);
     for (const c of [anticipo, nota, { ...anticipo, orden: 2 }, { ...nota, orden: 1000 }]) {
       expect(creditoDelValor(valorDelCredito(c))).toEqual({
@@ -72,7 +72,7 @@ describe("el saldo elegido viaja como tipo:id:orden", () => {
       `PAGO_A_CUENTA:${ID}:01`,
       `PAGO_A_CUENTA:${ID}:10000`,
       `PAGO_A_CUENTA:${ID}:1:extra`,
-      `AJUSTE_DE_SALDO:${ID}:1`,
+      `AJUSTE:${ID}:1`,
       `pago_a_cuenta:${ID}:1`,
       `PAGO_A_CUENTA:no-es-un-id:1`,
       ` PAGO_A_CUENTA:${ID}:1`,

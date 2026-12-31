@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { EnlaceDeAccion } from "../../componentes/EnlaceDeAccion";
 import { Insignia } from "../../componentes/Insignia";
 import { Pila } from "../../primitivas/Pila";
@@ -14,6 +15,8 @@ export type PropsDePantallaDelComprobanteCargado = Readonly<{
   /** A dónde lleva «Corregir» (`null`: no se ofrece: sin permiso, anulado o no es una factura A, B o C). Opcional: las pantallas que no lo ofrecen no lo pasan. */
   corregir?: string | null;
   textoDeCorregir?: string;
+  /** «Cobros vinculados» (CVC-3), ya armado; las pantallas que no lo muestran no lo pasan. */
+  cobros?: ReactNode;
 }>;
 
 /**
@@ -27,6 +30,7 @@ export function PantallaDelComprobanteCargado({
   textoDeAnular,
   corregir = null,
   textoDeCorregir = "",
+  cobros = null,
 }: PropsDePantallaDelComprobanteCargado) {
   return (
     <div className={estilos["detalle"]}>
@@ -59,6 +63,7 @@ export function PantallaDelComprobanteCargado({
           </div>
         ))}
       </dl>
+      {cobros}
       {detalle.conceptos === null ? null : (
         <Pila separacion={2}>
           <h2>{textos.conceptos}</h2>

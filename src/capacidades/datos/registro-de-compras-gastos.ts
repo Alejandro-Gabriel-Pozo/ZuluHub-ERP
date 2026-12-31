@@ -6,6 +6,7 @@ import {
   DE_LA_MARCA_DE_UNA_SALIDA,
   DEL_AJUSTE_O_LA_ANULACION_DEL_GASTO,
   DEL_GASTO,
+  FORMA_DEL_REPARTO,
   MARCAR_UNA_SALIDA,
   NUEVO_GASTO,
   PANTALLA_DE_AJUSTAR_IMPUTACION,
@@ -41,6 +42,39 @@ export const DATOS_DE_COMPRAS_GASTOS = {
     propositos: [
       DEL_GASTO(
         "Neto de cada renglón de un gasto, sin IVA, en pesos; el IVA y los totales los calcula el servidor con la alícuota elegida.",
+      ),
+    ],
+    consumidores: [NUEVO_GASTO],
+    ponerPor: REGISTRAR_UN_GASTO,
+    requiere: REQUIERE_COMPRAS,
+  },
+  "forma-de-reparto-del-gasto": {
+    ficha: "src/modulos/compras/dominio/gasto.ts",
+    propositos: [
+      DEL_GASTO(
+        "Cómo se reparte el gasto entre rubros: el neto de cada uno o un neto y el porcentaje de cada uno (dueño, 29/12, DEC-COM-277).",
+      ),
+    ],
+    consumidores: [FORMA_DEL_REPARTO],
+    ponerPor: REGISTRAR_UN_GASTO,
+    requiere: REQUIERE_COMPRAS,
+  },
+  "neto-a-repartir-del-gasto": {
+    ficha: "src/modulos/compras/dominio/decimal.ts",
+    propositos: [
+      DEL_GASTO(
+        "Neto total del gasto, sin IVA, que el servidor reparte entre los rubros por porcentaje (DEC-COM-277).",
+      ),
+    ],
+    consumidores: [FORMA_DEL_REPARTO],
+    ponerPor: REGISTRAR_UN_GASTO,
+    requiere: REQUIERE_COMPRAS,
+  },
+  "porcentaje-del-rubro": {
+    ficha: "src/modulos/compras/dominio/reparto-del-gasto.ts",
+    propositos: [
+      DEL_GASTO(
+        "Porcentaje del neto a repartir que va a cada rubro: hasta dos decimales y la suma tiene que ser 100; lo valida el servidor (DEC-COM-277).",
       ),
     ],
     consumidores: [NUEVO_GASTO],

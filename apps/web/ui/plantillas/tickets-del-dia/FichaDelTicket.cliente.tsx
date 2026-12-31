@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useRef, useState, useId } from "react";
 import type { ErrorPublico, Respuesta } from "../../../../../src/capacidades/experiencia/respuesta";
 import { fechaYHoraParaMostrar } from "../../../../../src/primitivas/tiempo/instante-para-mostrar";
+import { EstadoDeLaFicha } from "./EstadoDeLaFicha";
 import { Aviso } from "../../componentes/Aviso";
 import { Boton } from "../../componentes/Boton.cliente";
 import { VolverConPalabra } from "../../componentes/VolverConPalabra";
@@ -21,6 +22,7 @@ import { nombreDelTipo } from "../caja/modelo-de-medios-de-pago";
 import type { TicketAnulado } from "../cobrar/modelo-de-cobro";
 import { avisoDeStockAOcultos } from "../cobrar/textos-de-cobrar";
 import { rotuloDelTicket, type TextosDeCobrar } from "../cobrar/textos-de-cobrar";
+import { AvisoDeNotaPendiente } from "./AvisoDeNotaPendiente";
 import { RUTA_DE_TICKETS_DEL_DIA } from "../venta/rutas-de-venta";
 import {
   estadoEscrito,
@@ -48,6 +50,8 @@ export type PropsDeFichaDelTicket = Readonly<{
   anular: (pedido: unknown) => Promise<Respuesta<TicketAnulado>>;
   /** Solo si quien mira puede compensar (lo decide la página): ver `AnularElTicket`. */
   accesoALaNota?: AccesoALaNota | undefined;
+  /** Con la nota de crédito pendiente, adónde ir a hacerla; falta si la persona no puede ver comprobantes. */
+  enlaceAlComprobante?: Readonly<{ href: string; texto: string }> | undefined;
   accesoACompensar?: Readonly<{ href: string; texto: string }> | undefined;
   /** El papel del ticket (lectura: repetirla no cambia nada ni deja registro). */
   imprimir: (pedido: unknown) => Promise<Respuesta<PapelDeTicket>>;
@@ -75,6 +79,7 @@ export function FichaDelTicket({
   anular,
   accesoACompensar,
   accesoALaNota,
+  enlaceAlComprobante,
   imprimir,
   hojaDeDevolver,
   ofreceSinNota,
@@ -127,7 +132,6 @@ export function FichaDelTicket({
       />
     );
   }
-
   const estado = estadoEscrito(ficha);
   const textoDelEstadoEscrito = textoDelEstado(ficha, textos);
   // Sin permiso para devolver (DEC-PAN-138), el motivo se escribe UNA vez, en el primer botón apagado que haya, y los demás se describen con él.
@@ -175,28 +179,20 @@ export function FichaDelTicket({
         }
       >
         {huboRechazo && estaAnulado ? <Aviso tono="peligro">{textos.noPermitido}</Aviso> : null}
+        {ficha.notaDeCreditoPendiente && (
+          <AvisoDeNotaPendiente
+            texto={textos.notaDeCreditoPendiente}
+            enlace={enlaceAlComprobante}
+          />
+        )}
         {aOcultos.length === 0 ? null : (
           <Aviso tono="aviso">{avisoDeStockAOcultos(aOcultos)}</Aviso>
         )}
-        {estaAnulado && ficha.anulacion !== null ? (
-          <Aviso tono="info" titulo={textoDelEstadoEscrito}>
-            <span data-motivo-anulado>{ficha.anulacion.motivo}</span>
-            {ficha.anulacion.hechaPor === null ? null : (
-              <span className={estilos["suave"]}> {ficha.anulacion.hechaPor}</span>
-            )}
-            <span className={estilos["suave"]}>
-              {" "}
-              {fechaYHoraParaMostrar(ficha.anulacion.hechaEn)}
-            </span>
-          </Aviso>
-        ) : (
-          <Aviso
-            tono={estado === "COBRADO" || estado === "COBRADO_Y_FACTURADO" ? "exito" : "info"}
-            titulo={textoDelEstadoEscrito}
-          >
-            {null}
-          </Aviso>
-        )}
+        <EstadoDeLaFicha
+          anulacion={estaAnulado ? ficha.anulacion : null}
+          estado={estado}
+          titulo={textoDelEstadoEscrito}
+        />
         <div>
           <p className={estilos["jornada"]}>{jornadaParaMostrar(ficha.fechaNegocio)}</p>
           <p className={estilos["suave"]}>{fechaYHoraParaMostrar(ficha.emitidoEn)}</p>

@@ -5,6 +5,6 @@
   "tipo": "CLIENTE",
   "estado": "CONFIRMADA",
   "decision": "Al cargar una entrada a mano avisa que recibir la compra y anular el ticket ya suman solos, con acceso a cada uno; no se limita por rol.",
-  "que_cambia": "Muestra una entrada parecida del mismo producto en los últimos días. Doble clic: una sola entrada. Sin construir.",
+  "que_cambia": "Muestra una entrada parecida del mismo producto en los últimos días. Doble clic: una sola entrada. Construido (SUPUESTO: «los últimos días» son 7; cuenta cualquier entrada o devolución de stock del mismo artículo en la sucursal, sin las anuladas).",
   "donde": "Dueño 29/12/2026, acta A-118, 60."
 }

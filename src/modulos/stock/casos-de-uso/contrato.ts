@@ -16,8 +16,8 @@ import type { RepositoriosDeStock } from "../persistencia/repositorios-de-stock"
 export type TxDeStock = LecturaDeEstados &
   RepositoriosDeStock &
   Readonly<{
-    /** `obtener`: la sucursal existe y está abierta; `jornadaDe`: la zona y el corte para decidir si una fecha cae en la jornada vigente. */
-    sucursales: Pick<RepositorioDeSucursales, "obtener" | "jornadaDe">;
+    /** `obtener`: la sucursal existe y está abierta; `jornadaDe`: la zona y el corte para decidir si una fecha cae en la jornada vigente; `listarActivas`: a cuáles les falta el depósito «De venta». */
+    sucursales: Pick<RepositorioDeSucursales, "obtener" | "jornadaDe" | "listarActivas">;
     /** El nivel vigente de `stock.existencia_negativa`, leído en la misma transacción (la base lo repite en el disparador del renglón). */
     niveles: NivelesDeControl;
     auditoria: Auditoria;

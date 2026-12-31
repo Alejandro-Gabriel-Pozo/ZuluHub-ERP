@@ -19,6 +19,7 @@ const m = (cambios: Record<string, unknown> = {}) => ({
   clase: "ENTRADA",
   motivo: "COMPRA",
   hechoEn: "2026-11-25T15:30:00.000Z",
+  registradoConFechaPasada: null,
   quien: "ana@ejemplo.com",
   nombre: "Harina",
   unidadId: "KILOGRAMO",
@@ -42,6 +43,7 @@ const DATO: MovimientosDeLaComposicion = {
     }),
   ],
   siguiente: null,
+  ocultos: [],
 };
 const pantalla = (dato = DATO, puedeAnular = true) => (
   <PantallaDeMovimientos
@@ -85,5 +87,23 @@ describe("PantallaDeMovimientos", () => {
       .elements()
       .map((e) => e.textContent);
     expect(detalles.every((t) => !/·\s*·|·\s*$|^\s*·/.test(t ?? ""))).toBe(true);
+  });
+
+  it("tras anular, avisa que el stock volvió a un producto oculto (DEC-STK-041); sin nada que avisar no muestra nada", async () => {
+    const aviso = "El stock volvió a productos ocultos: Milanesa.";
+    const { unmount } = await render(
+      <PantallaDeMovimientos
+        vista={armarLosMovimientos(DATO, (clave) => texto({}, clave))}
+        textos={TEXTOS}
+        puedeAnular
+        hrefDeAnular={(id) => `/stock/movimientos/${id}/anular`}
+        aviso={aviso}
+      />,
+    );
+    await expect.element(page.getByRole("status")).toHaveTextContent(aviso);
+    expect(await violacionesDeAccesibilidad()).toEqual([]);
+    await unmount();
+    await render(pantalla());
+    expect(page.getByRole("status").elements()).toHaveLength(0);
   });
 });

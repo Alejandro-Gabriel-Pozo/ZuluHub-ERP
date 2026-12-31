@@ -26,6 +26,7 @@ import type {
   FilaDeLaListaDeComprobantes,
   LineaDelDetalle,
 } from "../persistencia/lecturas-de-comprobantes";
+import type { CobroVinculado } from "../persistencia/lecturas-de-controles";
 
 type R<S> = Resultado<S, ErrorDeVentaSinEmision | ErrorDePersistencia>;
 
@@ -86,6 +87,10 @@ export type DetalleDelComprobante = Omit<
     iva: string | null;
     lineas: readonly LineaDelDetalle[];
     notas: readonly (DetalleDeComprobante["notas"][number] & Readonly<{ importe: string }>)[];
+    /** Los cobros de caja vinculados hoy (leídos en la misma foto que el resto). */
+    cobrosVinculados: readonly CobroVinculado[];
+    /** La factura está en la cuenta corriente del cliente: se cobra por ahí. */
+    enCuentaCorriente: boolean;
   }>;
 
 function limiteValido(limite: number | undefined): Resultado<number, "LIMITE_INVALIDO"> {
@@ -277,6 +282,14 @@ export function armarConsultasDeComprobantes(dependencias: DependenciasDeVentaSi
         }
         const { total: _total, ...resto } = detalle;
         void _total;
+        const cobrosVinculados = await tx.lecturasDeControles.cobrosVinculados(
+          contexto.empresaId,
+          detalle.id,
+        );
+        const enCuentaCorriente = await tx.cuentaDelComprobante.estaEnLaCuenta(
+          contexto,
+          detalle.id,
+        );
         const soloElTotal = tratamiento === "SOLO_TOTAL";
         return ok({
           ...resto,
@@ -290,6 +303,8 @@ export function armarConsultasDeComprobantes(dependencias: DependenciasDeVentaSi
           iva: soloElTotal ? null : detalle.iva,
           lineas: soloElTotal ? [] : detalle.lineas,
           notas,
+          cobrosVinculados,
+          enCuentaCorriente,
         });
       });
     },

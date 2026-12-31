@@ -73,6 +73,28 @@ export function crearConsultaDePlatosCompartidosAnulados(
   d: Pick<DependenciasDeConsultasDeVentas, "transacciones" | "reglas">,
 ) {
   return {
+    /** El número y la ficha del ticket de cada venta pedida (para «Ventas sin descontar»): `stock.ver` y solo de sucursales del alcance. */
+    ticketsDeLosEjemplares: (
+      contexto: ContextoOperativo,
+      entrada: Readonly<{ ejemplares: readonly string[] }>,
+    ) =>
+      d.transacciones.ejecutar(
+        { contexto, aislamiento: "read committed", soloLectura: true },
+        async (tx) => {
+          const permiso = await exigirAccion(
+            d.reglas,
+            DECLARACIONES_DE_PLATOS_COMPARTIDOS_ANULADOS.ticketsDeLosEjemplares.accion,
+            () => tx.autorizacion.delActor(contexto),
+          );
+          if (!permiso.ok) return permiso;
+          const alcance = await tx.autorizacion.sucursalesDelActor(contexto);
+          const leidos = await tx.lecturasDeVentas.ticketsDeEjemplares(
+            contexto.empresaId,
+            entrada.ejemplares,
+          );
+          return ok(leidos.filter((t) => exigirSucursal(alcance, sucursalId(t.sucursalId)).ok));
+        },
+      ),
     platosCompartidosAnulados: (
       contexto: ContextoOperativo,
       entrada: Readonly<{ sucursalId: string; fecha: string }>,

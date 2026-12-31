@@ -152,7 +152,7 @@ export function armarCompletarComprobante(dependencias: DependenciasDeVentaSinEm
               tx,
               empresaId,
               previo.valor.persona,
-              actual.id,
+              actual,
               cobrosPedidos,
             );
             if (!vinculados.ok) return vinculados;

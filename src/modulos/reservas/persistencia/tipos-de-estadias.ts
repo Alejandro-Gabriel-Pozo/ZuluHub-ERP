@@ -118,6 +118,8 @@ export interface RepositorioDeEstadias extends RepositorioDeEstadiasCliente {
   /** Las noches de la ocupación, `[desde, hasta)`. Una superposición con otra ocupación vigente de la habitación sale como `Superposicion`. */
   ocupar(empresa: EmpresaId, ocupacion: AltaDeOcupacionDeEstadia): Promise<void>;
   porId(empresa: EmpresaId, id: string): Promise<Estadia | null>;
+  /** Toma `FOR UPDATE` todas las estadías de la reserva, por id. */
+  bloquearLasDeLaReserva(empresa: EmpresaId, reservaId: string): Promise<void>;
   /** Las estadías de una reserva, por id ascendente. */
   delaReserva(empresa: EmpresaId, reservaId: string): Promise<readonly Estadia[]>;
   /** La estadía tomada `FOR UPDATE`: dos cambios a la vez sobre ella se serializan. */

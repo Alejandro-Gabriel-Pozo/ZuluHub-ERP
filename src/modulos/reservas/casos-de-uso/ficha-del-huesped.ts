@@ -1,6 +1,8 @@
 import type { ContextoOperativo } from "../../../contexto/contexto";
 import type { PersonaId } from "../../../primitivas/identificadores/marca";
+import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import { crearRegistroDePartes } from "../../clientes/publico";
+import { esLaMismaPersona } from "../dominio/misma-persona";
 import type { Estadia } from "../persistencia/repositorio-de-estadias";
 import { dejarConstancia, prepararCaso } from "./comun";
 import type { DependenciasDeReservas, TxDeReservas } from "./contrato";
@@ -44,6 +46,21 @@ export async function fichaDelHuespedEnTx(
   if (documentoTipo === null || documentoNumero === null) return sinFicha("SIN_DOCUMENTO");
   // La estadía no guarda el país, y un pasaporte se identifica por país y número: se crea desde «Crear cliente», donde se carga el país.
   if (documentoTipo === "PASAPORTE") return sinFicha("FALTA_PAIS");
+  return crearYVincular(tx, contexto, reglas, persona, estadia, {
+    tipo: documentoTipo,
+    numero: documentoNumero,
+  });
+}
+
+/** El alta del huésped en el directorio y su vínculo con la estadía. La clave del alta es la estadía: repetirlo no crea otra ficha. */
+async function crearYVincular(
+  tx: TxDeReservas,
+  contexto: ContextoOperativo,
+  reglas: DependenciasDeReservas["reglas"],
+  persona: PersonaId,
+  estadia: Estadia,
+  documento: Readonly<{ tipo: string; numero: string }> | null,
+): Promise<FichaDelHuesped> {
   // Vincular es «editar la estadía»; el alta de la ficha exige además `partes.crear` (lo pide el puerto).
   const puede = await prepararCaso(tx, contexto, reglas, "estadias.editar");
   if (!puede.ok) return sinFicha("SIN_PERMISO");
@@ -55,7 +72,7 @@ export async function fichaDelHuespedEnTx(
     nombre: estadia.titular,
     telefono: estadia.telefono,
     email: estadia.email,
-    documento: { tipo: documentoTipo, numero: documentoNumero },
+    ...(documento === null ? {} : { documento }),
   });
   if (!alta.ok) {
     const error = alta.error;
@@ -82,6 +99,80 @@ export async function fichaDelHuespedEnTx(
     despues: { parteId, sucursalId: estadia.sucursalId },
   });
   return { estado: "VINCULADA", parteId, nueva: true };
+}
+
+/**
+ * La ficha para cobrarle a quien todavía no tiene cliente (DEC-RES-138): con documento argentino, la regla de siempre (`fichaDelHuespedEnTx`); sin documento o con pasaporte se crea acá con lo mínimo
+ * (nombre, teléfono y correo), sin buscar por esos datos: atarle plata a la ficha de otra persona por un parecido es peor que una ficha repetida (SUPUESTO (DEC-RES-152); «Vincular cliente» antes de cobrar la evita).
+ * Si el documento ya es de otra ficha no la vincula sola: la propone. Va en la transacción del cobro: si el cobro no entra, no queda ficha.
+ */
+async function fichaParaCobrarEnTx(
+  tx: TxDeReservas,
+  contexto: ContextoOperativo,
+  reglas: DependenciasDeReservas["reglas"],
+  persona: PersonaId,
+  estadia: Estadia,
+): Promise<FichaDelHuesped> {
+  const conDocumento = await fichaDelHuespedEnTx(tx, contexto, reglas, persona, estadia);
+  if (
+    conDocumento.estado !== "SIN_FICHA" ||
+    (conDocumento.motivo !== "SIN_DOCUMENTO" && conDocumento.motivo !== "FALTA_PAIS")
+  ) {
+    return conDocumento;
+  }
+  return crearYVincular(tx, contexto, reglas, persona, estadia, null);
+}
+
+type ErrorAlBuscarAQuienCobrar =
+  | "SIN_PERMISO"
+  | "CLIENTE_NO_IDENTIFICADO"
+  | "DOCUMENTO_DE_OTRA_FICHA"
+  | "CLIENTES_DISTINTOS_EN_LA_RESERVA";
+
+/**
+ * A quién cobrarle una estadía sin cliente. Primero las otras habitaciones de la reserva de la MISMA persona (`esLaMismaPersona`): si alguna ya tiene cliente, es ese; si hay dos distintos, no se
+ * elige. Si ninguna, se arma la ficha (`fichaParaCobrarEnTx`). El cliente queda solo en las habitaciones sin cliente de esa persona: las de otro titular no se tocan, porque el vínculo no se cambia.
+ * Quien llama ya tomó las estadías de la reserva (`bloquearLasDeLaReserva`). Vincular pide `estadias.editar` y el alta, además, `partes.crear`.
+ */
+export async function clienteParaCobrarEnTx(
+  tx: TxDeReservas,
+  contexto: ContextoOperativo,
+  reglas: DependenciasDeReservas["reglas"],
+  persona: PersonaId,
+  estadia: Estadia,
+): Promise<Resultado<string, ErrorAlBuscarAQuienCobrar>> {
+  const puede = await prepararCaso(tx, contexto, reglas, "estadias.editar");
+  if (!puede.ok) return err("SIN_PERMISO");
+  const reservaId = estadia.reservaId;
+  const suyas = (
+    reservaId === null ? [] : await tx.estadias.delaReserva(contexto.empresaId, reservaId)
+  ).filter((h) => h.id !== estadia.id && esLaMismaPersona(h, estadia));
+  const clientes = [...new Set(suyas.flatMap((h) => (h.parteId === null ? [] : [h.parteId])))];
+  if (clientes.length > 1) return err("CLIENTES_DISTINTOS_EN_LA_RESERVA");
+  let parteId = clientes[0];
+  if (parteId === undefined) {
+    const ficha = await fichaParaCobrarEnTx(tx, contexto, reglas, persona, estadia);
+    if (ficha.estado === "PROPUESTA") return err("DOCUMENTO_DE_OTRA_FICHA");
+    if (ficha.estado === "SIN_FICHA") {
+      return err(ficha.motivo === "SIN_PERMISO" ? "SIN_PERMISO" : "CLIENTE_NO_IDENTIFICADO");
+    }
+    parteId = ficha.parteId;
+  }
+  // La ficha nueva ya quedó en esta habitación al crearse («ya estaba»); falta esta si el cliente vino de otra, y las demás de la misma persona.
+  for (const e of [estadia, ...suyas.filter((h) => h.parteId === null)]) {
+    const hecho = await tx.estadias.vincularConCliente(contexto.empresaId, e.id, parteId);
+    if (hecho === "YA_ESTABA") continue;
+    // Con las estadías tomadas y sin cliente, otro resultado es imposible.
+    if (hecho !== "VINCULADA") throw new Error("reservas: una habitación no se pudo vincular");
+    await dejarConstancia(tx, contexto, persona, {
+      accion: "ESTADIA_VINCULADA_CON_CLIENTE",
+      entidad: "estadia",
+      entidadId: e.id,
+      antes: { parteId: null },
+      despues: { parteId, sucursalId: e.sucursalId },
+    });
+  }
+  return ok(parteId);
 }
 
 /**

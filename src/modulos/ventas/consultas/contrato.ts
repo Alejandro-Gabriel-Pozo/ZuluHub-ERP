@@ -32,6 +32,8 @@ export type TxDeConsultasDeVentas = LecturasDeCatalogo &
     documentos: Pick<RepositorioDeDocumentos, "vigentesDe">;
     /** Con qué se saldó la venta cargada a la cuenta (solo lectura). */
     saldadoDeVentas: SaldadoDeVentas;
+    /** Si de una cobranza falta la nota de crédito (lo arma la composición con caja y fiscal). */
+    notaDeCreditoPendiente: (empresa: EmpresaId, cobranzaId: string) => Promise<boolean>;
     /**
      * De qué tickets hay un cobro vinculado a un comprobante de venta cargado afuera y vigente (CVC-4a; DEC-CVC-002): esos tickets NO están pendientes de facturar. La arma la composición con el módulo de
      * comprobantes cargados (ventas no lo importa); al anular el comprobante o desvincular el cobro, el ticket vuelve solo.

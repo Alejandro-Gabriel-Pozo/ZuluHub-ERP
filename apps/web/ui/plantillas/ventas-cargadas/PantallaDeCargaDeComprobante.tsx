@@ -1,6 +1,8 @@
 import { Pila } from "../../primitivas/Pila";
 import { Texto } from "../../primitivas/Texto";
 import { FormularioDeCargaDeComprobante } from "./FormularioDeCargaDeComprobante.cliente";
+import type { BuscarCobros } from "./modelo-de-cobros";
+import type { TextosDeCobros } from "./textos-de-cobros";
 import type {
   DatosDeLaCarga,
   ResultadoDeLaBusqueda,
@@ -12,6 +14,9 @@ import type { TextosDeLaCargaDeComprobante } from "./textos-de-la-carga-de-compr
 export type PropsDePantallaDeCargaDeComprobante = Readonly<{
   datos: DatosDeLaCarga;
   textos: TextosDeLaCargaDeComprobante;
+  /** Los cobros de caja de la sucursal, para «Elegir cobros» (CVC-3). */
+  buscarCobros: BuscarCobros;
+  textosDeCobros: TextosDeCobros;
   /** `cargarComprobanteAccion` con el id del intento y la sucursal ya ligados. */
   accion: (previo: ResultadoDeLaCarga, datos: FormData) => Promise<ResultadoDeLaCarga>;
   /** `buscarFacturasAccion` con la sucursal ya ligada. */
@@ -34,6 +39,8 @@ export function PantallaDeCargaDeComprobante({
   rutaDeCargar,
   buscarClientes,
   buscarTickets,
+  buscarCobros,
+  textosDeCobros,
 }: PropsDePantallaDeCargaDeComprobante) {
   if (datos.puntos.length === 0) return <Texto>{textos.sinPuntos}</Texto>;
   if (datos.conceptos.length === 0) return <Texto>{textos.sinConceptos}</Texto>;
@@ -47,6 +54,8 @@ export function PantallaDeCargaDeComprobante({
         rutaDeCargar={rutaDeCargar}
         buscarClientes={buscarClientes}
         buscarTickets={buscarTickets}
+        buscarCobros={buscarCobros}
+        textosDeCobros={textosDeCobros}
       />
     </Pila>
   );

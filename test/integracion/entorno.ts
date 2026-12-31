@@ -1,3 +1,4 @@
+import { facturacionSinCobrarEnTx } from "../../src/composicion/facturacion-sin-cobrar";
 import { afterAll } from "vitest";
 import { randomBytes } from "node:crypto";
 import { join } from "node:path";
@@ -57,6 +58,8 @@ import {
 } from "../../src/modulos/cierre/publico";
 import {
   crearRepositorioDeEmpresas,
+  crearRepositorioDeInterruptores,
+  type RepositorioDeInterruptores,
   crearRepositorioDeSucursales,
   type EmpresasDb,
   type RepositorioDeEmpresas,
@@ -117,6 +120,7 @@ import {
 } from "../../src/adaptadores/postgres/sesion";
 import type { AdminsDePlataforma } from "../../src/puertos/admins-de-plataforma";
 import type { ConstanciaSinRepetir } from "../../src/puertos/auditoria";
+import { armarNotaDeCreditoPendiente } from "../../src/composicion/facturacion-de-la-cobranza";
 import type { AuditoriaDePlataforma } from "../../src/puertos/auditoria-de-plataforma";
 import type { CargaDeAutorizacionDePlataforma } from "../../src/puertos/autorizacion-de-plataforma";
 import type { CargaDeAutorizacion } from "../../src/puertos/autorizacion";
@@ -156,7 +160,11 @@ import {
   type RepositorioDePresentaciones,
   type RepositorioDeProductos,
 } from "../../src/modulos/catalogo/publico";
-import { armarPiezasDeCajaEnTx, type PiezasDeCajaEnTx } from "../../src/composicion/tx-de-caja";
+import {
+  armarDerechosEnTx,
+  armarPiezasDeCajaEnTx,
+  type PiezasDeCajaEnTx,
+} from "../../src/composicion/tx-de-caja";
 import {
   armarTicketsConComprobanteCargado,
   type TicketsConComprobanteCargado,
@@ -187,6 +195,7 @@ export type TxDePrueba = Readonly<{
   db: Kysely<SinTablas>;
   tenants: RepositorioDeTenants;
   empresas: RepositorioDeEmpresas;
+  interruptoresDeEmpresa: RepositorioDeInterruptores;
   sucursales: RepositorioDeSucursales;
   /** La jornada de la sucursal y la foto de sus controles (E3b, 0026). */
   jornadas: RepositorioDeJornadas;
@@ -249,6 +258,8 @@ export type TxDePrueba = Readonly<{
   /** Los tickets con un cobro vinculado a un comprobante cargado (CVC-4a): «Pendientes de facturar» de ventas los descarta. */
   Readonly<{ ticketsConComprobanteCargado: TicketsConComprobanteCargado }> &
   Readonly<{ saldadoDeVentas: SaldadoDeVentas }> &
+  Readonly<{ notaDeCreditoPendiente: ReturnType<typeof armarNotaDeCreditoPendiente> }> &
+  Readonly<{ facturacionSinCobrar: ReturnType<typeof facturacionSinCobrarEnTx> }> &
   TxDeIdentidad;
 
 /**
@@ -270,12 +281,15 @@ export function crearEntornoDePrueba(
       db,
       tenants: crearRepositorioDeTenants(db.withTables<TenantsDb>()),
       empresas: crearRepositorioDeEmpresas(db.withTables<EmpresasDb>()),
+      interruptoresDeEmpresa: crearRepositorioDeInterruptores(db.withTables<EmpresasDb>()),
       sucursales: crearRepositorioDeSucursales(db.withTables<EmpresasDb>()),
       jornadas: crearRepositorioDeJornadas(db.withTables<CierreDb>()),
       sucursalBloqueada: crearLecturaDeSucursalBloqueada(db.withTables<EmpresasDb>()),
       ...armarPiezasDeCajaEnTx(db),
       ticketsConComprobanteCargado: armarTicketsConComprobanteCargado(db),
       saldadoDeVentas: armarSaldadoDeVentas(db),
+      notaDeCreditoPendiente: armarNotaDeCreditoPendiente(db),
+      facturacionSinCobrar: facturacionSinCobrarEnTx(armarDerechosEnTx(db), contexto),
       ...crearRepositoriosDeClientes(db),
       cuentas: crearRepositorioDeCuentas(db.withTables<VentasDb>()),
       lineasDeConjunto: crearRepositorioDeLineasDeConjunto(db.withTables<VentasDb>()),

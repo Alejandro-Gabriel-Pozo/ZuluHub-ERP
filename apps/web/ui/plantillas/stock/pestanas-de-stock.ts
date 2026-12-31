@@ -22,6 +22,7 @@ export function pestanasDeStock(
       { clave: "valorizado", texto: texto({}, "stock.valorizado.pantalla") },
       { clave: "diferencias", texto: texto({}, "stock.observada.pantalla") },
       { clave: "excepciones", texto: texto({}, "stock.excepciones.pantalla") },
+      { clave: "sinDescontar", texto: texto({}, "stock.sin_descontar.pantalla") },
     ] as const
   )
     .filter((p) => (PESTANAS_CONSTRUIDAS as readonly string[]).includes(p.clave))

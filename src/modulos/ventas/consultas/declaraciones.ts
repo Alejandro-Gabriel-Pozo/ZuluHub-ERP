@@ -34,4 +34,5 @@ export const DECLARACIONES_DE_STOCK_NO_DESCONTADO = {
 /** Los platos compartidos de tickets anulados (`consultas/platos-compartidos-anulados.ts`): se miran desde Stock, con su permiso. */
 export const DECLARACIONES_DE_PLATOS_COMPARTIDOS_ANULADOS = {
   platosCompartidosAnulados: { accion: "stock.ver" },
+  ticketsDeLosEjemplares: { accion: "stock.ver" },
 } as const satisfies Record<string, DeclaracionDeCaso>;

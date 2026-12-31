@@ -151,6 +151,16 @@ export function rubrosParaCaja(
   };
 }
 
+/** Los derechos de uso de la empresa, leídos sobre la conexión de la transacción. */
+export function armarDerechosEnTx(
+  db: Parameters<ConfiguracionDeTransacciones<unknown>["armar"]>[0],
+) {
+  return crearLecturaDeDerechosDeUso(crearLecturaDePlanes(db.withTables<PlanesDb>()), {
+    catalogoDeModulos: CATALOGO_DE_MODULOS,
+    catalogoDePerillas: CATALOGO_DE_PERILLAS,
+  });
+}
+
 export function armarPiezasDeCajaEnTx(
   db: Parameters<ConfiguracionDeTransacciones<unknown>["armar"]>[0],
 ): PiezasDeCajaEnTx {
@@ -186,9 +196,6 @@ export function armarPiezasDeCajaEnTx(
     devolucionesDeLaJornada: crearRepositorioDeDevolucionesDeLaJornada(db.withTables<CajaDb>()),
     cobrosDeLaJornada: crearRepositorioDeCobrosDeLaJornada(db.withTables<CajaDb>()),
     fotos: crearRepositorioDeFotos(db.withTables<CajaDb>()),
-    derechos: crearLecturaDeDerechosDeUso(crearLecturaDePlanes(db.withTables<PlanesDb>()), {
-      catalogoDeModulos: CATALOGO_DE_MODULOS,
-      catalogoDePerillas: CATALOGO_DE_PERILLAS,
-    }),
+    derechos: armarDerechosEnTx(db),
   };
 }

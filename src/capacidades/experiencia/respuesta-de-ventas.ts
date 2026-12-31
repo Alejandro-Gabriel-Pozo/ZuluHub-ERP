@@ -14,6 +14,7 @@ export const CLAVES_DE_ERRORES_DE_VENTAS = {
   VENTAS_TICKET_EN_FACTURA_CARGADA: "ventas.error.ticket_en_factura",
   VENTAS_COBRO_EN_FACTURA_CARGADA: "ventas.error.cobro_en_factura_cargada",
   VENTAS_VENTA_A_CERO_A_CUENTA: "ventas.error.venta_a_cero_a_cuenta",
+  VENTAS_CUENTA_MOSTRADA_CON_IMPORTE: "ventas.error.cuenta_mostrada_con_importe",
   // Motivos que la persona puede corregir (DEC-PAN-122).
   VENTAS_CAJA_CERRADA: "ventas.error.caja_cerrada",
   VENTAS_CAJA_EN_CIERRE: "ventas.error.caja_en_cierre",
