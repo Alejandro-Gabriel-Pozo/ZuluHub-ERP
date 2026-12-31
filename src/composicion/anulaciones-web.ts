@@ -83,8 +83,8 @@ const MOTIVOS_DE_RECHAZO: ReadonlySet<string> = new Set([
 ]);
 
 /** Cómo se nombra a cada persona: «Nombre (correo)», o el correo solo. */
-async function personasDe(
-  d: DependenciasDeAnulacionesWeb,
+export async function personasDe(
+  d: Pick<DependenciasDeAnulacionesWeb, "consultasDeIdentidad">,
   contexto: ContextoOperativo,
   ids: readonly string[],
 ): Promise<Resultado<ReadonlyMap<string, string>, unknown>> {

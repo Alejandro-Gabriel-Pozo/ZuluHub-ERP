@@ -1,4 +1,5 @@
 import type { ClaveDeTexto } from "../vocabulario/catalogo";
+import { texto } from "../vocabulario/vocabulario";
 
 /**
  * Los códigos públicos de negocio de ventas (ADR-016): lo ÚNICO que sale hacia la pantalla cuando una consulta o un caso de uso del mostrador no puede completarse por una regla del
@@ -28,6 +29,7 @@ export const CLAVES_DE_ERRORES_DE_VENTAS = {
   VENTAS_PERIODO_INVERTIDO: "fiscal.pantalla.listado_error_fechas_invertidas",
   VENTAS_PERIODO_DEMASIADO_LARGO: "ventas.anulaciones.periodo_largo",
   VENTAS_DEMASIADAS_ANULACIONES: "ventas.anulaciones.demasiadas",
+  VENTAS_DEMASIADAS_CORTESIAS: "ventas.cortesias.demasiadas",
   VENTAS_DEUDA_CAMBIO: "ventas.error.deuda_cambio",
   VENTAS_VENTA_COMPENSADA: "ventas.error.venta_compensada",
   // A-78: facturar la venta a cuenta antes de compensarla (los cuatro llevan el número del ticket) y el permiso de facturarla impaga.
@@ -36,14 +38,22 @@ export const CLAVES_DE_ERRORES_DE_VENTAS = {
   VENTAS_COMPENSAR_FACTURA_RECHAZADA: "ventas.error.compensar_factura_rechazada",
   VENTAS_COMPENSAR_FACTURA_ANULADA: "ventas.error.compensar_factura_anulada",
   VENTAS_FACTURAR_SIN_COBRAR_SIN_PERMISO: "ventas.error.facturar_sin_cobrar_sin_permiso",
+  // Quien no puede dar cortesías lee qué permiso le falta (DEC-PAN-138), con el texto ya aprobado.
+  VENTAS_SIN_PERMISO_DE_CORTESIA: "error.sin_permiso_con_nombre",
 } as const satisfies Record<string, ClaveDeTexto>;
 
-export type CodigoDeVentas = keyof typeof CLAVES_DE_ERRORES_DE_VENTAS;
+/** Los permisos que un código de la tabla puede nombrar, tal como se llaman en «Roles». */
+export const NOMBRES_DE_PERMISO_PUBLICOS: readonly string[] = [
+  texto({}, "roles.accion.cortesias.dar"),
+];
 
-/** Los marcadores que cada texto exige (`parametros-de-codigos.ts`). */
+/** Los marcadores que exige el texto de cada código. */
 export const PARAMETROS_DE_VENTAS = {
+  VENTAS_SIN_PERMISO_DE_CORTESIA: ["permiso"],
   VENTAS_COMPENSAR_SIN_FACTURA: ["numero"],
   VENTAS_COMPENSAR_SIN_AUTORIZAR: ["numero"],
   VENTAS_COMPENSAR_FACTURA_RECHAZADA: ["numero"],
   VENTAS_COMPENSAR_FACTURA_ANULADA: ["numero"],
-} as const satisfies Partial<Record<CodigoDeVentas, readonly string[]>>;
+} as const satisfies Partial<Record<keyof typeof CLAVES_DE_ERRORES_DE_VENTAS, readonly string[]>>;
+
+export type CodigoDeVentas = keyof typeof CLAVES_DE_ERRORES_DE_VENTAS;

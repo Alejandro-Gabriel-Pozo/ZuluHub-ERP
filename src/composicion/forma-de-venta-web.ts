@@ -4,7 +4,7 @@ import type { CasosDeUsoDeCatalogo } from "../modulos/catalogo/publico";
 import { err } from "../primitivas/resultado/resultado";
 import { aRespuesta, aRespuestaDeExcepcion, type DependenciasDeRespuesta } from "./a-respuesta";
 import { leerElPedidoDeFormaDeVenta } from "./entradas-de-forma-de-venta";
-import { traducirErrorDeCatalogo } from "./errores-de-catalogo";
+import { errorDeAlcanceDeLaFicha, traducirErrorDeCatalogo } from "./errores-de-catalogo";
 
 /**
  * «Cómo se vende» de un producto desde la web, SOLO fracciones (dueño, 14/11/2026: fracciones y peso se construyen con la perilla `venta_por_fracciones_y_peso` apagada de base; por ahora
@@ -52,7 +52,9 @@ export async function cambiarLaFormaDeVentaDelProducto(
           : { productoId, versionEsperada, unidadDeVentaId: "UNIDAD", porciones },
       );
     return aRespuesta(
-      hecho.ok ? hecho : err(traducirErrorDeCatalogo(hecho.error)),
+      hecho.ok
+        ? hecho
+        : err(errorDeAlcanceDeLaFicha(hecho.error) ?? traducirErrorDeCatalogo(hecho.error)),
       d.respuesta,
       (salida) => ({ productoId, version: salida.version, yaEstaba: salida.yaEstaba }),
     );

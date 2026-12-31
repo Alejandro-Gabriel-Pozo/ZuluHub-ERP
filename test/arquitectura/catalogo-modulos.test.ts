@@ -155,8 +155,12 @@ const ACCIONES_PEDIDAS_DENTRO_DEL_CASO: Readonly<Record<string, string>> = {
   "comprobantes.emitir_ventas_impagas":
     "src/modulos/ventas/casos-de-uso/permiso-de-facturar-sin-cobrar.ts",
   "movimientos_caja.anular_de_otros": "src/modulos/caja/casos-de-uso/anular-movimiento.ts",
+  // Solo se pide cuando lo que se saca es de una cuenta ya mostrada (DEC-CAJ-182).
+  "cuentas.anular_mostrada": "src/modulos/ventas/casos-de-uso/cuenta-mostrada.ts",
   // Solo se pide cuando «no se presentó» se marca en la jornada de la entrada (DEC-RES-140).
   "estadias.marcar_no_show_anticipado": "src/modulos/reservas/casos-de-uso/estadias-ciclo.ts",
+  // Solo se pide cuando la línea que se agrega va a $ 0 (DEC-VEN-194); la piden las altas de línea de ventas y del salón.
+  "cortesias.dar": "src/modulos/ventas/casos-de-uso/comun.ts",
   // La pide «cambiar interruptor» según la función que se enciende o apaga (DEC-RES-155); la configuración vive en `empresas`, que no implementa el módulo de esa función.
   "reservas.configurar_cobro_de_senas": "src/modulos/empresas/configuracion/configuracion.ts",
   // Solo se pide cuando el ticket que se anula está cargado a una habitación (DEC-AUD-014); la pide `anularTicket`, de ventas.

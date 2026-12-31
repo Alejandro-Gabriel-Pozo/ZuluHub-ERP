@@ -40,6 +40,7 @@ export type EstadiaParaFacturar = Readonly<{
   hayCobros?: boolean;
   senaConOtrosDatos?: string | null;
   senaARehacer?: boolean;
+  senaConOtraAlicuota?: string | null;
 }>;
 
 export type Seleccion = Readonly<{ noches: readonly string[]; consumos: readonly string[] }>;
@@ -120,6 +121,12 @@ export function vistaDeLaRevisionDeLaEstadia(
       total: formatearImporte(estadia.total),
     },
     puntoDeVenta: puntoDeVentaDeLaRevision(d, datos.puntos, datos.puntoElegido),
+    avisoDeAlicuota:
+      (estadia.senaConOtraAlicuota ?? null) === null
+        ? null
+        : texto(d, "fiscal.pantalla.sena_con_otra_alicuota", {
+            importe: formatearImporte(estadia.senaConOtraAlicuota as string),
+          }),
     avisoDeSena:
       (estadia.senaConOtrosDatos ?? null) === null
         ? null

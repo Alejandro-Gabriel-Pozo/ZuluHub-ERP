@@ -27,6 +27,7 @@ describe("códigos públicos de ventas", () => {
       VENTAS_PERIODO_INVERTIDO: "fiscal.pantalla.listado_error_fechas_invertidas",
       VENTAS_PERIODO_DEMASIADO_LARGO: "ventas.anulaciones.periodo_largo",
       VENTAS_DEMASIADAS_ANULACIONES: "ventas.anulaciones.demasiadas",
+      VENTAS_DEMASIADAS_CORTESIAS: "ventas.cortesias.demasiadas",
       VENTAS_DEUDA_CAMBIO: "ventas.error.deuda_cambio",
       VENTAS_VENTA_COMPENSADA: "ventas.error.venta_compensada",
       VENTAS_COMPENSAR_SIN_FACTURA: "ventas.error.compensar_sin_factura",
@@ -35,6 +36,7 @@ describe("códigos públicos de ventas", () => {
       VENTAS_COMPENSAR_FACTURA_ANULADA: "ventas.error.compensar_factura_anulada",
       VENTAS_FACTURAR_SIN_COBRAR_SIN_PERMISO: "ventas.error.facturar_sin_cobrar_sin_permiso",
       VENTAS_COBRO_EN_FACTURA_CARGADA: "ventas.error.cobro_en_factura_cargada",
+      VENTAS_SIN_PERMISO_DE_CORTESIA: "error.sin_permiso_con_nombre",
       VENTAS_CUENTA_MOSTRADA_CON_IMPORTE: "ventas.error.cuenta_mostrada_con_importe",
     });
     // Nombra el permiso con el mismo nombre que se ve en «Roles».

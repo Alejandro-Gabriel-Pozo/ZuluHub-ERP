@@ -182,3 +182,7 @@ export const RUTA_DE_TOLERANCIAS = `${RUTA_DE_DIFERENCIAS}/tolerancias`;
 /** La ficha de un proveedor (donde se declaran o se piden sus puntos de venta). */
 export const rutaDelProveedor = (proveedorId: string): string =>
   `${RUTA_DE_COMPRAS}/proveedores/${encodeURIComponent(proveedorId)}`;
+
+/** El mismo formulario de pedir el pago, para reemplazar un pedido frenado por un pago (DEC-COM-282). */
+export const rutaParaActualizarElPedido = (proveedorId: string, pedidoId: string): string =>
+  `${rutaDePedirElPago(proveedorId)}?actualiza=${encodeURIComponent(pedidoId)}`;

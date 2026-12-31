@@ -226,4 +226,38 @@ describe("con letra grande en un celular de 360 px", () => {
       }
     },
   );
+
+  it("en 360 con letra de 28: el nombre no se achica letra por letra (el importe baja de renglón) y un email largo no corre la pantalla", async () => {
+    await page.viewport(360, 800);
+    document.documentElement.style.fontSize = "28px";
+    try {
+      await render(
+        <GrupoDeOpciones
+          dato="eleccion-de-opcion-de-venta"
+          nombre="Leche"
+          opciones={[
+            { id: "a", etiqueta: "Leche de almendras", nota: "+ $ 1.600,00" },
+            { id: "b", etiqueta: "a.largo.de.verdad.para.probar@ejemplo.test" },
+          ]}
+          valor={[]}
+          alCambiar={() => undefined}
+          varias={false}
+        />,
+      );
+      expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(360);
+      const nombre = page.getByText("Leche de almendras").element().getBoundingClientRect();
+      // Ocho letras de referencia entran: lo que se cortaba quedaba en 27 px de ancho y 588 de alto.
+      expect(nombre.width).toBeGreaterThanOrEqual(150);
+      expect(nombre.height).toBeLessThan(nombre.width);
+      const email = page
+        .getByText(/ejemplo\.test/)
+        .element()
+        .getBoundingClientRect();
+      expect(email.right).toBeLessThanOrEqual(360);
+      expect(email.width).toBeGreaterThanOrEqual(150);
+    } finally {
+      document.documentElement.style.fontSize = "";
+      await page.viewport(390, 844);
+    }
+  });
 });

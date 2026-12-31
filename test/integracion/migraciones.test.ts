@@ -242,6 +242,7 @@ describe.skipIf(base === null)("migraciones", () => {
         "0260_anulacion_posterior.sql",
         "0261_precuenta_y_cuenta_mostrada.sql",
         "0267_corregir_medio_con_la_jornada_abierta.sql",
+        "0270_dar_cortesias.sql",
         "0271_anular_consumo_de_habitacion.sql",
         "0275_ticket_en_una_sola_factura.sql",
         "0276_cargo_de_factura_de_estadia_a_cuenta.sql",
@@ -263,6 +264,7 @@ describe.skipIf(base === null)("migraciones", () => {
         "0311_pago_de_la_estadia.sql",
         "0312_resolucion_de_sena.sql",
         "0313_politica_de_cancelacion.sql",
+        "0314_bloqueo_con_reservas.sql",
         "0322_interruptor_de_empresa.sql",
         "0330_pedir_de_nuevo_lo_de_un_pedido_cerrado.sql",
         "0332_iva_impreso.sql",
@@ -273,6 +275,7 @@ describe.skipIf(base === null)("migraciones", () => {
         "0342_anular_con_producto_oculto.sql",
         "0343_ventas_sin_descontar.sql",
         "0360_carga_por_script_sin_autor.sql",
+        "0362_claves_de_interruptor_de_caja_y_facturacion.sql",
       ]);
       const segunda = await aplicarMigraciones(aparte.base.dueno, CARPETA_REAL);
       expect(segunda).toEqual({
@@ -496,6 +499,7 @@ describe.skipIf(base === null)("migraciones", () => {
           "0260_anulacion_posterior.sql",
           "0261_precuenta_y_cuenta_mostrada.sql",
           "0267_corregir_medio_con_la_jornada_abierta.sql",
+          "0270_dar_cortesias.sql",
           "0271_anular_consumo_de_habitacion.sql",
           "0275_ticket_en_una_sola_factura.sql",
           "0276_cargo_de_factura_de_estadia_a_cuenta.sql",
@@ -517,6 +521,7 @@ describe.skipIf(base === null)("migraciones", () => {
           "0311_pago_de_la_estadia.sql",
           "0312_resolucion_de_sena.sql",
           "0313_politica_de_cancelacion.sql",
+          "0314_bloqueo_con_reservas.sql",
           "0322_interruptor_de_empresa.sql",
           "0330_pedir_de_nuevo_lo_de_un_pedido_cerrado.sql",
           "0332_iva_impreso.sql",
@@ -527,6 +532,7 @@ describe.skipIf(base === null)("migraciones", () => {
           "0342_anular_con_producto_oculto.sql",
           "0343_ventas_sin_descontar.sql",
           "0360_carga_por_script_sin_autor.sql",
+          "0362_claves_de_interruptor_de_caja_y_facturacion.sql",
         ],
       });
     } finally {
@@ -857,6 +863,7 @@ describe.skipIf(base === null)("migraciones", () => {
         "0260_anulacion_posterior.sql",
         "0261_precuenta_y_cuenta_mostrada.sql",
         "0267_corregir_medio_con_la_jornada_abierta.sql",
+        "0270_dar_cortesias.sql",
         "0271_anular_consumo_de_habitacion.sql",
         "0275_ticket_en_una_sola_factura.sql",
         "0276_cargo_de_factura_de_estadia_a_cuenta.sql",
@@ -878,6 +885,7 @@ describe.skipIf(base === null)("migraciones", () => {
         "0311_pago_de_la_estadia.sql",
         "0312_resolucion_de_sena.sql",
         "0313_politica_de_cancelacion.sql",
+        "0314_bloqueo_con_reservas.sql",
         "0322_interruptor_de_empresa.sql",
         "0330_pedir_de_nuevo_lo_de_un_pedido_cerrado.sql",
         "0332_iva_impreso.sql",
@@ -888,6 +896,7 @@ describe.skipIf(base === null)("migraciones", () => {
         "0342_anular_con_producto_oculto.sql",
         "0343_ventas_sin_descontar.sql",
         "0360_carga_por_script_sin_autor.sql",
+        "0362_claves_de_interruptor_de_caja_y_facturacion.sql",
       ]);
     } finally {
       await aparte.destruir();

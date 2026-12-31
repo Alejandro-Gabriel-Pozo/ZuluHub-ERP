@@ -16,11 +16,16 @@ export const MODULO_DE_VENTAS = {
     "ventas.ver": { capacidad: null, efecto: "LECTURA" },
     // El informe de anulaciones (totales por persona): permiso aparte de `ventas.ver` (dueño, 25/12/2026).
     "informe_de_anulaciones.ver": { capacidad: null, efecto: "LECTURA" },
+    // Cortesías (vender algo a $ 0): darlas y ver su reporte, cada cosa con su permiso (DEC-VEN-182 y 192).
+    "cortesias.dar": { capacidad: null, efecto: "CREA_AMPLIA" },
+    "informe_de_cortesias.ver": { capacidad: null, efecto: "LECTURA" },
     "cuentas.abrir": { capacidad: null, efecto: "CREA_AMPLIA" },
     "cuentas.agregar_linea": { capacidad: null, efecto: "CREA_AMPLIA" },
     "cuentas.cerrar": { capacidad: null, efecto: "COMPLETA_CIERRA" },
     "cuentas.anular_linea": { capacidad: null, efecto: "COMPLETA_CIERRA" },
     "cuentas.anular": { capacidad: null, efecto: "COMPLETA_CIERRA" },
+    // Con la cuenta ya mostrada, sacar algo pide este permiso además (DEC-CAJ-182).
+    "cuentas.anular_mostrada": { capacidad: null, efecto: "COMPLETA_CIERRA" },
     "tickets.cobrar": { capacidad: null, efecto: "COMPLETA_CIERRA" },
     "tickets.corregir": { capacidad: null, efecto: "COMPLETA_CIERRA" },
     // El servicio de la sucursal (0119; dueño 30/11/2026): abrirlo y cerrarlo lo hacen los tres roles, y los tres lo ven (SUPUESTO (DEC-VEN-009): el nombre de las acciones y que vivan en ventas).

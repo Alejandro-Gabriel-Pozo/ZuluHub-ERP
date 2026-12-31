@@ -87,6 +87,15 @@ describe.skipIf(base === null)("cambiar cómo se vende un producto desde la web"
     expect(await auditorias(e)).toBe(2);
   });
 
+  it("limitado a sus sucursales: no cambia la forma de venta y se dice por qué", async () => {
+    const e = await c.escenario();
+    const id = await producto(e);
+    expect(codigoDe(await cambiar(e.administradorDeUnaSucursal, id, [2]))).toBe(
+      "CATALOGO_NECESITA_TODAS_LAS_SUCURSALES",
+    );
+    expect(await forma(id)).toMatchObject({ porciones_ofrecidas: [], version: 1 });
+  });
+
   it("una lista vacía vuelve a «por unidad» (paso 1) y no pide la perilla", async () => {
     const e = await c.escenario();
     const a = await producto(e);

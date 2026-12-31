@@ -448,7 +448,7 @@ describe.skipIf(base === null)("clasificación comercial de la web", () => {
           nombre: "No",
         }),
       ),
-    ).toBe(GENERICO);
+    ).toBe("CATALOGO_NECESITA_TODAS_LAS_SUCURSALES");
     expect(
       codigoDe(
         await crearUnNodoDeClasificacion(d, e.administrador, {
@@ -690,7 +690,7 @@ describe.skipIf(base === null)("clasificación comercial de la web", () => {
             nodoId: dep,
           }),
         ),
-      ).toBe(GENERICO);
+      ).toBe("CATALOGO_NECESITA_TODAS_LAS_SUCURSALES");
       expect(await vinculos(producto)).toEqual([]);
     });
   });
