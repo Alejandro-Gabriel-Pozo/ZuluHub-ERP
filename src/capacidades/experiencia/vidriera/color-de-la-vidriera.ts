@@ -28,7 +28,7 @@ export const PALETAS_DE_LA_CARTA = [
 
 /**
  * El color con que se arma el tema de una carta que eligió cara pero ningún color (ni propio ni de la empresa): el primero de las paletas, el azul de la maqueta `carta.html` (`PAL.azul`).
- * Sale de la lista de arriba (una regla, un lugar): `color-de-la-carta.test.ts` falla si el azul se vuelve a escribir en otro archivo.
+ * Sale de la lista de arriba (una regla, un lugar): `color-de-la-vidriera.test.ts` falla si el azul se vuelve a escribir en otro archivo.
  */
 export const COLOR_POR_DEFECTO_DE_LA_CARTA: string = PALETAS_DE_LA_CARTA[0].hex;
 

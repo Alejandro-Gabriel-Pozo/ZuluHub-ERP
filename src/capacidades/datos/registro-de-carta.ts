@@ -107,7 +107,7 @@ export const DATOS_DE_CARTA = {
     requiere: REQUIERE_VIDRIERA,
   },
   "color-de-la-carta": {
-    ficha: "src/capacidades/experiencia/vidriera/color-de-la-carta.ts",
+    ficha: "src/capacidades/experiencia/vidriera/color-de-la-vidriera.ts",
     propositos: [
       {
         para: "Color propio de la carta en línea: una de las seis paletas u otro color con la forma #rrggbb; sin elegir usa lo de la empresa. El contraste mínimo de 7:1 lo asegura el sistema al mostrarla.",
@@ -155,7 +155,7 @@ export const DATOS_DE_CARTA = {
     requiere: REQUIERE_VIDRIERA,
   },
   "instagram-de-la-carta": {
-    ficha: "src/primitivas/texto/redes-de-carta.ts",
+    ficha: "src/primitivas/texto/redes-de-la-vidriera.ts",
     propositos: [
       {
         para: "Enlace de Instagram de la carta: una dirección https de instagram.com; el ícono de la carta aparece solo si hay enlace.",
@@ -167,7 +167,7 @@ export const DATOS_DE_CARTA = {
     requiere: REQUIERE_VIDRIERA,
   },
   "whatsapp-de-la-carta": {
-    ficha: "src/primitivas/texto/redes-de-carta.ts",
+    ficha: "src/primitivas/texto/redes-de-la-vidriera.ts",
     propositos: [
       {
         para: "Número de WhatsApp de la carta, de 8 a 15 dígitos con código de país; con él la carta arma el enlace de wa.me, y el ícono aparece solo si hay número.",
@@ -179,7 +179,7 @@ export const DATOS_DE_CARTA = {
     requiere: REQUIERE_VIDRIERA,
   },
   "ubicacion-de-la-carta": {
-    ficha: "src/primitivas/texto/redes-de-carta.ts",
+    ficha: "src/primitivas/texto/redes-de-la-vidriera.ts",
     propositos: [
       {
         para: "Enlace a la ubicación de la carta en Google Maps (una dirección https de maps.app.goo.gl, goo.gl/maps, google.com/maps o maps.google.com); el ícono aparece solo si hay enlace.",
@@ -191,7 +191,7 @@ export const DATOS_DE_CARTA = {
     requiere: REQUIERE_VIDRIERA,
   },
   "facebook-de-la-carta": {
-    ficha: "src/primitivas/texto/redes-de-carta.ts",
+    ficha: "src/primitivas/texto/redes-de-la-vidriera.ts",
     propositos: [
       {
         para: "Enlace de Facebook de la carta: una dirección https de facebook.com o fb.com; el ícono aparece solo si hay enlace.",

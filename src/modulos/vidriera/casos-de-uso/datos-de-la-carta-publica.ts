@@ -20,7 +20,10 @@ import {
   rubroDeCartaDesdeTexto,
 } from "../../../primitivas/texto/datos-de-carta-publica";
 import { nombreDeDireccionDesdeTexto } from "../../../primitivas/texto/nombre-de-direccion-de-carta";
-import { redDeCartaDesdeTexto, type RedDeCarta } from "../../../primitivas/texto/redes-de-carta";
+import {
+  redDeCartaDesdeTexto,
+  type RedDeCarta,
+} from "../../../primitivas/texto/redes-de-la-vidriera";
 import type {
   CartaPublica,
   ErrorDeCatalogo,

@@ -1,6 +1,6 @@
 import type { PortalPublicado } from "../../../puertos/portal-publico";
 import { rutaDelLogoServido } from "../vidriera/logo-publico";
-import { colorDeLaCarta, type TextoSobreColor } from "../vidriera/color-de-la-carta";
+import { colorDeLaCarta, type TextoSobreColor } from "../vidriera/color-de-la-vidriera";
 import { rutaPublicaDeLaCarta } from "../vidriera/ruta-publica";
 
 /**

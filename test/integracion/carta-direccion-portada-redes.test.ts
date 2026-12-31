@@ -12,7 +12,7 @@ import {
   REDES_DE_CARTA,
   redDeCartaDesdeTexto,
   type RedDeCarta,
-} from "../../src/primitivas/texto/redes-de-carta";
+} from "../../src/primitivas/texto/redes-de-la-vidriera";
 import { deLaEmpresa, deLaMarca } from "../utilidades/alcance-del-host";
 import { cartaDeBase, cuentaDeImagenDeBase } from "./carta-publica-apoyo";
 import { MARCA_DEL_HOST, adaptadorReal, montarEnsayo } from "./carta-publica-lectura-apoyo";
