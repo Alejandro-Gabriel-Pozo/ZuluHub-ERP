@@ -95,6 +95,7 @@ describe("apps/web/servidor/composicion.ts", () => {
       "consultasDePresupuestos",
       "consultasDeProduccion",
       "consultasDeReservas",
+      "consultasDeRevision",
       "consultasDeSalon",
       "consultasDeServicio",
       "consultasDeSesion",

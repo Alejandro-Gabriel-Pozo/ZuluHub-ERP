@@ -27,6 +27,10 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/caja"
     },
+    "caja.declararConteo": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/caja"
+    },
     "caja.cancelarCierre": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/caja"
@@ -2426,6 +2430,14 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/stock/valorizado"
     },
+    "stock.exportarExistenciasDeStock": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/stock/valorizado"
+    },
+    "stock.exportarMovimientosDeStock": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/stock/movimientos"
+    },
     "stock.fichaDeCocina": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/catalogo/recetas"
@@ -2980,6 +2992,10 @@
       "motivo": "CVC-3c-1 entrega la lectura del tope de consumidor final; la pantalla de carga no avisa antes de guardar (DEC-CVC-047): el servidor rechaza al guardar.",
       "tramo": "CVC-3c-3: aviso del tope de consumidor final en la pantalla de carga (hoy sin aviso: DEC-CVC-047).",
       "vence": "2027-03-05"
+    },
+    "revision.paraRevisar": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/para-revisar"
     },
     "reservas.cambiarCapacidadDelTipo": {
       "estado": "CON_PANTALLA",

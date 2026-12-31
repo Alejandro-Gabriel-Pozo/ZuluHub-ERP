@@ -421,7 +421,7 @@ describe("el catálogo de textos: lo que tiene que traer hoy", () => {
     // El ajuste de saldo con un reintegro vigente (DEC-COM-297).
     // «Repartir por» y «Neto a repartir» del gasto en rubros (DEC-COM-296) y el aviso del rubro en cero.
     // Reintegro mayor que lo que queda del saldo a favor (DEC-COM-297).
-    expect(Object.keys(de("compras"))).toHaveLength(509);
+    expect(Object.keys(de("compras"))).toHaveLength(512);
     expect(de("clientes")).toMatchObject({
       "clientes.lista.clientes_y_proveedores": "Clientes y proveedores",
       "clientes.error.cuit_invalido": "El CUIT no es válido",
@@ -519,6 +519,9 @@ describe("el catálogo de textos: lo que tiene que traer hoy", () => {
           .map((c) => [c, CATALOGO_DE_TEXTOS[c].porDefecto]),
       ),
     ).toEqual({
+      "stock.error.exportacion_demasiado_grande":
+        "Hay demasiadas filas para un solo archivo: elegí un período más corto.",
+      "stock.error.exportacion_periodo_largo": "El período puede tener hasta 12 meses.",
       "stock.pantalla.stock": "Stock",
       "stock.pantalla.existencias": "Existencias",
       "stock.pantalla.movimientos": "Movimientos",

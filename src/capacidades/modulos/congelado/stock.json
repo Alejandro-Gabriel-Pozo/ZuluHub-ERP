@@ -22,6 +22,10 @@
       "capacidad": null,
       "efecto": "LECTURA"
     },
+    "stock.exportar": {
+      "capacidad": null,
+      "efecto": "LECTURA"
+    },
     "stock.registrar_entrada": {
       "capacidad": null,
       "efecto": "CREA_AMPLIA"

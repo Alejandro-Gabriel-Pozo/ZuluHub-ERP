@@ -154,6 +154,8 @@ const CODIGO_DE_ERROR_PROPIO: Readonly<Record<ErrorPropio, CodigoDeCaja | Codigo
   SESION_EN_CIERRE: "CAJA_ACCION_NO_PERMITIDA",
   SERVICIO_ABIERTO: "CAJA_SERVICIO_ABIERTO",
   FALTA_EXPLICAR_LA_DIFERENCIA: "CAJA_FALTA_EXPLICAR_LA_DIFERENCIA",
+  FALTA_CONFIRMAR_EL_CONTEO: "CAJA_FALTA_CONFIRMAR_EL_CONTEO",
+  CONTEO_CAMBIO: "CAJA_CONTEO_CAMBIO",
   MOTIVO_INVALIDO: "CAJA_ACCION_NO_PERMITIDA",
   CONFORME_NO_ADMITIDO_EN_EFECTIVO: "CAJA_ACCION_NO_PERMITIDA",
   CONTEO_DE_EFECTIVO_FALTANTE: "CAJA_ACCION_NO_PERMITIDA",
@@ -284,10 +286,11 @@ export function traducirErrorDeCaja(error: unknown): unknown {
     (error as { codigo?: unknown }).codigo === "CONTROL_REQUIERE_CONFIRMACION" &&
     (error as { control?: unknown }).control === CONTROL_DE_EFECTIVO_NEGATIVO
   ) {
-    return {
-      codigo: "CAJA_EFECTIVO_NEGATIVO_AVISA" satisfies CodigoDeCaja,
-      parametros: (error as { parametros?: unknown }).parametros,
-    };
+    const { parametros } = error as { parametros?: unknown };
+    // Conteo ciego: sin el importe, que dejaría deducir lo esperado.
+    return parametros === undefined
+      ? { codigo: "CAJA_EFECTIVO_NEGATIVO_A_CIEGAS" satisfies CodigoDeCaja }
+      : { codigo: "CAJA_EFECTIVO_NEGATIVO_AVISA" satisfies CodigoDeCaja, parametros };
   }
   if (
     typeof error === "object" &&

@@ -12,6 +12,7 @@ import {
   entradaDeAnulacionDeIngreso,
   entradaDeDevolucionDeIngreso,
   entradaDeCierreDeCaja,
+  entradaDeDeclaracionDeConteo,
   entradaDeIngresoDeDinero,
   entradaDeMovimientoDeCaja,
   entradaDeSalidaDeDinero,
@@ -43,6 +44,7 @@ export type DependenciasDeSesionDeCajaWeb = Readonly<{
     | "iniciarCierre"
     | "cancelarCierre"
     | "anotarConteo"
+    | "declararConteo"
     | "cerrarSesion"
     | "registrarMovimientoManual"
     | "registrarSalidaDeDinero"
@@ -150,6 +152,35 @@ export function anotarElConteoDeCaja(
   );
 }
 
+const lineaCerradaDe = (l: LineaCerradaParaLaPantalla): LineaCerradaParaLaPantalla => ({
+  medioDePagoId: l.medioDePagoId,
+  cuentaDeCobroId: l.cuentaDeCobroId,
+  esperado: l.esperado,
+  contado: l.contado,
+  conforme: l.conforme,
+  diferencia: l.diferencia,
+});
+
+/** «Confirmar conteo» (conteo ciego): anota lo contado y devuelve recién entonces lo esperado y la diferencia. */
+export function confirmarElConteoDeCaja(
+  d: DependenciasDeSesionDeCajaWeb,
+  contexto: ContextoOperativo,
+  crudo: unknown,
+): Promise<
+  Respuesta<Readonly<{ arqueo: readonly LineaCerradaParaLaPantalla[]; declaraciones: number }>>
+> {
+  return accionDeCaja(
+    d.respuesta,
+    crudo,
+    entradaDeDeclaracionDeConteo,
+    (entrada) => d.casosDeUso().declararConteo(contexto, entrada),
+    (salida) => ({
+      arqueo: salida.arqueo.map(lineaCerradaDe),
+      declaraciones: salida.declaraciones,
+    }),
+  );
+}
+
 /** Cierra la caja con el arqueo: el efectivo por billetes y monedas, los demás medios con su total o «conforme». Repetir el mismo cierre devuelve lo hecho (`yaEstabaCerrada`). */
 export function cerrarLaCaja(
   d: DependenciasDeSesionDeCajaWeb,
@@ -164,14 +195,7 @@ export function cerrarLaCaja(
     entradaDeCierreDeCaja,
     (entrada) => d.casosDeUso().cerrarSesion(contexto, entrada),
     (salida) => ({
-      arqueo: salida.arqueo.map((l) => ({
-        medioDePagoId: l.medioDePagoId,
-        cuentaDeCobroId: l.cuentaDeCobroId,
-        esperado: l.esperado,
-        contado: l.contado,
-        conforme: l.conforme,
-        diferencia: l.diferencia,
-      })),
+      arqueo: salida.arqueo.map(lineaCerradaDe),
       yaEstabaCerrada: salida.yaEstabaCerrada,
     }),
   );

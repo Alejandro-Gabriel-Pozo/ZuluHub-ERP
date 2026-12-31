@@ -1,0 +1,10 @@
+{
+  "id": "DEC-RES-158",
+  "fecha": "2026-12-31",
+  "quien": "padre",
+  "tipo": "DINERO",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "La penalidad retenida se factura con el renglón «Penalidad por cancelación» y la alícuota que elige quien factura; con nota de crédito total vuelve a quedar por facturar.",
+  "que_cambia": "SUPUESTO texto fiscal, alícuota y avisos. Antes de la primera factura real: ¿qué dice el renglón si la retención viene de «No se presentó»? Para la hoja y el contador.",
+  "donde": "src/composicion/factura-de-retencion.ts; migración 0323; A-94 punto 12."
+}

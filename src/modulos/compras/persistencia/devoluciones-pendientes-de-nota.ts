@@ -18,6 +18,8 @@ export interface RepositorioDeLaNotaPendiente {
   ): Promise<void>;
   /** ¿Una nota VIGENTE la cubre? (si la nota se anula, deja de cubrirla). */
   cubiertaPorNotaVigente(empresa: EmpresaId, devolucionId: string): Promise<boolean>;
+  /** La factura de la nota vigente que la cubre, para llevar hasta la nota que hay que anular; `null` si no la cubre ninguna. */
+  facturaDeLaNotaQueCubre(empresa: EmpresaId, devolucionId: string): Promise<string | null>;
   /** Las pendientes de nota de un proveedor, de la más vieja a la más nueva, dentro de las sucursales dadas (hasta `limite`). */
   pendientesDeNota(
     empresa: EmpresaId,
@@ -57,6 +59,20 @@ export function metodosDeLaNotaPendiente(db: Kysely<ComprasDb>): RepositorioDeLa
         .limit(1)
         .executeTakeFirst();
       return fila !== undefined;
+    },
+    async facturaDeLaNotaQueCubre(empresa, devolucionId) {
+      const fila = await db
+        .selectFrom("devolucion_cubierta_por_nota as c")
+        .innerJoin("comprobante_de_proveedor as n", (j) =>
+          j.onRef("n.id", "=", "c.nota_id").onRef("n.empresa_id", "=", "c.empresa_id"),
+        )
+        .select("n.comprobante_asociado_id as factura_id")
+        .where("c.empresa_id", "=", empresa)
+        .where("c.devolucion_id", "=", devolucionId)
+        .where("n.estado", "=", "REGISTRADO")
+        .limit(1)
+        .executeTakeFirst();
+      return fila?.factura_id ?? null;
     },
     async pendientesDeNota(empresa, filtro) {
       if (!esUuid(filtro.proveedorId)) return [];

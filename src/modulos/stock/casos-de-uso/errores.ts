@@ -29,6 +29,11 @@ export type ErrorDeStock =
   | EmpresaNoOpera
   | ErrorDePersistencia
   | "IDENTIFICADOR_INVALIDO"
+  // exportaciones a Excel
+  | "PERIODO_DE_EXPORTACION_INVALIDO"
+  | "PERIODO_DE_EXPORTACION_AL_REVES"
+  | "PERIODO_DE_EXPORTACION_DEMASIADO_LARGO"
+  | "EXPORTACION_DE_STOCK_DEMASIADO_GRANDE"
   | "ID_REUTILIZADO"
   | "CLAVE_REUTILIZADA"
   // depósitos
