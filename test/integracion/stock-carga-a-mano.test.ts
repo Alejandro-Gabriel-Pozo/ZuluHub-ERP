@@ -61,6 +61,35 @@ describe.skipIf(base === null)("stock: carga a mano con avisos", () => {
   const movimientosDe = (dep: string) =>
     c.contar("select count(*) as n from movimiento_de_stock where deposito_id = $1", [dep]);
 
+  /**
+   * La marca compara el `hecho_en` del renglón con el `registrado_en` que pone la BASE: si el corte cae entre los dos relojes, el resultado depende de la hora de la corrida. Acá los dos instantes se fijan a mano (el libro
+   * es inmutable: solo el dueño de la base de pruebas, con los disparadores apagados).
+   */
+  const fijarInstantes = async (movimientoId: string, registradoEn: string, hechoEn?: string) => {
+    await c.dueno.query("begin");
+    await c.dueno.query("set local session_replication_role = replica");
+    if (hechoEn !== undefined) {
+      await c.dueno.query(
+        "update renglon_de_movimiento set hecho_en = $2 where movimiento_id = $1",
+        [movimientoId, hechoEn],
+      );
+    }
+    await c.dueno.query("update movimiento_de_stock set registrado_en = $2 where id = $1", [
+      movimientoId,
+      registradoEn,
+    ]);
+    await c.dueno.query("commit");
+  };
+  const marcasConCorte = async (n: Nuevo, corte: string) => {
+    await c.dueno.query(
+      "update sucursal set hora_de_corte = $2 where id = (select sucursal_id from deposito where id = $1)",
+      [n.dep, corte],
+    );
+    return valorDe(await c.consultas.movimientosDelDeposito(n.quien, { depositoId: n.dep }))
+      .movimientos.map((m) => m.fechaPasada)
+      .sort();
+  };
+
   it("un día anterior avisa sin escribir; confirmado entra con ese día de negocio y la lista lo marca con las dos fechas", async () => {
     const n = await nuevo();
     expect(await entrar(n, { fecha: AYER_PASADO })).toEqual({
@@ -82,7 +111,7 @@ describe.skipIf(base === null)("stock: carga a mano con avisos", () => {
 
   it("el día de hoy no avisa; uno futuro, anterior al 2000 o mal escrito se rechaza sin escribir", async () => {
     const n = await nuevo();
-    valorDe(await entrar(n, { fecha: HOY }));
+    const deHoy = valorDe(await entrar(n, { fecha: HOY }));
     for (const fecha of [diaDe(new Date(AHORA.getTime() + 2 * DIA_EN_MS)), "1999-12-31"]) {
       expect(await entrar(n, { fecha }), fecha).toEqual({
         ok: false,
@@ -94,8 +123,9 @@ describe.skipIf(base === null)("stock: carga a mano con avisos", () => {
       error: "FECHA_PASADA_NO_ADMITIDA",
     });
     expect(await movimientosDe(n.dep)).toBe(1);
-    const lista = valorDe(await c.consultas.movimientosDelDeposito(n.quien, { depositoId: n.dep }));
-    expect(lista.movimientos.map((m) => m.fechaPasada)).toEqual([false]);
+    // `registrado_en` lo pone la base con su reloj: se fija al «ahora» de la prueba para que la marca no dependa de la hora de la corrida.
+    await fijarInstantes(deHoy.movimientoId, AHORA.toISOString());
+    expect(await marcasConCorte(n, "04:00")).toEqual([false]);
   });
 
   it("con un conteo aplicado desde ese día, el aviso dice su fecha; el conteo no cambia", async () => {
@@ -227,19 +257,22 @@ describe.skipIf(base === null)("stock: carga a mano con avisos", () => {
 
   it("cambiar el corte de la sucursal no marca como atrasado un movimiento normal ni le quita la marca al atrasado", async () => {
     const n = await nuevo();
-    valorDe(await entrar(n));
-    valorDe(await entrar(n, { fecha: AYER_PASADO, confirmaFechaPasada: true }));
-    const marcas = async () =>
-      valorDe(await c.consultas.movimientosDelDeposito(n.quien, { depositoId: n.dep }))
-        .movimientos.map((m) => m.fechaPasada)
-        .sort();
-    expect(await marcas()).toEqual([false, true]);
-    for (const corte of ["23:59", "00:00"]) {
-      await c.dueno.query(
-        "update sucursal set hora_de_corte = $2 where id = (select sucursal_id from deposito where id = $1)",
-        [n.dep, corte],
-      );
-      expect(await marcas(), corte).toEqual([false, true]);
+    const normal = valorDe(await entrar(n));
+    const atrasado = valorDe(await entrar(n, { fecha: AYER_PASADO, confirmaFechaPasada: true }));
+    // 23:58:59 de Argentina, a medio segundo del corte 23:59.
+    const registrado = "2026-11-19T02:58:59.500Z";
+    await fijarInstantes(normal.movimientoId, registrado, "2026-11-19T02:58:59.000Z");
+    await fijarInstantes(atrasado.movimientoId, registrado, "2026-11-16T02:58:59.000Z");
+    for (const corte of ["04:00", "23:59", "00:00"]) {
+      expect(await marcasConCorte(n, corte), corte).toEqual([false, true]);
     }
+  });
+
+  it("el corte de día decide la marca: hecho a las 23:30 y registrado a las 00:30 es atrasado con corte 00:00 y no con corte 04:00", async () => {
+    const n = await nuevo();
+    const r = valorDe(await entrar(n));
+    await fijarInstantes(r.movimientoId, "2026-11-19T03:30:00.000Z", "2026-11-19T02:30:00.000Z");
+    expect(await marcasConCorte(n, "00:00")).toEqual([true]);
+    expect(await marcasConCorte(n, "04:00")).toEqual([false]);
   });
 });
