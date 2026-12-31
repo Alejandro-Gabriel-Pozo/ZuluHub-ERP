@@ -6,6 +6,7 @@ import { comoEmpresa, crearBaseAparte, crearEmpresaActiva, crearEntornoDePrueba 
 import { grupoDeBase, productoDeBase } from "./catalogo-apoyo";
 import type { BaseDePruebas } from "./global";
 import { SesionDePrueba } from "./sesiones";
+import { revertirElRenombre } from "./renombre-de-vidriera-apoyo";
 
 /**
  * 0127 (la marca «aparece en la guía» del grupo) contra una base real: nace en false, un grupo de tamaño (VARIANTE) nunca se marca (el CHECK, por el dueño y por la app, al
@@ -222,6 +223,7 @@ describe.skipIf(base === null)("migración 0127: grupo en la guía de la carta",
       ]);
       const c = new pg.Client({ connectionString: propia.base.dueno });
       await c.connect();
+      await revertirElRenombre(c);
       try {
         const registro = () =>
           c

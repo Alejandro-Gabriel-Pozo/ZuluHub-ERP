@@ -12,6 +12,7 @@ import {
   LARGO_MAXIMO_DE_LA_DESCRIPCION_DE_OPCION,
   descripcionDeOpcionDesdeTexto,
 } from "../../src/primitivas/texto/descripcion-de-opcion";
+import { revertirElRenombre } from "./renombre-de-vidriera-apoyo";
 
 /**
  * 0126 (ficha de opción por empresa) contra una base real: forma y privilegios, la lectura pública por columna, aislamiento entre empresas, la ficha única por (grupo, nombre),
@@ -469,6 +470,7 @@ describe.skipIf(base === null)("migración 0126: ficha de opción", () => {
       const migracion = await readFile(join(migraciones, "0126_ficha_de_opcion.sql"), "utf8");
       const c = new pg.Client({ connectionString: propia.base.dueno });
       await c.connect();
+      await revertirElRenombre(c);
       try {
         const registro = () =>
           c

@@ -22,6 +22,7 @@ import { crearBaseAparte } from "./entorno";
 import type { BaseDePruebas } from "./global";
 import { sufijoUnico } from "./unicos";
 import { crearMarca, crearMundoDeMarca, marcaPrincipal } from "./marcas-apoyo";
+import { revertirElRenombre } from "./renombre-de-vidriera-apoyo";
 
 /**
  * 0123 (nombre de la dirección), 0124 (portada) y 0125 (redes) de la carta contra una base real y por los casos de uso de verdad: el espejo de las reglas con el código, los permisos por columna, el disparador
@@ -693,6 +694,7 @@ describe.skipIf(base === null)(
         const otra = await crearBaseAparte(base as BaseDePruebas);
         const cl = new pg.Client({ connectionString: otra.base.dueno });
         await cl.connect();
+        await revertirElRenombre(cl);
         try {
           const correr = async (archivo: string) => {
             const script = await readFile(archivo, "utf8");
@@ -708,7 +710,7 @@ describe.skipIf(base === null)(
           const existeColumna = async (columna: string) =>
             (
               await cl.query(
-                "select 1 from information_schema.columns where table_name = 'vidriera_publica' and column_name = $1",
+                "select 1 from information_schema.columns where table_name = 'carta_publica' and column_name = $1",
                 [columna],
               )
             ).rowCount === 1;
@@ -724,22 +726,22 @@ describe.skipIf(base === null)(
               reversion: "0125_revertir_redes_de_la_carta.sql",
               migracion: "0125_redes_de_la_carta.sql",
               columna: "red_instagram",
-              cargar: "update vidriera_publica set red_whatsapp = '5492991234567' where id = $1",
-              descargar: "update vidriera_publica set red_whatsapp = null where id = $1",
+              cargar: "update carta_publica set red_whatsapp = '5492991234567' where id = $1",
+              descargar: "update carta_publica set red_whatsapp = null where id = $1",
             },
             {
               reversion: "0124_revertir_portada_de_la_carta.sql",
               migracion: "0124_portada_de_la_carta.sql",
               columna: "portada_cuenta",
-              cargar: `update vidriera_publica set portada_proveedor = 'CLOUDINARY', portada_cuenta = '${PORTADA.cuenta}', portada_id_publico = 'p/x', portada_version = '1', portada_extension = 'jpg' where id = $1`,
-              descargar: `update vidriera_publica set portada_proveedor = null, portada_cuenta = null, portada_id_publico = null, portada_version = null, portada_extension = null where id = $1`,
+              cargar: `update carta_publica set portada_proveedor = 'CLOUDINARY', portada_cuenta = '${PORTADA.cuenta}', portada_id_publico = 'p/x', portada_version = '1', portada_extension = 'jpg' where id = $1`,
+              descargar: `update carta_publica set portada_proveedor = null, portada_cuenta = null, portada_id_publico = null, portada_version = null, portada_extension = null where id = $1`,
             },
             {
               reversion: "0123_revertir_nombre_de_direccion_de_la_carta.sql",
               migracion: "0123_nombre_de_direccion_de_la_carta.sql",
               columna: "nombre_de_direccion",
-              cargar: "update vidriera_publica set nombre_de_direccion = 'mi-casa' where id = $1",
-              descargar: "update vidriera_publica set nombre_de_direccion = null where id = $1",
+              cargar: "update carta_publica set nombre_de_direccion = 'mi-casa' where id = $1",
+              descargar: "update carta_publica set nombre_de_direccion = null where id = $1",
             },
           ];
           for (const caso of casos) {
@@ -760,8 +762,8 @@ describe.skipIf(base === null)(
           for (const objeto of [
             "nombre_de_direccion_valido(text)",
             "red_de_carta_valida(text,text)",
-            "vidriera_publica_fijar_marca()",
-            "vidriera_publica_portada_declarada()",
+            "carta_publica_fijar_marca()",
+            "carta_publica_portada_declarada()",
           ])
             expect(
               (
@@ -774,7 +776,7 @@ describe.skipIf(base === null)(
           expect(
             (
               await cl.query(
-                "select 1 from pg_policies where policyname = 'vidriera_publica_publico_leer_por_nombre'",
+                "select 1 from pg_policies where policyname = 'carta_publica_publico_leer_por_nombre'",
               )
             ).rowCount,
           ).toBe(0);
@@ -795,12 +797,11 @@ describe.skipIf(base === null)(
           expect(await existeColumna("nombre_de_direccion")).toBe(true);
           expect(await existeColumna("portada_cuenta")).toBe(true);
           expect(await existeColumna("red_whatsapp")).toBe(true);
-          await cl.query(
-            "update vidriera_publica set nombre_de_direccion = 'mi-casa' where id = $1",
-            [id],
-          );
+          await cl.query("update carta_publica set nombre_de_direccion = 'mi-casa' where id = $1", [
+            id,
+          ]);
           const marca = await cl.query<{ m: string }>(
-            "select marca_id::text as m from vidriera_publica where id = $1",
+            "select marca_id::text as m from carta_publica where id = $1",
             [id],
           );
           expect(marca.rows[0]?.m).toBe(principal);

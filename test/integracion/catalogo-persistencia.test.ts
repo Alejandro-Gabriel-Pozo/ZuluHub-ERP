@@ -7,6 +7,7 @@ import {
   ERRORES_DE_CATALOGO_POR_RESTRICCION,
 } from "../../src/modulos/catalogo/publico";
 import type { BaseDePruebas } from "./global";
+import { nombreDesdeElRenombre } from "./renombre-de-vidriera-apoyo";
 
 /**
  * El esquema del catálogo (0025) contra lo que el código dice de él: las columnas de cada tabla, y que TODA restricción de la base (y cada
@@ -79,7 +80,7 @@ describe.skipIf(base === null)("catálogo: la persistencia contra el esquema rea
     );
     migraciones.push(medidas.split("-- C5 de 0181 + M4")[0] ?? "");
     const deDisparadores = migraciones.flatMap((sql) =>
-      [...sql.matchAll(/CONSTRAINT = '(\w+)'/g)].map((m) => m[1] as string),
+      [...sql.matchAll(/CONSTRAINT = '(\w+)'/g)].map((m) => nombreDesdeElRenombre(m[1] as string)),
     );
     expect(deDisparadores.length).toBeGreaterThan(20);
     const existentes = new Set([...rows.map((r) => r.nombre), ...deDisparadores]);

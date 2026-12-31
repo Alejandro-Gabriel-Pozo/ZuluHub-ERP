@@ -18,6 +18,7 @@ import { montarCatalogo, valorDe, type EscenarioDeCatalogo } from "./catalogo-ap
 import { agotadaEnElResultado, perdedorAceptable, repetirSiAgotada } from "./concurrencia-apoyo";
 import { crearBaseAparte } from "./entorno";
 import type { BaseDePruebas } from "./global";
+import { revertirElRenombre } from "./renombre-de-vidriera-apoyo";
 
 /**
  * 0077 (identidad de la carta: modelo, cara, color propio, logo por dirección externa y color de la empresa) contra una base real y por los casos de uso de verdad:
@@ -576,6 +577,7 @@ describe.skipIf(base === null)("identidad de la carta (0077)", () => {
       const otra = await crearBaseAparte(base as BaseDePruebas);
       const cl = new pg.Client({ connectionString: otra.base.dueno });
       await cl.connect();
+      await revertirElRenombre(cl);
       try {
         const script = await readFile(REVERSION, "utf8");
         const correr = async (confirmar = false) => {
@@ -595,7 +597,7 @@ describe.skipIf(base === null)("identidad de la carta (0077)", () => {
         const columnas = async () =>
           (
             await cl.query<{ n: number }>(
-              `select count(*)::int as n from information_schema.columns where table_name = 'vidriera_publica' and column_name in ('modelo', 'cara', 'color_propio', 'logo_proveedor')`,
+              `select count(*)::int as n from information_schema.columns where table_name = 'carta_publica' and column_name in ('modelo', 'cara', 'color_propio', 'logo_proveedor')`,
             )
           ).rows[0]?.n as number;
 
@@ -614,18 +616,18 @@ describe.skipIf(base === null)("identidad de la carta (0077)", () => {
           await import("./carta-publica-apoyo")
         ).empresaDeCarta((await import("./entorno")).crearEntornoDePrueba(otra.base, 3), cl);
         const { id } = await cartaDeBase(cl, e.empresa, e.s1);
-        await cl.query("update vidriera_publica set cara = 'NOCHE' where id = $1", [id]);
+        await cl.query("update carta_publica set cara = 'NOCHE' where id = $1", [id]);
         await expect(correr()).rejects.toMatchObject({ code: "55000" });
         expect(await columnas()).toBe(4);
-        expect(await existe("identidad_de_vidriera_de_empresa")).toBe(true);
+        expect(await existe("identidad_de_carta_empresa")).toBe(true);
         // Una sola cara cargada no es lo único que cuenta: el color de la empresa también frena.
-        await cl.query("update vidriera_publica set cara = null where id = $1", [id]);
+        await cl.query("update carta_publica set cara = null where id = $1", [id]);
         await cl.query(
-          "insert into identidad_de_vidriera_de_empresa (empresa_id, color_principal) values ($1, '#0e7490')",
+          "insert into identidad_de_carta_empresa (empresa_id, color_principal) values ($1, '#0e7490')",
           [e.empresa],
         );
         await expect(correr()).rejects.toMatchObject({ code: "55000" });
-        expect(await existe("identidad_de_vidriera_de_empresa")).toBe(true);
+        expect(await existe("identidad_de_carta_empresa")).toBe(true);
         // Confirmada la pérdida: se aplica (la tabla y las columnas se van), y repetirla no cambia nada.
         const registrada = async () =>
           (
@@ -638,7 +640,7 @@ describe.skipIf(base === null)("identidad de la carta (0077)", () => {
         await correr();
         // El registro de migraciones queda sin la fila: el ejecutor volvería a correrla.
         expect(await registrada()).toBe(0);
-        expect(await existe("identidad_de_vidriera_de_empresa")).toBe(false);
+        expect(await existe("identidad_de_carta_empresa")).toBe(false);
         expect(await columnas()).toBe(0);
         expect(
           (
@@ -655,11 +657,11 @@ describe.skipIf(base === null)("identidad de la carta (0077)", () => {
           await cl.query("commit");
         }
         expect(await columnas()).toBe(4);
-        expect(await existe("identidad_de_vidriera_de_empresa")).toBe(true);
+        expect(await existe("identidad_de_carta_empresa")).toBe(true);
         // La carta sigue ahí, intacta.
-        expect(
-          (await cl.query("select 1 from vidriera_publica where id = $1", [id])).rowCount,
-        ).toBe(1);
+        expect((await cl.query("select 1 from carta_publica where id = $1", [id])).rowCount).toBe(
+          1,
+        );
       } finally {
         await cl.end();
         await otra.destruir();

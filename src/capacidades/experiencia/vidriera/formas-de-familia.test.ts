@@ -13,7 +13,7 @@ describe("formas de mostrar una familia en la carta", () => {
       join(import.meta.dirname, "../../../../migraciones/0163_forma_de_la_familia_en_la_carta.sql"),
       "utf8",
     );
-    const check = /CONSTRAINT familia_forma_en_la_vidriera_ck CHECK \(([^;]*)\);/.exec(sql)?.[1];
+    const check = /CONSTRAINT familia_forma_en_la_carta_ck CHECK \(([^;]*)\);/.exec(sql)?.[1];
     expect(check).toBeDefined();
     const valores = [...(check ?? "").matchAll(/'([A-Z_]+)'/g)].map((m) => m[1]);
     expect(valores).toEqual([...FORMAS_DE_LA_FAMILIA_EN_LA_CARTA]);

@@ -6,6 +6,7 @@ import { montarCatalogo } from "./catalogo-apoyo";
 import { montarEnsayo, type Catalogo, type Ensayo } from "./carta-publica-lectura-apoyo";
 import { crearBaseAparte } from "./entorno";
 import type { BaseDePruebas } from "./global";
+import { revertirElRenombre } from "./renombre-de-vidriera-apoyo";
 
 /**
  * 0096 con las migraciones reales y el rol público REAL (RLS forzada): lo que el rol ve con la variable de la empresa y con la de la carta, que la variable muere con la transacción, que no se
@@ -147,11 +148,12 @@ describe.skipIf(base === null)(
       it("quita la política nueva, deja la vieja y la tabla como estaban, borra la fila de `migracion` y se puede repetir", async () => {
         const aparte = await crearBaseAparte(base as BaseDePruebas);
         const dueno = await conectar(aparte.base.dueno);
+        await revertirElRenombre(dueno);
         try {
           const politicas = async () =>
             (
               await dueno.query<{ policyname: string }>(
-                "select policyname from pg_policies where tablename = 'vidriera_publica' and 'pedernal_publico' = any(roles) order by 1",
+                "select policyname from pg_policies where tablename = 'carta_publica' and 'pedernal_publico' = any(roles) order by 1",
               )
             ).rows.map((r) => r.policyname);
           const filaDeMigracion = async () =>
@@ -161,8 +163,15 @@ describe.skipIf(base === null)(
               ])
             ).rowCount;
           const antes = await politicas();
-          expect(antes).toEqual(expect.arrayContaining([POLITICA_VIEJA, POLITICA_NUEVA]));
-          const comoAntesDeLaMigracion = antes.filter((p) => p !== POLITICA_NUEVA);
+          expect(antes).toEqual(
+            expect.arrayContaining([
+              POLITICA_VIEJA.replace("vidriera_publica", "carta_publica"),
+              POLITICA_NUEVA.replace("vidriera_publica", "carta_publica"),
+            ]),
+          );
+          const comoAntesDeLaMigracion = antes.filter(
+            (p) => p !== POLITICA_NUEVA.replace("vidriera_publica", "carta_publica"),
+          );
           expect(await filaDeMigracion()).toBe(1);
           const sql = await readFile(REVERSION, "utf8");
           for (const vez of [1, 2]) {
@@ -178,7 +187,7 @@ describe.skipIf(base === null)(
             expect(await filaDeMigracion(), `vuelta ${vez}`).toBe(0);
           }
           const rls = await dueno.query<{ relrowsecurity: boolean; relforcerowsecurity: boolean }>(
-            "select relrowsecurity, relforcerowsecurity from pg_class where relname = 'vidriera_publica'",
+            "select relrowsecurity, relforcerowsecurity from pg_class where relname = 'carta_publica'",
           );
           expect(rls.rows[0]).toEqual({ relrowsecurity: true, relforcerowsecurity: true });
         } finally {

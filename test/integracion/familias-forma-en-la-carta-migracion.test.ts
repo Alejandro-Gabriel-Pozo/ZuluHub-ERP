@@ -9,6 +9,7 @@ import type { BaseDePruebas } from "./global";
 import { CARPETA_DE_MIGRACIONES } from "./marcas-apoyo";
 import { SesionDePrueba } from "./sesiones";
 import { nombreUnico } from "./unicos";
+import { revertirElRenombre } from "./renombre-de-vidriera-apoyo";
 
 /**
  * 0163 (selector de cómo se muestra una familia en la carta) contra una base real, con base PROPIA (la reversión hace DDL). Solo AGREGA una columna opcional con su CHECK de valores cerrados y dos permisos de
@@ -133,6 +134,7 @@ describe.skipIf(base === null)("migración 0163: forma de la familia en la carta
     const f = await familia(empresa);
     await poner(empresa, f, "DESCRIPCION");
     await dueno.query("BEGIN");
+    await revertirElRenombre(dueno);
     try {
       await expect(dueno.query(sql.reversion)).rejects.toThrow(/con una forma elegida en la carta/);
     } finally {
@@ -145,16 +147,17 @@ describe.skipIf(base === null)("migración 0163: forma de la familia en la carta
     const limpia = await crearBaseAparte(base as BaseDePruebas);
     const otro = new pg.Client({ connectionString: limpia.base.dueno });
     await otro.connect();
+    await revertirElRenombre(otro);
     const columna = async () =>
       (
         await otro.query(
-          "select 1 from information_schema.columns where table_name = 'familia_de_producto' and column_name = 'forma_en_la_vidriera'",
+          "select 1 from information_schema.columns where table_name = 'familia_de_producto' and column_name = 'forma_en_la_carta'",
         )
       ).rowCount;
     const check = async () =>
       (
         await otro.query(
-          "select 1 from pg_constraint where conname = 'familia_forma_en_la_vidriera_ck'",
+          "select 1 from pg_constraint where conname = 'familia_forma_en_la_carta_ck'",
         )
       ).rowCount;
     try {

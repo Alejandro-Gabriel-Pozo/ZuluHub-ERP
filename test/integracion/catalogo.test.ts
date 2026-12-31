@@ -5117,11 +5117,6 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
 
     it("toda restricción única de una tabla con empresa_id la incluye (nada de detectar datos de otro cliente), salvo las excepciones explícitas vidriera_publica_codigo_uk, vidriera_publica_nombre_de_direccion_uk, emisor_cuit_uk, pedido_de_pago_token_uk, portal_de_empresa_codigo_uk y referencia_de_error_referencia_uk", async () => {
       expect(await unicasSinEmpresa(dueno)).toEqual([
-        // El código de una carta es la llave pública del QR: único en TODA la plataforma, o dos empresas tendrían el mismo QR (0043, carta real §3.2).
-        { tabla: "vidriera_publica", indice: "vidriera_publica_codigo_uk" },
-        // El nombre de la dirección de la carta es único por MARCA (la dueña del host compartido), no por empresa: dos empresas de la misma marca no pueden tener la misma dirección `https://<host>/<nombre>`
-        // (0123). Lo que revela un choque es que ese nombre ya está tomado, y un nombre tomado es una dirección pública: ver «la premisa de vidriera_publica_nombre_de_direccion_uk».
-        { tabla: "vidriera_publica", indice: "vidriera_publica_nombre_de_direccion_uk" },
         { tabla: "emisor", indice: "emisor_cuit_uk" }, // el CUIT del secundario es único en toda la instalación
         // El token de respuesta del pedido de pago es la llave con la que se reconoce el mail de respuesta: único en toda la plataforma, de 128 bits al azar (0196).
         { tabla: "pedido_de_pago", indice: "pedido_de_pago_token_uk" },
@@ -5129,6 +5124,11 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
         { tabla: "portal_de_empresa", indice: "portal_de_empresa_codigo_uk" },
         // La referencia de error la sortea el servidor y quien la escribe no puede leer la tabla (0007, P5).
         { tabla: "referencia_de_error", indice: "referencia_de_error_referencia_uk" },
+        // El código de una carta es la llave pública del QR: único en TODA la plataforma, o dos empresas tendrían el mismo QR (0043, carta real §3.2).
+        { tabla: "vidriera_publica", indice: "vidriera_publica_codigo_uk" },
+        // El nombre de la dirección de la carta es único por MARCA (la dueña del host compartido), no por empresa: dos empresas de la misma marca no pueden tener la misma dirección `https://<host>/<nombre>`
+        // (0123). Lo que revela un choque es que ese nombre ya está tomado, y un nombre tomado es una dirección pública: ver «la premisa de vidriera_publica_nombre_de_direccion_uk».
+        { tabla: "vidriera_publica", indice: "vidriera_publica_nombre_de_direccion_uk" },
       ]);
     });
 
@@ -5256,14 +5256,14 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           codigo text primary key, empresa_id uuid not null)`);
         await cliente.query(`create table producto_global (id uuid primary key, sku text unique)`);
         expect(await unicasSinEmpresa(cliente)).toEqual([
-          { tabla: "vidriera_publica", indice: "vidriera_publica_codigo_uk" }, // la excepción explícita de 0043
-          { tabla: "vidriera_publica", indice: "vidriera_publica_nombre_de_direccion_uk" }, // la excepción explícita de 0123
           { tabla: "emisor", indice: "emisor_cuit_uk" }, // la excepción explícita de 0006
           { tabla: "pedido_de_pago", indice: "pedido_de_pago_token_uk" }, // la excepción explícita de 0196
           { tabla: "portal_de_empresa", indice: "portal_de_empresa_codigo_uk" }, // la excepción explícita de 0078
           { tabla: "producto_clave_propia", indice: "producto_clave_propia_pkey" },
           { tabla: "producto_mala", indice: "producto_mala_sku_key" },
           { tabla: "referencia_de_error", indice: "referencia_de_error_referencia_uk" }, // la de 0007
+          { tabla: "vidriera_publica", indice: "vidriera_publica_codigo_uk" }, // la excepción explícita de 0043
+          { tabla: "vidriera_publica", indice: "vidriera_publica_nombre_de_direccion_uk" }, // la excepción explícita de 0123
         ]);
       } finally {
         await cliente.end();

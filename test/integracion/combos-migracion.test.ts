@@ -19,6 +19,7 @@ import {
   CODIGOS_DE_ALICUOTA,
 } from "../../src/modulos/fiscal/dominio/alicuota";
 import type { Intento, SesionDePrueba } from "./sesiones";
+import { revertirElRenombre } from "./renombre-de-vidriera-apoyo";
 
 /**
  * Migración 0181 (combos, E8): SQL directo con el rol de la aplicación sobre una base propia; cada caso corre en una transacción que se deshace (`conAppDe`) y fuerza
@@ -923,6 +924,7 @@ describe.skipIf(base === null)("migración 0181: combos (SQL directo)", () => {
       const aparte = await crearBaseAparte(base as NonNullable<typeof base>);
       const c = new pg.Client({ connectionString: aparte.base.dueno });
       await c.connect();
+      await revertirElRenombre(c);
       try {
         const con = await foto(c);
         const reversion = await readFile(join(CARPETA_DE_MIGRACIONES, REVERSION), "utf8");

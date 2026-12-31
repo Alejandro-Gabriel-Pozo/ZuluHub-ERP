@@ -12,6 +12,7 @@ import { crearBaseAparte } from "./entorno";
 import { acepta, check, clave, conAppDe, crearMundo, referencia, type Mundo } from "./fiscal-apoyo";
 import { CARPETA_DE_MIGRACIONES } from "./marcas-apoyo";
 import type { Intento, SesionDePrueba } from "./sesiones";
+import { revertirElRenombre } from "./renombre-de-vidriera-apoyo";
 
 /**
  * Migración 0190 (lugares con platos de varias secciones): SQL directo con el rol de la aplicación sobre una base propia; cada caso corre en una transacción que se
@@ -427,6 +428,7 @@ describe.skipIf(base === null)(
         const aparte = await crearBaseAparte(base as NonNullable<typeof base>);
         const c = new pg.Client({ connectionString: aparte.base.dueno });
         await c.connect();
+        await revertirElRenombre(c);
         try {
           const con = await foto(c);
           await c.query(await leer(REVERSION));

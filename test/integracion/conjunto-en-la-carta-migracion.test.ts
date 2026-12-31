@@ -7,6 +7,7 @@ import { productoDeBase } from "./catalogo-apoyo";
 import { comoEmpresa, crearBaseAparte, crearEmpresaActiva, crearEntornoDePrueba } from "./entorno";
 import { CARPETA_DE_MIGRACIONES } from "./marcas-apoyo";
 import { SesionDePrueba } from "./sesiones";
+import { revertirElRenombre, sqlDeLaReversionDelRenombre } from "./renombre-de-vidriera-apoyo";
 
 /**
  * 0212 (la tabla `conjunto_en_la_vidriera`, «Sale en la carta» de una promoción) contra una base real. Lo que esta prueba fija: solo un combo entra (el resto, 23514), la identidad de la fila no
@@ -229,9 +230,9 @@ describe.skipIf(base === null)("migración 0212: sale en la carta — la tabla y
   });
 
   it("la reversión FRENA si hay promociones con decisión de carta y no cambia nada", async () => {
-    await expect(corrida(dueno, sql.reversion)).rejects.toThrow(
-      /promociones con su decisión de carta: no se revierte/,
-    );
+    await expect(
+      corrida(dueno, (await sqlDeLaReversionDelRenombre()) + sql.reversion),
+    ).rejects.toThrow(/promociones con su decisión de carta: no se revierte/);
     expect(
       (
         await dueno.query(
@@ -245,10 +246,11 @@ describe.skipIf(base === null)("migración 0212: sale en la carta — la tabla y
     const limpia = await crearBaseAparte(base as BaseDePruebas);
     const otro = new pg.Client({ connectionString: limpia.base.dueno });
     await otro.connect();
+    await revertirElRenombre(otro);
     const tabla = async () =>
       (
         await otro.query(
-          "select 1 from information_schema.tables where table_name = 'conjunto_en_la_vidriera'",
+          "select 1 from information_schema.tables where table_name = 'conjunto_en_la_carta'",
         )
       ).rowCount;
     const politicas = async () =>

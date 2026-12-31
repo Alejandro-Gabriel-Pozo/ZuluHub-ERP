@@ -14,6 +14,7 @@ import {
 import { comoEmpresa, crearBaseAparte, crearEmpresaActiva, crearEntornoDePrueba } from "./entorno";
 import { CARPETA_DE_MIGRACIONES } from "./marcas-apoyo";
 import { SesionDePrueba } from "./sesiones";
+import { revertirElRenombre, sqlDeLaReversionDelRenombre } from "./renombre-de-vidriera-apoyo";
 
 /**
  * 0174 (la marca «fuera de la carta», «hoy no ofrecemos esto») contra una base real. Solo AGREGA una columna con valor por defecto `false` y sus privilegios por columna, y AMPLÍA la política del rol público de
@@ -193,6 +194,7 @@ describe.skipIf(base === null)(
       const ent = crearEntornoDePrueba(limpia.base, 2);
       try {
         const e = (await crearEmpresaActiva(ent)).empresa;
+        await revertirElRenombre(otro);
         await corrida(otro, sql.reversion);
         const oculto = await productoDeBase(otro, e, { nombre: "Ya oculto" });
         const visible = await productoDeBase(otro, e, { nombre: "Ya mostrado" });
@@ -209,14 +211,14 @@ describe.skipIf(base === null)(
         const leidas = await otro.query<{
           producto_id: string;
           oculto: boolean;
-          fuera_de_vidriera: boolean;
+          fuera_de_carta: boolean;
         }>(
-          "select producto_id, oculto, fuera_de_vidriera from disponibilidad_de_producto where empresa_id = $1",
+          "select producto_id, oculto, fuera_de_carta from disponibilidad_de_producto where empresa_id = $1",
           [e],
         );
         const porProducto = new Map(leidas.rows.map((r) => [r.producto_id, r]));
-        expect(porProducto.get(oculto)).toMatchObject({ oculto: true, fuera_de_vidriera: false });
-        expect(porProducto.get(visible)).toMatchObject({ oculto: false, fuera_de_vidriera: false });
+        expect(porProducto.get(oculto)).toMatchObject({ oculto: true, fuera_de_carta: false });
+        expect(porProducto.get(visible)).toMatchObject({ oculto: false, fuera_de_carta: false });
       } finally {
         await ent.cerrar();
         await otro.end();
@@ -285,9 +287,9 @@ describe.skipIf(base === null)(
         "insert into disponibilidad_de_producto (empresa_id, producto_id, sucursal_id, oculto, fuera_de_vidriera, actualizado_en) values ($1, $2, null, false, true, now())",
         [empresa, p],
       );
-      await expect(corrida(dueno, sql.reversion)).rejects.toThrow(
-        /productos fuera de la carta: no se revierte/,
-      );
+      await expect(
+        corrida(dueno, (await sqlDeLaReversionDelRenombre()) + sql.reversion),
+      ).rejects.toThrow(/productos fuera de la carta: no se revierte/);
       expect(await fila(p)).toEqual([{ oculto: false, fuera_de_vidriera: true }]);
     });
 
@@ -295,10 +297,11 @@ describe.skipIf(base === null)(
       const limpia = await crearBaseAparte(base as BaseDePruebas);
       const otro = new pg.Client({ connectionString: limpia.base.dueno });
       await otro.connect();
+      await revertirElRenombre(otro);
       const columna = async () =>
         (
           await otro.query(
-            "select 1 from information_schema.columns where table_name = 'disponibilidad_de_producto' and column_name = 'fuera_de_vidriera'",
+            "select 1 from information_schema.columns where table_name = 'disponibilidad_de_producto' and column_name = 'fuera_de_carta'",
           )
         ).rowCount;
       const politica = async () =>
@@ -309,17 +312,17 @@ describe.skipIf(base === null)(
         ).rows[0]?.qual ?? "";
       try {
         expect(await columna()).toBe(1);
-        expect(await politica()).toContain("fuera_de_vidriera");
+        expect(await politica()).toContain("fuera_de_carta");
         await corrida(otro, sql.reversion);
         expect(await columna()).toBe(0);
-        expect(await politica()).not.toContain("fuera_de_vidriera");
+        expect(await politica()).not.toContain("fuera_de_carta");
         expect(
           (await otro.query("select 1 from migracion where nombre = $1", [NOMBRE])).rowCount,
         ).toBe(0);
         await expect(corrida(otro, sql.reversion)).rejects.toThrow(/0174 no está aplicada/);
         await corrida(otro, sql.migracion);
         expect(await columna()).toBe(1);
-        expect(await politica()).toContain("fuera_de_vidriera");
+        expect(await politica()).toContain("fuera_de_carta");
         await expect(corrida(otro, sql.migracion)).rejects.toThrow(/la columna ya existe/);
       } finally {
         await otro.end();

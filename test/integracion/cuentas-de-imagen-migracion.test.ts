@@ -13,6 +13,7 @@ import {
 import { comoEmpresa, crearBaseAparte, crearEntornoDePrueba } from "./entorno";
 import type { BaseDePruebas } from "./global";
 import { SesionDePrueba, esperarBloqueo } from "./sesiones";
+import { revertirElRenombre } from "./renombre-de-vidriera-apoyo";
 
 /**
  * 0102 (cuentas de imagen declaradas por empresa) contra una base real y con los roles reales: la forma de la tabla, el aislamiento entre empresas (aplicación y rol
@@ -472,11 +473,12 @@ describe.skipIf(base === null)("migración 0102: cuentas de imagen declaradas", 
       await c.connect();
       try {
         await c.query("begin");
+        await revertirElRenombre(c);
         await c.query(guion);
         await c.query(guion);
         const { rows } = await c.query<{ tabla: string | null; fn: string | null }>(
           `select to_regclass('public.cuenta_de_imagen_declarada')::text as tabla,
-                  to_regprocedure('public.vidriera_publica_logo_declarado()')::text as fn`,
+                  to_regprocedure('public.carta_publica_logo_declarado()')::text as fn`,
         );
         expect(rows[0]).toEqual({ tabla: null, fn: null });
         await c.query("rollback");

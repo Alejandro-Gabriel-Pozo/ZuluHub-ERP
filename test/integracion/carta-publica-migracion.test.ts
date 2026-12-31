@@ -13,6 +13,7 @@ import {
   type EmpresaDeCarta,
 } from "./carta-publica-apoyo";
 import { productoDeBase } from "./catalogo-apoyo";
+import { revertirElRenombre } from "./renombre-de-vidriera-apoyo";
 
 /**
  * 0043 (carta pública y botón «Ocultar») contra una base real: la lista de permitidos ampliada (T0), la forma de las dos tablas, lo que impone la base aunque el
@@ -444,6 +445,11 @@ describe.skipIf(base === null)("migración 0043: carta pública y botón «Ocult
           where grantee = 'pedernal_publico' and table_schema = 'public' and table_name in ('vidriera_publica', 'disponibilidad_de_producto') order by 1, 2, 3`,
       );
       expect(rows.map((r) => `${r.tabla}.${r.columna}:${r.privilegio}`)).toEqual([
+        "disponibilidad_de_producto.empresa_id:SELECT",
+        "disponibilidad_de_producto.fuera_de_vidriera:SELECT", // 0174
+        "disponibilidad_de_producto.oculto:SELECT",
+        "disponibilidad_de_producto.producto_id:SELECT",
+        "disponibilidad_de_producto.sucursal_id:SELECT",
         "vidriera_publica.cara:SELECT", // 0077
         "vidriera_publica.codigo:SELECT",
         "vidriera_publica.color_propio:SELECT", // 0077
@@ -471,11 +477,6 @@ describe.skipIf(base === null)("migración 0043: carta pública y botón «Ocult
         "vidriera_publica.red_whatsapp:SELECT",
         "vidriera_publica.rubro:SELECT",
         "vidriera_publica.sucursal_id:SELECT",
-        "disponibilidad_de_producto.empresa_id:SELECT",
-        "disponibilidad_de_producto.fuera_de_vidriera:SELECT", // 0174
-        "disponibilidad_de_producto.oculto:SELECT",
-        "disponibilidad_de_producto.producto_id:SELECT",
-        "disponibilidad_de_producto.sucursal_id:SELECT",
       ]);
     });
   });
@@ -485,6 +486,7 @@ describe.skipIf(base === null)("migración 0043: carta pública y botón «Ocult
       const otra = await crearBaseAparte(base as BaseDePruebas);
       const c = new pg.Client({ connectionString: otra.base.dueno });
       await c.connect();
+      await revertirElRenombre(c);
       try {
         const sql = await readFile(REVERSION, "utf8");
         const correr = async (confirmar = false) => {
@@ -498,11 +500,9 @@ describe.skipIf(base === null)("migración 0043: carta pública y botón «Ocult
             throw e;
           }
         };
-        // Con 0044 aplicada, esta reversión falla por dependencia (las políticas del rol público miran `vidriera_publica`) y no cambia nada; se revierte 0044 primero.
+        // Con 0044 aplicada, esta reversión falla por dependencia (las políticas del rol público miran `carta_publica`) y no cambia nada; se revierte 0044 primero.
         await expect(correr()).rejects.toMatchObject({ code: "2BP01" });
-        expect(
-          (await c.query("select to_regclass('vidriera_publica') as t")).rows[0],
-        ).toBeDefined();
+        expect((await c.query("select to_regclass('carta_publica') as t")).rows[0]).toBeDefined();
         await c.query("begin");
         await c.query(await readFile(REVERSION_DE_LAS_PROMOCIONES, "utf8"));
         // 0083 y 0078 (el portal) usan las funciones de 0077: se revierten antes (sin datos, no frenan).
@@ -511,10 +511,10 @@ describe.skipIf(base === null)("migración 0043: carta pública y botón «Ocult
         await c.query(await readFile(REVERSION_DE_LAS_CUENTAS_DEL_PORTAL, "utf8"));
         await c.query(await readFile(REVERSION_DEL_PORTAL_POR_PLAN, "utf8"));
         await c.query(await readFile(REVERSION_DEL_PORTAL, "utf8"));
-        // Las familias (0079 a 0081) también miran `vidriera_publica` (su lectura pública): se revierten antes, en orden inverso.
+        // Las familias (0079 a 0081) también miran `carta_publica` (su lectura pública): se revierten antes, en orden inverso.
         await c.query("set local pedernal.confirmar_reversion = 'SI'");
         for (const n of [
-          "0126_revertir_ficha_de_opcion", // la ficha de la opción (0126) también mira `vidriera_publica`
+          "0126_revertir_ficha_de_opcion", // la ficha de la opción (0126) también mira `carta_publica`
           "0081_revertir_orden_y_destacado_de_la_carta",
           "0080_revertir_aplicacion_de_precio_de_familia",
           "0079_revertir_familias_de_productos",
@@ -528,7 +528,7 @@ describe.skipIf(base === null)("migración 0043: carta pública y botón «Ocult
         }
         await c.query("set local pedernal.confirmar_reversion = ''");
         // 0102 (cuentas de imagen) y 0179 (foto del producto) cuelgan de `imagen_externa_valida` (0077): se revierten primero; después 0077 (identidad), que también mira
-        // `vidriera_publica` (sin datos, no frenan).
+        // `carta_publica` (sin datos, no frenan).
         await c.query(await readFile(REVERSION_DE_LAS_CUENTAS_DE_IMAGEN, "utf8"));
         await c.query(await readFile(REVERSION_DE_LA_FOTO_DE_PRODUCTO, "utf8"));
         await c.query(await readFile(REVERSION_DE_LA_IDENTIDAD, "utf8"));
@@ -541,7 +541,7 @@ describe.skipIf(base === null)("migración 0043: carta pública y botón «Ocult
         await entorno2.cerrar();
         await cartaDeBase(c, e2.empresa, e2.s1);
         await expect(correr()).rejects.toMatchObject({ code: "55000" });
-        expect((await c.query("select 1 from vidriera_publica")).rowCount).toBe(1);
+        expect((await c.query("select 1 from carta_publica")).rowCount).toBe(1);
         // Con un producto de nombre con `¿` frena AUNQUE se confirme: la lista vieja no lo admite.
         await c.query(
           "update producto set nombre = '¿Querés papas?', nombre_clave = '¿querés papas?' where id = $1",
@@ -549,7 +549,7 @@ describe.skipIf(base === null)("migración 0043: carta pública y botón «Ocult
         );
         await expect(correr(true)).rejects.toMatchObject({ code: "55000" });
         await expect(correr(true)).rejects.toThrow(/la lista vieja/);
-        expect((await c.query("select 1 from vidriera_publica")).rowCount).toBe(1);
+        expect((await c.query("select 1 from carta_publica")).rowCount).toBe(1);
         // Corregido el texto y confirmada la pérdida: se aplica, y repetirla no cambia nada.
         await c.query(
           "update producto set nombre = 'Papas', nombre_clave = 'papas' where id = $1",
@@ -557,7 +557,7 @@ describe.skipIf(base === null)("migración 0043: carta pública y botón «Ocult
         );
         await correr(true);
         await correr();
-        for (const tabla of ["vidriera_publica", "disponibilidad_de_producto"]) {
+        for (const tabla of ["carta_publica", "disponibilidad_de_producto"]) {
           expect(
             (await c.query<{ t: string | null }>("select to_regclass($1)::text as t", [tabla]))
               .rows[0]?.t,
