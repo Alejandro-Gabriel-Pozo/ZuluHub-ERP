@@ -283,6 +283,7 @@
     "usuarios.revocar_invitacion": ["ADMINISTRADOR", "GERENTE"],
     "usuarios.ver": ["ADMINISTRADOR", "GERENTE"],
     "variantes.editar": ["ADMINISTRADOR", "GERENTE"],
+    "ventas.configurar": ["GERENTE"],
     "ventas.ver": ["ADMINISTRADOR", "GERENTE", "OPERADOR"],
     "ventas_cargadas.administrar_conceptos": ["ADMINISTRADOR", "GERENTE"],
     "ventas_cargadas.administrar_puntos_de_venta": ["ADMINISTRADOR", "GERENTE"],

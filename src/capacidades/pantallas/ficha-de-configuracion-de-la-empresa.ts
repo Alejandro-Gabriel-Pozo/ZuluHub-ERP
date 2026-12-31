@@ -1,7 +1,7 @@
 import type { FichaDePantalla } from "./tipos-de-ficha-de-reservas";
 
 /**
- * LA FICHA DE «CONFIGURACIÓN» de la empresa: lo que el negocio enciende o apaga («Cobro de señas» y «Arqueo ciego»). Cada función se muestra y se cambia solo con SU acción; lo que el plan no incluye no se puede encender.
+ * LA FICHA DE «CONFIGURACIÓN» de la empresa: lo que el negocio enciende o apaga («Cobro de señas», «Facturar antes de cobrar» y «Arqueo ciego»). Cada función se muestra y se cambia solo con SU acción; lo que el plan no incluye no se puede encender.
  * Previene: un texto que nadie aprobó o una función que se ofrezca sin su permiso.
  */
 const FUENTE = {
@@ -39,6 +39,7 @@ export const FICHA_DE_CONFIGURACION_DE_LA_EMPRESA = {
   textos: {
     "configuracion.titulo": de("título y fila del menú"),
     "configuracion.cobro_de_senas": de("nombre de la función"),
+    "configuracion.facturar_antes_de_cobrar": de("nombre de la función"),
     "configuracion.conteo_ciego": de("nombre de la función"),
     "configuracion.encendido": de("cómo está"),
     "configuracion.apagado": de("cómo está"),

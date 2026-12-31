@@ -173,6 +173,9 @@
   "configuracion.cobro_de_senas": {
     "porDefecto": "Cobro de señas"
   },
+  "configuracion.facturar_antes_de_cobrar": {
+    "porDefecto": "Facturar antes de cobrar"
+  },
   "configuracion.conteo_ciego": {
     "porDefecto": "Arqueo ciego"
   },

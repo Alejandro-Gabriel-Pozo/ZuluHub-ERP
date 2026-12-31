@@ -108,6 +108,8 @@ export const TEXTOS_DE_SESION_Y_EMPRESA = {
   // La pantalla «Configuración» de la empresa: lo que el negocio enciende o apaga (DEC-RES-156).
   "configuracion.titulo": { porDefecto: "Configuración" },
   "configuracion.cobro_de_senas": { porDefecto: "Cobro de señas" },
+  // El rótulo aprobado de la opción (DEC-1242, FAC-1); la fila es de DEC-FIS-155.
+  "configuracion.facturar_antes_de_cobrar": { porDefecto: "Facturar antes de cobrar" },
   // Aprobado (DEC-CAJ-152).
   "configuracion.conteo_ciego": { porDefecto: "Arqueo ciego" },
   "configuracion.encendido": { porDefecto: "Encendido" },

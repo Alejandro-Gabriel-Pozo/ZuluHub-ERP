@@ -1,0 +1,10 @@
+{
+  "id": "DEC-FIS-156",
+  "fecha": "2026-12-31",
+  "quien": "padre",
+  "tipo": "PERMISOS",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Encender o apagar «Facturar antes de cobrar» pide el permiso «Configurar ventas», solo gerente y delegable.",
+  "que_cambia": "SUPUESTO. Dárselo también al administrador cuesta un renglón antes de migrar.",
+  "donde": "Orquestador 31/12/2026. src/capacidades/permisos/permisos-de-ventas.ts"
+}
