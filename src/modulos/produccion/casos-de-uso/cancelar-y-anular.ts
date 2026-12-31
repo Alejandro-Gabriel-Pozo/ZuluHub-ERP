@@ -2,7 +2,12 @@ import type { ContextoOperativo } from "../../../contexto/contexto";
 import { cantidadConSignoDesdeTexto } from "../../../primitivas/cantidad/con-signo";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import { motivoDeOrdenDeProduccionDesdeTexto } from "../../../primitivas/texto/motivo-de-orden-de-produccion";
-import { anularPorEspejoEnTx, llaveDeSaldo, ORIGEN_TRANSFORMACION } from "../../stock/publico";
+import {
+  anularPorEspejoEnTx,
+  CONTROL_DE_NEGATIVO,
+  llaveDeSaldo,
+  ORIGEN_TRANSFORMACION,
+} from "../../stock/publico";
 import { transicionar, yaEstaba as yaEstaEnElEstado } from "../dominio/orden";
 import { huellaDeAnularOrden } from "../dominio/huella";
 import { esUuid } from "../dominio/identificadores";
@@ -14,7 +19,12 @@ type R<S> = Resultado<S, ErrorDeProduccion>;
 
 export type EntradaDeCancelarOrden = Readonly<{ ordenId: string; motivo: string }>;
 export type SalidaDeCancelarOrden = Readonly<{ yaEstaba: boolean }>;
-export type EntradaDeAnularOrden = Readonly<{ ordenId: string; motivo: string }>;
+export type EntradaDeAnularOrden = Readonly<{
+  ordenId: string;
+  motivo: string;
+  /** `["stock.existencia_negativa"]` si la persona vio «Va a quedar en negativo» y confirmó (nivel `AVISAR`). */
+  confirmaciones?: readonly string[] | undefined;
+}>;
 export type SalidaDeAnularOrden = Readonly<{ yaEstaba: boolean }>;
 
 /** La orden con su bloqueo y las dos sucursales en el alcance (lo común de cancelar y anular). */
@@ -85,9 +95,9 @@ export function armarCancelarOrden(dependencias: DependenciasDeProduccion) {
 /**
  * Anular una orden cerrada (E6 §3.2, D95): deshace el consumo y el producto con dos anulaciones ESPEJO (mismos lotes y mismo costo congelado que los
  * originales, aunque el lote ya esté vencido: anular no se bloquea) y deja la orden `ANULADA`; el costo congelado y los movimientos originales
- * quedan como estaban. Guard `transformaciones.anular`, las dos sucursales en el alcance, motivo obligatorio. Si lo obtenido ya no está entero en
- * el depósito de destino (o en su lote), `PRODUCTO_YA_USADO` y no se toca nada (el saldo se bloquea antes de decidir: una venta del producto a la vez
- * espera o se repite). Repetición (`YA_ESTABA`): ya anulada devuelve `yaEstaba`; una abierta es `ORDEN_NO_CERRADA`, una cancelada `ORDEN_CANCELADA`.
+ * quedan como estaban. Guard `transformaciones.anular`, las dos sucursales en el alcance, motivo obligatorio. Si de lo obtenido ya se usó una parte, avisa (`CONTROL_REQUIERE_CONFIRMACION`, con el nivel
+ * `AVISAR` de `stock.existencia_negativa` sin confirmar) y deja que quede en negativo (DEC-STK-040): todo junto o nada. Con LOTE, si el lote ya no tiene lo que entró, `PRODUCTO_YA_USADO` y no se toca nada
+ * (un lote no puede quedar en negativo: lo impone la base). El saldo se bloquea antes de decidir: una venta del producto a la vez espera o se repite. Repetición (`YA_ESTABA`): ya anulada devuelve `yaEstaba`; una abierta es `ORDEN_NO_CERRADA`, una cancelada `ORDEN_CANCELADA`.
  * La idempotencia es por estado (no hay clave guardada: la orden no la tiene y el espejo es único por movimiento).
  */
 export function armarAnularOrden(dependencias: DependenciasDeProduccion) {
@@ -132,7 +142,7 @@ export function armarAnularOrden(dependencias: DependenciasDeProduccion) {
           throw new Error("producción: los movimientos de una orden cerrada no están");
         }
 
-        // ¿Lo obtenido sigue entero? Se bloquea el saldo del producto (y de su lote) ANTES de decidir.
+        // ¿Lo obtenido sigue entero? Se bloquea el saldo del producto (y de su lote) ANTES de decidir. El lote manda: no admite negativo.
         const obtenido = cantidadConSignoDesdeTexto(orden.cantidadObtenida);
         if (!obtenido.ok) throw new RangeError("producción: cantidad obtenida inválida");
         const saldos = await tx.movimientosDeStock.leerSaldos(
@@ -144,7 +154,6 @@ export function armarAnularOrden(dependencias: DependenciasDeProduccion) {
           saldos.get(llaveDeSaldo(orden.depositoDestinoId, orden.articuloId)) ?? "0",
         );
         if (!hay.ok) throw new RangeError("producción: el saldo guardado no es una cantidad");
-        if (hay.valor.unidades < obtenido.valor.unidades) return err("PRODUCTO_YA_USADO");
         for (const l of await tx.lotesDeStock.renglonesDeLoteDe(empresaId, producto.id)) {
           const entro = cantidadConSignoDesdeTexto(l.cantidad);
           if (!entro.ok) throw new RangeError("producción: cantidad de lote inválida");
@@ -154,6 +163,25 @@ export function armarAnularOrden(dependencias: DependenciasDeProduccion) {
             l.loteId,
           );
           if (queda < entro.valor.unidades) return err("PRODUCTO_YA_USADO");
+        }
+        if (
+          hay.valor.unidades < obtenido.valor.unidades &&
+          !(entrada.confirmaciones ?? []).includes(CONTROL_DE_NEGATIVO)
+        ) {
+          const destino = await tx.depositos.obtener(empresaId, orden.depositoDestinoId);
+          if (destino === null) return err("DEPOSITO_NO_ENCONTRADO");
+          const nivel = await tx.niveles.nivel(
+            CONTROL_DE_NEGATIVO,
+            { empresaId, sucursalId: destino.sucursalId },
+            true,
+          );
+          if (nivel === "AVISAR") {
+            return err({
+              error: "CONTROL_REQUIERE_CONFIRMACION",
+              control: CONTROL_DE_NEGATIVO,
+              detalle: [],
+            });
+          }
         }
 
         const huella = huellaDeAnularOrden(orden.id, motivo.valor);

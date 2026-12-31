@@ -59,6 +59,8 @@ type DatoArmado = Readonly<{ rotulo: string; valor: string }>;
 
 type AccionArmada = Readonly<{
   tipo: "CANCELAR" | "ANULAR";
+  /** Si la persona puede hacerlo: sin eso no sale el botón, pero la hoja queda montada para que una abierta muestre su rechazo (perdió el permiso con la hoja abierta). */
+  ofrecida: boolean;
   /** El botón de la ficha y el de la hoja: el mismo verbo («Anular la orden»). */
   boton: string;
   /** El título de la hoja («Anular la orden 13»). */
@@ -105,14 +107,22 @@ function accionDe(
     cerrar: texto(d, "vidriera.producto.cerrar"),
     sinConexion: texto(d, "produccion.accion.sin_conexion"),
   };
-  if (orden.estado === "ABIERTA" && acciones.cancelar === true) {
+  if (orden.estado === "ABIERTA") {
     const boton = texto(d, "produccion.accion.cancelar_la_orden");
-    return { tipo: "CANCELAR", boton, titulo: `${boton} ${numero}`, explicacion: null, ...comun };
+    return {
+      tipo: "CANCELAR",
+      ofrecida: acciones.cancelar === true,
+      boton,
+      titulo: `${boton} ${numero}`,
+      explicacion: null,
+      ...comun,
+    };
   }
-  if (orden.estado === "CERRADA" && acciones.anular === true) {
+  if (orden.estado === "CERRADA") {
     const boton = texto(d, "produccion.accion.anular_la_orden");
     return {
       tipo: "ANULAR",
+      ofrecida: acciones.anular === true,
       boton,
       titulo: `${boton} ${numero}`,
       explicacion: texto(d, "produccion.accion.anular_explicacion"),

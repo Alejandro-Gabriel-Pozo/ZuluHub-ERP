@@ -443,6 +443,15 @@ describe("guardarLaFichaDeProducto", () => {
     expect(!r.ok && r.error.codigo).toBe("FISCAL_VERSION_DESACTUALIZADA");
   });
 
+  it("limitado a sus sucursales: dice que el producto es de toda la empresa y quién lo resuelve", async () => {
+    const { d } = montar({ editar: () => err("SUCURSAL_FUERA_DE_ALCANCE") });
+    const r = await guardarLaFichaDeProducto(d, contexto, PEDIDO);
+    expect(!r.ok && [r.error.codigo, r.error.clave]).toEqual([
+      "CATALOGO_NECESITA_TODAS_LAS_SUCURSALES",
+      "catalogo.error.necesita_todas_las_sucursales",
+    ]);
+  });
+
   it("un pedido sin la forma pedida es el genérico y no toca el módulo", async () => {
     const { m, d } = montar();
     for (const crudo of [
