@@ -14,7 +14,7 @@ import { envioDePedidosDisponibleAhora, web } from "./composicion";
 import { conLaEmpresa } from "./con-la-empresa";
 import { textoDe } from "./formularios-de-caja";
 import { dependenciasDeSesion } from "./sesion";
-import { permisosDeLaPersona } from "./permisos-de-la-persona";
+import { diciendoElPermiso, permisosDeLaPersona } from "./permisos-de-la-persona";
 
 /**
  * «Pedir el pago de facturas a Administración»: fina (ADR-015). La empresa y quién actúa salen de la SESIÓN; el proveedor y la clave del intento se ligan con `.bind`; del formulario salen solo la nota y las facturas
@@ -31,7 +31,9 @@ export function cargarLoPedible(
   contexto: ContextoOperativo,
   proveedorId: string,
 ): Promise<Respuesta<LoPedibleParaLaPantalla>> {
-  return leerLoPedible(dependencias, contexto, proveedorId);
+  return leerLoPedible(dependencias, contexto, proveedorId).then((r) =>
+    diciendoElPermiso(contexto, r, "pedidos_de_pago.enviar"),
+  );
 }
 
 /** Si se ofrece pedir el pago: el permiso, haya o no correo (DEC-COM-276). Solo ayuda para mostrar: el servidor vuelve a decidir al leer y al enviar. */
@@ -60,13 +62,17 @@ export async function enviarElPedidoDelFormulario(
   }
   // Del navegador sale solo el «sí»: el proveedor es el ligado a la acción.
   const sinArchivosDe = textoDe(datos, "sinArchivos") === "si" ? [proveedorId] : [];
-  const r = await conLaEmpresa((contexto) =>
-    pedirElPago(dependencias, contexto, {
-      clave,
-      nota: textoDe(datos, "nota"),
-      facturas,
-      sinArchivosDe,
-    }),
+  const r = await conLaEmpresa(async (contexto) =>
+    diciendoElPermiso(
+      contexto,
+      await pedirElPago(dependencias, contexto, {
+        clave,
+        nota: textoDe(datos, "nota"),
+        facturas,
+        sinArchivosDe,
+      }),
+      "pedidos_de_pago.enviar",
+    ),
   );
   return r.ok
     ? {
