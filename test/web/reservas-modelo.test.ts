@@ -52,6 +52,7 @@ const TODAS: OfertasDeLaPantalla = {
   cancelarEstadia: true,
   editarEstadia: true,
   crearCliente: true,
+  verClientes: true,
   editarCliente: true,
   verCuenta: true,
   reprogramarEstadia: true,

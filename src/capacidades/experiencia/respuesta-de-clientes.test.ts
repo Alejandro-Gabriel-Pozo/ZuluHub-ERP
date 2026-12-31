@@ -13,6 +13,7 @@ describe("códigos públicos del directorio de clientes y proveedores", () => {
       CLIENTES_FALTA_EL_NOMBRE: "clientes.error.falta_el_nombre",
       CLIENTES_CUIT_INVALIDO: "clientes.error.cuit_invalido",
       CLIENTES_DNI_INVALIDO: "clientes.error.dni_invalido",
+      CLIENTES_PAIS_INVALIDO: "clientes.error.pais_invalido",
       CLIENTES_EMPRESA_SOLO_CUIT: "clientes.error.empresa_solo_cuit_o_extranjero",
       CLIENTES_DOCUMENTO_REPETIDO: "clientes.error.documento_ya_registrado",
       CLIENTES_DOCUMENTO_DE_DESACTIVADA: "clientes.error.parte_inactiva_con_ese_documento",

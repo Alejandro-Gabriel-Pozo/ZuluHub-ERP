@@ -57,6 +57,8 @@ describe("traducirErrorDeClientes", () => {
     ["CUIT_INVALIDO", "CLIENTES_CUIT_INVALIDO", "documentoNumero"],
     ["DNI_INVALIDO", "CLIENTES_DNI_INVALIDO", "documentoNumero"],
     ["DOCUMENTO_NO_ADMITIDO_PARA_EMPRESA", "CLIENTES_EMPRESA_SOLO_CUIT", "documentoNumero"],
+    ["PAIS_REQUERIDO", "CLIENTES_PAIS_INVALIDO", "documentoPais"],
+    ["PAIS_INVALIDO", "CLIENTES_PAIS_INVALIDO", "documentoPais"],
     ["EMAIL_INVALIDO", "CLIENTES_EMAIL_INVALIDO", "email"],
     ["TELEFONO_INVALIDO", "CLIENTES_TELEFONO_INVALIDO", "telefono"],
   ])("el dato inválido %s sale como %s en el campo %s", (codigo, publico, campo) => {

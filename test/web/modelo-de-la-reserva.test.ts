@@ -23,6 +23,7 @@ const TODAS: Partial<OfertasDeLaPantalla> = {
   cancelarEstadia: true,
   editarEstadia: true,
   crearCliente: true,
+  verClientes: true,
   editarCliente: true,
   verCuenta: true,
 };
@@ -354,6 +355,7 @@ describe("el aviso «Este huésped ya se alojó antes» y «Crear cliente a part
       documentoNumero: "30123456",
       telefono: "+54 9 299 412-3456",
       email: "ana.perez@correo.com",
+      rol: "cliente",
     });
     // Lo que Clientes lee de esa dirección: lo mismo, validado; y la ruta de vuelta es una de las que acepta.
     const leido = leerLaPrecarga(Object.fromEntries(url.searchParams.entries()));
@@ -381,7 +383,7 @@ describe("el aviso «Este huésped ya se alojó antes» y «Crear cliente a part
       },
     };
     const url = dirigido(aviso(datos, TODAS)?.crearCliente?.href ?? "");
-    expect([...url.searchParams.keys()].sort()).toEqual(["nombre", "volver"]);
+    expect([...url.searchParams.keys()].sort()).toEqual(["nombre", "rol", "volver"]);
   });
 
   it.each([
