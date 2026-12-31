@@ -21,7 +21,7 @@ import {
   leerElPedidoDeMoverNodo,
   leerElPedidoDeRenombrarNodo,
 } from "./entradas-de-clasificacion";
-import { traducirErrorDeCatalogo } from "./errores-de-catalogo";
+import { errorDeAlcanceDeLaFicha, traducirErrorDeCatalogo } from "./errores-de-catalogo";
 import type { Web } from "./web";
 
 /**
@@ -200,7 +200,9 @@ export async function crearUnNodoDeClasificacion(
   try {
     const creado = await d.casosDeUso().crearNodoDeClasificacion(contexto, pedido.valor);
     return aRespuesta(
-      creado.ok ? creado : err(traducirErrorDeCatalogo(creado.error)),
+      creado.ok
+        ? creado
+        : err(errorDeAlcanceDeLaFicha(creado.error) ?? traducirErrorDeCatalogo(creado.error)),
       d.respuesta,
       (salida) => ({ nodoId: salida.nodoId }),
     );
@@ -220,7 +222,9 @@ export async function renombrarUnNodoDeClasificacion(
   try {
     const hecho = await d.casosDeUso().renombrarNodoDeClasificacion(contexto, pedido.valor);
     return aRespuesta(
-      hecho.ok ? hecho : err(traducirErrorDeCatalogo(hecho.error)),
+      hecho.ok
+        ? hecho
+        : err(errorDeAlcanceDeLaFicha(hecho.error) ?? traducirErrorDeCatalogo(hecho.error)),
       d.respuesta,
       () => ({ nodoId: pedido.valor.nodoId }),
     );
@@ -240,7 +244,9 @@ export async function moverUnNodoDeClasificacion(
   try {
     const hecho = await d.casosDeUso().moverNodoDeClasificacion(contexto, pedido.valor);
     return aRespuesta(
-      hecho.ok ? hecho : err(traducirErrorDeCatalogo(hecho.error)),
+      hecho.ok
+        ? hecho
+        : err(errorDeAlcanceDeLaFicha(hecho.error) ?? traducirErrorDeCatalogo(hecho.error)),
       d.respuesta,
       () => ({ nodoId: pedido.valor.nodoId }),
     );
@@ -260,7 +266,9 @@ export async function desactivarUnNodoDeClasificacion(
   try {
     const hecho = await d.casosDeUso().desactivarNodoDeClasificacion(contexto, pedido.valor);
     return aRespuesta(
-      hecho.ok ? hecho : err(traducirErrorDeCatalogo(hecho.error)),
+      hecho.ok
+        ? hecho
+        : err(errorDeAlcanceDeLaFicha(hecho.error) ?? traducirErrorDeCatalogo(hecho.error)),
       d.respuesta,
       () => ({ nodoId: pedido.valor.nodoId }),
     );
@@ -280,7 +288,9 @@ export async function reactivarUnNodoDeClasificacion(
   try {
     const hecho = await d.casosDeUso().reactivarNodoDeClasificacion(contexto, pedido.valor);
     return aRespuesta(
-      hecho.ok ? hecho : err(traducirErrorDeCatalogo(hecho.error)),
+      hecho.ok
+        ? hecho
+        : err(errorDeAlcanceDeLaFicha(hecho.error) ?? traducirErrorDeCatalogo(hecho.error)),
       d.respuesta,
       () => ({ nodoId: pedido.valor.nodoId }),
     );
@@ -300,7 +310,9 @@ export async function clasificarUnProducto(
   try {
     const hecho = await d.casosDeUso().clasificarProducto(contexto, pedido.valor);
     return aRespuesta(
-      hecho.ok ? hecho : err(traducirErrorDeCatalogo(hecho.error)),
+      hecho.ok
+        ? hecho
+        : err(errorDeAlcanceDeLaFicha(hecho.error) ?? traducirErrorDeCatalogo(hecho.error)),
       d.respuesta,
       () => ({ productoId: pedido.valor.productoId }),
     );

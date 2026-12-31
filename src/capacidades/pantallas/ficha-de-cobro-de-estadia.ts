@@ -19,7 +19,14 @@ const TEXTO_A_CONFIRMAR = {
   decidio: "sesión, 30/12/2026: texto a confirmar hasta que el dueño lo apruebe (DEC-RES-153)",
   donde: "arquitectura/decisiones/registro/DEC-RES-153.json",
 } as const;
-const de = (fuente: typeof DEL_29 | typeof YA_APROBADO | typeof TEXTO_A_CONFIRMAR) => ({
+const DE_LAS_PARECIDAS = {
+  decidio:
+    "el dueño: «Avisá fichas parecidas, sin vincular sola»; los rótulos son SUPUESTO (DEC-RES-157)",
+  donde: "arquitectura/decisiones/registro/DEC-RES-157.json",
+} as const;
+const de = (
+  fuente: typeof DEL_29 | typeof YA_APROBADO | typeof TEXTO_A_CONFIRMAR | typeof DE_LAS_PARECIDAS,
+) => ({
   usos: [PAGINA],
   fuente,
 });
@@ -60,5 +67,13 @@ export const FICHA_DE_COBRO_DE_ESTADIA = {
     "reservas.error.ficha_con_ese_documento": de(TEXTO_A_CONFIRMAR),
     "reservas.error.clientes_distintos": de(TEXTO_A_CONFIRMAR),
     "ventas.venta.ver_cuenta": de(YA_APROBADO),
+    "reservas.cobro.fichas_parecidas": de(DE_LAS_PARECIDAS),
+    "reservas.cobro.ficha_nueva": de(DE_LAS_PARECIDAS),
+    "reservas.cobro.mismo_telefono": de(DE_LAS_PARECIDAS),
+    "reservas.cobro.mismo_email": de(DE_LAS_PARECIDAS),
+    "reservas.cobro.mismo_nombre": de(DE_LAS_PARECIDAS),
+    "reservas.cobro.telefono_termina": de(DE_LAS_PARECIDAS),
+    "reservas.cobro.documento_termina": de(DE_LAS_PARECIDAS),
+    "selector.elegir_una_opcion": de(YA_APROBADO),
   },
 } as const satisfies FichaDePantalla;

@@ -21,6 +21,7 @@ import {
   ventana,
 } from "./ayudas-de-pruebas";
 import { PantallaDelCierre } from "./PantallaDelCierre.cliente";
+import { ESPERA_ANTES_DE_CONFIRMAR_MS } from "../../patrones/useEsperaTrasElAviso";
 
 /**
  * «Cierre del día» en Chromium (maqueta aceptada, tres pasos): cada estado accesible y legible a 390 y 1280, un paso por vez con puntos 1 · 2 · 3, «Impide cerrar» arriba, «Reconocer» que solo
@@ -658,6 +659,60 @@ describe("«Corregir medio» (paso 1)", () => {
       .click();
     await userEvent.keyboard("{Escape}");
     expect(page.getByRole("dialog").elements()).toHaveLength(0);
+  });
+
+  /** El día releído con otro medio vigente en el cobro de $ 18.400 (lo corrigió otra persona). */
+  const releido = (medioDePagoId: string, medio: string) => {
+    const base = modeloDe({});
+    return {
+      ...base,
+      cobros: (base.cobros ?? []).map((c) =>
+        c.cobroId === "cobro-1" ? { ...c, medioDePagoId, medio, cuentaDeCobroId: null } : c,
+      ),
+    };
+  };
+
+  const abrirYRechazar = async (nuevo: ReturnType<typeof releido>) => {
+    servidor.corregir.mockResolvedValueOnce(generico());
+    const { rerender } = await render(pantalla());
+    await page
+      .getByRole("listitem")
+      .filter({ hasText: "$ 18.400,00" })
+      .getByRole("button", { name: "Corregir medio" })
+      .click();
+    const dialogo = page.getByRole("dialog", { name: "Corregir medio" });
+    await dialogo.getByLabelText("Medio correcto").selectOptions("Tarjeta de débito");
+    await dialogo.getByLabelText("Motivo").fill("Era débito");
+    await dialogo.getByRole("button", { name: "Guardar" }).click();
+    await expect.element(dialogo.getByText(GENERICO)).toBeVisible();
+    await rerender(pantalla(nuevo));
+    return dialogo;
+  };
+
+  it("si otra persona cambió el cobro, la hoja abierta muestra el medio nuevo, conserva lo escrito y no cuenta el doble toque", async () => {
+    const dialogo = await abrirYRechazar(releido("ef", "Efectivo"));
+    await expect.element(dialogo.getByText("$ 18.400,00 · Efectivo")).toBeVisible();
+    await expect.element(dialogo.getByLabelText("Motivo")).toHaveValue("Era débito");
+    // El toque inmediato no manda nada.
+    const guardar = dialogo.getByRole("button", { name: "Guardar" });
+    await guardar.click();
+    expect(servidor.corregir).toHaveBeenCalledTimes(1);
+    await new Promise((r) => setTimeout(r, ESPERA_ANTES_DE_CONFIRMAR_MS + 100));
+    await guardar.click();
+    await vi.waitFor(() => expect(servidor.corregir).toHaveBeenCalledTimes(2));
+    expect(servidor.corregir.mock.calls[1]?.[0]).toMatchObject({
+      medioDestinoId: "de",
+      medioVistoId: "ef",
+      cuentaVistaId: null,
+      motivo: "Era débito",
+    });
+  });
+
+  it("si el medio elegido pasó a ser el vigente, no lo reemplaza por otro: queda «Sin elegir» y «Guardar» apagado", async () => {
+    const dialogo = await abrirYRechazar(releido("de", "Tarjeta de débito · sin cuenta"));
+    const medio = dialogo.getByLabelText("Medio correcto");
+    expect((medio.element() as HTMLSelectElement).value).toBe("");
+    await expect.element(dialogo.getByRole("button", { name: "Guardar" })).toBeDisabled();
   });
 
   it("un cobro sin corrección posible o sin permiso sale con el botón apagado; el medio vigente no se ofrece salvo con más de una cuenta", async () => {

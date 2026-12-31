@@ -64,6 +64,8 @@ export type PropsDeFormularioDeMovimiento = Readonly<{
   aviso: TextosDeAvisoDeCarga;
   /** Si el servidor deja hacerlo hoy: si no, el botón sale apagado. Solo una ayuda: el guard decide. */
   puedeEnviar: boolean;
+  /** Por qué no puede (nombra el permiso que falta, DEC-PAN-138); se ve junto al botón apagado. */
+  motivoSinPermiso?: string | undefined;
 }>;
 
 /**
@@ -80,6 +82,7 @@ export function FormularioDeMovimiento({
   sentidos,
   hrefDeCancelar,
   puedeEnviar,
+  motivoSinPermiso,
   aviso,
 }: PropsDeFormularioDeMovimiento) {
   const campos = CAMPOS_DEL_TIPO[tipo];
@@ -287,7 +290,9 @@ export function FormularioDeMovimiento({
         {puedeEnviar && completo ? (
           <BotonDeEnvio>{textos.enviar}</BotonDeEnvio>
         ) : (
-          <Boton deshabilitado>{textos.enviar}</Boton>
+          <Boton deshabilitado motivo={motivoSinPermiso}>
+            {textos.enviar}
+          </Boton>
         )}
       </div>
     </FormularioDeAccion>

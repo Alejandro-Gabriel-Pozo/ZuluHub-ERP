@@ -42,6 +42,22 @@ describe("FormularioDeCorregirLote", () => {
       .toHaveAttribute("href", "/stock/lotes?articulo=a1");
   });
 
+  it("sin permiso, el motivo nombra cuál falta y describe «Guardar» (DEC-PAN-138)", async () => {
+    const motivo = "Te falta el permiso «Corregir lotes». Pedíselo a un administrador.";
+    await render(
+      <FormularioDeCorregirLote
+        accion={ok}
+        codigo="Q-1104"
+        venceActual="2026-12-02"
+        hrefDeCancelar="/stock/lotes?articulo=a1"
+        puedeEnviar={false}
+        motivoSinPermiso={motivo}
+      />,
+    );
+    await expect.element(guardar()).toHaveAccessibleDescription(motivo);
+    expect(await violacionesDeAccesibilidad()).toEqual([]);
+  });
+
   it("sin fecha, o sin permiso, «Guardar» sale apagado", async () => {
     await render(corregir(ok, true, ""));
     await userEvent.fill(page.getByLabelText("Detalle"), "x");
