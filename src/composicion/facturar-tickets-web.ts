@@ -19,10 +19,10 @@ import type { Web } from "./web";
  * `entradas-de-facturar-tickets.ts`, y cada caso de uso y consulta exige SU acción al guard adentro. Todo sale por `aRespuestaFiscal`
  * (ADR-016) con una lista blanca campo por campo: lo que se agregue después al caso de uso no sale a la pantalla sin decidirlo acá.
  *
- * `TICKET_NO_FACTURABLE` dice cómo seguir (DEC-FIS-157). Errores de ventas sin texto aprobado (`TICKET_NO_ENCONTRADO`, `FACTURACION_NO_DISPONIBLE`, un id mal formado):
- * salen como error inesperado con su referencia `PD-…`, como los otros códigos sin texto del facturador (`SIN_TEXTO_APROBADO`): la
- * pantalla solo ofrece tickets cobrados de la empresa, así que en el uso normal no ocurren. Pregunta pendiente al dueño si alguno debe
- * tener texto propio. Los errores que fiscal devuelve adentro de `FACTURACION_FALLIDA` se traducen con las mismas tablas de fiscal.
+ * `TICKET_NO_FACTURABLE` pasa en el uso normal (se apaga «Facturar antes de cobrar» con la hoja abierta): es un rechazo definitivo que dice cómo seguir (DEC-FIS-157). Los errores de ventas sin texto
+ * aprobado (`TICKET_NO_ENCONTRADO`, `FACTURACION_NO_DISPONIBLE`, un id mal formado) salen como error inesperado con su referencia `PD-…`, como los otros códigos sin texto del facturador
+ * (`SIN_TEXTO_APROBADO`): la pantalla solo ofrece tickets de la empresa, así que en el uso normal no ocurren. Los errores que fiscal devuelve adentro de `FACTURACION_FALLIDA` se traducen con las
+ * mismas tablas de fiscal.
  */
 
 export type DependenciasDeFacturarTicketsWeb = Readonly<{

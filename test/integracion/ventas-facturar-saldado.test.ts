@@ -1237,6 +1237,19 @@ describe.skipIf(base === null)("ventas: facturar una venta a cuenta saldada", ()
         ok: false,
         error: { clave: "ventas.error.ticket_no_facturable" },
       });
+      // Y al tocar «Emitir factura» es un rechazo DEFINITIVO (no «no se sabe si se registró»): nada de reintentar.
+      const emitida = await emitirDesdeTicket(web, hoy(e.gerente), {
+        ticketId,
+        puntoDeVentaId: e.pv,
+        clave: nuevaClaveDeFactura(),
+        receptor: receptorConsumidorFinal(),
+        condicionDeVenta: ["CONTADO"],
+      });
+      expect(emitida).toMatchObject({
+        ok: false,
+        error: { clave: "ventas.error.ticket_no_facturable", presentacion: "AVISO" },
+      });
+      expect(await vigentes(ticketId)).toBe(0);
       expect(await pendientes()).not.toContain(ticketId);
       for (const persona of [e.gerente, e.administrador]) {
         expect((await facturarComo(persona, (await venta()).ticketId)).ok).toBe(true);

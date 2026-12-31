@@ -86,10 +86,10 @@ export const TEXTOS_DE_FACTURAR_A_CUENTA = {
     120,
   ),
   "ventas.error.ticket_no_facturable": de(
-    "Esta venta no se puede facturar ahora. Si todavía no está cobrada, cobrala primero.",
+    "Esta venta no se puede facturar ahora. Si no está cobrada, cobrala primero, o pedile a alguien con el permiso «Configurar ventas» que encienda «Facturar antes de cobrar».",
     AL_FACTURAR,
     { decision: "DEC-FIS-157" },
-    120,
+    180,
   ),
   "cuenta_corriente.compensar.pedile_que_la_facture": conMarcador(
     "permiso",

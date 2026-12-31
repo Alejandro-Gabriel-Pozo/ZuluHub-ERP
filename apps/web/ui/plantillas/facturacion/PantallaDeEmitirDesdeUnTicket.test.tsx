@@ -258,6 +258,31 @@ describe("emitir desde un ticket: el pedido y el envío", () => {
   });
 });
 
+describe("emitir desde un ticket: la venta dejó de poder facturarse (se apagó «Facturar antes de cobrar»)", () => {
+  it("dice cómo seguir, sin «Reintentar» y con «Volver» encendido", async () => {
+    const servidor = servidorFalso(() =>
+      Promise.resolve({
+        ok: false as const,
+        error: {
+          codigo: "VENTAS_TICKET_NO_FACTURABLE" as const,
+          clave: "ventas.error.ticket_no_facturable" as const,
+          presentacion: "AVISO" as const,
+        },
+      }),
+    );
+    await render(enArmazon({ emitir: servidor.emitir, irA: vi.fn() }));
+    await tildarLaCondicionSiHaceFalta();
+    await userEvent.click(boton("Siguiente"));
+    tocar(boton("Emitir factura"));
+    await expect
+      .element(page.getByText(/pedile a alguien con el permiso «Configurar ventas»/))
+      .toBeVisible();
+    await expect.element(page.getByRole("button", { name: "Reintentar" })).not.toBeInTheDocument();
+    await expect.element(boton("Volver")).toBeEnabled();
+    expect(servidor.pedidos).toHaveLength(1);
+  });
+});
+
 describe("emitir desde un ticket: el tope de consumidor final sin identificar (PR-VFCP-TOPE-CF)", () => {
   const AVISO =
     "Con este monto hay que identificar a quien compra. Cargá su documento y su nombre.";
