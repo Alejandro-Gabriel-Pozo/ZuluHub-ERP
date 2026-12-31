@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { render } from "vitest-browser-react";
 import { page } from "vitest/browser";
 import { violacionesDeAccesibilidad } from "../../pruebas/ayudas";
-import { legibleYTocable } from "../../pruebas/ayudas-de-emision";
+import { legibleYTocable } from "../../pruebas/legible-y-tocable";
 import { BloqueDeCobertura } from "./BloqueDeCobertura";
 import { armarLaCobertura } from "./modelo-de-cobertura";
 
