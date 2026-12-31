@@ -12,7 +12,10 @@ export const ORIGENES_DE_EGRESO = ["PAGO_A_PROVEEDOR", "SALIDA_DE_DINERO", "DEVO
 export type OrigenDeEgresoParaNombrar = (typeof ORIGENES_DE_EGRESO)[number];
 
 /** Los orígenes de un INGRESO que la lista sabe nombrar: la plata que devuelve un proveedor (reintegro en efectivo, Compras CP-4b; el nombre del origen es el de `OrigenDeIngreso` de caja). */
-export const ORIGENES_DE_INGRESO = ["REINTEGRO_DE_PROVEEDOR"] as const;
+export const ORIGENES_DE_INGRESO = [
+  "REINTEGRO_DE_PROVEEDOR",
+  "ANULACION_DE_PAGO_A_PROVEEDOR",
+] as const;
 export type OrigenDeIngresoParaNombrar = (typeof ORIGENES_DE_INGRESO)[number];
 
 /** El cobro que nace de un ingreso de dinero sin ticket (DEC-CAJ-136): se nombra por su origen, no «Cobro». */
@@ -34,6 +37,7 @@ export const NOMBRES_DE_MOVIMIENTO = [
   "SALIDA_DE_DINERO",
   "DEVOLUCION",
   "REINTEGRO_DE_PROVEEDOR",
+  "ANULACION_DE_PAGO_A_PROVEEDOR",
   "INGRESO_DE_DINERO",
 ] as const;
 export type NombreDeMovimiento = (typeof NOMBRES_DE_MOVIMIENTO)[number];
@@ -61,6 +65,7 @@ const NOMBRE_DEL_ORIGEN_DE_INGRESO: Readonly<
   Record<OrigenDeIngresoParaNombrar, NombreDeMovimiento>
 > = {
   REINTEGRO_DE_PROVEEDOR: "REINTEGRO_DE_PROVEEDOR",
+  ANULACION_DE_PAGO_A_PROVEEDOR: "ANULACION_DE_PAGO_A_PROVEEDOR",
 };
 
 function esOrigenDeCobro(origen: OrigenParaNombrar): origen is OrigenDeCobroParaNombrar {

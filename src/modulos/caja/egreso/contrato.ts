@@ -83,10 +83,11 @@ export type ErrorAlAnularEgreso = ErrorDeAnulacion | "SIN_PERMISO";
 
 /**
  * El espejo de entrada del egreso (PR-CAJ-5): una plata que ENTRA a la caja abierta desde otro módulo, en la transacción de quien llama y sin autorizar (el permiso es el de la acción de
- * compras). Orígenes: el reintegro del proveedor en efectivo y lo sacado de la caja fuerte. El tipo es propio: no se mezcla con `OrigenDeEgreso`.
+ * compras). Orígenes: el reintegro del proveedor en efectivo, lo sacado de la caja fuerte y la anulación de un pago a proveedor cuyo egreso quedó en una caja ya cerrada (`id` = el del PAGO;
+ * dueño, 29/12/2026, A-116). El tipo es propio: no se mezcla con `OrigenDeEgreso`.
  */
 export type OrigenDeIngreso = Readonly<{
-  tipo: "REINTEGRO_DE_PROVEEDOR" | "CAJA_FUERTE";
+  tipo: "REINTEGRO_DE_PROVEEDOR" | "CAJA_FUERTE" | "ANULACION_DE_PAGO_A_PROVEEDOR";
   id: string;
 }>;
 
@@ -108,8 +109,24 @@ export type SalidaDeIngresoPorOrigen = Readonly<{
   yaExistia: boolean;
 }>;
 
+/** Solo de `ANULACION_DE_PAGO_A_PROVEEDOR`: lo que se devuelve sale del egreso que caja ya tiene, no de lo que diga quien llama. */
+export type ErrorDeLaAnulacionDePago =
+  /** El pago no sacó efectivo de ninguna caja: no hay nada que devolver. */
+  | "PAGO_SIN_EGRESO_DE_CAJA"
+  /** La sesión del egreso sigue abierta: se anula ahí (`anularEgresoEnTx`), no con un ingreso nuevo. */
+  | "EGRESO_DE_CAJA_SE_PUEDE_ANULAR"
+  /** El egreso ya se anuló: la plata ya volvió. */
+  | "EGRESO_DE_CAJA_YA_ANULADO"
+  /** La sucursal o el importe no son los del egreso, o no salió en efectivo. */
+  | "INGRESO_NO_COINCIDE_CON_EL_EGRESO";
+
 export type ErrorAlIngresar =
-  ErrorDeImporte | ErrorAlTomarLaSesion | "MOTIVO_INVALIDO" | "CLAVE_REUTILIZADA" | "SIN_PERMISO";
+  | ErrorDeImporte
+  | ErrorAlTomarLaSesion
+  | ErrorDeLaAnulacionDePago
+  | "MOTIVO_INVALIDO"
+  | "CLAVE_REUTILIZADA"
+  | "SIN_PERMISO";
 
 export type EntradaDeAnularIngresoPorOrigen = Readonly<{ origen: OrigenDeIngreso; motivo: string }>;
 

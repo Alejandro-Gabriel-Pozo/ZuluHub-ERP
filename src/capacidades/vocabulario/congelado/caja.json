@@ -409,6 +409,19 @@
       "decision": "DEC-CAJ-133"
     }
   },
+  "caja.movimiento.anulacion_de_pago_a_proveedor": {
+    "porDefecto": "Anulación de pago a proveedor",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/caja/modelo-de-la-caja.ts",
+        "nombre": "rotuloDelMovimiento"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAJ-180"
+    }
+  },
   "caja.movimientos.total_por_medio": {
     "porDefecto": "Total por medio",
     "usos": [

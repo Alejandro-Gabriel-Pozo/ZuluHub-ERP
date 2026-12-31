@@ -1,5 +1,5 @@
 import type { ContextoOperativo } from "../../../contexto/contexto";
-import { importeATexto } from "../../../primitivas/dinero/importe";
+import { importeATexto, type Importe } from "../../../primitivas/dinero/importe";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import { anularMovimientoEnTx } from "../casos-de-uso/anular-movimiento-en-tx";
 import { dejarConstancia } from "../casos-de-uso/comun";
@@ -12,10 +12,12 @@ import type {
   EntradaDeIngresoPorOrigen,
   ErrorAlAnularIngreso,
   ErrorAlIngresar,
+  ErrorDeLaAnulacionDePago,
   OrigenDeIngreso,
   SalidaDeAnularIngresoPorOrigen,
   SalidaDeIngresoPorOrigen,
 } from "./contrato";
+import { claveDeEgreso } from "./egreso-por-origen";
 import { tomarLaSesionParaMover } from "./sesion-para-mover";
 
 /** La clave del ingreso de un origen: una por origen, así repetir el reintegro no mete la plata dos veces. */
@@ -26,6 +28,35 @@ export function claveDeIngreso(origen: OrigenDeIngreso): string {
 /** La clave de la anulación de ese ingreso (otra clave: la tabla de movimientos tiene una sola clave única por empresa). */
 export function claveDeAnulacionDeIngreso(origen: OrigenDeIngreso): string {
   return `anulacion_${claveDeIngreso(origen)}`;
+}
+
+/**
+ * El egreso del pago que se anula, comprobado contra lo pedido: existe, salió en efectivo de la misma sucursal y por el mismo importe, su sesión ya no está abierta y nadie lo anuló. Con la sesión
+ * abierta el camino es `anularEgresoEnTx`; así las dos puertas nunca devuelven la misma plata. Previene: que entre plata que nunca salió, o que un pago se devuelva dos veces.
+ */
+async function egresoQueSeDevuelve(
+  tx: TxDeCaja,
+  empresaId: ContextoOperativo["empresaId"],
+  entrada: EntradaDeIngresoPorOrigen,
+  importe: Importe,
+): Promise<Resultado<string, ErrorDeLaAnulacionDePago>> {
+  const guardado = await tx.movimientos.obtenerPorClave(
+    empresaId,
+    claveDeEgreso({ tipo: "PAGO_A_PROVEEDOR", id: entrada.origen.id }),
+  );
+  if (guardado === null) return err("PAGO_SIN_EGRESO_DE_CAJA");
+  const egreso = await tx.movimientos.obtener(empresaId, guardado.id);
+  if (egreso === null) throw new Error("invariante rota: un egreso sin su movimiento");
+  if ((await tx.movimientos.anulacionDe(empresaId, egreso.id)) !== null) {
+    return err("EGRESO_DE_CAJA_YA_ANULADO");
+  }
+  if (egreso.estadoDeLaSesion === "ABIERTA") return err("EGRESO_DE_CAJA_SE_PUEDE_ANULAR");
+  const efectivo = await tx.mediosDePago.obtenerEfectivo(empresaId);
+  const coincide =
+    egreso.sucursalId === entrada.sucursalId &&
+    egreso.medioDePagoId === efectivo?.id &&
+    egreso.importe.unidades === -importe.unidades;
+  return coincide ? ok(egreso.id) : err("INGRESO_NO_COINCIDE_CON_EL_EGRESO");
 }
 
 /**
@@ -72,6 +103,13 @@ export async function registrarIngresoEnTx(
     return ok({ movimientoId: previa.id, sesionId: previa.sesionId, yaExistia: true });
   }
 
+  let egresoOriginal: string | null = null;
+  if (entrada.origen.tipo === "ANULACION_DE_PAGO_A_PROVEEDOR") {
+    const devuelto = await egresoQueSeDevuelve(tx, empresaId, entrada, movimiento.valor.importe);
+    if (!devuelto.ok) return devuelto;
+    egresoOriginal = devuelto.valor;
+  }
+
   const tomada = await tomarLaSesionParaMover(tx, empresaId, entrada);
   if (!tomada.ok) return tomada;
   const sesion = tomada.valor;
@@ -114,6 +152,8 @@ export async function registrarIngresoEnTx(
       motivo: movimiento.valor.motivo,
       origenTipo: entrada.origen.tipo,
       origenId: entrada.origen.id,
+      // El movimiento de hoy nombra al original (A-116).
+      ...(egresoOriginal === null ? {} : { movimientoOriginalId: egresoOriginal }),
     },
   });
   return ok({ movimientoId, sesionId: sesion.id, yaExistia: false });
