@@ -79,7 +79,10 @@ describe.skipIf(base === null)("recorrido de «Para revisar»: del menú a la li
 
     await pagina.reload();
     await pagina.getByRole("cell", { name: "A cuenta corriente", exact: true }).first().waitFor();
-    await pagina.getByRole("cell", { name: "Ticket 7", exact: true }).first().waitFor();
+    await pagina
+      .getByRole("cell", { name: /^Ticket 7 · .*800,00$/ })
+      .first()
+      .waitFor();
     // La suya se ve en la misma lista, sin botón, diciendo quién la resuelve, y se cuenta aparte.
     await pagina.getByText("La revisa otra persona", { exact: true }).waitFor();
     await pagina.getByText("Sin revisar: 1 · Tuyas sin revisar: 1", { exact: true }).waitFor();
@@ -91,6 +94,30 @@ describe.skipIf(base === null)("recorrido de «Para revisar»: del menú a la li
     await desmarcar.click();
     await marcar.waitFor();
     expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+
+    // En el teléfono, con letra grande: nada se sale de la pantalla y «Ver más» es del tamaño de un dedo (aparece con más de una página).
+    await c.query(
+      `insert into auditoria_empresa (empresa_id, accion, entidad, entidad_id)
+       select $1, 'TICKET_ANULADO', 'ticket', $2 from generate_series(1, 60)`,
+      [mundo.empresa, ticket],
+    );
+    for (const ancho of [390, 360]) {
+      for (const letra of [16, 28]) {
+        await pagina.setViewportSize({ width: ancho, height: 740 });
+        await pagina.reload();
+        await pagina.evaluate(`document.documentElement.style.fontSize = "${letra}px"`);
+        const verMas = pagina.getByRole("link", { name: "Ver más", exact: true });
+        await verMas.waitFor();
+        expect((await verMas.boundingBox())?.height ?? 0).toBeGreaterThanOrEqual(44);
+        expect(
+          await pagina.evaluate(
+            "document.documentElement.scrollWidth - document.documentElement.clientWidth",
+          ),
+          `${ancho}px, letra ${letra}`,
+        ).toBeLessThanOrEqual(0);
+        expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+      }
+    }
     expect(vigilante.tomar()).toEqual([]);
   });
 });

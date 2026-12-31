@@ -4497,6 +4497,20 @@
       "decision": "DEC-AUD-019"
     }
   },
+  "para_revisar.sin_mas_cambios": {
+    "porDefecto": "Esta marca ya no se puede cambiar más. Avisale a quien administra el sistema.",
+    "largoMaximo": 120,
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/para-revisar/textos-de-para-revisar.ts",
+        "nombre": "textosDeParaRevisar"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-AUD-019"
+    }
+  },
   "para_revisar.marcar": {
     "porDefecto": "Marcar como revisado",
     "usos": [

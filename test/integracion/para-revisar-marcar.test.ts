@@ -209,7 +209,10 @@ describe.skipIf(base === null)("Para revisar: marcar y desmarcar", () => {
       for (const [parametros, restriccion] of [
         [fila(id, { numero: 3 }), "revision_de_excepcion_correlativa"],
         [fila(propia), "revision_de_excepcion_propia"],
-        [fila(id, { persona: e.operador.personaId }), "revision_de_excepcion_persona_del_contexto"],
+        [
+          fila(id, { persona: e.operador.personaId as string }),
+          "revision_de_excepcion_persona_del_contexto",
+        ],
         [fila(ajenaId?.id as string), "revision_de_excepcion_de_la_empresa"],
         [fila(comun?.id as string), "revision_de_excepcion_de_la_empresa"],
       ] as const) {
