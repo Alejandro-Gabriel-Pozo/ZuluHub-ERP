@@ -681,7 +681,7 @@ describe.skipIf(base === null)("emitir la factura de una estadía (noches y cons
       const agencia = await empresaCliente(p);
       await habilitar(p, agencia);
       const factura = await emitida(p, aCuenta(p, agencia));
-      const ver = (contexto: ContextoOperativo, sucursalId = p.e.sucursal) =>
+      const ver = (contexto: ContextoOperativo, sucursalId: string = p.e.sucursal) =>
         crearVerElFolio({
           transacciones: () => delApp().transaccionesDeApp(),
           reglas: m.reglas,
@@ -696,7 +696,7 @@ describe.skipIf(base === null)("emitir la factura de una estadía (noches y cons
         {
           tipo: "A_CUENTA",
           cliente: "Agencia",
-          numero: expect.stringMatching(/^\d+-\d+$/),
+          numero: expect.stringMatching(/^\d+-\d+$/) as unknown as string,
           importe: "3000.00",
           comprobanteId: factura,
         },

@@ -36,7 +36,8 @@ export type LineaDelFolio =
 
 export type FolioDeLaEstadia = Readonly<{ cerrado: boolean; lineas: readonly LineaDelFolio[] }>;
 
-export type ErrorAlVerElFolio = MotivoDeRechazo | "ESTADIA_NO_ENCONTRADA" | ErrorDePersistencia;
+export type ErrorAlVerElFolio =
+  MotivoDeRechazo | "SUCURSAL_FUERA_DE_ALCANCE" | "ESTADIA_NO_ENCONTRADA" | ErrorDePersistencia;
 
 const ES_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -63,7 +64,7 @@ async function lineaDe(
   return {
     tipo: "A_CUENTA",
     cliente: cliente?.nombre ?? null,
-    numero: n === undefined ? null : numeroImpreso(n.puntoDeVenta, n.numero),
+    numero: n === undefined ? null : numeroImpreso(n.puntoDeVenta, BigInt(n.numero)),
     importe: importeATexto(pendiente),
     comprobanteId: veComprobantes ? comprobanteId : null,
   };
@@ -83,7 +84,9 @@ export function crearVerElFolio(d: DependenciasDelFolio) {
         { contexto, aislamiento: "serializable", soloLectura: true },
         async (
           tx,
-        ): Promise<Resultado<FolioDeLaEstadia, MotivoDeRechazo | "ESTADIA_NO_ENCONTRADA">> => {
+        ): Promise<
+          Resultado<FolioDeLaEstadia, Exclude<ErrorAlVerElFolio, ErrorDePersistencia>>
+        > => {
           const actor = () => tx.autorizacion.delActor(contexto);
           const permiso = await exigirAccion(d.reglas, "folios.ver", actor);
           if (!permiso.ok) return permiso;
