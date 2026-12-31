@@ -1,3 +1,9 @@
+import {
+  CONSUMOS,
+  FICHA_DESACTIVADA,
+  SIN_DOCUMENTO,
+  VER_CUENTA,
+} from "./fuentes-de-la-ficha-de-reserva";
 import { BOTON_DE_DESHACER, TEXTOS_DE_LA_FICHA_DE_DESHACER } from "./partes-de-deshacer";
 import type { FichaDePantalla } from "./tipos-de-ficha-de-reservas";
 
@@ -76,29 +82,6 @@ const delPasaporte = (caso: string) => ({
   usos: [USO_DEL_MODELO, `huésped con pasaporte: ${caso}`],
   fuente: DEL_PASAPORTE,
 });
-const FICHA_DESACTIVADA = {
-  decidio:
-    "SUPUESTO pendiente del OK del dueño, aceptado por su delegación de textos (fila 173 del DDD): DEC-RES-109",
-  donde:
-    "Pedernal-docs: por asentar; arquitectura/decisiones/registro/DEC-RES-109.json del repositorio de código",
-} as const;
-const CONSUMOS = {
-  decidio:
-    "el dueño, 24 y 25/12/2026: el «sí o no» por estadía de cargar consumos a la habitación; recepción lo pasa a «no» y volver a «sí» pide un permiso delegable (DEC-RES-103 y 110)",
-  donde:
-    "Pedernal-docs: acta A-69; arquitectura/decisiones/registro/DEC-RES-110.json del repositorio de código",
-} as const;
-const SIN_DOCUMENTO = {
-  decidio:
-    "el dueño, 26/12/2026: las noches se pasan aunque falte el documento, con este aviso al abrir la cuenta y al salir, sin trabar (DEC-RES-118)",
-  donde:
-    "Pedernal-docs: tanda del 26/12; arquitectura/decisiones/registro/DEC-RES-118.json del repositorio de código",
-} as const;
-const VER_CUENTA = {
-  decidio: "el dueño aprobó «Ver cuenta» el 09/11 para el mostrador; se reusa tal cual",
-  donde:
-    "Pedernal-docs: textos-mostrador-pendientes.md §4; src/capacidades/vocabulario/catalogo-ventas.ts",
-} as const;
 const de = (...usos: string[]) => ({ usos, fuente: MAQUETA_V1 }) as const;
 const alModificar = (...usos: string[]) => ({ usos, fuente: MODIFICAR }) as const;
 
