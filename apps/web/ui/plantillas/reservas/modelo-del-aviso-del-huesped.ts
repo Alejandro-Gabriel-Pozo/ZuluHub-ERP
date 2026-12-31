@@ -1,0 +1,63 @@
+import {
+  texto,
+  type DiccionarioResuelto,
+} from "../../../../../src/capacidades/vocabulario/vocabulario";
+import { rutaDeLaParteNuevaPrecargada } from "../clientes/precarga-de-parte";
+import type { DatosDeLaReserva } from "./modelo-de-la-reserva";
+import type { OfertasDelPrecio } from "./modelo-del-precio";
+import { puede, type OfertasDeLaPantalla } from "./modelo-de-reservas";
+import { rutaParaVolverDeClientes } from "./rutas-de-reservas";
+import type { AvisoDelHuesped } from "./vista-de-la-reserva";
+
+/**
+ * El aviso del huésped que ya se alojó antes (DEC-RES-045) y el del huésped con pasaporte (DEC-RES-166: su ficha no se crea sola, porque la estadía no guarda el país) y, dentro, «Crear cliente a partir de este huésped» (DEC-RES-048).
+ * El botón se ofrece SOLO si alguna habitación todavía no tiene cliente y la persona puede editar la estadía Y crear un cliente (una ayuda: el servidor decide al ejecutar); sin alguno de los dos, no se dibuja. El formulario de Clientes sale
+ * precargado con TODO el titular en «Nombre» (sin partir por coma) y el documento, el teléfono y el correo solo si la estadía los tiene.
+ */
+export function avisoDelHuesped(
+  datos: DatosDeLaReserva,
+  ofertas: Partial<OfertasDeLaPantalla & OfertasDelPrecio>,
+  hayFicha: boolean,
+  d: DiccionarioResuelto,
+): AvisoDelHuesped | null {
+  const h = datos.huesped;
+  const conPasaporte =
+    !hayFicha &&
+    h.documentoTipo === "PASAPORTE" &&
+    datos.habitaciones.some(
+      (e) => !e.conCliente && (e.estado === "CONFIRMADA" || e.estado === "EN_CASA"),
+    );
+  const textos = [
+    ...(h.yaSeAlojo ? [texto(d, "reservas.cargar_reserva.huesped_ya_se_alojo")] : []),
+    ...(conPasaporte ? [texto(d, "reservas.reserva.pasaporte_sin_ficha")] : []),
+  ];
+  const [primero, ...resto] = textos;
+  if (primero === undefined) return null;
+  // Si el documento ya es de una ficha, crear otra no tiene salida: se propone esa.
+  const ofrecer =
+    !hayFicha &&
+    puede(ofertas.editarEstadia) &&
+    puede(ofertas.crearCliente) &&
+    datos.habitaciones.some((e) => !e.conCliente);
+  const conDocumento = h.documentoTipo !== null && h.documentoNumero !== null;
+  return {
+    texto: primero,
+    ...(resto.length === 0 ? {} : { detalle: resto.join(" ") }),
+    crearCliente: ofrecer
+      ? {
+          texto: texto(d, "reservas.reserva.crear_cliente"),
+          href: rutaDeLaParteNuevaPrecargada(
+            {
+              nombre: h.titular,
+              ...(conDocumento
+                ? { documentoTipo: h.documentoTipo ?? "", documentoNumero: h.documentoNumero ?? "" }
+                : {}),
+              telefono: h.telefono ?? "",
+              email: h.email ?? "",
+            },
+            rutaParaVolverDeClientes(datos.id),
+          ),
+        }
+      : null,
+  };
+}

@@ -843,6 +843,70 @@ describe("PantallaDeLaReserva", () => {
     });
   });
 
+  describe("huésped con pasaporte sin ficha (DEC-RES-166)", () => {
+    const AVISO = /^Con pasaporte la ficha del huésped no se crea sola/;
+    const CREAR = "Crear cliente a partir de este huésped";
+    const conPasaporte = (cambios: Partial<DatosDeLaReserva> = {}): DatosDeLaReserva => ({
+      ...DATOS,
+      huesped: {
+        ...DATOS.huesped,
+        yaSeAlojo: false,
+        documentoTipo: "PASAPORTE",
+        documentoNumero: "AB123456",
+      },
+      habitaciones: DATOS.habitaciones.map((h) => ({ ...h, conCliente: false })),
+      ...cambios,
+    });
+    const ofertas = { editarEstadia: true, crearCliente: true };
+
+    it("avisa y ofrece crear el cliente con lo cargado; a 360 px con letra 28 no desborda y pasa axe", async () => {
+      document.documentElement.style.fontSize = "28px";
+      await page.viewport(360, 2400);
+      try {
+        await render(
+          <PantallaDeLaReserva reserva={armarLaReserva(conPasaporte(), ofertas)} acciones={{}} />,
+        );
+        await expect.element(page.getByText(AVISO)).toBeVisible();
+        const url = new URL(
+          page.getByRole("link", { name: CREAR }).element().getAttribute("href") ?? "",
+          "https://x.test",
+        );
+        expect(url.searchParams.get("documentoTipo")).toBe("PASAPORTE");
+        expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(360);
+        expect(await violacionesDeAccesibilidad()).toEqual([]);
+      } finally {
+        document.documentElement.style.fontSize = "";
+        await page.viewport(390, 844);
+      }
+    });
+
+    it("sin permiso queda el aviso (dice quién resuelve) y no el enlace; con «ya se alojó» salen los dos renglones", () => {
+      const sin = armarLaReserva(conPasaporte(), { editarEstadia: true, crearCliente: false });
+      expect(sin.aviso?.texto).toMatch(AVISO);
+      expect(sin.aviso?.crearCliente).toBeNull();
+      const ambos = armarLaReserva(
+        conPasaporte({ huesped: { ...conPasaporte().huesped, yaSeAlojo: true } }),
+        ofertas,
+      );
+      expect(ambos.aviso?.texto).toContain("ya se alojó");
+      expect(ambos.aviso?.detalle).toMatch(AVISO);
+    });
+
+    it("no avisa con ficha que ya tiene el documento, con cliente en todas, sin habitaciones abiertas ni con DNI", () => {
+      const sinAviso = (datos: DatosDeLaReserva, extras = {}) =>
+        expect(
+          armarLaReserva(datos, ofertas, { productos: null, clientes: null, ...extras }).aviso,
+        ).toBeNull();
+      sinAviso(conPasaporte(), { fichaDelTitular: { id: "p1", nombre: "Ana", activo: true } });
+      const todas = conPasaporte().habitaciones;
+      sinAviso(conPasaporte({ habitaciones: todas.map((h) => ({ ...h, conCliente: true })) }));
+      sinAviso(
+        conPasaporte({ habitaciones: todas.map((h) => ({ ...h, estado: "CANCELADA" as const })) }),
+      );
+      sinAviso(conPasaporte({ huesped: { ...conPasaporte().huesped, documentoTipo: "DNI" } }));
+    });
+  });
+
   describe("el documento del titular ya es de una ficha", () => {
     const RECONOCIDO: DatosDeLaReserva = {
       ...DATOS,

@@ -1,0 +1,10 @@
+{
+  "id": "DEC-RES-166",
+  "fecha": "2026-12-31",
+  "quien": "padre",
+  "tipo": "CLIENTE",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "SUPUESTO el texto: con pasaporte, la reserva avisa que la ficha no se crea sola y dice cómo seguir, mientras alguna habitación abierta no tenga cliente.",
+  "que_cambia": "Solo el texto del aviso. El dueño decidió que el aviso va ahora y el país en la estadía después de migrar (A-112 punto 9).",
+  "donde": "apps/web/ui/plantillas/reservas/modelo-de-la-reserva.ts; DEC-RES-142."
+}

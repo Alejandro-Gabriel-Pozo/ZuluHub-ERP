@@ -69,6 +69,13 @@ export const TEXTOS_DE_LA_RESERVA = {
     usos: ["DE_FICHA"],
     fuente: { decision: "DEC-RES-134" },
   },
+  "reservas.reserva.pasaporte_sin_ficha": {
+    porDefecto:
+      "Con pasaporte la ficha del huésped no se crea sola: creá el cliente con el país y vinculalo, o pedíselo a quien administra los clientes.",
+    usos: ["DE_FICHA"],
+    fuente: { decision: "DEC-RES-166" },
+    largoMaximo: 160,
+  },
   "reservas.reserva.ficha_desactivada": {
     porDefecto:
       "Esta persona ya tiene una ficha desactivada. Pedile a quien administra los clientes que la active.",
