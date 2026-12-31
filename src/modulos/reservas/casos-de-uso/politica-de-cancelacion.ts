@@ -39,6 +39,16 @@ const igual = (a: readonly TramoDeCancelacion[], b: readonly TramoDeCancelacion[
   return clave(a) === clave(b);
 };
 
+/** El doble clic a la vez, y dos cargas distintas cuya transacción empezó en el mismo microsegundo (la versión se ordena por ese momento). */
+const CARRERAS: ReadonlySet<string> = new Set([
+  "politica_de_cancelacion_pkey",
+  "politica_de_cancelacion_momento_uk",
+]);
+const REPETICIONES = 3;
+
+const seRepite = (error: Fallo | ErrorDePersistencia): boolean =>
+  typeof error === "object" && "restriccion" in error && CARRERAS.has(error.restriccion ?? "");
+
 /**
  * Cargar la política de cancelación de una sucursal (guard `estadias.configurar_cancelacion`; la sucursal en el alcance). Es una versión nueva: la anterior sigue rigiendo las reservas ya cargadas.
  * La versión y sus tramos entran juntos o no entra nada.
@@ -98,9 +108,9 @@ export function armarCargarPoliticaDeCancelacion(dependencias: DependenciasDeRes
         },
       );
     let hecho = await correr();
-    // El doble clic a la vez: el que perdió relee y devuelve lo hecho.
-    if (!hecho.ok && typeof hecho.error === "object" && "restriccion" in hecho.error) {
-      if (hecho.error.restriccion === "politica_de_cancelacion_pkey") hecho = await correr();
+    // Perdió una carrera (no quedó nada escrito): se repite. Con la misma clave relee lo hecho; dos cargas en el mismo instante entran una detrás de la otra.
+    for (let vez = 0; vez < REPETICIONES && !hecho.ok && seRepite(hecho.error); vez++) {
+      hecho = await correr();
     }
     return traducirErrores(hecho, ["CLAVE_REUTILIZADA"]);
   };
