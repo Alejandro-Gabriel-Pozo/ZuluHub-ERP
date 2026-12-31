@@ -25,7 +25,7 @@ export type EsquemaDePedidos = {
     proveedor_id: SoloAlInsertar<string>;
     numero: DeLaBase<number | null>;
     nota: SoloAlInsertar<string | null>;
-    destinatario: SoloAlInsertar<string>;
+    destinatario: SoloAlInsertar<string | null>;
     token_de_respuesta: SoloAlInsertar<string | null>;
     total: SoloAlInsertar<string>;
     /** La moneda del pedido (pesos): el repositorio la escribe explícita; la base la exige igual (`pedido_moneda_ck`). */
@@ -49,6 +49,13 @@ export type EsquemaDePedidos = {
     pedido_id: SoloAlInsertar<string>;
     adjunto_id: SoloAlInsertar<string>;
     tamano_en_bytes: SoloAlInsertar<string | number>;
+  };
+  /** 0336: el pedido que se marcó «enviado por otro medio»; solo inserción, una marca por pedido. */
+  envio_por_otro_medio: {
+    empresa_id: string;
+    pedido_id: SoloAlInsertar<string>;
+    registrado_por: SoloAlInsertar<string>;
+    registrado_en: DeLaBase<Date>;
   };
   envio_de_pedido: {
     id: ConDefecto<string>;

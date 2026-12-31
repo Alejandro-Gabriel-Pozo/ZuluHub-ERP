@@ -50,6 +50,12 @@ const DEL_DUENO_LOTE: FuenteDeTexto = {
   donde:
     "Pedernal-docs 11-especificaciones/decisiones-del-dueno-2026-11.md; arquitectura/decisiones/registro/DEC-STK-005.json del repositorio de código",
 };
+const DEL_DUENO_SIN_SALIDA: FuenteDeTexto = {
+  decidio:
+    "el dueño: ningún mensaje deja sin salida (DEC-PAN-138); «Los datos cambiaron mientras los mirabas…» es su voseo del 04/11/2026 (D-113), reusado como en DEC-RES-049",
+  donde:
+    "Pedernal-docs 11-especificaciones/facturador-contratos-de-pantalla.md; arquitectura/decisiones/registro/DEC-PAN-138.json del repositorio de código",
+};
 const DEL_DUENO_FOTO: FuenteDeTexto = {
   decidio:
     "el dueño: maqueta aprobada el 11/12/2026 (artifact 2BAMQKgAeMMJvrpFQg2uZy, foto por plato) y decisión de Cloudinary el 12/12/2026; por delegación (fila 173) el orquestador aceptó el checkbox «Mostrar en la carta» el 13/12/2026",
@@ -216,6 +222,14 @@ export const FICHA_DE_FICHA_DE_PRODUCTO = {
         "rótulo de la casilla, debajo de la del stock, solo en un producto que ya lo controla",
       ],
       fuente: DEL_DUENO_LOTE,
+    },
+    "error.sin_permiso_con_nombre": {
+      usos: ["línea bajo una casilla de control apagada por falta de permiso: nombra cuál pedir"],
+      fuente: DEL_DUENO_SIN_SALIDA,
+    },
+    "error.fiscal_version_desactualizada": {
+      usos: ["al guardar, cuando otra persona guardó antes la misma ficha"],
+      fuente: DEL_DUENO_SIN_SALIDA,
     },
     "catalogo.control_de_stock.activar": {
       usos: ["cuerpo del diálogo que confirma al tildar «Se controla el stock»"],

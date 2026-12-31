@@ -1,0 +1,10 @@
+{
+  "id": "DEC-RES-155",
+  "fecha": "2026-12-30",
+  "quien": "padre",
+  "tipo": "PERMISOS",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "El «Cobro de señas» se enciende o apaga con un permiso propio, de fábrica del gerente; rige si el plan lo incluye; sin tocarlo está encendido y apagarlo corta solo la seña.",
+  "que_cambia": "SUPUESTO (orquestador, 30/12) que sin tocarlo está encendido, el nombre del permiso y el texto del aviso cuando está apagado. El cobro al salir no se corta.",
+  "donde": "src/capacidades/planes/interruptores-del-negocio.ts; migración 0322; DEC-RES-137."
+}

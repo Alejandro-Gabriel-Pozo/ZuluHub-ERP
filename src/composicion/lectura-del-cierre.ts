@@ -212,14 +212,17 @@ async function cargar(
   const controles = exigir(controlesLeidos);
   const conDetalle = jornada.estado === "EN_AUDITORIA" || jornada.estado === "CERRADA";
 
-  const [conciliacionLeida, cobrosLeidos] = conDetalle
-    ? await Promise.all([
-        d.consultasDeCaja().conciliacionDeLaJornada(contexto, entrada),
-        d.consultasDeCaja().cobrosDeLaJornada(contexto, entrada),
-      ])
-    : [null, null];
+  // Con el día abierto se leen los cobros (para «Corregir medio») pero nunca la conciliación: traería lo esperado antes de contar.
+  const [conciliacionLeida, cobrosLeidos] = await Promise.all([
+    conDetalle ? d.consultasDeCaja().conciliacionDeLaJornada(contexto, entrada) : null,
+    conDetalle || jornada.estado === "ABIERTA"
+      ? d.consultasDeCaja().cobrosDeLaJornada(contexto, entrada)
+      : null,
+  ]);
   const conciliacion = conciliacionLeida === null ? null : exigir(conciliacionLeida);
-  const cobros = cobrosLeidos === null ? null : exigir(cobrosLeidos);
+  // Con el día abierto la pantalla vale igual sin la lista (un rol sin permiso de ver la caja sigue pudiendo empezar el cierre).
+  const cobros =
+    cobrosLeidos === null || (!conDetalle && !cobrosLeidos.ok) ? null : exigir(cobrosLeidos);
 
   const { numerosDeTicket, mesasDeTicket, mesasAbiertas } = await mesasDelCierre(d, contexto, {
     ...entrada,
@@ -232,10 +235,9 @@ async function cargar(
     jornada.estado === "CERRADA"
       ? exigir(await cajasDelDia(d.consultasDeCaja(), contexto, entrada))
       : [];
-  // Los medios se ofrecen para «Corregir medio» (en cierre, con algún cobro corregible) y para «Registrar diferencia» (cerrada, con alguna caja).
+  // Los medios se ofrecen para «Corregir medio» (con el día sin cerrar y algún cobro corregible) y para «Registrar diferencia» (cerrada, con alguna caja).
   const conCobroCorregible =
-    jornada.estado === "EN_AUDITORIA" &&
-    // Stryker disable next-line ConditionalExpression: con la jornada en cierre los cobros siempre se leen (`conDetalle`); la comprobación solo estrecha el tipo.
+    jornada.estado !== "CERRADA" &&
     cobros !== null &&
     cobros.cobros.some((c) => c.correccionPosible);
   const paraElegir =

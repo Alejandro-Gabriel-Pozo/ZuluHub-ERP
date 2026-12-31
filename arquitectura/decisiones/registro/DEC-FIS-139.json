@@ -1,0 +1,10 @@
+{
+  "id": "DEC-FIS-139",
+  "fecha": "2026-12-30",
+  "quien": "padre",
+  "tipo": "DINERO",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "SUPUESTO: una seña mayor que lo que queda por facturar no se factura y avisa «La seña es mayor que lo que queda por facturar de la estadía. Revisá sus facturas en la lista de comprobantes.»",
+  "que_cambia": "Es el texto del aviso: cambiarlo es cambiar una línea. El rechazo ya existía en el servidor.",
+  "donde": "src/capacidades/vocabulario/catalogo-fiscal-emitir.ts; src/composicion/factura-de-sena-web.ts; DEC-PAN-138."
+}

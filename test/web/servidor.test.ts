@@ -75,6 +75,7 @@ describe("apps/web/servidor/composicion.ts", () => {
       "cobroACuenta",
       "cobroDeReservas",
       "compensacion",
+      "configuracionDeLaEmpresa",
       "configuracionPublicaDeHost",
       "consultaDePlatosCompartidosAnulados",
       "consultaDeStockNoDescontado",

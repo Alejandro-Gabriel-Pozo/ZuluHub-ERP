@@ -248,7 +248,10 @@ export const DATOS_DE_FACTURACION = {
           "Pedernal-docs/11-especificaciones/facturador-contratos-de-pantalla.md «Contrato de la pantalla 3: Emitir una factura» (paso 2) (aceptado por DEC-PAN-128)",
       },
     ],
-    consumidores: ["apps/web/ui/plantillas/facturacion/PasosDeEmision.tsx"],
+    consumidores: [
+      "apps/web/ui/plantillas/facturacion/PasosDeEmision.tsx",
+      "apps/web/ui/plantillas/facturacion/PantallaDeFacturarSena.cliente.tsx",
+    ],
     ponerPor: ["comprobantes.emitir"],
     requiere: REQUIERE_FACTURACION,
   },

@@ -26,9 +26,10 @@ vi.setConfig({ testTimeout: 60_000 });
 
 const ACCIONES = Object.keys(MODULO_DE_RESERVAS.acciones) as (keyof typeof PERMISOS_DE_EMPRESA)[];
 
-/** De fábrica solo del gerente por decisión del dueño, delegables en un rol propio: «no se presentó» el mismo día de la entrada (DEC-RES-140). */
+/** De fábrica solo del gerente por decisión del dueño, delegables en un rol propio: «no se presentó» el mismo día de la entrada (DEC-RES-140) y encender el cobro de señas (DEC-RES-137). */
 const SOLO_GERENTE_DE_FABRICA: ReadonlySet<string> = new Set([
   "estadias.marcar_no_show_anticipado",
+  "reservas.configurar_cobro_de_senas",
 ]);
 
 /** Las acciones que no se podrían delegar. */

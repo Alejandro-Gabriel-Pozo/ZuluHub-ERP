@@ -9,7 +9,7 @@ import {
 import { vigilar, violacionesGravesDeAxe, type Vigilante } from "./apoyo/vigilante";
 
 /**
- * El CIERRE DEL DÍA, de punta a punta en la app REAL construida y con un navegador real: la persona abre la jornada, empieza el cierre (con un doble toque), corrige el medio de un cobro, declara el total de
+ * El CIERRE DEL DÍA, de punta a punta en la app REAL construida y con un navegador real: la persona abre la jornada, corrige el medio de un cobro con el día abierto, empieza el cierre (con un doble toque), declara el total de
  * un medio, pasa por la conciliación, prueba cerrar sin reconocer lo que hay que reconocer (el servidor responde el genérico), reconoce y cierra (con un doble toque) y ve «Cerrada» con quién y cuándo. Lo
  * que esta prueba ve y las de componentes no: la página en el servidor (el permiso, la sucursal, la lectura de la base con el correo de quien hizo cada cosa), las acciones de servidor, las cabeceras de la app
  * (CSP) y que ningún componente rompa en el navegador (un `Boton` sin `"use client"`, React #441). Los módulos «en desarrollo» se leen como «disponibles» SOLO en el proceso de esta prueba
@@ -65,7 +65,7 @@ describe.skipIf(base === null)(
       await mundo?.cerrar();
     });
 
-    it("la jornada abierta muestra su fecha y UNA sola acción, «Empezar el cierre»; ningún componente rompe", async () => {
+    it("la jornada abierta muestra su fecha, los cobros para corregir y «Empezar el cierre»; ningún componente rompe", async () => {
       const r = await ir("/caja/cierre-del-dia");
       expect(r?.status()).toBe(200);
       await pagina.getByText(`Jornada ${fechaEnPantalla()}`).waitFor();
@@ -73,6 +73,34 @@ describe.skipIf(base === null)(
       expect(await boton("Empezar el cierre").count()).toBe(1);
       expect(await pagina.getByRole("main").getByRole("button").count()).toBeGreaterThanOrEqual(1);
       await sinViolacionesDeAxe();
+      pantallaLimpia();
+    });
+
+    it("con la jornada ABIERTA, «Corregir medio» con DOBLE TOQUE en «Guardar»: una sola corrección; el cobro queda con su medio nuevo, quién y por qué", async () => {
+      await pagina
+        .getByRole("group", { name: "$ 600,00" })
+        .getByRole("button", { name: "Corregir medio" })
+        .click();
+      const dialogo = pagina.getByRole("dialog", { name: "Corregir medio" });
+      await dialogo.waitFor();
+      await sinViolacionesDeAxe();
+      await dialogo.getByLabel("Medio correcto").selectOption({ label: "Tarjeta de débito" });
+      await dialogo.getByLabel("Cuenta de cobro").selectOption({ label: "Posnet 1" });
+      await dialogo.getByLabel("Motivo").fill("Se cobró con crédito y era débito");
+      await dialogo.getByRole("button", { name: "Guardar" }).dblclick();
+      await dialogo.waitFor({ state: "detached" });
+      await pagina.getByText(`Corregido por ${dia.correo}`, { exact: false }).waitFor();
+      await pagina.getByText("Se cobró con crédito y era débito").waitFor();
+      expect(await pagina.getByRole("group", { name: "$ 600,00" }).innerText()).toContain(
+        "Tarjeta de débito · Posnet 1",
+      );
+      expect(
+        await contar("select count(*) as n from correccion_de_medio where empresa_id = $1", [
+          mundo.empresa,
+        ]),
+      ).toBe(1);
+      // La jornada sigue abierta: corregir no empieza el cierre.
+      await pagina.getByText("Abierta", { exact: true }).waitFor();
       pantallaLimpia();
     });
 
@@ -101,36 +129,10 @@ describe.skipIf(base === null)(
       const cobroDeTarjeta = pagina.getByRole("group", { name: "$ 600,00" });
       await cobroDeTarjeta.waitFor();
       expect(await cobroDeTarjeta.innerText()).toContain(dia.correo);
-      expect(await cobroDeTarjeta.innerText()).toContain("Tarjeta de crédito · Posnet 1");
+      expect(await cobroDeTarjeta.innerText()).toContain("Tarjeta de débito · Posnet 1");
       const cobroEnEfectivo = pagina.getByRole("group", { name: "$ 400,00" });
       expect(await cobroEnEfectivo.innerText()).toContain("Efectivo");
       await sinViolacionesDeAxe();
-      pantallaLimpia();
-    });
-
-    it("«Corregir medio» con DOBLE TOQUE en «Guardar»: una sola corrección; el cobro queda con su medio nuevo, quién y por qué", async () => {
-      await pagina
-        .getByRole("group", { name: "$ 600,00" })
-        .getByRole("button", { name: "Corregir medio" })
-        .click();
-      const dialogo = pagina.getByRole("dialog", { name: "Corregir medio" });
-      await dialogo.waitFor();
-      await sinViolacionesDeAxe();
-      await dialogo.getByLabel("Medio correcto").selectOption({ label: "Tarjeta de débito" });
-      await dialogo.getByLabel("Cuenta de cobro").selectOption({ label: "Posnet 1" });
-      await dialogo.getByLabel("Motivo").fill("Se cobró con crédito y era débito");
-      await dialogo.getByRole("button", { name: "Guardar" }).dblclick();
-      await dialogo.waitFor({ state: "detached" });
-      await pagina.getByText(`Corregido por ${dia.correo}`, { exact: false }).waitFor();
-      await pagina.getByText("Se cobró con crédito y era débito").waitFor();
-      expect(await pagina.getByRole("group", { name: "$ 600,00" }).innerText()).toContain(
-        "Tarjeta de débito · Posnet 1",
-      );
-      expect(
-        await contar("select count(*) as n from correccion_de_medio where empresa_id = $1", [
-          mundo.empresa,
-        ]),
-      ).toBe(1);
       pantallaLimpia();
     });
 

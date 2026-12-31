@@ -146,6 +146,22 @@ export const TEXTOS_DE_FISCAL_EMITIR = {
     usos: "pendiente",
     fuente: { decision: "DEC-FIS-137" },
   },
+  // SUPUESTO (DEC-FIS-139): texto fiscal pendiente del dueño (DEC-PAN-138: ningún mensaje deja sin salida).
+  "error.fiscal_sena_supera_lo_pendiente": {
+    porDefecto:
+      "La seña es mayor que lo que queda por facturar de la estadía. Revisá sus facturas en la lista de comprobantes.",
+    largoMaximo: 160,
+  },
+  // SUPUESTO (DEC-FIS-141): textos fiscales pendientes del dueño.
+  "error.fiscal_sena_de_reserva_cancelada": {
+    porDefecto: "La reserva está cancelada. Consultá con administración qué hacer con esta seña.",
+    largoMaximo: 160,
+  },
+  "error.fiscal_sena_con_devoluciones": {
+    porDefecto:
+      "De esta seña ya se devolvió o se retuvo plata y por ahora no se puede facturar desde acá. Consultá con administración.",
+    largoMaximo: 160,
+  },
   "error.fiscal_nota_en_tramite": {
     porDefecto: "Hay una nota de crédito de {importe} en trámite en ARCA.",
     largoMaximo: 160,

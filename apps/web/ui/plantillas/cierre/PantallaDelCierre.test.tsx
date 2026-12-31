@@ -131,6 +131,19 @@ describe("jornada abierta", () => {
     expect(document.querySelector("ol")).toBeNull();
   });
 
+  it("con cobros para corregir los muestra con «Corregir medio», sin conciliación; sin nada corregible queda solo «Empezar el cierre»", async () => {
+    const conCobros = (acciones = TODO_PERMITIDO) =>
+      modeloDe({ estado: "ABIERTA", conciliacion: null }, acciones);
+    const vista = await render(pantalla(conCobros()));
+    await expect.element(page.getByRole("heading", { name: "Cobros" })).toBeVisible();
+    expect(page.getByRole("button", { name: /Corregir medio/ }).elements()).toHaveLength(2);
+    await expect.element(boton("Empezar el cierre")).toBeVisible();
+    expect(document.body.textContent).not.toContain("Conciliación");
+    await vista.unmount();
+    await render(pantalla(conCobros({ ...TODO_PERMITIDO, corregirMedio: false })));
+    expect(page.getByRole("button").elements()).toHaveLength(1);
+  });
+
   it("«Empezar el cierre» manda la jornada, el doble toque es un solo envío y al terminar vuelve a leer el día", async () => {
     const abierta_ = puerta();
     servidor.empezar.mockReturnValue(abierta_.espera);
@@ -595,6 +608,8 @@ describe("«Corregir medio» (paso 1)", () => {
       cobroId: "cobro-1",
       medioDestinoId: "de",
       cuentaDestinoId: null,
+      medioVistoId: "cr",
+      cuentaVistaId: "t1",
       motivo: "Se cobró con crédito y era débito",
     });
     expect(String(pedido["claveDeIdempotencia"])).toMatch(/^[0-9a-f-]{36}$/);
@@ -632,7 +647,8 @@ describe("«Corregir medio» (paso 1)", () => {
     await dialogo.getByLabelText("Motivo").fill("Era débito");
     await dialogo.getByRole("button", { name: "Guardar" }).click();
     await expect.element(dialogo.getByText(GENERICO)).toBeVisible();
-    expect(router.refresh).not.toHaveBeenCalled();
+    // La pantalla de atrás se vuelve a leer: el rechazo puede ser porque el cobro cambió.
+    expect(router.refresh).toHaveBeenCalled();
     await dialogo.getByRole("button", { name: "Cancelar" }).click();
     expect(page.getByRole("dialog").elements()).toHaveLength(0);
     await page

@@ -108,6 +108,7 @@ export function leerLosCobrosParaVincular(
         desde: entrada.desde,
         hasta: entrada.hasta,
         buscar,
+        cobroIds: entrada.cobroIds,
         despuesDe:
           entrada.despuesDe === undefined
             ? undefined

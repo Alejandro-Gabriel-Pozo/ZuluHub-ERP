@@ -634,7 +634,7 @@ describe.skipIf(base === null)("stock: movimientos", () => {
       valorDe(await salida(enCentral));
     });
 
-    it("el ajuste y la anulación NUNCA se bloquean por existencia negativa (un conteo que encuentra menos tiene que poder aplicarse)", async () => {
+    it("el ajuste y la anulación NUNCA se bloquean por existencia negativa y dejan constancia (un conteo que encuentra menos tiene que poder aplicarse)", async () => {
       const emp = await c.escenario();
       await c.fijarNivel(emp.empresa, "AVISAR");
       const dep = await c.deposito(emp);
@@ -664,7 +664,14 @@ describe.skipIf(base === null)("stock: movimientos", () => {
         }),
       );
       expect(await c.existencia(dep, a.articulo)).toBe("-5.0000");
-      expect(await c.auditoria(emp.empresa, "CONTROL_EXCEPCION")).toHaveLength(0);
+      // No se frenan, pero cada uno deja su constancia, sin aviso aceptado.
+      const constancias = (await c.auditoria(emp.empresa, "CONTROL_EXCEPCION")).map(
+        (f) => f["despues"],
+      );
+      expect(constancias).toMatchObject([
+        { existenciaResultante: "-3.0000", avisoAceptado: false },
+        { existenciaResultante: "-5.0000", avisoAceptado: false },
+      ]);
     });
 
     it("la red de seguridad de la base: si el disparador rechaza por existencia negativa sin confirmar, el error sale como el del control (con el detalle vacío)", async () => {
