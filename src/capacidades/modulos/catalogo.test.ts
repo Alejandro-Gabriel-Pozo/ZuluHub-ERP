@@ -662,7 +662,6 @@ const EFECTOS_DE_EMPRESA = {
     "armados.ver",
     "bloqueos.ver",
     "caja_fuerte.ver",
-    "caja.configurar",
     "cajas.ver",
     "camas.ver",
     "comandas.ver",

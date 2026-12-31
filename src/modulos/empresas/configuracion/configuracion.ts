@@ -24,6 +24,7 @@ import type { LecturaDeDerechosDeUso } from "../../../puertos/derechos-de-uso";
 import type { ErrorDePersistencia, Transacciones } from "../../../puertos/transacciones";
 import { cargarEstadosDeLaEmpresa } from "../casos-de-uso/comun";
 import type { LecturaDeEstados } from "../casos-de-uso/contrato";
+import { PERMISOS_DE_LAS_FUNCIONES } from "../casos-de-uso/permisos-de-las-funciones";
 import { traducirErrores } from "../casos-de-uso/traducir";
 import type { RepositorioDeInterruptores } from "../persistencia/repositorio-de-interruptores";
 
@@ -98,7 +99,7 @@ function armarCambiarInterruptor({ transacciones, reglas }: DependenciasDeConfig
       transacciones.ejecutar(
         { contexto },
         async (tx): Promise<Resultado<SalidaDeCambiarInterruptor, Fallo>> => {
-          const permiso = await exigirAccion(reglas, INTERRUPTORES_DEL_NEGOCIO[clave].accion, () =>
+          const permiso = await exigirAccion(reglas, PERMISOS_DE_LAS_FUNCIONES[clave].accion, () =>
             tx.autorizacion.delActor(contexto),
           );
           if (!permiso.ok) return permiso;
@@ -171,7 +172,7 @@ export function crearConfiguracionDeLaEmpresa(d: DependenciasDeConfiguracion) {
         for (const clave of CLAVES_DE_INTERRUPTOR) {
           const puede = await exigirAccion(
             d.reglas,
-            INTERRUPTORES_DEL_NEGOCIO[clave].accion,
+            PERMISOS_DE_LAS_FUNCIONES[clave].accion,
             delActor,
           );
           if (!puede.ok) continue;

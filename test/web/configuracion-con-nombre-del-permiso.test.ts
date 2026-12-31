@@ -33,7 +33,7 @@ describe("el permiso que falta en «Configuración»", () => {
   it("al entrar y al cambiar se lo nombra", async () => {
     const s = await import("../../apps/web/servidor/configuracion");
     const alEntrar = await s.cargarLaConfiguracion({} as ContextoOperativo);
-    const alCambiar = await s.cambiarLaFuncion({});
+    const alCambiar = await s.cambiarLaFuncion({ clave: "cobro_de_senas" });
     for (const r of [alEntrar, alCambiar]) {
       expect(r).toMatchObject({
         ok: false,
@@ -43,5 +43,13 @@ describe("el permiso que falta en «Configuración»", () => {
         },
       });
     }
+  });
+
+  it("al cambiar el arqueo ciego se nombra SU permiso, no el de las señas", async () => {
+    const s = await import("../../apps/web/servidor/configuracion");
+    expect(await s.cambiarLaFuncion({ clave: "conteo_ciego" })).toMatchObject({
+      ok: false,
+      error: { parametros: { permiso: "Configurar la caja" } },
+    });
   });
 });

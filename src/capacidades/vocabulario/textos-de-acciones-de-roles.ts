@@ -119,9 +119,6 @@ export const TEXTOS_DE_ACCIONES_DE_ROLES = {
   "roles.accion.lotes.cambiar_calidad": nombre("Cambiar la calidad de un lote"),
   "roles.accion.lotes.corregir": nombre("Corregir un lote"),
   "roles.accion.lotes.reasignar": nombre("Reasignar un lote"),
-  "roles.accion.caja.configurar": nombreDeAccionDeRol("Configurar la caja", undefined, {
-    decision: "DEC-CAJ-187",
-  }),
   "roles.accion.cajas.ver": nombre("Ver las cajas"),
   "roles.accion.cajas.crear": nombre("Crear cajas"),
   "roles.accion.cajas.editar": nombre("Editar cajas"),
