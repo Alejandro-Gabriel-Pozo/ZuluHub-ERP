@@ -33,6 +33,11 @@ const DE_LOS_TEXTOS: UsoDeTexto = {
   archivo: TEXTOS,
   nombre: "textosDeCuentaCorriente",
 };
+const DE_LA_COBERTURA: UsoDeTexto = {
+  como: "FUNCION",
+  archivo: "apps/web/ui/plantillas/facturacion/modelo-de-cobertura.ts",
+  nombre: "armarLaCobertura",
+};
 const DEL_MODELO: UsoDeTexto = {
   como: "FUNCION",
   archivo: MODELO,
@@ -180,6 +185,22 @@ export const TEXTOS_DE_CUENTA_CORRIENTE = {
     porDefecto: "Compensación",
     usos: [DE_LOS_TEXTOS],
     fuente: { decision: "DEC-CCL-027" },
+  },
+  // Con qué se cubrió una factura a cuenta, en el detalle del comprobante (SUPUESTO: DEC-CCL-059).
+  "cuenta_corriente.factura.titulo": {
+    porDefecto: "Cuenta corriente",
+    usos: [DE_LA_COBERTURA],
+    fuente: { decision: "DEC-CCL-059" },
+  },
+  "cuenta_corriente.factura.saldada": {
+    porDefecto: "Saldada",
+    usos: [DE_LA_COBERTURA],
+    fuente: { decision: "DEC-CCL-059" },
+  },
+  "cuenta_corriente.factura.sin_movimientos": {
+    porDefecto: "Todavía no se cobró nada de esta factura.",
+    usos: [DE_LA_COBERTURA],
+    fuente: { decision: "DEC-CCL-059" },
   },
   // Banner de la cuenta suspendida: «Cuenta suspendida:» y el detalle de la maqueta SIN «({persona}, {fecha})» (DEC-CCL-005).
   "cuenta_corriente.ficha.suspendida": {
