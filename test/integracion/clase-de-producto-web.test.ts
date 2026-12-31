@@ -64,6 +64,15 @@ describe.skipIf(base === null)("cambiar la clase de un producto desde la web", (
     expect(await auditorias(e)).toBe(2);
   });
 
+  it("limitado a sus sucursales: no cambia la clase y se dice por qué", async () => {
+    const e = await c.escenario();
+    const id = await producto(e);
+    expect(codigoDe(await cambiar(e.administradorDeUnaSucursal, id, "REVENTA"))).toBe(
+      "CATALOGO_NECESITA_TODAS_LAS_SUCURSALES",
+    );
+    expect(await claseDe(id)).toBe("VENDIBLE");
+  });
+
   it("un producto de otra empresa, uno que no existe y un pedido mal formado salen igual: el genérico", async () => {
     const e = await c.escenario();
     const otra = await c.escenario();
