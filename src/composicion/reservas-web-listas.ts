@@ -74,6 +74,7 @@ export type DependenciasDeReservasWeb = Readonly<{
     ConsultasDeReservas,
     | "cuentaDeLaEstadia"
     | "cobroDeLaClave"
+    | "fichasParecidasParaCobrar"
     | "listarTiposDeHabitacion"
     | "listarTiposDeEmpresa"
     | "listarHabitaciones"
@@ -83,6 +84,7 @@ export type DependenciasDeReservasWeb = Readonly<{
     | "armadosDeLasHabitaciones"
     | "disponibilidad"
     | "listarEstadias"
+    | "listarParaResolver"
     | "huespedYaSeAlojo"
     | "verEstadia"
     | "verReserva"

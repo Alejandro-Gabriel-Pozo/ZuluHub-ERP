@@ -263,6 +263,7 @@ describe.skipIf(base === null)("migraciones", () => {
         "0311_pago_de_la_estadia.sql",
         "0312_resolucion_de_sena.sql",
         "0313_politica_de_cancelacion.sql",
+        "0314_bloqueo_con_reservas.sql",
         "0322_interruptor_de_empresa.sql",
         "0330_pedir_de_nuevo_lo_de_un_pedido_cerrado.sql",
         "0332_iva_impreso.sql",
@@ -273,6 +274,7 @@ describe.skipIf(base === null)("migraciones", () => {
         "0342_anular_con_producto_oculto.sql",
         "0343_ventas_sin_descontar.sql",
         "0360_carga_por_script_sin_autor.sql",
+        "0362_claves_de_interruptor_de_caja_y_facturacion.sql",
       ]);
       const segunda = await aplicarMigraciones(aparte.base.dueno, CARPETA_REAL);
       expect(segunda).toEqual({
@@ -517,6 +519,7 @@ describe.skipIf(base === null)("migraciones", () => {
           "0311_pago_de_la_estadia.sql",
           "0312_resolucion_de_sena.sql",
           "0313_politica_de_cancelacion.sql",
+          "0314_bloqueo_con_reservas.sql",
           "0322_interruptor_de_empresa.sql",
           "0330_pedir_de_nuevo_lo_de_un_pedido_cerrado.sql",
           "0332_iva_impreso.sql",
@@ -527,6 +530,7 @@ describe.skipIf(base === null)("migraciones", () => {
           "0342_anular_con_producto_oculto.sql",
           "0343_ventas_sin_descontar.sql",
           "0360_carga_por_script_sin_autor.sql",
+          "0362_claves_de_interruptor_de_caja_y_facturacion.sql",
         ],
       });
     } finally {
@@ -878,6 +882,7 @@ describe.skipIf(base === null)("migraciones", () => {
         "0311_pago_de_la_estadia.sql",
         "0312_resolucion_de_sena.sql",
         "0313_politica_de_cancelacion.sql",
+        "0314_bloqueo_con_reservas.sql",
         "0322_interruptor_de_empresa.sql",
         "0330_pedir_de_nuevo_lo_de_un_pedido_cerrado.sql",
         "0332_iva_impreso.sql",
@@ -888,6 +893,7 @@ describe.skipIf(base === null)("migraciones", () => {
         "0342_anular_con_producto_oculto.sql",
         "0343_ventas_sin_descontar.sql",
         "0360_carga_por_script_sin_autor.sql",
+        "0362_claves_de_interruptor_de_caja_y_facturacion.sql",
       ]);
     } finally {
       await aparte.destruir();

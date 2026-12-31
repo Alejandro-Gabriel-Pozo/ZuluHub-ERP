@@ -285,9 +285,13 @@ describe.skipIf(base === null || !stockAbierto)("recorrido de depósitos de stoc
     expect(vigilante.tomar()).toEqual([]);
 
     await tarjetas.first().getByRole("link", { name: "Anular" }).click();
-    await pagina.waitForURL(`${mundo.url}/stock/movimientos/*/anular`);
+    await pagina.waitForURL((url) => url.pathname.endsWith("/anular"));
     await pagina.getByLabel("Detalle").fill("Error de carga");
     expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+    // DOS PERSONAS: otra pestaña queda abierta en la misma anulación y envía después.
+    const otra = await contexto.newPage();
+    await otra.goto(pagina.url());
+    await otra.getByLabel("Detalle").fill("Error de carga");
     await pagina.getByRole("button", { name: "Anular" }).click();
     await pagina.waitForURL((url) => url.pathname === "/stock/movimientos");
     await pagina.getByText("Anulación", { exact: true }).waitFor();
@@ -295,6 +299,12 @@ describe.skipIf(base === null || !stockAbierto)("recorrido de depósitos de stoc
     expect(await pagina.getByRole("link", { name: "Anular" }).count()).toBe(0);
     expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
     expect(vigilante.tomar()).toEqual([]);
+
+    await otra.getByRole("button", { name: "Anular" }).click();
+    await otra.waitForURL((url) => url.searchParams.get("cambiaron") === "1");
+    await otra.getByText("Los datos cambiaron").waitFor();
+    expect(await otra.getByText("Anulación", { exact: true }).count()).toBe(1);
+    await otra.close();
   });
 
   it("una entrada con fecha pasada avisa, se confirma y queda marcada; otra del mismo artículo avisa la parecida (DEC-STK-036 y DEC-STK-042)", async () => {
