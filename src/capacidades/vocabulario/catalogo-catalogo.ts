@@ -1,5 +1,6 @@
 import { USOS_DE_LA_IMAGEN_DE_CARTA } from "./usos-de-la-imagen-de-carta";
 import { TEXTOS_DE_CODIGOS_DE_PRODUCTO } from "./textos-de-codigos-de-producto";
+import { TEXTOS_DE_ERRORES_DE_LA_FICHA } from "./textos-de-errores-de-la-ficha";
 import { TEXTOS_DE_FAMILIAS } from "./textos-de-familias";
 import { TEXTOS_DE_FORMA_DE_VENTA } from "./textos-de-forma-de-venta";
 import { TEXTOS_DE_OPCIONES } from "./textos-de-opciones";
@@ -118,9 +119,7 @@ export const TEXTOS_DE_CATALOGO = {
   "catalogo.error.codigo_de_barras_invalido": {
     porDefecto: "El código de barras debe tener de 8 a 14 dígitos",
   },
-  "catalogo.error.elegi_la_alicuota": { porDefecto: "Elegí la alícuota" },
-  "catalogo.error.precio_invalido": { porDefecto: "Escribí un precio válido" },
-  "catalogo.error.falta_el_nombre": { porDefecto: "Falta el nombre" },
+  ...TEXTOS_DE_ERRORES_DE_LA_FICHA,
 
   // productos.html: la nota «(obligatorio), (opcional), Incluido, · no figura en la carta y Esta acción no está permitida ya están aprobados» (stock.html y esta misma pantalla). Solo
   // los que usan lista, ficha, alta y precio; «Incluido» es de las opciones (T4) y «Entendido» de los cuadros de aviso. «Cancelar» está en la misma maqueta («Reutilizados sin cambio»).
@@ -131,20 +130,6 @@ export const TEXTOS_DE_CATALOGO = {
   // lista vacía con «Sin resultados»», `decisiones-del-dueno-2026-11.md`).
   "catalogo.lista.sin_resultados": { porDefecto: "Sin resultados" },
   "catalogo.error.accion_no_permitida": { porDefecto: "Esta acción no está permitida" },
-  // La ficha del producto rechazada por alcance: dice por qué y quién lo resuelve (DEC-PAN-138; SUPUESTO pendiente de OK del dueño).
-  "catalogo.error.necesita_todas_las_sucursales": {
-    porDefecto:
-      "Los productos son de toda la empresa. Pedíselo a alguien con acceso a todas las sucursales.",
-    largoMaximo: 160,
-    usos: [
-      {
-        como: "FUNCION",
-        archivo: "src/composicion/errores-de-catalogo.ts",
-        nombre: "errorDeAlcanceDeLaFicha",
-      },
-    ],
-    fuente: { decision: "DEC-CAT-079" },
-  },
   "catalogo.accion.cancelar": { porDefecto: "Cancelar" },
 
   // Ocultar un producto (A15). Los cinco rótulos son T13 de `textos-nuevos-pendientes.md` (maqueta `productos.html:310-318`, `carta-real-especificacion.md` §10.6 punto 6), aprobados por el dueño el
