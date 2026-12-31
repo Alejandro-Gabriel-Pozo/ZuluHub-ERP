@@ -12,6 +12,7 @@ export const RUTA_DE_RESERVA = "/reservas/reserva";
 export const RUTA_DE_TARIFAS = "/reservas/tarifas";
 export const RUTA_DE_LA_TARIFA = "/reservas/tarifas/tarifa";
 export const RUTA_DE_CORTESIAS = "/reservas/cortesias";
+export const RUTA_DE_LA_POLITICA_DE_CANCELACION = "/reservas/politica-de-cancelacion";
 export const RUTA_DE_SIN_PRECIO = "/reservas/sin-precio";
 export const RUTA_DE_LA_CUENTA = "/reservas/cuenta";
 

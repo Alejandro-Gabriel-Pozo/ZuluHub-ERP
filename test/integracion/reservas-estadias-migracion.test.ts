@@ -594,6 +594,10 @@ describe.skipIf(base === null)("migración 0173: estadías (SQL directo)", () =>
           join(CARPETA_DE_MIGRACIONES, "0176_reserva_cabecera.sql"),
           "utf8",
         );
+        // Las marcas de bloqueo (0314) cuelgan de la columna de la estadía: se revierten antes y se vuelven a aplicar al final.
+        const de0314 = async (archivo: string) =>
+          readFile(join(CARPETA_DE_MIGRACIONES, archivo), "utf8");
+        await c.query(await de0314("reversiones/0314_revertir_bloqueo_con_reservas.sql"));
         await c.query(await revertirLosRenglones());
         await c.query(reversionDeCabecera);
         await c.query(reversionDeArmados);
@@ -614,6 +618,7 @@ describe.skipIf(base === null)("migración 0173: estadías (SQL directo)", () =>
         await c.query(armados);
         await c.query(cabecera);
         await c.query(await aplicarLosRenglones());
+        await c.query(await de0314("0314_bloqueo_con_reservas.sql"));
       } finally {
         await c.end();
         await aparte.destruir();

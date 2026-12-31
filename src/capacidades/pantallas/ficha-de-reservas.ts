@@ -7,6 +7,7 @@ import {
   BOTONES_DE_TIPOS_DE_EMPRESA,
   TEXTOS_DE_LA_FICHA_DE_TIPOS_DE_EMPRESA,
 } from "./partes-de-tipos-de-empresa";
+import { TEXTOS_DE_LA_FICHA_DE_BLOQUEO_CON_RESERVAS } from "./partes-de-bloqueo-con-reservas";
 import type { FichaDePantalla, FuenteDeTexto } from "./tipos-de-ficha-de-reservas";
 
 /**
@@ -352,6 +353,8 @@ export const FICHA_DE_BLOQUEOS = {
       usos: [`${USO_DEL_SERVIDOR} (habitación ocupada esas noches)`],
       fuente: MAQUETA_DE_BLOQUEOS,
     },
+    ...TEXTOS_DE_LA_FICHA_DE_BLOQUEO_CON_RESERVAS,
+    "reservas.reserva.ver_reserva": { usos: [USO_DEL_MODELO], fuente: MAQUETA_DE_BLOQUEOS },
     "fiscal.pantalla.listado_rotulo_desde": {
       usos: [USO_DE_LAS_VENTANAS],
       fuente: MAQUETA_DE_BLOQUEOS,

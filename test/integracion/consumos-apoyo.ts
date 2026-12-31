@@ -71,7 +71,12 @@ export function ayudantesDeHabitaciones(m: MundoDeVentas) {
   const estadia = async (
     contexto: ContextoOperativo,
     sucursal: string,
-    opciones: Readonly<{ conFicha?: boolean; entrar?: boolean; conReserva?: boolean }> = {},
+    opciones: Readonly<{
+      conFicha?: boolean;
+      entrar?: boolean;
+      conReserva?: boolean;
+      titular?: string;
+    }> = {},
   ): Promise<string> => {
     const habitacionId = await habitacion(contexto, sucursal);
     const datos = {
@@ -79,7 +84,7 @@ export function ayudantesDeHabitaciones(m: MundoDeVentas) {
       habitacionId,
       entrada: FECHA_DE_NEGOCIO,
       salida: salida.valor,
-      titular: "Ana Pérez",
+      titular: opciones.titular ?? "Ana Pérez",
       adultos: 2,
       menores: 0,
     };
