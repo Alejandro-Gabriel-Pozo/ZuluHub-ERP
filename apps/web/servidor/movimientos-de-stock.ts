@@ -1,5 +1,6 @@
 import "server-only";
 import type { Respuesta } from "../../../src/capacidades/experiencia/respuesta";
+import type { CodigoFiscal } from "../../../src/capacidades/experiencia/respuesta-fiscal";
 import {
   ajustarElStock,
   anularElMovimiento,
@@ -24,6 +25,9 @@ import { laSucursalDeStock } from "./stock";
  * resuelven QUIÉN y DÓNDE actúan (`laSucursalDeStock`: la elegida en el dispositivo, nunca la del navegador) y llaman a `src/composicion/movimientos-web.ts`. La clave de idempotencia la genera la
  * página al abrir el formulario y viaja ligada a la acción (`bind`): repetir el envío no duplica. El permiso, la cantidad, el costo y las reglas los decide el servidor dentro de su transacción.
  */
+
+/** El código con que el servidor dice que otra persona cambió lo que se estaba viendo. */
+const YA_CAMBIO = "FISCAL_VERSION_DESACTUALIZADA" satisfies CodigoFiscal;
 
 const dependencias: DependenciasDeMovimientosWeb = {
   casosDeUso: web.casosDeUsoDeStock,
@@ -101,10 +105,15 @@ export async function transferirElStockDeLaSucursal(
     await conLaEmpresa(async (contexto) => {
       const sucursal = await laSucursalDeStock(contexto);
       if (!sucursal.ok) return sucursal;
-      return transferirElStock(dependencias, contexto, sucursal.dato, {
+      const respuesta = await transferirElStock(dependencias, contexto, sucursal.dato, {
         clave,
         ...campos(datos, ["origenId", "destinoId", "articuloId", "cantidad", "confirmar"]),
       });
+      if (respuesta.ok) return respuesta;
+      return {
+        ok: false as const,
+        error: await errorConElPermisoQueFalta(contexto, respuesta.error, ["stock.transferir"]),
+      };
     }),
     RUTAS_DE_MOVIMIENTOS.lista,
   );
@@ -118,10 +127,15 @@ export async function ajustarElStockDeLaSucursal(
     await conLaEmpresa(async (contexto) => {
       const sucursal = await laSucursalDeStock(contexto);
       if (!sucursal.ok) return sucursal;
-      return ajustarElStock(dependencias, contexto, sucursal.dato, {
+      const respuesta = await ajustarElStock(dependencias, contexto, sucursal.dato, {
         clave,
         ...campos(datos, ["depositoId", "articuloId", "sentido", "cantidad", "detalle"]),
       });
+      if (respuesta.ok) return respuesta;
+      return {
+        ok: false as const,
+        error: await errorConElPermisoQueFalta(contexto, respuesta.error, ["stock.ajustar"]),
+      };
     }),
     RUTAS_DE_MOVIMIENTOS.lista,
   );
@@ -131,6 +145,7 @@ export async function ajustarElStockDeLaSucursal(
 export async function anularElMovimientoDeLaSucursal(
   clave: string,
   movimientoId: string,
+  depositoId: string,
   datos: FormData,
 ): Promise<ResultadoDeAccion> {
   const respuesta = await conLaEmpresa(async (contexto) => {
@@ -147,6 +162,14 @@ export async function anularElMovimientoDeLaSucursal(
           error: await errorConElPermisoQueFalta(contexto, r.error, ["stock.anular"]),
         };
   });
+  // Otra persona lo anuló antes: repetir el formulario no sirve. La lista lo muestra «Anulado» y avisa que los datos cambiaron.
+  if (!respuesta.ok && respuesta.error.codigo === YA_CAMBIO) {
+    const consulta = new URLSearchParams({ deposito: depositoId, cambiaron: "1" });
+    return aLaLista(
+      { ok: true, dato: null },
+      `${RUTAS_DE_MOVIMIENTOS.lista}?${consulta.toString()}`,
+    );
+  }
   // La lista avisa si el stock volvió a un producto oculto (DEC-STK-041); la dirección solo lleva ids.
   const lista = respuesta.ok
     ? `${RUTAS_DE_MOVIMIENTOS.lista}?${new URLSearchParams({
