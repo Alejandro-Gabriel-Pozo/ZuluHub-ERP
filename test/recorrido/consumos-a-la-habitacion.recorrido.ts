@@ -505,4 +505,45 @@ describe.skipIf(base === null)("recorrido de cargar consumos a la habitación", 
     ).toBe(1);
     expect(vigilante.tomar()).toEqual([]);
   });
+
+  it("dos pestañas: si en otra se cambia de sucursal, «Guardar» en esta no guarda en la otra y dice qué hacer", async () => {
+    const c = mundo.mundo.dueno;
+    const primera = (
+      await c.query<{ nombre: string }>(
+        "select nombre from sucursal where empresa_id = $1 order by creado_en limit 1",
+        [mundo.empresa],
+      )
+    ).rows[0]?.nombre as string;
+    await c.query("insert into sucursal (empresa_id, nombre) values ($1, 'Sucursal Norte')", [
+      mundo.empresa,
+    ]);
+    const elegir = async (otra: typeof pagina, actual: string | RegExp, nueva: string) => {
+      await otra.goto(`${mundo.url}/cuenta`);
+      await otra.waitForLoadState("networkidle");
+      await otra.getByRole("banner").getByRole("button", { name: actual }).click();
+      // La elección la escribe el servidor: se espera su respuesta antes de navegar.
+      await Promise.all([
+        otra.waitForResponse((r) => r.request().method() === "POST"),
+        otra.getByRole("dialog").getByRole("button", { name: nueva }).click(),
+      ]);
+      await otra.getByRole("banner").getByRole("button", { name: nueva }).waitFor();
+    };
+    await elegir(pagina, "Elegí una sucursal", primera);
+    await pagina.goto(`${mundo.url}/reservas/politica-de-cancelacion`);
+    await pagina.waitForLoadState("networkidle");
+    const segunda = await pagina.context().newPage();
+    await elegir(segunda, primera, "Sucursal Norte");
+    const versiones = () =>
+      contar("select count(*)::text as n from politica_de_cancelacion where empresa_id = $1");
+    const antes = await versiones();
+    await pagina.getByRole("textbox", { name: "Texto para mostrar" }).fill("Cambio de prueba");
+    await pagina.getByRole("button", { name: "Guardar" }).click();
+    await pagina.getByText(/Cambiaste de sucursal/).waitFor();
+    expect(await versiones()).toBe(antes);
+    await elegir(segunda, "Sucursal Norte", primera);
+    await pagina.getByRole("button", { name: "Guardar" }).click();
+    await pagina.getByText("Guardado").waitFor();
+    expect(await versiones()).toBe(antes + 1);
+    await segunda.close();
+  });
 });

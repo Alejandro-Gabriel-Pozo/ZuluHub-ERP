@@ -94,6 +94,14 @@ export function armarCargarPoliticaDeCancelacion(dependencias: DependenciasDeRes
           if ((vigente?.id ?? null) !== (anterior?.toLowerCase() ?? null)) {
             return err("VERSION_DESACTUALIZADA");
           }
+          // Guardar lo mismo que ya rige no crea una versión ni una entrada de auditoría.
+          if (
+            vigente !== null &&
+            (vigente.texto ?? "") === texto &&
+            igual(vigente.tramos, entrada.tramos)
+          ) {
+            return ok({ politicaId: vigente.id, yaEstaba: true });
+          }
           await tx.politicasDeCancelacion.insertar(contexto.empresaId, {
             id,
             sucursalId: sucursal,

@@ -28,4 +28,10 @@ export const TEXTOS_DE_POLITICA_DE_CANCELACION = {
   "reservas.error.politica_cambio": texto(
     "Otra persona cambió la política. Revisá la vigente y volvé a guardar.",
   ),
+  "reservas.error.politica_otra_sucursal": {
+    ...texto(
+      "Cambiaste de sucursal y esta pantalla es de la anterior. Volvé a esa sucursal para guardar, o recargá para ver la actual.",
+    ),
+    largoMaximo: 160,
+  },
 } as const;

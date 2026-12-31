@@ -17,6 +17,7 @@ import estilos from "./Reservas.module.css";
 
 /** La misma forma que arma `politica-de-cancelacion-web.ts` (la UI no importa la composición). */
 export type PoliticaDeLaPantalla = Readonly<{
+  sucursalId: string;
   politicaId: string | null;
   texto: string;
   tramos: readonly Readonly<{ dias: number; porcentaje: number; destino: string }>[];
@@ -101,7 +102,7 @@ export function PantallaDeLaPolitica({
       setError(respuesta.error);
       if (respuesta.error.codigo === CAMBIO) {
         const vigente = await ver();
-        if (vigente.ok) {
+        if (vigente.ok && vigente.dato.sucursalId === inicial.sucursalId) {
           setAnteriorId(vigente.dato.politicaId);
           setDeOtro(vigente.dato);
         }
@@ -141,6 +142,7 @@ export function PantallaDeLaPolitica({
     setError(null);
     delToque.current = {
       anteriorId,
+      sucursalId: inicial.sucursalId,
       texto: mensaje,
       tramos: filas.map((f) => ({
         dias: Number(f.dias),

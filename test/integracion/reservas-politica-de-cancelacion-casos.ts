@@ -151,6 +151,7 @@ export function casosDeLaPoliticaDeCancelacion(): void {
       const pedidoWeb = {
         clave: randomUUID(),
         anteriorId: null,
+        sucursalId: nueva.sucursal,
         texto: "• Con 3 días, se pierde.",
         tramos: [{ dias: 15, porcentaje: 70, destino: "A_FAVOR" }],
       };
@@ -166,6 +167,23 @@ export function casosDeLaPoliticaDeCancelacion(): void {
       ).toEqual([{ horas_antes: 360 }]);
       const despues = await ver();
       expect(despues.ok && despues.dato.tramos).toEqual(pedidoWeb.tramos);
+      // Se cambió de sucursal en otra pestaña: la activa ya no es la que la pantalla mostraba. No se guarda en ninguna.
+      const otraActiva = await guardarPolitica(d, nueva.gerente, nueva.otraSucursal, {
+        ...pedidoWeb,
+        clave: randomUUID(),
+        texto: "Otra cosa",
+      });
+      expect(otraActiva.ok ? "" : otraActiva.error.codigo).toBe("RESERVAS_POLITICA_OTRA_SUCURSAL");
+      expect(await cuantas()).toBe(1);
+      // Guardar lo mismo que ya rige no crea una versión.
+      const vigenteId = despues.ok ? despues.dato.politicaId : null;
+      const igualQueAntes = await guardarPolitica(d, nueva.gerente, nueva.sucursal, {
+        ...pedidoWeb,
+        clave: randomUUID(),
+        anteriorId: vigenteId,
+      });
+      expect(igualQueAntes.ok && igualQueAntes.dato.politicaId).toBe(vigenteId);
+      expect(await cuantas()).toBe(1);
       const viejo = await guardarPolitica(d, nueva.gerente, nueva.sucursal, {
         ...pedidoWeb,
         clave: randomUUID(),
@@ -226,7 +244,7 @@ export function casosDeLaPoliticaDeCancelacion(): void {
 
     it("la base no deja editarla, borrarla, antedatarla, agregarle tramos ni cargarla a nombre de otro", async () => {
       const id = randomUUID();
-      valorDe(await cargar(e.gerente, pedido(30, { id })));
+      valorDe(await cargar(e.gerente, pedido(31, { id })));
       const intentos = [
         sql`update politica_de_cancelacion set texto = 'x' where id = ${id}`,
         sql`delete from politica_de_cancelacion where id = ${id}`,

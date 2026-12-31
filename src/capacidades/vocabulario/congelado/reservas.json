@@ -1735,6 +1735,14 @@
       "decision": "DEC-RES-161"
     }
   },
+  "reservas.error.politica_otra_sucursal": {
+    "porDefecto": "Cambiaste de sucursal y esta pantalla es de la anterior. Volvé a esa sucursal para guardar, o recargá para ver la actual.",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-161"
+    },
+    "largoMaximo": 160
+  },
   "reservas.cuenta.titulo": {
     "porDefecto": "Cuenta de la estadía",
     "usos": ["DE_FICHA"],

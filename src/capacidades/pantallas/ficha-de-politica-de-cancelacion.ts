@@ -41,6 +41,7 @@ export const FICHA_DE_POLITICA_DE_CANCELACION = {
     "reservas.politica.error.caracter": de(USO),
     "reservas.politica.error.largo": de(USO),
     "reservas.error.politica_cambio": de("respuesta del servidor"),
+    "reservas.error.politica_otra_sucursal": de("respuesta del servidor"),
     "catalogo.accion.guardar": de(USO, "botón"),
     "catalogo.ficha.guardada": de(USO, "aviso al guardar"),
   },

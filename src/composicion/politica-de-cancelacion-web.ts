@@ -11,7 +11,7 @@ import {
   type ConsultasDeReservas,
   type DestinoDeLoNoDevuelto,
 } from "../modulos/reservas/publico";
-import { ok, type Resultado } from "../primitivas/resultado/resultado";
+import { err, ok, type Resultado } from "../primitivas/resultado/resultado";
 import type { DependenciasDeRespuesta } from "./a-respuesta";
 import { identificador, leer } from "./entradas-de-facturacion";
 import { accionDeReservas, traducirErrorDeReservas } from "./errores-de-reservas";
@@ -37,6 +37,8 @@ export type TramoEnDias = Readonly<{
 }>;
 
 export type PoliticaParaLaPantalla = Readonly<{
+  /** La sucursal de la que es: la pantalla la devuelve al guardar, para no guardar en otra si se cambió en otra pestaña. */
+  sucursalId: string;
   /** `null`: nadie cargó ninguna; lo que se muestra es la de fábrica. */
   politicaId: string | null;
   texto: string;
@@ -47,16 +49,19 @@ export type PoliticaParaLaPantalla = Readonly<{
   largoMaximoDelTexto: number;
 }>;
 
-const traducir = (error: unknown): unknown =>
-  error === "VERSION_DESACTUALIZADA"
-    ? { codigo: "RESERVAS_POLITICA_CAMBIO" }
-    : traducirErrorDeReservas(error);
+const traducir = (error: unknown): unknown => {
+  if (error === "VERSION_DESACTUALIZADA") return { codigo: "RESERVAS_POLITICA_CAMBIO" };
+  if (error === "OTRA_SUCURSAL") return { codigo: "RESERVAS_POLITICA_OTRA_SUCURSAL" };
+  return traducirErrorDeReservas(error);
+};
 
 const formaDeVer = z.strictObject({});
 const formaDeGuardar = z.strictObject({
   /** El id de la versión nueva: uno por intento de la pantalla (idempotencia). */
   clave: identificador,
   anteriorId: identificador.nullable(),
+  /** La sucursal que la pantalla mostraba. No elige dónde se guarda: tiene que coincidir con la activa. */
+  sucursalId: identificador,
   texto: z.string(),
   tramos: z
     .array(
@@ -82,6 +87,7 @@ export function verPolitica(
     (c) => leer(formaDeVer, c),
     () => d.consultas().verPoliticaDeCancelacion(contexto, { sucursalId }),
     (p): PoliticaParaLaPantalla => ({
+      sucursalId,
       politicaId: p.politicaId,
       texto: p.texto ?? "",
       diasMaximos: DIAS_MAXIMOS_DE_UN_TRAMO,
@@ -109,6 +115,7 @@ export function guardarPolitica(
     crudo,
     (c) => leer(formaDeGuardar, c),
     async (e): Promise<Resultado<Readonly<{ politicaId: string }>, unknown>> => {
+      if (e.sucursalId.toLowerCase() !== sucursalId.toLowerCase()) return err("OTRA_SUCURSAL");
       const r = await d.casos().cargarPoliticaDeCancelacion(contexto, {
         id: e.clave,
         sucursalId,

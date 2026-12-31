@@ -12,7 +12,9 @@ import {
 
 /** La política de cancelación en Chromium: lo que viaja, el doble toque, la versión que otra persona cambió y los avisos que dicen qué corregir. */
 
+const SUCURSAL = "2b3c4d5e-6f7a-4b8c-9d0e-1f2a3b4c5d6e";
 const FABRICA: PoliticaDeLaPantalla = {
+  sucursalId: SUCURSAL,
   politicaId: null,
   texto: "",
   tramos: [
@@ -65,6 +67,7 @@ describe("política de cancelación", () => {
     expect(clave).toEqual(expect.any(String));
     expect(pedido).toEqual({
       anteriorId: null,
+      sucursalId: SUCURSAL,
       texto: "",
       tramos: FABRICA.tramos,
     });
