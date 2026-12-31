@@ -15,8 +15,10 @@ import type { Linea } from "../persistencia/repositorio-de-cuentas";
 import type { SalidaDeAgregarLinea } from "./agregar-linea";
 import { aJson, calcularLasLineas } from "./calculo";
 import {
+  autorizacionDeCortesia,
   exigirAlcance,
   exigirJornadaAbierta,
+  exigirPermisoSiEsCortesia,
   exigirUuid,
   prepararComando,
   traducir,
@@ -151,6 +153,8 @@ export async function agregarLineaDeConjuntoEnTx(
   const precio = precioDeVentaDesdeTexto(combo.precioUnitario);
   if (!precio.ok)
     throw new Error("el catálogo devolvió un precio de combo que no es un importe exacto");
+  const cortesia = await exigirPermisoSiEsCortesia(precio.valor, ventaOpciones);
+  if (!cortesia.ok) return cortesia;
   const decision = decidirAgregarLinea({
     estadoDeLaCuenta: cuenta.estado,
     precioUnitario: precio.valor,
@@ -249,6 +253,7 @@ export function armarAgregarLineaDeConjunto(dependencias: DependenciasDeVentas) 
       if (!persona.ok) return persona;
       return agregarLineaDeConjuntoEnTx(tx, contexto, persona.valor, entrada, {
         stock: dependencias.stock,
+        autorizarCortesia: autorizacionDeCortesia(tx, contexto, dependencias.reglas),
       });
     });
     return traducir(resultado, dependencias.stock);

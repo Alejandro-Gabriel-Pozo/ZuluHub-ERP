@@ -16,6 +16,7 @@ import {
   type DependenciasDeRespuesta,
 } from "./a-respuesta";
 import type { ErrorDeEntrada } from "./entradas-de-facturacion";
+import { rechazoDeCortesia } from "./rechazo-de-cortesia";
 
 /**
  * De un error de cobrar o anular en el mostrador al código público que sale a la pantalla (ADR-016). Regla del dueño (2026-10-30, «mensaje genérico antes
@@ -72,6 +73,7 @@ const CODIGO_DE_COBRO_CORREGIBLE = {
   PERIODO_INVERTIDO: "VENTAS_PERIODO_INVERTIDO",
   PERIODO_DEMASIADO_LARGO: "VENTAS_PERIODO_DEMASIADO_LARGO",
   DEMASIADAS_ANULACIONES: "VENTAS_DEMASIADAS_ANULACIONES",
+  DEMASIADAS_CORTESIAS: "VENTAS_DEMASIADAS_CORTESIAS",
   ANULACION_DE_VENTA_COMPENSADA: "VENTAS_VENTA_COMPENSADA",
   // «Cobrar deuda»: lo marcado ya no está, o lo que se quiere cobrar supera lo que hoy se debe (la pantalla no deja pasarse: si llega, la deuda cambió).
   DEUDA_CAMBIO: "VENTAS_DEUDA_CAMBIO",
@@ -109,6 +111,7 @@ export function traducirErrorDeCobrar(error: unknown): unknown {
   if (delDia !== null) return { codigo: delDia };
   // Pasa el límite y no se confirmó ese exceso: la hoja vuelve a pedir el cliente y muestra el importe nuevo (no el genérico).
   if (error === "LIMITE_SIN_CONFIRMAR") return SUPERA_EL_LIMITE;
+  if (error === "SIN_PERMISO_DE_CORTESIA") return rechazoDeCortesia();
   // La caja sin abrir o en cierre al cobrar, y el ticket ya anulado (DEC-PAN-122): cada uno dice qué hacer. El `cajaId` y la sesión del error no salen.
   const delCobro = motivoDeCobroCorregible(error);
   if (delCobro !== null) return { codigo: delCobro };

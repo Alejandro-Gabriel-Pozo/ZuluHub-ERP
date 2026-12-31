@@ -6,6 +6,7 @@ import {
   abrirCuentaEnTx,
   agregarLineaDeConjuntoEnTx,
   agregarLineaEnTx,
+  autorizacionDeCortesia,
   autorizacionDePrecioAbierto,
   cuentaAbiertaPorAncla,
   cuentaPorId,
@@ -255,6 +256,7 @@ export function armarPedido(dependencias: DependenciasDeSalon) {
           agregarLineaEnTx(tx, contexto, persona, paraVentas, {
             stock: dependencias.stock,
             autorizarPrecioAbierto: autorizacionDePrecioAbierto(tx, contexto, dependencias.reglas),
+            autorizarCortesia: autorizacionDeCortesia(tx, contexto, dependencias.reglas),
           }),
         );
       },
@@ -269,6 +271,7 @@ export function armarPedido(dependencias: DependenciasDeSalon) {
         return agregar(tx, contexto, entrada, () =>
           agregarLineaDeConjuntoEnTx(tx, contexto, persona, paraVentas, {
             stock: dependencias.stock,
+            autorizarCortesia: autorizacionDeCortesia(tx, contexto, dependencias.reglas),
           }),
         );
       },

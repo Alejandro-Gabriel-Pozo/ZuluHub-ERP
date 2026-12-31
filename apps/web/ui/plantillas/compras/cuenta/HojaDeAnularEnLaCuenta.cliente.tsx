@@ -3,6 +3,7 @@
 import { AreaDeTexto } from "../../../componentes/AreaDeTexto";
 import { Aviso } from "../../../componentes/Aviso";
 import { HojaDeAccionConMotivo } from "../../../patrones/HojaDeAccionConMotivo.cliente";
+import { useDevolucionEnCaja, type TextosDeDevolucion } from "../pago/useDevolucionEnCaja.cliente";
 import { CUENTA_INICIAL, type ResultadoDeCuenta } from "./resultado-de-cuenta";
 
 export type PropsDeHojaDeAnularEnLaCuenta = Readonly<{
@@ -18,7 +19,10 @@ export type PropsDeHojaDeAnularEnLaCuenta = Readonly<{
     cancelar: string;
     cerrar: string;
     avisoRetencionDeclarada: string;
-  }>;
+  }> &
+    Partial<TextosDeDevolucion>;
+  /** Ya no se ofrece: sin botón, pero una hoja abierta sigue a la vista con su rechazo. */
+  sinAbrir?: boolean | undefined;
 }>;
 
 /**
@@ -31,7 +35,15 @@ export function HojaDeAnularEnLaCuenta({
   conAviso,
   verbo,
   textos,
+  sinAbrir,
 }: PropsDeHojaDeAnularEnLaCuenta) {
+  const devolucion = useDevolucionEnCaja({
+    devolverElegirCaja: textos.devolverElegirCaja ?? "",
+    devolverSinCajas: textos.devolverSinCajas ?? "",
+    devolverOtraCaja: textos.devolverOtraCaja ?? "",
+    cajaDondeEntra: textos.cajaDondeEntra ?? "",
+    sinElegir: textos.sinElegir ?? "",
+  });
   return (
     <HojaDeAccionConMotivo
       accion={accion}
@@ -40,6 +52,9 @@ export function HojaDeAnularEnLaCuenta({
       botonDeConfirmar={verbo ?? textos.anular}
       titulo={verbo ?? textos.anular}
       textos={{ cancelar: textos.cancelar, cerrar: textos.cerrar }}
+      sinAbrir={sinAbrir}
+      enLugarDelError={devolucion.enLugarDelError}
+      incompletoSegun={devolucion.incompleto}
       campo={({ valor, alCambiar }) => (
         <>
           {conAviso ? <Aviso tono="aviso">{textos.avisoRetencionDeclarada}</Aviso> : null}

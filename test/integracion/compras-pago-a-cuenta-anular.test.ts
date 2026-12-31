@@ -228,8 +228,29 @@ describe.skipIf(base === null)("compras: anular un pago a cuenta", () => {
         observacion: null,
       }),
     );
-    expect(await anular(m, s.pagoId)).toEqual({ ok: false, error: "CAJA_CERRADA_PARA_ANULAR" });
+    expect(await anular(m, s.pagoId)).toMatchObject({
+      ok: false,
+      error: { error: "DEVOLUCION_EN_CAJA", porque: "CAJA_CERRADA_PARA_ANULAR" },
+    });
     expect(await l.pendiente(g)).toBe("0.00");
+    // A-116: eligiendo una caja abierta, entra ahí y la deuda vuelve; repetir la misma clave no mete la plata otra vez.
+    const hoy = await c.cajaAbierta(m.e, "100.00");
+    const pedidoDeAnulacion = {
+      clave: nuevoId(),
+      pagoId: s.pagoId,
+      motivo: "Error de carga",
+      devolverEnCajaId: hoy.cajaId,
+    };
+    valorDe(await c.casos.anularPagoACuenta(m.e.gerente, pedidoDeAnulacion));
+    expect(valorDe(await c.casos.anularPagoACuenta(m.e.gerente, pedidoDeAnulacion)).yaExistia).toBe(
+      true,
+    );
+    expect(await l.pendiente(g)).toBe("1210.00");
+    expect(
+      await c.contar("select count(*) as n from movimiento_caja where sesion_id = $1", [
+        hoy.sesionId,
+      ]),
+    ).toBe(2);
   });
 
   it("anular un anticipo sin aplicar espeja el crédito y sus retenciones; el saldo vuelve a cero", async () => {

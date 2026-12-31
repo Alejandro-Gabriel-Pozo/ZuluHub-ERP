@@ -1,3 +1,4 @@
+import type { RechazoDeAnular } from "./devolucion";
 import type { ErrorPublico } from "../../../../../../src/capacidades/experiencia/respuesta";
 
 /**
@@ -12,8 +13,6 @@ export type ResultadoDeDeclararPago =
 export const DECLARAR_PAGO_INICIAL: ResultadoDeDeclararPago = { estado: "INICIAL" };
 
 export type ResultadoDeAnularPago =
-  | Readonly<{ estado: "INICIAL" }>
-  | Readonly<{ estado: "HECHO"; ruta: string }>
-  | Readonly<{ estado: "ERROR"; error: ErrorPublico }>;
+  Readonly<{ estado: "INICIAL" }> | Readonly<{ estado: "HECHO"; ruta: string }> | RechazoDeAnular;
 
 export const ANULAR_PAGO_INICIAL: ResultadoDeAnularPago = { estado: "INICIAL" };

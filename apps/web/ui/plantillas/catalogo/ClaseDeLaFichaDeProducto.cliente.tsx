@@ -1,6 +1,7 @@
 "use client";
 
 import { Boton } from "../../componentes/Boton.cliente";
+import { EsperaTrasElCambio } from "../../patrones/EsperaTrasElCambio.cliente";
 import { BotonDeEnvio } from "../../patrones/BotonDeEnvio.cliente";
 import {
   FormularioDeAccion,
@@ -17,22 +18,24 @@ export type PropsDeClaseDeLaFichaDeProducto = Readonly<{
 /**
  * «Cambiar clase» de un producto, de su ficha (vendible <-> reventa): un botón que pide la clase contraria. No valida nada: el permiso y las condiciones (que nada esté atado al producto) los decide el
  * servidor, y su motivo sale debajo del botón con el patrón común. Mientras envía no se puede volver a tocar; repetirlo no duplica ni deshace (la acción fija una clase, no alterna). Sin permiso el botón
- * sale apagado.
+ * sale apagado. Después de un cambio los toques no cuentan un momento (decisión 171): un toque de más no lo deshace.
  */
 export function ClaseDeLaFichaDeProducto({ clase, accion }: PropsDeClaseDeLaFichaDeProducto) {
   return (
-    <FormularioDeAccion
-      // Con otra clase, otra acción: la clave renueva el formulario (y descarta el error de la acción anterior).
-      key={clase.claseNueva}
-      accion={accion}
-    >
-      {clase.puede ? (
-        <BotonDeEnvio variante="secundaria">{clase.boton}</BotonDeEnvio>
-      ) : (
-        <Boton variante="secundaria" deshabilitado>
-          {clase.boton}
-        </Boton>
-      )}
-    </FormularioDeAccion>
+    <EsperaTrasElCambio pide={clase.claseNueva}>
+      <FormularioDeAccion
+        // Con otra clase, otra acción: la clave renueva el formulario (y descarta el error de la acción anterior).
+        key={clase.claseNueva}
+        accion={accion}
+      >
+        {clase.puede ? (
+          <BotonDeEnvio variante="secundaria">{clase.boton}</BotonDeEnvio>
+        ) : (
+          <Boton variante="secundaria" deshabilitado>
+            {clase.boton}
+          </Boton>
+        )}
+      </FormularioDeAccion>
+    </EsperaTrasElCambio>
   );
 }
