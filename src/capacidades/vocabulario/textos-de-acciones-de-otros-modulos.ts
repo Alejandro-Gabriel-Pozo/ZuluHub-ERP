@@ -1,4 +1,5 @@
 import { TEXTOS_DE_ACCIONES_DE_ANULACIONES } from "./textos-de-acciones-de-anulaciones";
+import { TEXTOS_DE_ACCIONES_DE_CORTESIAS } from "./textos-de-acciones-de-cortesias";
 import { TEXTOS_DE_ACCIONES_DE_ARMADOS } from "./textos-de-acciones-de-armados";
 import { TEXTOS_DE_ACCIONES_DE_CAJA_FUERTE } from "./textos-de-acciones-de-caja-fuerte";
 import { TEXTOS_DE_ACCIONES_DE_COMPENSACION } from "./textos-de-acciones-de-compensacion";
@@ -15,6 +16,7 @@ export const TEXTOS_DE_ACCIONES_DE_OTROS_MODULOS = {
   ...TEXTOS_DE_ACCIONES_DE_FACTURA_T,
   ...TEXTOS_DE_ACCIONES_DE_ARMADOS,
   ...TEXTOS_DE_ACCIONES_DE_ANULACIONES,
+  ...TEXTOS_DE_ACCIONES_DE_CORTESIAS,
   ...TEXTOS_DE_ACCIONES_DE_COMPENSACION,
   ...TEXTOS_DE_ACCIONES_DE_CAJA_FUERTE,
   ...TEXTOS_DE_ACCIONES_DE_PRESUPUESTOS,

@@ -158,6 +158,8 @@ const ACCIONES_PEDIDAS_DENTRO_DEL_CASO: Readonly<Record<string, string>> = {
   "estadias.marcar_no_show_anticipado": "src/modulos/reservas/casos-de-uso/estadias-ciclo.ts",
   // Solo se pide cuando se deshace lo de otra persona, de otra jornada o con movimientos (acta A-112 punto 5).
   "estadias.deshacer": "src/modulos/reservas/casos-de-uso/estadias-deshacer.ts",
+  // Solo se pide cuando la línea que se agrega va a $ 0 (DEC-VEN-194); la piden las altas de línea de ventas y del salón.
+  "cortesias.dar": "src/modulos/ventas/casos-de-uso/comun.ts",
   // La pide «cambiar interruptor» según la función que se enciende o apaga (DEC-RES-155); la configuración vive en `empresas`, que no implementa el módulo de esa función.
   "reservas.configurar_cobro_de_senas": "src/modulos/empresas/configuracion/configuracion.ts",
   // Solo se pide cuando el ticket que se anula está cargado a una habitación (DEC-AUD-014); la pide `anularTicket`, de ventas.
