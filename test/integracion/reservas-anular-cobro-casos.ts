@@ -353,6 +353,14 @@ export function casosDeAnularElCobroDeEstadia(): void {
 
     it("un cobro hecho desde la entrada traba deshacerla; anulado, se deshace", async () => {
       const estadiaId = await h.estadia(e.gerente, e.sucursal);
+      valorDe(
+        await h.casos.pactarPrecio(e.gerente, {
+          id: randomUUID(),
+          estadiaId,
+          productoId: e.producto,
+          total: "200",
+        }),
+      );
       const cobroId = randomUUID();
       valorDe(await cobrar(estadiaId, "100.00", cobroId));
       const deshacer = async () => {

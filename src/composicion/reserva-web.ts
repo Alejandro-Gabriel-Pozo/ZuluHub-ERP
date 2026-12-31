@@ -76,7 +76,6 @@ export type HabitacionDeLaReserva = Readonly<{
   senaPendiente: boolean;
   /** Cancelada o no presentada con seña retenida o dejada a favor: se entra a la cuenta para anularlo. */
   senaResuelta: boolean;
-  /** Lo bloqueado de su habitación entre hoy y la salida: se avisa al registrar la entrada (DEC-RES-170). */
   bloqueosAlEntrar: readonly Readonly<{ desde: string; hasta: string; motivo: string }>[];
   /** Modificar la habitación (DEC-RES-049): la versión que se ve (viaja ligada con cada cambio), el titular y su contacto de ESTA habitación, el armado y la cama elegidos y el cliente vinculado. */
   version: number;
