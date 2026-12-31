@@ -353,7 +353,8 @@ export const DATOS_DE_RESERVAS = {
     propositos: [
       {
         para: "Por qué se deshace la entrada, la salida, el «no vino» o la cancelación: lo exige el servidor cuando deshace gerencia o administración; de 1 a 200 caracteres.",
-        fuente: "acta A-112 punto 5 (dueño); DEC-RES-162 del repositorio de código",
+        fuente:
+          "Pedernal-docs/11-especificaciones/decisiones-del-dueno-2026-11.md (fila 173): acta A-112 punto 5, DEC-RES-162 del repositorio de código",
       },
     ],
     consumidores: ["apps/web/ui/plantillas/reservas/AccionesDeLaHabitacion.cliente.tsx"],

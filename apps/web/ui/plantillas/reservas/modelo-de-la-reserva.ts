@@ -27,7 +27,6 @@ import { rutaParaVolverDeClientes } from "./rutas-de-reservas";
 import { diaDespues } from "./tarjetas-de-cargar-reserva";
 import type {
   AvisoDelHuesped,
-  BotonDeLaHabitacion,
   DatoDelHuesped,
   EstadoDeLaTarjeta,
   ModificarLaHabitacion,
