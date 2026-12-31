@@ -521,7 +521,7 @@ describe.skipIf(base === null)("producción en la web: lista, ficha, cancelar y 
       expect(await estadoDe(abierta.ordenId)).toBe("ABIERTA");
     });
 
-    it("lo producido que ya se usó no se anula (PRODUCTO_YA_USADO sale como el genérico) y nada queda a medias", async () => {
+    it("lo producido que ya se usó avisa que va a quedar en negativo, sin tocar nada; confirmado se anula una vez (doble envío)", async () => {
       const p = await lista();
       const a = await abrir(p);
       await cerrar(a.ordenId, p);
@@ -533,13 +533,23 @@ describe.skipIf(base === null)("producción en la web: lista, ficha, cancelar y 
           renglones: [{ productoId: p.masa.producto, cantidad: "10", unidadId: "KILOGRAMO" }],
         }),
       );
-      expect(await anularLaOrden(d, e.gerente, { ordenId: a.ordenId, motivo: "x" })).toMatchObject({
+      await c.fijarNivel(e.empresa, "AVISAR");
+      const pedido = { ordenId: a.ordenId, motivo: "x" };
+      expect(await anularLaOrden(d, e.gerente, pedido)).toMatchObject({
         ok: false,
-        error: { codigo: "PRODUCCION_ACCION_NO_PERMITIDA" },
+        error: { codigo: "STOCK_CONTROL_AVISA" },
       });
       expect(await estadoDe(a.ordenId)).toBe("CERRADA");
       expect(await movimientos(a.ordenId)).toBe(2);
       expect(await c.existencia(p.destino, p.masa.articulo)).toBe("5.0000");
+      const confirmado = { ...pedido, confirmar: "1" };
+      expect((await anularLaOrden(d, e.gerente, confirmado)).ok).toBe(true);
+      expect(await anularLaOrden(d, e.gerente, confirmado)).toMatchObject({
+        ok: true,
+        dato: { yaEstaba: true },
+      });
+      expect(await movimientos(a.ordenId)).toBe(4);
+      expect(await c.existencia(p.destino, p.masa.articulo)).toBe("-10.0000");
     });
 
     it("un operador no anula (SIN_PERMISO) y otra empresa tampoco", async () => {

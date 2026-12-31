@@ -220,6 +220,11 @@ const CODIGO_DE_ERROR_PROPIO: Readonly<Record<ErrorPropio, CodigoDeCaja | Codigo
   CAJA_FUERTE_SIN_SALDO_INICIAL: "CAJA_ACCION_NO_PERMITIDA",
   CAJA_FUERTE_SALDO_CAMBIO: "CAJA_FUERTE_SALDO_CAMBIO",
   SENTIDO_INVALIDO: "CAJA_ACCION_NO_PERMITIDA",
+  // Los devuelve el puerto de ingreso a quien anula un pago en Compras; desde Caja no se llega.
+  PAGO_SIN_EGRESO_DE_CAJA: "CAJA_ACCION_NO_PERMITIDA",
+  EGRESO_DE_CAJA_SE_PUEDE_ANULAR: "CAJA_ACCION_NO_PERMITIDA",
+  EGRESO_DE_CAJA_YA_ANULADO: "CAJA_ACCION_NO_PERMITIDA",
+  INGRESO_NO_COINCIDE_CON_EL_EGRESO: "CAJA_ACCION_NO_PERMITIDA",
 };
 
 /** Los errores con forma de objeto que son del negocio y no tienen texto propio: el dato que el medio no admite, los límites del plan (la caja de más) y los de la operación de la caja. Todos, el genérico. */
