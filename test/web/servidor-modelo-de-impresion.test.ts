@@ -50,6 +50,14 @@ vi.mock("../../apps/web/servidor/composicion", () => ({
   },
 }));
 
+const nombrados = vi.hoisted((): { acciones: string[] } => ({ acciones: [] }));
+vi.mock("../../apps/web/servidor/permisos-de-la-persona", () => ({
+  diciendoElPermiso: (_c: unknown, respuesta: unknown, accion: string) => {
+    nombrados.acciones = [...nombrados.acciones, accion];
+    return Promise.resolve(respuesta);
+  },
+}));
+
 import { verElModeloDeImpresion } from "../../apps/web/servidor/facturacion";
 
 const URL_DEL_QR = "https://www.arca.gob.ar/fe/qr/?p=eyJ2ZXIiOjF9";
@@ -103,6 +111,13 @@ describe("verElModeloDeImpresion", () => {
       ok: false,
       error: { codigo: motivo },
     });
+  });
+
+  it("el rechazo por permiso pide que se nombre «ver comprobantes», en la vista y en el PDF (DEC-PAN-138)", async () => {
+    nombrados.acciones = [];
+    mundo.resultado = err("SIN_PERMISO");
+    await verElModeloDeImpresion({ comprobanteId: ID }, "PDF");
+    expect(nombrados.acciones).toEqual(["comprobantes.ver"]);
   });
 
   it("un comprobante que no está es FISCAL_COMPROBANTE_NO_ENCONTRADO", async () => {

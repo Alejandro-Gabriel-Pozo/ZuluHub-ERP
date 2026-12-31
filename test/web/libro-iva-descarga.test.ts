@@ -31,6 +31,9 @@ vi.mock("../../apps/web/servidor/con-la-empresa", () => ({
   conLaEmpresa: (hacer: (contexto: unknown) => Promise<unknown>) =>
     hacer({ contexto: "de prueba" }),
 }));
+vi.mock("../../apps/web/servidor/permisos-de-la-persona", () => ({
+  errorConElPermisoQueFalta: (_c: unknown, error: unknown) => Promise.resolve(error),
+}));
 vi.mock("../../src/composicion/libro-iva-web", () => ({
   exportarElLibroIva: (_d: unknown, _contexto: unknown, crudo: unknown) => {
     estado.llamadas.push(crudo);

@@ -12,6 +12,7 @@ import type { ContextoOperativo } from "../../../src/contexto/contexto";
 import type { LibroIvaParaLaPantalla } from "../ui/plantillas/compras/libro-iva/modelo-del-libro-iva";
 import { web } from "./composicion";
 import { conLaEmpresa } from "./con-la-empresa";
+import { errorConElPermisoQueFalta } from "./permisos-de-la-persona";
 import { dependenciasDeSesion } from "./sesion";
 
 /**
@@ -31,7 +32,24 @@ export function cargarElLibroDeLaPantalla(
   contexto: ContextoOperativo,
   parametros: unknown,
 ): Promise<Respuesta<LibroIvaParaLaPantalla>> {
-  return cargarElLibroIva(dependencias, contexto, parametros);
+  return conElPermisoNombrado(contexto, cargarElLibroIva(dependencias, contexto, parametros));
+}
+
+/** El rechazo por permiso nombra cuál falta (DEC-PAN-138), en la pantalla y en la descarga: las dos acciones que pide la consulta. */
+async function conElPermisoNombrado<D>(
+  contexto: ContextoOperativo,
+  pedido: Promise<Respuesta<D>>,
+): Promise<Respuesta<D>> {
+  const respuesta = await pedido;
+  return respuesta.ok
+    ? respuesta
+    : {
+        ...respuesta,
+        error: await errorConElPermisoQueFalta(contexto, respuesta.error, [
+          "compras.exportar",
+          "costos.ver",
+        ]),
+      };
 }
 
 /** Desde esta misma aplicación: un clic en un enlace del sitio (`same-origin`) o la dirección tipeada o marcada (`none`). Lo demás, incluida la ausencia del dato, se rechaza. */
@@ -44,5 +62,7 @@ export async function exportarElArchivoDelLibroIva(
   if (origen === null || !ORIGENES_PERMITIDOS.has(origen)) {
     return { ok: false, error: errorDeCodigo("SIN_PERMISO") };
   }
-  return conLaEmpresa((contexto) => exportarElLibroIva(dependencias, contexto, parametros));
+  return conLaEmpresa((contexto) =>
+    conElPermisoNombrado(contexto, exportarElLibroIva(dependencias, contexto, parametros)),
+  );
 }
