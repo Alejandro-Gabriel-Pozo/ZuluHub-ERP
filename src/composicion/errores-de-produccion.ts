@@ -4,7 +4,7 @@ import type { CodigoDeStock } from "../capacidades/experiencia/respuesta-de-stoc
 
 /**
  * De un error de producción al código público que sale a la pantalla (ADR-016; pantallas de órdenes). Lista de permitidos: ningún error de la orden tiene texto aprobado
- * (`ORDEN_YA_CERRADA`, `ORDEN_CANCELADA`, `ORDEN_ANULADA`, `ORDEN_NO_CERRADA`, `PRODUCTO_YA_USADO`, `MOTIVO_REQUERIDO`…) ni los de stock que cruzan (`CONTROL_BLOQUEA`, lotes,
+ * (`ORDEN_YA_CERRADA`, `ORDEN_CANCELADA`, `ORDEN_ANULADA`, `ORDEN_NO_CERRADA`, `MOTIVO_REQUERIDO`…) ni los de stock que cruzan (`CONTROL_BLOQUEA`, lotes,
  * depósitos…), así que TODO error de negocio del módulo, con forma de texto o de objeto con `error`, sale como el genérico «Esta acción no está permitida» (E6 §10, D175; dueño,
  * 30/10/2026, interfaz sobria: genérico antes que uno por acción). Excepciones: la respuesta de la conciliación que no vale (con sus dos textos), el vencimiento que falta o ya pasó al cerrar (con su texto de Lotes) y abrir con faltante en el nivel AVISAR (`CONTROL_REQUIERE_CONFIRMACION`) sale como el aviso `STOCK_CONTROL_AVISA` (pide confirmar, no es un fallo). Pasan SIN CAMBIOS los códigos que ya son públicos (los motivos del guard, la sesión, la empresa que no opera,
  * que trae `codigo`) y `ERROR_DE_LA_BASE_NO_TRADUCIDO`, que es un defecto y sale como inesperado, con referencia. Un error nuevo del módulo, conocido o no, cierra en el genérico.
@@ -35,6 +35,9 @@ const AVISO_DE_NEGATIVO = "STOCK_CONTROL_AVISA" satisfies CodigoDeStock;
 /** El error de un caso de uso o consulta de producción tal como lo entiende `aRespuesta`. */
 export function traducirErrorDeProduccion(error: unknown): unknown {
   if (typeof error === "string") {
+    if (error === "PRODUCTO_YA_USADO") {
+      return { codigo: "PRODUCCION_PRODUCTO_YA_USADO" satisfies CodigoDeProduccion };
+    }
     if (Object.hasOwn(ERROR_DE_VENCIMIENTO, error)) {
       return ERROR_DE_VENCIMIENTO[error as keyof typeof ERROR_DE_VENCIMIENTO];
     }
