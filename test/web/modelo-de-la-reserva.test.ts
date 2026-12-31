@@ -23,6 +23,7 @@ const TODAS: Partial<OfertasDeLaPantalla> = {
   cancelarEstadia: true,
   editarEstadia: true,
   crearCliente: true,
+  verClientes: true,
   editarCliente: true,
   verCuenta: true,
 };

@@ -217,6 +217,38 @@ describe("FormularioDeParte", () => {
     expect(await violacionesDeAccesibilidad()).toEqual([]);
   });
 
+  it.each([
+    [390, 844],
+    [360, 640],
+  ])(
+    "en %i×%i, el campo que rechazó el servidor queda en pantalla y con el foco, y el aviso se lee",
+    async (ancho, alto) => {
+      await page.viewport(ancho, alto);
+      const error: ErrorPublico = {
+        codigo: "CLIENTES_PAIS_INVALIDO",
+        clave: "clientes.error.pais_invalido",
+        presentacion: "AVISO",
+        campo: "documentoPais",
+      };
+      try {
+        await render(formulario(() => resultado({ error })));
+        await userEvent.selectOptions(page.getByLabelText("Tipo de documento"), "PASAPORTE");
+        tocar(guardar());
+        const aviso = page.getByText(/^Escribí el país con sus dos letras/);
+        await expect.element(aviso).toBeVisible();
+        const pais = page.getByLabelText("País").element() as HTMLElement;
+        await expect.element(page.getByLabelText("País")).toHaveFocus();
+        for (const elemento of [pais, aviso.element()]) {
+          const caja = elemento.getBoundingClientRect();
+          expect(caja.top).toBeGreaterThanOrEqual(0);
+          expect(caja.bottom).toBeLessThanOrEqual(alto);
+        }
+      } finally {
+        await page.viewport(390, 844);
+      }
+    },
+  );
+
   it("el país solo aparece con Pasaporte", async () => {
     await render(formulario());
     expect(document.querySelector('[name="documentoPais"]')).toBeNull();

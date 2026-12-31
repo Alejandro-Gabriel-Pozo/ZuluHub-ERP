@@ -28,6 +28,7 @@ const TODAS: Partial<OfertasDeLaPantalla> = {
   cancelarEstadia: true,
   editarEstadia: true,
   crearCliente: true,
+  verClientes: true,
 };
 const habitacion = (h: Partial<DatosDeLaReserva["habitaciones"][number]>) => ({
   id: "e1",
@@ -857,7 +858,7 @@ describe("PantallaDeLaReserva", () => {
       habitaciones: DATOS.habitaciones.map((h) => ({ ...h, conCliente: false })),
       ...cambios,
     });
-    const ofertas = { editarEstadia: true, crearCliente: true };
+    const ofertas = { editarEstadia: true, crearCliente: true, verClientes: true };
 
     it("avisa y ofrece crear el cliente con lo cargado; a 360 px con letra 28 no desborda y pasa axe", async () => {
       document.documentElement.style.fontSize = "28px";
@@ -882,7 +883,11 @@ describe("PantallaDeLaReserva", () => {
     });
 
     it("sin un permiso, el aviso lo nombra y no ofrece crear; con «ya se alojó» salen los dos renglones", () => {
-      const sinCrear = armarLaReserva(conPasaporte(), { editarEstadia: true, crearCliente: false });
+      const sinCrear = armarLaReserva(conPasaporte(), {
+        editarEstadia: true,
+        verClientes: true,
+        crearCliente: false,
+      });
       expect(sinCrear.aviso?.texto).toMatch(AVISO);
       expect(sinCrear.aviso?.texto).toContain(
         "pedíselo a alguien con el permiso «Crear clientes y proveedores»",
@@ -896,6 +901,11 @@ describe("PantallaDeLaReserva", () => {
         "Pedíselo a alguien con el permiso «Editar estadías»",
       );
       expect(sinEditar.aviso?.crearCliente).toBeNull();
+      const sinVer = armarLaReserva(conPasaporte(), { editarEstadia: true, crearCliente: true });
+      expect(sinVer.aviso?.texto).toContain(
+        "Pedíselo a alguien con el permiso «Ver clientes y proveedores»",
+      );
+      expect(sinVer.aviso?.crearCliente).toBeNull();
       const ambos = armarLaReserva(
         conPasaporte({ huesped: { ...conPasaporte().huesped, yaSeAlojo: true } }),
         ofertas,

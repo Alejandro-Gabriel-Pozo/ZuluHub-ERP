@@ -32,6 +32,12 @@ function salidaConPasaporte(
       permiso: texto(d, "roles.accion.estadias.editar"),
     });
   }
+  // Sin ver los clientes no hay «Vincular cliente»: se nombra ese permiso.
+  if (!puede(ofertas.verClientes)) {
+    return texto(d, "reservas.reserva.pasaporte_sin_permiso_de_editar", {
+      permiso: texto(d, "roles.accion.partes.ver"),
+    });
+  }
   if (!puede(ofertas.crearCliente)) {
     return texto(d, "reservas.reserva.pasaporte_sin_permiso_de_crear", {
       permiso: texto(d, "roles.accion.partes.crear"),
@@ -69,6 +75,8 @@ export function avisoDelHuesped(
     !hayFicha &&
     puede(ofertas.editarEstadia) &&
     puede(ofertas.crearCliente) &&
+    // Con pasaporte y sin ver los clientes no se sabe si ya existe: crear desde acá podría duplicarlo.
+    (!conPasaporte || puede(ofertas.verClientes)) &&
     datos.habitaciones.some((e) => !e.conCliente);
   const conDocumento = h.documentoTipo !== null && h.documentoNumero !== null;
   return {

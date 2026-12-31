@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useActionState, useEffect, useState, useRef } from "react";
 import type { ErrorPublico } from "../../../../../src/capacidades/experiencia/respuesta";
 import { texto } from "../../../../../src/capacidades/vocabulario/vocabulario";
 import type { TipoDeDocumentoDeIdentidad } from "../../../../../src/primitivas/identificacion-fiscal/documento";
@@ -104,6 +104,15 @@ export function FormularioDeParte({
     );
   }, [resultado.guardada, resultado.parteId, rutaDeVuelta]);
 
+  // Un rechazo que apunta a un campo se ve: el formulario es largo y «Guardar» queda abajo, así que el foco y la vista van a ese campo.
+  const elFormulario = useRef<HTMLFormElement>(null);
+  useEffect(() => {
+    if (resultado.error?.campo === undefined) return;
+    const campo = elFormulario.current?.querySelector<HTMLElement>('[aria-invalid="true"]');
+    campo?.scrollIntoView({ block: "center" });
+    campo?.focus({ preventScroll: true });
+  }, [resultado]);
+
   const esPersona = naturaleza === "HUMANA";
   const opcionesDeTipo = formulario.documentoTipo.opciones[esPersona ? "HUMANA" : "JURIDICA"];
   const hayDuplicados = resultado.duplicados.length > 0;
@@ -131,7 +140,7 @@ export function FormularioDeParte({
   return (
     <div className={estilos["raiz"]}>
       <VolverConPalabra href={formulario.volver.href} etiqueta={formulario.volver.etiqueta} />
-      <form action={alEnviar} onReset={sinReiniciar}>
+      <form ref={elFormulario} action={alEnviar} onReset={sinReiniciar}>
         <ProveedorDeEnvioDeFormulario value={enviando}>
           <Pila separacion={3}>
             <Selector
