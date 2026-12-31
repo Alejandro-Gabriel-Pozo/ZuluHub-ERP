@@ -383,7 +383,7 @@ export function PantallaDelCierre({ modelo, servidor }: Props) {
       {dialogo?.tipo === "corregir" ? (
         <ModalDeCorregirMedio
           cobro={dialogo.cobro}
-          medios={modelo.medios}
+          modelo={modelo}
           corregir={servidor.corregir}
           alCancelar={() => {
             setDialogo(null);

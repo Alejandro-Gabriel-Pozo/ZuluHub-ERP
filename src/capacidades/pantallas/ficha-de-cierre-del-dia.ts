@@ -369,6 +369,10 @@ export const FICHA_DE_CIERRE_DEL_DIA = {
       fuente: REUSADO,
     },
     "catalogo.accion.cancelar": { usos: ["«Cancelar» de las dos hojas"], fuente: REUSADO },
+    "catalogo.dato.sin_elegir": {
+      usos: ["«Medio correcto» cuando el elegido dejó de ofrecerse"],
+      fuente: REUSADO,
+    },
   },
   estadoDeLaFicha: "EN_CONSTRUCCION",
 } as const satisfies FichaDeCierreDelDia;

@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import type { ErrorPublico, Respuesta } from "../../../../../src/capacidades/experiencia/respuesta";
 import { texto } from "../../../../../src/capacidades/vocabulario/vocabulario";
 import { Boton } from "../../componentes/Boton.cliente";
@@ -9,13 +9,16 @@ import { Campo } from "../../componentes/Campo";
 import { Selector } from "../../componentes/Selector";
 import { ErrorDelDetalle } from "../../patrones/ErrorDelDetalle";
 import { Superposicion } from "../../patrones/Superposicion";
+import { useEsperaTrasElAviso } from "../../patrones/useEsperaTrasElAviso";
 import { BotonDeAccionDelCierre, type AccionDelCierre } from "./BotonDeAccionDelCierre.cliente";
-import type { CobroVisto, MedioVisto } from "./modelo-del-cierre";
+import type { CobroVisto, MedioVisto, ModeloDelCierre } from "./modelo-del-cierre";
 import estilos from "./PantallaDelCierre.module.css";
 
 type Props = Readonly<{
+  /** El cobro como se veía al abrir la hoja. */
   cobro: CobroVisto;
-  medios: readonly MedioVisto[];
+  /** La última lectura del día: de acá salen el cobro releído y los medios. */
+  modelo: Pick<ModeloDelCierre, "cobros" | "medios">;
   corregir: AccionDelCierre;
   /** Se corrigió (o ya estaba corregido con esta clave): la pantalla cierra el diálogo y vuelve a leer el día. */
   alCorregir: () => void;
@@ -31,8 +34,13 @@ function mediosOfrecidos(cobro: CobroVisto, medios: readonly MedioVisto[]): read
  * «Corregir medio» de UN cobro (maqueta aceptada, DDD:183): el resumen del cobro, el «Medio correcto», la «Cuenta de cobro» (si el medio admite cuentas, con la opción «Sin cuenta») y el «Motivo»,
  * obligatorio. «Guardar» queda apagado sin motivo. El medio y la cuenta son una elección cerrada que ofrece el servidor (los activos y compatibles); qué par es válido lo decide el caso de uso
  * al guardar, y el cobro original no cambia. Idempotente: la clave del intento la pone `BotonDeAccionDelCierre`. Si el servidor rechaza, el aviso se ve acá y el diálogo sigue abierto.
+ * Si otra persona cambió el cobro, `modelo` lo trae releído: se muestra lo nuevo, lo escrito se conserva, el medio elegido se descarta solo si dejó de ofrecerse (no se reemplaza por otro) y
+ * «Guardar» no cuenta un doble toque sobre lo que todavía no se leyó.
  */
-export function ModalDeCorregirMedio({ cobro, medios, corregir, alCorregir, alCancelar }: Props) {
+export function ModalDeCorregirMedio(props: Props) {
+  const { modelo, corregir, alCorregir, alCancelar } = props;
+  const cobro = modelo.cobros?.find((c) => c.cobroId === props.cobro.cobroId) ?? props.cobro;
+  const medios = modelo.medios;
   const router = useRouter();
   const opciones = mediosOfrecidos(cobro, medios);
   const [medioId, setMedioId] = useState(opciones[0]?.medioDePagoId ?? "");
@@ -41,6 +49,12 @@ export function ModalDeCorregirMedio({ cobro, medios, corregir, alCorregir, alCa
   const [error, setError] = useState<ErrorPublico | null>(null);
   const elegido = opciones.find((m) => m.medioDePagoId === medioId);
   const cuentas = elegido?.cuentas ?? [];
+  // Un aviso nuevo, o el cobro releído con otro medio mientras el aviso está a la vista, abre la espera.
+  const aviso = useMemo(
+    () => (error === null ? null : { error, medio: cobro.medio }),
+    [error, cobro.medio],
+  );
+  const enEspera = useEsperaTrasElAviso(aviso);
 
   const responder = (respuesta: Respuesta<unknown>) => {
     if (respuesta.ok) alCorregir();
@@ -67,11 +81,12 @@ export function ModalDeCorregirMedio({ cobro, medios, corregir, alCorregir, alCa
         <Selector
           dato="medio-de-cobro"
           etiqueta={texto({}, "cierre.medio_correcto")}
-          valor={medioId}
+          valor={elegido === undefined ? "" : medioId}
           alCambiar={(valor) => {
             setMedioId(valor);
             setCuentaId("");
           }}
+          textoDeElegir={elegido === undefined ? texto({}, "catalogo.dato.sin_elegir") : undefined}
           opciones={opciones.map((m) => ({ valor: m.medioDePagoId, etiqueta: m.titulo }))}
         />
         {cuentas.length === 0 ? null : (
@@ -96,7 +111,8 @@ export function ModalDeCorregirMedio({ cobro, medios, corregir, alCorregir, alCa
             {texto({}, "catalogo.accion.cancelar")}
           </Boton>
           <BotonDeAccionDelCierre
-            deshabilitado={motivo.trim() === "" || elegido === undefined}
+            deshabilitado={motivo.trim() === "" || elegido === undefined || !cobro.puedeCorregir}
+            puedeEnviar={() => !enEspera()}
             accion={corregir}
             conClave
             armarPedido={() => ({
