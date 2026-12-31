@@ -1764,6 +1764,13 @@
     },
     "largoMaximo": 120
   },
+  "reservas.error.penalidad_facturada": {
+    "porDefecto": "La penalidad ya está facturada: antes va la nota de crédito de esa factura, o pedísela a quien pueda emitir comprobantes.",
+    "largoMaximo": 160,
+    "fuente": {
+      "decision": "DEC-RES-158"
+    }
+  },
   "reservas.error.senas_apagadas": {
     "porDefecto": "El cobro de señas está apagado: se puede cobrar al salir, o pedile al gerente que lo encienda en Cuenta → Configuración.",
     "largoMaximo": 160,
