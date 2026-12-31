@@ -254,7 +254,7 @@ describe("HojaDelCobroDeLaEstadia", () => {
           {
             parteId: "parte-1",
             nombre: "María de los Ángeles Fernández Etcheverry",
-            coincide: "mismo teléfono, mismo email",
+            coincide: "mismo teléfono, mismo email, a.largo.de.verdad.para.probar@ejemplo.test",
           },
         ],
       }),
