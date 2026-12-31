@@ -73,14 +73,14 @@ describe.skipIf(base === null)("recorrido: una promoción sale en la carta públ
     const seccion = async (nombre: string, orden: number) =>
       (
         await dueno.query<{ id: string }>(
-          "insert into seccion_de_carta (empresa_id, nombre, nombre_clave, orden, activa) values ($1, $2, lower($2), $3, true) returning id",
+          "insert into seccion_de_vidriera (empresa_id, nombre, nombre_clave, orden, activa) values ($1, $2, lower($2), $3, true) returning id",
           [mundo.empresa, nombre, orden],
         )
       ).rows[0]?.id as string;
     const bebidas = await seccion("Bebidas", 0);
     await seccion("Promociones", 1);
     gaseosa = await productoDeBase(dueno, mundo.empresa, { nombre: "Gaseosa", clase: "VENDIBLE" });
-    await dueno.query("update producto set seccion_de_carta_id = $2 where id = $1", [
+    await dueno.query("update producto set seccion_de_vidriera_id = $2 where id = $1", [
       gaseosa,
       bebidas,
     ]);
@@ -151,7 +151,7 @@ describe.skipIf(base === null)("recorrido: una promoción sale en la carta públ
       .poll(async () =>
         (
           await consulta<{ sale: boolean }>(
-            "select sale from conjunto_en_la_carta where empresa_id = $1 and producto_id = $2",
+            "select sale from conjunto_en_la_vidriera where empresa_id = $1 and producto_id = $2",
             [mundo.empresa, promocion],
           )
         ).map((f) => f.sale),
@@ -175,7 +175,7 @@ describe.skipIf(base === null)("recorrido: una promoción sale en la carta públ
 
   it("al ocultar el único plato que la promoción ofrece, desaparece de la carta; al mostrarlo, vuelve", async () => {
     await mundo.mundo.dueno.query(
-      "insert into disponibilidad_de_producto (empresa_id, producto_id, sucursal_id, oculto, actualizado_en) select $1, $2, sucursal_id, true, now() from carta_publica where codigo = $3",
+      "insert into disponibilidad_de_producto (empresa_id, producto_id, sucursal_id, oculto, actualizado_en) select $1, $2, sucursal_id, true, now() from vidriera_publica where codigo = $3",
       [mundo.empresa, gaseosa, codigo],
     );
     // Sin ningún plato visible en la carta, la sección Bebidas desaparece y la promoción también: se lee la carta por su código.
@@ -206,7 +206,7 @@ describe.skipIf(base === null)("recorrido: una promoción sale en la carta públ
       .poll(async () =>
         (
           await consulta<{ sale: boolean }>(
-            "select sale from conjunto_en_la_carta where empresa_id = $1 and producto_id = $2",
+            "select sale from conjunto_en_la_vidriera where empresa_id = $1 and producto_id = $2",
             [mundo.empresa, promocion],
           )
         ).map((f) => f.sale),

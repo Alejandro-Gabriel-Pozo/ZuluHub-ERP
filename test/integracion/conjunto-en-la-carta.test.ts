@@ -31,7 +31,7 @@ describe.skipIf(base === null)("sale en la carta: casos de uso del catálogo", (
   const seccion = async (nombre: string): Promise<string> => {
     const id = nuevoId();
     await c.dueno.query(
-      "insert into seccion_de_carta (id, empresa_id, nombre, nombre_clave, orden) values ($1, $2, $3, $4, 0)",
+      "insert into seccion_de_vidriera (id, empresa_id, nombre, nombre_clave, orden) values ($1, $2, $3, $4, 0)",
       [id, e.empresa, nombre, nombre.toLowerCase()],
     );
     return id;
@@ -61,7 +61,7 @@ describe.skipIf(base === null)("sale en la carta: casos de uso del catálogo", (
   });
   const filas = (combo: string) =>
     c.filas(
-      "select sucursal_id, seccion_de_carta_id, sale, version from conjunto_en_la_carta where producto_id = $1 order by sucursal_id",
+      "select sucursal_id, seccion_de_vidriera_id, sale, version from conjunto_en_la_vidriera where producto_id = $1 order by sucursal_id",
       [combo],
     );
   const auditorias = async (accion: string, combo: string) =>
@@ -76,7 +76,7 @@ describe.skipIf(base === null)("sale en la carta: casos de uso del catálogo", (
     hamburguesa = await productoDeBase(c.dueno, e.empresa, {
       nombre: nombreAlAzarDeProducto("Hamburguesa"),
     });
-    await c.dueno.query("update producto set seccion_de_carta_id = $2 where id = $1", [
+    await c.dueno.query("update producto set seccion_de_vidriera_id = $2 where id = $1", [
       hamburguesa,
       platos,
     ]);
@@ -107,7 +107,7 @@ describe.skipIf(base === null)("sale en la carta: casos de uso del catálogo", (
       yaEstaba: false,
     });
     expect(await filas(combo)).toEqual([
-      { sucursal_id: e.sucursal, seccion_de_carta_id: bebidas, sale: true, version: 1 },
+      { sucursal_id: e.sucursal, seccion_de_vidriera_id: bebidas, sale: true, version: 1 },
     ]);
     const prendida = (await auditorias("PROMOCION_SALE_EN_LA_CARTA", combo))[0];
     expect(prendida?.["antes"]).toEqual({ sale: false, seccionId: null, sucursalId: e.sucursal });
@@ -121,7 +121,7 @@ describe.skipIf(base === null)("sale en la carta: casos de uso del catálogo", (
     });
     expect((await filas(combo))[0]).toMatchObject({
       sale: false,
-      seccion_de_carta_id: bebidas,
+      seccion_de_vidriera_id: bebidas,
       version: 2,
     });
     expect(await auditorias("PROMOCION_FUERA_DE_LA_CARTA", combo)).toHaveLength(1);
@@ -133,7 +133,7 @@ describe.skipIf(base === null)("sale en la carta: casos de uso del catálogo", (
     expect(
       valorDe(await c.casos.cambiarSaleEnLaCarta(e.gerente, pedido(combo, true, platos))),
     ).toEqual({ yaEstaba: false });
-    expect((await filas(combo))[0]).toMatchObject({ seccion_de_carta_id: platos, sale: true });
+    expect((await filas(combo))[0]).toMatchObject({ seccion_de_vidriera_id: platos, sale: true });
     const auditadas = await auditorias("PROMOCION_SALE_EN_LA_CARTA", combo);
     expect(auditadas).toHaveLength(2);
     expect(auditadas[1]?.["antes"]).toMatchObject({ sale: true, seccionId: bebidas });

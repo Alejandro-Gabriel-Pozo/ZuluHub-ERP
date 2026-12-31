@@ -6,7 +6,7 @@ import {
   CONTRASTE_MINIMO_DE_LA_CARTA,
   PALETAS_DE_LA_CARTA,
   colorDeLaCarta,
-} from "./color-de-la-carta";
+} from "./color-de-la-vidriera";
 import { COLOR_RRGGBB } from "../../../primitivas/color/contraste";
 
 const dar = (c: unknown) => {
@@ -157,7 +157,9 @@ describe("COLOR_POR_DEFECTO_DE_LA_CARTA: una regla, un lugar", () => {
     const escritos = archivos.filter((archivo) =>
       readFileSync(join(RAIZ, archivo), "utf8").includes("#1f4e79"),
     );
-    expect(escritos.sort()).toEqual(["src/capacidades/experiencia/vidriera/color-de-la-carta.ts"]);
+    expect(escritos.sort()).toEqual([
+      "src/capacidades/experiencia/vidriera/color-de-la-vidriera.ts",
+    ]);
     // Una vez en la lista; las otras son los comentarios que lo nombran.
     expect(
       readFileSync(join(RAIZ, escritos[0] as string), "utf8")

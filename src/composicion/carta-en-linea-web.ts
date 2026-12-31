@@ -9,7 +9,7 @@ import type {
   VistaDeCartaPublica,
 } from "../modulos/catalogo/publico";
 import type { ConsultasDePortal } from "../modulos/portal/publico";
-import type { CasosDeUsoDeCarta } from "../modulos/carta/publico";
+import type { CasosDeUsoDeCarta } from "../modulos/vidriera/publico";
 import { err } from "../primitivas/resultado/resultado";
 import type { ImagenesExternas } from "../puertos/imagenes-externas";
 import {

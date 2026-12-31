@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { colorDeLaCarta } from "./color-de-la-carta";
+import { colorDeLaCarta } from "./color-de-la-vidriera";
 
 /**
  * Valores exactos del oscurecido (matiz y saturación se conservan; baja solo la luminosidad, de a un punto, hasta llegar a 7:1 con texto blanco). Los esperados se calcularon aparte con una

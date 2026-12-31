@@ -3,7 +3,7 @@
 import { useActionState, useState } from "react";
 import { leerDireccionPegada } from "../../../../../src/capacidades/activos/direccion-externa";
 import type { ErrorPublico } from "../../../../../src/capacidades/experiencia/respuesta";
-import { colorDeLaCarta } from "../../../../../src/capacidades/experiencia/vidriera/color-de-la-carta";
+import { colorDeLaCarta } from "../../../../../src/capacidades/experiencia/vidriera/color-de-la-vidriera";
 import { COLOR_RRGGBB } from "../../../../../src/primitivas/color/contraste";
 import { texto } from "../../../../../src/capacidades/vocabulario/vocabulario";
 import { Boton } from "../../componentes/Boton.cliente";

@@ -12,6 +12,7 @@ import { crearBaseAparte } from "./entorno";
 import { acepta, check, clave, conAppDe, crearMundo, referencia, type Mundo } from "./fiscal-apoyo";
 import { CARPETA_DE_MIGRACIONES } from "./marcas-apoyo";
 import type { Intento, SesionDePrueba } from "./sesiones";
+import { revertirElRenombre } from "./renombre-de-vidriera-apoyo";
 
 /**
  * Migración 0190 (lugares con platos de varias secciones): SQL directo con el rol de la aplicación sobre una base propia; cada caso corre en una transacción que se
@@ -33,7 +34,7 @@ async function prepararCarta(c: pg.Client, m: Mundo, otra: Mundo) {
   const seccion = async (nombre: string, orden: number) => {
     const id = randomUUID();
     await c.query(
-      "insert into seccion_de_carta (id, empresa_id, nombre, nombre_clave, orden) values ($1, $2, $3, $4, $5)",
+      "insert into seccion_de_vidriera (id, empresa_id, nombre, nombre_clave, orden) values ($1, $2, $3, $4, $5)",
       [id, m.empresa, nombre, nombre.toLowerCase(), orden],
     );
     return id;
@@ -42,7 +43,7 @@ async function prepararCarta(c: pg.Client, m: Mundo, otra: Mundo) {
   const sinAlcohol = await seccion("Sin alcohol", 1);
   const enSeccion = async (nombre: string, seccionId: string | null) => {
     const id = await productoDeBase(c, m.empresa, { nombre });
-    await c.query("update producto set seccion_de_carta_id = $2 where id = $1", [id, seccionId]);
+    await c.query("update producto set seccion_de_vidriera_id = $2 where id = $1", [id, seccionId]);
     return id;
   };
   const gaseosa = await enSeccion("Gaseosa", bebidas);
@@ -107,7 +108,7 @@ function sql(m: Mundo, d: Carta) {
     seccion: string | null,
   ) =>
     s.intentar(
-      `insert into componente_de_conjunto (empresa_id, version_id, posicion, tipo, cantidad, seccion_de_carta_id, candidatos)
+      `insert into componente_de_conjunto (empresa_id, version_id, posicion, tipo, cantidad, seccion_de_vidriera_id, candidatos)
        values ($1, $2, 1, $3, 1, $4, $5)`,
       [m.empresa, v, tipo, seccion, candidatos],
     );
@@ -427,6 +428,7 @@ describe.skipIf(base === null)(
         const aparte = await crearBaseAparte(base as NonNullable<typeof base>);
         const c = new pg.Client({ connectionString: aparte.base.dueno });
         await c.connect();
+        await revertirElRenombre(c);
         try {
           const con = await foto(c);
           await c.query(await leer(REVERSION));

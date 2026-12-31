@@ -212,7 +212,7 @@ describe.skipIf(base === null)("portal de la web", () => {
     expect(inicial.every((s) => s.cartaEnLinea)).toBe(true);
     // Una carta fuera de línea y otra sucursal sin carta: ninguna lleva tarjeta ni zona.
     await c.dueno.query(
-      "update carta_publica set estado = 'FUERA_DE_LINEA' where sucursal_id = $1",
+      "update vidriera_publica set estado = 'FUERA_DE_LINEA' where sucursal_id = $1",
       [a.e.otraSucursal],
     );
     const fuera = await nombres(a.e);

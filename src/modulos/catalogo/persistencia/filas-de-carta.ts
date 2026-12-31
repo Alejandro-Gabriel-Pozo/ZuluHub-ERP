@@ -100,7 +100,7 @@ export function portadaDeCarta(
   );
 }
 
-export function aCartaPublica(fila: Selectable<TablasDeCarta["carta_publica"]>): CartaPublica {
+export function aCartaPublica(fila: Selectable<TablasDeCarta["vidriera_publica"]>): CartaPublica {
   return {
     id: cartaPublicaId(fila.id),
     empresaId: empresaId(fila.empresa_id),
@@ -135,7 +135,7 @@ export function aDisponibilidad(
     productoId: productoId(fila.producto_id),
     sucursalId: fila.sucursal_id === null ? null : sucursalId(fila.sucursal_id),
     oculto: fila.oculto,
-    fueraDeCarta: fila.fuera_de_carta,
+    fueraDeCarta: fila.fuera_de_vidriera,
     actualizadoPor: fila.actualizado_por === null ? null : personaId(fila.actualizado_por),
     actualizadoEn: fila.actualizado_en,
     version: fila.version,

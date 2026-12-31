@@ -35,7 +35,7 @@ export type PortalLeido = Readonly<{
   /** Solo las visibles y de sucursales abiertas con su carta en línea (lo deciden las políticas de 0078, no esta lectura). */
   tarjetas: readonly Tarjeta[];
   zonas: readonly Zona[];
-  /** Las cartas EN LÍNEA de la empresa del portal y de ninguna otra (política `carta_publica_publico_de_portal`). */
+  /** Las cartas EN LÍNEA de la empresa del portal y de ninguna otra (política `vidriera_publica_publico_de_portal`). */
   cartas: readonly CartaDelPortal[];
 }>;
 

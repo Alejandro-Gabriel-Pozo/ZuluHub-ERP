@@ -38,7 +38,7 @@ export function crearRepositorioDeSecciones(db: Kysely<CatalogoDb>): Repositorio
   return {
     async todas(empresa) {
       const filas = await db
-        .selectFrom("seccion_de_carta")
+        .selectFrom("seccion_de_vidriera")
         .selectAll()
         .where("empresa_id", "=", empresa)
         .orderBy("orden")
@@ -49,10 +49,10 @@ export function crearRepositorioDeSecciones(db: Kysely<CatalogoDb>): Repositorio
     },
     async todasConProductos(empresa) {
       const filas = await db
-        .selectFrom("seccion_de_carta as s")
+        .selectFrom("seccion_de_vidriera as s")
         .leftJoin("producto as p", (join) =>
           join
-            .onRef("p.seccion_de_carta_id", "=", "s.id")
+            .onRef("p.seccion_de_vidriera_id", "=", "s.id")
             .onRef("p.empresa_id", "=", "s.empresa_id"),
         )
         .selectAll("s")
@@ -67,7 +67,7 @@ export function crearRepositorioDeSecciones(db: Kysely<CatalogoDb>): Repositorio
     },
     async bloquearActivas(empresa) {
       const filas = await db
-        .selectFrom("seccion_de_carta")
+        .selectFrom("seccion_de_vidriera")
         .selectAll()
         .where("empresa_id", "=", empresa)
         .where("activa", "=", true)
@@ -86,7 +86,7 @@ export function crearRepositorioDeSecciones(db: Kysely<CatalogoDb>): Repositorio
     async cambiarOrden(empresa, id, versionEsperada, orden) {
       if (!FORMA_DE_UUID.test(id)) return null;
       const fila = await db
-        .updateTable("seccion_de_carta")
+        .updateTable("seccion_de_vidriera")
         .set({ orden })
         .where("empresa_id", "=", empresa)
         .where("id", "=", id)
@@ -98,7 +98,7 @@ export function crearRepositorioDeSecciones(db: Kysely<CatalogoDb>): Repositorio
     async reactivar(empresa, id) {
       if (!FORMA_DE_UUID.test(id)) return null;
       const fila = await db
-        .updateTable("seccion_de_carta")
+        .updateTable("seccion_de_vidriera")
         .set({ activa: true })
         .where("empresa_id", "=", empresa)
         .where("id", "=", id)

@@ -14,6 +14,7 @@ import {
 } from "../../src/modulos/portal/publico";
 import { LARGO_MAXIMO_DEL_TELEFONO } from "../../src/primitivas/contacto/telefono";
 import { LARGO_MAXIMO_DEL_NOMBRE_DE_CARTA } from "../../src/primitivas/texto/datos-de-carta-publica";
+import { MIGRACION_DEL_RENOMBRE, revertirElRenombre } from "./renombre-de-vidriera-apoyo";
 
 /**
  * Migraciones 0078 y 0083 contra una base real: forma y espejo con el código, privilegios, disparadores y la reversión (frena con datos; sin datos es repetible).
@@ -249,6 +250,7 @@ describe.skipIf(base === null)("migraciones 0078 y 0083: portal de la vidriera",
         );
       const antes = await politicas();
       expect(antes).toBeGreaterThan(0);
+      await revertirElRenombre(c.dueno);
       await correr(c.dueno, r83);
       await correr(c.dueno, r83);
       expect(await politicas()).toBeLessThan(antes);
@@ -277,6 +279,8 @@ describe.skipIf(base === null)("migraciones 0078 y 0083: portal de la vidriera",
         "0078_portal_de_la_empresa.sql",
         "0083_portal_por_plan.sql",
         "0118_cuentas_de_imagen_del_portal.sql",
+        // El renombrado que se revirtió para poder correr las reversiones viejas.
+        MIGRACION_DEL_RENOMBRE,
       ]);
       expect(
         (await c.dueno.query("select to_regclass('public.portal_de_empresa') as t")).rows[0],

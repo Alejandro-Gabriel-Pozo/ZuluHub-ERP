@@ -21,7 +21,7 @@ export const mismoLogo = (a: PartesDeDireccion | null, b: PartesDeDireccion | nu
 /**
  * Un logo NUEVO o CAMBIADO anota su cuenta sola en la empresa si todavía no figura (`asegurarCuentaDeImagen`, decisión del dueño 30/11/2026; spec §5.7.2) y se rechaza si la
  * empresa retiró esa cuenta. Un logo que no cambia no se vuelve a pedir (las cartas con un logo de una cuenta retirada siguen editándose; ese logo no se muestra). La base repite
- * la regla con un disparador sobre `carta_publica` (defensa en profundidad): la cuenta se asegura ANTES de escribir la carta.
+ * la regla con un disparador sobre `vidriera_publica` (defensa en profundidad): la cuenta se asegura ANTES de escribir la carta.
  */
 export async function exigirCuentaDelLogo(
   tx: TxDeCatalogo,

@@ -46,7 +46,7 @@ export interface RepositorioDeConjuntoEnLaCarta {
 type Fila = Readonly<{
   sucursal_id: string;
   producto_id: string;
-  seccion_de_carta_id: string;
+  seccion_de_vidriera_id: string;
   sale: boolean;
   version: number;
 }>;
@@ -54,7 +54,7 @@ type Fila = Readonly<{
 const aConjuntoEnLaCarta = (f: Fila): ConjuntoEnLaCarta => ({
   sucursalId: f.sucursal_id,
   productoId: f.producto_id,
-  seccionId: f.seccion_de_carta_id,
+  seccionId: f.seccion_de_vidriera_id,
   sale: f.sale,
   version: f.version,
 });
@@ -66,7 +66,7 @@ export function crearRepositorioDeConjuntoEnLaCarta(
     async bloquear(empresa, sucursal, productoId) {
       if (!FORMA_DE_UUID.test(sucursal) || !FORMA_DE_UUID.test(productoId)) return null;
       const fila = await db
-        .selectFrom("conjunto_en_la_carta")
+        .selectFrom("conjunto_en_la_vidriera")
         .selectAll()
         .where("empresa_id", "=", empresa)
         .where("sucursal_id", "=", sucursal)
@@ -78,7 +78,7 @@ export function crearRepositorioDeConjuntoEnLaCarta(
     async delLocal(empresa, sucursal) {
       if (!FORMA_DE_UUID.test(sucursal)) return [];
       const filas = await db
-        .selectFrom("conjunto_en_la_carta")
+        .selectFrom("conjunto_en_la_vidriera")
         .selectAll()
         .where("empresa_id", "=", empresa)
         .where("sucursal_id", "=", sucursal)
@@ -88,13 +88,13 @@ export function crearRepositorioDeConjuntoEnLaCarta(
     },
     async fijar(empresa, cambio) {
       const valores = {
-        seccion_de_carta_id: cambio.seccionId,
+        seccion_de_vidriera_id: cambio.seccionId,
         sale: cambio.sale,
         actualizado_por: cambio.actualizadoPor,
         actualizado_en: cambio.actualizadoEn,
       };
       const insertada = await db
-        .insertInto("conjunto_en_la_carta")
+        .insertInto("conjunto_en_la_vidriera")
         .values({
           empresa_id: empresa,
           sucursal_id: cambio.sucursalId,
@@ -106,7 +106,7 @@ export function crearRepositorioDeConjuntoEnLaCarta(
         .executeTakeFirst();
       if (insertada !== undefined) return aConjuntoEnLaCarta(insertada);
       const cambiada = await db
-        .updateTable("conjunto_en_la_carta")
+        .updateTable("conjunto_en_la_vidriera")
         .set(valores)
         .where("empresa_id", "=", empresa)
         .where("sucursal_id", "=", cambio.sucursalId)

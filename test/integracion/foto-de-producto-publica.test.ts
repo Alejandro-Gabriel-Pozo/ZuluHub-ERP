@@ -54,10 +54,10 @@ describe.skipIf(base === null)("la foto de un producto, contra la base real", ()
     const e = await empresaDeCarta(c.entorno, c.dueno);
     const seccion = crypto.randomUUID();
     await c.dueno.query(
-      "insert into seccion_de_carta (id, empresa_id, nombre, nombre_clave, orden, activa) values ($1, $2, 'Platos', 'platos', 0, true)",
+      "insert into seccion_de_vidriera (id, empresa_id, nombre, nombre_clave, orden, activa) values ($1, $2, 'Platos', 'platos', 0, true)",
       [seccion, e.empresa],
     );
-    await c.dueno.query("update producto set seccion_de_carta_id = $2 where id = $1", [
+    await c.dueno.query("update producto set seccion_de_vidriera_id = $2 where id = $1", [
       e.producto,
       seccion,
     ]);
@@ -155,7 +155,7 @@ describe.skipIf(base === null)("la foto de un producto, contra la base real", ()
 
   it("una carta fuera de línea deja de entregar la foto de sus productos", async () => {
     const m = await empresaConCartaYFoto();
-    await c.dueno.query("update carta_publica set estado = 'FUERA_DE_LINEA' where id = $1", [
+    await c.dueno.query("update vidriera_publica set estado = 'FUERA_DE_LINEA' where id = $1", [
       m.carta.id,
     ]);
     const { traerImagenDelPortal, pedir } = sistema();

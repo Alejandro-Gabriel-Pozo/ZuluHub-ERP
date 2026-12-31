@@ -3311,50 +3311,50 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/reservas/cobro"
     },
-    "carta.ocultarProducto": {
+    "vidriera.ocultarProducto": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/catalogo/productos"
     },
-    "carta.guardarCartaPublica": {
+    "vidriera.guardarCartaPublica": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/catalogo/carta-en-linea"
     },
-    "carta.crearSeccionDeCarta": {
+    "vidriera.crearSeccionDeCarta": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/catalogo/secciones"
     },
-    "carta.editarSeccionDeCarta": {
+    "vidriera.editarSeccionDeCarta": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/catalogo/secciones"
     },
-    "carta.desactivarSeccionDeCarta": {
+    "vidriera.desactivarSeccionDeCarta": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/catalogo/secciones"
     },
-    "carta.reactivarSeccionDeCarta": {
+    "vidriera.reactivarSeccionDeCarta": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/catalogo/secciones"
     },
-    "carta.reordenarSeccionesDeCarta": {
+    "vidriera.reordenarSeccionesDeCarta": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/catalogo/secciones"
     },
-    "carta.ordenarRenglonesDeSeccion": {
+    "vidriera.ordenarRenglonesDeSeccion": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/catalogo/carta-en-linea"
     },
-    "carta.destacarRenglon": {
+    "vidriera.destacarRenglon": {
       "estado": "SOLO_SERVIDOR",
       "motivo": "Sin pantalla ni consumidor en apps ni en la composición al activarse el registro (censo del 30/11/2026).",
       "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
       "vence": "2027-02-26",
       "legada": true
     },
-    "carta.editarSeccionDeCartaDeProducto": {
+    "vidriera.editarSeccionDeCartaDeProducto": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/catalogo/productos/[id]"
     },
-    "carta.editarFotoDeProducto": {
+    "vidriera.editarFotoDeProducto": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/catalogo/productos/[id]"
     },

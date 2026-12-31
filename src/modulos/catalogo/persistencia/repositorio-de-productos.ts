@@ -279,7 +279,7 @@ export function crearRepositorioDeProductos(db: Kysely<CatalogoDb>): Repositorio
       if (filtro.seccionId !== undefined) {
         // Un texto que no es un uuid no puede ser el id de ninguna sección: lista vacía, no un error de formato de la base.
         if (!FORMA_DE_UUID.test(filtro.seccionId)) return [];
-        consulta = consulta.where("seccion_de_carta_id", "=", filtro.seccionId);
+        consulta = consulta.where("seccion_de_vidriera_id", "=", filtro.seccionId);
       }
       if (filtro.despuesDe !== undefined) {
         const { nombreClave, id } = filtro.despuesDe;
@@ -329,7 +329,7 @@ export function crearRepositorioDeProductos(db: Kysely<CatalogoDb>): Repositorio
     async obtenerSeccion(empresa, id) {
       if (!FORMA_DE_UUID.test(id)) return null;
       const f = await db
-        .selectFrom("seccion_de_carta")
+        .selectFrom("seccion_de_vidriera")
         .selectAll()
         .where("empresa_id", "=", empresa)
         .where("id", "=", id)
@@ -339,7 +339,7 @@ export function crearRepositorioDeProductos(db: Kysely<CatalogoDb>): Repositorio
     async insertarSeccion(empresa, id, nombre, nombreClave, orden) {
       const alta = () =>
         db
-          .insertInto("seccion_de_carta")
+          .insertInto("seccion_de_vidriera")
           .values({ id, empresa_id: empresa, nombre, nombre_clave: nombreClave, orden });
       const f = await insertarIdempotente(
         () =>
@@ -349,7 +349,7 @@ export function crearRepositorioDeProductos(db: Kysely<CatalogoDb>): Repositorio
             .executeTakeFirst(),
         async () =>
           (await db
-            .selectFrom("seccion_de_carta")
+            .selectFrom("seccion_de_vidriera")
             .select("id")
             .where("empresa_id", "=", empresa)
             .where("id", "=", id)
@@ -360,7 +360,7 @@ export function crearRepositorioDeProductos(db: Kysely<CatalogoDb>): Repositorio
     },
     async actualizarSeccion(empresa, id, versionEsperada, cambios) {
       const f = await db
-        .updateTable("seccion_de_carta")
+        .updateTable("seccion_de_vidriera")
         .set({ nombre: cambios.nombre, nombre_clave: cambios.nombreClave, orden: cambios.orden })
         .where("empresa_id", "=", empresa)
         .where("id", "=", id)
@@ -371,7 +371,7 @@ export function crearRepositorioDeProductos(db: Kysely<CatalogoDb>): Repositorio
     },
     async desactivarSeccion(empresa, id) {
       const f = await db
-        .updateTable("seccion_de_carta")
+        .updateTable("seccion_de_vidriera")
         .set({ activa: false })
         .where("empresa_id", "=", empresa)
         .where("id", "=", id)
@@ -381,7 +381,7 @@ export function crearRepositorioDeProductos(db: Kysely<CatalogoDb>): Repositorio
     },
     async listarSecciones(empresa) {
       const filas = await db
-        .selectFrom("seccion_de_carta")
+        .selectFrom("seccion_de_vidriera")
         .selectAll()
         .where("empresa_id", "=", empresa)
         .where("activa", "=", true)

@@ -9,7 +9,7 @@ import {
   type EstadoDeTenant,
 } from "../../src/contexto/estados";
 import type { EmpresaId } from "../../src/primitivas/identificadores/marca";
-import { autorizar as deCarta } from "../../src/modulos/carta/casos-de-uso/comun";
+import { autorizar as deCarta } from "../../src/modulos/vidriera/casos-de-uso/comun";
 import { autorizar as deCatalogo } from "../../src/modulos/catalogo/casos-de-uso/comun";
 import { autorizar as deClientes } from "../../src/modulos/clientes/casos-de-uso/comun";
 import { autorizar as deCompras } from "../../src/modulos/compras/casos-de-uso/comun";

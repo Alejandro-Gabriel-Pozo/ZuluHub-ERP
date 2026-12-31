@@ -34,7 +34,7 @@ describe.skipIf(base === null)("promociones para vender", () => {
       nombre: nombreAlAzarDeProducto("Plato"),
     });
     if (seccion !== null) {
-      await c.dueno.query("update producto set seccion_de_carta_id = $2 where id = $1", [
+      await c.dueno.query("update producto set seccion_de_vidriera_id = $2 where id = $1", [
         id,
         seccion,
       ]);
@@ -45,7 +45,7 @@ describe.skipIf(base === null)("promociones para vender", () => {
   const seccion = async (e: EscenarioDeCatalogo, nombre: string) => {
     const id = nuevoId();
     await c.dueno.query(
-      "insert into seccion_de_carta (id, empresa_id, nombre, nombre_clave, orden) values ($1, $2, $3, $4, 0)",
+      "insert into seccion_de_vidriera (id, empresa_id, nombre, nombre_clave, orden) values ($1, $2, $3, $4, 0)",
       [id, e.empresa, nombre, nombre.toLowerCase()],
     );
     return id;

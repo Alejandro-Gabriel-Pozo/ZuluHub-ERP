@@ -1,7 +1,7 @@
 import { razonDeContraste } from "../../../primitivas/color/contraste";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import type { CaraDeVidriera } from "./caras";
-import { aHsl, colorDeLaCarta, deHsl, type ErrorDeColorDeLaCarta } from "./color-de-la-carta";
+import { aHsl, colorDeLaCarta, deHsl, type ErrorDeColorDeLaCarta } from "./color-de-la-vidriera";
 
 /**
  * El tema de una carta: de la CARA y el COLOR que eligió la persona a los colores con que se pinta la carta pública (V1b; maquetas `carta-caras.html` y `carta.html`, función `TEMA.de`, aprobadas el 09/11/2026).

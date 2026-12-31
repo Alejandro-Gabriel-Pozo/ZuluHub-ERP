@@ -145,7 +145,7 @@ export async function montarEnsayo(c: Catalogo): Promise<Ensayo> {
   const seccion = async (nombre: string, orden: number, activa = true) => {
     const id = randomUUID();
     await q(
-      "insert into seccion_de_carta (id, empresa_id, nombre, nombre_clave, orden, activa) values ($1, $2, $3, $4, $5, $6)",
+      "insert into seccion_de_vidriera (id, empresa_id, nombre, nombre_clave, orden, activa) values ($1, $2, $3, $4, $5, $6)",
       [id, e.empresa, nombre, nombre.toLowerCase(), orden, activa],
     );
     return id;
@@ -158,7 +158,7 @@ export async function montarEnsayo(c: Catalogo): Promise<Ensayo> {
   ) => {
     const id = await productoDeBase(c.dueno, e.empresa, { nombre, activo });
     await q(
-      "update producto set seccion_de_carta_id = $2, descripcion_en_carta = $3 where id = $1",
+      "update producto set seccion_de_vidriera_id = $2, descripcion_en_vidriera = $3 where id = $1",
       [id, seccionId, descripcion],
     );
     return id;

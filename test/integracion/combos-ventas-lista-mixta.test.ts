@@ -51,7 +51,7 @@ describe.skipIf(base === null)("combos: vender una promoción con lista de varia
     const sinAlcohol = await seccionParaCombos(m, e.empresa, "Sin alcohol");
     const bebida = async (seccion: string, conPrecio = true) => {
       const a = await articuloDeBase(m.dueno, e, { clase: "REVENTA" });
-      await m.dueno.query("update producto set seccion_de_carta_id = $2 where id = $1", [
+      await m.dueno.query("update producto set seccion_de_vidriera_id = $2 where id = $1", [
         a.producto,
         seccion,
       ]);

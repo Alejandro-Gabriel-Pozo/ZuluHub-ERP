@@ -18,7 +18,7 @@ import {
   type PlatosDeLaCartaLeidos,
   type Renglon,
 } from "../modulos/catalogo/publico";
-import type { CasosDeUsoDeCarta } from "../modulos/carta/publico";
+import type { CasosDeUsoDeCarta } from "../modulos/vidriera/publico";
 import { sucursalId } from "../primitivas/identificadores/marca";
 import { err, ok } from "../primitivas/resultado/resultado";
 import type { ImagenesExternas } from "../puertos/imagenes-externas";

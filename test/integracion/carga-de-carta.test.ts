@@ -136,7 +136,7 @@ describe.skipIf(base === null)("carga de la carta contra una base real", () => {
     c.contar(`select count(*) as n from ${tabla} where empresa_id = $1`, [empresa]);
   const huella = async (empresa: string) => ({
     productos: await filasDeEmpresa("producto", empresa),
-    secciones: await filasDeEmpresa("seccion_de_carta", empresa),
+    secciones: await filasDeEmpresa("seccion_de_vidriera", empresa),
     precios: await filasDeEmpresa("precio_de_venta", empresa),
     grupos: await filasDeEmpresa("grupo_de_elecciones", empresa),
     auditoria: await filasDeEmpresa("auditoria_empresa", empresa),
@@ -162,7 +162,7 @@ describe.skipIf(base === null)("carga de la carta contra una base real", () => {
     expect(primera.ok).toBe(true);
     expect(primera.cuenta.FALLA).toBe(0);
     expect(await filasDeEmpresa("producto", e.empresa)).toBe(4);
-    expect(await filasDeEmpresa("seccion_de_carta", e.empresa)).toBe(2);
+    expect(await filasDeEmpresa("seccion_de_vidriera", e.empresa)).toBe(2);
     const despues = await huella(e.empresa);
 
     const segunda = await cargar(e, "aplicar");
@@ -195,8 +195,8 @@ describe.skipIf(base === null)("carga de la carta contra una base real", () => {
     // El producto con variante no tiene precio propio.
     expect(await precio("precio:cafe")).toBeUndefined();
     const secciones = await c.filas<{ nombre: string; n: string }>(
-      `select s.nombre, count(p.id)::text as n from seccion_de_carta s
-         left join producto p on p.seccion_de_carta_id = s.id and p.empresa_id = s.empresa_id
+      `select s.nombre, count(p.id)::text as n from seccion_de_vidriera s
+         left join producto p on p.seccion_de_vidriera_id = s.id and p.empresa_id = s.empresa_id
         where s.empresa_id = $1 group by s.nombre order by s.nombre`,
       [e.empresa],
     );
@@ -204,11 +204,11 @@ describe.skipIf(base === null)("carga de la carta contra una base real", () => {
       { nombre: "Bebidas", n: "2" },
       { nombre: "Platos", n: "2" },
     ]);
-    const familias = await c.filas<{ nombre: string; agrupar_en_carta: boolean }>(
-      "select nombre, agrupar_en_carta from familia_de_producto where empresa_id = $1",
+    const familias = await c.filas<{ nombre: string; agrupar_en_vidriera: boolean }>(
+      "select nombre, agrupar_en_vidriera from familia_de_producto where empresa_id = $1",
       [e.empresa],
     );
-    expect(familias).toEqual([{ nombre: "Milanesas", agrupar_en_carta: true }]);
+    expect(familias).toEqual([{ nombre: "Milanesas", agrupar_en_vidriera: true }]);
     // El id del producto es el estable: el de la carta de esta empresa.
     const productos = await c.filas<{ id: string }>(
       "select id from producto where empresa_id = $1",
@@ -236,7 +236,7 @@ describe.skipIf(base === null)("carga de la carta contra una base real", () => {
     expect(tercera.ok).toBe(true);
     expect(tercera.cuenta.CREAR).toBe(0);
     expect(await filasDeEmpresa("producto", e.empresa)).toBe(4);
-    expect(await filasDeEmpresa("seccion_de_carta", e.empresa)).toBe(2);
+    expect(await filasDeEmpresa("seccion_de_vidriera", e.empresa)).toBe(2);
     expect(
       await c.contar(
         "select count(*) as n from precio_de_venta where empresa_id = $1 and sucursal_id is null",
@@ -269,7 +269,7 @@ describe.skipIf(base === null)("carga de la carta contra una base real", () => {
     };
     await expect(cargar(e, "aplicar", { casos: cortada })).rejects.toThrow("se cortó la luz");
     const sinSeccion = await c.contar(
-      "select count(*) as n from producto where empresa_id = $1 and seccion_de_carta_id is null",
+      "select count(*) as n from producto where empresa_id = $1 and seccion_de_vidriera_id is null",
       [e.empresa],
     );
     expect(await filasDeEmpresa("producto", e.empresa)).toBe(4);
@@ -279,7 +279,7 @@ describe.skipIf(base === null)("carga de la carta contra una base real", () => {
     expect(acciones(retomada, "SIN_CAMBIOS").some((r) => r.tipo === "producto")).toBe(true);
     expect(
       await c.contar(
-        "select count(*) as n from producto where empresa_id = $1 and seccion_de_carta_id is null",
+        "select count(*) as n from producto where empresa_id = $1 and seccion_de_vidriera_id is null",
         [e.empresa],
       ),
     ).toBe(0);
@@ -393,7 +393,7 @@ describe.skipIf(base === null)("carga de la carta contra una base real", () => {
     ).toBe(66);
     expect(
       await c.contar(
-        "select count(*) as n from producto where empresa_id = $1 and seccion_de_carta_id is null",
+        "select count(*) as n from producto where empresa_id = $1 and seccion_de_vidriera_id is null",
         [e.empresa],
       ),
     ).toBe(real.carta.productos.filter((p) => p.seccion === null).length);

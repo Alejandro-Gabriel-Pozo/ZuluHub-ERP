@@ -57,10 +57,12 @@ export function crearLectorDeCarta(db: Kysely<CatalogoDb>): LectorDeCarta {
     async productosQueSeVenden(empresa) {
       const filas = await db
         .selectFrom("producto as p")
-        .leftJoin("seccion_de_carta as s", (j) =>
-          j.onRef("s.id", "=", "p.seccion_de_carta_id").onRef("s.empresa_id", "=", "p.empresa_id"),
+        .leftJoin("seccion_de_vidriera as s", (j) =>
+          j
+            .onRef("s.id", "=", "p.seccion_de_vidriera_id")
+            .onRef("s.empresa_id", "=", "p.empresa_id"),
         )
-        .select(["p.id", "p.nombre", "p.activo", "p.seccion_de_carta_id", "s.activa"])
+        .select(["p.id", "p.nombre", "p.activo", "p.seccion_de_vidriera_id", "s.activa"])
         .where("p.empresa_id", "=", empresa)
         .where("p.clase_de_uso", "in", ["VENDIBLE", "REVENTA"])
         .orderBy("p.nombre_clave")
@@ -70,16 +72,16 @@ export function crearLectorDeCarta(db: Kysely<CatalogoDb>): LectorDeCarta {
         id: f.id,
         nombre: f.nombre,
         activo: f.activo,
-        seccionActiva: f.seccion_de_carta_id === null ? null : f.activa === true,
+        seccionActiva: f.seccion_de_vidriera_id === null ? null : f.activa === true,
       }));
     },
     async platos(empresa) {
       const filas = await db
         .selectFrom("producto as p")
-        .leftJoin("lugar_en_carta_de_producto as l", (join) =>
+        .leftJoin("lugar_en_vidriera_de_producto as l", (join) =>
           join.onRef("l.producto_id", "=", "p.id").onRef("l.empresa_id", "=", "p.empresa_id"),
         )
-        .select(["p.id", "p.nombre", "p.version", "p.seccion_de_carta_id", "l.orden"])
+        .select(["p.id", "p.nombre", "p.version", "p.seccion_de_vidriera_id", "l.orden"])
         .where("p.empresa_id", "=", empresa)
         .where("p.activo", "=", true)
         .where("p.se_vende", "=", true)
@@ -90,13 +92,13 @@ export function crearLectorDeCarta(db: Kysely<CatalogoDb>): LectorDeCarta {
         id: f.id,
         nombre: f.nombre,
         version: f.version,
-        seccionId: f.seccion_de_carta_id,
+        seccionId: f.seccion_de_vidriera_id,
         orden: f.orden,
       }));
     },
     async ordenesDeSecciones(empresa) {
       const filas = await db
-        .selectFrom("seccion_de_carta")
+        .selectFrom("seccion_de_vidriera")
         .select(["id", "orden_de_renglones", "version_del_orden"])
         .where("empresa_id", "=", empresa)
         .execute();
@@ -111,7 +113,7 @@ export function crearLectorDeCarta(db: Kysely<CatalogoDb>): LectorDeCarta {
       if (ids.length === 0 || !FORMA_DE_UUID.test(sucursal)) return [];
       const filas: FilaDeProductoParaLaCarta[] = await db
         .selectFrom("producto")
-        .select(["id", "nombre", "descripcion_en_carta", "activo"])
+        .select(["id", "nombre", "descripcion_en_vidriera", "activo"])
         .select([
           "foto_proveedor",
           "foto_cuenta",

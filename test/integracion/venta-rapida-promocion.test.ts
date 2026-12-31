@@ -44,7 +44,7 @@ describe.skipIf(base === null)("venta rápida: una promoción en el mostrador", 
     });
     p.agua = await m.productoVendible(e.empresa, "800", { nombre: nombreAlAzarDeProducto("Agua") });
     for (const bebida of [p.gaseosa, p.agua]) {
-      await m.dueno.query("update producto set seccion_de_carta_id = $2 where id = $1", [
+      await m.dueno.query("update producto set seccion_de_vidriera_id = $2 where id = $1", [
         bebida,
         s.bebidas,
       ]);
@@ -231,7 +231,7 @@ describe.skipIf(base === null)(
       gaseosa = await m.productoVendible(e.empresa, "1000", {
         nombre: nombreAlAzarDeProducto("Gaseosa"),
       });
-      await m.dueno.query("update producto set seccion_de_carta_id = $2 where id = $1", [
+      await m.dueno.query("update producto set seccion_de_vidriera_id = $2 where id = $1", [
         gaseosa,
         bebidas,
       ]);
@@ -295,7 +295,7 @@ describe.skipIf(base === null)(
         nombre: nombreAlAzarDeProducto("Agua"),
       });
       await m.dueno.query(
-        "update producto set seccion_de_carta_id = (select seccion_de_carta_id from producto where id = $2) where id = $1",
+        "update producto set seccion_de_vidriera_id = (select seccion_de_vidriera_id from producto where id = $2) where id = $1",
         [otraBebida, gaseosa],
       );
       const lugar = p.lineas[0]?.promocion;

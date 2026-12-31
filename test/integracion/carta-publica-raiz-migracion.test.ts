@@ -6,6 +6,7 @@ import { montarCatalogo } from "./catalogo-apoyo";
 import { montarEnsayo, type Catalogo, type Ensayo } from "./carta-publica-lectura-apoyo";
 import { crearBaseAparte } from "./entorno";
 import type { BaseDePruebas } from "./global";
+import { revertirElRenombre } from "./renombre-de-vidriera-apoyo";
 
 /**
  * 0096 con las migraciones reales y el rol público REAL (RLS forzada): lo que el rol ve con la variable de la empresa y con la de la carta, que la variable muere con la transacción, que no se
@@ -19,8 +20,8 @@ const REVERSION = join(
   "../../migraciones/reversiones/0096_revertir_lectura_publica_de_las_cartas_de_la_empresa_del_host.sql",
 );
 const NOMBRE_DE_LA_MIGRACION = "0096_lectura_publica_de_las_cartas_de_la_empresa_del_host.sql";
-const POLITICA_NUEVA = "carta_publica_publico_leer_de_la_empresa_del_host";
-const POLITICA_VIEJA = "carta_publica_publico_leer";
+const POLITICA_NUEVA = "vidriera_publica_publico_leer_de_la_empresa_del_host";
+const POLITICA_VIEJA = "vidriera_publica_publico_leer";
 
 describe.skipIf(base === null)(
   "0096: la política de lectura de las cartas de la empresa del host",
@@ -54,7 +55,7 @@ describe.skipIf(base === null)(
           await cliente.query("select set_config($1, $2, true)", [nombre, valor]);
         }
         const { rows } = await cliente.query<{ codigo: string }>(
-          "select codigo from carta_publica order by codigo",
+          "select codigo from vidriera_publica order by codigo",
         );
         await cliente.query("rollback");
         return rows.map((r) => r.codigo);
@@ -87,11 +88,11 @@ describe.skipIf(base === null)(
       try {
         await cliente.query("begin read only");
         await cliente.query("select set_config('app.empresa_del_host', $1, true)", [a.e.empresa]);
-        const dentro = await cliente.query("select codigo from carta_publica");
+        const dentro = await cliente.query("select codigo from vidriera_publica");
         expect(dentro.rowCount).toBe(2);
         await cliente.query("commit");
         await cliente.query("begin read only");
-        const despues = await cliente.query("select codigo from carta_publica");
+        const despues = await cliente.query("select codigo from vidriera_publica");
         expect(despues.rowCount).toBe(0);
         expect(
           (
@@ -113,7 +114,7 @@ describe.skipIf(base === null)(
           await cliente.query("begin read only");
           await cliente.query("select set_config('app.empresa_del_host', $1, true)", [a.e.empresa]);
           await expect(
-            cliente.query(`select ${columna} from carta_publica`),
+            cliente.query(`select ${columna} from vidriera_publica`),
             columna,
           ).rejects.toMatchObject({ code: "42501" });
           await cliente.query("rollback");
@@ -127,9 +128,9 @@ describe.skipIf(base === null)(
       const cliente = await conectar(publico());
       try {
         for (const sentencia of [
-          "update carta_publica set nombre = 'x'",
-          "delete from carta_publica",
-          "insert into carta_publica (id) values (gen_random_uuid())",
+          "update vidriera_publica set nombre = 'x'",
+          "delete from vidriera_publica",
+          "insert into vidriera_publica (id) values (gen_random_uuid())",
         ]) {
           await cliente.query("begin");
           await cliente.query("select set_config('app.empresa_del_host', $1, true)", [a.e.empresa]);
@@ -147,6 +148,7 @@ describe.skipIf(base === null)(
       it("quita la política nueva, deja la vieja y la tabla como estaban, borra la fila de `migracion` y se puede repetir", async () => {
         const aparte = await crearBaseAparte(base as BaseDePruebas);
         const dueno = await conectar(aparte.base.dueno);
+        await revertirElRenombre(dueno);
         try {
           const politicas = async () =>
             (
@@ -161,8 +163,15 @@ describe.skipIf(base === null)(
               ])
             ).rowCount;
           const antes = await politicas();
-          expect(antes).toEqual(expect.arrayContaining([POLITICA_VIEJA, POLITICA_NUEVA]));
-          const comoAntesDeLaMigracion = antes.filter((p) => p !== POLITICA_NUEVA);
+          expect(antes).toEqual(
+            expect.arrayContaining([
+              POLITICA_VIEJA.replace("vidriera_publica", "carta_publica"),
+              POLITICA_NUEVA.replace("vidriera_publica", "carta_publica"),
+            ]),
+          );
+          const comoAntesDeLaMigracion = antes.filter(
+            (p) => p !== POLITICA_NUEVA.replace("vidriera_publica", "carta_publica"),
+          );
           expect(await filaDeMigracion()).toBe(1);
           const sql = await readFile(REVERSION, "utf8");
           for (const vez of [1, 2]) {

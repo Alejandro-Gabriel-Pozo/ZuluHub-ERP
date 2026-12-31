@@ -45,7 +45,7 @@ describe.skipIf(base === null)("la carta pública con familias (FAM-2a, 0160)", 
     const e = ensayo.e;
     const seccion = randomUUID();
     await q(
-      "insert into seccion_de_carta (id, empresa_id, nombre, nombre_clave, orden) values ($1, $2, 'Bebidas', 'bebidas', 9)",
+      "insert into seccion_de_vidriera (id, empresa_id, nombre, nombre_clave, orden) values ($1, $2, 'Bebidas', 'bebidas', 9)",
       [seccion, e.empresa],
     );
     const ids: string[] = [];
@@ -55,7 +55,7 @@ describe.skipIf(base === null)("la carta pública con familias (FAM-2a, 0160)", 
       ["Sprite Lima 500 cc", "2400"],
     ] as const) {
       const id = await productoDeBase(c.dueno, e.empresa, { nombre });
-      await q("update producto set seccion_de_carta_id = $2 where id = $1", [id, seccion]);
+      await q("update producto set seccion_de_vidriera_id = $2 where id = $1", [id, seccion]);
       await precioDeBase(c.dueno, {
         empresa: e.empresa,
         producto: id,
@@ -66,7 +66,7 @@ describe.skipIf(base === null)("la carta pública con familias (FAM-2a, 0160)", 
     }
     const familia = randomUUID();
     await q(
-      "insert into familia_de_producto (id, empresa_id, nombre, nombre_clave, agrupar_en_carta, forma_en_la_carta) values ($1, $2, 'Gaseosas 500 cc', 'gaseosas 500 cc', true, 'EN_FILA')",
+      "insert into familia_de_producto (id, empresa_id, nombre, nombre_clave, agrupar_en_vidriera, forma_en_la_vidriera) values ($1, $2, 'Gaseosas 500 cc', 'gaseosas 500 cc', true, 'EN_FILA')",
       [familia, e.empresa],
     );
     for (const [i, nombre] of ["Zero", null, "Lima"].entries()) {
@@ -96,7 +96,9 @@ describe.skipIf(base === null)("la carta pública con familias (FAM-2a, 0160)", 
       },
     ]);
     // Sin forma elegida (NULL) rige la regla automática: con un precio distinto la familia sale suelta; con todos iguales, en una línea.
-    await q("update familia_de_producto set forma_en_la_carta = null where id = $1", [g.familia]);
+    await q("update familia_de_producto set forma_en_la_vidriera = null where id = $1", [
+      g.familia,
+    ]);
     expect(bebidas(await carta(en.carta1.codigo))?.familias).toBeUndefined();
     await precioDeBase(c.dueno, {
       empresa: en.e.empresa,
@@ -154,7 +156,7 @@ describe.skipIf(base === null)("la carta pública con familias (FAM-2a, 0160)", 
     const mia = await montarEnsayo(c);
     const g = await gaseosas(mia);
     await q(
-      "insert into disponibilidad_de_producto (empresa_id, producto_id, sucursal_id, oculto, actualizado_en) select $1, $2, sucursal_id, true, now() from carta_publica where id = $3",
+      "insert into disponibilidad_de_producto (empresa_id, producto_id, sucursal_id, oculto, actualizado_en) select $1, $2, sucursal_id, true, now() from vidriera_publica where id = $3",
       [mia.e.empresa, g.ids[2], mia.carta1.id],
     );
     const enLaUna = bebidas(await carta(mia.carta1.codigo));
@@ -181,10 +183,12 @@ describe.skipIf(base === null)("la carta pública con familias (FAM-2a, 0160)", 
     const b = bebidas(await carta(e.carta1.codigo));
     expect(b !== undefined && "familias" in b).toBe(false);
     await q("update producto set activo = true where id = $1", [g.ids[1]]);
-    await q("update familia_de_producto set agrupar_en_carta = false where id = $1", [g.familia]);
+    await q("update familia_de_producto set agrupar_en_vidriera = false where id = $1", [
+      g.familia,
+    ]);
     expect("familias" in (bebidas(await carta(e.carta1.codigo)) ?? {})).toBe(false);
     await q(
-      "update familia_de_producto set agrupar_en_carta = true, activa = false where id = $1",
+      "update familia_de_producto set agrupar_en_vidriera = true, activa = false where id = $1",
       [g.familia],
     );
     expect("familias" in (bebidas(await carta(e.carta1.codigo)) ?? {})).toBe(false);
@@ -193,7 +197,7 @@ describe.skipIf(base === null)("la carta pública con familias (FAM-2a, 0160)", 
   it("miembros en secciones distintas no agrupan (la regla del orden mira a todos los miembros)", async () => {
     const e = await montarEnsayo(c);
     const g = await gaseosas(e);
-    await q("update producto set seccion_de_carta_id = $2 where id = $1", [
+    await q("update producto set seccion_de_vidriera_id = $2 where id = $1", [
       g.ids[2],
       e.secciones.platos,
     ]);

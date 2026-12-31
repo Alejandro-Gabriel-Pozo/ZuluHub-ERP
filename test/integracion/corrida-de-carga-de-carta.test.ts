@@ -162,7 +162,7 @@ describe.skipIf(base === null)("corrida de la carga de la carta, de punta a punt
     const codigo = await m.correr("aplicar");
     expect(codigo).toBe(0);
     expect(await m.contar("producto")).toBe(135);
-    expect(await m.contar("seccion_de_carta")).toBe(14);
+    expect(await m.contar("seccion_de_vidriera")).toBe(14);
     expect(await m.contar("familia_de_producto")).toBe(9);
     expect(m.aperturas()).toBe(1);
     expect(await m.rolesTemporales()).toBe("0");
@@ -253,7 +253,7 @@ describe.skipIf(base === null)("corrida de la carga de la carta, de punta a punt
       Number(
         (
           await m.dueno.query<{ n: string }>(
-            "select count(*) as n from producto where empresa_id = $1 and seccion_de_carta_id is not null",
+            "select count(*) as n from producto where empresa_id = $1 and seccion_de_vidriera_id is not null",
             [m.empresa],
           )
         ).rows[0]?.n,

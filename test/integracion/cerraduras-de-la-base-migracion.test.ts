@@ -9,6 +9,7 @@ import { conAppDe, crearMundo, denegado, type Mundo } from "./fiscal-apoyo";
 import type { BaseDePruebas } from "./global";
 import { CARPETA_DE_MIGRACIONES } from "./marcas-apoyo";
 import type { Intento } from "./sesiones";
+import { MIGRACION_DEL_RENOMBRE, revertirElRenombre } from "./renombre-de-vidriera-apoyo";
 
 /**
  * Migración 0149 (AUD-AISL-2, COM-17): la política de alta de siete tablas de Compras con `registrado_por` exige que sea la persona del contexto firmado. Con el rol REAL
@@ -180,6 +181,7 @@ describe.skipIf(base === null)("0149: el alta de Compras a nombre de quien la ha
   it("la reversión afloja las ocho políticas, se puede repetir y la migración se vuelve a aplicar", async () => {
     const reversion = await leer("reversiones", "0149_revertir_cerraduras_de_la_base.sql");
     const migracion = await leer(ARCHIVO);
+    await revertirElRenombre(dueno);
     const estado = async () => ({
       altas: await Promise.all(TABLAS.map((t) => politica(t, `${t}_app_alta`))),
       producto: await politica("producto", "producto_publico_de_carta"),
@@ -207,5 +209,7 @@ describe.skipIf(base === null)("0149: el alta de Compras a nombre de quien la ha
     // Y la migración vuelve a dejar las políticas atadas.
     await correr(migracion);
     expect(atadas(await estado())).toBe(true);
+    // La base compartida del archivo vuelve a quedar como la dejan todas las migraciones.
+    await correr(await leer(MIGRACION_DEL_RENOMBRE));
   });
 });

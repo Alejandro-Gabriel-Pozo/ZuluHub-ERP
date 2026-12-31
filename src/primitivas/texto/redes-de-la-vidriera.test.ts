@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { REDES_DE_CARTA, enlaceDeLaRed, redDeCartaDesdeTexto } from "./redes-de-carta";
+import { REDES_DE_CARTA, enlaceDeLaRed, redDeCartaDesdeTexto } from "./redes-de-la-vidriera";
 
 const valida = (red: Parameters<typeof redDeCartaDesdeTexto>[0], texto: string) =>
   redDeCartaDesdeTexto(red, texto);

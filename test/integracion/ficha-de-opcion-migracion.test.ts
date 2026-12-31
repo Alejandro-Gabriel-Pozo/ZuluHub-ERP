@@ -12,6 +12,7 @@ import {
   LARGO_MAXIMO_DE_LA_DESCRIPCION_DE_OPCION,
   descripcionDeOpcionDesdeTexto,
 } from "../../src/primitivas/texto/descripcion-de-opcion";
+import { revertirElRenombre } from "./renombre-de-vidriera-apoyo";
 
 /**
  * 0126 (ficha de opción por empresa) contra una base real: forma y privilegios, la lectura pública por columna, aislamiento entre empresas, la ficha única por (grupo, nombre),
@@ -380,7 +381,7 @@ describe.skipIf(base === null)("migración 0126: ficha de opción", () => {
       expect(sucursal).toBeDefined();
       const codigo = randomUUID().replace(/-/g, "") + "ab";
       await dueno.query(
-        "insert into carta_publica (id, empresa_id, sucursal_id, codigo, nombre, estado) values ($1, $2, $3, $4, 'Carta', 'EN_LINEA')",
+        "insert into vidriera_publica (id, empresa_id, sucursal_id, codigo, nombre, estado) values ($1, $2, $3, $4, 'Carta', 'EN_LINEA')",
         [randomUUID(), empresa, sucursal, codigo],
       );
       const s = await SesionDePrueba.abrir(propia.base, "pedernal_publico", null);
@@ -410,7 +411,7 @@ describe.skipIf(base === null)("migración 0126: ficha de opción", () => {
       ).rows[0]?.id;
       const codigo = randomUUID().replace(/-/g, "") + "cd";
       await dueno.query(
-        "insert into carta_publica (id, empresa_id, sucursal_id, codigo, nombre, estado) values ($1, $2, $3, $4, 'Carta', 'EN_LINEA')",
+        "insert into vidriera_publica (id, empresa_id, sucursal_id, codigo, nombre, estado) values ($1, $2, $3, $4, 'Carta', 'EN_LINEA')",
         [randomUUID(), propiaA, sucursal, codigo],
       );
       const leer = async (ajustes: readonly (readonly [string, string])[]) => {
@@ -469,6 +470,7 @@ describe.skipIf(base === null)("migración 0126: ficha de opción", () => {
       const migracion = await readFile(join(migraciones, "0126_ficha_de_opcion.sql"), "utf8");
       const c = new pg.Client({ connectionString: propia.base.dueno });
       await c.connect();
+      await revertirElRenombre(c);
       try {
         const registro = () =>
           c

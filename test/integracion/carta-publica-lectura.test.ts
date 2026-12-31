@@ -60,11 +60,11 @@ describe.skipIf(base === null)("lectura pública de la carta (0044) con el rol r
       [idAlfa, "Alfa", "Pan de alfa"],
     ] as const) {
       await c.dueno.query(
-        "insert into seccion_de_carta (id, empresa_id, nombre, nombre_clave, orden, activa) values ($1, $2, $3, $4, 9, true)",
+        "insert into seccion_de_vidriera (id, empresa_id, nombre, nombre_clave, orden, activa) values ($1, $2, $3, $4, 9, true)",
         [id, otro.e.empresa, nombre, nombre.toLowerCase()],
       );
       const idDeProducto = await productoDeBase(c.dueno, otro.e.empresa, { nombre: producto });
-      await c.dueno.query("update producto set seccion_de_carta_id = $2 where id = $1", [
+      await c.dueno.query("update producto set seccion_de_vidriera_id = $2 where id = $1", [
         idDeProducto,
         id,
       ]);
@@ -84,7 +84,7 @@ describe.skipIf(base === null)("lectura pública de la carta (0044) con el rol r
     expect(nombres.indexOf("Alfa")).toBeLessThan(nombres.indexOf("Zeta"));
     // Y la lista de gestión (misma empresa) dice lo mismo.
     const gestion = await c.dueno.query<{ nombre: string }>(
-      "select nombre from seccion_de_carta where empresa_id = $1 and orden = 9 order by orden, nombre_clave, id",
+      "select nombre from seccion_de_vidriera where empresa_id = $1 and orden = 9 order by orden, nombre_clave, id",
       [otro.e.empresa],
     );
     expect(gestion.rows.map((r) => r.nombre)).toEqual(["Alfa", "Zeta"]);
@@ -113,11 +113,11 @@ describe.skipIf(base === null)("lectura pública de la carta (0044) con el rol r
     expect(carta.lugar).toBeNull();
     expect(carta.mensajeDePortada).toBeNull();
     const r = await c.dueno.query<{ id: string }>(
-      "select id from carta_publica where codigo = $1",
+      "select id from vidriera_publica where codigo = $1",
       [en.carta2.codigo],
     );
     await c.dueno.query(
-      "update carta_publica set rubro = 'Cafetería', lugar = 'Av. Belgrano 412', mensaje_de_portada = 'Hoy: ¡2x1 en flan!' where id = $1",
+      "update vidriera_publica set rubro = 'Cafetería', lugar = 'Av. Belgrano 412', mensaje_de_portada = 'Hoy: ¡2x1 en flan!' where id = $1",
       [r.rows[0]?.id],
     );
     const otra = (await vidriera.porCodigo(
@@ -154,11 +154,11 @@ describe.skipIf(base === null)("lectura pública de la carta (0044) con el rol r
     expect(await vidriera.porCodigo(deLaMarca(MARCA_DEL_HOST), codigoAlAzar())).toBeNull();
     expect(await vidriera.porCodigo(deLaMarca(OTRA_MARCA), en.carta1.codigo)).toBeNull();
     expect(await vidriera.porCodigo(deLaMarca(MARCA_DEL_HOST), "no-es-un-codigo")).toBeNull();
-    await c.dueno.query("update carta_publica set estado = 'FUERA_DE_LINEA' where id = $1", [
+    await c.dueno.query("update vidriera_publica set estado = 'FUERA_DE_LINEA' where id = $1", [
       en.carta2.id,
     ]);
     expect(await vidriera.porCodigo(deLaMarca(MARCA_DEL_HOST), en.carta2.codigo)).toBeNull();
-    await c.dueno.query("update carta_publica set estado = 'EN_LINEA' where id = $1", [
+    await c.dueno.query("update vidriera_publica set estado = 'EN_LINEA' where id = $1", [
       en.carta2.id,
     ]);
   });
@@ -193,13 +193,13 @@ describe.skipIf(base === null)("lectura pública de la carta (0044) con el rol r
         (await vidriera.porCodigo(deLaMarca(MARCA_DEL_HOST), codigo)) as VidrieraPublicada,
       ).flat();
     await c.dueno.query(
-      `insert into disponibilidad_de_producto (empresa_id, producto_id, sucursal_id, oculto, fuera_de_carta, actualizado_en) values ($1, $2, $3, false, true, now())`,
+      `insert into disponibilidad_de_producto (empresa_id, producto_id, sucursal_id, oculto, fuera_de_vidriera, actualizado_en) values ($1, $2, $3, false, true, now())`,
       [en.e.empresa, en.p.milanesa, en.e.sucursal],
     );
     expect(await leer(en.carta1.codigo)).not.toContain("Milanesa napolitana");
     expect(await leer(en.carta2.codigo)).toContain("Milanesa napolitana");
     await c.dueno.query(
-      `update disponibilidad_de_producto set fuera_de_carta = false where empresa_id = $1 and producto_id = $2`,
+      `update disponibilidad_de_producto set fuera_de_vidriera = false where empresa_id = $1 and producto_id = $2`,
       [en.e.empresa, en.p.milanesa],
     );
     expect(await leer(en.carta1.codigo)).toContain("Milanesa napolitana");
@@ -211,7 +211,7 @@ describe.skipIf(base === null)("lectura pública de la carta (0044) con el rol r
       "empresa",
       "tenant",
       "sucursal",
-      "seccion_de_carta",
+      "seccion_de_vidriera",
       "producto",
       "grupo_de_elecciones",
       "opcion",
@@ -297,7 +297,7 @@ describe.skipIf(base === null)("lectura pública de la carta (0044) con el rol r
           "vocabulario",
         ),
         // La carta (0043 y 0044).
-        carta_publica: ordenadas(
+        vidriera_publica: ordenadas(
           "cara",
           "codigo",
           "color_propio",
@@ -329,13 +329,13 @@ describe.skipIf(base === null)("lectura pública de la carta (0044) con el rol r
         // Las cuentas de imagen declaradas (0102): qué cuenta, de qué proveedor y si sigue activa; ni quién la declaró, ni la clave, ni el motivo del retiro.
         cuenta_de_imagen_declarada: ordenadas("cuenta", "empresa_id", "estado", "proveedor"),
         // La identidad de la carta (0077): solo el color y la empresa; ni quién la creó, ni cuándo, ni la versión.
-        identidad_de_carta_empresa: ordenadas("color_principal", "empresa_id"),
+        identidad_de_vidriera_de_empresa: ordenadas("color_principal", "empresa_id"),
         // Las promociones en la carta (0212, E3; aprobado por el dueño el 19/12/2026): el interruptor (sin quién ni cuándo) y del contenido del combo solo ids y cantidades, para decidir la regla (d).
-        conjunto_en_la_carta: ordenadas(
+        conjunto_en_la_vidriera: ordenadas(
           "empresa_id",
           "producto_id",
           "sale",
-          "seccion_de_carta_id",
+          "seccion_de_vidriera_id",
           "sucursal_id",
         ),
         version_de_conjunto: ordenadas("empresa_id", "id", "numero", "producto_id"),
@@ -344,14 +344,14 @@ describe.skipIf(base === null)("lectura pública de la carta (0044) con el rol r
           "empresa_id",
           "posicion",
           "producto_id",
-          "seccion_de_carta_id",
+          "seccion_de_vidriera_id",
           "tipo",
           "version_id",
         ),
         candidato_de_componente: ordenadas("empresa_id", "posicion", "producto_id", "version_id"),
         disponibilidad_de_producto: ordenadas(
           "empresa_id",
-          "fuera_de_carta",
+          "fuera_de_vidriera",
           "oculto",
           "producto_id",
           "sucursal_id",
@@ -359,7 +359,7 @@ describe.skipIf(base === null)("lectura pública de la carta (0044) con el rol r
         empresa: ordenadas("estado", "id", "tenant_id"),
         tenant: ordenadas("estado", "id", "marca_id"),
         sucursal: ordenadas("activa", "empresa_id", "id"),
-        seccion_de_carta: ordenadas(
+        seccion_de_vidriera: ordenadas(
           "activa",
           "empresa_id",
           "id",
@@ -369,10 +369,10 @@ describe.skipIf(base === null)("lectura pública de la carta (0044) con el rol r
         ),
         familia_de_producto: ordenadas(
           "activa",
-          "agrupar_en_carta",
+          "agrupar_en_vidriera",
           "destacada",
           "empresa_id",
-          "forma_en_la_carta",
+          "forma_en_la_vidriera",
           "id",
           "mayor_precio_primero",
           "nombre",
@@ -386,11 +386,11 @@ describe.skipIf(base === null)("lectura pública de la carta (0044) con el rol r
           "producto_id",
           "quitado_en",
         ),
-        lugar_en_carta_de_producto: ordenadas("destacado", "empresa_id", "orden", "producto_id"),
+        lugar_en_vidriera_de_producto: ordenadas("destacado", "empresa_id", "orden", "producto_id"),
         producto: ordenadas(
           "activo",
           "clase_de_uso",
-          "descripcion_en_carta",
+          "descripcion_en_vidriera",
           "empresa_id",
           "foto_cuenta", // DEC-CAT-044
           "foto_extension",
@@ -401,7 +401,7 @@ describe.skipIf(base === null)("lectura pública de la carta (0044) con el rol r
           "id",
           "nombre",
           "nombre_clave",
-          "seccion_de_carta_id",
+          "seccion_de_vidriera_id",
         ),
         grupo_de_elecciones: ordenadas(
           "activo",
@@ -413,7 +413,7 @@ describe.skipIf(base === null)("lectura pública de la carta (0044) con el rol r
           "nombre",
           "orden",
           "producto_id",
-          "se_muestra_en_carta",
+          "se_muestra_en_vidriera",
         ),
         opcion: ordenadas("activa", "empresa_id", "ficha_id", "grupo_id", "id", "orden"),
         // La descripción de una opción (0126): solo el texto y si está activa; ni quién la escribió, ni cuándo, ni la versión.

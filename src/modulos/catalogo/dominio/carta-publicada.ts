@@ -41,7 +41,7 @@ export type { GrupoLeido, OpcionLeida, PrecioLeido } from "./producto-publicado"
 export type ProductoLeido = ProductoParaPublicar &
   Readonly<{
     seccionId: string;
-    /** Su lugar guardado como renglón suelto (0081, `lugar_en_carta_de_producto.orden`); ausente o `null` = sin lugar. */
+    /** Su lugar guardado como renglón suelto (0081, `lugar_en_vidriera_de_producto.orden`); ausente o `null` = sin lugar. */
     lugarEnLaCarta?: number | null;
   }>;
 
@@ -96,7 +96,7 @@ export type CartaLeida = Readonly<{
     portada: PartesDeDireccion | null;
     redes: RedesDeCarta;
   }>;
-  /** El color de la empresa para sus cartas (`identidad_de_carta_empresa.color_principal`); `null` si no cargó ninguno (rige el color de la marca). */
+  /** El color de la empresa para sus cartas (`identidad_de_vidriera_de_empresa.color_principal`); `null` si no cargó ninguno (rige el color de la marca). */
   colorDeLaEmpresa: string | null;
   /** Las cuentas del proveedor que la empresa de la carta tiene declaradas y ACTIVAS (0102): de otra, un logo no se muestra ni se trae. */
   cuentasDeImagen: readonly string[];

@@ -65,12 +65,12 @@ describe.skipIf(base === null)("recorrido del Libro de la carta", () => {
       });
       const idDeSeccion = (
         await dueno.query<{ id: string }>(
-          "insert into seccion_de_carta (empresa_id, nombre, nombre_clave, orden, activa) values ($1, $2, lower($2), $3, true) returning id",
+          "insert into seccion_de_vidriera (empresa_id, nombre, nombre_clave, orden, activa) values ($1, $2, lower($2), $3, true) returning id",
           [mundo.empresa, seccion, orden],
         )
       ).rows[0]?.id as string;
       orden += 1;
-      await dueno.query("update producto set seccion_de_carta_id = $2 where id = $1", [
+      await dueno.query("update producto set seccion_de_vidriera_id = $2 where id = $1", [
         producto,
         idDeSeccion,
       ]);
@@ -83,7 +83,7 @@ describe.skipIf(base === null)("recorrido del Libro de la carta", () => {
     }
     const carta = await cartaDeBase(dueno, mundo.empresa, sucursal, { nombre: "Parador del Lago" });
     codigo = carta.codigo;
-    await dueno.query("update carta_publica set modelo = 'LIBRO' where id = $1", [carta.id]);
+    await dueno.query("update vidriera_publica set modelo = 'LIBRO' where id = $1", [carta.id]);
     const ejecutable = process.env["PEDERNAL_NAVEGADOR"];
     navegador = await chromium.launch({
       ...(ejecutable === undefined || ejecutable === "" ? {} : { executablePath: ejecutable }),

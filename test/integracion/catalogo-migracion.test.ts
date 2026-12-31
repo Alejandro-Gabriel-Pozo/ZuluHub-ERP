@@ -49,7 +49,7 @@ vi.setConfig({ testTimeout: 180_000 });
 
 const TABLAS = [
   "unidad_de_medida",
-  "seccion_de_carta",
+  "seccion_de_vidriera",
   "producto",
   "grupo_de_elecciones",
   "opcion",
@@ -319,8 +319,8 @@ describe.skipIf(base === null)("0025 catálogo: la migración contra una base re
       seccion: string | null = null,
     ) =>
       intento(
-        `insert into producto (empresa_id, nombre, nombre_clave, nombre_de_cocina, descripcion_en_carta, tipo, clase_de_uso,
-                               unidad_base_id, dimension, unidad_de_venta_id, alicuota_iva, seccion_de_carta_id, falta_completar)
+        `insert into producto (empresa_id, nombre, nombre_clave, nombre_de_cocina, descripcion_en_vidriera, tipo, clase_de_uso,
+                               unidad_base_id, dimension, unidad_de_venta_id, alicuota_iva, seccion_de_vidriera_id, falta_completar)
          values ($1, $2, $3, $4, $5, 'BIEN', $6, 'UNIDAD', 'CONTEO', 'UNIDAD', $7, $8, false)`,
         [
           m.empresa,
@@ -340,7 +340,7 @@ describe.skipIf(base === null)("0025 catálogo: la migración contra una base re
         await sinConfirmar(dueno, async () => {
           const seccion = (
             await un<{ id: string }>(
-              "insert into seccion_de_carta (empresa_id, nombre, nombre_clave, orden) values ($1, 'Entradas', 'entradas', 1) returning id",
+              "insert into seccion_de_vidriera (empresa_id, nombre, nombre_clave, orden) values ($1, 'Entradas', 'entradas', 1) returning id",
               [m.empresa],
             )
           ).id;
@@ -613,7 +613,7 @@ describe.skipIf(base === null)("0025 catálogo: la migración contra una base re
         const producto = await productoDeBase(dueno, m.empresa);
         const variante = (extra: string) =>
           intento(
-            `insert into grupo_de_elecciones (empresa_id, producto_id, clase, nombre, nombre_clave, es_obligatorio, admite_varias, se_muestra_en_carta, es_tamano, orden)
+            `insert into grupo_de_elecciones (empresa_id, producto_id, clase, nombre, nombre_clave, es_obligatorio, admite_varias, se_muestra_en_vidriera, es_tamano, orden)
              values ($1, $2, 'VARIANTE', $3, $4, ${extra}, 0)`,
             [m.empresa, producto, `V${sufijoUnico()}`.replace(/[0-9]/g, "q"), randomUUID()],
           );
@@ -1028,7 +1028,7 @@ describe.skipIf(base === null)("0025 catálogo: la migración contra una base re
         });
         // Un adicional oculto no admite recargo de sucursal, pero sí el `NULL` (volver al de la empresa).
         await dueno.query(
-          "update grupo_de_elecciones set se_muestra_en_carta = false where id = $1",
+          "update grupo_de_elecciones set se_muestra_en_vidriera = false where id = $1",
           [adicional],
         );
         expect(
@@ -1167,7 +1167,7 @@ describe.skipIf(base === null)("0025 catálogo: la migración contra una base re
       const { opcion: opcionAjena } = await opcionDeBase(dueno, otra.empresa, ajeno, grupoAjeno);
       const seccionAjena = (
         await un<{ id: string }>(
-          "insert into seccion_de_carta (empresa_id, nombre, nombre_clave, orden) values ($1, 'Ajena', $2, 1) returning id",
+          "insert into seccion_de_vidriera (empresa_id, nombre, nombre_clave, orden) values ($1, 'Ajena', $2, 1) returning id",
           [otra.empresa, randomUUID()],
         )
       ).id;
@@ -1203,7 +1203,7 @@ describe.skipIf(base === null)("0025 catálogo: la migración contra una base re
           "precio_de_venta_sucursal_fkey",
         );
         referencia(
-          await intento("update producto set seccion_de_carta_id = $2 where id = $1", [
+          await intento("update producto set seccion_de_vidriera_id = $2 where id = $1", [
             propio,
             seccionAjena,
           ]),
@@ -1266,7 +1266,7 @@ describe.skipIf(base === null)("0025 catálogo: la migración contra una base re
     /** Una columna que existe en cada tabla, para un UPDATE que no cambia nada. */
     const COLUMNA: Record<string, string> = {
       unidad_de_medida: "id",
-      seccion_de_carta: "id",
+      seccion_de_vidriera: "id",
       producto: "id",
       grupo_de_elecciones: "id",
       opcion: "id",
@@ -1288,7 +1288,7 @@ describe.skipIf(base === null)("0025 catálogo: la migración contra una base re
         desde: "2026-01-01T00:00:00Z",
       });
       await dueno.query(
-        "insert into seccion_de_carta (empresa_id, nombre, nombre_clave, orden) values ($1, 'Postres', $2, 1)",
+        "insert into seccion_de_vidriera (empresa_id, nombre, nombre_clave, orden) values ($1, 'Postres', $2, 1)",
         [m.empresa, randomUUID()],
       );
       await dueno.query(
@@ -1313,7 +1313,7 @@ describe.skipIf(base === null)("0025 catálogo: la migración contra una base re
       });
     });
 
-    it.each(["producto", "seccion_de_carta", "grupo_de_elecciones", "opcion"])(
+    it.each(["producto", "seccion_de_vidriera", "grupo_de_elecciones", "opcion"])(
       "%s: no se borra ni se vacía (ni el dueño)",
       async (tabla) => {
         await sinConfirmar(dueno, async () => {
@@ -1336,7 +1336,7 @@ describe.skipIf(base === null)("0025 catálogo: la migración contra una base re
     });
 
     const LEIDAS_POR_LA_CARTA_PUBLICA = new Set([
-      "seccion_de_carta",
+      "seccion_de_vidriera",
       "producto",
       "grupo_de_elecciones",
       "opcion",

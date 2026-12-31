@@ -39,7 +39,7 @@ describe.skipIf(base === null)("recorrido del logo de la carta pública", () => 
       { headers: { host: `${HOST_DE_LA_CARTA}:${fachadaDeLaCarta.puerto}` } },
     );
   const cambiarLogo = (version: string) =>
-    mundo.mundo.dueno.query("update carta_publica set logo_version = $2 where id = $1", [
+    mundo.mundo.dueno.query("update vidriera_publica set logo_version = $2 where id = $1", [
       carta.id,
       version,
     ]);
@@ -76,7 +76,7 @@ describe.skipIf(base === null)("recorrido del logo de la carta pública", () => 
     );
     await cuentaDeImagenDeBase(dueno, mundo.empresa, miembro.rows[0]?.persona_id as string, "demo");
     await dueno.query(
-      `update carta_publica set cara = 'DIA', logo_proveedor = 'CLOUDINARY', logo_cuenta = 'demo', logo_id_publico = 'logos/parador',
+      `update vidriera_publica set cara = 'DIA', logo_proveedor = 'CLOUDINARY', logo_cuenta = 'demo', logo_id_publico = 'logos/parador',
          logo_version = '1700000000', logo_extension = 'png' where id = $1`,
       [carta.id],
     );
@@ -149,7 +149,7 @@ describe.skipIf(base === null)("recorrido del logo de la carta pública", () => 
       await pedirLogo("1700000000", "no-existe-0123456789ab"),
     ];
     const estado = (valor: string) =>
-      mundo.mundo.dueno.query("update carta_publica set estado = $2 where id = $1", [
+      mundo.mundo.dueno.query("update vidriera_publica set estado = $2 where id = $1", [
         carta.id,
         valor,
       ]);

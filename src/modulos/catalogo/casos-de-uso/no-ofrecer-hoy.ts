@@ -30,7 +30,7 @@ export type SalidaDeNoOfrecerHoy = Readonly<{
 
 /**
  * «No ofrecer hoy» / «Volver a ofrecer» (dueño, 12/12/2026: «poder decir, ok hoy no ofrecemos esto, tengamos o no stock»): saca un producto de la carta pública y del QR de UN local, sin tocar su sección, su lugar, su
- * ★ ni su familia, y SIN mirar el stock: la venta (POS), los conteos y la recepción de mercadería no cambian (la marca `fuera_de_carta`, 0174, es independiente de `oculto`). Fija un ESTADO por producto: repetirlo no
+ * ★ ni su familia, y SIN mirar el stock: la venta (POS), los conteos y la recepción de mercadería no cambian (la marca `fuera_de_vidriera`, 0174, es independiente de `oculto`). Fija un ESTADO por producto: repetirlo no
  * escribe ni audita (`yaEstaba`). Acción `vidrieras.marcar_disponibilidad` (los tres roles; el operador solo en SUS locales, como «Ocultar» en un local). El alcance `EMPRESA` se rechaza (error `ALCANCE_NO_SOPORTADO`,
  * que sale como el genérico): la base lo soporta, el producto no lo pide. El local tiene que existir y estar abierto. Un renglón de FAMILIA aplica a TODOS sus miembros vigentes en UNA transacción, con una
  * auditoría por producto cambiado. Cada producto se toma con `FOR UPDATE` en orden de id: dos «no ofrecer», o «no ofrecer» y «Ocultar» a la vez sobre el mismo producto, se ponen en fila (nunca dos filas ni un

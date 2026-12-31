@@ -40,10 +40,10 @@ describe.skipIf(base === null)("la identidad de la carta llega a la carta públi
     const e = await empresaDeCarta(c.entorno, c.dueno);
     const seccion = randomUUID();
     await c.dueno.query(
-      "insert into seccion_de_carta (id, empresa_id, nombre, nombre_clave, orden, activa) values ($1, $2, 'Platos', 'platos', 0, true)",
+      "insert into seccion_de_vidriera (id, empresa_id, nombre, nombre_clave, orden, activa) values ($1, $2, 'Platos', 'platos', 0, true)",
       [seccion, e.empresa],
     );
-    await c.dueno.query("update producto set seccion_de_carta_id = $2 where id = $1", [
+    await c.dueno.query("update producto set seccion_de_vidriera_id = $2 where id = $1", [
       e.producto,
       seccion,
     ]);
@@ -64,7 +64,7 @@ describe.skipIf(base === null)("la identidad de la carta llega a la carta públi
   };
   const elegir = (id: string, columnas: Record<string, string | null>) =>
     c.dueno.query(
-      `update carta_publica set ${Object.keys(columnas)
+      `update vidriera_publica set ${Object.keys(columnas)
         .map((k, i) => `${k} = $${String(i + 2)}`)
         .join(", ")} where id = $1`,
       [id, ...Object.values(columnas)],
@@ -98,7 +98,7 @@ describe.skipIf(base === null)("la identidad de la carta llega a la carta públi
     const m = await empresaConCarta();
     await elegir(m.carta.id, { cara: "DIA", color_propio: "#808080" });
     const { rows } = await c.dueno.query<{ color_propio: string | null }>(
-      "select color_propio from carta_publica where id = $1",
+      "select color_propio from vidriera_publica where id = $1",
       [m.carta.id],
     );
     expect(rows[0]?.["color_propio"]).toBe("#808080");

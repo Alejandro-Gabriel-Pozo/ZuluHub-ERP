@@ -55,7 +55,7 @@ export function aProducto(fila: Selectable<CatalogoDb["producto"]>): Producto {
     empresaId: empresaId(fila.empresa_id),
     nombre: fila.nombre,
     nombreDeCocina: fila.nombre_de_cocina,
-    descripcionEnCarta: fila.descripcion_en_carta,
+    descripcionEnCarta: fila.descripcion_en_vidriera,
     codigo: fila.codigo,
     codigoDeBarras: fila.codigo_de_barras,
     foto: imagenDeCarta(
@@ -78,7 +78,7 @@ export function aProducto(fila: Selectable<CatalogoDb["producto"]>): Producto {
     faltaCompletar: fila.falta_completar,
     seVende: fila.se_vende,
     seccionDeCartaId:
-      fila.seccion_de_carta_id === null ? null : seccionDeCartaId(fila.seccion_de_carta_id),
+      fila.seccion_de_vidriera_id === null ? null : seccionDeCartaId(fila.seccion_de_vidriera_id),
     activo: fila.activo,
     versionDeOpciones: fila.version_de_opciones,
     version: fila.version,
@@ -91,11 +91,11 @@ export function columnasDeFicha(f: FichaValida) {
     nombre: f.nombre,
     nombre_clave: f.nombreClave,
     nombre_de_cocina: f.nombreDeCocina,
-    descripcion_en_carta: f.descripcionEnCarta,
+    descripcion_en_vidriera: f.descripcionEnCarta,
     codigo: f.codigo,
     codigo_de_barras: f.codigoDeBarras,
     alicuota_iva: f.alicuota,
-    seccion_de_carta_id: f.seccionDeCartaId,
+    seccion_de_vidriera_id: f.seccionDeCartaId,
   };
 }
 
@@ -108,7 +108,7 @@ export function aGrupo(fila: Selectable<CatalogoDb["grupo_de_elecciones"]>): Gru
     nombre: fila.nombre,
     esObligatorio: fila.es_obligatorio,
     admiteVarias: fila.admite_varias,
-    seMuestraEnCarta: fila.se_muestra_en_carta,
+    seMuestraEnCarta: fila.se_muestra_en_vidriera,
     apareceEnLaGuia: fila.aparece_en_la_guia,
     orden: fila.orden,
     activo: fila.activo,

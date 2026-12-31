@@ -68,7 +68,7 @@ describe.skipIf(base === null)("cuentas de imagen declaradas: casos de uso", () 
   const logoGuardado = async (cartaId: string): Promise<string | null> =>
     (
       await c.dueno.query<{ logo_cuenta: string | null }>(
-        "select logo_cuenta from carta_publica where id = $1",
+        "select logo_cuenta from vidriera_publica where id = $1",
         [cartaId],
       )
     ).rows[0]?.logo_cuenta ?? null;
@@ -390,7 +390,7 @@ describe.skipIf(base === null)("cuentas de imagen declaradas: casos de uso", () 
       );
       expect(directo).toMatchObject({
         ok: false,
-        error: { tipo: "Check", restriccion: "carta_publica_logo_cuenta_declarada" },
+        error: { tipo: "Check", restriccion: "vidriera_publica_logo_cuenta_declarada" },
       });
       expect(await logoGuardado(creada.cartaId)).toBe(LOGO.cuenta);
     });
@@ -663,7 +663,7 @@ describe.skipIf(base === null)("cuentas de imagen declaradas: casos de uso", () 
       });
       expect(await filas(e, "ACTIVA")).toBe(2);
       expect(
-        await c.contar("select count(*) as n from carta_publica where empresa_id = $1", [
+        await c.contar("select count(*) as n from vidriera_publica where empresa_id = $1", [
           e.empresa,
         ]),
       ).toBe(0);
