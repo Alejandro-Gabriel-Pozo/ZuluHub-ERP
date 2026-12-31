@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CAJ-187",
+  "fecha": "2026-12-31",
+  "quien": "padre",
+  "tipo": "CLIENTE",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "El arqueo ciego se enciende en «Configuración» con el permiso «Configurar la caja» (gerente, delegable) y no depende del plan.",
+  "que_cambia": "Permiso y texto nuevos. A confirmar: que no dependa del plan. Revertir: atarlo a una función del plan.",
+  "donde": "Caja 3, interruptor del conteo ciego (DEC-AUD-015); encargo de Padre del 31/12/2026."
+}

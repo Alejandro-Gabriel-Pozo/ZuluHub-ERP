@@ -79,3 +79,7 @@ export {
   type ReferenciaImpresa,
   type TotalesImpresos,
 } from "../dominio/modelo-de-impresion";
+export {
+  facturasVigentesDeComprobantes,
+  type FacturaVigenteDelSistema,
+} from "../persistencia/lectura-de-facturas-para-planilla";

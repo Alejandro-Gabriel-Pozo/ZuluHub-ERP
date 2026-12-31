@@ -30,6 +30,10 @@ import {
   type EscenarioDeVentas,
   type MundoDeVentas,
 } from "./ventas-apoyo";
+import {
+  armarFacturasDeLosTickets,
+  ventasDeLosCobrosDeLaComposicion,
+} from "../../src/composicion/ventas-de-los-cobros";
 
 /**
  * T1b (brief PR-CCB-1; CC-010 del dueño a 015; DEC-CCL-011 a 014): la cobranza a cuenta del cliente y su saldo a favor, con una base real y por la composición. Cubre el reparto (lo más antiguo primero,
@@ -281,6 +285,35 @@ describe.skipIf(base === null)("cuenta corriente: cobranza a cuenta y saldo a fa
     expect(valorDe(await leer(e.gerente, suelto)).porOrigen.size).toBe(0);
     const otra = await m.escenario();
     expect(valorDe(await leer(otra.gerente, origenes)).porOrigen.size).toBe(0);
+  });
+
+  it("la planilla de cobros de caja dice de cada ticket a cuenta lo mismo que «Tickets del día»: saldado con plata es «Cobrado», lo que todavía debe sigue «Por cobrar»", async () => {
+    const c = await cliente();
+    await deuda(c);
+    await deuda(c);
+    await deuda(c);
+    const caja = await m.cajaAbierta(e, { fondo: "0.00" });
+    const r = valorDe(await cobrar(c, ["2500.00"], { caja }));
+    const cobros = await m.filas<{ movimiento_id: string }>(
+      "select movimiento_id from cobro where origen_id = $1",
+      [r.ingresoId],
+    );
+    const cobroId = cobros[0]?.movimiento_id as string;
+    const leido = valorDe(
+      await m.entorno.ejecutar({ contexto: e.gerente }, async (tx) => ({
+        ok: true as const,
+        valor: await ventasDeLosCobrosDeLaComposicion.deLosCobros(
+          { ...tx, facturasDeLosTickets: armarFacturasDeLosTickets(tx.db) },
+          e.gerente.empresaId,
+          [{ cobroId, origen: { tipo: "caja.movimiento_de_dinero", id: r.ingresoId } }],
+        ),
+      })),
+    );
+    expect(leido.get(cobroId)?.tickets.map((t) => [t.estado, t.saldadoCon])).toEqual([
+      ["EMITIDO", ["COBRADO"]],
+      ["EMITIDO", ["COBRADO"]],
+      ["EMITIDO", []],
+    ]);
   });
 
   it("REPARTO: con dos cargos de 1.000, cobrar 1.300 salda el más antiguo y deja 300 al otro; 2.500 salda los dos y deja 500 a favor; 500 es un cobro parcial", async () => {

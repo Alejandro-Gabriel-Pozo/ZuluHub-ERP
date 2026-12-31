@@ -138,6 +138,25 @@ export function crearRepositorioDePrecio(db: Kysely<ReservasDb>): RepositorioDeP
         .execute();
       return filas.map(aRenglon);
     },
+    async anuladosAl(empresa, estadiaId, en, motivo) {
+      const filas = await db
+        .selectFrom("renglon_pactado")
+        .select(COLUMNAS)
+        .where("empresa_id", "=", empresa)
+        .where("estadia_id", "=", estadiaId)
+        .where("motivo_de_anulacion", "=", motivo)
+        .where("anulado_por_pacto_id", "in", (eb) =>
+          eb
+            .selectFrom("pacto_de_precio")
+            .select("id")
+            .where("empresa_id", "=", empresa)
+            .where("estadia_id", "=", estadiaId)
+            .where("hecho_en", "=", en),
+        )
+        .orderBy("noche")
+        .execute();
+      return filas.map(aRenglon);
+    },
     async existe(empresa, estadiaId, renglonId) {
       if (!ES_UUID.test(renglonId)) return false;
       const fila = await db

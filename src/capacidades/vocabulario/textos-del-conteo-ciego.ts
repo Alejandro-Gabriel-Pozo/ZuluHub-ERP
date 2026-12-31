@@ -1,3 +1,5 @@
+import { nombreDeAccionDeRol } from "./nombre-de-accion-de-rol";
+
 /** El conteo ciego de la caja (DEC-AUD-015, DEC-AUD-017). «Confirmar conteo» y «Volver a contar» los aprobó el dueño (DEC-CAJ-152); los demás están pendientes de su OK (DEC-CAJ-186). */
 const DONDE = [
   {
@@ -11,6 +13,13 @@ const DE_UN_RECHAZO = [
 ] as const;
 const APROBADO = { decision: "DEC-CAJ-152" } as const;
 const PENDIENTE = { decision: "DEC-CAJ-186" } as const;
+
+/** El permiso de encender el arqueo ciego, en «Roles» (DEC-CAJ-187). */
+export const TEXTOS_DE_ACCIONES_DEL_CONTEO_CIEGO = {
+  "roles.accion.caja.configurar": nombreDeAccionDeRol("Configurar la caja", undefined, {
+    decision: "DEC-CAJ-187",
+  }),
+} as const;
 
 export const TEXTOS_DEL_CONTEO_CIEGO = {
   "caja.conteo.declarar": { porDefecto: "Confirmar conteo", usos: DONDE, fuente: APROBADO },

@@ -1,5 +1,6 @@
 import pg from "pg";
 import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
+import { ventasDeLosCobrosDeLaComposicion } from "../../src/composicion/ventas-de-los-cobros";
 import { armarExportarCajaDelDia } from "../../src/modulos/caja/casos-de-uso/exportar-caja-del-dia";
 import { REGLAS_DE_CAJA, armarCaja, crearEntornoDeCaja } from "./caja-configuracion-apoyo";
 import {
@@ -146,6 +147,7 @@ describe.skipIf(base === null)("caja: exportación de la caja del día", () => {
     expect(registros).toHaveLength(2);
     expect(Object.keys(registros[0]?.despues ?? {}).sort()).toEqual([
       "fechaDeNegocio",
+      "filasDeCobros",
       "filasDeMovimientos",
       "filasDeResumen",
       "sucursal",
@@ -219,6 +221,10 @@ describe.skipIf(base === null)("caja: exportación de la caja del día", () => {
     const j = await listo(m, { sinCerrar: true });
     const oculto = { registrado: null, cobrado: null, devuelto: null, diferencia: null };
     expect(await efectivoExportado(j)).toMatchObject(oculto);
+    // La hoja «Cobros» tampoco: sumando sus importes se sacaría lo esperado.
+    const ciegos = await caja.casos.exportarCajaDelDia(j.ctx(30), j.entrada);
+    if (!ciegos.ok) throw new Error(JSON.stringify(ciegos.error));
+    expect(ciegos.valor.cobros.map((c) => c.importe)).toEqual([null, null]);
     const cierre = await caja.casos.iniciarCierre(j.ctx(31), { sesionId: j.sesionId });
     if (!cierre.ok) throw new Error(JSON.stringify(cierre.error));
     expect(await efectivoExportado(j)).toMatchObject(oculto);
@@ -244,11 +250,42 @@ describe.skipIf(base === null)("caja: exportación de la caja del día", () => {
     });
   });
 
+  it("lo devuelto no es anulado: sale en «Devuelto», una sola vez, y «Anulado» queda en no", async () => {
+    const m = await mundo();
+    const j = await listo(m, { sinCerrar: true });
+    const origen = j.origenes[0] as { tipo: string; id: string };
+    const devuelto = await caja.casos.devolverDinero(j.ctx(31), {
+      claveDeIdempotencia: claveNueva(),
+      cajaId: m.cajaId,
+      cobranzaId: origen.id,
+      lineas: [
+        {
+          medioDePagoId: m.medios.EFECTIVO,
+          cuentaDeCobroId: null,
+          importe: pesos("1000.10"),
+        },
+      ],
+      motivo: "Se canceló",
+    });
+    if (!devuelto.ok) throw new Error(JSON.stringify(devuelto.error));
+    const r = await caja.casos.exportarCajaDelDia(j.ctx(40), j.entrada);
+    if (!r.ok) throw new Error(JSON.stringify(r.error));
+    const cobro = r.valor.cobros.find((c) => c.cobro.origen.id === origen.id);
+    expect(cobro?.cobro.movimientoAnulado).toBe(false);
+    expect(cobro?.devuelto).toEqual(importe("1000.10"));
+    expect(r.valor.cobros.filter((c) => c.devuelto !== null)).toHaveLength(1);
+  });
+
   it("tope: por encima no sale un archivo cortado ni queda auditado", async () => {
     const m = await mundo();
     const j = await listo(m);
     const exportar = armarExportarCajaDelDia(
-      { transacciones: entorno, reglas: REGLAS_DE_CAJA, tickets },
+      {
+        transacciones: entorno,
+        reglas: REGLAS_DE_CAJA,
+        tickets,
+        ventasDeLosCobros: ventasDeLosCobrosDeLaComposicion,
+      },
       1,
     );
     expect(codigoDe(await exportar(j.ctx(30), j.entrada))).toBe(

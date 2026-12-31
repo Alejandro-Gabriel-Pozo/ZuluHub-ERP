@@ -3,11 +3,14 @@ import { unirTramos } from "../dominio/bloqueos";
 import type { EmpresaId } from "../../../primitivas/identificadores/marca";
 import { esEstadoDeEstadia, type EstadoDeEstadia } from "../dominio/estadias";
 import type { ReservasDb } from "./esquema";
+import { crearRepositorioDeEstadiasDeshacer } from "./repositorio-de-estadias-deshacer";
 import { crearRepositorioDeEstadiasBloqueos } from "./repositorio-de-estadias-bloqueos";
 import { crearRepositorioDeEstadiasCliente } from "./repositorio-de-estadias-cliente";
 import type { Estadia, RepositorioDeEstadias } from "./tipos-de-estadias";
 
 export type {
+  AccionDeshacible,
+  AccionHecha,
   AltaDeEstadia,
   AltaDeOcupacionDeEstadia,
   DatosDeLaEstadia,
@@ -168,6 +171,7 @@ export function crearRepositorioDeEstadias(db: Kysely<ReservasDb>): RepositorioD
   return {
     ...crearRepositorioDeEstadiasCliente(db),
     ...crearRepositorioDeEstadiasBloqueos(db),
+    ...crearRepositorioDeEstadiasDeshacer(db),
     async insertar(empresa, alta) {
       const fila = await db
         .insertInto("estadia")

@@ -142,6 +142,19 @@
       "decision": "DEC-RES-140"
     }
   },
+  "roles.accion.estadias.deshacer": {
+    "porDefecto": "Deshacer lo de otra persona o con movimientos",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-RES-163"
+    }
+  },
   "roles.accion.estadias.pactar_precio": {
     "porDefecto": "Pactar el precio con la tarifa",
     "usos": [
@@ -686,6 +699,19 @@
     ],
     "fuente": {
       "decision": "DEC-IDE-017"
+    }
+  },
+  "roles.accion.caja.configurar": {
+    "porDefecto": "Configurar la caja",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAJ-187"
     }
   },
   "roles.accion.usuarios.invitar": {

@@ -684,7 +684,7 @@
     }
   },
   "reservas.bloqueos.sin_libres": {
-    "porDefecto": "No hay habitaciones libres de este tipo. Consultá con gerencia o administración.",
+    "porDefecto": "No hay habitaciones libres de este tipo. Avisale a un administrador.",
     "largoMaximo": 120,
     "usos": ["DE_FICHA"],
     "fuente": {
@@ -697,6 +697,141 @@
     "usos": ["DE_FICHA"],
     "fuente": {
       "decision": "DEC-RES-160"
+    }
+  },
+  "reservas.reserva.preguntar_entrada": {
+    "porDefecto": "¿Registrar la entrada de {titular}?",
+    "largoMaximo": 200,
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-164"
+    },
+    "marcadores": ["titular"]
+  },
+  "reservas.reserva.preguntar_salida": {
+    "porDefecto": "¿Registrar la salida de {titular}?",
+    "largoMaximo": 200,
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-164"
+    },
+    "marcadores": ["titular"]
+  },
+  "reservas.reserva.preguntar_no_show": {
+    "porDefecto": "¿{titular} no se presentó?",
+    "largoMaximo": 200,
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-164"
+    },
+    "marcadores": ["titular"]
+  },
+  "reservas.reserva.preguntar_deshacer_entrada": {
+    "porDefecto": "¿Deshacer la entrada de {titular}?",
+    "largoMaximo": 200,
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-164"
+    },
+    "marcadores": ["titular"]
+  },
+  "reservas.reserva.preguntar_deshacer_salida": {
+    "porDefecto": "¿Deshacer la salida de {titular}?",
+    "largoMaximo": 200,
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-164"
+    },
+    "marcadores": ["titular"]
+  },
+  "reservas.reserva.preguntar_deshacer_no_show": {
+    "porDefecto": "¿Deshacer que {titular} no se presentó?",
+    "largoMaximo": 200,
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-164"
+    },
+    "marcadores": ["titular"]
+  },
+  "reservas.reserva.preguntar_deshacer_cancelacion": {
+    "porDefecto": "¿Deshacer la cancelación de {titular}?",
+    "largoMaximo": 200,
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-164"
+    },
+    "marcadores": ["titular"]
+  },
+  "reservas.reserva.deshacer": {
+    "porDefecto": "Deshacer",
+    "largoMaximo": 200,
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-164"
+    }
+  },
+  "reservas.error.deshacer_con_permiso": {
+    "porDefecto": "Solo podés deshacer lo que registraste hoy y sin movimientos después. Pedíselo a alguien con el permiso «Deshacer lo de otra persona o con movimientos».",
+    "largoMaximo": 200,
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-164"
+    }
+  },
+  "reservas.error.deshacer_sin_motivo": {
+    "porDefecto": "Falta el motivo. Escribilo y volvé a tocar «Deshacer».",
+    "largoMaximo": 200,
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-164"
+    }
+  },
+  "reservas.error.deshacer_ocupada": {
+    "porDefecto": "La habitación ya está ocupada esas noches. Avisale a un administrador.",
+    "largoMaximo": 200,
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-164"
+    }
+  },
+  "reservas.error.deshacer_bloqueada": {
+    "porDefecto": "La habitación está bloqueada esas noches. Antes hay que levantar el bloqueo: avisale a un administrador.",
+    "largoMaximo": 200,
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-164"
+    }
+  },
+  "reservas.error.deshacer_sena": {
+    "porDefecto": "Primero anulá lo que se hizo con la seña.",
+    "largoMaximo": 200,
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-164"
+    }
+  },
+  "reservas.error.deshacer_cuenta_cerrada": {
+    "porDefecto": "La cuenta ya está cerrada. Avisale a un administrador.",
+    "largoMaximo": 200,
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-164"
+    }
+  },
+  "reservas.error.deshacer_con_factura": {
+    "porDefecto": "Hay una factura emitida. Antes hay que anularla con una nota de crédito: avisale a un administrador.",
+    "largoMaximo": 200,
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-164"
+    }
+  },
+  "reservas.error.deshacer_con_cobro": {
+    "porDefecto": "Hay un cobro hecho al salir. Antes hay que anularlo en la cuenta: avisale a un administrador.",
+    "largoMaximo": 200,
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-164"
     }
   },
   "reservas.calendario.titulo": {

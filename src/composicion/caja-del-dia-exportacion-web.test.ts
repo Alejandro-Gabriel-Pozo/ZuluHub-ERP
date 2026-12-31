@@ -15,6 +15,7 @@ const SALIDA = {
   fechaDeNegocio: "2026-12-30",
   conciliacion: { estadoDeLaJornada: "ABIERTA", lineas: [] },
   movimientos: [],
+  cobros: [],
 };
 const dependencias = (exportarCajaDelDia: unknown): DependenciasDeExportacionDeLaCaja =>
   ({
@@ -26,7 +27,7 @@ const dependencias = (exportarCajaDelDia: unknown): DependenciasDeExportacionDeL
   }) as unknown as DependenciasDeExportacionDeLaCaja;
 
 describe("la descarga de la caja del día en la web", () => {
-  it("un Excel con las dos hojas y el nombre del catálogo con la fecha", async () => {
+  it("un Excel con las tres hojas y el nombre del catálogo con la fecha", async () => {
     const caso = vi.fn(() => Promise.resolve(ok(SALIDA)));
     const r = await exportarLaCajaDelDia(dependencias(caso), CONTEXTO, "s1", "2026-12-30");
     expect(caso).toHaveBeenCalledWith(CONTEXTO, {
@@ -38,6 +39,7 @@ describe("la descarga de la caja del día en la web", () => {
     const libro = leerZipComoTextos(r.dato.contenido).get("xl/workbook.xml") ?? "";
     expect(libro).toContain(`name="${texto({}, "compras.exportacion.hoja_resumen")}"`);
     expect(libro).toContain(`name="${texto({}, "stock.pantalla.movimientos")}"`);
+    expect(libro).toContain(`name="${texto({}, "ventas.ticket.cobros")}"`);
   });
 
   it("un rechazo sale como error, sin archivo", async () => {
