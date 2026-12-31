@@ -287,6 +287,8 @@ const LLAMADAS: Record<ConAccion, (casos: CasosDeUsoDeCaja) => Promise<unknown>>
     }),
   anularTraspasoDeCajaFuerte: (c) =>
     c.anularTraspasoDeCajaFuerte(contexto, { movimientoId: UUID, motivo: "error" }),
+  exportarCajaDelDia: (c) =>
+    c.exportarCajaDelDia(contexto, { sucursalId: UUID, fechaDeNegocio: "2026-11-09" }),
   contarCajaFuerte: (c) =>
     c.contarCajaFuerte(contexto, {
       claveDeIdempotencia: "clave-de-prueba-0010",
@@ -346,6 +348,8 @@ const pasoElGuard = async (llamada: Promise<unknown>): Promise<boolean> => {
 type Entrada = Readonly<{
   nombre: string;
   accion: ClaveAccion;
+  /** Las otras acciones que además exige. */
+  tambien: readonly ClaveAccion[];
   llamar: (vigilada: Vigilada, reglas?: ReglasDeEmpresa) => Promise<unknown>;
 }>;
 
@@ -356,6 +360,7 @@ const casos: Entrada[] = Object.entries(DECLARACIONES).flatMap(([nombre, declara
     {
       nombre,
       accion: declaracion.accion,
+      tambien: "tambien" in declaracion ? declaracion.tambien : [],
       llamar: (vigilada, reglas) => llamada(casosCon(vigilada, reglas)),
     },
   ];
@@ -368,6 +373,7 @@ const consultas: Entrada[] = Object.entries(DECLARACIONES_DE_CONSULTAS).flatMap(
       {
         nombre,
         accion: declaracion.accion,
+        tambien: [],
         llamar: (vigilada, reglas) => llamada(consultasCon(vigilada, reglas)),
       },
     ];
@@ -378,7 +384,7 @@ const todos: Entrada[] = [...casos, ...consultas];
 describe("P7: el guard va primero en cada caso de uso y consulta de caja", () => {
   it("hay casos de uso y consultas con acción que probar, uno por cada declarado", () => {
     expect(casos).toHaveLength(Object.keys(DECLARACIONES).length);
-    expect(casos).toHaveLength(38);
+    expect(casos).toHaveLength(39);
     expect(consultas.map((c) => c.nombre).sort()).toEqual([
       "cobradoPorOrigenDeLaJornada",
       "cobrosDeLaJornada",
@@ -448,8 +454,9 @@ describe("P7: el guard va primero en cada caso de uso y consulta de caja", () =>
 
 describe("cada caso de uso y cada consulta exigen SU acción (no la de otro)", () => {
   /** Reglas en las que SOLO el gerente puede `accion`, y nadie puede las demás. */
-  const soloElGerentePuede = (accion: ClaveAccion): ReglasDeEmpresa => {
-    const roles = (a: ClaveAccion): readonly RolDeEmpresa[] => (a === accion ? ["GERENTE"] : []);
+  const soloElGerentePuede = (...acciones: readonly ClaveAccion[]): ReglasDeEmpresa => {
+    const roles = (a: ClaveAccion): readonly RolDeEmpresa[] =>
+      acciones.includes(a) ? ["GERENTE"] : [];
     const permisos = Object.fromEntries(
       clavesDe(PERMISOS_DE_EMPRESA).map((a) => [a, roles(a)]),
     ) as unknown as ReglasDeEmpresa["permisos"];
@@ -459,10 +466,12 @@ describe("cada caso de uso y cada consulta exigen SU acción (no la de otro)", (
   for (const propio of todos) {
     for (const otro of todos) {
       // Las tres consultas comparten `cajas.ver` y las acciones de cada caso son propias: con ese permiso pasa solo quien lo exige.
-      const pasa = propio.accion === otro.accion;
+      // Quien exige además otra acción (`tambien`) pasa solo con todas: la descarga de la caja del día pide `cajas.exportar` y `cajas.ver`.
+      const concedidas = [propio.accion, ...propio.tambien];
+      const pasa = [otro.accion, ...otro.tambien].every((a) => concedidas.includes(a));
       it(`con permiso solo para ${propio.accion} (${propio.nombre}): ${otro.nombre} ${pasa ? "pasa el guard" : "da SIN_PERMISO"}`, async () => {
         const vigilada = vigilar(conCaja("GERENTE"));
-        const reglas = soloElGerentePuede(propio.accion);
+        const reglas = soloElGerentePuede(...concedidas);
         if (pasa) {
           expect(await pasoElGuard(otro.llamar(vigilada, reglas))).toBe(true);
         } else {
@@ -556,6 +565,7 @@ describe("cada caso de uso y cada consulta exigen SU acción (no la de otro)", (
       traspasarCajaFuerte: "caja_fuerte.traspasar",
       anularTraspasoDeCajaFuerte: "caja_fuerte.traspasar",
       contarCajaFuerte: "caja_fuerte.administrar",
+      exportarCajaDelDia: "cajas.exportar",
     });
   });
 });

@@ -1,5 +1,9 @@
 import type { ClaveAccion } from "../modulos/catalogo";
 import type { ClaveDeTexto } from "../vocabulario/catalogo";
+import {
+  BOTON_DE_EXPORTAR_LA_CAJA,
+  TEXTOS_DE_EXPORTAR_LA_CAJA,
+} from "./exportar-la-caja-desde-el-cierre";
 
 /**
  * LA FICHA DE «CIERRE DEL DÍA» (DDD:174: toda pantalla nace con ficha). Una ruta, `/caja/cierre-del-dia`, con tres pasos mientras el día está en cierre (Cobros, Conciliación por medio, Hay que reconocer),
@@ -18,6 +22,7 @@ import type { ClaveDeTexto } from "../vocabulario/catalogo";
  *  7. Los controles de stock no se muestran y un control sin texto aprobado hace fallar la pantalla entera con el genérico (DEC-0514, confirmada el 21/11/2026). Producción y stock en el cierre son CD-5, todavía sin hacer.
  *  8. Con el día en cierre o cerrado, Caja y Venta avisan «El día está en cierre. Cancelá el cierre para seguir» y «El día ya está cerrado» (CD-4, `cierre.error.en_cierre` y `cierre.error.cerrada`); esta pantalla, con un rechazo
  *     de negocio, muestra el genérico (el único aviso propio es «Cambió algo mientras mirabas…»).
+ *  9. Debajo de la pantalla, con `cajas.exportar`, «Exportar» (plegado) baja a Excel la caja de la fecha elegida (DEC-CAJ-191); la pantalla del cierre no cambia.
  */
 
 type FuenteDeTexto = Readonly<{ decidio: string; donde: string }>;
@@ -30,6 +35,7 @@ type BotonDeFicha = Readonly<{
     | "cambia-de-paso"
     | "marca-sin-enviar"
     | "abre-el-cuadro"
+    | "baja-un-archivo"
     | "vuelve";
   /** El botón se apaga sin la acción de permiso (una ayuda): decide el servidor al enviar y su respuesta se muestra. */
   sinPermiso: "APAGADO" | "AUSENTE";
@@ -130,6 +136,9 @@ export const FICHA_DE_CIERRE_DEL_DIA = {
     "apps/web/ui/plantillas/cierre/BotonDeAccionDelCierre.cliente.tsx",
     "apps/web/ui/plantillas/cierre/modelo-del-cierre.ts",
     "apps/web/ui/plantillas/cierre/detalle-del-control.ts",
+    "apps/web/ui/plantillas/cierre/FormularioDeExportarLaCaja.cliente.tsx",
+    "apps/web/servidor/caja-del-dia-exportacion.ts",
+    "src/composicion/caja-del-dia-exportacion-web.ts",
     "src/composicion/cierre-del-dia-web.ts",
     "src/composicion/lectura-del-cierre.ts",
     "src/composicion/entradas-de-cierre.ts",
@@ -137,6 +146,7 @@ export const FICHA_DE_CIERRE_DEL_DIA = {
   ],
   rutas: ["/caja/cierre-del-dia"],
   botones: [
+    BOTON_DE_EXPORTAR_LA_CAJA,
     {
       id: "empezar-el-cierre",
       texto: "cierre.accion.iniciar",
@@ -234,6 +244,7 @@ export const FICHA_DE_CIERRE_DEL_DIA = {
     COBRO_SIN_CORRECCION: "cierre.error.cobro_sin_correccion",
   },
   textos: {
+    ...TEXTOS_DE_EXPORTAR_LA_CAJA,
     "cierre.titulo": { usos: ["título de la pantalla y fila del menú «Caja»"], fuente: DEL_DUENO },
     "cierre.estado.en_auditoria": {
       usos: [`${USO}modelo-del-cierre.ts`, "etiqueta de la jornada en cierre"],

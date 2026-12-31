@@ -1,3 +1,4 @@
+import { registroDeExcepcion } from "../../../capacidades/controles/decision";
 import { exigirSucursal, type ErrorDeAlcance } from "../../../capacidades/permisos/alcance";
 import type { ReglasDeEmpresa } from "../../../capacidades/permisos/empresa";
 import { exigirAccion } from "../../../capacidades/permisos/exigir";
@@ -32,6 +33,7 @@ import {
 } from "../dominio/cargo-de-comprobante-cargado";
 import { CLASE_DEL_CARGO_DE_FACTURA } from "../dominio/cargo-de-factura";
 import { excesoDelLimite } from "../dominio/cargo-de-venta";
+import { CONTROL_DEL_LIMITE } from "./cargar-venta";
 import type {
   EleccionSobreTickets,
   RepositorioDeComprobantesACuenta,
@@ -190,6 +192,26 @@ export async function cargarComprobanteACuentaEnTx(
           }),
     },
   });
+  if (exceso !== null) {
+    // Este camino nunca frenó por el límite (el comprobante ya se emitió afuera): deja la excepción para «Para revisar» (A-112 p.26).
+    const registro = registroDeExcepcion(
+      { control: CONTROL_DEL_LIMITE, nivel: "PERMITIR", confirmado: false },
+      { entidad: "comprobante_cargado_a_cuenta", entidadId: entrada.comprobanteId },
+    );
+    await tx.auditoria.registrar({
+      empresaId,
+      actorPersonaId: persona,
+      accion: registro.accion,
+      entidad: registro.entidad,
+      entidadId: registro.entidadId,
+      despues: {
+        ...registro.despues,
+        sucursalId: entrada.sucursalId,
+        exceso: importeATexto(exceso),
+        limite: importeATexto(ficha.limite),
+      },
+    });
+  }
   return ok(null);
 }
 

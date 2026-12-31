@@ -6,12 +6,13 @@ import type { ClaseDeMovimiento } from "../estados";
 import { nombreDelMovimiento, type NombreDeMovimiento } from "../nombre-del-movimiento";
 import type { MedioYCuentaConNombre } from "../persistencia/base-de-la-jornada";
 import { exigirPermisoDeConsulta } from "./comun";
-import type { DependenciasDeConsultasDeCaja } from "./contrato";
+import type { DependenciasDeConsultasDeCaja, TxDeConsultasDeCaja } from "./contrato";
 import { DECLARACIONES_DE_CONSULTAS } from "./declaraciones";
 import {
   jornadaParaMirar,
   type EntradaDeJornadaDeCaja,
   type ErrorDeConsultaDeJornada,
+  type JornadaElegida,
 } from "./jornada-comun";
 
 export type EntradaDeMovimientosManualesDeLaJornada = EntradaDeJornadaDeCaja;
@@ -49,6 +50,53 @@ export type MovimientosManualesDeLaJornada = Readonly<{
 export type ErrorAlVerLosMovimientosManuales = ErrorDeConsultaDeJornada | ErrorDePersistencia;
 
 /**
+ * Los movimientos manuales de una jornada ya elegida, leídos en la transacción de quien llama (que ya pidió el permiso y validó el alcance), hasta `limite`; `hayMas` si había más.
+ * La comparten la consulta del Cierre del día y la exportación de la caja del día.
+ */
+export async function leerLosMovimientosManualesEnTx(
+  tx: TxDeConsultasDeCaja,
+  contexto: ContextoOperativo,
+  jornada: JornadaElegida,
+  limite: number,
+): Promise<MovimientosManualesDeLaJornada> {
+  // Una fila de más: si vuelve, hay más de las que se devuelven.
+  const filas = await tx.laJornada.movimientosManuales(
+    contexto.empresaId,
+    jornada.sucursal,
+    jornada.fecha,
+    limite + 1,
+  );
+  const totalDeEgresos = await tx.laJornada.totalDeEgresos(
+    contexto.empresaId,
+    jornada.sucursal,
+    jornada.fecha,
+  );
+  return {
+    totalDeEgresos: importeAJson(totalDeEgresos),
+    movimientos: filas.slice(0, limite).map((m) => ({
+      id: m.id,
+      sesionId: m.sesionId,
+      clase: m.clase,
+      nombre: nombreDelMovimiento(m.clase, m.origen),
+      medioDePagoId: m.medioDePagoId,
+      medioTipo: m.medioTipo,
+      medioNombre: m.medioNombre,
+      cuentaDeCobroId: m.cuentaDeCobroId,
+      cuentaNombre: m.cuentaNombre,
+      motivo: m.motivo,
+      anulaA: m.anulaA,
+      corrigeJornada: m.corrigeJornada,
+      registradoPor: m.registradoPor,
+      rubroId: m.rubroId,
+      anulado: m.anulado,
+      importe: importeAJson(m.importe),
+      registradoEn: m.registradoEn.toISOString(),
+    })),
+    hayMas: filas.length > limite,
+  };
+}
+
+/**
  * Los ingresos, egresos, ajustes y anulaciones de la jornada (e3b §4.5), con su motivo, quién y `corrigeJornada`: el detalle de
  * `caja.ajustes_a_jornadas_cerradas`. `cajas.ver`, `read committed`, alcance de la sucursal.
  */
@@ -72,41 +120,14 @@ export function armarMovimientosManualesDeLaJornada({
         if (!permiso.ok) return permiso;
         const jornada = await jornadaParaMirar(tx, contexto, entrada);
         if (!jornada.ok) return jornada;
-        // Una fila de más: si vuelve, hay más de las que se devuelven.
-        const filas = await tx.laJornada.movimientosManuales(
-          contexto.empresaId,
-          jornada.valor.sucursal,
-          jornada.valor.fecha,
-          MAXIMO_DE_MOVIMIENTOS_MANUALES_POR_PEDIDO + 1,
+        return ok(
+          await leerLosMovimientosManualesEnTx(
+            tx,
+            contexto,
+            jornada.valor,
+            MAXIMO_DE_MOVIMIENTOS_MANUALES_POR_PEDIDO,
+          ),
         );
-        const totalDeEgresos = await tx.laJornada.totalDeEgresos(
-          contexto.empresaId,
-          jornada.valor.sucursal,
-          jornada.valor.fecha,
-        );
-        return ok({
-          totalDeEgresos: importeAJson(totalDeEgresos),
-          movimientos: filas.slice(0, MAXIMO_DE_MOVIMIENTOS_MANUALES_POR_PEDIDO).map((m) => ({
-            id: m.id,
-            sesionId: m.sesionId,
-            clase: m.clase,
-            nombre: nombreDelMovimiento(m.clase, m.origen),
-            medioDePagoId: m.medioDePagoId,
-            medioTipo: m.medioTipo,
-            medioNombre: m.medioNombre,
-            cuentaDeCobroId: m.cuentaDeCobroId,
-            cuentaNombre: m.cuentaNombre,
-            motivo: m.motivo,
-            anulaA: m.anulaA,
-            corrigeJornada: m.corrigeJornada,
-            registradoPor: m.registradoPor,
-            rubroId: m.rubroId,
-            anulado: m.anulado,
-            importe: importeAJson(m.importe),
-            registradoEn: m.registradoEn.toISOString(),
-          })),
-          hayMas: filas.length > MAXIMO_DE_MOVIMIENTOS_MANUALES_POR_PEDIDO,
-        });
       },
     );
   };

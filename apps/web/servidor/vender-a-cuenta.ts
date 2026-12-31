@@ -1,4 +1,5 @@
 import "server-only";
+import type { ClaveAccion } from "../../../src/capacidades/modulos/catalogo";
 import { errorDeCodigo, type Respuesta } from "../../../src/capacidades/experiencia/respuesta";
 import {
   cerrarLaMesaACuenta,
@@ -15,6 +16,7 @@ import {
 import type { ContextoOperativo } from "../../../src/contexto/contexto";
 import { web } from "./composicion";
 import { conLaEmpresa } from "./con-la-empresa";
+import { errorConElPermisoQueFalta } from "./permisos-de-la-persona";
 import { dependenciasDeSesion } from "./sesion";
 import { sucursalDelPedido } from "./sucursal-elegida";
 
@@ -47,6 +49,17 @@ const dependenciasDeLaMesa: DependenciasDeCerrarLaMesaACuenta = {
 
 const SIN_SUCURSAL = { ok: false, error: errorDeCodigo("CAJA_ACCION_NO_PERMITIDA") } as const;
 
+/** Si el rechazo fue por permiso, dice cuál falta y con eso a quién pedírselo (DEC-PAN-138). */
+async function conElPermiso<D>(
+  contexto: ContextoOperativo,
+  respuesta: Respuesta<D>,
+  acciones: readonly ClaveAccion[],
+): Promise<Respuesta<D>> {
+  return respuesta.ok
+    ? respuesta
+    : { ok: false, error: await errorConElPermisoQueFalta(contexto, respuesta.error, acciones) };
+}
+
 /** La sucursal con la que trabaja la persona, o el genérico si no hay ninguna. */
 async function laSucursal(contexto: ContextoOperativo): Promise<Respuesta<string>> {
   const sucursal = await sucursalDelPedido(contexto);
@@ -68,7 +81,11 @@ export function elClienteParaVenderDelMostrador(
   return conLaEmpresa(async (contexto) => {
     const sucursal = await laSucursal(contexto);
     if (!sucursal.ok) return sucursal;
-    return verElClienteParaVender(dependenciasDeLaHoja, contexto, sucursal.dato, pedido);
+    return conElPermiso(
+      contexto,
+      await verElClienteParaVender(dependenciasDeLaHoja, contexto, sucursal.dato, pedido),
+      ["cuenta_corriente.consultar_al_vender"],
+    );
   });
 }
 
@@ -79,7 +96,16 @@ export function venderLaVentaACuentaDelMostrador(
   return conLaEmpresa(async (contexto) => {
     const sucursal = await laSucursal(contexto);
     if (!sucursal.ok) return sucursal;
-    return venderLaVentaACuenta(dependenciasDelMostrador, contexto, sucursal.dato, pedido);
+    return conElPermiso(
+      contexto,
+      await venderLaVentaACuenta(dependenciasDelMostrador, contexto, sucursal.dato, pedido),
+      [
+        "cuentas.abrir",
+        "cuentas.agregar_linea",
+        "cuentas.cerrar",
+        "cuenta_corriente.cargar_a_cuenta",
+      ],
+    );
   });
 }
 
@@ -90,6 +116,10 @@ export function cerrarLaMesaACuentaDelSalon(
   return conLaEmpresa(async (contexto) => {
     const sucursal = await laSucursal(contexto);
     if (!sucursal.ok) return sucursal;
-    return cerrarLaMesaACuenta(dependenciasDeLaMesa, contexto, sucursal.dato, pedido);
+    return conElPermiso(
+      contexto,
+      await cerrarLaMesaACuenta(dependenciasDeLaMesa, contexto, sucursal.dato, pedido),
+      ["mesas.ver", "cuentas.cerrar", "cuenta_corriente.cargar_a_cuenta", "cuentas.anular"],
+    );
   });
 }

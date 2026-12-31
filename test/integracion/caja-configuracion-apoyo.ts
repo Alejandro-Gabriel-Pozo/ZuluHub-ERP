@@ -231,7 +231,7 @@ export function armarCaja(
   tickets: TicketsPorCobranza = SIN_TICKETS,
 ) {
   return {
-    casos: crearCasosDeUsoDeCaja({ transacciones: entorno, reglas }),
+    casos: crearCasosDeUsoDeCaja({ transacciones: entorno, reglas, tickets }),
     consultas: crearConsultasDeCaja({ transacciones: entorno, reglas, tickets }),
   };
 }

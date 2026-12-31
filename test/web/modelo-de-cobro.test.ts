@@ -788,6 +788,7 @@ describe("modelo de vender a cuenta (CC-5 B1b)", () => {
     disponible: importe("100.00"),
     excedido: false,
     puedeAprobarElExceso: false,
+    pideAprobacion: true,
     saldoDespues: importe("10.00"),
     excedeEn: excedeEn === null ? null : importe(excedeEn),
   });
