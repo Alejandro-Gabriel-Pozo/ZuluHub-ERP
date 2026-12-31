@@ -269,7 +269,7 @@ describe("«Bloqueos»: las reservas que quedan bajo el bloqueo", () => {
     });
     expect(filas?.[1]?.cambiar).toMatchObject({
       libres: [],
-      sinLibres: "No hay habitaciones libres de este tipo.",
+      sinLibres: "No hay habitaciones libres de este tipo. Consultá con gerencia o administración.",
     });
   });
 });

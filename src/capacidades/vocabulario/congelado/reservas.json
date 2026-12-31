@@ -684,7 +684,8 @@
     }
   },
   "reservas.bloqueos.sin_libres": {
-    "porDefecto": "No hay habitaciones libres de este tipo.",
+    "porDefecto": "No hay habitaciones libres de este tipo. Consultá con gerencia o administración.",
+    "largoMaximo": 120,
     "usos": ["DE_FICHA"],
     "fuente": {
       "decision": "DEC-RES-160"

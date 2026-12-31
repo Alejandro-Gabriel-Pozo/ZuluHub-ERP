@@ -1046,12 +1046,44 @@ describe.skipIf(base === null)("recorrido de tipos de habitación y habitaciones
     ).toBe(1);
     expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
     // En el Calendario se ven los dos: la reserva y, en su franja, el bloqueo; los dos se pueden tocar.
-    await pagina.goto(`${mundo.url}/reservas/calendario`);
+    await pagina.goto(`${mundo.url}/reservas/calendario?desde=${estadia.entrada}`);
     await pagina.waitForLoadState("networkidle");
     const grilla = pagina.getByRole("main").getByRole("region", { name: "Calendario" });
     for (const barra of [/Humedad/, /Gómez, Luz/]) {
       await grilla.getByRole("button", { name: barra }).first().click();
       await pagina.getByRole("dialog").getByRole("button", { name: "Cerrar" }).click();
+    }
+    // La 301 es la única de su tipo: se agrega la 302 para tener adónde cambiar.
+    await pagina.goto(`${mundo.url}/reservas/habitaciones`);
+    await pagina.waitForLoadState("networkidle");
+    await pagina.getByRole("button", { name: "Agregar habitación" }).click();
+    const nueva = pagina.getByRole("dialog");
+    await nueva.getByLabel("Nombre", { exact: true }).fill("302");
+    await nueva.getByLabel("Tipo").selectOption({ label: "Con precio" });
+    await nueva.getByRole("button", { name: "Guardar" }).click();
+    await pagina.getByText("302", { exact: true }).waitFor();
+    // En el celular (390 y 360, y con letra de 28) «Bloqueos» y sus ventanas no se corren de costado.
+    try {
+      for (const [ancho, letra] of [
+        [390, ""],
+        [360, ""],
+        [390, "28px"],
+      ] as const) {
+        await pagina.setViewportSize({ width: ancho, height: 800 });
+        await pagina.goto(`${mundo.url}/reservas/bloqueos`);
+        await pagina.waitForLoadState("networkidle");
+        await pagina.evaluate(`document.documentElement.style.fontSize = "${letra}"`);
+        expect(await pagina.evaluate<number>("document.documentElement.scrollWidth")).toBe(ancho);
+        expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+        await pagina.getByRole("button", { name: "Cambiar habitación" }).click();
+        const hoja = pagina.getByRole("dialog");
+        await hoja.getByLabel("Habitación", { exact: true }).waitFor();
+        expect(await pagina.evaluate<number>("document.documentElement.scrollWidth")).toBe(ancho);
+        expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+        await hoja.getByRole("button", { name: "Cancelar" }).click();
+      }
+    } finally {
+      await pagina.setViewportSize({ width: 1280, height: 720 });
     }
     // «Cambiar habitación» desde «Para resolver», con DOBLE toque: sale de la lista.
     await pagina.goto(`${mundo.url}/reservas/bloqueos`);

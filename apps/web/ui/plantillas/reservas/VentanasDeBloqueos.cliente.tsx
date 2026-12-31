@@ -5,6 +5,7 @@ import { Aviso } from "../../componentes/Aviso";
 import { Campo } from "../../componentes/Campo";
 import { Selector } from "../../componentes/Selector";
 import type { AccionDeFormulario } from "../../patrones/FormularioDeAccion.cliente";
+import { ESPERA_ANTES_DE_CONFIRMAR_MS } from "../../patrones/useEsperaTrasElAviso";
 import { diaSiguiente } from "./modelo-de-reservas";
 import {
   lineaDeLasNoches,
@@ -119,8 +120,7 @@ export function VentanaDeBloqueo({
   );
 }
 
-/** Cuánto después de levantar un bloqueo no se abre otra ventana: la lista se corre y el tercer toque de quien tocó seguido caería en el bloqueo de al lado. */
-const PAUSA_TRAS_LEVANTAR_MS = 700;
+/** Recién levantado un bloqueo no se abre otra ventana: la lista se corre y el tercer toque de quien tocó seguido caería en el bloqueo de al lado (la misma espera de la decisión 171). */
 let levantadoEn = 0;
 
 /** «Cambiar habitación · Ana Pérez»: una de las libres del mismo tipo. */
@@ -191,7 +191,7 @@ export function VentanaDeLevantar({
         if (resultado.error === null) levantadoEn = Date.now();
         return resultado;
       }}
-      puedeAbrir={() => Date.now() - levantadoEn > PAUSA_TRAS_LEVANTAR_MS}
+      puedeAbrir={() => Date.now() - levantadoEn > ESPERA_ANTES_DE_CONFIRMAR_MS}
       confirmar={textos.levantar}
       cancelar={textos.cancelar}
       cerrar={textos.cerrar}

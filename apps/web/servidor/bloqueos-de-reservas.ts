@@ -69,7 +69,8 @@ export function cambiarDeHabitacionDeReservas(
   versionEsperada: number,
   datos: FormData,
 ): Promise<ResultadoDeAccion> {
-  return enLaSucursal(
+  return nombrandoElPermiso(
+    ["estadias.reprogramar", "estadias.ver"],
     (contexto, sucursalId) =>
       cambiarDeHabitacion(dependencias, contexto, sucursalId, {
         estadiaId,

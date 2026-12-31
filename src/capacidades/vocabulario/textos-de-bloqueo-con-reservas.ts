@@ -35,7 +35,8 @@ export const TEXTOS_DE_BLOQUEO_CON_RESERVAS = {
     fuente: DE_BLOQUEO_CON_RESERVAS,
   },
   "reservas.bloqueos.sin_libres": {
-    porDefecto: "No hay habitaciones libres de este tipo.",
+    porDefecto: "No hay habitaciones libres de este tipo. Consultá con gerencia o administración.",
+    largoMaximo: 120,
     usos: ["DE_FICHA"],
     fuente: DE_BLOQUEO_CON_RESERVAS,
   },
