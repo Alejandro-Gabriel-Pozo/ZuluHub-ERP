@@ -105,7 +105,15 @@ describe.skipIf(base === null)("reservas: bloquear con reservas", () => {
       adultos: 2,
       menores: 0,
     });
-  const bloquear = (
+  /** Las reservas abiertas hoy en la habitación: lo que la ventana mostraría. */
+  const lasDe = async (hab: string): Promise<string[]> =>
+    (
+      await dueno.query<{ id: string }>(
+        "select id from estadia where recurso_id = $1 and estado in ('CONFIRMADA', 'EN_CASA')",
+        [hab],
+      )
+    ).rows.map((f) => f.id);
+  const bloquear = async (
     hab: string,
     desde: number,
     hasta: number,
@@ -118,7 +126,7 @@ describe.skipIf(base === null)("reservas: bloquear con reservas", () => {
       desde: dia(desde),
       hasta: dia(hasta),
       motivo: "Pintura",
-      aceptaReservas,
+      reservasAceptadas: aceptaReservas ? await lasDe(hab) : [],
     });
   /** Los tramos vigentes de la estadía: `[desde,hasta) marcado`. */
   const tramos = async (estadiaId: string): Promise<string[]> =>
@@ -253,6 +261,29 @@ describe.skipIf(base === null)("reservas: bloquear con reservas", () => {
       valor(await reservar(hab, 5, 10));
       const [a, b] = await Promise.all([bloquear(hab, 6, 9), bloquear(hab, 8, 10)]);
       expect([a.ok, b.ok].filter(Boolean)).toHaveLength(1);
+      await invariantes(hab);
+    });
+  });
+
+  describe("lo que se acepta es lo que se vio", () => {
+    it("si entró otra reserva mientras la ventana estaba abierta, no bloquea y avisa que cambiaron", async () => {
+      const hab = await habitacion();
+      const vista = valor(await reservar(hab, 5, 7)).estadia;
+      const otra = valor(await reservar(hab, 7, 9)).estadia;
+      const pedido = (reservasAceptadas: string[]) =>
+        casos.crearBloqueo(m.ctx(), {
+          id: id(),
+          habitacionId: hab,
+          desde: dia(5),
+          hasta: dia(9),
+          motivo: "Pintura",
+          reservasAceptadas,
+        });
+      expect(error(await pedido([vista.id]))).toBe("RESERVAS_CAMBIARON");
+      expect(await tramos(vista.id)).toEqual([rango(5, 7)]);
+      expect(await tramos(otra.id)).toEqual([rango(7, 9)]);
+      // Que sobre una que ya no está no molesta.
+      valor(await pedido([vista.id, otra.id, id()]));
       await invariantes(hab);
     });
   });

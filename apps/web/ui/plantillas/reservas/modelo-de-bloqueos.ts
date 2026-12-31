@@ -42,6 +42,7 @@ export type TextosDeBloqueos = TextosDeLasVentanas &
 
 /** Una reserva abierta, para avisar antes de bloquear sobre ella. `linea` ya viene armada. */
 export type ReservaAbierta = Readonly<{
+  id: string;
   habitacionId: string;
   desde: string;
   hasta: string;
@@ -99,6 +100,14 @@ export type ListaDeBloqueosArmada = Readonly<{
       texto: string;
       /** «Ver reserva»; `null` en una estadía suelta. */
       enlace: Readonly<{ href: string; texto: string }> | null;
+      /** «Cambiar habitación», con las libres del mismo tipo (sin ninguna, lo dice); `null` sin la oferta. */
+      cambiar: Readonly<{
+        texto: string;
+        titulo: string;
+        versionEsperada: number;
+        libres: Opciones;
+        sinLibres: string;
+      }> | null;
     }>[];
   }> | null;
   verLevantados: string;
@@ -122,6 +131,7 @@ export type DatosDeLaListaDeBloqueos = Readonly<{
   }>[];
   habitaciones: readonly Readonly<{ id: string; nombre: string }>[];
   reservas: readonly Readonly<{
+    id: string;
     habitacionId: string;
     titular: string;
     desde: string;
@@ -134,6 +144,10 @@ export type DatosDeLaListaDeBloqueos = Readonly<{
     habitacion: string;
     desde: string;
     hasta: string;
+    cambio: Readonly<{
+      versionEsperada: number;
+      libres: readonly Readonly<{ id: string; nombre: string }>[];
+    }> | null;
   }>[];
 }>;
 
@@ -206,6 +220,7 @@ export function armarLosBloqueos(
             hoy: datos.hoy,
             manana: diaSiguiente(datos.hoy),
             reservas: datos.reservas.map((r) => ({
+              id: r.id,
               habitacionId: r.habitacionId,
               desde: r.desde,
               hasta: r.hasta,
@@ -231,6 +246,16 @@ export function armarLosBloqueos(
                   : {
                       href: rutaDeLaReserva(r.reservaId),
                       texto: texto(d, "reservas.reserva.ver_reserva"),
+                    },
+              cambiar:
+                r.cambio === null || !puede(ofertas.reprogramarEstadia)
+                  ? null
+                  : {
+                      texto: texto(d, "reservas.bloqueos.cambiar_habitacion"),
+                      titulo: `${texto(d, "reservas.bloqueos.cambiar_habitacion")} · ${r.titular}`,
+                      versionEsperada: r.cambio.versionEsperada,
+                      libres: r.cambio.libres.map((h) => ({ valor: h.id, etiqueta: h.nombre })),
+                      sinLibres: texto(d, "reservas.bloqueos.sin_libres"),
                     },
             })),
           },

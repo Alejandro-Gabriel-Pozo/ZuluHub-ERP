@@ -19,6 +19,7 @@ const m = (cambios: Record<string, unknown> = {}) => ({
   clase: "ENTRADA",
   motivo: "COMPRA",
   hechoEn: "2026-11-25T15:30:00.000Z",
+  registradoConFechaPasada: null,
   quien: "ana@ejemplo.com",
   nombre: "Harina",
   unidadId: "KILOGRAMO",

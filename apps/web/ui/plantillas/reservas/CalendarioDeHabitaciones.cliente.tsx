@@ -84,6 +84,12 @@ function BarraDeEstadia({
   );
 }
 
+/** ¿Algún bloqueo de la fila pisa a alguna reserva? Entonces las reservas se achican y el bloqueo va en una franja propia: se ven y se tocan los dos (0314). */
+const sePisan = (fila: FilaDeHabitacion): boolean =>
+  fila.bloqueos.some((x) =>
+    fila.barras.some((r) => r.inicio < x.inicio + x.largo && x.inicio < r.inicio + r.largo),
+  );
+
 function BarraDeBloqueo({
   bloqueo,
   etiqueta,
@@ -139,7 +145,7 @@ export function CalendarioDeHabitaciones({
           <span className={estilos["subtitulo"]}>{fila.subtitulo}</span>
         )}
       </div>
-      <div className={estilos["pista"]}>
+      <div className={estilos["pista"]} data-con-franja={si(sePisan(fila))}>
         {c.dias.map((dia, i) =>
           dia.esFinDeSemana || dia.esHoy ? (
             <span
@@ -151,7 +157,6 @@ export function CalendarioDeHabitaciones({
             />
           ) : null,
         )}
-        {/* El bloqueo va debajo: una reserva que quedó bajo un bloqueo (0314) se sigue viendo y tocando. */}
         {fila.bloqueos.map((bloqueo) => (
           <BarraDeBloqueo
             key={bloqueo.id}

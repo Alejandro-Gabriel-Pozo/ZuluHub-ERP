@@ -2,8 +2,16 @@ import type { Respuesta } from "../capacidades/experiencia/respuesta";
 import type { ContextoOperativo } from "../contexto/contexto";
 import type { BloqueoParaLaLista } from "../modulos/reservas/publico";
 import { aRespuestaDeExcepcion } from "./a-respuesta";
-import { leerElPedidoDeCrearBloqueo, leerElPedidoDeUnBloqueo } from "./entradas-de-reservas";
-import { accionDeReservas, respuestaGenericaDeReservas } from "./errores-de-reservas";
+import {
+  leerElPedidoDeCambiarDeHabitacion,
+  leerElPedidoDeCrearBloqueo,
+  leerElPedidoDeUnBloqueo,
+} from "./entradas-de-bloqueos";
+import {
+  accionDeReservas,
+  respuestaGenericaDeReservas,
+  traducirErrorAlModificarLaEstadia,
+} from "./errores-de-reservas";
 import {
   bloqueosDeLaSucursal,
   conError,
@@ -51,6 +59,7 @@ export type BloqueosParaLaPantalla = Readonly<{
   habitaciones: readonly Readonly<{ id: string; nombre: string }>[];
   /** Las reservas abiertas desde hoy, para decir cuáles caen en las noches elegidas; vacío si la persona no puede ver las estadías. */
   reservas: readonly Readonly<{
+    id: string;
     habitacionId: string;
     titular: string;
     desde: string;
@@ -64,6 +73,11 @@ export type BloqueosParaLaPantalla = Readonly<{
     habitacion: string;
     desde: string;
     hasta: string;
+    /** Para cambiarla de habitación: la versión que se ve y las libres del mismo tipo; `null` si ya no está abierta. */
+    cambio: Readonly<{
+      versionEsperada: number;
+      libres: readonly Readonly<{ id: string; nombre: string }>[];
+    }> | null;
   }>[];
 }>;
 
@@ -102,18 +116,50 @@ export async function verLosBloqueos(
       desde: hoy.valor,
     });
     const paraResolver = await d.consultas().listarParaResolver(contexto, { sucursalId });
+    const abiertasVistas = abiertas.ok ? abiertas.valor.map((f) => f.estadia) : [];
+    const tipoDe = new Map(
+      habitaciones.valor.map((h) => [h.habitacion.id, h.tipo?.tipoId ?? null]),
+    );
+    const vigentes = bloqueos.valor.map(aBloqueo).filter((b) => b.estado === "VIGENTE");
+    /** Las del mismo tipo que hoy se ven libres en esas noches (el servidor vuelve a decidir al cambiar). */
+    const libresPara = (e: (typeof abiertasVistas)[number]) => {
+      const desde = e.entrada > hoy.valor ? e.entrada : hoy.valor;
+      const tipo = tipoDe.get(e.habitacionId) ?? null;
+      const toca = (o: Readonly<{ desde: string; hasta: string }>) =>
+        o.desde < e.salida && desde < o.hasta;
+      return habitaciones.valor
+        .map((h) => h.habitacion)
+        .filter(
+          (h) =>
+            h.id !== e.habitacionId &&
+            tipo !== null &&
+            tipoDe.get(h.id) === tipo &&
+            !vigentes.some((b) => b.habitacionId === h.id && toca(b)) &&
+            !abiertasVistas.some(
+              (o) => o.habitacionId === h.id && toca({ desde: o.entrada, hasta: o.salida }),
+            ),
+        )
+        .map((h) => ({ id: h.id, nombre: h.nombre }));
+    };
     return {
       ok: true,
       dato: {
         reservas: abiertas.ok
           ? abiertas.valor.map(({ estadia: e }) => ({
+              id: e.id,
               habitacionId: e.habitacionId,
               titular: e.titular,
               desde: e.entrada,
               hasta: e.salida,
             }))
           : [],
-        paraResolver: paraResolver.ok ? paraResolver.valor : [],
+        paraResolver: (paraResolver.ok ? paraResolver.valor : []).map((r) => {
+          const e = abiertasVistas.find((x) => x.id === r.estadiaId);
+          return {
+            ...r,
+            cambio: e === undefined ? null : { versionEsperada: e.version, libres: libresPara(e) },
+          };
+        }),
         hoy: hoy.valor,
         bloqueos: bloqueos.valor.map(aBloqueo),
         habitaciones: habitaciones.valor.map((h) => ({
@@ -149,7 +195,7 @@ export function bloquearLaHabitacion(
             desde: p.desde,
             hasta: p.hasta,
             motivo: p.motivo,
-            aceptaReservas: p.aceptaReservas,
+            reservasAceptadas: p.reservasAceptadas,
           }),
       ),
     (s) => ({ bloqueoId: s.bloqueo.id, yaExistia: s.yaExistia }),
@@ -173,5 +219,46 @@ export function levantarElBloqueo(
         d.casosDeUso().levantarBloqueo(contexto, p),
       ),
     (s) => ({ bloqueoId: s.bloqueo.id, yaEstaba: s.yaEstaba }),
+  );
+}
+
+/**
+ * Cambia de habitación una reserva desde «Para resolver»: mismas noches, otra habitación DEL MISMO TIPO (SUPUESTO DEC-RES-160: así no cambia el precio). Libre u ocupada lo decide el caso de
+ * reprogramar, igual que siempre.
+ */
+export function cambiarDeHabitacion(
+  d: DependenciasDeReservasWeb,
+  contexto: ContextoOperativo,
+  sucursalId: string,
+  crudo: unknown,
+): Promise<Respuesta<Readonly<{ estadiaId: string; yaEstaba: boolean }>>> {
+  return accionDeReservas(
+    d.respuesta,
+    sucursalId,
+    crudo,
+    leerElPedidoDeCambiarDeHabitacion,
+    async (p) => {
+      const ficha = await d.consultas().verEstadia(contexto, { estadiaId: p.estadiaId });
+      if (!ficha.ok) return ficha;
+      const e = ficha.valor.estadia;
+      if (e.sucursalId !== sucursalId) return null;
+      const habitaciones = await d
+        .consultas()
+        .listarHabitaciones(contexto, { sucursalId, incluirDadasDeBaja: false });
+      if (!habitaciones.ok) return habitaciones;
+      const tipoDe = (id: string) =>
+        habitaciones.valor.find((h) => h.habitacion.id === id)?.tipo?.tipoId ?? null;
+      const tipo = tipoDe(e.habitacionId);
+      if (tipo === null || tipoDe(p.habitacionId) !== tipo) return null;
+      return d.casosDeUso().reprogramarEstadia(contexto, {
+        estadiaId: p.estadiaId,
+        versionEsperada: p.versionEsperada,
+        habitacionId: p.habitacionId,
+        entrada: e.entrada,
+        salida: e.salida,
+      });
+    },
+    (s) => ({ estadiaId: s.estadia.id, yaEstaba: s.yaEstaba }),
+    traducirErrorAlModificarLaEstadia,
   );
 }

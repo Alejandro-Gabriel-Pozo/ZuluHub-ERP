@@ -43,6 +43,8 @@ export type PropsDeVentanaDeReservas = Readonly<{
    * vuelve al paso anterior sin cerrar). Sin esto, envía directo.
    */
   confirmacion?: Readonly<{ texto: string; confirmar: string }> | undefined;
+  /** Si al tocar el botón hay que abrir; sin dato, siempre. */
+  puedeAbrir?: (() => boolean) | undefined;
   children: ReactNode;
 }>;
 
@@ -64,6 +66,7 @@ export function VentanaDeReservas({
   completo,
   proposito = "editar",
   confirmacion,
+  puedeAbrir,
   children,
 }: PropsDeVentanaDeReservas) {
   const alcance = useContext(ContextoDeAlcance);
@@ -81,7 +84,12 @@ export function VentanaDeReservas({
   const setAbierta = (abrirla: boolean): void => {
     // «Otra persona cambió esta tarifa. Volvé a abrirla.»: al cerrar se piden de nuevo los datos, o al reabrir vería lo viejo y volvería a ser rechazado.
     // Y «ya está ocupada o bloqueada» puede ser una reserva que entró después de abrir la página: se piden de nuevo para que se vea cuál.
-    const vieja = ["RESERVAS_TARIFA_CAMBIO", "RESERVAS_HABITACION_OCUPADA"];
+    const vieja = [
+      "RESERVAS_TARIFA_CAMBIO",
+      "RESERVAS_HABITACION_OCUPADA",
+      "RESERVAS_BLOQUEO_RESERVAS_CAMBIARON",
+      "FISCAL_VERSION_DESACTUALIZADA",
+    ];
     if (!abrirla && vieja.includes(resultado.error?.codigo ?? "")) router.refresh();
     setConfirmando(false);
     setAbiertaCon(abrirla ? resultado : null);
@@ -91,7 +99,12 @@ export function VentanaDeReservas({
   const pideConfirmar = confirmacion !== undefined && completo && !confirmando;
   return (
     <>
-      <Boton variante={varianteDeAbrir} alTocar={() => setAbierta(true)}>
+      <Boton
+        variante={varianteDeAbrir}
+        alTocar={() => {
+          if (puedeAbrir?.() !== false) setAbierta(true);
+        }}
+      >
         {abrir}
         {abrirDe === undefined ? null : <span className={estilos["soloLector"]}> {abrirDe}</span>}
       </Boton>

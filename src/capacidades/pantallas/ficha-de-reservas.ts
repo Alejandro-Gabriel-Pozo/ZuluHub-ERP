@@ -7,6 +7,7 @@ import {
   BOTONES_DE_TIPOS_DE_EMPRESA,
   TEXTOS_DE_LA_FICHA_DE_TIPOS_DE_EMPRESA,
 } from "./partes-de-tipos-de-empresa";
+import { TEXTOS_DE_LA_FICHA_DE_BLOQUEO_CON_RESERVAS } from "./partes-de-bloqueo-con-reservas";
 import type { FichaDePantalla, FuenteDeTexto } from "./tipos-de-ficha-de-reservas";
 
 /**
@@ -27,12 +28,6 @@ const SINGULAR: FuenteDeTexto = {
     "por delegación del dueño (fila 173 de decisiones-del-dueno-2026-11.md), 11/12/2026: el singular de los resúmenes de capacidad, como «1 menor» y «1 habitación» de la maqueta (DEC-RES-031)",
   donde:
     "Pedernal-docs 11-especificaciones/decisiones-del-dueno-2026-11.md (fila 173) y arquitectura/decisiones/registro/DEC-RES-031.json del repositorio de código",
-};
-const DELEGADO_BLOQUEO_CON_RESERVAS: FuenteDeTexto = {
-  decidio:
-    "por delegación del dueño (fila 173 de decisiones-del-dueno-2026-11.md), 30/12/2026: los textos de bloquear una habitación con reservas, acta A-112 punto 11 (DEC-RES-160)",
-  donde:
-    "Pedernal-docs 11-especificaciones/decisiones-del-dueno-2026-11.md (fila 173) y arquitectura/decisiones/registro/DEC-RES-160.json del repositorio de código",
 };
 /** Los textos de «Bloqueos» salen de la maqueta v6 del dueño (12/12/2026); los dos de la v7 (la línea de las noches y el estado vacío) los aceptó el orquestador (DEC-RES-034). */
 const MAQUETA_DE_BLOQUEOS: FuenteDeTexto = {
@@ -358,22 +353,7 @@ export const FICHA_DE_BLOQUEOS = {
       usos: [`${USO_DEL_SERVIDOR} (habitación ocupada esas noches)`],
       fuente: MAQUETA_DE_BLOQUEOS,
     },
-    "reservas.bloqueos.afectadas": {
-      usos: ["aviso de la ventana de alta con varias reservas"],
-      fuente: DELEGADO_BLOQUEO_CON_RESERVAS,
-    },
-    "reservas.bloqueos.afectada": {
-      usos: ["aviso de la ventana de alta con una reserva"],
-      fuente: DELEGADO_BLOQUEO_CON_RESERVAS,
-    },
-    "reservas.bloqueos.bloquear_igual": {
-      usos: ["botón de la ventana de alta con reservas"],
-      fuente: DELEGADO_BLOQUEO_CON_RESERVAS,
-    },
-    "reservas.bloqueos.para_resolver": {
-      usos: [USO_DEL_MODELO],
-      fuente: DELEGADO_BLOQUEO_CON_RESERVAS,
-    },
+    ...TEXTOS_DE_LA_FICHA_DE_BLOQUEO_CON_RESERVAS,
     "reservas.reserva.ver_reserva": { usos: [USO_DEL_MODELO], fuente: MAQUETA_DE_BLOQUEOS },
     "fiscal.pantalla.listado_rotulo_desde": {
       usos: [USO_DE_LAS_VENTANAS],

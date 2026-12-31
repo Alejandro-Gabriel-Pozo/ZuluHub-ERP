@@ -51,6 +51,7 @@ import { DATOS_DE_VENTAS } from "./registro-de-ventas";
 import { DATOS_DEL_CLIENTE_DE_LA_CARGA } from "./registro-de-cliente-de-la-carga";
 import { DATOS_DEL_CLIENTE_DE_LA_FACTURA } from "./registro-de-cliente-de-la-factura";
 import { DATOS_DE_VENTA_SIN_EMISION } from "./registro-de-venta-sin-emision";
+import { DATOS_DE_COBROS_DE_VENTA_CARGADA } from "./registro-de-cobros-de-venta-cargada";
 import type { DefinicionDeDato } from "./tipos-de-datos";
 
 export type { DefinicionDeDato } from "./tipos-de-datos";
@@ -132,6 +133,7 @@ export const FRAGMENTOS_DEL_REGISTRO = {
   "stock-movimientos": DATOS_DE_STOCK_MOVIMIENTOS,
   ventas: DATOS_DE_VENTAS,
   "venta-sin-emision": DATOS_DE_VENTA_SIN_EMISION,
+  "cobros-de-venta-cargada": DATOS_DE_COBROS_DE_VENTA_CARGADA,
   "cliente-de-la-carga": DATOS_DEL_CLIENTE_DE_LA_CARGA,
   "cliente-de-la-factura": DATOS_DEL_CLIENTE_DE_LA_FACTURA,
 } as const;
@@ -188,6 +190,7 @@ export const REGISTRO_DE_DATOS = {
   ...DATOS_DE_STOCK_MOVIMIENTOS,
   ...DATOS_DE_VENTAS,
   ...DATOS_DE_VENTA_SIN_EMISION,
+  ...DATOS_DE_COBROS_DE_VENTA_CARGADA,
   ...DATOS_DEL_CLIENTE_DE_LA_CARGA,
   ...DATOS_DEL_CLIENTE_DE_LA_FACTURA,
 } as const satisfies Readonly<Record<string, DefinicionDeDato>>;

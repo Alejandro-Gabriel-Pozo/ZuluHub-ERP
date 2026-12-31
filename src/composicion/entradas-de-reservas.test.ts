@@ -8,8 +8,6 @@ import {
   leerElPedidoDeLosArmadosDeLaHabitacion,
   leerElPedidoDeUnaCama,
   leerElPedidoDeUnArmado,
-  leerElPedidoDeCrearBloqueo,
-  leerElPedidoDeUnBloqueo,
   leerElPedidoDeCrearHabitacion,
   leerElPedidoDeCrearTipo,
   leerElPedidoDeDarDeBaja,
@@ -19,6 +17,7 @@ import {
   leerElPedidoDeUnaHabitacion,
   leerElPedidoDeUnTipo,
 } from "./entradas-de-reservas";
+import { leerElPedidoDeCrearBloqueo, leerElPedidoDeUnBloqueo } from "./entradas-de-bloqueos";
 
 const UNO = "11111111-1111-4111-8111-111111111111";
 const DOS = "22222222-2222-4222-8222-222222222222";
@@ -221,21 +220,24 @@ describe("entradas de reservas", () => {
         desde: "2026-12-20",
         hasta: "2026-12-23",
         motivo: "Pintura",
-        aceptaReservas: false,
+        reservasAceptadas: [],
       },
     });
-    const conReservas = (aceptaReservas: string) =>
+    const conReservas = (reservasAceptadas: string) =>
       leerElPedidoDeCrearBloqueo({
         claveDeCreacion: UNO,
         habitacionId: DOS,
         desde: "2026-12-20",
         hasta: "2026-12-23",
         motivo: "Pintura",
-        aceptaReservas,
+        reservasAceptadas,
       });
-    expect(conReservas("si")).toMatchObject({ ok: true, valor: { aceptaReservas: true } });
-    expect(conReservas("")).toMatchObject({ ok: true, valor: { aceptaReservas: false } });
-    expect(conReservas("true")).toEqual({ ok: false, error: "PEDIDO_INVALIDO" });
+    expect(conReservas(`${UNO},${DOS}`)).toMatchObject({
+      ok: true,
+      valor: { reservasAceptadas: [UNO, DOS] },
+    });
+    expect(conReservas("")).toMatchObject({ ok: true, valor: { reservasAceptadas: [] } });
+    expect(conReservas("si")).toEqual({ ok: false, error: "PEDIDO_INVALIDO" });
     for (const malo of [
       { desde: "20/12/2026" },
       { hasta: "" },

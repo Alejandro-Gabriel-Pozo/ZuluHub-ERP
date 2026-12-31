@@ -6,6 +6,7 @@ import { CATALOGO_DE_MODULOS } from "../../src/capacidades/modulos/catalogo";
 import { PERMISOS_DE_EMPRESA } from "../../src/capacidades/permisos/empresa";
 import {
   bloquearLaHabitacion,
+  cambiarDeHabitacion,
   levantarElBloqueo,
   verLosBloqueos,
 } from "../../src/composicion/bloqueos-web";
@@ -160,18 +161,49 @@ describe.skipIf(base === null)("bloqueos de la web", () => {
       menores: 0,
     });
     expect(estadia.ok).toBe(true);
-    const sin = await bloquear(hab, { aceptaReservas: "" }, mundo.ctx, mundo.sucursal);
+    const sin = await bloquear(hab, { reservasAceptadas: "" }, mundo.ctx, mundo.sucursal);
     expect(sin.ok ? null : sin.error.codigo).toBe("RESERVAS_HABITACION_OCUPADA");
     const antes = dato(await verLosBloqueos(d, mundo.ctx(), mundo.sucursal));
+    const estadiaId = estadia.ok ? estadia.valor.estadia.id : "";
     expect(antes.reservas).toEqual([
-      { habitacionId: hab, titular: "Ana Paz", desde: dia(5), hasta: dia(8) },
+      { id: estadiaId, habitacionId: hab, titular: "Ana Paz", desde: dia(5), hasta: dia(8) },
     ]);
     expect(antes.paraResolver).toEqual([]);
-    dato(await bloquear(hab, { aceptaReservas: "si" }, mundo.ctx, mundo.sucursal));
+    dato(await bloquear(hab, { reservasAceptadas: estadiaId }, mundo.ctx, mundo.sucursal));
     const despues = dato(await verLosBloqueos(d, mundo.ctx(), mundo.sucursal));
     expect(despues.paraResolver).toMatchObject([
       { titular: "Ana Paz", desde: dia(5), hasta: dia(8) },
     ]);
+    // «Cambiar habitación»: solo a una libre del mismo tipo; la reserva sale de «Para resolver» y el doble toque no repite.
+    const otra = await habitacion(mundo);
+    const cambio = despues.paraResolver[0]?.cambio;
+    expect(cambio?.libres.map((h) => h.id)).not.toContain(hab);
+    const cambiar = (habitacionId: string) =>
+      cambiarDeHabitacion(d, mundo.ctx(), mundo.sucursal, {
+        estadiaId,
+        versionEsperada: cambio?.versionEsperada,
+        habitacionId,
+      });
+    // La otra habitación es de otro tipo: no.
+    expect(codigo(await cambiar(otra))).toBe(GENERICO);
+    const { rows } = await dueno.query<{ categoria_id: string }>(
+      "select categoria_id from categoria_del_recurso where recurso_id = $1",
+      [hab],
+    );
+    const igual = dato(
+      await crearLaHabitacion(d, mundo.ctx(), mundo.sucursal, {
+        claveDeCreacion: randomUUID(),
+        nombre: nombreUnico("Hab"),
+        tipoId: rows[0]?.categoria_id,
+        horaEntrada: "14:00",
+        horaSalida: "10:00",
+      }),
+    ).habitacionId;
+    const conLibre = dato(await verLosBloqueos(d, mundo.ctx(), mundo.sucursal));
+    expect(conLibre.paraResolver[0]?.cambio?.libres.map((h) => h.id)).toEqual([igual]);
+    const [uno, dos] = await Promise.all([cambiar(igual), cambiar(igual)]);
+    expect([dato(uno).yaEstaba, dato(dos).yaEstaba].sort()).toEqual([false, true]);
+    expect(dato(await verLosBloqueos(d, mundo.ctx(), mundo.sucursal)).paraResolver).toEqual([]);
   });
 
   it("LISTA: solo lo declarado, con el día de negocio, los bloqueos con su habitación y las habitaciones que se ofrecen", async () => {

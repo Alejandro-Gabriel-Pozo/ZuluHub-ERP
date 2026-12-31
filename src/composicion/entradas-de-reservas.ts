@@ -96,15 +96,6 @@ const FORMA_DE_DAR_DE_BAJA = z.object({
   desde: FECHA,
 });
 const FORMA_DE_UNA_HABITACION = z.object({ habitacionId: identificador, versionEsperada: entero });
-const FORMA_DE_CREAR_BLOQUEO = z.object({
-  claveDeCreacion: identificador,
-  habitacionId: identificador,
-  desde: FECHA,
-  hasta: FECHA,
-  motivo: texto,
-  aceptaReservas: z.enum(["", "si"]).optional(),
-});
-const FORMA_DE_UN_BLOQUEO = z.object({ bloqueoId: identificador });
 const FORMA_DE_CREAR_ARMADO = z.object({
   claveDeCreacion: identificador,
   nombre: texto,
@@ -136,7 +127,7 @@ const FORMA_DE_LOS_ARMADOS_DE_LA_HABITACION = z.object({
 });
 
 export type ErrorDeEntradaDeReservas = "PEDIDO_INVALIDO" | "CAPACIDAD_INVALIDA";
-type Pedido<T> = Resultado<T, ErrorDeEntradaDeReservas>;
+export type Pedido<T> = Resultado<T, ErrorDeEntradaDeReservas>;
 
 /** Los seis números de la capacidad; cualquiera sin forma de número es `CAPACIDAD_INVALIDA`. */
 function leerLaCapacidad(crudo: unknown): Pedido<Capacidad> {
@@ -147,7 +138,7 @@ function leerLaCapacidad(crudo: unknown): Pedido<Capacidad> {
 }
 
 /** La forma del pedido sin la capacidad: lo que falta o está mal es el pedido inválido (genérico). */
-function conForma<S extends z.ZodType>(forma: S, crudo: unknown): Pedido<z.output<S>> {
+export function conForma<S extends z.ZodType>(forma: S, crudo: unknown): Pedido<z.output<S>> {
   const leido = leer(forma, crudo);
   return leido.ok ? ok(leido.valor) : err("PEDIDO_INVALIDO");
 }
@@ -198,16 +189,6 @@ export type PedidoDeDarDeBaja = Readonly<{
   desde: string;
 }>;
 export type PedidoDeUnaHabitacion = Readonly<{ habitacionId: string; versionEsperada: number }>;
-
-export type PedidoDeCrearBloqueo = Readonly<{
-  claveDeCreacion: string;
-  habitacionId: string;
-  desde: string;
-  hasta: string;
-  motivo: string;
-  aceptaReservas: boolean;
-}>;
-export type PedidoDeUnBloqueo = Readonly<{ bloqueoId: string }>;
 
 export function leerElPedidoDeCrearTipo(crudo: unknown): Pedido<PedidoDeCrearTipo> {
   const forma = conForma(FORMA_DE_CREAR_TIPO, crudo);
@@ -301,19 +282,6 @@ export function leerElPedidoDeUnaHabitacion(crudo: unknown): Pedido<PedidoDeUnaH
     habitacionId: forma.valor.habitacionId,
     versionEsperada: forma.valor.versionEsperada,
   });
-}
-
-export function leerElPedidoDeCrearBloqueo(crudo: unknown): Pedido<PedidoDeCrearBloqueo> {
-  const forma = conForma(FORMA_DE_CREAR_BLOQUEO, crudo);
-  if (!forma.ok) return forma;
-  const { aceptaReservas, ...pedido } = forma.valor;
-  return ok({ ...pedido, aceptaReservas: aceptaReservas === "si" });
-}
-
-export function leerElPedidoDeUnBloqueo(crudo: unknown): Pedido<PedidoDeUnBloqueo> {
-  const forma = conForma(FORMA_DE_UN_BLOQUEO, crudo);
-  if (!forma.ok) return forma;
-  return ok({ bloqueoId: forma.valor.bloqueoId });
 }
 
 export type PedidoDeCrearArmado = Readonly<{
