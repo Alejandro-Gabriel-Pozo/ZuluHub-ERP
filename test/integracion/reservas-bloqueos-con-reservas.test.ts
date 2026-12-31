@@ -14,6 +14,7 @@ import {
   crearMundoDeReservas,
   type MundoDeReservas,
 } from "./reservas-apoyo";
+import { personaConRolPropio } from "./roles-propios-apoyo";
 import { nombreUnico } from "./unicos";
 
 /**
@@ -347,6 +348,75 @@ describe.skipIf(base === null)("reservas: bloquear con reservas", () => {
       valor(await casos.cancelarEstadia(m.ctx(), { estadiaId: e.id, motivo: "No viene" }));
       expect(await paraResolver(e.id)).toBeUndefined();
       expect(await tramos(e.id)).toEqual([]);
+    });
+
+    it("al registrar la entrada se avisa lo bloqueado desde hoy hasta la salida, recortado; un bloqueo ya levantado no", async () => {
+      const casosDeBloqueo = [
+        { bloquea: [0, 2] as const, se_ve: [0, 2] as const, que: "empieza hoy" },
+        { bloquea: [2, 3] as const, se_ve: [2, 3] as const, que: "a mitad de la estadía" },
+        { bloquea: [2, 9] as const, se_ve: [2, 4] as const, que: "sigue después de la salida" },
+      ];
+      for (const c of casosDeBloqueo) {
+        const hab = await habitacion();
+        const creada = valor(
+          await casos.crearReserva(m.ctx(), {
+            id: id(),
+            habitaciones: [
+              {
+                id: id(),
+                habitacionId: hab,
+                entrada: dia(0),
+                salida: dia(4),
+                titular: "Ana Pérez",
+                adultos: 2,
+                menores: 0,
+              },
+            ],
+          }),
+        );
+        const b = valor(await bloquear(hab, c.bloquea[0], c.bloquea[1])).bloqueo;
+        const ver = async () =>
+          valor(await consultas.verReserva(m.ctx(), { reservaId: creada.reserva.id }))
+            .habitaciones[0]?.bloqueosAlEntrar;
+        expect(await ver(), c.que).toEqual([
+          { desde: dia(c.se_ve[0]), hasta: dia(c.se_ve[1]), motivo: "Pintura" },
+        ]);
+        valor(await casos.levantarBloqueo(m.ctx(), { bloqueoId: b.id }));
+        expect(await ver(), c.que).toEqual([]);
+      }
+    });
+
+    it("quien no puede ver los bloqueos recibe las noches sin el motivo", async () => {
+      const hab = await habitacion();
+      const creada = valor(
+        await casos.crearReserva(m.ctx(), {
+          id: id(),
+          habitaciones: [
+            {
+              id: id(),
+              habitacionId: hab,
+              entrada: dia(0),
+              salida: dia(2),
+              titular: "Ana Pérez",
+              adultos: 2,
+              menores: 0,
+            },
+          ],
+        }),
+      );
+      valor(await bloquear(hab, 0, 2));
+      const sinVerBloqueos = await personaConRolPropio(dueno, {
+        empresa: m.empresa,
+        sucursal: m.sucursal,
+        acciones: ["estadias.ver", "estadias.registrar_entrada"],
+        ahora: m.ctx().ahora,
+      });
+      const ficha = valor(
+        await consultas.verReserva(sinVerBloqueos, { reservaId: creada.reserva.id }),
+      );
+      expect(ficha.habitaciones[0]?.bloqueosAlEntrar).toEqual([
+        { desde: dia(0), hasta: dia(2), motivo: "" },
+      ]);
     });
 
     it("entra igual, sale antes y después se levanta el bloqueo: la estadía cerrada se desmarca sola", async () => {

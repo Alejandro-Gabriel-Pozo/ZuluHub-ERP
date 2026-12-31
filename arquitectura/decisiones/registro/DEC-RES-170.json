@@ -1,0 +1,10 @@
+{
+  "id": "DEC-RES-170",
+  "fecha": "2026-12-31",
+  "quien": "padre",
+  "tipo": "CLIENTE",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Registrar la entrada en una habitación bloqueada avisa las noches y el motivo, y deja seguir.",
+  "que_cambia": "El dueño respondió «Si me cierran las recomendaciones»; la lectura y el texto son SUPUESTO. Si la bloquean con la ventana abierta, el aviso no sale.",
+  "donde": "Orquestador 31/12/2026, recomendación 4 de su hoja."
+}
