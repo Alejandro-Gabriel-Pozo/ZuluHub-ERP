@@ -1,7 +1,9 @@
 import { texto } from "../../../../../../../../src/capacidades/vocabulario/vocabulario";
-import { esRechazoDelPeriodo } from "../../../../../../../../src/composicion/periodo-de-compras";
 import { pantallaDeOperacion } from "../../../../../../pantallas/operacion";
-import { cargarElLibroDeLaPantalla } from "../../../../../../servidor/libro-iva";
+import {
+  cargarElLibroDeLaPantalla,
+  esRechazoDelPeriodo,
+} from "../../../../../../servidor/libro-iva";
 import { ErrorDelDetalle } from "../../../../../../ui/patrones/ErrorDelDetalle";
 import { PantallaDelLibroIva } from "../../../../../../ui/plantillas/compras/libro-iva/PantallaDelLibroIva";
 import { textosDeCompras } from "../../../../../../ui/plantillas/compras/textos-de-compras";

@@ -15,6 +15,9 @@ import { conLaEmpresa } from "./con-la-empresa";
 import { dependenciasDeSesion } from "./sesion";
 import { sucursalesParaElegir } from "./sucursal-elegida";
 
+// Qué rechazos conservan el formulario: la pantalla lo pregunta por acá (solo el servidor de la app importa la composición).
+export { esRechazoDelPeriodo } from "../../../src/composicion/periodo-de-compras";
+
 /**
  * El informe «Gasto por rubro y sucursal» para la página (`/compras/gasto-por-rubro`) y para la descarga (`/compras/gasto-por-rubro/exportar`): resuelven QUIÉN y DÓNDE (sesión y empresa elegida, nunca lo que diga el navegador) y llaman
  * a `src/composicion/gasto-por-rubro-web.ts`, donde se prueba todo lo demás. Cada consulta exige `gastos.ver` y `costos.ver` adentro (la descarga suma `compras.exportar`) y filtra por el alcance de sucursales de quien mira. La descarga

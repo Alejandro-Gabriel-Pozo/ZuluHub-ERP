@@ -1,7 +1,9 @@
 import { texto } from "../../../../../../../../src/capacidades/vocabulario/vocabulario";
-import { esRechazoDelPeriodo } from "../../../../../../../../src/composicion/periodo-de-compras";
 import { pantallaDeOperacion } from "../../../../../../pantallas/operacion";
-import { cargarElGastoPorRubroDeLaPantalla } from "../../../../../../servidor/gasto-por-rubro";
+import {
+  cargarElGastoPorRubroDeLaPantalla,
+  esRechazoDelPeriodo,
+} from "../../../../../../servidor/gasto-por-rubro";
 import { ErrorDelDetalle } from "../../../../../../ui/patrones/ErrorDelDetalle";
 import { PantallaDelGastoPorRubro } from "../../../../../../ui/plantillas/compras/gasto-por-rubro/PantallaDelGastoPorRubro";
 import { textosDeCompras } from "../../../../../../ui/plantillas/compras/textos-de-compras";

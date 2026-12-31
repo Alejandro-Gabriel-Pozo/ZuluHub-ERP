@@ -15,6 +15,9 @@ import { conLaEmpresa } from "./con-la-empresa";
 import { errorConElPermisoQueFalta } from "./permisos-de-la-persona";
 import { dependenciasDeSesion } from "./sesion";
 
+// Qué rechazos conservan el formulario: la pantalla lo pregunta por acá (solo el servidor de la app importa la composición).
+export { esRechazoDelPeriodo } from "../../../src/composicion/periodo-de-compras";
+
 /**
  * El Libro IVA Compras para la página (`/compras/libro-iva`) y para la descarga (`/compras/libro-iva/exportar`): resuelven QUIÉN y DÓNDE (sesión y empresa elegida, nunca lo que diga el navegador) y llaman a
  * `src/composicion/libro-iva-web.ts`, donde se prueba todo lo demás. Cada consulta exige `compras.exportar` y `costos.ver` adentro, con alcance sobre todas las sucursales. La descarga rechaza todo pedido que no salga
