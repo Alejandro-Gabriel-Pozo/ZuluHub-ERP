@@ -60,6 +60,7 @@ const DENTRO: ClienteElegidoAlVender = {
   disponible: importe("680000.00"),
   excedido: false,
   puedeAprobarElExceso: false,
+  pideAprobacion: true,
   saldoDespues: importe("180000.00"),
   excedeEn: importe("0.00"),
 };
@@ -301,7 +302,7 @@ describe("PantallaDeCobro: vender a cuenta corriente", () => {
     expect(await violacionesDeAccesibilidad()).toEqual([]);
   });
 
-  it("con el límite pasado «Confirmar» queda apagado y quien NO puede aprobar ve que no puede; no se manda nada", async () => {
+  it("con límite cero, al pasarlo «Confirmar» queda apagado y quien NO puede aprobar ve que no puede; no se manda nada", async () => {
     const { confirmar } = await cobro({
       ver: () => Promise.resolve({ ok: true, dato: { ...EXCEDE, puedeAprobarElExceso: false } }),
     });
@@ -335,6 +336,63 @@ describe("PantallaDeCobro: vender a cuenta corriente", () => {
     expect(page.getByText(/Pedir aprobación/).elements()).toHaveLength(0);
     await expect.element(boton("Confirmar venta a cuenta")).toBeDisabled();
     expect(confirmar).not.toHaveBeenCalled();
+  });
+
+  it("con un límite que no es cero, pasarlo AVISA cuánto y deja confirmar: ese toque lleva la confirmación", async () => {
+    const { confirmar } = await cobro({
+      ver: () => Promise.resolve({ ok: true, dato: { ...EXCEDE, pideAprobacion: false } }),
+    });
+    await abrirYElegir("c-constructora");
+    await expect
+      .element(
+        page.getByText(
+          /Se pasa en \$ 30\.000,00\. Esta venta supera el límite de crédito del cliente\./,
+        ),
+      )
+      .toBeVisible();
+    expect(page.getByText(/No tenés permiso/).elements()).toHaveLength(0);
+    await userEvent.click(boton("Confirmar venta a cuenta"));
+    await vi.waitFor(() => {
+      expect(confirmar).toHaveBeenCalledTimes(1);
+    });
+    expect(pedidoDe(confirmar, 0)).toMatchObject({
+      excesoConfirmado: { moneda: "ARS", monto: "30000.00" },
+    });
+  });
+
+  it("si el servidor rechaza porque ahora se pasa por más, se ve el aviso con el número nuevo y sin el genérico; el segundo envío lleva ese número", async () => {
+    let consultas = 0;
+    let envios = 0;
+    const { confirmar } = await cobro({
+      ver: () => {
+        consultas += 1;
+        const excedeEn = importe(consultas === 1 ? "30000.00" : "90000.00");
+        return Promise.resolve({
+          ok: true,
+          dato: { ...EXCEDE, pideAprobacion: false, excedeEn },
+        });
+      },
+      confirmar: () => {
+        envios += 1;
+        return Promise.resolve(
+          envios === 1
+            ? { ok: false, error: errorDeCodigo("VENTAS_SUPERA_EL_LIMITE") }
+            : { ok: true, dato: VENDIDA },
+        );
+      },
+    });
+    await abrirYElegir("c-constructora");
+    await userEvent.click(boton("Confirmar venta a cuenta"));
+    await expect.element(page.getByText(/Se pasa en \$ 90\.000,00\./)).toBeVisible();
+    expect(page.getByText(/Esta acción no está permitida/).elements()).toHaveLength(0);
+    await new Promise((listo) => setTimeout(listo, 600));
+    await userEvent.click(boton("Confirmar venta a cuenta"));
+    await vi.waitFor(() => {
+      expect(confirmar).toHaveBeenCalledTimes(2);
+    });
+    expect(pedidoDe(confirmar, 1)).toMatchObject({
+      excesoConfirmado: { moneda: "ARS", monto: "90000.00" },
+    });
   });
 
   it("«Elegir otro cliente» limpia la elección y se puede vender a otro dentro del límite", async () => {

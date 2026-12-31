@@ -32,6 +32,8 @@ export const CLAVES_DE_ERRORES_DE_VENTAS = {
   VENTAS_DEMASIADAS_CORTESIAS: "ventas.cortesias.demasiadas",
   VENTAS_DEUDA_CAMBIO: "ventas.error.deuda_cambio",
   VENTAS_VENTA_COMPENSADA: "ventas.error.venta_compensada",
+  // Pasar el límite de crédito sin haber confirmado ese exceso: el mismo aviso de la hoja, sin el genérico (A-112 p.26).
+  VENTAS_SUPERA_EL_LIMITE: "cuenta_corriente.vender.supera_el_limite",
   // Quien no puede dar cortesías lee qué permiso le falta (DEC-PAN-138), con el texto ya aprobado.
   VENTAS_SIN_PERMISO_DE_CORTESIA: "error.sin_permiso_con_nombre",
 } as const satisfies Record<string, ClaveDeTexto>;

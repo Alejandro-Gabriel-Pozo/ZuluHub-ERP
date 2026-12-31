@@ -28,6 +28,11 @@ import {
 const base = inject("baseDePruebas");
 vi.setConfig({ testTimeout: 180_000 });
 
+/** Pasar el límite sin haber confirmado ese exceso tiene su aviso (A-112 p.26). */
+const SUPERA_EL_LIMITE = {
+  ok: false,
+  error: expect.objectContaining({ codigo: "VENTAS_SUPERA_EL_LIMITE" }) as unknown,
+};
 const GENERICO = {
   ok: false,
   error: expect.objectContaining({ codigo: "CAJA_ACCION_NO_PERMITIDA" }) as unknown,
@@ -131,7 +136,7 @@ describe.skipIf(base === null)(
       expect(await a.saldo(e, c)).toBe("1000.00");
     });
 
-    it("CONCURRENCIA: dos ventas distintas al mismo cliente con límite para UNA: una se carga y la otra es el genérico, sin pasar el límite", async () => {
+    it("CONCURRENCIA: dos ventas distintas al mismo cliente con límite para UNA: una se carga y la otra recibe el aviso del límite, sin pasar el límite", async () => {
       const c = await a.cliente(e, { limite: "1500.00" });
       const [uno, dos] = [pedido(c), pedido(c)];
       const r = await Promise.all([
@@ -139,16 +144,16 @@ describe.skipIf(base === null)(
         venderLaVentaACuenta(d, e.gerente, e.sucursal, dos),
       ]);
       expect(r.filter((x) => x.ok)).toHaveLength(1);
-      expect(r.filter((x) => !x.ok)).toEqual([GENERICO]);
+      expect(r.filter((x) => !x.ok)).toEqual([SUPERA_EL_LIMITE]);
       expect(await a.saldo(e, c)).toBe("1000.00");
       expect((await tickets(uno.cuentaId)) + (await tickets(dos.cuentaId))).toBe(1);
     });
 
-    it("con el límite pasado todo es el genérico y no escribe nada (en la primera etapa nadie aprueba el exceso)", async () => {
+    it("con el límite pasado y sin confirmar el exceso sale su aviso y no escribe nada", async () => {
       const c = await a.cliente(e, { limite: "500.00" });
       for (const quien of [e.operador, e.gerente, e.administrador]) {
         const p = pedido(c);
-        expect(await venderLaVentaACuenta(d, quien, e.sucursal, p)).toEqual(GENERICO);
+        expect(await venderLaVentaACuenta(d, quien, e.sucursal, p)).toEqual(SUPERA_EL_LIMITE);
         expect(await cuentas(p.cuentaId)).toBe(0);
         expect(await tickets(p.cuentaId)).toBe(0);
       }
@@ -319,11 +324,11 @@ describe.skipIf(base === null)("cuenta corriente: cerrar la mesa a cuenta en la 
     expect(await cargos(c)).toBe(1);
   });
 
-  it("con el límite pasado es el genérico y la mesa sigue abierta, sin ticket ni cargo; el pedido no admite aprobación del exceso ni líneas", async () => {
+  it("con el límite pasado y sin confirmar sale su aviso y la mesa sigue abierta, sin ticket ni cargo; el pedido no admite aprobación del exceso ni líneas", async () => {
     const cuenta = await mesaConPlato();
     const c = await cliente(e, "500.00");
     expect(await cerrarLaMesaACuenta(d, e.gerente, e.sucursal, pedido(cuenta, c))).toEqual(
-      GENERICO,
+      SUPERA_EL_LIMITE,
     );
     for (const extra of [
       { aprobacionDelExceso: { motivo: "Autorizado" } },

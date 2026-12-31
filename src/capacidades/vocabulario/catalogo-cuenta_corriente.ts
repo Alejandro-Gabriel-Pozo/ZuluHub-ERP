@@ -298,6 +298,12 @@ export const TEXTOS_DE_CUENTA_CORRIENTE = {
     usos: [DE_LOS_TEXTOS_DE_VENDER],
     fuente: FUENTE_DE_VENDER,
   },
+  "cuenta_corriente.vender.se_pasa_en": {
+    porDefecto: "Se pasa en {importe}.",
+    marcadores: ["importe"],
+    usos: [DE_LOS_TEXTOS_DE_VENDER],
+    fuente: { decision: "DEC-CCL-057" },
+  },
   "cuenta_corriente.vender.sin_permiso_para_aprobar": {
     porDefecto:
       "No tenés permiso para aprobar este exceso. Pedile a un gerente o administrador que lo apruebe.",

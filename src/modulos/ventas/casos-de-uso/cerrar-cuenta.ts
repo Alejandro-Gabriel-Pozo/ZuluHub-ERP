@@ -323,6 +323,7 @@ export async function cerrarCuentaEnTx(
       total,
       fechaDeNegocio: ticket.fechaNegocio,
       aprobacion: entrada.aprobacionDelExceso,
+      excesoConfirmado: entrada.excesoConfirmado?.monto,
     });
     if (!cargo.ok) return cargo;
   }
