@@ -170,6 +170,16 @@ export const DECLARACIONES = {
       },
     },
   },
+  declararConteo: {
+    accion: "sesiones_caja.cerrar",
+    repeticion: {
+      regla: "YA_ESTABA",
+      prueba: {
+        archivo: "test/integracion/caja-conteo-ciego.test.ts",
+        it: "el doble toque en «Confirmar conteo» deja un solo conteo",
+      },
+    },
+  },
   cancelarCierre: {
     accion: "sesiones_caja.cancelar_cierre",
     repeticion: {

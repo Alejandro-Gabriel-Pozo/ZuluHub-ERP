@@ -80,7 +80,7 @@ export function FormularioDeTraspaso({
           deshabilitado={ocupado}
         />
       ) : null}
-      {caja === undefined ? null : (
+      {caja === undefined || caja.efectivo === null ? null : (
         <Texto variante="suave">
           {`${texto({}, "caja.fuerte.efectivo_en_la_caja")}: ${formatearImporte(caja.efectivo.monto)}`}
         </Texto>

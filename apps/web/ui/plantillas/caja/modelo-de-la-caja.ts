@@ -32,7 +32,8 @@ type LineaEsperada = Readonly<{
   medioNombre: string | null;
   cuentaDeCobroId: string | null;
   cuentaNombre: string | null;
-  esperado: ImporteJson;
+  /** `null`: conteo ciego sin confirmar (DEC-AUD-017). */
+  esperado: ImporteJson | null;
 }>;
 
 export type MovimientoDeLaCaja = Readonly<{
@@ -63,8 +64,14 @@ type SesionDeLaCaja = Readonly<{
   totalesPorRubro?: readonly Readonly<{ rubro: string; total: ImporteJson }>[] | undefined;
 }>;
 
-type LineaDeArqueo = LineaEsperada &
-  Readonly<{ contado: ImporteJson | null; conforme: boolean; diferencia: ImporteJson | null }>;
+/** Una línea de una sesión ya cerrada: lo esperado se ve siempre. */
+type LineaDeArqueo = Omit<LineaEsperada, "esperado"> &
+  Readonly<{
+    esperado: ImporteJson;
+    contado: ImporteJson | null;
+    conforme: boolean;
+    diferencia: ImporteJson | null;
+  }>;
 
 export type UltimaSesionDeLaCaja = Readonly<{
   observacion: string | null;
@@ -160,12 +167,17 @@ export function sumaDeImportes(importes: readonly ImporteJson[]): string {
 }
 
 /** El efectivo que debería haber: la suma de las líneas de efectivo de la sesión; el servidor ya calculó el esperado de cada línea. */
-export const efectivoEsperado = (lineas: readonly LineaEsperada[]): string =>
-  sumaDeImportes(lineas.filter((l) => l.medioTipo === EFECTIVO).map((l) => l.esperado));
+export const efectivoEsperado = (lineas: readonly LineaEsperada[]): string | null => {
+  const delEfectivo = lineas.filter((l) => l.medioTipo === EFECTIVO);
+  const esperados = delEfectivo.flatMap((l) => (l.esperado === null ? [] : [l.esperado]));
+  return esperados.length === delEfectivo.length ? sumaDeImportes(esperados) : null;
+};
 
-/** «Efectivo: $ 1.500,00». */
-export const textoDelEfectivo = (lineas: readonly LineaEsperada[]): string =>
-  `${nombreDelTipo(EFECTIVO)}: ${formatearImporte(efectivoEsperado(lineas))}`;
+/** «Efectivo: $ 1.500,00»; `null` si todavía no se puede ver (conteo ciego). */
+export const textoDelEfectivo = (lineas: readonly LineaEsperada[]): string | null => {
+  const esperado = efectivoEsperado(lineas);
+  return esperado === null ? null : `${nombreDelTipo(EFECTIVO)}: ${formatearImporte(esperado)}`;
+};
 
 /** Qué botones de la caja se ofrecen activos: lo que el servidor deja hacer (`acciones`) y el estado de la caja. Solo una ayuda: el servidor decide al enviar. */
 export type BotonesDeLaCaja = Readonly<{ abrir: boolean; cerrar: boolean }>;
@@ -223,7 +235,8 @@ export type TotalParaMostrar = Readonly<{ clave: string; rotulo: string; importe
  */
 export function totalesPorMedio(lineas: readonly LineaEsperada[]): readonly TotalParaMostrar[] {
   if (lineas.every((l) => l.medioTipo === EFECTIVO)) return [];
-  return lineas.map((l) => {
+  return lineas.flatMap((l) => {
+    if (l.esperado === null) return [];
     const cuenta = rotuloDeLaCuenta(l.medioTipo, l.cuentaNombre);
     const medio = rotuloDelMedio(l.medioTipo, l.medioNombre);
     return {

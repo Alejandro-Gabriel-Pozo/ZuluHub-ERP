@@ -6,6 +6,7 @@ import { CLAVE_DE_TEXTO_DE_LA_ALICUOTA } from "../nueva/modelo-de-factura";
  * y se reutiliza). Lo que no tiene texto aprobado NO se escribe acá: va a la lista de textos por aprobar del PR.
  */
 export type TextosDeNotas = Readonly<{
+  verElPago: string;
   devolucionesQueCubre: string;
   titulo: string;
   cargarTitulo: string;
@@ -57,6 +58,7 @@ export type TextosDeNotas = Readonly<{
 
 export function textosDeNotas(): TextosDeNotas {
   return {
+    verElPago: texto({}, "compras.notas.ver_el_pago"),
     devolucionesQueCubre: texto({}, "compras.notas.devoluciones_que_cubre"),
     titulo: texto({}, "compras.notas.titulo"),
     cargarTitulo: texto({}, "compras.notas.cargar_titulo"),

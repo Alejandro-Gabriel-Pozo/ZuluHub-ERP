@@ -1,6 +1,8 @@
 import type { EmpresaId } from "../../../primitivas/identificadores/marca";
 import type { ReglasDeEmpresa } from "../../../capacidades/permisos/empresa";
+import type { LecturaDeConstancias } from "../../../puertos/auditoria";
 import type { CargaDeAutorizacion } from "../../../puertos/autorizacion";
+import type { RepositorioDeInterruptores } from "../../empresas/publico";
 import type { Transacciones } from "../../../puertos/transacciones";
 import type { TicketsPorCobranza } from "../aporte/tickets-por-cobranza";
 import type { TxDeLecturaDeLaJornada } from "../aporte/contrato";
@@ -63,6 +65,9 @@ export type TxDeConsultasDeCaja = TxDeLecturaDeLaJornada &
     diferenciasDeJornada: Pick<RepositorioDeDiferenciasDeJornada, "diferenciasDeUnaJornada">;
     fotos: Pick<RepositorioDeFotos, "lineas" | "origenes">;
     autorizacion: CargaDeAutorizacion;
+    /** El conteo ciego (DEC-AUD-015): si está encendido y si ya se confirmó un conteo, antes de mostrar lo esperado. */
+    interruptoresDeEmpresa: Pick<RepositorioDeInterruptores, "ultimo">;
+    constancias: LecturaDeConstancias;
   }>;
 
 export type DependenciasDeConsultasDeCaja = Readonly<{

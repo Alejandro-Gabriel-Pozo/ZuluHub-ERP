@@ -17,6 +17,7 @@ describe("códigos públicos de compras", () => {
       COMPRAS_PRECIO_INVALIDO: "compras.error.precio_invalido",
       COMPRAS_PROVEEDOR_NO_ENCONTRADO: "compras.error.proveedor_no_encontrado",
       COMPRAS_NOTA_CON_PAGO: "compras.error.nota_con_pago",
+      COMPRAS_DEVOLUCION_CON_NOTA: "compras.error.devolucion_con_nota",
       COMPRAS_RUBRO_YA_EXISTE: "compras.rubro.ya_existe",
       COMPRAS_GASTO_IMPUTACION_INVALIDA: "compras.gasto.suma_de_porcentajes",
       COMPRAS_GASTO_IMPUTACION_CAMBIO: "compras.gasto.imputacion_cambio",
