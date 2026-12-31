@@ -1,0 +1,11 @@
+{
+  "id": "DEC-FIS-155",
+  "fecha": "2026-12-31",
+  "quien": "padre",
+  "tipo": "SIN_DECISION",
+  "estado": "CONFIRMADA",
+  "motivo": "Renombre interno pedido por el dueño (chat, textual: «Si renombrar. Es necesario»): no cambia ningún texto, regla ni permiso.",
+  "decision": "Nombres internos: columna ticket.cargado_a_renglon_de_reserva_id y origen de comprobante RESERVA / REEMISION_DE_RESERVA.",
+  "que_cambia": "Nada que vea el cliente.",
+  "donde": "migraciones/0364_renombrar_estadia_a_reserva.sql"
+}

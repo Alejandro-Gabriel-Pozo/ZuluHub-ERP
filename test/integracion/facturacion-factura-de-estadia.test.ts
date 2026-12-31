@@ -59,7 +59,7 @@ import { asignarPlan, crearPlanPublicado } from "./marcas-apoyo";
 import { FECHA_DE_NEGOCIO, nuevoId, valorDe } from "./ventas-apoyo";
 
 /**
- * La factura del alojamiento de una estadía (PR 1): la puerta de «un documento ajeno» con origen `ESTADIA`, concepto SERVICIOS y su período. Con la base real, el rol limitado de la
+ * La factura del alojamiento de una estadía (PR 1): la puerta de «un documento ajeno» con origen `RESERVA`, concepto SERVICIOS y su período. Con la base real, el rol limitado de la
  * aplicación y ARCA siempre falsa. Cubre: A y B con $200.000 en 3 noches (IVA incluido: la suma da exacta), dos a la vez sobre la misma estadía (una sola factura), repetir, el período
  * obligatorio para la estadía y prohibido para los demás orígenes, el origen desconocido que la base sigue rechazando, ARCA sin respuesta (ni se libera ni toma otro número por
  * antigüedad: la «guarda de 10 días») y el rechazo (la reemisión usa otro origen y sale una sola); la reversión frena con datos.
@@ -119,7 +119,7 @@ describe.skipIf(base === null)("factura del alojamiento de una estadía", () => 
     cambios: Partial<EntradaDeFacturaDeOrigen> = {},
   ): EntradaDeFacturaDeOrigen => ({
     condicionDeVenta: ["CONTADO"],
-    origen: { tipo: "ESTADIA", id: randomUUID() },
+    origen: { tipo: "RESERVA", id: randomUUID() },
     comprobanteId: randomUUID(),
     puntoDeVentaId: puntoDeVentaId(e.pv),
     sucursalEsperadaId: sucursalId(e.sucursal),
@@ -144,7 +144,7 @@ describe.skipIf(base === null)("factura del alojamiento de una estadía", () => 
   const delOrigen = async (e: EscenarioDeCasos, id: string) =>
     (
       await dueno.query<{ id: string; estado: string }>(
-        "select id, estado from comprobante where empresa_id = $1 and origen_tipo = 'ESTADIA' and origen_id = $2 order by creado_en",
+        "select id, estado from comprobante where empresa_id = $1 and origen_tipo = 'RESERVA' and origen_id = $2 order by creado_en",
         [e.empresa, id],
       )
     ).rows;
@@ -278,7 +278,7 @@ describe.skipIf(base === null)("factura del alojamiento de una estadía", () => 
     expect(repetida).toMatchObject({ yaExistia: true, estado: "RECHAZADO" });
     const reemision = {
       ...entrada,
-      origen: { tipo: "REEMISION_DE_ESTADIA" as const, id: randomUUID() },
+      origen: { tipo: "REEMISION_DE_RESERVA" as const, id: randomUUID() },
       comprobanteId: randomUUID(),
     };
     const [uno, dos] = await Promise.all([
@@ -291,8 +291,8 @@ describe.skipIf(base === null)("factura del alojamiento de una estadía", () => 
       [p.e.empresa],
     );
     expect(todas.rows).toEqual([
-      { origen_tipo: "ESTADIA", estado: "RECHAZADO" },
-      { origen_tipo: "REEMISION_DE_ESTADIA", estado: "PENDIENTE" },
+      { origen_tipo: "RESERVA", estado: "RECHAZADO" },
+      { origen_tipo: "REEMISION_DE_RESERVA", estado: "PENDIENTE" },
     ]);
   });
 
@@ -1208,7 +1208,7 @@ describe.skipIf(base === null)("emitir la factura de una estadía (noches y cons
       resultados.forEach((r) => valorDe(r));
       expect(await descontado(p)).toBe("600.00");
       const totales = await m.filas(
-        "select total::text as total from comprobante where empresa_id = $1 and origen_tipo = 'ESTADIA' order by total",
+        "select total::text as total from comprobante where empresa_id = $1 and origen_tipo = 'RESERVA' order by total",
         [p.e.empresa],
       );
       expect(totales).toEqual([{ total: "1000.00" }, { total: "400.00" }]);

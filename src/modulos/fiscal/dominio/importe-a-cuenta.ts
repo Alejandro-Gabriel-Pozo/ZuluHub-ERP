@@ -5,7 +5,7 @@ import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado
  * Cuánto de una factura va a la cuenta corriente del cliente (0276). Sin declararlo va el total; declarado, es más que cero y no pasa el total, y solo en una factura que de verdad se carga: de un origen de
  * esta lista, con «cuenta corriente» tildada y un cliente del directorio. La base lo vuelve a exigir (`comprobante_importe_a_cuenta_ck`).
  */
-export const ORIGENES_QUE_SE_CARGAN: readonly string[] = ["MANUAL", "ESTADIA"];
+export const ORIGENES_QUE_SE_CARGAN: readonly string[] = ["MANUAL", "RESERVA"];
 
 /** Lo que se guarda: `null` es «el total» (también si se declaró exactamente el total). Las notas no lo llevan. */
 export function importeACuentaAGuardar(

@@ -91,7 +91,9 @@ describe.skipIf(base === null)("consumos a la habitación", () => {
       sucursalDeTrabajo: e.sucursal,
     });
   const ticketsDe = (estadiaId: string) =>
-    m.contar("select count(*) as n from ticket where cargado_a_estadia_id = $1", [estadiaId]);
+    m.contar("select count(*) as n from ticket where cargado_a_renglon_de_reserva_id = $1", [
+      estadiaId,
+    ]);
   const nada = { cuentas: 0, cargos: 0, saldo: "0.00" };
 
   /** Una mesa con un plato de $1000 ya enviado a cocina. */
@@ -806,7 +808,7 @@ describe.skipIf(base === null)("consumos a la habitación", () => {
       (
         await dueno.query<{ n: string }>(
           `select count(*) as n from information_schema.columns where table_schema = 'public'
-              and (table_name, column_name) in (('ticket', 'cargado_a_estadia_id'), ('cargo_de_folio', 'ticket_id'), ('estadia', 'permite_consumos'))`,
+              and (table_name, column_name) in (('ticket', 'cargado_a_renglon_de_reserva_id'), ('cargo_de_folio', 'ticket_id'), ('estadia', 'permite_consumos'))`,
         )
       ).rows[0]?.n;
     try {

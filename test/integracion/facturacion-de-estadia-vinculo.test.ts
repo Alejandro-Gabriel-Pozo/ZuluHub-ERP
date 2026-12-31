@@ -230,7 +230,7 @@ describe.skipIf(base === null)("0301: noches facturadas de una estadía", () => 
     precio = "121.00",
   ): EntradaDeFacturaDeOrigen => ({
     condicionDeVenta: ["CONTADO"],
-    origen: { tipo: "ESTADIA", id: facturacion },
+    origen: { tipo: "RESERVA", id: facturacion },
     comprobanteId: randomUUID(),
     puntoDeVentaId: puntoDeVentaId(e.pv),
     sucursalEsperadaId: sucursalId(e.sucursal),

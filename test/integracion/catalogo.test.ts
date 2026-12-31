@@ -3908,7 +3908,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
             "emitido_por",
             "emitido_en",
             "cargado_a_parte_id", // 0107
-            "cargado_a_estadia_id", // 0254
+            "cargado_a_renglon_de_reserva_id", // 0254
             "servicio_id", // 0119
           ].map((c) => `ticket.${c}`),
           ...[
