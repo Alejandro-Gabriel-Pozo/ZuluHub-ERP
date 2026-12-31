@@ -48,7 +48,8 @@ export type FichaDeCierreDelDia = Readonly<{
       | "CONTROLES_CAMBIARON"
       | "FALTA_RECONOCER"
       | "CAJA_EN_CIERRE"
-      | "DATOS_CAMBIARON",
+      | "DATOS_CAMBIARON"
+      | "COBRO_SIN_CORRECCION",
       ClaveDeTexto
     >
   >;
@@ -99,6 +100,10 @@ const FALTA_RECONOCER: FuenteDeTexto = {
   decidio: "el dueño, 23/12/2026 (hoja 4, punto B3); DEC-CAJ-144",
   donde:
     "Pedernal-docs: respuesta del dueño del 23/12/2026 transmitida por el orquestador (hoja 4, punto B3) y arquitectura/decisiones/registro/DEC-CAJ-144.json del repositorio de código",
+};
+const COBRO_SIN_CORRECCION: FuenteDeTexto = {
+  decidio: "el orquestador, 31/12/2026; DEC-CAJ-185",
+  donde: "arquitectura/decisiones/registro/DEC-CAJ-185.json",
 };
 const CAJA_EN_CIERRE: FuenteDeTexto = {
   decidio: "el orquestador, 30/12/2026; DEC-CAJ-178",
@@ -226,6 +231,7 @@ export const FICHA_DE_CIERRE_DEL_DIA = {
     FALTA_RECONOCER: "cierre.error.falta_reconocer",
     CAJA_EN_CIERRE: "cierre.error.caja_en_cierre",
     DATOS_CAMBIARON: "cierre.error.datos_cambiaron",
+    COBRO_SIN_CORRECCION: "cierre.error.cobro_sin_correccion",
   },
   textos: {
     "cierre.titulo": { usos: ["título de la pantalla y fila del menú «Caja»"], fuente: DEL_DUENO },
@@ -317,8 +323,12 @@ export const FICHA_DE_CIERRE_DEL_DIA = {
       fuente: FALTA_RECONOCER,
     },
     "cierre.error.datos_cambiaron": {
-      usos: ["aviso al corregir un cobro que cambió o se anuló con la hoja abierta"],
+      usos: ["aviso al corregir un cobro que cambió con la hoja abierta"],
       fuente: CAJA_EN_CIERRE,
+    },
+    "cierre.error.cobro_sin_correccion": {
+      usos: ["aviso al corregir un cobro que se anuló o se devolvió con la hoja abierta"],
+      fuente: COBRO_SIN_CORRECCION,
     },
     "cierre.error.caja_en_cierre": {
       usos: ["aviso al corregir un medio con la caja del cobro contándose"],

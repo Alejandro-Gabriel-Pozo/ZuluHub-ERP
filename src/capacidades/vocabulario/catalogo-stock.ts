@@ -1,4 +1,5 @@
 import { TEXTOS_DE_STOCK_COBERTURA } from "./textos-de-cobertura-de-stock";
+import { TEXTOS_DE_EXPORTACION_DE_STOCK } from "./textos-de-exportacion-de-stock";
 import { TEXTOS_DE_CARGA_A_MANO } from "./textos-de-carga-a-mano";
 /**
  * Los textos del módulo `stock` (prefijo `stock.`, E5 §10). Ninguno es nuevo: todos salen de la lista que el dueño aprobó el 09/11/2026 en el
@@ -13,6 +14,7 @@ import { TEXTOS_DE_CARGA_A_MANO } from "./textos-de-carga-a-mano";
 const DE_LA_LISTA = { usos: ["DE_FICHA"], fuente: { decision: "DEC-STK-030" } } as const;
 
 export const TEXTOS_DE_STOCK = {
+  ...TEXTOS_DE_EXPORTACION_DE_STOCK,
   // stock.html «Textos nuevos» (D125), fila «Pantallas».
   "stock.pantalla.stock": { porDefecto: "Stock" },
   "stock.pantalla.existencias": { porDefecto: "Existencias" },

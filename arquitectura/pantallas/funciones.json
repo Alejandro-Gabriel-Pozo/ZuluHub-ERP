@@ -2426,6 +2426,14 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/stock/valorizado"
     },
+    "stock.exportarExistenciasDeStock": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/stock/valorizado"
+    },
+    "stock.exportarMovimientosDeStock": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/stock/movimientos"
+    },
     "stock.fichaDeCocina": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/catalogo/recetas"
@@ -2763,6 +2771,10 @@
     "ventas.informeDeAnulaciones": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/ventas/anulaciones"
+    },
+    "ventas.informeDeCortesias": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/ventas/cortesias"
     },
     "ventas.listarTickets": {
       "estado": "CON_PANTALLA",

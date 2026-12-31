@@ -338,6 +338,7 @@ const TABLAS_DE_NEGOCIO = [
   "devolucion_de_cobro_de_reserva", // 0310
   "resolucion_de_sena", // 0312
   "anulacion_de_resolucion_de_sena", // 0312
+  "factura_de_retencion", // 0323
   "interruptor_de_empresa", // 0322
   "politica_de_cancelacion", // 0313
   "tramo_de_cancelacion", // 0313
@@ -384,6 +385,13 @@ const TABLAS_DE_AUDITORIA = ["auditoria_empresa", "auditoria_plataforma", "audit
 
 /** Restricciones que no están en el catálogo porque las lanzan los disparadores con nombre propio. */
 const RESTRICCIONES_DE_DISPARADORES = [
+  "factura_de_retencion_aislamiento",
+  "factura_de_retencion_persona_del_contexto",
+  "factura_de_retencion_de_una_vigente",
+  "factura_de_retencion_sena_facturada",
+  "factura_de_retencion_de_su_importe",
+  "anulacion_de_resolucion_de_sena_facturada",
+  "factura_de_sena_con_retencion_facturada",
   "empresa_tenant_inmutable",
   "empresa_tenant_no_activo",
   "empresa_transicion_invalida",
@@ -777,6 +785,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "devolucion_de_cobro_de_reserva:SELECT", // 0310
           "resolucion_de_sena:SELECT", // 0312
           "anulacion_de_resolucion_de_sena:SELECT", // 0312
+          "factura_de_retencion:SELECT", // 0323
           "interruptor_de_empresa:SELECT", // 0322
           "politica_de_cancelacion:SELECT", // 0313
           "tramo_de_cancelacion:SELECT", // 0313
@@ -3152,6 +3161,20 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
             "hecha_por",
             "hecha_en",
           ].map((c) => `factura_de_sena.${c}`),
+          // 0323: la factura de lo retenido
+          ...[
+            "id",
+            "empresa_id",
+            "sucursal_id",
+            "estadia_id",
+            "cobro_id",
+            "resolucion_id",
+            "comprobante_id",
+            "alicuota",
+            "huella",
+            "hecha_por",
+            "hecha_en",
+          ].map((c) => `factura_de_retencion.${c}`),
           ...[
             "empresa_id",
             "facturacion_id",

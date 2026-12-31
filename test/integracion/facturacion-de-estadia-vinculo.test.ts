@@ -46,7 +46,12 @@ const REVERSION = new URL(
   import.meta.url,
 );
 const MIGRACION = new URL("../../migraciones/0301_factura_de_estadia.sql", import.meta.url);
-// 0303 se apoya en 0301: para bajar 0301 primero se baja 0303.
+// 0303 se apoya en 0301: para bajar 0301 primero se baja 0303, y antes la factura de la penalidad (0323), que también cuelga del cobro.
+const REVERSION_DE_0323 = new URL(
+  "../../migraciones/reversiones/0323_revertir_factura_de_retencion.sql",
+  import.meta.url,
+);
+const MIGRACION_0323 = new URL("../../migraciones/0323_factura_de_retencion.sql", import.meta.url);
 const REVERSION_DE_0303 = new URL(
   "../../migraciones/reversiones/0303_revertir_sena_en_la_factura.sql",
   import.meta.url,
@@ -584,6 +589,7 @@ describe.skipIf(base === null)("0301: noches facturadas de una estadía", () => 
       ).rows[0];
     await dueno.query("begin");
     try {
+      await dueno.query(await readFile(REVERSION_DE_0323, "utf8"));
       await dueno.query(reversionDe0303);
       const antes = await contar(
         "factura_de_estadia_sigue_valiendo(f.empresa_id, f.comprobante_id)",
@@ -606,12 +612,14 @@ describe.skipIf(base === null)("0301: noches facturadas de una estadía", () => 
     await cliente.connect();
     try {
       const reversionDe0303 = await readFile(REVERSION_DE_0303, "utf8");
+      await cliente.query(await readFile(REVERSION_DE_0323, "utf8"));
       await cliente.query(`begin; ${reversionDe0303} commit;`);
       await expect(cliente.query(reversionDe0303)).rejects.toMatchObject({ code: "55000" });
       await cliente.query(`begin; ${reversion} commit;`);
       await expect(cliente.query(reversion)).rejects.toMatchObject({ code: "55000" });
       await cliente.query(await readFile(MIGRACION, "utf8"));
       await cliente.query(await readFile(MIGRACION_0303, "utf8"));
+      await cliente.query(await readFile(MIGRACION_0323, "utf8"));
       const hay = await cliente.query<{ t: string }>(
         "select to_regclass('public.cargo_facturado')::text as t",
       );

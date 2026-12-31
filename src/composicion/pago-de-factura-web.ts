@@ -1,3 +1,5 @@
+import type { ErrorDeDevolucion } from "../modulos/compras/publico";
+import { esDevolucionEnCaja } from "./es-devolucion-en-caja";
 import { etiquetaDelPedido } from "../modulos/compras/publico";
 import type { Respuesta } from "../capacidades/experiencia/respuesta";
 import type { ContextoOperativo } from "../contexto/contexto";
@@ -50,12 +52,18 @@ export function anularElPago(
   d: DependenciasDePagoDeFacturaWeb,
   contexto: ContextoOperativo,
   crudo: unknown,
+  /** El rechazo que pide elegir una caja, para que quien llama arme la elección. */
+  alPedirDevolucion?: (rechazo: ErrorDeDevolucion) => void,
 ): Promise<Respuesta<Readonly<{ anulado: true }>>> {
   return accionDeCompras(
     d.respuesta,
     crudo,
     entradaDeAnularPago,
-    (entrada) => d.casosDeUso().anularPago(contexto, entrada),
+    async (entrada) => {
+      const r = await d.casosDeUso().anularPago(contexto, entrada);
+      if (!r.ok && esDevolucionEnCaja(r.error)) alPedirDevolucion?.(r.error);
+      return r;
+    },
     () => ({ anulado: true as const }),
   );
 }
@@ -65,7 +73,7 @@ export type CajasParaPagarEnLaPantalla = Readonly<{ cajas: readonly CajaParaPaga
 
 /** Las cajas abiertas de la sucursal, para elegir de cuál sale el efectivo. Una lectura: no escribe. Quién puede ver las cajas lo decide `estadoDeLaCaja` (`cajas.ver`); al pagar, el servidor vuelve a verificar la caja. */
 export function cajasAbiertasParaPagar(
-  d: DependenciasDePagoDeFacturaWeb,
+  d: Pick<DependenciasDePagoDeFacturaWeb, "consultasDeCaja" | "respuesta">,
   contexto: ContextoOperativo,
   sucursalId: string,
 ): Promise<Respuesta<CajasParaPagarEnLaPantalla>> {
