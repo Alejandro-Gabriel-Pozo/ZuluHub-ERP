@@ -25,7 +25,9 @@
   },
   "catalogo.familia.productos": {
     "porDefecto": "{n} productos",
-    "marcadores": ["n"],
+    "marcadores": [
+      "n"
+    ],
     "usos": [
       {
         "como": "FUNCION",
@@ -170,7 +172,9 @@
   },
   "catalogo.familia.nombre_completo": {
     "porDefecto": "Nombre completo: {nombre}",
-    "marcadores": ["nombre"],
+    "marcadores": [
+      "nombre"
+    ],
     "usos": [
       {
         "como": "FUNCION",
@@ -347,7 +351,9 @@
   },
   "catalogo.opciones.se_usa_en": {
     "porDefecto": "Se usa en {cantidad} platos",
-    "marcadores": ["cantidad"],
+    "marcadores": [
+      "cantidad"
+    ],
     "usos": [
       {
         "como": "FUNCION",
@@ -387,7 +393,9 @@
   },
   "catalogo.error.descripcion_larga": {
     "porDefecto": "La descripción admite hasta 120 caracteres",
-    "usos": ["DE_FICHA"],
+    "usos": [
+      "DE_FICHA"
+    ],
     "fuente": {
       "decision": "DEC-CAT-024"
     }
@@ -395,7 +403,9 @@
   "catalogo.error.otra_persona_cambio_las_opciones": {
     "porDefecto": "Otra persona cambió las opciones. Volvé a abrir el grupo.",
     "largoMaximo": 120,
-    "usos": ["DE_FICHA"],
+    "usos": [
+      "DE_FICHA"
+    ],
     "fuente": {
       "decision": "DEC-CAT-024"
     }
@@ -607,7 +617,10 @@
   },
   "catalogo.promocion.n_de_m": {
     "porDefecto": "{n} de {m}",
-    "marcadores": ["n", "m"],
+    "marcadores": [
+      "n",
+      "m"
+    ],
     "usos": [
       {
         "como": "FUNCION",
@@ -621,7 +634,9 @@
   },
   "catalogo.promocion.elige_el_cliente": {
     "porDefecto": "Elige el cliente: {medidas}",
-    "marcadores": ["medidas"],
+    "marcadores": [
+      "medidas"
+    ],
     "usos": [
       {
         "como": "FUNCION",
@@ -661,18 +676,27 @@
   },
   "catalogo.promocion.error_plato": {
     "porDefecto": "«{plato}» no se puede usar en «{lugar}».",
-    "marcadores": ["lugar", "plato"],
+    "marcadores": [
+      "lugar",
+      "plato"
+    ],
     "largoMaximo": 160,
-    "usos": ["DE_FICHA"],
+    "usos": [
+      "DE_FICHA"
+    ],
     "fuente": {
       "decision": "DEC-CAT-064"
     }
   },
   "catalogo.promocion.error_lugar": {
     "porDefecto": "«{lugar}» no está completo.",
-    "marcadores": ["lugar"],
+    "marcadores": [
+      "lugar"
+    ],
     "largoMaximo": 120,
-    "usos": ["DE_FICHA"],
+    "usos": [
+      "DE_FICHA"
+    ],
     "fuente": {
       "decision": "DEC-CAT-064"
     }
@@ -680,7 +704,9 @@
   "catalogo.promocion.error_desactualizada": {
     "porDefecto": "Otra persona guardó esta promoción antes. Volvé a abrirla para ver los cambios.",
     "largoMaximo": 120,
-    "usos": ["DE_FICHA"],
+    "usos": [
+      "DE_FICHA"
+    ],
     "fuente": {
       "decision": "DEC-CAT-064"
     }
@@ -901,7 +927,9 @@
   },
   "catalogo.precio.vigente_ahora": {
     "porDefecto": "El precio vigente ahora es $ {importe}. Revisalo y volvé a intentar.",
-    "marcadores": ["importe"]
+    "marcadores": [
+      "importe"
+    ]
   },
   "catalogo.error.nombre_repetido": {
     "porDefecto": "Ya existe un producto con ese nombre"
@@ -991,15 +1019,21 @@
   },
   "catalogo.seccion.quitar_producto": {
     "porDefecto": "Quitar {nombre}",
-    "marcadores": ["nombre"]
+    "marcadores": [
+      "nombre"
+    ]
   },
   "catalogo.seccion.subir": {
     "porDefecto": "Subir {nombre}",
-    "marcadores": ["nombre"]
+    "marcadores": [
+      "nombre"
+    ]
   },
   "catalogo.seccion.bajar": {
     "porDefecto": "Bajar {nombre}",
-    "marcadores": ["nombre"]
+    "marcadores": [
+      "nombre"
+    ]
   },
   "catalogo.seccion.volver_a_la_lista": {
     "porDefecto": "Volver a la lista"
@@ -1033,7 +1067,9 @@
   },
   "catalogo.carta.salen": {
     "porDefecto": "Salen {cantidad} productos",
-    "marcadores": ["cantidad"]
+    "marcadores": [
+      "cantidad"
+    ]
   },
   "catalogo.carta.sale_uno": {
     "porDefecto": "Sale 1 producto"
@@ -1367,7 +1403,9 @@
   },
   "catalogo.clasificacion.categoria_de": {
     "porDefecto": "Categoría de {padre}",
-    "marcadores": ["padre"]
+    "marcadores": [
+      "padre"
+    ]
   },
   "catalogo.error.primero_desactiva": {
     "porDefecto": "Primero desactivá lo que tiene adentro."
@@ -1497,14 +1535,18 @@
   },
   "catalogo.presentacion.agregar": {
     "porDefecto": "Agregar presentación",
-    "usos": ["DE_FICHA"],
+    "usos": [
+      "DE_FICHA"
+    ],
     "fuente": {
       "decision": "DEC-0899"
     }
   },
   "catalogo.presentacion.vacia": {
     "porDefecto": "Sin presentaciones",
-    "usos": ["DE_FICHA"],
+    "usos": [
+      "DE_FICHA"
+    ],
     "fuente": {
       "decision": "DEC-0899"
     }

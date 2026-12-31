@@ -172,11 +172,13 @@ export type EntradaWebDeAnularPagoACuenta = Readonly<{
   clave: string;
   pagoId: string;
   motivo: string;
+  devolverEnCajaId?: string | undefined;
 }>;
 const FORMA_DE_ANULAR_PAGO = z.strictObject({
   clave: identificador,
   pagoId: identificador,
   motivo: texto,
+  devolverEnCajaId: identificador.optional(),
 });
 export function entradaDeAnularPagoACuenta(
   crudo: unknown,

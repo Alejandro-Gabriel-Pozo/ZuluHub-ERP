@@ -310,6 +310,10 @@ export function traducirErrorDeCompras(error: unknown): unknown {
         parametros: { fecha: (error as { fecha?: unknown }).fecha },
       };
     }
+    if (nombre === "DEVOLUCION_EN_CAJA") {
+      // El código público es el del motivo; la sucursal y el importe los usa la hoja por otro lado.
+      return traducirErrorDeCompras((error as { porque?: unknown }).porque);
+    }
     if (nombre === "OTRO_PAGO_REGISTRADO") {
       return {
         codigo: "COMPRAS_OTRO_PAGO_REGISTRADO" satisfies CodigoDeCompras,

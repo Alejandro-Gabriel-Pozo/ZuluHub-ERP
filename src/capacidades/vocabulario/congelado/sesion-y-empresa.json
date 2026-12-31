@@ -1,7 +1,9 @@
 {
   "ingreso.titulo": {
     "porDefecto": "Ingresá a {marca}",
-    "marcadores": ["marca"]
+    "marcadores": [
+      "marca"
+    ]
   },
   "ingreso.detalle": {
     "porDefecto": "Usá tu cuenta de Google para entrar.",
@@ -35,7 +37,9 @@
   },
   "invitacion.titulo": {
     "porDefecto": "Invitación a {marca}",
-    "marcadores": ["marca"]
+    "marcadores": [
+      "marca"
+    ]
   },
   "invitacion.detalle_sin_sesion": {
     "porDefecto": "Para aceptar la invitación, primero ingresá con la cuenta de Google a la que llegó el mail.",
@@ -82,7 +86,9 @@
   "empresa.sin_empresas": {
     "porDefecto": "No tenés empresas en {marca}. Si te invitaron, abrí el enlace del mail.",
     "largoMaximo": 160,
-    "marcadores": ["marca"]
+    "marcadores": [
+      "marca"
+    ]
   },
   "empresa.sin_empresas_titulo": {
     "porDefecto": "Sin empresas"
@@ -149,7 +155,9 @@
   "inicio.bienvenida": {
     "porDefecto": "Estás en {empresa}.",
     "largoMaximo": 120,
-    "marcadores": ["empresa"]
+    "marcadores": [
+      "empresa"
+    ]
   },
   "inicio.pendientes_titulo": {
     "porDefecto": "Lo que falta"

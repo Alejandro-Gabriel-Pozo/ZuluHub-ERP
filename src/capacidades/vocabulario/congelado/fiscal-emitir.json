@@ -34,15 +34,22 @@
   },
   "fiscal.pantalla.emitir_renglon_numero": {
     "porDefecto": "Renglón {numero}",
-    "marcadores": ["numero"]
+    "marcadores": [
+      "numero"
+    ]
   },
   "fiscal.pantalla.emitir_quitar_renglon": {
     "porDefecto": "Quitar renglón {numero}",
-    "marcadores": ["numero"]
+    "marcadores": [
+      "numero"
+    ]
   },
   "fiscal.pantalla.emitir_punto_de_venta_con_marca": {
     "porDefecto": "{numero} · {marca}",
-    "marcadores": ["marca", "numero"]
+    "marcadores": [
+      "marca",
+      "numero"
+    ]
   },
   "fiscal.pantalla.emitir_condicion_responsable_inscripto": {
     "porDefecto": "IVA Responsable Inscripto"
@@ -80,7 +87,9 @@
   },
   "fiscal.pantalla.emitir_venta_numero": {
     "porDefecto": "Venta N.º {numero}",
-    "marcadores": ["numero"]
+    "marcadores": [
+      "numero"
+    ]
   },
   "fiscal.pantalla.estadia_ya_facturada": {
     "porDefecto": "Otra persona ya facturó o está facturando esta estadía. Mirá la factura en la lista de comprobantes.",
@@ -88,22 +97,30 @@
   },
   "fiscal.pantalla.validar_sin_cliente": {
     "porDefecto": "Esta venta es de {cliente}. ¿La facturás sin nombre?",
-    "marcadores": ["cliente"],
+    "marcadores": [
+      "cliente"
+    ],
     "largoMaximo": 160
   },
   "fiscal.pantalla.sena_con_otros_datos": {
     "porDefecto": "Hay {importe} de seña facturados con otros datos de cliente: esta factura no los descuenta. Para descontarlos, facturá con los mismos datos que la seña.",
-    "marcadores": ["importe"],
+    "marcadores": [
+      "importe"
+    ],
     "largoMaximo": 200
   },
   "fiscal.pantalla.sena_a_rehacer": {
     "porDefecto": "Hay {importe} de seña facturados sin identificar y este cliente tiene que ir identificado. Anulá la factura de la seña con una nota de crédito y facturala de nuevo a su nombre.",
-    "marcadores": ["importe"],
+    "marcadores": [
+      "importe"
+    ],
     "largoMaximo": 200
   },
   "fiscal.pantalla.sena_con_otra_alicuota": {
     "porDefecto": "Hay {importe} de seña facturados con otra alícuota de IVA: esta factura no los descuenta. Para descontarlos, anulá la factura de la seña con una nota de crédito y facturala de nuevo.",
-    "marcadores": ["importe"],
+    "marcadores": [
+      "importe"
+    ],
     "largoMaximo": 200
   },
   "fiscal.pantalla.pendientes_titulo": {
@@ -135,7 +152,9 @@
   "error.fiscal_nota_en_tramite": {
     "porDefecto": "Hay una nota de crédito de {importe} en trámite en ARCA.",
     "largoMaximo": 160,
-    "marcadores": ["importe"],
+    "marcadores": [
+      "importe"
+    ],
     "usos": "pendiente",
     "fuente": {
       "decision": "DEC-FIS-094"
@@ -144,7 +163,9 @@
   "error.fiscal_nota_supera_lo_facturado": {
     "porDefecto": "La nota no puede superar lo que falta acreditar de la factura: {importe}.",
     "largoMaximo": 160,
-    "marcadores": ["importe"],
+    "marcadores": [
+      "importe"
+    ],
     "usos": "pendiente",
     "fuente": {
       "decision": "DEC-FIS-094"
@@ -161,7 +182,9 @@
   },
   "fiscal.pantalla.pendientes_falta_pasar": {
     "porDefecto": "Falta pasar a la cuenta: {noches}. La factura de la estadía espera esa carga. Pasalas vos, o pedíselo a alguien con el permiso «Pasar las noches a la cuenta».",
-    "marcadores": ["noches"],
+    "marcadores": [
+      "noches"
+    ],
     "largoMaximo": 200
   }
 }

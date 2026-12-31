@@ -1467,7 +1467,9 @@
   "compras.exportacion.demasiado_grande": {
     "porDefecto": "El resultado es demasiado grande y no se generó. Elegí un período más corto.",
     "largoMaximo": 120,
-    "usos": ["DE_FICHA"],
+    "usos": [
+      "DE_FICHA"
+    ],
     "fuente": {
       "decision": "DEC-COM-299"
     }
@@ -1563,7 +1565,9 @@
   "compras.gasto.rubro_sin_importe": {
     "porDefecto": "Cada rubro tiene que llevar algo del gasto. Revisá los porcentajes.",
     "largoMaximo": 120,
-    "usos": ["DE_FICHA"],
+    "usos": [
+      "DE_FICHA"
+    ],
     "fuente": {
       "decision": "DEC-COM-296"
     }
@@ -1666,7 +1670,9 @@
   },
   "compras.gasto.suma_de_porcentajes": {
     "porDefecto": "Los porcentajes tienen que sumar 100",
-    "usos": ["DE_FICHA"],
+    "usos": [
+      "DE_FICHA"
+    ],
     "fuente": {
       "decision": "DEC-COM-029"
     }
@@ -1753,7 +1759,9 @@
   },
   "compras.gasto.imputacion_cambio": {
     "porDefecto": "La imputación cambió mientras la mirabas; revisá la vigente",
-    "usos": ["DE_FICHA"],
+    "usos": [
+      "DE_FICHA"
+    ],
     "fuente": {
       "decision": "DEC-COM-036"
     }
@@ -2016,6 +2024,90 @@
     ],
     "fuente": {
       "decision": "DEC-COM-301"
+    }
+  },
+  "compras.pagos.devolver_elegir_caja": {
+    "porDefecto": "La caja de ese pago ya cerró. Elegí en qué caja abierta entran los {importe} en efectivo.",
+    "marcadores": [
+      "importe"
+    ],
+    "largoMaximo": 160,
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/textos-de-compras.ts",
+        "nombre": "textosDeCompras"
+      },
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/cuenta/textos-de-cuenta.ts",
+        "nombre": "textosDeCuenta"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-300"
+    }
+  },
+  "compras.pagos.devolver_sin_cajas": {
+    "porDefecto": "La caja de ese pago ya cerró. Abrí una caja en {sucursal}, o pedíselo a quien pueda, y volvé a anular.",
+    "marcadores": [
+      "sucursal"
+    ],
+    "largoMaximo": 200,
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/textos-de-compras.ts",
+        "nombre": "textosDeCompras"
+      },
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/cuenta/textos-de-cuenta.ts",
+        "nombre": "textosDeCuenta"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-300"
+    }
+  },
+  "compras.pagos.devolver_otra_caja": {
+    "porDefecto": "La caja que elegiste ya no está abierta. Elegí otra para los {importe} en efectivo.",
+    "marcadores": [
+      "importe"
+    ],
+    "largoMaximo": 160,
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/textos-de-compras.ts",
+        "nombre": "textosDeCompras"
+      },
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/cuenta/textos-de-cuenta.ts",
+        "nombre": "textosDeCuenta"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-300"
+    }
+  },
+  "compras.pagos.caja_donde_entra": {
+    "porDefecto": "Caja donde entra la plata",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/textos-de-compras.ts",
+        "nombre": "textosDeCompras"
+      },
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/cuenta/textos-de-cuenta.ts",
+        "nombre": "textosDeCuenta"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-300"
     }
   },
   "compras.adjuntos.titulo": {
@@ -2758,7 +2850,9 @@
   "compras.cuenta.error_ajuste_con_reintegro": {
     "porDefecto": "Este ajuste tiene un reintegro. Primero anulá el reintegro.",
     "largoMaximo": 120,
-    "usos": ["DE_FICHA"],
+    "usos": [
+      "DE_FICHA"
+    ],
     "fuente": {
       "decision": "DEC-COM-297"
     }
@@ -3019,7 +3113,9 @@
   },
   "compras.libro_iva.aviso_otro_tributo": {
     "porDefecto": "Hay {cantidad} importes en «Otro tributo». Revisalos antes de cerrar el mes.",
-    "marcadores": ["cantidad"],
+    "marcadores": [
+      "cantidad"
+    ],
     "usos": [
       {
         "como": "FUNCION",
@@ -3199,7 +3295,9 @@
   },
   "compras.rubro.ya_existe": {
     "porDefecto": "Ya existe un rubro con ese nombre",
-    "usos": ["DE_FICHA"],
+    "usos": [
+      "DE_FICHA"
+    ],
     "fuente": {
       "decision": "DEC-COM-026"
     }

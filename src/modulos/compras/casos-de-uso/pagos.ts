@@ -1,4 +1,5 @@
 import type { ContextoOperativo } from "../../../contexto/contexto";
+import { devolverElEfectivo, type ConIngresoDeCaja } from "./devolver-el-efectivo";
 import { puedeSalirEnElMail } from "../dominio/cuenta-bancaria";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import { decidirPorHuella, huellaDeComando } from "../dominio/huella";
@@ -224,16 +225,21 @@ export function armarDeclararPago(dependencias: DependenciasDeCompras) {
   };
 }
 
-export type EntradaDeAnularPago = Readonly<{ pagoId: string; motivo: string }>;
+export type EntradaDeAnularPago = Readonly<{
+  pagoId: string;
+  motivo: string;
+  /** Solo si la caja de la que salió el efectivo ya está cerrada: la caja abierta donde entra. */
+  devolverEnCajaId?: string | undefined;
+}>;
 export type SalidaDeAnularPago = Readonly<{ anulado: true }>;
 
 /**
  * Anular un pago (E9 §3.6): el pago queda `ANULADO` con quién, cuándo y por qué (nada se borra) y después se puede declarar otro. Guard
  * `comprobantes_de_proveedor.anular_pago`. Si el pago había sacado efectivo de la caja, la anulación lo devuelve con un registro nuevo de caja en la misma transacción (si la caja
- * ya no está abierta, `EGRESO_DE_CAJA_NO_ANULABLE` o el error de su sesión y nada se anula: se corrige en caja). Repetición (`RECHAZA_LA_REPETICION`): anular un pago ya anulado es `PAGO_YA_ANULADO` y no escribe nada; el estado
+ * está en cierre, el error de su sesión y nada se anula; si ya se cerró, hay que indicar en qué caja abierta entra la plata, `devolverElEfectivo`). Repetición (`RECHAZA_LA_REPETICION`): anular un pago ya anulado es `PAGO_YA_ANULADO` y no escribe nada; el estado
  * bajo bloqueo decide, así que dos anulaciones a la vez dejan una sola.
  */
-export function armarAnularPago(dependencias: DependenciasDeCompras) {
+export function armarAnularPago(dependencias: DependenciasDeCompras & ConIngresoDeCaja) {
   return async function anularPago(
     contexto: ContextoOperativo,
     entrada: EntradaDeAnularPago,
@@ -271,11 +277,12 @@ export function armarAnularPago(dependencias: DependenciasDeCompras) {
             motivo: motivo.valor,
           });
           if (!hecho) throw new Error("el pago ya no estaba vigente bajo bloqueo");
-          const devuelto = await dependencias.egresoDeCaja.anular(tx, contexto, {
+          const devuelto = await devolverElEfectivo(dependencias, tx, contexto, {
             pagoId: pago.id,
             motivo: motivo.valor,
+            devolverEnCajaId: entrada.devolverEnCajaId,
           });
-          if (!devuelto.ok) return err(devuelto.error);
+          if (!devuelto.ok) return devuelto;
           const enElLibro = await anularElPagoDeLaFactura(tx, contexto, dependencias, pago.id);
           if (!enElLibro.ok) return enElLibro;
           await tx.auditoria.registrar({
@@ -285,7 +292,13 @@ export function armarAnularPago(dependencias: DependenciasDeCompras) {
             entidad: "pago_de_comprobante",
             entidadId: pago.id,
             antes: { estado: "VIGENTE" },
-            despues: { estado: "ANULADO", motivo: motivo.valor },
+            despues: {
+              estado: "ANULADO",
+              motivo: motivo.valor,
+              ...(entrada.devolverEnCajaId === undefined
+                ? {}
+                : { devolverEnCajaId: entrada.devolverEnCajaId }),
+            },
           });
           return ok({ anulado: true });
         },

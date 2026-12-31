@@ -114,7 +114,11 @@
     "fuente": {
       "decision": "DEC-VEN-131"
     },
-    "marcadores": ["numero", "fecha", "importe"]
+    "marcadores": [
+      "numero",
+      "fecha",
+      "importe"
+    ]
   },
   "ventas_cargadas.tickets.se_suma": {
     "porDefecto": "Se suma a la cuenta: $ {importe}",
@@ -128,7 +132,9 @@
     "fuente": {
       "decision": "DEC-VEN-131"
     },
-    "marcadores": ["importe"]
+    "marcadores": [
+      "importe"
+    ]
   },
   "ventas_cargadas.accion.cargar": {
     "porDefecto": "Cargar comprobante",
@@ -158,7 +164,9 @@
   },
   "ventas_cargadas.carga.numero_sugerido": {
     "porDefecto": "Precargado con el siguiente al último cargado: {numero}. Es editable: poné el número de tu papel.",
-    "marcadores": ["numero"],
+    "marcadores": [
+      "numero"
+    ],
     "largoMaximo": 160,
     "usos": [
       {
@@ -382,7 +390,9 @@
   },
   "ventas_cargadas.anular.titulo": {
     "porDefecto": "Anular · {comprobante}",
-    "marcadores": ["comprobante"],
+    "marcadores": [
+      "comprobante"
+    ],
     "usos": [
       {
         "como": "FUNCION",
@@ -440,7 +450,9 @@
   },
   "ventas_cargadas.corregir.titulo": {
     "porDefecto": "Corregir · {comprobante}",
-    "marcadores": ["comprobante"],
+    "marcadores": [
+      "comprobante"
+    ],
     "usos": [
       {
         "como": "FUNCION",
@@ -558,7 +570,9 @@
   },
   "ventas_cargadas.puntos.numero_inicial": {
     "porDefecto": "Número inicial · {tipo}",
-    "marcadores": ["tipo"],
+    "marcadores": [
+      "tipo"
+    ],
     "usos": [
       {
         "como": "FUNCION",
@@ -624,7 +638,9 @@
   },
   "ventas_cargadas.conceptos.alicuota_en_lista": {
     "porDefecto": "Alícuota por defecto {alicuota}",
-    "marcadores": ["alicuota"],
+    "marcadores": [
+      "alicuota"
+    ],
     "usos": [
       {
         "como": "FUNCION",
@@ -651,7 +667,9 @@
   },
   "ventas_cargadas.lista.reemplazada_por": {
     "porDefecto": "Reemplazada por la {numero}",
-    "marcadores": ["numero"],
+    "marcadores": [
+      "numero"
+    ],
     "usos": [
       {
         "como": "FUNCION",
@@ -665,7 +683,9 @@
   },
   "ventas_cargadas.lista.sobre_la_factura": {
     "porDefecto": "Sobre la factura {numero}",
-    "marcadores": ["numero"],
+    "marcadores": [
+      "numero"
+    ],
     "usos": [
       {
         "como": "FUNCION",
@@ -731,7 +751,9 @@
   },
   "ventas_cargadas.detalle.reemplaza_a": {
     "porDefecto": "Reemplaza a la {numero}",
-    "marcadores": ["numero"],
+    "marcadores": [
+      "numero"
+    ],
     "usos": [
       {
         "como": "FUNCION",
@@ -771,7 +793,10 @@
   },
   "ventas_cargadas.detalle.registrado_por": {
     "porDefecto": "Registrado por {persona} · {fecha}",
-    "marcadores": ["persona", "fecha"],
+    "marcadores": [
+      "persona",
+      "fecha"
+    ],
     "usos": [
       {
         "como": "FUNCION",
@@ -785,7 +810,11 @@
   },
   "ventas_cargadas.detalle.corregido_por": {
     "porDefecto": "Corregido por {persona} · {fecha} · Motivo: {motivo}",
-    "marcadores": ["persona", "fecha", "motivo"],
+    "marcadores": [
+      "persona",
+      "fecha",
+      "motivo"
+    ],
     "usos": [
       {
         "como": "FUNCION",
@@ -939,7 +968,9 @@
     "fuente": {
       "decision": "DEC-CVC-012"
     },
-    "marcadores": ["numero"]
+    "marcadores": [
+      "numero"
+    ]
   },
   "ventas_cargadas.cobros.ya_esta_en": {
     "porDefecto": "Ya está en la factura {numero}",
@@ -953,7 +984,9 @@
     "fuente": {
       "decision": "DEC-CVC-012"
     },
-    "marcadores": ["numero"]
+    "marcadores": [
+      "numero"
+    ]
   },
   "ventas_cargadas.cobros.buscar": {
     "porDefecto": "Buscar por número o importe",

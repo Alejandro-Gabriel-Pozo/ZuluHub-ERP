@@ -40,6 +40,10 @@ export type PropsDeHojaDeAccionConMotivo<R extends ResultadoDeHoja> = Readonly<{
   campo: (campo: CampoDelMotivo) => ReactNode;
   /** Un enlace o botón junto al error (p. ej. «Corregir»); `undefined` no lleva. */
   accionDelError?: ((resultado: Extract<R, { estado: "ERROR" }>) => ReactNode) | undefined;
+  /** Lo que se muestra en lugar del error de un rechazo que la hoja sabe resolver (p. ej. elegir una caja); `undefined` muestra el error. */
+  enLugarDelError?: ((resultado: ResultadoDeHoja) => ReactNode | undefined) | undefined;
+  /** Como `incompleto`, pero según el resultado a la vista. */
+  incompletoSegun?: ((resultado: ResultadoDeHoja) => boolean) | undefined;
   /** `peligro` (anular): abre y confirma en rojo. `neutro` (cancelar una orden): abre secundario y confirma primario. */
   tono?: "peligro" | "neutro";
   /** El botón que abre, si no va con el color del tono: en una fila de una lista abre secundario y el rojo queda en la hoja. */
@@ -78,6 +82,8 @@ export function HojaDeAccionConMotivo<R extends ResultadoDeHoja>({
   textos,
   campo,
   accionDelError,
+  enLugarDelError,
+  incompletoSegun,
   tono = "peligro",
   varianteDeAbrir,
   sinAbrir,
@@ -137,6 +143,7 @@ export function HojaDeAccionConMotivo<R extends ResultadoDeHoja>({
 
   const apagada =
     incompleto === true ||
+    incompletoSegun?.(resultado) === true ||
     (motivoOpcional !== true && motivo.trim() === "") ||
     (sinConexion !== undefined && !enLinea);
   return (
@@ -169,12 +176,14 @@ export function HojaDeAccionConMotivo<R extends ResultadoDeHoja>({
           <ProveedorDeEnvioDeFormulario value={enviando}>
             <Pila separacion={3}>
               {campo({ valor: motivo, alCambiar: setMotivo })}
-              {resultado.estado === "ERROR" ? (
-                <ErrorDeRespuesta
-                  error={resultado.error}
-                  accion={accionDelError?.(resultado as Extract<R, { estado: "ERROR" }>)}
-                />
-              ) : null}
+              {resultado.estado === "ERROR"
+                ? (enLugarDelError?.(resultado) ?? (
+                    <ErrorDeRespuesta
+                      error={resultado.error}
+                      accion={accionDelError?.(resultado as Extract<R, { estado: "ERROR" }>)}
+                    />
+                  ))
+                : null}
               {sinConexion === undefined || enLinea ? null : (
                 <Texto variante="suave">{sinConexion}</Texto>
               )}

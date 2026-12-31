@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CAJ-185",
+  "fecha": "2026-12-31",
+  "quien": "padre",
+  "tipo": "CLIENTE",
+  "estado": "CONFIRMADA",
+  "decision": "Al corregir el medio de un cobro que se anuló o se devolvió con la hoja abierta, se dice que ya no se puede corregir; no se pide actualizar y reintentar.",
+  "que_cambia": "Reemplaza, solo para ese caso, el aviso de DEC-CAJ-178. SUPUESTO: la redacción, pendiente de la hoja del dueño.",
+  "donde": "Orquestador 31/12/2026, mejora de Diseño sobre #1637. src/capacidades/vocabulario/catalogo-cierre.ts"
+}

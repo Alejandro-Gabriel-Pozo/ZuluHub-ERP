@@ -101,7 +101,10 @@
   "cierre.registrado_por": {
     "porDefecto": "Registrado por {persona} · {cuando}",
     "largoMaximo": 120,
-    "marcadores": ["persona", "cuando"],
+    "marcadores": [
+      "persona",
+      "cuando"
+    ],
     "usos": [
       {
         "como": "FUNCION",
@@ -211,12 +214,18 @@
   "cierre.reconocido_por": {
     "porDefecto": "Reconocido por {persona} · {cuando}",
     "largoMaximo": 120,
-    "marcadores": ["persona", "cuando"]
+    "marcadores": [
+      "persona",
+      "cuando"
+    ]
   },
   "cierre.cerrada_por": {
     "porDefecto": "{persona} · {cuando}",
     "largoMaximo": 120,
-    "marcadores": ["persona", "cuando"]
+    "marcadores": [
+      "persona",
+      "cuando"
+    ]
   },
   "cierre.conciliacion.registrado": {
     "porDefecto": "Registrado"
@@ -236,15 +245,22 @@
   "cierre.corregido_por": {
     "porDefecto": "Corregido por {persona} · {cuando}",
     "largoMaximo": 120,
-    "marcadores": ["persona", "cuando"]
+    "marcadores": [
+      "persona",
+      "cuando"
+    ]
   },
   "cierre.ticket_numero": {
     "porDefecto": "Ticket {numero}",
-    "marcadores": ["numero"]
+    "marcadores": [
+      "numero"
+    ]
   },
   "cierre.diferencia_por_anulacion_de_la_mesa": {
     "porDefecto": "Diferencia por anulación de la mesa {mesa}",
-    "marcadores": ["mesa"]
+    "marcadores": [
+      "mesa"
+    ]
   },
   "cierre.error.accion_no_permitida": {
     "porDefecto": "Esta acción no está permitida"
@@ -286,6 +302,20 @@
     ],
     "fuente": {
       "decision": "DEC-CAJ-178"
+    }
+  },
+  "cierre.error.cobro_sin_correccion": {
+    "porDefecto": "Este cobro se anuló o se devolvió: ya no se puede corregir su medio.",
+    "largoMaximo": 100,
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "src/composicion/errores-de-cierre.ts",
+        "nombre": "traducirErrorDelCierre"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAJ-185"
     }
   },
   "cierre.error.caja_en_cierre": {
