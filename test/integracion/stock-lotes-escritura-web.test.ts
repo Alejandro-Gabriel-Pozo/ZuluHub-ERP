@@ -271,7 +271,7 @@ describe.skipIf(base === null)("lotes de stock de la web: escritura", () => {
     expect(await corregir("2099-07-01")).toMatchObject({ ok: true });
     expect((await c.auditoria(e.empresa, "LOTE_CORREGIDO")).length).toBe(antes);
     // Otra fecha con la versión vieja: no pisa.
-    expect(codigoDe(await corregir("2099-08-01", l.version))).toBe(GENERICO);
+    expect(codigoDe(await corregir("2099-08-01", l.version))).toBe("FISCAL_VERSION_DESACTUALIZADA");
     expect((await loteDe(a.articulo, "L-A")).vence).toBe("2099-07-01");
     const sin = await loteDe(a.articulo, "SIN_ASIGNAR");
     expect(codigoDe(await corregir("2099-08-01", sin.version, e.gerente, sin.loteId))).toBe(

@@ -14,6 +14,7 @@ vi.mock("../../apps/web/servidor/permisos-de-la-persona", () => ({
   },
 }));
 vi.mock("../../src/composicion/movimientos-web", () => ({
+  anularElMovimiento: () => Promise.resolve({ ok: false, error: { codigo: "SIN_PERMISO" } }),
   registrarElMovimiento: (_d: unknown, _c: unknown, _s: unknown, _e: unknown, crudo: unknown) => {
     crudos.push(crudo);
     return Promise.resolve(
@@ -38,7 +39,10 @@ vi.mock("../../apps/web/servidor/formularios-de-caja", () => ({
     Promise.resolve({ error: r.ok ? null : r.error }),
 }));
 
-import { registrarEntradaOSalidaDeStock } from "../../apps/web/servidor/movimientos-de-stock";
+import {
+  anularElMovimientoDeLaSucursal,
+  registrarEntradaOSalidaDeStock,
+} from "../../apps/web/servidor/movimientos-de-stock";
 
 describe("la acción de entrada y salida de stock a mano", () => {
   it("pasa la fecha y todas las confirmaciones que escribe el formulario", async () => {
@@ -60,5 +64,13 @@ describe("la acción de entrada y salida de stock a mano", () => {
     const r = await registrarEntradaOSalidaDeStock("clave", false, new FormData());
     expect(r).toEqual({ error: { codigo: "SIN_PERMISO", nombrado: true } });
     expect(sinPermiso.pedidas).toEqual([["stock.registrar_salida", "stock.ajustar"]]);
+  });
+
+  it("anular sin el permiso lo nombra", async () => {
+    sinPermiso.pedidas.length = 0;
+    expect(await anularElMovimientoDeLaSucursal("clave", "movimiento", new FormData())).toEqual({
+      error: { codigo: "SIN_PERMISO", nombrado: true },
+    });
+    expect(sinPermiso.pedidas).toEqual([["stock.anular"]]);
   });
 });
