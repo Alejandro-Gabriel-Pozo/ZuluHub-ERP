@@ -143,7 +143,7 @@ export const FICHA_DE_DETALLE_DE_UN_COMPROBANTE = {
       usos: ["page.tsx (de la factura de una estadía a su reserva)"],
       fuente: {
         decidio:
-          "por delegación del dueño (fila 173 de decisiones-del-dueno-2026-11.md), 31/12/2026: ningún mensaje deja sin salida; se reusa el texto ya aprobado (DEC-RES-171)",
+          "por delegación del dueño (fila 173 de decisiones-del-dueno-2026-11.md), 31/12/2026: ningún mensaje deja sin salida; se reusa el texto ya aprobado (DEC-PAN-138)",
         donde: "src/capacidades/vocabulario; DEC-PAN-138",
       },
     },
