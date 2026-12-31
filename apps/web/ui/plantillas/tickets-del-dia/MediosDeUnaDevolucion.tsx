@@ -9,7 +9,7 @@ export function MediosDeUnaDevolucion({
   return porMedio.map((l) => (
     <span
       key={`${l.medioTipo}:${l.medioNombre ?? ""}:${l.cuentaNombre ?? ""}`}
-      className={estilos["detalle"]}
+      className={estilos["medio"]}
       data-medio-de-la-devolucion
     >
       {porMedio.length === 1

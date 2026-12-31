@@ -593,6 +593,34 @@ describe("las devoluciones hechas y «Anular»", () => {
     },
   );
 
+  it.each([
+    [360, "28px"],
+    [390, "28px"],
+    [360, ""],
+    [390, ""],
+  ])("a %i px %s un nombre de cuenta largo y sin espacios no desborda", async (ancho, letra) => {
+    await page.viewport(ancho, 700);
+    document.documentElement.style.fontSize = letra;
+    try {
+      const largo = "hosteria.norte.mercadopago".repeat(3);
+      await render(
+        armar({
+          ...CON_DEVOLUCIONES,
+          devoluciones: CON_DEVOLUCIONES.devoluciones.map((d) => ({
+            ...d,
+            porMedio: d.porMedio.map((l) => ({ ...l, cuentaNombre: largo })),
+          })),
+        }).elemento(FICHA),
+      );
+      await expect.element(page.getByRole("heading", { name: "Devoluciones" })).toBeVisible();
+      expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(ancho);
+      for (const r of document.querySelectorAll("[data-medio-de-la-devolucion]"))
+        expect(r.scrollWidth).toBeLessThanOrEqual(r.clientWidth + 1);
+    } finally {
+      document.documentElement.style.fontSize = "";
+    }
+  });
+
   it("sin devoluciones no se dibuja la sección", async () => {
     await render(armar(HOJA).elemento(FICHA));
     expect(page.getByRole("heading", { name: "Devoluciones" }).elements()).toHaveLength(0);
