@@ -421,7 +421,8 @@ describe("el catálogo de textos: lo que tiene que traer hoy", () => {
     // La planilla que pasa el tope (DEC-COM-299).
     // El ajuste de saldo con un reintegro vigente (DEC-COM-297).
     // «Repartir por» y «Neto a repartir» del gasto en rubros (DEC-COM-296) y el aviso del rubro en cero.
-    expect(Object.keys(de("compras"))).toHaveLength(511);
+    // Reintegro mayor que lo que queda del saldo a favor (DEC-COM-297).
+    expect(Object.keys(de("compras"))).toHaveLength(512);
     expect(de("clientes")).toMatchObject({
       "clientes.lista.clientes_y_proveedores": "Clientes y proveedores",
       "clientes.error.cuit_invalido": "El CUIT no es válido",
