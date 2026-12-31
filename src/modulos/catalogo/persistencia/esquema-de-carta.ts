@@ -11,7 +11,7 @@ import {
  */
 /** Las de la carta y, por el tope de líneas de `esquema.ts`, las de las familias (0079 a 0081), que se muestran en ella. */
 export type TablasDeCarta = TablasDeFamilias & {
-  carta_publica: {
+  vidriera_publica: {
     /** El que manda la aplicación (idempotencia del alta y semilla de la dirección de cada producto). */
     id: string;
     empresa_id: string;
@@ -59,7 +59,7 @@ export type TablasDeCarta = TablasDeFamilias & {
     sucursal_id: string | null;
     oculto: boolean;
     /** 0174: «hoy no ofrecemos esto»: solo la carta pública y el QR; independiente de `oculto`. El alta de la fila manda `oculto` (obligatorio) y deja ésta en `false`. */
-    fuera_de_carta: Generated<boolean>;
+    fuera_de_vidriera: Generated<boolean>;
     actualizado_por: string | null;
     /** Lo pone la aplicación (el reloj de la composición), no `now()` de la base. */
     actualizado_en: Date;
@@ -67,12 +67,12 @@ export type TablasDeCarta = TablasDeFamilias & {
     version: Generated<number>;
   };
   /** 0212: el interruptor «Sale en la carta» de una promoción (un combo) en un local, con la sección en que sale. */
-  conjunto_en_la_carta: {
+  conjunto_en_la_vidriera: {
     empresa_id: string;
     sucursal_id: string;
     /** El combo. */
     producto_id: string;
-    seccion_de_carta_id: string;
+    seccion_de_vidriera_id: string;
     sale: boolean;
     actualizado_por: string;
     /** Lo pone la aplicación (el reloj de la composición), no `now()` de la base. */
@@ -84,7 +84,7 @@ export type TablasDeCarta = TablasDeFamilias & {
 
 export const COLUMNAS_DE_CARTA = {
   ...COLUMNAS_DE_FAMILIAS,
-  carta_publica: [
+  vidriera_publica: [
     "id",
     "empresa_id",
     "sucursal_id",
@@ -129,13 +129,13 @@ export const COLUMNAS_DE_CARTA = {
     "actualizado_en",
     "version",
     // 0174: la columna nueva va al final (un `ADD COLUMN` agrega al final de la tabla).
-    "fuera_de_carta",
+    "fuera_de_vidriera",
   ],
-  conjunto_en_la_carta: [
+  conjunto_en_la_vidriera: [
     "empresa_id",
     "sucursal_id",
     "producto_id",
-    "seccion_de_carta_id",
+    "seccion_de_vidriera_id",
     "sale",
     "actualizado_por",
     "actualizado_en",
@@ -149,36 +149,36 @@ export const COLUMNAS_DE_CARTA = {
  */
 export const ERRORES_DE_CARTA_POR_RESTRICCION: Readonly<Record<string, string>> = {
   ...ERRORES_DE_FAMILIAS_POR_RESTRICCION,
-  // carta_publica
-  carta_publica_pkey: "ID_REUTILIZADO",
-  carta_publica_empresa_id_fkey: "NO_TRADUCIDA",
-  carta_publica_creado_por_fkey: "NO_TRADUCIDA",
-  carta_publica_id_empresa_uk: "NO_TRADUCIDA",
-  carta_publica_sucursal_fkey: "SUCURSAL_NO_ENCONTRADA",
-  carta_publica_sucursal_uk: "CARTA_DE_LA_SUCURSAL_YA_EXISTE",
-  carta_publica_codigo_uk: "CODIGO_DE_CARTA_REPETIDO",
-  carta_publica_codigo_ck: "CODIGO_DE_CARTA_INVALIDO",
-  carta_publica_nombre_ck: "NOMBRE_DE_CARTA_INVALIDO",
-  carta_publica_rubro_ck: "RUBRO_DE_CARTA_INVALIDO",
-  carta_publica_lugar_ck: "LUGAR_DE_CARTA_INVALIDO",
-  carta_publica_mensaje_ck: "MENSAJE_DE_PORTADA_INVALIDO",
-  carta_publica_estado_ck: "NO_TRADUCIDA",
-  carta_publica_modelo_ck: "MODELO_DE_CARTA_INVALIDO",
-  carta_publica_cara_ck: "CARA_DE_CARTA_INVALIDA",
-  carta_publica_color_ck: "COLOR_DE_CARTA_INVALIDO",
-  carta_publica_logo_ck: "LOGO_DE_CARTA_INVALIDO",
-  carta_publica_nombre_de_direccion_ck: "NOMBRE_DE_DIRECCION_INVALIDO",
-  carta_publica_nombre_con_marca_ck: "NO_TRADUCIDA",
-  carta_publica_marca_id_fkey: "NO_TRADUCIDA",
-  carta_publica_nombre_de_direccion_uk: "NOMBRE_DE_DIRECCION_EN_USO",
-  carta_publica_portada_ck: "PORTADA_DE_CARTA_INVALIDA",
-  carta_publica_red_instagram_ck: "RED_DE_CARTA_INVALIDA",
-  carta_publica_red_whatsapp_ck: "RED_DE_CARTA_INVALIDA",
-  carta_publica_red_ubicacion_ck: "RED_DE_CARTA_INVALIDA",
-  carta_publica_red_facebook_ck: "RED_DE_CARTA_INVALIDA",
-  carta_publica_codigo_inmutable: "NO_TRADUCIDA",
-  carta_publica_sucursal_inmutable: "NO_TRADUCIDA",
-  carta_publica_identidad_inmutable: "NO_TRADUCIDA",
+  // vidriera_publica
+  vidriera_publica_pkey: "ID_REUTILIZADO",
+  vidriera_publica_empresa_id_fkey: "NO_TRADUCIDA",
+  vidriera_publica_creado_por_fkey: "NO_TRADUCIDA",
+  vidriera_publica_id_empresa_uk: "NO_TRADUCIDA",
+  vidriera_publica_sucursal_fkey: "SUCURSAL_NO_ENCONTRADA",
+  vidriera_publica_sucursal_uk: "CARTA_DE_LA_SUCURSAL_YA_EXISTE",
+  vidriera_publica_codigo_uk: "CODIGO_DE_CARTA_REPETIDO",
+  vidriera_publica_codigo_ck: "CODIGO_DE_CARTA_INVALIDO",
+  vidriera_publica_nombre_ck: "NOMBRE_DE_CARTA_INVALIDO",
+  vidriera_publica_rubro_ck: "RUBRO_DE_CARTA_INVALIDO",
+  vidriera_publica_lugar_ck: "LUGAR_DE_CARTA_INVALIDO",
+  vidriera_publica_mensaje_ck: "MENSAJE_DE_PORTADA_INVALIDO",
+  vidriera_publica_estado_ck: "NO_TRADUCIDA",
+  vidriera_publica_modelo_ck: "MODELO_DE_CARTA_INVALIDO",
+  vidriera_publica_cara_ck: "CARA_DE_CARTA_INVALIDA",
+  vidriera_publica_color_ck: "COLOR_DE_CARTA_INVALIDO",
+  vidriera_publica_logo_ck: "LOGO_DE_CARTA_INVALIDO",
+  vidriera_publica_nombre_de_direccion_ck: "NOMBRE_DE_DIRECCION_INVALIDO",
+  vidriera_publica_nombre_con_marca_ck: "NO_TRADUCIDA",
+  vidriera_publica_marca_id_fkey: "NO_TRADUCIDA",
+  vidriera_publica_nombre_de_direccion_uk: "NOMBRE_DE_DIRECCION_EN_USO",
+  vidriera_publica_portada_ck: "PORTADA_DE_CARTA_INVALIDA",
+  vidriera_publica_red_instagram_ck: "RED_DE_CARTA_INVALIDA",
+  vidriera_publica_red_whatsapp_ck: "RED_DE_CARTA_INVALIDA",
+  vidriera_publica_red_ubicacion_ck: "RED_DE_CARTA_INVALIDA",
+  vidriera_publica_red_facebook_ck: "RED_DE_CARTA_INVALIDA",
+  vidriera_publica_codigo_inmutable: "NO_TRADUCIDA",
+  vidriera_publica_sucursal_inmutable: "NO_TRADUCIDA",
+  vidriera_publica_identidad_inmutable: "NO_TRADUCIDA",
   // disponibilidad_de_producto
   disponibilidad_de_producto_empresa_id_fkey: "NO_TRADUCIDA",
   disponibilidad_de_producto_actualizado_por_fkey: "NO_TRADUCIDA",
@@ -187,13 +187,13 @@ export const ERRORES_DE_CARTA_POR_RESTRICCION: Readonly<Record<string, string>> 
   disponibilidad_de_la_empresa_uk: "NO_TRADUCIDA",
   disponibilidad_del_local_uk: "NO_TRADUCIDA",
   disponibilidad_identidad_inmutable: "NO_TRADUCIDA",
-  // conjunto_en_la_carta
-  conjunto_en_la_carta_empresa_id_fkey: "NO_TRADUCIDA",
-  conjunto_en_la_carta_actualizado_por_fkey: "NO_TRADUCIDA",
-  conjunto_en_la_carta_pkey: "NO_TRADUCIDA",
-  conjunto_en_la_carta_producto_fkey: "PRODUCTO_NO_ENCONTRADO",
-  conjunto_en_la_carta_sucursal_fkey: "SUCURSAL_NO_ENCONTRADA",
-  conjunto_en_la_carta_seccion_fkey: "SECCION_NO_ENCONTRADA",
-  conjunto_en_la_carta_solo_combos: "PRODUCTO_NO_ENCONTRADO",
-  conjunto_en_la_carta_identidad_inmutable: "NO_TRADUCIDA",
+  // conjunto_en_la_vidriera
+  conjunto_en_la_vidriera_empresa_id_fkey: "NO_TRADUCIDA",
+  conjunto_en_la_vidriera_actualizado_por_fkey: "NO_TRADUCIDA",
+  conjunto_en_la_vidriera_pkey: "NO_TRADUCIDA",
+  conjunto_en_la_vidriera_producto_fkey: "PRODUCTO_NO_ENCONTRADO",
+  conjunto_en_la_vidriera_sucursal_fkey: "SUCURSAL_NO_ENCONTRADA",
+  conjunto_en_la_vidriera_seccion_fkey: "SECCION_NO_ENCONTRADA",
+  conjunto_en_la_vidriera_solo_combos: "PRODUCTO_NO_ENCONTRADO",
+  conjunto_en_la_vidriera_identidad_inmutable: "NO_TRADUCIDA",
 };

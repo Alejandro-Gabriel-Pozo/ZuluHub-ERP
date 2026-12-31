@@ -41,14 +41,14 @@ describe.skipIf(base === null)("recorrido: vender una promoción en la mesa", ()
     const c = mundo.mundo.dueno;
     const bebidas = (
       await c.query<{ id: string }>(
-        "insert into seccion_de_carta (empresa_id, nombre, nombre_clave, orden) values ($1, 'Bebidas', 'bebidas', 1) returning id",
+        "insert into seccion_de_vidriera (empresa_id, nombre, nombre_clave, orden) values ($1, 'Bebidas', 'bebidas', 1) returning id",
         [mundo.empresa],
       )
     ).rows[0]?.id;
     const plato = async (nombre: string, seccionId: string | undefined, precio: string) => {
       const id = await productoDeBase(c, mundo.empresa, { nombre });
       if (seccionId !== undefined) {
-        await c.query("update producto set seccion_de_carta_id = $1 where id = $2", [
+        await c.query("update producto set seccion_de_vidriera_id = $1 where id = $2", [
           seccionId,
           id,
         ]);

@@ -36,7 +36,7 @@ describe.skipIf(base === null)("combos: una promoción en el salón", () => {
     p.gaseosa = await m.productoVendible(e.empresa, "1000", {
       nombre: nombreAlAzarDeProducto("Gaseosa"),
     });
-    await m.dueno.query("update producto set seccion_de_carta_id = $2 where id = $1", [
+    await m.dueno.query("update producto set seccion_de_vidriera_id = $2 where id = $1", [
       p.gaseosa,
       bebidas,
     ]);

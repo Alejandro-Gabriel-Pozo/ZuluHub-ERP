@@ -42,7 +42,7 @@ describe.skipIf(base === null)(
 
     const productoNuevo = async (nombre: string): Promise<string> => {
       const id = await productoDeBase(c.dueno, en.e.empresa, { nombre });
-      await c.dueno.query("update producto set seccion_de_carta_id = $2 where id = $1", [
+      await c.dueno.query("update producto set seccion_de_vidriera_id = $2 where id = $1", [
         id,
         en.secciones.postres,
       ]);
@@ -118,7 +118,7 @@ describe.skipIf(base === null)(
       const producto = await productoNuevo(`Postre fuera ${CASOS.indexOf(caso) + 1}`);
       for (const f of caso.filas) {
         await c.dueno.query(
-          "insert into disponibilidad_de_producto (empresa_id, producto_id, sucursal_id, oculto, fuera_de_carta, actualizado_en) values ($1, $2, $3, $4, $5, now())",
+          "insert into disponibilidad_de_producto (empresa_id, producto_id, sucursal_id, oculto, fuera_de_vidriera, actualizado_en) values ($1, $2, $3, $4, $5, now())",
           [en.e.empresa, producto, sucursalDe(f.en), f.oculto, f.fuera],
         );
       }
@@ -163,8 +163,8 @@ describe.skipIf(base === null)(
     };
     const fila = async (producto: string, sucursal: string | null = null) =>
       (
-        await dueno.query<{ oculto: boolean; fuera_de_carta: boolean }>(
-          "select oculto, fuera_de_carta from disponibilidad_de_producto where producto_id = $1 and sucursal_id is not distinct from $2",
+        await dueno.query<{ oculto: boolean; fuera_de_vidriera: boolean }>(
+          "select oculto, fuera_de_vidriera from disponibilidad_de_producto where producto_id = $1 and sucursal_id is not distinct from $2",
           [producto, sucursal],
         )
       ).rows;
@@ -209,14 +209,14 @@ describe.skipIf(base === null)(
         const leidas = await otro.query<{
           producto_id: string;
           oculto: boolean;
-          fuera_de_carta: boolean;
+          fuera_de_vidriera: boolean;
         }>(
-          "select producto_id, oculto, fuera_de_carta from disponibilidad_de_producto where empresa_id = $1",
+          "select producto_id, oculto, fuera_de_vidriera from disponibilidad_de_producto where empresa_id = $1",
           [e],
         );
         const porProducto = new Map(leidas.rows.map((r) => [r.producto_id, r]));
-        expect(porProducto.get(oculto)).toMatchObject({ oculto: true, fuera_de_carta: false });
-        expect(porProducto.get(visible)).toMatchObject({ oculto: false, fuera_de_carta: false });
+        expect(porProducto.get(oculto)).toMatchObject({ oculto: true, fuera_de_vidriera: false });
+        expect(porProducto.get(visible)).toMatchObject({ oculto: false, fuera_de_vidriera: false });
       } finally {
         await ent.cerrar();
         await otro.end();
@@ -228,11 +228,11 @@ describe.skipIf(base === null)(
       const p = await productoDeBase(dueno, empresa, { nombre: "Independiente" });
       expect(
         await intentar(
-          "insert into disponibilidad_de_producto (empresa_id, producto_id, sucursal_id, oculto, fuera_de_carta, actualizado_en) values ($1, $2, null, false, true, now())",
+          "insert into disponibilidad_de_producto (empresa_id, producto_id, sucursal_id, oculto, fuera_de_vidriera, actualizado_en) values ($1, $2, null, false, true, now())",
           [empresa, p],
         ),
       ).toBe(1);
-      expect(await fila(p)).toEqual([{ oculto: false, fuera_de_carta: true }]);
+      expect(await fila(p)).toEqual([{ oculto: false, fuera_de_vidriera: true }]);
       // Ocultar (la marca de 0043) sobre la misma fila: toca solo `oculto`.
       expect(
         await intentar(
@@ -240,15 +240,15 @@ describe.skipIf(base === null)(
           [p],
         ),
       ).toBe(1);
-      expect(await fila(p)).toEqual([{ oculto: true, fuera_de_carta: true }]);
-      // Volver a ofrecer: toca solo `fuera_de_carta`.
+      expect(await fila(p)).toEqual([{ oculto: true, fuera_de_vidriera: true }]);
+      // Volver a ofrecer: toca solo `fuera_de_vidriera`.
       expect(
         await intentar(
-          "update disponibilidad_de_producto set fuera_de_carta = false where producto_id = $1",
+          "update disponibilidad_de_producto set fuera_de_vidriera = false where producto_id = $1",
           [p],
         ),
       ).toBe(1);
-      expect(await fila(p)).toEqual([{ oculto: true, fuera_de_carta: false }]);
+      expect(await fila(p)).toEqual([{ oculto: true, fuera_de_vidriera: false }]);
       // El código anterior (que no manda la columna nueva) sigue andando: queda en false.
       const q = await productoDeBase(dueno, empresa, { nombre: "Sin la columna" });
       expect(
@@ -257,12 +257,12 @@ describe.skipIf(base === null)(
           [empresa, q],
         ),
       ).toBe(1);
-      expect(await fila(q)).toEqual([{ oculto: true, fuera_de_carta: false }]);
+      expect(await fila(q)).toEqual([{ oculto: true, fuera_de_vidriera: false }]);
       // Sin `oculto` el alta falla (NOT NULL, sin valor por defecto): la fila nueva tiene que mandarlo.
       const r = await productoDeBase(dueno, empresa, { nombre: "Sin oculto" });
       expect(
         await intentar(
-          "insert into disponibilidad_de_producto (empresa_id, producto_id, sucursal_id, fuera_de_carta, actualizado_en) values ($1, $2, null, true, now())",
+          "insert into disponibilidad_de_producto (empresa_id, producto_id, sucursal_id, fuera_de_vidriera, actualizado_en) values ($1, $2, null, true, now())",
           [empresa, r],
         ),
       ).toMatch(/^23502/);
@@ -270,11 +270,11 @@ describe.skipIf(base === null)(
 
     it("el rol público lee la columna y no la escribe; la aplicación la escribe", async () => {
       const r = await dueno.query<{ s: boolean; u: boolean; i: boolean; au: boolean; ai: boolean }>(
-        `select has_column_privilege('pedernal_publico', 'public.disponibilidad_de_producto', 'fuera_de_carta', 'SELECT') as s,
-              has_column_privilege('pedernal_publico', 'public.disponibilidad_de_producto', 'fuera_de_carta', 'UPDATE') as u,
-              has_column_privilege('pedernal_publico', 'public.disponibilidad_de_producto', 'fuera_de_carta', 'INSERT') as i,
-              has_column_privilege('pedernal_app', 'public.disponibilidad_de_producto', 'fuera_de_carta', 'UPDATE') as au,
-              has_column_privilege('pedernal_app', 'public.disponibilidad_de_producto', 'fuera_de_carta', 'INSERT') as ai`,
+        `select has_column_privilege('pedernal_publico', 'public.disponibilidad_de_producto', 'fuera_de_vidriera', 'SELECT') as s,
+              has_column_privilege('pedernal_publico', 'public.disponibilidad_de_producto', 'fuera_de_vidriera', 'UPDATE') as u,
+              has_column_privilege('pedernal_publico', 'public.disponibilidad_de_producto', 'fuera_de_vidriera', 'INSERT') as i,
+              has_column_privilege('pedernal_app', 'public.disponibilidad_de_producto', 'fuera_de_vidriera', 'UPDATE') as au,
+              has_column_privilege('pedernal_app', 'public.disponibilidad_de_producto', 'fuera_de_vidriera', 'INSERT') as ai`,
       );
       expect(r.rows[0]).toEqual({ s: true, u: false, i: false, au: true, ai: true });
     });
@@ -282,13 +282,13 @@ describe.skipIf(base === null)(
     it("la reversión FRENA si hay productos fuera de la carta y no cambia nada", async () => {
       const p = await productoDeBase(dueno, empresa, { nombre: "Fuera" });
       await dueno.query(
-        "insert into disponibilidad_de_producto (empresa_id, producto_id, sucursal_id, oculto, fuera_de_carta, actualizado_en) values ($1, $2, null, false, true, now())",
+        "insert into disponibilidad_de_producto (empresa_id, producto_id, sucursal_id, oculto, fuera_de_vidriera, actualizado_en) values ($1, $2, null, false, true, now())",
         [empresa, p],
       );
       await expect(corrida(dueno, sql.reversion)).rejects.toThrow(
         /productos fuera de la carta: no se revierte/,
       );
-      expect(await fila(p)).toEqual([{ oculto: false, fuera_de_carta: true }]);
+      expect(await fila(p)).toEqual([{ oculto: false, fuera_de_vidriera: true }]);
     });
 
     it("sin productos fuera de la carta la reversión deshace todo (columna, privilegios y política), se repite con aviso y se vuelve a aplicar; aplicarla dos veces se frena", async () => {
@@ -298,7 +298,7 @@ describe.skipIf(base === null)(
       const columna = async () =>
         (
           await otro.query(
-            "select 1 from information_schema.columns where table_name = 'disponibilidad_de_producto' and column_name = 'fuera_de_carta'",
+            "select 1 from information_schema.columns where table_name = 'disponibilidad_de_producto' and column_name = 'fuera_de_vidriera'",
           )
         ).rowCount;
       const politica = async () =>
@@ -309,17 +309,17 @@ describe.skipIf(base === null)(
         ).rows[0]?.qual ?? "";
       try {
         expect(await columna()).toBe(1);
-        expect(await politica()).toContain("fuera_de_carta");
+        expect(await politica()).toContain("fuera_de_vidriera");
         await corrida(otro, sql.reversion);
         expect(await columna()).toBe(0);
-        expect(await politica()).not.toContain("fuera_de_carta");
+        expect(await politica()).not.toContain("fuera_de_vidriera");
         expect(
           (await otro.query("select 1 from migracion where nombre = $1", [NOMBRE])).rowCount,
         ).toBe(0);
         await expect(corrida(otro, sql.reversion)).rejects.toThrow(/0174 no está aplicada/);
         await corrida(otro, sql.migracion);
         expect(await columna()).toBe(1);
-        expect(await politica()).toContain("fuera_de_carta");
+        expect(await politica()).toContain("fuera_de_vidriera");
         await expect(corrida(otro, sql.migracion)).rejects.toThrow(/la columna ya existe/);
       } finally {
         await otro.end();

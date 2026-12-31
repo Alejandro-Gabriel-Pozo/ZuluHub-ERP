@@ -147,11 +147,11 @@ describe.skipIf(base === null)("alta de un producto de la web", () => {
       empresa_id: x.empresa,
       nombre: "Milanesa",
       nombre_de_cocina: "MILA",
-      descripcion_en_carta: null,
+      descripcion_en_vidriera: null,
       codigo: "MIL-1",
       codigo_de_barras: "12345678",
       alicuota_iva: "10.5",
-      seccion_de_carta_id: seccionId,
+      seccion_de_vidriera_id: seccionId,
       clase_de_uso: "VENDIBLE",
       unidad_base_id: "UNIDAD",
       unidad_de_venta_id: "UNIDAD",
@@ -188,7 +188,7 @@ describe.skipIf(base === null)("alta de un producto de la web", () => {
       empresa_id: e.empresa,
       unidad_base_id: "KILOGRAMO",
       unidad_de_venta_id: "KILOGRAMO",
-      descripcion_en_carta: null,
+      descripcion_en_vidriera: null,
       falta_completar: false,
     });
     expect(Number((await fila(p.claveDeCreacion))?.["paso_minimo"])).toBe(1);

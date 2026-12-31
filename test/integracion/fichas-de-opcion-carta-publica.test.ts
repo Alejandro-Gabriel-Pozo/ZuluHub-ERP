@@ -178,7 +178,7 @@ describe.skipIf(base === null)("fichas de opción: la carta pública (0126)", ()
       expect(guiaDeLaCarta(await productosDe(a)).grupos).toHaveLength(1);
       // Se oculta el grupo de la carta: sale de la carta y de la guía (la guía es lo marcado Y visible).
       await c.dueno.query(
-        "update grupo_de_elecciones set se_muestra_en_carta = false where id = $1",
+        "update grupo_de_elecciones set se_muestra_en_vidriera = false where id = $1",
         [await grupoDe(a, "Guarnición")],
       );
       expect(guiaDeLaCarta(await productosDe(a))).toEqual({ grupos: [] });

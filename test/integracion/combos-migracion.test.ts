@@ -66,13 +66,13 @@ describe.skipIf(base === null)("migración 0181: combos (SQL directo)", () => {
   const seccion = async (empresa: string, nombre: string): Promise<string> => {
     const id = randomUUID();
     await dueno.query(
-      "insert into seccion_de_carta (id, empresa_id, nombre, nombre_clave, orden) values ($1, $2, $3, $4, 0)",
+      "insert into seccion_de_vidriera (id, empresa_id, nombre, nombre_clave, orden) values ($1, $2, $3, $4, 0)",
       [id, empresa, nombre, nombre.toLowerCase()],
     );
     return id;
   };
   const enSeccion = (producto: string, s: string) =>
-    dueno.query("update producto set seccion_de_carta_id = $2 where id = $1", [producto, s]);
+    dueno.query("update producto set seccion_de_vidriera_id = $2 where id = $1", [producto, s]);
   const opcionEn = async (
     producto: string,
     clase: "VARIANTE" | "INCLUIDA" | "ADICIONAL",
@@ -180,7 +180,7 @@ describe.skipIf(base === null)("migración 0181: combos (SQL directo)", () => {
     }> = {},
   ) =>
     s.intentar(
-      `insert into componente_de_conjunto (empresa_id, version_id, posicion, tipo, cantidad, producto_id, variante_opcion_id, seccion_de_carta_id, candidatos)
+      `insert into componente_de_conjunto (empresa_id, version_id, posicion, tipo, cantidad, producto_id, variante_opcion_id, seccion_de_vidriera_id, candidatos)
        values ($1, $2, $3, 'FIJO', $4, $5, $6, $7, 0)`,
       [
         m.empresa,
@@ -199,7 +199,7 @@ describe.skipIf(base === null)("migración 0181: combos (SQL directo)", () => {
     d: Partial<{ seccion: string; cantidad: number; candidatos: number }> = {},
   ) =>
     s.intentar(
-      `insert into componente_de_conjunto (empresa_id, version_id, posicion, tipo, cantidad, seccion_de_carta_id, candidatos)
+      `insert into componente_de_conjunto (empresa_id, version_id, posicion, tipo, cantidad, seccion_de_vidriera_id, candidatos)
        values ($1, $2, $3, 'ELECCION_EN_SECCION', $4, $5, $6)`,
       [m.empresa, v, posicion, d.cantidad ?? 2, d.seccion ?? p.bebidas, d.candidatos ?? 0],
     );
@@ -398,7 +398,7 @@ describe.skipIf(base === null)("migración 0181: combos (SQL directo)", () => {
         await intento("update producto set clase_de_uso = 'CONJUNTO' where id = $1", [p.gaseosa]),
       ).toBe("producto_clase_de_uso_inmutable");
       expect(
-        await intento("update producto set seccion_de_carta_id = $2 where id = $1", [
+        await intento("update producto set seccion_de_vidriera_id = $2 where id = $1", [
           p.combo,
           p.bebidas,
         ]),

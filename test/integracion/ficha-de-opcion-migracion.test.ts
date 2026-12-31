@@ -380,7 +380,7 @@ describe.skipIf(base === null)("migración 0126: ficha de opción", () => {
       expect(sucursal).toBeDefined();
       const codigo = randomUUID().replace(/-/g, "") + "ab";
       await dueno.query(
-        "insert into carta_publica (id, empresa_id, sucursal_id, codigo, nombre, estado) values ($1, $2, $3, $4, 'Carta', 'EN_LINEA')",
+        "insert into vidriera_publica (id, empresa_id, sucursal_id, codigo, nombre, estado) values ($1, $2, $3, $4, 'Carta', 'EN_LINEA')",
         [randomUUID(), empresa, sucursal, codigo],
       );
       const s = await SesionDePrueba.abrir(propia.base, "pedernal_publico", null);
@@ -410,7 +410,7 @@ describe.skipIf(base === null)("migración 0126: ficha de opción", () => {
       ).rows[0]?.id;
       const codigo = randomUUID().replace(/-/g, "") + "cd";
       await dueno.query(
-        "insert into carta_publica (id, empresa_id, sucursal_id, codigo, nombre, estado) values ($1, $2, $3, $4, 'Carta', 'EN_LINEA')",
+        "insert into vidriera_publica (id, empresa_id, sucursal_id, codigo, nombre, estado) values ($1, $2, $3, $4, 'Carta', 'EN_LINEA')",
         [randomUUID(), propiaA, sucursal, codigo],
       );
       const leer = async (ajustes: readonly (readonly [string, string])[]) => {

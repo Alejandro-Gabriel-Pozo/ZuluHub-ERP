@@ -128,11 +128,13 @@ const aFamilia = (f: FilaDeFamilia): Familia => ({
   id: f.id,
   nombre: f.nombre,
   nombreClave: f.nombre_clave,
-  agruparEnCarta: f.agrupar_en_carta,
+  agruparEnCarta: f.agrupar_en_vidriera,
   agruparEnPos: f.agrupar_en_pos,
   activa: f.activa,
   // Un valor que no es de la lista (no debería llegar: lo impide el CHECK) se lee como «sin elegir»: la carta no se rompe.
-  formaEnLaCarta: esFormaDeLaFamiliaEnLaCarta(f.forma_en_la_carta) ? f.forma_en_la_carta : null,
+  formaEnLaCarta: esFormaDeLaFamiliaEnLaCarta(f.forma_en_la_vidriera)
+    ? f.forma_en_la_vidriera
+    : null,
   mayorPrecioPrimero: f.mayor_precio_primero,
   version: f.version,
 });
@@ -197,10 +199,10 @@ export function crearRepositorioDeFamilias(db: Kysely<CatalogoDb>): RepositorioD
         .set({
           nombre: cambios.nombre,
           nombre_clave: cambios.nombreClave,
-          agrupar_en_carta: cambios.agruparEnCarta,
+          agrupar_en_vidriera: cambios.agruparEnCarta,
           agrupar_en_pos: cambios.agruparEnPos,
           activa: cambios.activa,
-          forma_en_la_carta: cambios.formaEnLaCarta,
+          forma_en_la_vidriera: cambios.formaEnLaCarta,
           mayor_precio_primero: cambios.mayorPrecioPrimero,
         })
         .where("empresa_id", "=", empresa)

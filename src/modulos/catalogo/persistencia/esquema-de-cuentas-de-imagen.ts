@@ -63,9 +63,9 @@ export const ERRORES_DE_CUENTAS_DE_IMAGEN_POR_RESTRICCION: Readonly<Record<strin
   cuenta_de_imagen_tope: "CUENTA_DE_IMAGEN_TOPE",
   cuenta_de_imagen_inmutable: "NO_TRADUCIDA",
   cuenta_de_imagen_transicion_invalida: "NO_TRADUCIDA",
-  // Lo que lanza el disparador de `carta_publica` cuando el logo es de una cuenta que la empresa no declaró (o retiró).
-  carta_publica_logo_cuenta_declarada: "LOGO_DE_CARTA_CUENTA_NO_DECLARADA",
-  carta_publica_portada_cuenta_declarada: "PORTADA_DE_CARTA_CUENTA_NO_DECLARADA",
+  // Lo que lanza el disparador de `vidriera_publica` cuando el logo es de una cuenta que la empresa no declaró (o retiró).
+  vidriera_publica_logo_cuenta_declarada: "LOGO_DE_CARTA_CUENTA_NO_DECLARADA",
+  vidriera_publica_portada_cuenta_declarada: "PORTADA_DE_CARTA_CUENTA_NO_DECLARADA",
   // Lo que lanza el disparador de `producto` (0179) cuando la foto es de una cuenta que la empresa no declaró (o retiró); `exigirCuentaDelLogo` ya lo evita antes de escribir.
   producto_foto_cuenta_declarada: "FOTO_DE_PRODUCTO_CUENTA_NO_DECLARADA",
 };

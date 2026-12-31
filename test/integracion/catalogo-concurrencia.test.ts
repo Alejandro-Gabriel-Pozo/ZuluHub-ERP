@@ -574,7 +574,7 @@ describe.skipIf(base === null)("catálogo: concurrencia de los casos de uso", ()
       ).toBe(true);
       expect([s1, s2].filter((r) => r.ok && r.valor.yaExistia)).toHaveLength(1);
       expect(
-        await c.contar("select count(*) as n from seccion_de_carta where id = $1", [seccionId]),
+        await c.contar("select count(*) as n from seccion_de_vidriera where id = $1", [seccionId]),
       ).toBe(1);
 
       const origen = await crear();

@@ -95,7 +95,7 @@ describe("el catálogo comercial de módulos", () => {
         requiere: ["administracion"],
         usaSiExiste: [],
         datosRequeridos: [],
-        implementadoPor: ["modulos/catalogo", "modulos/carta"],
+        implementadoPor: ["modulos/catalogo", "modulos/vidriera"],
         acciones: {
           "productos.ver": { capacidad: null, efecto: "LECTURA" },
           "productos.crear": { capacidad: null, efecto: "CREA_AMPLIA" },
@@ -113,7 +113,7 @@ describe("el catálogo comercial de módulos", () => {
         requiere: ["catalogo"],
         usaSiExiste: [],
         datosRequeridos: [],
-        implementadoPor: ["modulos/catalogo", "modulos/carta"],
+        implementadoPor: ["modulos/catalogo", "modulos/vidriera"],
         acciones: {
           "vidrieras.ver": { capacidad: null, efecto: "LECTURA" },
           "vidrieras.marcar_disponibilidad": { capacidad: null, efecto: "CREA_AMPLIA" },
@@ -507,8 +507,8 @@ describe("el catálogo comercial de módulos", () => {
       (m) => CATALOGO_DE_MODULOS[m as "catalogo" | "vidriera" | "stock"].implementadoPor,
     );
     expect(carpetas).toEqual([
-      ["modulos/catalogo", "modulos/carta"],
-      ["modulos/catalogo", "modulos/carta"],
+      ["modulos/catalogo", "modulos/vidriera"],
+      ["modulos/catalogo", "modulos/vidriera"],
       ["modulos/stock"],
     ]);
   });

@@ -72,7 +72,7 @@ describe.skipIf(base === null)(
       (
         await sql(
           `select nombre_de_direccion, marca_id::text as marca_id, portada_cuenta, portada_id_publico, red_instagram, red_whatsapp, red_ubicacion, red_facebook, version::text as version
-           from carta_publica where id = $1`,
+           from vidriera_publica where id = $1`,
           [id],
         )
       )[0];
@@ -203,20 +203,22 @@ describe.skipIf(base === null)(
         const mundo = await crearMundoDeMarca(c.dueno, { marca: principal });
         const id = randomUUID();
         await sql(
-          `insert into carta_publica (id, empresa_id, sucursal_id, codigo, nombre, estado, marca_id) values ($1, $2, $3, $4, 'Casa', 'EN_LINEA', $5)`,
+          `insert into vidriera_publica (id, empresa_id, sucursal_id, codigo, nombre, estado, marca_id) values ($1, $2, $3, $4, 'Casa', 'EN_LINEA', $5)`,
           [id, mundo.empresa, mundo.sucursal, `c${randomUUID().replaceAll("-", "")}`, otra],
         );
         expect((await fila(id))?.marca_id).toBe(principal);
-        await sql("update carta_publica set marca_id = $2 where id = $1", [id, otra]);
+        await sql("update vidriera_publica set marca_id = $2 where id = $1", [id, otra]);
         expect((await fila(id))?.marca_id).toBe(principal);
         // Con nombre, la marca es la de la empresa; una carta sin marca no puede tener nombre (la restricción lo cubre aun si el disparador faltara).
-        await sql("update carta_publica set nombre_de_direccion = 'mi-casa' where id = $1", [id]);
+        await sql("update vidriera_publica set nombre_de_direccion = 'mi-casa' where id = $1", [
+          id,
+        ]);
         expect(await fila(id)).toMatchObject({
           nombre_de_direccion: "mi-casa",
           marca_id: principal,
         });
         const defs = await sql(
-          `select conname from pg_constraint where conrelid = 'carta_publica'::regclass and conname = 'carta_publica_nombre_con_marca_ck'`,
+          `select conname from pg_constraint where conrelid = 'vidriera_publica'::regclass and conname = 'vidriera_publica_nombre_con_marca_ck'`,
         );
         expect(defs).toHaveLength(1);
       });
@@ -231,28 +233,28 @@ describe.skipIf(base === null)(
         const cartaUna = await cartaDeBase(c.dueno, una.empresa, una.sucursal);
         const cartaDos = await cartaDeBase(c.dueno, dos.empresa, dos.sucursal);
         const cartaAjena = await cartaDeBase(c.dueno, ajena.empresa, ajena.sucursal);
-        await sql("update carta_publica set nombre_de_direccion = $2 where id = $1", [
+        await sql("update vidriera_publica set nombre_de_direccion = $2 where id = $1", [
           cartaUna.id,
           nombre,
         ]);
         await expect(
-          c.dueno.query("update carta_publica set nombre_de_direccion = $2 where id = $1", [
+          c.dueno.query("update vidriera_publica set nombre_de_direccion = $2 where id = $1", [
             cartaDos.id,
             nombre,
           ]),
         ).rejects.toMatchObject({
           code: "23505",
-          constraint: "carta_publica_nombre_de_direccion_uk",
+          constraint: "vidriera_publica_nombre_de_direccion_uk",
         });
-        await sql("update carta_publica set nombre_de_direccion = $2 where id = $1", [
+        await sql("update vidriera_publica set nombre_de_direccion = $2 where id = $1", [
           cartaAjena.id,
           nombre,
         ]);
         // Quitar el nombre libera la dirección.
-        await sql("update carta_publica set nombre_de_direccion = null where id = $1", [
+        await sql("update vidriera_publica set nombre_de_direccion = null where id = $1", [
           cartaUna.id,
         ]);
-        await sql("update carta_publica set nombre_de_direccion = $2 where id = $1", [
+        await sql("update vidriera_publica set nombre_de_direccion = $2 where id = $1", [
           cartaDos.id,
           nombre,
         ]);
@@ -263,31 +265,34 @@ describe.skipIf(base === null)(
         const mundo = await crearMundoDeMarca(c.dueno, { marca: await marcaPrincipal(c.dueno) });
         const { id } = await cartaDeBase(c.dueno, mundo.empresa, mundo.sucursal);
         const malos: [string, unknown[], string][] = [
-          ["nombre_de_direccion = $2", ["Portal"], "carta_publica_nombre_de_direccion_ck"],
-          ["nombre_de_direccion = $2", ["portal"], "carta_publica_nombre_de_direccion_ck"],
-          ["nombre_de_direccion = $2", ["ab"], "carta_publica_nombre_de_direccion_ck"],
-          ["nombre_de_direccion = $2", ["x".repeat(22)], "carta_publica_nombre_de_direccion_ck"],
-          ["nombre_de_direccion = $2", ["mi_hotel"], "carta_publica_nombre_de_direccion_ck"],
-          ["portada_proveedor = $2", ["CLOUDINARY"], "carta_publica_portada_ck"],
+          ["nombre_de_direccion = $2", ["Portal"], "vidriera_publica_nombre_de_direccion_ck"],
+          ["nombre_de_direccion = $2", ["portal"], "vidriera_publica_nombre_de_direccion_ck"],
+          ["nombre_de_direccion = $2", ["ab"], "vidriera_publica_nombre_de_direccion_ck"],
+          ["nombre_de_direccion = $2", ["x".repeat(22)], "vidriera_publica_nombre_de_direccion_ck"],
+          ["nombre_de_direccion = $2", ["mi_hotel"], "vidriera_publica_nombre_de_direccion_ck"],
+          ["portada_proveedor = $2", ["CLOUDINARY"], "vidriera_publica_portada_ck"],
           // Con sólo la cuenta, el disparador de las cuentas declaradas frena antes que la restricción de las cinco partes.
-          ["portada_cuenta = $2", ["mi-cuenta_1"], "carta_publica_portada_cuenta_declarada"],
-          ["red_instagram = $2", ["https://evil.com/mi"], "carta_publica_red_instagram_ck"],
-          ["red_whatsapp = $2", ["+54 299"], "carta_publica_red_whatsapp_ck"],
+          ["portada_cuenta = $2", ["mi-cuenta_1"], "vidriera_publica_portada_cuenta_declarada"],
+          ["red_instagram = $2", ["https://evil.com/mi"], "vidriera_publica_red_instagram_ck"],
+          ["red_whatsapp = $2", ["+54 299"], "vidriera_publica_red_whatsapp_ck"],
           [
             "red_ubicacion = $2",
             ["https://google.com.evil.com/maps"],
-            "carta_publica_red_ubicacion_ck",
+            "vidriera_publica_red_ubicacion_ck",
           ],
-          ["red_facebook = $2", ["http://facebook.com/mi"], "carta_publica_red_facebook_ck"],
+          ["red_facebook = $2", ["http://facebook.com/mi"], "vidriera_publica_red_facebook_ck"],
         ];
         for (const [asignacion, valores, restriccion] of malos)
           await expect(
-            c.dueno.query(`update carta_publica set ${asignacion} where id = $1`, [id, ...valores]),
+            c.dueno.query(`update vidriera_publica set ${asignacion} where id = $1`, [
+              id,
+              ...valores,
+            ]),
             asignacion + JSON.stringify(valores),
           ).rejects.toMatchObject({ code: "23514", constraint: restriccion });
         // Lo bueno entra.
         await sql(
-          `update carta_publica set red_instagram = $2, red_whatsapp = $3, red_ubicacion = $4, red_facebook = $5 where id = $1`,
+          `update vidriera_publica set red_instagram = $2, red_whatsapp = $3, red_ubicacion = $4, red_facebook = $5 where id = $1`,
           [id, REDES.instagram, REDES.whatsapp, REDES.ubicacion, REDES.facebook],
         );
         expect(await fila(id)).toMatchObject({ red_whatsapp: REDES.whatsapp });
@@ -379,7 +384,7 @@ describe.skipIf(base === null)(
         );
         expect(directo).toMatchObject({
           ok: false,
-          error: { tipo: "Check", restriccion: "carta_publica_portada_cuenta_declarada" },
+          error: { tipo: "Check", restriccion: "vidriera_publica_portada_cuenta_declarada" },
         });
         expect((await fila(creada.cartaId))?.portada_cuenta).toBe(PORTADA.cuenta);
       });
@@ -408,7 +413,7 @@ describe.skipIf(base === null)(
             JSON.stringify(extra),
           ).toEqual({ ok: false, error });
         expect(
-          (await sql("select 1 from carta_publica where empresa_id = $1", [e.empresa])).length,
+          (await sql("select 1 from vidriera_publica where empresa_id = $1", [e.empresa])).length,
         ).toBe(0);
         expect((await c.auditoria(e.empresa, "CARTA_PUBLICA_CREADA")).length).toBe(0);
       });
@@ -417,9 +422,9 @@ describe.skipIf(base === null)(
         const e = await c.escenario();
         const pedido = nueva(e, { nombreDeDireccion: nombreAlAzar(), redes: REDES });
         expect((await c.casos.guardarCartaPublica(e.operador, pedido)).ok).toBe(false);
-        expect((await sql("select 1 from carta_publica where id = $1", [pedido.id])).length).toBe(
-          0,
-        );
+        expect(
+          (await sql("select 1 from vidriera_publica where id = $1", [pedido.id])).length,
+        ).toBe(0);
       });
 
       it("un nombre que ya tiene OTRA empresa de la misma marca se rechaza y no escribe nada; liberado, se puede tomar", async () => {
@@ -433,7 +438,9 @@ describe.skipIf(base === null)(
           ok: false,
           error: "NOMBRE_DE_DIRECCION_EN_USO",
         });
-        expect((await sql("select 1 from carta_publica where id = $1", [de_b.id])).length).toBe(0);
+        expect((await sql("select 1 from vidriera_publica where id = $1", [de_b.id])).length).toBe(
+          0,
+        );
         expect((await c.auditoria(b.empresa, "CARTA_PUBLICA_CREADA")).length).toBe(0);
         valorDe(
           await c.casos.guardarCartaPublica(a.gerente, {
@@ -474,7 +481,7 @@ describe.skipIf(base === null)(
             `ronda ${ronda}`,
           ).toHaveLength(1);
           const dueños = await sql(
-            "select count(*)::int as n from carta_publica where nombre_de_direccion = $1",
+            "select count(*)::int as n from vidriera_publica where nombre_de_direccion = $1",
             [nombre],
           );
           expect(dueños[0]?.n, `ronda ${ronda}`).toBe(1);
@@ -502,7 +509,7 @@ describe.skipIf(base === null)(
         const { vidriera, publicas } = adaptadorReal(c);
         try {
           const nombre = nombreAlAzar();
-          await sql("update carta_publica set nombre_de_direccion = $2 where id = $1", [
+          await sql("update vidriera_publica set nombre_de_direccion = $2 where id = $1", [
             en.carta1.id,
             nombre,
           ]);
@@ -539,7 +546,7 @@ describe.skipIf(base === null)(
             "-x-",
             "x".repeat(22),
             "mi hotel",
-            "'; drop table carta_publica; --",
+            "'; drop table vidriera_publica; --",
             en.carta1.codigo,
           ])
             expect(
@@ -547,16 +554,18 @@ describe.skipIf(base === null)(
               JSON.stringify(malo),
             ).toBeNull();
           // Fuera de línea: la misma respuesta que un nombre inexistente.
-          await sql("update carta_publica set estado = 'FUERA_DE_LINEA' where id = $1", [
+          await sql("update vidriera_publica set estado = 'FUERA_DE_LINEA' where id = $1", [
             en.carta1.id,
           ]);
           expect(await vidriera.codigoDeLaDireccion(deLaMarca(MARCA_DEL_HOST), nombre)).toBeNull();
-          await sql("update carta_publica set estado = 'EN_LINEA' where id = $1", [en.carta1.id]);
+          await sql("update vidriera_publica set estado = 'EN_LINEA' where id = $1", [
+            en.carta1.id,
+          ]);
           expect(await vidriera.codigoDeLaDireccion(deLaMarca(MARCA_DEL_HOST), nombre)).toBe(
             en.carta1.codigo,
           );
           // Quitado el nombre, deja de resolverse (y el código sigue andando).
-          await sql("update carta_publica set nombre_de_direccion = null where id = $1", [
+          await sql("update vidriera_publica set nombre_de_direccion = null where id = $1", [
             en.carta1.id,
           ]);
           expect(await vidriera.codigoDeLaDireccion(deLaMarca(MARCA_DEL_HOST), nombre)).toBeNull();
@@ -576,14 +585,14 @@ describe.skipIf(base === null)(
             await vidriera.porCodigo(host, en.carta1.codigo);
           expect((await leer())?.nombreDeDireccion).toBeNull();
           const primero = nombreAlAzar();
-          await sql("update carta_publica set nombre_de_direccion = $2 where id = $1", [
+          await sql("update vidriera_publica set nombre_de_direccion = $2 where id = $1", [
             en.carta1.id,
             primero,
           ]);
           expect((await leer())?.nombreDeDireccion).toBe(primero);
           // Reemplazado: el de ahora.
           const segundo = nombreAlAzar();
-          await sql("update carta_publica set nombre_de_direccion = $2 where id = $1", [
+          await sql("update vidriera_publica set nombre_de_direccion = $2 where id = $1", [
             en.carta1.id,
             segundo,
           ]);
@@ -593,7 +602,7 @@ describe.skipIf(base === null)(
           expect(await leer(deLaEmpresa(MARCA_DEL_HOST, otra.empresa))).toBeNull();
           expect(await leer(deLaMarca(await crearMarca(c.dueno)))).toBeNull();
           // Quitado: vuelve a null (y la carta sigue andando por código).
-          await sql("update carta_publica set nombre_de_direccion = null where id = $1", [
+          await sql("update vidriera_publica set nombre_de_direccion = null where id = $1", [
             en.carta1.id,
           ]);
           const sinNombre = await leer();
@@ -606,7 +615,7 @@ describe.skipIf(base === null)(
 
       it("el rol público sin las variables no ve ninguna carta por nombre (cierra), y sus variables no quedan puestas para la siguiente transacción", async () => {
         const en = await montarEnsayo(c);
-        await sql("update carta_publica set nombre_de_direccion = $2 where id = $1", [
+        await sql("update vidriera_publica set nombre_de_direccion = $2 where id = $1", [
           en.carta1.id,
           nombreAlAzar(),
         ]);
@@ -614,12 +623,12 @@ describe.skipIf(base === null)(
         await publico.connect();
         try {
           await publico.query("begin read only");
-          expect((await publico.query("select id from carta_publica")).rowCount).toBe(0);
+          expect((await publico.query("select id from vidriera_publica")).rowCount).toBe(0);
           // Con el nombre pero sin la marca (o con una marca que no es): nada.
           await publico.query("select set_config('app.nombre_de_carta', 'cualquiera', true)");
-          expect((await publico.query("select id from carta_publica")).rowCount).toBe(0);
+          expect((await publico.query("select id from vidriera_publica")).rowCount).toBe(0);
           await publico.query("select set_config('app.marca_del_host', $1, true)", [randomUUID()]);
-          expect((await publico.query("select id from carta_publica")).rowCount).toBe(0);
+          expect((await publico.query("select id from vidriera_publica")).rowCount).toBe(0);
           await publico.query("commit");
           // La misma conexión, otra transacción: las variables locales no sobrevivieron.
           await publico.query("begin read only");
@@ -646,7 +655,7 @@ describe.skipIf(base === null)(
           expect(sinNada?.redes).toEqual(SIN_REDES);
           await cuentaDeImagenDeBase(c.dueno, en.e.empresa, en.e.personaDelGerente, PORTADA.cuenta);
           await sql(
-            `update carta_publica set portada_proveedor = 'CLOUDINARY', portada_cuenta = $2, portada_id_publico = $3, portada_version = $4, portada_extension = $5,
+            `update vidriera_publica set portada_proveedor = 'CLOUDINARY', portada_cuenta = $2, portada_id_publico = $3, portada_version = $4, portada_extension = $5,
                   red_instagram = $6, red_whatsapp = $7, red_ubicacion = $8, red_facebook = $9 where id = $1`,
             [
               en.carta1.id,
@@ -699,7 +708,7 @@ describe.skipIf(base === null)(
           const existeColumna = async (columna: string) =>
             (
               await cl.query(
-                "select 1 from information_schema.columns where table_name = 'carta_publica' and column_name = $1",
+                "select 1 from information_schema.columns where table_name = 'vidriera_publica' and column_name = $1",
                 [columna],
               )
             ).rowCount === 1;
@@ -715,22 +724,22 @@ describe.skipIf(base === null)(
               reversion: "0125_revertir_redes_de_la_carta.sql",
               migracion: "0125_redes_de_la_carta.sql",
               columna: "red_instagram",
-              cargar: "update carta_publica set red_whatsapp = '5492991234567' where id = $1",
-              descargar: "update carta_publica set red_whatsapp = null where id = $1",
+              cargar: "update vidriera_publica set red_whatsapp = '5492991234567' where id = $1",
+              descargar: "update vidriera_publica set red_whatsapp = null where id = $1",
             },
             {
               reversion: "0124_revertir_portada_de_la_carta.sql",
               migracion: "0124_portada_de_la_carta.sql",
               columna: "portada_cuenta",
-              cargar: `update carta_publica set portada_proveedor = 'CLOUDINARY', portada_cuenta = '${PORTADA.cuenta}', portada_id_publico = 'p/x', portada_version = '1', portada_extension = 'jpg' where id = $1`,
-              descargar: `update carta_publica set portada_proveedor = null, portada_cuenta = null, portada_id_publico = null, portada_version = null, portada_extension = null where id = $1`,
+              cargar: `update vidriera_publica set portada_proveedor = 'CLOUDINARY', portada_cuenta = '${PORTADA.cuenta}', portada_id_publico = 'p/x', portada_version = '1', portada_extension = 'jpg' where id = $1`,
+              descargar: `update vidriera_publica set portada_proveedor = null, portada_cuenta = null, portada_id_publico = null, portada_version = null, portada_extension = null where id = $1`,
             },
             {
               reversion: "0123_revertir_nombre_de_direccion_de_la_carta.sql",
               migracion: "0123_nombre_de_direccion_de_la_carta.sql",
               columna: "nombre_de_direccion",
-              cargar: "update carta_publica set nombre_de_direccion = 'mi-casa' where id = $1",
-              descargar: "update carta_publica set nombre_de_direccion = null where id = $1",
+              cargar: "update vidriera_publica set nombre_de_direccion = 'mi-casa' where id = $1",
+              descargar: "update vidriera_publica set nombre_de_direccion = null where id = $1",
             },
           ];
           for (const caso of casos) {
@@ -751,8 +760,8 @@ describe.skipIf(base === null)(
           for (const objeto of [
             "nombre_de_direccion_valido(text)",
             "red_de_carta_valida(text,text)",
-            "carta_publica_fijar_marca()",
-            "carta_publica_portada_declarada()",
+            "vidriera_publica_fijar_marca()",
+            "vidriera_publica_portada_declarada()",
           ])
             expect(
               (
@@ -765,7 +774,7 @@ describe.skipIf(base === null)(
           expect(
             (
               await cl.query(
-                "select 1 from pg_policies where policyname = 'carta_publica_publico_leer_por_nombre'",
+                "select 1 from pg_policies where policyname = 'vidriera_publica_publico_leer_por_nombre'",
               )
             ).rowCount,
           ).toBe(0);
@@ -786,11 +795,12 @@ describe.skipIf(base === null)(
           expect(await existeColumna("nombre_de_direccion")).toBe(true);
           expect(await existeColumna("portada_cuenta")).toBe(true);
           expect(await existeColumna("red_whatsapp")).toBe(true);
-          await cl.query("update carta_publica set nombre_de_direccion = 'mi-casa' where id = $1", [
-            id,
-          ]);
+          await cl.query(
+            "update vidriera_publica set nombre_de_direccion = 'mi-casa' where id = $1",
+            [id],
+          );
           const marca = await cl.query<{ m: string }>(
-            "select marca_id::text as m from carta_publica where id = $1",
+            "select marca_id::text as m from vidriera_publica where id = $1",
             [id],
           );
           expect(marca.rows[0]?.m).toBe(principal);

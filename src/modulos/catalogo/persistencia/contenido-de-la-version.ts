@@ -66,15 +66,15 @@ export async function contenidoDeLaVersion(
           .filter((m) => m.posicion === p.posicion && m.producto_id === p.producto_id)
           .map((m) => opcionId(m.variante_opcion_id)),
       }));
-    if (l.tipo === "ELECCION_EN_SECCION" && l.seccion_de_carta_id !== null) {
+    if (l.tipo === "ELECCION_EN_SECCION" && l.seccion_de_vidriera_id !== null) {
       return {
         tipo: "ELECCION_EN_SECCION",
         cantidad: l.cantidad,
-        seccionDeCartaId: seccionDeCartaId(l.seccion_de_carta_id),
+        seccionDeCartaId: seccionDeCartaId(l.seccion_de_vidriera_id),
         platos: lista,
       };
     }
-    if (l.tipo === "ELECCION_EN_LISTA" && l.seccion_de_carta_id === null) {
+    if (l.tipo === "ELECCION_EN_LISTA" && l.seccion_de_vidriera_id === null) {
       return { tipo: "ELECCION_EN_LISTA", cantidad: l.cantidad, platos: lista };
     }
     // La base no deja guardar otra forma (`componente_forma_ck`): leerla es una falla, no un dato.

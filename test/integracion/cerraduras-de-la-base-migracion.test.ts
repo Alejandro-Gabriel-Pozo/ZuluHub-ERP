@@ -198,7 +198,7 @@ describe.skipIf(base === null)("0149: el alta de Compras a nombre de quien la ha
       true,
     );
     expect(aflojada.producto?.qual ?? "").not.toContain("disponibilidad_de_producto");
-    expect(aflojada.producto?.qual ?? "").toContain("carta_publica");
+    expect(aflojada.producto?.qual ?? "").toContain("vidriera_publica");
     // La reversión deja libre su fila del registro y se puede repetir sin que cambie nada.
     const registro = await dueno.query("select 1 from migracion where nombre = $1", [ARCHIVO]);
     expect(registro.rowCount).toBe(0);

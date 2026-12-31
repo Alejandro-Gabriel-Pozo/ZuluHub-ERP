@@ -4,7 +4,7 @@ import type {
   ConsultasDeCatalogo,
   GrupoPedido,
 } from "../src/modulos/catalogo/publico";
-import type { CasosDeUsoDeCarta } from "../src/modulos/carta/publico";
+import type { CasosDeUsoDeCarta } from "../src/modulos/vidriera/publico";
 import { precioDeVentaDesdeTexto } from "../src/primitivas/dinero/precio-de-venta";
 import { precioUnitarioATexto } from "../src/primitivas/dinero/precio-unitario";
 import { claveDeNombre } from "../src/primitivas/texto/nombre-de-producto";

@@ -17,7 +17,7 @@ export type ErrorDeAsegurarCuentaDeImagen =
 /**
  * Asegurar que la cuenta de la dirección de imagen que se está guardando figura como ACTIVA en la empresa (decisión del dueño, 30/11/2026: la cuenta se anota sola la primera
  * vez que se pega un link, sin paso previo de «declarar»). UNA sola función para todos los casos de uso que guardan una dirección de imagen: se llama DENTRO de su transacción,
- * después de autorizar y de validar la dirección, y antes de escribir la imagen (el disparador de `carta_publica` y la lectura pública exigen la cuenta activa).
+ * después de autorizar y de validar la dirección, y antes de escribir la imagen (el disparador de `vidriera_publica` y la lectura pública exigen la cuenta activa).
  *
  * - Idempotente: si la cuenta ya está activa (anotada sola o declarada a mano) no escribe ni audita; dos pegados a la vez de la misma cuenta dejan UNA fila (la base tiene la
  *   única parcial `(empresa, proveedor, cuenta)` entre las activas; el pedido que pierde la carrera relee y devuelve la fila ganadora).

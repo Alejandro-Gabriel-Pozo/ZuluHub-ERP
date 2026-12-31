@@ -102,10 +102,10 @@ describe.skipIf(base === null)("catálogo: la persistencia contra el esquema rea
     );
     expect(rows.length).toBeGreaterThan(15);
     // La única excepción, con su motivo (0043, carta real §3.2): el código es la llave pública del QR y tiene que ser único en TODA la plataforma.
-    // Y el nombre de la dirección (0123): único por MARCA, la dueña del host compartido; un nombre tomado es una dirección pública (ver `catalogo.test.ts`, «la premisa de carta_publica_nombre_de_direccion_uk»).
+    // Y el nombre de la dirección (0123): único por MARCA, la dueña del host compartido; un nombre tomado es una dirección pública (ver `catalogo.test.ts`, «la premisa de vidriera_publica_nombre_de_direccion_uk»).
     expect(rows.filter((r) => !r.def.includes("empresa_id")).map((r) => r.indice)).toEqual([
-      "carta_publica_codigo_uk",
-      "carta_publica_nombre_de_direccion_uk",
+      "vidriera_publica_codigo_uk",
+      "vidriera_publica_nombre_de_direccion_uk",
     ]);
   });
 

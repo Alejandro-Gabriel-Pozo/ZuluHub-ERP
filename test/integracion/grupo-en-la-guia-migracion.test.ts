@@ -88,7 +88,7 @@ describe.skipIf(base === null)("migración 0127: grupo en la guía de la carta",
       const p2 = await productoDeBase(dueno, empresa);
       await expect(
         dueno.query(
-          `insert into grupo_de_elecciones (empresa_id, producto_id, clase, es_tamano, nombre, nombre_clave, es_obligatorio, admite_varias, se_muestra_en_carta, orden, aparece_en_la_guia)
+          `insert into grupo_de_elecciones (empresa_id, producto_id, clase, es_tamano, nombre, nombre_clave, es_obligatorio, admite_varias, se_muestra_en_vidriera, orden, aparece_en_la_guia)
            values ($1, $2, 'VARIANTE', true, 'Tamaño', 'tamaño', true, false, true, 0, true)`,
           [empresa, p2],
         ),
@@ -183,7 +183,7 @@ describe.skipIf(base === null)("migración 0127: grupo en la guía de la carta",
         "nombre",
         "orden",
         "producto_id",
-        "se_muestra_en_carta",
+        "se_muestra_en_vidriera",
       ]);
       const publico = await SesionDePrueba.abrir(propia.base, "pedernal_publico", null);
       try {

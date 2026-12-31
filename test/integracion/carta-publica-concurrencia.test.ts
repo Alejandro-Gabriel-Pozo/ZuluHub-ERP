@@ -54,12 +54,12 @@ describe.skipIf(base === null)(
       const e = await c.escenario();
       const seccionId = randomUUID();
       await c.dueno.query(
-        "insert into seccion_de_carta (id, empresa_id, nombre, nombre_clave, orden) values ($1, $2, 'Postres', 'postres', 0)",
+        "insert into seccion_de_vidriera (id, empresa_id, nombre, nombre_clave, orden) values ($1, $2, 'Postres', 'postres', 0)",
         [seccionId, e.empresa],
       );
       const producto = async (nombre: string) => {
         const id = await productoDeBase(c.dueno, e.empresa, { nombre });
-        await c.dueno.query("update producto set seccion_de_carta_id = $2 where id = $1", [
+        await c.dueno.query("update producto set seccion_de_vidriera_id = $2 where id = $1", [
           id,
           seccionId,
         ]);
@@ -100,7 +100,7 @@ describe.skipIf(base === null)(
         ).toHaveLength(1);
         expect(x.codigo).toBe(y.codigo);
         expect(
-          await contar("select count(*) as n from carta_publica where empresa_id = $1", [
+          await contar("select count(*) as n from vidriera_publica where empresa_id = $1", [
             e.empresa,
           ]),
         ).toBe(1);
@@ -124,16 +124,16 @@ describe.skipIf(base === null)(
         });
         for (const r of [a, b])
           if (!r.ok && codigoDe(r) === "Unicidad")
-            expect(JSON.stringify(r.error)).toContain("carta_publica_sucursal_uk");
+            expect(JSON.stringify(r.error)).toContain("vidriera_publica_sucursal_uk");
         expect(
-          await contar("select count(*) as n from carta_publica where empresa_id = $1", [
+          await contar("select count(*) as n from vidriera_publica where empresa_id = $1", [
             e.empresa,
           ]),
         ).toBe(1);
         const ganadoras = [a, b].filter((r) => r.ok);
         expect(ganadoras).toHaveLength(1);
         const { rows } = await c.dueno.query<{ codigo: string }>(
-          "select codigo from carta_publica where empresa_id = $1",
+          "select codigo from vidriera_publica where empresa_id = $1",
           [e.empresa],
         );
         expect(rows[0]?.codigo).toBe((ganadoras[0] as { valor: { codigo: string } }).valor.codigo);
@@ -171,7 +171,7 @@ describe.skipIf(base === null)(
           `ronda ${ronda}`,
         ).toHaveLength(1);
         const { rows } = await c.dueno.query<{ version: number; nombre: string }>(
-          "select version, nombre from carta_publica where id = $1",
+          "select version, nombre from vidriera_publica where id = $1",
           [pedido.id],
         );
         expect(rows[0]?.version).toBe(2);
@@ -187,7 +187,7 @@ describe.skipIf(base === null)(
           const id = randomUUID();
           ids.push(id);
           await c.dueno.query(
-            "insert into seccion_de_carta (id, empresa_id, nombre, nombre_clave, orden) values ($1, $2, $3, $4, $5)",
+            "insert into seccion_de_vidriera (id, empresa_id, nombre, nombre_clave, orden) values ($1, $2, $3, $4, $5)",
             [id, e.empresa, nombre, nombre.toLowerCase(), i],
           );
         }
@@ -209,7 +209,7 @@ describe.skipIf(base === null)(
           contexto: `ronda ${ronda}`,
         });
         const { rows } = await c.dueno.query<{ id: string; orden: number }>(
-          "select id, orden from seccion_de_carta where empresa_id = $1 order by orden, id",
+          "select id, orden from seccion_de_vidriera where empresa_id = $1 order by orden, id",
           [e.empresa],
         );
         const final = rows.map((r) => r.id);
@@ -291,7 +291,7 @@ describe.skipIf(base === null)(
         const e = await c.escenario();
         const id = randomUUID();
         await c.dueno.query(
-          "insert into seccion_de_carta (id, empresa_id, nombre, nombre_clave, orden, activa) values ($1, $2, 'Postres', 'postres', 0, false)",
+          "insert into seccion_de_vidriera (id, empresa_id, nombre, nombre_clave, orden, activa) values ($1, $2, 'Postres', 'postres', 0, false)",
           [id, e.empresa],
         );
         const [a, b] = await aLaVez(

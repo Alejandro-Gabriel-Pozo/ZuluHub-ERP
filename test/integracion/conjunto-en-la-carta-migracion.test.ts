@@ -9,7 +9,7 @@ import { CARPETA_DE_MIGRACIONES } from "./marcas-apoyo";
 import { SesionDePrueba } from "./sesiones";
 
 /**
- * 0212 (la tabla `conjunto_en_la_carta`, «Sale en la carta» de una promoción) contra una base real. Lo que esta prueba fija: solo un combo entra (el resto, 23514), la identidad de la fila no
+ * 0212 (la tabla `conjunto_en_la_vidriera`, «Sale en la carta» de una promoción) contra una base real. Lo que esta prueba fija: solo un combo entra (el resto, 23514), la identidad de la fila no
  * cambia y la versión sube sola, nada se borra ni se vacía (ni para el dueño de la base), la aplicación escribe SOLO sus columnas y SOLO en su empresa (una sección, un local o un combo de otra
  * empresa no se pueden usar), y la reversión FRENA con filas, sin ellas deshace todo, se repite con aviso y se vuelve a aplicar. Lo que el rol público ve lo fija
  * `conjunto-en-la-carta-publico.test.ts`. Previene: poner en la carta algo que no es una promoción, perder lo que el dueño decidió sobre su carta y una promoción de otra empresa en la carta.
@@ -62,7 +62,7 @@ describe.skipIf(base === null)("migración 0212: sale en la carta — la tabla y
     sucursalId = sucursal,
     persona = "persona",
   ) => ({
-    texto: `insert into conjunto_en_la_carta (empresa_id, sucursal_id, producto_id, seccion_de_carta_id, sale, actualizado_por, actualizado_en)
+    texto: `insert into conjunto_en_la_vidriera (empresa_id, sucursal_id, producto_id, seccion_de_vidriera_id, sale, actualizado_por, actualizado_en)
             values ($1, $2, $3, $4, true, ${persona === "persona" ? "(select app_persona_id())" : "$5"}, now())`,
     parametros:
       persona === "persona"
@@ -72,7 +72,7 @@ describe.skipIf(base === null)("migración 0212: sale en la carta — la tabla y
   const filas = async (producto: string) =>
     (
       await dueno.query<{ sale: boolean; version: number }>(
-        "select sale, version from conjunto_en_la_carta where producto_id = $1",
+        "select sale, version from conjunto_en_la_vidriera where producto_id = $1",
         [producto],
       )
     ).rows;
@@ -97,7 +97,7 @@ describe.skipIf(base === null)("migración 0212: sale en la carta — la tabla y
     ).rows[0]?.id as string;
     seccion = (
       await dueno.query<{ id: string }>(
-        "insert into seccion_de_carta (empresa_id, nombre, nombre_clave, orden) values ($1, 'Promociones', 'promociones', 0) returning id",
+        "insert into seccion_de_vidriera (empresa_id, nombre, nombre_clave, orden) values ($1, 'Promociones', 'promociones', 0) returning id",
         [empresa],
       )
     ).rows[0]?.id as string;
@@ -116,7 +116,7 @@ describe.skipIf(base === null)("migración 0212: sale en la carta — la tabla y
     const comun = await productoDeBase(dueno, empresa, { nombre: "Milanesa" });
     const a = alta(comun);
     expect(await intentar(a.texto, a.parametros)).toMatch(
-      /^23514:conjunto_en_la_carta_solo_combos/,
+      /^23514:conjunto_en_la_vidriera_solo_combos/,
     );
     const c = await combo(empresa, "Combo uno");
     const b = alta(c);
@@ -128,17 +128,17 @@ describe.skipIf(base === null)("migración 0212: sale en la carta — la tabla y
     const c = await combo(empresa, "Combo dos");
     const b = alta(c);
     expect(await intentar(b.texto, b.parametros)).toBe(1);
-    expect(await intentar(b.texto, b.parametros)).toMatch(/^23505:conjunto_en_la_carta_pkey/);
+    expect(await intentar(b.texto, b.parametros)).toMatch(/^23505:conjunto_en_la_vidriera_pkey/);
     expect(
       await intentar(
-        "update conjunto_en_la_carta set sale = false, actualizado_por = (select app_persona_id()), actualizado_en = now() where producto_id = $1",
+        "update conjunto_en_la_vidriera set sale = false, actualizado_por = (select app_persona_id()), actualizado_en = now() where producto_id = $1",
         [c],
       ),
     ).toBe(1);
     expect(await filas(c)).toEqual([{ sale: false, version: 2 }]);
     // Ni el dueño de la base puede mover la identidad.
     await expect(
-      dueno.query("update conjunto_en_la_carta set sucursal_id = $2 where producto_id = $1", [
+      dueno.query("update conjunto_en_la_vidriera set sucursal_id = $2 where producto_id = $1", [
         c,
         (
           await dueno.query<{ id: string }>(
@@ -155,11 +155,11 @@ describe.skipIf(base === null)("migración 0212: sale en la carta — la tabla y
     const b = alta(c);
     expect(await intentar(b.texto, b.parametros)).toBe(1);
     await expect(
-      dueno.query("delete from conjunto_en_la_carta where producto_id = $1", [c]),
+      dueno.query("delete from conjunto_en_la_vidriera where producto_id = $1", [c]),
     ).rejects.toThrow();
-    await expect(dueno.query("truncate conjunto_en_la_carta")).rejects.toThrow();
+    await expect(dueno.query("truncate conjunto_en_la_vidriera")).rejects.toThrow();
     expect(await filas(c)).toHaveLength(1);
-    expect(await intentar("delete from conjunto_en_la_carta", [])).toMatch(/^42501/);
+    expect(await intentar("delete from conjunto_en_la_vidriera", [])).toMatch(/^42501/);
   });
 
   it("aislamiento: la aplicación de una empresa no usa el combo, la sección ni el local de otra, ni ve sus filas", async () => {
@@ -169,13 +169,13 @@ describe.skipIf(base === null)("migración 0212: sale en la carta — la tabla y
     const propio = await combo(empresa, "Combo propio");
     const seccionAjena = (
       await dueno.query<{ id: string }>(
-        "insert into seccion_de_carta (empresa_id, nombre, nombre_clave, orden) values ($1, 'Ajena', 'ajena', 0) returning id",
+        "insert into seccion_de_vidriera (empresa_id, nombre, nombre_clave, orden) values ($1, 'Ajena', 'ajena', 0) returning id",
         [otraEmpresa],
       )
     ).rows[0]?.id as string;
     const b = alta(propio, seccionAjena);
     expect(await intentar(b.texto, b.parametros)).toMatch(
-      /^23503:conjunto_en_la_carta_seccion_fkey/,
+      /^23503:conjunto_en_la_vidriera_seccion_fkey/,
     );
     const sucursalAjena = (
       await dueno.query<{ id: string }>("select id from sucursal where empresa_id = $1 limit 1", [
@@ -184,10 +184,10 @@ describe.skipIf(base === null)("migración 0212: sale en la carta — la tabla y
     ).rows[0]?.id as string;
     const c = alta(propio, seccion, sucursalAjena);
     expect(await intentar(c.texto, c.parametros)).toMatch(
-      /^23503:conjunto_en_la_carta_sucursal_fkey/,
+      /^23503:conjunto_en_la_vidriera_sucursal_fkey/,
     );
     await dueno.query(
-      `insert into conjunto_en_la_carta (empresa_id, sucursal_id, producto_id, seccion_de_carta_id, sale, actualizado_por, actualizado_en)
+      `insert into conjunto_en_la_vidriera (empresa_id, sucursal_id, producto_id, seccion_de_vidriera_id, sale, actualizado_por, actualizado_en)
        select $1, $2, $3, $4, true, $5, now()`,
       [
         otraEmpresa,
@@ -195,7 +195,7 @@ describe.skipIf(base === null)("migración 0212: sale en la carta — la tabla y
         ajeno,
         (
           await dueno.query<{ id: string }>(
-            "insert into seccion_de_carta (empresa_id, nombre, nombre_clave, orden) values ($1, 'Otra', 'otra', 1) returning id",
+            "insert into seccion_de_vidriera (empresa_id, nombre, nombre_clave, orden) values ($1, 'Otra', 'otra', 1) returning id",
             [otraEmpresa],
           )
         ).rows[0]?.id,
@@ -205,7 +205,7 @@ describe.skipIf(base === null)("migración 0212: sale en la carta — la tabla y
     const s = await comoApp(empresa);
     try {
       const r = await s.intentar(
-        "select count(*)::int as n from conjunto_en_la_carta where producto_id = $1",
+        "select count(*)::int as n from conjunto_en_la_vidriera where producto_id = $1",
         [ajeno],
       );
       // La política de la aplicación no deja ver filas de otra empresa.
@@ -217,14 +217,14 @@ describe.skipIf(base === null)("migración 0212: sale en la carta — la tabla y
 
   it("la aplicación escribe solo sus columnas: no puede cambiar la identidad ni la versión", async () => {
     const r = await dueno.query<{ columna: string; u: boolean }>(
-      `select c.column_name as columna, has_column_privilege('pedernal_app', 'public.conjunto_en_la_carta', c.column_name, 'UPDATE') as u
-         from information_schema.columns c where c.table_name = 'conjunto_en_la_carta' order by c.column_name`,
+      `select c.column_name as columna, has_column_privilege('pedernal_app', 'public.conjunto_en_la_vidriera', c.column_name, 'UPDATE') as u
+         from information_schema.columns c where c.table_name = 'conjunto_en_la_vidriera' order by c.column_name`,
     );
     expect(r.rows.filter((f) => f.u).map((f) => f.columna)).toEqual([
       "actualizado_en",
       "actualizado_por",
       "sale",
-      "seccion_de_carta_id",
+      "seccion_de_vidriera_id",
     ]);
   });
 
@@ -235,7 +235,7 @@ describe.skipIf(base === null)("migración 0212: sale en la carta — la tabla y
     expect(
       (
         await dueno.query(
-          "select 1 from information_schema.tables where table_name = 'conjunto_en_la_carta'",
+          "select 1 from information_schema.tables where table_name = 'conjunto_en_la_vidriera'",
         )
       ).rowCount,
     ).toBe(1);
@@ -248,7 +248,7 @@ describe.skipIf(base === null)("migración 0212: sale en la carta — la tabla y
     const tabla = async () =>
       (
         await otro.query(
-          "select 1 from information_schema.tables where table_name = 'conjunto_en_la_carta'",
+          "select 1 from information_schema.tables where table_name = 'conjunto_en_la_vidriera'",
         )
       ).rowCount;
     const politicas = async () =>

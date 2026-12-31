@@ -31,7 +31,7 @@ describe.skipIf(base === null)(
     const cartas = async () =>
       (
         await mundo.mundo.dueno.query<Record<string, unknown>>(
-          "select * from carta_publica where empresa_id = $1",
+          "select * from vidriera_publica where empresa_id = $1",
           [mundo.empresa],
         )
       ).rows;

@@ -50,7 +50,7 @@ export async function cartaDeBase(
   const id = datos.id ?? randomUUID();
   const codigo = datos.codigo ?? codigoAlAzar();
   await dueno.query(
-    `insert into carta_publica (id, empresa_id, sucursal_id, codigo, nombre, estado) values ($1, $2, $3, $4, $5, $6)`,
+    `insert into vidriera_publica (id, empresa_id, sucursal_id, codigo, nombre, estado) values ($1, $2, $3, $4, $5, $6)`,
     [
       id,
       empresa,

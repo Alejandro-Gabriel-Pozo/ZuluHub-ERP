@@ -209,7 +209,7 @@ describe.skipIf(base === null)("catálogo: productos para vender (mostrador)", (
     expect(ids(await ofrecidos(e, e.otraSucursal))).toContain(p);
     // El «fuera de la carta» de toda la empresa (la base lo soporta) tampoco: lo escribe el dueño de la base, como lo haría un caso de uso futuro.
     await c.dueno.query(
-      "insert into disponibilidad_de_producto (empresa_id, producto_id, sucursal_id, oculto, fuera_de_carta, actualizado_en) values ($1, $2, null, false, true, now())",
+      "insert into disponibilidad_de_producto (empresa_id, producto_id, sucursal_id, oculto, fuera_de_vidriera, actualizado_en) values ($1, $2, null, false, true, now())",
       [e.empresa, p],
     );
     expect(ids(await ofrecidos(e))).toContain(p);
@@ -263,11 +263,14 @@ describe.skipIf(base === null)("catálogo: productos para vender (mostrador)", (
     );
     const a = await vendible(e, "10");
     const b = await vendible(e, "10");
-    await c.dueno.query("update producto set seccion_de_carta_id = $1 where id = $2", [
+    await c.dueno.query("update producto set seccion_de_vidriera_id = $1 where id = $2", [
       entradas,
       a,
     ]);
-    await c.dueno.query("update producto set seccion_de_carta_id = $1 where id = $2", [apagada, b]);
+    await c.dueno.query("update producto set seccion_de_vidriera_id = $1 where id = $2", [
+      apagada,
+      b,
+    ]);
     valorDe(await c.casos.desactivarSeccionDeCarta(e.gerente, { seccionId: apagada }));
     const pagina = valorDe(await pedir(e.gerente, e.sucursal));
     expect(pagina.secciones.some((s) => s.id === apagada)).toBe(false);

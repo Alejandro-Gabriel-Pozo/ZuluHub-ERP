@@ -13,7 +13,7 @@ import {
   DECLARACIONES_DE_CATALOGO,
   DECLARACIONES_DE_CONSULTAS_DE_CATALOGO,
 } from "../../src/modulos/catalogo/publico";
-import { DECLARACIONES_DE_CARTA } from "../../src/modulos/carta/publico";
+import { DECLARACIONES_DE_CARTA } from "../../src/modulos/vidriera/publico";
 import {
   DECLARACIONES_DE_CONSULTAS_DE_PRODUCCION,
   DECLARACIONES_DE_PRODUCCION,
@@ -177,10 +177,10 @@ const ACCIONES_PEDIDAS_DENTRO_DEL_CASO: Readonly<Record<string, string>> = {
   "sesiones_caja.cerrar_de_otros": "src/modulos/caja/casos-de-uso/cerrar-sesion.ts",
   "sesiones_caja.cancelar_cierre_de_otros": "src/modulos/caja/casos-de-uso/cancelar-cierre.ts",
   "cobros.corregir_medio_de_otros": "src/modulos/caja/casos-de-uso/corregir-medio-de-cobro.ts",
-  "vidrieras.ocultar_en_empresa": "src/modulos/carta/casos-de-uso/ocultar-producto.ts",
-  "vidrieras.crear": "src/modulos/carta/casos-de-uso/guardar-carta-publica.ts",
-  "vidrieras.publicar_en_linea": "src/modulos/carta/casos-de-uso/guardar-carta-publica.ts",
-  "vidrieras.retirar_de_linea": "src/modulos/carta/casos-de-uso/guardar-carta-publica.ts",
+  "vidrieras.ocultar_en_empresa": "src/modulos/vidriera/casos-de-uso/ocultar-producto.ts",
+  "vidrieras.crear": "src/modulos/vidriera/casos-de-uso/guardar-carta-publica.ts",
+  "vidrieras.publicar_en_linea": "src/modulos/vidriera/casos-de-uso/guardar-carta-publica.ts",
+  "vidrieras.retirar_de_linea": "src/modulos/vidriera/casos-de-uso/guardar-carta-publica.ts",
   // Cargar un presupuesto es escribir precios a mano: la exige además de «preparar» (`tambien`, DEC-VEN-124).
   "presupuestos.ajustar_precio": "src/modulos/presupuestos/casos-de-uso/declaraciones.ts",
   // La declara `modulos/portal`, carpeta que `vidriera` todavía no lista en `implementadoPor` (lo mira el PR del portal).
@@ -370,7 +370,7 @@ describe("P6: el catálogo REAL cumple los cruces", () => {
       DECLARACIONES_DE_CONSULTAS_DE_CATALOGO,
     ),
     // Separación de la carta (DEC-CAT-046): ocultar-producto, la carta pública y las secciones se mudaron a su propio módulo.
-    "modulos/carta": accionesDe(DECLARACIONES_DE_CARTA),
+    "modulos/vidriera": accionesDe(DECLARACIONES_DE_CARTA),
     "modulos/caja": accionesDe(DECLARACIONES_DE_CAJA, DECLARACIONES_DE_CONSULTAS_DE_CAJA),
     "modulos/cierre": accionesDe(DECLARACIONES_DE_CIERRE, DECLARACIONES_DE_CONSULTAS_DE_CIERRE),
     // Las lecturas del servicio (SAL-SRV) son una pieza aparte de las consultas de ventas (su archivo está en el tope de líneas): su acción también cuenta.

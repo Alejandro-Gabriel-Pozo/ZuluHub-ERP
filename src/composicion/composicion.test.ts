@@ -27,7 +27,7 @@ import {
   DECLARACIONES_DE_CONSULTAS_DE_PORTAL,
   DECLARACIONES_DE_PORTAL,
 } from "../modulos/portal/publico";
-import { DECLARACIONES_DE_CARTA } from "../modulos/carta/publico";
+import { DECLARACIONES_DE_CARTA } from "../modulos/vidriera/publico";
 import { randomBytes } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";

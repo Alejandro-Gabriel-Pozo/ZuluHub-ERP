@@ -10,7 +10,7 @@ import {
   crearConsultasDeCatalogo,
   type DependenciasDeCatalogo,
 } from "../../src/modulos/catalogo/publico";
-import { crearCasosDeUsoDeCarta } from "../../src/modulos/carta/publico";
+import { crearCasosDeUsoDeCarta } from "../../src/modulos/vidriera/publico";
 import {
   empresaId,
   personaId,
@@ -117,7 +117,7 @@ export async function grupoDeBase(
   const nombre = datos.nombre ?? nombreAlAzarDeProducto("Grupo");
   await c.query(
     `insert into grupo_de_elecciones (id, empresa_id, producto_id, clase, es_tamano, nombre, nombre_clave, es_obligatorio,
-                                      admite_varias, se_muestra_en_carta, orden, activo)
+                                      admite_varias, se_muestra_en_vidriera, orden, activo)
      values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)`,
     [
       id,

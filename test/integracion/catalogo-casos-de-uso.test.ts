@@ -375,10 +375,10 @@ describe.skipIf(base === null)(
         expect(a).toMatchObject({
           nombre: nuevoNombre,
           nombre_de_cocina: "Cocina larga",
-          descripcion_en_carta: "Una descripción",
+          descripcion_en_vidriera: "Una descripción",
           codigo,
           codigo_de_barras: "7790000000017",
-          seccion_de_carta_id: seccionId,
+          seccion_de_vidriera_id: seccionId,
           alicuota_iva: "10.5",
         });
         // Ni siquiera el nombre: ausente = no tocar. No cambia nada y no audita.
@@ -406,8 +406,8 @@ describe.skipIf(base === null)(
           nombre: nuevoNombre,
           nombre_de_cocina: null,
           codigo: null,
-          seccion_de_carta_id: seccionId,
-          descripcion_en_carta: "Una descripción",
+          seccion_de_vidriera_id: seccionId,
+          descripcion_en_vidriera: "Una descripción",
           codigo_de_barras: "7790000000017",
           alicuota_iva: "10.5",
         });
@@ -705,7 +705,7 @@ describe.skipIf(base === null)(
           valor: { seccionId: id, yaExistia: true },
         });
         expect(
-          await c.contar("select count(*) as n from seccion_de_carta where id = $1", [id]),
+          await c.contar("select count(*) as n from seccion_de_vidriera where id = $1", [id]),
         ).toBe(1);
         expect(await c.casos.crearSeccionDeCarta(e.gerente, { ...pedido, orden: 2 })).toEqual({
           ok: false,
@@ -737,7 +737,9 @@ describe.skipIf(base === null)(
           }),
         );
         const nombre = String(
-          (await c.filas("select nombre from seccion_de_carta where id = $1", [id]))[0]?.["nombre"],
+          (await c.filas("select nombre from seccion_de_vidriera where id = $1", [id]))[0]?.[
+            "nombre"
+          ],
         );
         const pedido = { seccionId: id, versionEsperada: 1, nombre: `${nombre} dulces`, orden: 3 };
         expect(await c.casos.editarSeccionDeCarta(e.gerente, pedido)).toEqual({
@@ -769,7 +771,7 @@ describe.skipIf(base === null)(
           }),
         );
         const p = await nuevoProducto({ seccionDeCartaId: id });
-        expect(await producto(p)).toMatchObject({ seccion_de_carta_id: id });
+        expect(await producto(p)).toMatchObject({ seccion_de_vidriera_id: id });
         expect(await c.casos.desactivarSeccionDeCarta(e.gerente, { seccionId: id })).toEqual({
           ok: true,
           valor: { yaEstaba: false },
@@ -780,7 +782,7 @@ describe.skipIf(base === null)(
           valor: { yaEstaba: true },
         });
         expect(await cambiosEn(id)).toBe(auditorias);
-        expect(await producto(p)).toMatchObject({ seccion_de_carta_id: id });
+        expect(await producto(p)).toMatchObject({ seccion_de_vidriera_id: id });
         // Una sección desactivada ya no se ofrece para productos nuevos.
         expect(
           await c.casos.crearProducto(e.gerente, {

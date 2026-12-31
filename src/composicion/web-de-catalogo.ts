@@ -14,7 +14,7 @@ import {
   crearCasosDeUsoDeCarta,
   editarFotoDeProductoEnTx,
   editarSeccionDeCartaDeProductoEnTx,
-} from "../modulos/carta/publico";
+} from "../modulos/vidriera/publico";
 import type { ReglasDeEmpresa } from "../capacidades/permisos/empresa";
 import type { Transacciones } from "../puertos/transacciones";
 import { crearExistenciasDeCatalogo, generarCodigoDeCarta } from "./existencias-de-catalogo";

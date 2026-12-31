@@ -82,7 +82,7 @@ const TABLAS_DE_NEGOCIO = [
   "intento_arca",
   // Catálogo (0025_catalogo)
   "unidad_de_medida",
-  "seccion_de_carta",
+  "seccion_de_vidriera",
   "nodo_de_clasificacion", // 0045
   "clasificacion_de_producto", // 0046
   // Permisos configurables (0094, T1 de H4b)
@@ -145,11 +145,11 @@ const TABLAS_DE_NEGOCIO = [
   "precio_de_venta",
   "copia_de_opciones",
   // La carta pública y el botón «Ocultar» (0043_carta_publica)
-  "carta_publica",
+  "vidriera_publica",
   "disponibilidad_de_producto",
-  "conjunto_en_la_carta", // 0212 (el interruptor «Sale en la carta» de una promoción)
+  "conjunto_en_la_vidriera", // 0212 (el interruptor «Sale en la carta» de una promoción)
   // La identidad de la carta: el color de la empresa para sus cartas (0077_identidad_de_la_carta)
-  "identidad_de_carta_empresa",
+  "identidad_de_vidriera_de_empresa",
   // Las cuentas del proveedor de imágenes que cada empresa declara (0102_cuentas_de_imagen_declaradas)
   "cuenta_de_imagen_declarada",
   // El portal de la vidriera (0078_portal_de_la_empresa)
@@ -160,7 +160,7 @@ const TABLAS_DE_NEGOCIO = [
   "familia_de_producto",
   "miembro_de_familia",
   "aplicacion_de_precio_de_familia",
-  "lugar_en_carta_de_producto",
+  "lugar_en_vidriera_de_producto",
   // Cierre del día (0026_cierre)
   "jornada_de_sucursal",
   "control_de_jornada_cerrada",
@@ -845,7 +845,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
             "opcion",
             "precio_de_venta",
             "producto",
-            "seccion_de_carta",
+            "seccion_de_vidriera",
             "unidad_de_medida",
             "version_de_opcion",
           ].map((t) => `${t}:SELECT`), // 0025
@@ -900,10 +900,10 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "dato_de_retencion:SELECT", // 0133
           "reintegro_de_proveedor:SELECT", // 0136
           "medio_de_reintegro:SELECT", // 0136
-          "carta_publica:SELECT", // 0043
+          "vidriera_publica:SELECT", // 0043
           "disponibilidad_de_producto:SELECT", // 0043
-          "conjunto_en_la_carta:SELECT", // 0212
-          "identidad_de_carta_empresa:SELECT", // 0077
+          "conjunto_en_la_vidriera:SELECT", // 0212
+          "identidad_de_vidriera_de_empresa:SELECT", // 0077
           "cuenta_de_imagen_declarada:SELECT", // 0102
           ...["portal_de_empresa", "portal_tarjeta", "portal_zona"].map(
             (tabla) => `${tabla}:SELECT`,
@@ -911,7 +911,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "familia_de_producto:SELECT", // 0079
           "miembro_de_familia:SELECT", // 0079
           "aplicacion_de_precio_de_familia:SELECT", // 0080
-          "lugar_en_carta_de_producto:SELECT", // 0081
+          "lugar_en_vidriera_de_producto:SELECT", // 0081
         ].sort(),
       );
       expect(porRol("pedernal_grupo")).toEqual(
@@ -1065,7 +1065,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
             "clase_de_uso", // 0170: solo VENDIBLE <-> REVENTA y sin nada atado (lo decide el disparador)
             "codigo",
             "codigo_de_barras",
-            "descripcion_en_carta",
+            "descripcion_en_vidriera",
             "falta_completar",
             "foto_cuenta", // 0179 (DEC-CAT-044): la foto de un producto, igual que el logo de la carta
             "foto_extension",
@@ -1078,7 +1078,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
             "nombre_de_cocina",
             "paso_minimo",
             "porciones_ofrecidas", // 0051 (A7): se escribe con la forma de venta
-            "seccion_de_carta_id",
+            "seccion_de_vidriera_id",
             "unidad_de_venta_id",
             "version_de_opciones",
           ].map((c) => `pedernal_app:producto.${c}`),
@@ -1091,12 +1091,12 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
             "nombre",
             "nombre_clave",
             "orden",
-            "se_muestra_en_carta",
+            "se_muestra_en_vidriera",
           ].map((c) => `pedernal_app:grupo_de_elecciones.${c}`),
           ...["activa", "ficha_id", "orden"].map((c) => `pedernal_app:opcion.${c}`), // 0126: ficha_id
           ...["activa", "descripcion"].map((c) => `pedernal_app:ficha_de_opcion.${c}`), // 0126
           ...["activa", "nombre", "nombre_clave", "orden"].map(
-            (c) => `pedernal_app:seccion_de_carta.${c}`,
+            (c) => `pedernal_app:seccion_de_vidriera.${c}`,
           ),
           // 0045: la clasificación comercial; el padre solo cambia al mover (el disparador exige las reglas del árbol)
           ...["activo", "nombre", "nombre_clave", "padre_id"].map(
@@ -1444,8 +1444,8 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
             "red_ubicacion",
             "red_whatsapp",
             "rubro",
-          ].map((c) => `pedernal_app:carta_publica.${c}`), // 0043, 0077 y 0123 a 0125
-          "pedernal_app:identidad_de_carta_empresa.color_principal", // 0077
+          ].map((c) => `pedernal_app:vidriera_publica.${c}`), // 0043, 0077 y 0123 a 0125
+          "pedernal_app:identidad_de_vidriera_de_empresa.color_principal", // 0077
           ...["estado", "motivo_de_retiro", "retirada_por"].map(
             (c) => `pedernal_app:cuenta_de_imagen_declarada.${c}`,
           ), // 0102
@@ -1483,33 +1483,33 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
             "portal_zona.x",
             "portal_zona.y",
           ].map((c) => `pedernal_app:${c}`), // 0078
-          ...["actualizado_en", "actualizado_por", "fuera_de_carta", "oculto"].map(
+          ...["actualizado_en", "actualizado_por", "fuera_de_vidriera", "oculto"].map(
             (c) => `pedernal_app:disponibilidad_de_producto.${c}`,
           ), // 0043 y 0174
-          ...["actualizado_en", "actualizado_por", "sale", "seccion_de_carta_id"].map(
-            (c) => `pedernal_app:conjunto_en_la_carta.${c}`,
+          ...["actualizado_en", "actualizado_por", "sale", "seccion_de_vidriera_id"].map(
+            (c) => `pedernal_app:conjunto_en_la_vidriera.${c}`,
           ), // 0212
           ...[
             "activa",
-            "agrupar_en_carta",
+            "agrupar_en_vidriera",
             "agrupar_en_pos",
             "destacada",
-            "forma_en_la_carta",
+            "forma_en_la_vidriera",
             "mayor_precio_primero",
             "nombre",
             "nombre_clave",
             "orden",
           ].map((c) => `pedernal_app:familia_de_producto.${c}`), // 0079, 0081, 0163 y 0169
           ...["actualizado_en", "actualizado_por", "destacado", "orden"].map(
-            (c) => `pedernal_app:lugar_en_carta_de_producto.${c}`,
+            (c) => `pedernal_app:lugar_en_vidriera_de_producto.${c}`,
           ), // 0081
           "pedernal_app:miembro_de_familia.nombre_en_familia", // 0159
           "pedernal_app:miembro_de_familia.nombre_en_familia_clave", // 0159
           "pedernal_app:miembro_de_familia.quitado_en", // 0079
           "pedernal_app:miembro_de_familia.quitado_por", // 0079
           ...["texto", "activo", "orden"].map((c) => `pedernal_app:motivo.${c}`), // 0290
-          "pedernal_app:seccion_de_carta.orden_de_renglones", // 0081
-          "pedernal_app:seccion_de_carta.version_del_orden", // 0081
+          "pedernal_app:seccion_de_vidriera.orden_de_renglones", // 0081
+          "pedernal_app:seccion_de_vidriera.version_del_orden", // 0081
           "pedernal_app:presentacion_de_producto.activa",
           "pedernal_app:presentacion_de_producto.nombre",
           "pedernal_app:presentacion_de_producto.nombre_clave",
@@ -1966,7 +1966,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "red_whatsapp",
           "rubro",
           "sucursal_id",
-        ].map((c) => `carta_publica.${c}`), // 0043, 0077 y 0123 a 0125
+        ].map((c) => `vidriera_publica.${c}`), // 0043, 0077 y 0123 a 0125
         // 0102: las cuentas de imagen declaradas (lo que escribe la aplicación al declarar; el retiro va por UPDATE)
         ...[
           "id",
@@ -1979,7 +1979,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
         ].map((c) => `cuenta_de_imagen_declarada.${c}`),
         // 0077: el color de la empresa para sus cartas (una fila por empresa)
         ...["color_principal", "creado_por", "empresa_id"].map(
-          (c) => `identidad_de_carta_empresa.${c}`,
+          (c) => `identidad_de_vidriera_de_empresa.${c}`,
         ),
         // 0078: el portal de la vidriera, sus tarjetas (variante A) y sus zonas (variante B)
         ...[
@@ -2030,7 +2030,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "actualizado_en",
           "actualizado_por",
           "empresa_id",
-          "fuera_de_carta",
+          "fuera_de_vidriera",
           "oculto",
           "producto_id",
           "sucursal_id",
@@ -2041,9 +2041,9 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "empresa_id",
           "producto_id",
           "sale",
-          "seccion_de_carta_id",
+          "seccion_de_vidriera_id",
           "sucursal_id",
-        ].map((c) => `conjunto_en_la_carta.${c}`), // 0212
+        ].map((c) => `conjunto_en_la_vidriera.${c}`), // 0212
         ...[
           "aplicada_en",
           "aplicada_por",
@@ -2056,12 +2056,12 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
         ].map((c) => `aplicacion_de_precio_de_familia.${c}`),
         ...[
           "activa",
-          "agrupar_en_carta",
+          "agrupar_en_vidriera",
           "agrupar_en_pos",
           "creado_por",
           "destacada",
           "empresa_id",
-          // Sin `forma_en_la_carta` (0163): la familia nace sin forma elegida y esa columna solo se cambia con UPDATE (el INSERT no la otorga).
+          // Sin `forma_en_la_vidriera` (0163): la familia nace sin forma elegida y esa columna solo se cambia con UPDATE (el INSERT no la otorga).
           "id",
           "nombre",
           "nombre_clave",
@@ -2074,7 +2074,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "empresa_id",
           "orden",
           "producto_id",
-        ].map((c) => `lugar_en_carta_de_producto.${c}`),
+        ].map((c) => `lugar_en_vidriera_de_producto.${c}`),
         ...[
           "agregado_en",
           "agregado_por",
@@ -2099,7 +2099,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "nombre_clave",
           "orden",
           "producto_id",
-          "se_muestra_en_carta",
+          "se_muestra_en_vidriera",
         ].map((c) => `grupo_de_elecciones.${c}`),
         ...["empresa_id", "ficha_id", "grupo_id", "id", "nombre_clave", "orden", "producto_id"].map(
           (c) => `opcion.${c}`,
@@ -2135,7 +2135,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "codigo",
           "codigo_de_barras",
           "creado_por",
-          "descripcion_en_carta",
+          "descripcion_en_vidriera",
           "dimension",
           "empresa_id",
           "falta_completar",
@@ -2150,13 +2150,13 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "nombre_clave",
           "nombre_de_cocina",
           "paso_minimo",
-          "seccion_de_carta_id",
+          "seccion_de_vidriera_id",
           "tipo",
           "unidad_base_id",
           "unidad_de_venta_id",
         ].map((c) => `producto.${c}`),
         ...["empresa_id", "id", "nombre", "nombre_clave", "orden"].map(
-          (c) => `seccion_de_carta.${c}`,
+          (c) => `seccion_de_vidriera.${c}`,
         ),
         // 0045: la clasificación comercial
         ...["empresa_id", "id", "nombre", "nombre_clave", "padre_id"].map(
@@ -3371,7 +3371,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
             "cantidad",
             "producto_id",
             "variante_opcion_id",
-            "seccion_de_carta_id",
+            "seccion_de_vidriera_id",
             "candidatos",
           ].map((c) => `componente_de_conjunto.${c}`),
           ...[
@@ -5115,17 +5115,17 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
         )
       ).rows;
 
-    it("toda restricción única de una tabla con empresa_id la incluye (nada de detectar datos de otro cliente), salvo las excepciones explícitas carta_publica_codigo_uk, carta_publica_nombre_de_direccion_uk, emisor_cuit_uk, pedido_de_pago_token_uk, portal_de_empresa_codigo_uk y referencia_de_error_referencia_uk", async () => {
+    it("toda restricción única de una tabla con empresa_id la incluye (nada de detectar datos de otro cliente), salvo las excepciones explícitas vidriera_publica_codigo_uk, vidriera_publica_nombre_de_direccion_uk, emisor_cuit_uk, pedido_de_pago_token_uk, portal_de_empresa_codigo_uk y referencia_de_error_referencia_uk", async () => {
       expect(await unicasSinEmpresa(dueno)).toEqual([
         // El código de una carta es la llave pública del QR: único en TODA la plataforma, o dos empresas tendrían el mismo QR (0043, carta real §3.2).
-        { tabla: "carta_publica", indice: "carta_publica_codigo_uk" },
+        { tabla: "vidriera_publica", indice: "vidriera_publica_codigo_uk" },
         // El nombre de la dirección de la carta es único por MARCA (la dueña del host compartido), no por empresa: dos empresas de la misma marca no pueden tener la misma dirección `https://<host>/<nombre>`
-        // (0123). Lo que revela un choque es que ese nombre ya está tomado, y un nombre tomado es una dirección pública: ver «la premisa de carta_publica_nombre_de_direccion_uk».
-        { tabla: "carta_publica", indice: "carta_publica_nombre_de_direccion_uk" },
+        // (0123). Lo que revela un choque es que ese nombre ya está tomado, y un nombre tomado es una dirección pública: ver «la premisa de vidriera_publica_nombre_de_direccion_uk».
+        { tabla: "vidriera_publica", indice: "vidriera_publica_nombre_de_direccion_uk" },
         { tabla: "emisor", indice: "emisor_cuit_uk" }, // el CUIT del secundario es único en toda la instalación
         // El token de respuesta del pedido de pago es la llave con la que se reconoce el mail de respuesta: único en toda la plataforma, de 128 bits al azar (0196).
         { tabla: "pedido_de_pago", indice: "pedido_de_pago_token_uk" },
-        // El código del portal es la llave pública del QR de la empresa, única en toda la plataforma, como carta_publica_codigo_uk (0078).
+        // El código del portal es la llave pública del QR de la empresa, única en toda la plataforma, como vidriera_publica_codigo_uk (0078).
         { tabla: "portal_de_empresa", indice: "portal_de_empresa_codigo_uk" },
         // La referencia de error la sortea el servidor y quien la escribe no puede leer la tabla (0007, P5).
         { tabla: "referencia_de_error", indice: "referencia_de_error_referencia_uk" },
@@ -5143,11 +5143,11 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
       expect(leen).toEqual([{ grantee: "pedernal_plataforma" }]);
     });
 
-    it("la premisa de carta_publica_nombre_de_direccion_uk: lo escribe solo la aplicación, lo lee el rol público únicamente con la política por nombre (y su alcance: marca y empresa del host), y la marca de la carta no la escribe nadie", async () => {
+    it("la premisa de vidriera_publica_nombre_de_direccion_uk: lo escribe solo la aplicación, lo lee el rol público únicamente con la política por nombre (y su alcance: marca y empresa del host), y la marca de la carta no la escribe nadie", async () => {
       const privilegios = async (columna: string) =>
         filas<{ grantee: string; privilege_type: string }>(
           `select grantee, privilege_type from information_schema.column_privileges
-           where table_schema = 'public' and table_name = 'carta_publica' and column_name = $2
+           where table_schema = 'public' and table_name = 'vidriera_publica' and column_name = $2
              and (grantee = any($1) or grantee = 'PUBLIC' or grantee in ('pedernal_autenticacion', 'pedernal_publico'))
            order by 1, 2`,
           [[...ROLES], columna],
@@ -5169,7 +5169,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
       ).toEqual([]);
       const porNombre = (
         await filas<{ qual: string }>(
-          `select qual from pg_policies where tablename = 'carta_publica' and 'pedernal_publico' = any(roles) and qual like '%app.nombre_de_carta%'`,
+          `select qual from pg_policies where tablename = 'vidriera_publica' and 'pedernal_publico' = any(roles) and qual like '%app.nombre_de_carta%'`,
         )
       ).map((p) => p.qual);
       expect(porNombre).toHaveLength(1);
@@ -5182,11 +5182,11 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
       expect(porNombre[0]).not.toContain("SELECT");
     });
 
-    it("la premisa de carta_publica_codigo_uk: el código nace en el alta y nadie lo cambia, y el rol público solo ve el de la carta que pide por su código", async () => {
+    it("la premisa de vidriera_publica_codigo_uk: el código nace en el alta y nadie lo cambia, y el rol público solo ve el de la carta que pide por su código", async () => {
       // Quién puede ESCRIBIR el código: la aplicación en el alta (lo genera un puerto de azar de 128 bits, no lo elige quien opera) y nadie en un cambio.
       const escriben = await filas<{ grantee: string; privilege_type: string }>(
         `select grantee, privilege_type from information_schema.column_privileges
-         where table_schema = 'public' and table_name = 'carta_publica' and column_name = 'codigo'
+         where table_schema = 'public' and table_name = 'vidriera_publica' and column_name = 'codigo'
            and privilege_type in ('INSERT', 'UPDATE')
            and (grantee = any($1) or grantee = 'PUBLIC' or grantee in ('pedernal_autenticacion', 'pedernal_publico'))
          order by 1, 2`,
@@ -5196,14 +5196,14 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
       // Quién puede LEERLO fuera de su empresa: solo el rol público y solo con la política por código (sin `app.codigo_de_carta` no ve ninguna fila).
       const leen = await filas<{ grantee: string }>(
         `select distinct grantee from information_schema.column_privileges
-         where table_schema = 'public' and table_name = 'carta_publica' and column_name = 'codigo' and privilege_type = 'SELECT'
+         where table_schema = 'public' and table_name = 'vidriera_publica' and column_name = 'codigo' and privilege_type = 'SELECT'
            and (grantee = any($1) or grantee = 'PUBLIC' or grantee in ('pedernal_autenticacion', 'pedernal_publico'))
          order by 1`,
         [[...ROLES]],
       );
       expect(leen).toEqual([{ grantee: "pedernal_app" }, { grantee: "pedernal_publico" }]);
       const politicasPublicas = await filas<{ policyname: string; qual: string }>(
-        `select policyname, qual from pg_policies where tablename = 'carta_publica' and 'pedernal_publico' = any(roles)`,
+        `select policyname, qual from pg_policies where tablename = 'vidriera_publica' and 'pedernal_publico' = any(roles)`,
       );
       // Tres políticas públicas: la de siempre por `app.codigo_de_carta` (UNA carta), la del portal (0078), por `app.empresa_del_portal`, que solo deja ver las cartas EN LÍNEA
       // de sucursales con una tarjeta o una zona del portal (ver `portal-lectura.test.ts`, «variante B»), y la de la raíz del host dedicado (0096), por `app.empresa_del_host`, que
@@ -5256,8 +5256,8 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           codigo text primary key, empresa_id uuid not null)`);
         await cliente.query(`create table producto_global (id uuid primary key, sku text unique)`);
         expect(await unicasSinEmpresa(cliente)).toEqual([
-          { tabla: "carta_publica", indice: "carta_publica_codigo_uk" }, // la excepción explícita de 0043
-          { tabla: "carta_publica", indice: "carta_publica_nombre_de_direccion_uk" }, // la excepción explícita de 0123
+          { tabla: "vidriera_publica", indice: "vidriera_publica_codigo_uk" }, // la excepción explícita de 0043
+          { tabla: "vidriera_publica", indice: "vidriera_publica_nombre_de_direccion_uk" }, // la excepción explícita de 0123
           { tabla: "emisor", indice: "emisor_cuit_uk" }, // la excepción explícita de 0006
           { tabla: "pedido_de_pago", indice: "pedido_de_pago_token_uk" }, // la excepción explícita de 0196
           { tabla: "portal_de_empresa", indice: "portal_de_empresa_codigo_uk" }, // la excepción explícita de 0078

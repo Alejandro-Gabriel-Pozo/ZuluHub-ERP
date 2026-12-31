@@ -77,7 +77,7 @@ describe.skipIf(base === null)("migraciones 0079, 0080 y 0081: familias", () => 
         "familia_de_producto",
         "miembro_de_familia",
         "aplicacion_de_precio_de_familia",
-        "lugar_en_carta_de_producto",
+        "lugar_en_vidriera_de_producto",
       ];
       const rls = await dueno.query<{ relname: string; a: boolean; b: boolean }>(
         "select relname, relrowsecurity as a, relforcerowsecurity as b from pg_class where relname = any($1)",
@@ -104,15 +104,15 @@ describe.skipIf(base === null)("migraciones 0079, 0080 y 0081: familias", () => 
       const { rows } = await dueno.query<{ t: string; c: string }>(
         `select table_name as t, column_name as c from information_schema.column_privileges
           where grantee = 'pedernal_publico' and privilege_type = 'SELECT'
-            and table_name in ('familia_de_producto','miembro_de_familia','lugar_en_carta_de_producto') order by 1, 2`,
+            and table_name in ('familia_de_producto','miembro_de_familia','lugar_en_vidriera_de_producto') order by 1, 2`,
       );
       const porTabla = (t: string) => rows.filter((r) => r.t === t).map((r) => r.c);
       expect(porTabla("familia_de_producto")).toEqual([
         "activa",
-        "agrupar_en_carta",
+        "agrupar_en_vidriera",
         "destacada",
         "empresa_id",
-        "forma_en_la_carta",
+        "forma_en_la_vidriera",
         "id",
         "mayor_precio_primero",
         "nombre",
@@ -126,7 +126,7 @@ describe.skipIf(base === null)("migraciones 0079, 0080 y 0081: familias", () => 
         "producto_id",
         "quitado_en",
       ]);
-      expect(porTabla("lugar_en_carta_de_producto")).toEqual([
+      expect(porTabla("lugar_en_vidriera_de_producto")).toEqual([
         "destacado",
         "empresa_id",
         "orden",
@@ -171,11 +171,11 @@ describe.skipIf(base === null)("migraciones 0079, 0080 y 0081: familias", () => 
       ).toBe("23514:familia_nombre_ck");
       const id = await familia(empresa, nombreUnico("Defecto"));
       const { rows } = await dueno.query(
-        "select agrupar_en_carta, agrupar_en_pos, activa, version from familia_de_producto where id = $1",
+        "select agrupar_en_vidriera, agrupar_en_pos, activa, version from familia_de_producto where id = $1",
         [id],
       );
       expect(rows[0]).toEqual({
-        agrupar_en_carta: false,
+        agrupar_en_vidriera: false,
         agrupar_en_pos: false,
         activa: true,
         version: 1,
@@ -288,7 +288,7 @@ describe.skipIf(base === null)("migraciones 0079, 0080 y 0081: familias", () => 
       expect(
         await intentar(
           empresa,
-          "update familia_de_producto set agrupar_en_carta = true where id = $1",
+          "update familia_de_producto set agrupar_en_vidriera = true where id = $1",
           [f],
         ),
       ).toBeNull();
@@ -380,11 +380,11 @@ describe.skipIf(base === null)("migraciones 0079, 0080 y 0081: familias", () => 
     it("la sección nace alfabética y la versión del orden sube de a uno; dos cambios con la misma versión no se pisan", async () => {
       const seccion = randomUUID();
       await dueno.query(
-        "insert into seccion_de_carta (id, empresa_id, nombre, nombre_clave, orden) values ($1, $2, $3, lower($3), 0)",
+        "insert into seccion_de_vidriera (id, empresa_id, nombre, nombre_clave, orden) values ($1, $2, $3, lower($3), 0)",
         [seccion, empresa, `Sec ${seccion.slice(0, 6)}`],
       );
       const { rows } = await dueno.query(
-        "select orden_de_renglones, version_del_orden from seccion_de_carta where id = $1",
+        "select orden_de_renglones, version_del_orden from seccion_de_vidriera where id = $1",
         [seccion],
       );
       expect(rows[0]).toEqual({ orden_de_renglones: "ALFABETICO", version_del_orden: 1 });
@@ -392,7 +392,7 @@ describe.skipIf(base === null)("migraciones 0079, 0080 y 0081: familias", () => 
         const s = await comoApp(empresa);
         try {
           const r = await s.directo(
-            "update seccion_de_carta set orden_de_renglones = 'A_MANO', version_del_orden = version_del_orden + 1 where id = $1 and empresa_id = $2 and version_del_orden = 1",
+            "update seccion_de_vidriera set orden_de_renglones = 'A_MANO', version_del_orden = version_del_orden + 1 where id = $1 and empresa_id = $2 and version_del_orden = 1",
             [seccion, empresa],
           );
           await s.confirmar();
@@ -406,14 +406,14 @@ describe.skipIf(base === null)("migraciones 0079, 0080 y 0081: familias", () => 
       expect(
         await intentar(
           empresa,
-          "update seccion_de_carta set version_del_orden = version_del_orden + 5 where id = $1",
+          "update seccion_de_vidriera set version_del_orden = version_del_orden + 5 where id = $1",
           [seccion],
         ),
       ).toBe("23514:seccion_version_del_orden_salto");
       expect(
         await intentar(
           empresa,
-          "update seccion_de_carta set orden_de_renglones = 'AL_AZAR' where id = $1",
+          "update seccion_de_vidriera set orden_de_renglones = 'AL_AZAR' where id = $1",
           [seccion],
         ),
       ).toBe("23514:seccion_orden_de_renglones_ck");
@@ -424,14 +424,14 @@ describe.skipIf(base === null)("migraciones 0079, 0080 y 0081: familias", () => 
       const poner = (orden: number, destacado: boolean) =>
         intentar(
           empresa,
-          `insert into lugar_en_carta_de_producto (empresa_id, producto_id, orden, destacado, actualizado_en) values ($1, $2, $3, $4, now())
+          `insert into lugar_en_vidriera_de_producto (empresa_id, producto_id, orden, destacado, actualizado_en) values ($1, $2, $3, $4, now())
              on conflict (empresa_id, producto_id) do update set orden = excluded.orden, destacado = excluded.destacado, actualizado_en = excluded.actualizado_en`,
           [empresa, p, orden, destacado],
         );
       expect(await poner(3, true)).toBeNull();
       expect(await poner(3, true)).toBeNull();
       const { rows } = await dueno.query<{ orden: number; destacado: boolean }>(
-        "select orden, destacado, version from lugar_en_carta_de_producto where producto_id = $1",
+        "select orden, destacado, version from lugar_en_vidriera_de_producto where producto_id = $1",
         [p],
       );
       expect(rows[0]?.orden).toBe(3);
@@ -442,7 +442,7 @@ describe.skipIf(base === null)("migraciones 0079, 0080 y 0081: familias", () => 
         expect(
           await intentar(
             empresa,
-            "insert into lugar_en_carta_de_producto (empresa_id, producto_id, destacado, actualizado_en) values ($1, $2, true, now())",
+            "insert into lugar_en_vidriera_de_producto (empresa_id, producto_id, destacado, actualizado_en) values ($1, $2, true, now())",
             [empresa, q],
           ),
         ).toBeNull();
@@ -517,8 +517,8 @@ describe.skipIf(base === null)("migraciones 0079, 0080 y 0081: familias", () => 
         }
         const fuera = await c.query(
           `select to_regclass('public.familia_de_producto') as f, to_regclass('public.miembro_de_familia') as m,
-                  to_regclass('public.aplicacion_de_precio_de_familia') as a, to_regclass('public.lugar_en_carta_de_producto') as l,
-                  (select count(*) from information_schema.columns where table_name = 'seccion_de_carta' and column_name in ('orden_de_renglones','version_del_orden'))::int as c`,
+                  to_regclass('public.aplicacion_de_precio_de_familia') as a, to_regclass('public.lugar_en_vidriera_de_producto') as l,
+                  (select count(*) from information_schema.columns where table_name = 'seccion_de_vidriera' and column_name in ('orden_de_renglones','version_del_orden'))::int as c`,
         );
         expect(fuera.rows[0]).toEqual({ f: null, m: null, a: null, l: null, c: 0 });
         // La reversión borra de verdad su fila del registro (con el nombre CON «.sql», como lo guarda el ejecutor).
@@ -533,10 +533,10 @@ describe.skipIf(base === null)("migraciones 0079, 0080 y 0081: familias", () => 
           await c.query(await leer(migraciones, n));
         }
         const dentro = await c.query<{ f: string; l: string }>(
-          "select to_regclass('public.familia_de_producto') as f, to_regclass('public.lugar_en_carta_de_producto') as l",
+          "select to_regclass('public.familia_de_producto') as f, to_regclass('public.lugar_en_vidriera_de_producto') as l",
         );
         expect(dentro.rows[0]?.f).toBe("familia_de_producto");
-        expect(dentro.rows[0]?.l).toBe("lugar_en_carta_de_producto");
+        expect(dentro.rows[0]?.l).toBe("lugar_en_vidriera_de_producto");
       } finally {
         await c.query("rollback").catch(() => undefined);
         await c.end();

@@ -19,8 +19,8 @@ const REVERSION = join(
   "../../migraciones/reversiones/0096_revertir_lectura_publica_de_las_cartas_de_la_empresa_del_host.sql",
 );
 const NOMBRE_DE_LA_MIGRACION = "0096_lectura_publica_de_las_cartas_de_la_empresa_del_host.sql";
-const POLITICA_NUEVA = "carta_publica_publico_leer_de_la_empresa_del_host";
-const POLITICA_VIEJA = "carta_publica_publico_leer";
+const POLITICA_NUEVA = "vidriera_publica_publico_leer_de_la_empresa_del_host";
+const POLITICA_VIEJA = "vidriera_publica_publico_leer";
 
 describe.skipIf(base === null)(
   "0096: la política de lectura de las cartas de la empresa del host",
@@ -54,7 +54,7 @@ describe.skipIf(base === null)(
           await cliente.query("select set_config($1, $2, true)", [nombre, valor]);
         }
         const { rows } = await cliente.query<{ codigo: string }>(
-          "select codigo from carta_publica order by codigo",
+          "select codigo from vidriera_publica order by codigo",
         );
         await cliente.query("rollback");
         return rows.map((r) => r.codigo);
@@ -87,11 +87,11 @@ describe.skipIf(base === null)(
       try {
         await cliente.query("begin read only");
         await cliente.query("select set_config('app.empresa_del_host', $1, true)", [a.e.empresa]);
-        const dentro = await cliente.query("select codigo from carta_publica");
+        const dentro = await cliente.query("select codigo from vidriera_publica");
         expect(dentro.rowCount).toBe(2);
         await cliente.query("commit");
         await cliente.query("begin read only");
-        const despues = await cliente.query("select codigo from carta_publica");
+        const despues = await cliente.query("select codigo from vidriera_publica");
         expect(despues.rowCount).toBe(0);
         expect(
           (
@@ -113,7 +113,7 @@ describe.skipIf(base === null)(
           await cliente.query("begin read only");
           await cliente.query("select set_config('app.empresa_del_host', $1, true)", [a.e.empresa]);
           await expect(
-            cliente.query(`select ${columna} from carta_publica`),
+            cliente.query(`select ${columna} from vidriera_publica`),
             columna,
           ).rejects.toMatchObject({ code: "42501" });
           await cliente.query("rollback");
@@ -127,9 +127,9 @@ describe.skipIf(base === null)(
       const cliente = await conectar(publico());
       try {
         for (const sentencia of [
-          "update carta_publica set nombre = 'x'",
-          "delete from carta_publica",
-          "insert into carta_publica (id) values (gen_random_uuid())",
+          "update vidriera_publica set nombre = 'x'",
+          "delete from vidriera_publica",
+          "insert into vidriera_publica (id) values (gen_random_uuid())",
         ]) {
           await cliente.query("begin");
           await cliente.query("select set_config('app.empresa_del_host', $1, true)", [a.e.empresa]);
@@ -151,7 +151,7 @@ describe.skipIf(base === null)(
           const politicas = async () =>
             (
               await dueno.query<{ policyname: string }>(
-                "select policyname from pg_policies where tablename = 'carta_publica' and 'pedernal_publico' = any(roles) order by 1",
+                "select policyname from pg_policies where tablename = 'vidriera_publica' and 'pedernal_publico' = any(roles) order by 1",
               )
             ).rows.map((r) => r.policyname);
           const filaDeMigracion = async () =>
@@ -178,7 +178,7 @@ describe.skipIf(base === null)(
             expect(await filaDeMigracion(), `vuelta ${vez}`).toBe(0);
           }
           const rls = await dueno.query<{ relrowsecurity: boolean; relforcerowsecurity: boolean }>(
-            "select relrowsecurity, relforcerowsecurity from pg_class where relname = 'carta_publica'",
+            "select relrowsecurity, relforcerowsecurity from pg_class where relname = 'vidriera_publica'",
           );
           expect(rls.rows[0]).toEqual({ relrowsecurity: true, relforcerowsecurity: true });
         } finally {

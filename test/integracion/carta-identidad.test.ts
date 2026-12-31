@@ -32,7 +32,7 @@ const REVERSION = join(
 );
 
 const MIGRACION = join(import.meta.dirname, "../../migraciones/0077_identidad_de_la_carta.sql");
-/** 0123 a 0125 (nombre de la dirección, portada y redes) suman columnas y funciones a `carta_publica` (0125 y 0124 usan `imagen_externa_valida` y 0102): se revierten antes que ellas (sin datos, no frenan). */
+/** 0123 a 0125 (nombre de la dirección, portada y redes) suman columnas y funciones a `vidriera_publica` (0125 y 0124 usan `imagen_externa_valida` y 0102): se revierten antes que ellas (sin datos, no frenan). */
 const REVERSIONES_DE_LA_DIRECCION_LA_PORTADA_Y_LAS_REDES = [
   "0125_revertir_redes_de_la_carta.sql",
   "0124_revertir_portada_de_la_carta.sql",
@@ -90,7 +90,7 @@ describe.skipIf(base === null)("identidad de la carta (0077)", () => {
   const fila = async (id: string) =>
     (
       await c.dueno.query<Record<string, string | null>>(
-        `select modelo, cara, color_propio, logo_proveedor, logo_cuenta, logo_id_publico, logo_version, logo_extension, version::text from carta_publica where id = $1`,
+        `select modelo, cara, color_propio, logo_proveedor, logo_cuenta, logo_id_publico, logo_version, logo_extension, version::text from vidriera_publica where id = $1`,
         [id],
       )
     ).rows[0];
@@ -100,14 +100,14 @@ describe.skipIf(base === null)("identidad de la carta (0077)", () => {
   describe("forma y espejo con el código", () => {
     it("el CHECK de modelo y el de cara copian EXACTAMENTE las listas del código (ni una clave más ni una menos)", async () => {
       const defs = await sql(
-        `select conname, pg_get_constraintdef(oid) as def from pg_constraint where conrelid = 'carta_publica'::regclass and conname in ('carta_publica_modelo_ck', 'carta_publica_cara_ck')`,
+        `select conname, pg_get_constraintdef(oid) as def from pg_constraint where conrelid = 'vidriera_publica'::regclass and conname in ('vidriera_publica_modelo_ck', 'vidriera_publica_cara_ck')`,
       );
       const claves = (def: string) => [...def.matchAll(/'([A-Z_]+)'::text/g)].map((m) => m[1]);
       const de = (n: string) => String(defs.find((d) => d.conname === n)?.def);
-      expect(claves(de("carta_publica_modelo_ck")).sort()).toEqual(
+      expect(claves(de("vidriera_publica_modelo_ck")).sort()).toEqual(
         Object.keys(CATALOGO_DE_MODELOS_DE_VIDRIERA).sort(),
       );
-      expect(claves(de("carta_publica_cara_ck")).sort()).toEqual([...CARAS_DE_VIDRIERA].sort());
+      expect(claves(de("vidriera_publica_cara_ck")).sort()).toEqual([...CARAS_DE_VIDRIERA].sort());
     });
 
     it("color_de_carta_valido coincide con COLOR_RRGGBB, carácter por carácter", async () => {
@@ -202,7 +202,7 @@ describe.skipIf(base === null)("identidad de la carta (0077)", () => {
         ["logo_proveedor", "CLOUDINARY"],
       ] as const) {
         await expect(
-          c.dueno.query(`update carta_publica set ${columna} = $1 where id = $2`, [valor, id]),
+          c.dueno.query(`update vidriera_publica set ${columna} = $1 where id = $2`, [valor, id]),
           `${columna}=${valor}`,
         ).rejects.toMatchObject({ code: "23514" });
       }
@@ -213,44 +213,46 @@ describe.skipIf(base === null)("identidad de la carta (0077)", () => {
     it("nadie tiene DELETE ni TRUNCATE sobre la identidad de la empresa y el disparador frena el borrado aun al dueño", async () => {
       const e = await c.escenario();
       await c.dueno.query(
-        "insert into identidad_de_carta_empresa (empresa_id, color_principal) values ($1, '#0e7490')",
+        "insert into identidad_de_vidriera_de_empresa (empresa_id, color_principal) values ($1, '#0e7490')",
         [e.empresa],
       );
       for (const rol of ["pedernal_app", "pedernal_publico"]) {
         for (const privilegio of ["DELETE", "TRUNCATE"]) {
           const [r] = await sql(
-            "select has_table_privilege($1, 'identidad_de_carta_empresa', $2) as p",
+            "select has_table_privilege($1, 'identidad_de_vidriera_de_empresa', $2) as p",
             [rol, privilegio],
           );
           expect(r?.p, `${rol} ${privilegio}`).toBe(false);
         }
       }
       await expect(
-        c.dueno.query("delete from identidad_de_carta_empresa where empresa_id = $1", [e.empresa]),
+        c.dueno.query("delete from identidad_de_vidriera_de_empresa where empresa_id = $1", [
+          e.empresa,
+        ]),
       ).rejects.toThrow();
     });
 
     it("el color de la empresa: una sola fila por empresa, solo #rrggbb, y la empresa no cambia", async () => {
       const e = await c.escenario();
       await c.dueno.query(
-        "insert into identidad_de_carta_empresa (empresa_id, color_principal) values ($1, '#0e7490')",
+        "insert into identidad_de_vidriera_de_empresa (empresa_id, color_principal) values ($1, '#0e7490')",
         [e.empresa],
       );
       await expect(
-        c.dueno.query("insert into identidad_de_carta_empresa (empresa_id) values ($1)", [
+        c.dueno.query("insert into identidad_de_vidriera_de_empresa (empresa_id) values ($1)", [
           e.empresa,
         ]),
       ).rejects.toMatchObject({ code: "23505" });
       await expect(
         c.dueno.query(
-          "update identidad_de_carta_empresa set color_principal = '#0E7490' where empresa_id = $1",
+          "update identidad_de_vidriera_de_empresa set color_principal = '#0E7490' where empresa_id = $1",
           [e.empresa],
         ),
       ).rejects.toMatchObject({ code: "23514" });
       const otra = await c.escenario();
       await expect(
         c.dueno.query(
-          "update identidad_de_carta_empresa set empresa_id = $1 where empresa_id = $2",
+          "update identidad_de_vidriera_de_empresa set empresa_id = $1 where empresa_id = $2",
           [otra.empresa, e.empresa],
         ),
       ).rejects.toMatchObject({ code: "23514" });
@@ -388,7 +390,7 @@ describe.skipIf(base === null)("identidad de la carta (0077)", () => {
         ),
       );
       expect(
-        await c.contar("select count(*) as n from carta_publica where empresa_id = $1", [
+        await c.contar("select count(*) as n from vidriera_publica where empresa_id = $1", [
           e.empresa,
         ]),
       ).toBe(1);
@@ -403,7 +405,7 @@ describe.skipIf(base === null)("identidad de la carta (0077)", () => {
       // Volver a LISTA no pide nada: con la carta ya existente se acepta.
       const pedido = nueva(e);
       valorDe(await c.casos.guardarCartaPublica(e.gerente, pedido));
-      await c.dueno.query("update carta_publica set modelo = 'CUADRICULA' where id = $1", [
+      await c.dueno.query("update vidriera_publica set modelo = 'CUADRICULA' where id = $1", [
         pedido.id,
       ]);
       valorDe(
@@ -533,12 +535,12 @@ describe.skipIf(base === null)("identidad de la carta (0077)", () => {
         // Con identidad en la carta y color de la empresa. La cuenta del logo se declara ANTES (la base no deja guardar el logo de una cuenta no declarada).
         await cuentaDeImagenDeBase(c.dueno, en.e.empresa, en.e.personaDelGerente, LOGO.cuenta);
         await c.dueno.query(
-          `update carta_publica set cara = 'BOLICHE', color_propio = '#0e7490', modelo = 'CUADRICULA', logo_proveedor = 'CLOUDINARY', logo_cuenta = 'mi-cuenta_1',
+          `update vidriera_publica set cara = 'BOLICHE', color_propio = '#0e7490', modelo = 'CUADRICULA', logo_proveedor = 'CLOUDINARY', logo_cuenta = 'mi-cuenta_1',
                   logo_id_publico = 'logos/casa-central', logo_version = '1731700000', logo_extension = 'png' where id = $1`,
           [en.carta1.id],
         );
         await c.dueno.query(
-          "insert into identidad_de_carta_empresa (empresa_id, color_principal) values ($1, '#1f4e79')",
+          "insert into identidad_de_vidriera_de_empresa (empresa_id, color_principal) values ($1, '#1f4e79')",
           [en.e.empresa],
         );
         expect((await leer(en.carta1.codigo))?.identidad).toEqual({
@@ -554,12 +556,12 @@ describe.skipIf(base === null)("identidad de la carta (0077)", () => {
         const ajena = await c.escenario();
         const cartaAjena = await cartaDeBase(c.dueno, ajena.empresa, ajena.sucursal);
         await c.dueno.query(
-          "insert into identidad_de_carta_empresa (empresa_id, color_principal) values ($1, '#ff0000')",
+          "insert into identidad_de_vidriera_de_empresa (empresa_id, color_principal) values ($1, '#ff0000')",
           [ajena.empresa],
         );
         expect(await leer(cartaAjena.codigo)).toBeNull(); // sin plan de carta: no disponible, y su color no se filtra
         // Retirada: nada de identidad (la misma respuesta que un código inventado).
-        await c.dueno.query("update carta_publica set estado = 'FUERA_DE_LINEA' where id = $1", [
+        await c.dueno.query("update vidriera_publica set estado = 'FUERA_DE_LINEA' where id = $1", [
           en.carta1.id,
         ]);
         expect(await leer(en.carta1.codigo)).toBeNull();
@@ -593,7 +595,7 @@ describe.skipIf(base === null)("identidad de la carta (0077)", () => {
         const columnas = async () =>
           (
             await cl.query<{ n: number }>(
-              `select count(*)::int as n from information_schema.columns where table_name = 'carta_publica' and column_name in ('modelo', 'cara', 'color_propio', 'logo_proveedor')`,
+              `select count(*)::int as n from information_schema.columns where table_name = 'vidriera_publica' and column_name in ('modelo', 'cara', 'color_propio', 'logo_proveedor')`,
             )
           ).rows[0]?.n as number;
 
@@ -612,18 +614,18 @@ describe.skipIf(base === null)("identidad de la carta (0077)", () => {
           await import("./carta-publica-apoyo")
         ).empresaDeCarta((await import("./entorno")).crearEntornoDePrueba(otra.base, 3), cl);
         const { id } = await cartaDeBase(cl, e.empresa, e.s1);
-        await cl.query("update carta_publica set cara = 'NOCHE' where id = $1", [id]);
+        await cl.query("update vidriera_publica set cara = 'NOCHE' where id = $1", [id]);
         await expect(correr()).rejects.toMatchObject({ code: "55000" });
         expect(await columnas()).toBe(4);
-        expect(await existe("identidad_de_carta_empresa")).toBe(true);
+        expect(await existe("identidad_de_vidriera_de_empresa")).toBe(true);
         // Una sola cara cargada no es lo único que cuenta: el color de la empresa también frena.
-        await cl.query("update carta_publica set cara = null where id = $1", [id]);
+        await cl.query("update vidriera_publica set cara = null where id = $1", [id]);
         await cl.query(
-          "insert into identidad_de_carta_empresa (empresa_id, color_principal) values ($1, '#0e7490')",
+          "insert into identidad_de_vidriera_de_empresa (empresa_id, color_principal) values ($1, '#0e7490')",
           [e.empresa],
         );
         await expect(correr()).rejects.toMatchObject({ code: "55000" });
-        expect(await existe("identidad_de_carta_empresa")).toBe(true);
+        expect(await existe("identidad_de_vidriera_de_empresa")).toBe(true);
         // Confirmada la pérdida: se aplica (la tabla y las columnas se van), y repetirla no cambia nada.
         const registrada = async () =>
           (
@@ -636,7 +638,7 @@ describe.skipIf(base === null)("identidad de la carta (0077)", () => {
         await correr();
         // El registro de migraciones queda sin la fila: el ejecutor volvería a correrla.
         expect(await registrada()).toBe(0);
-        expect(await existe("identidad_de_carta_empresa")).toBe(false);
+        expect(await existe("identidad_de_vidriera_de_empresa")).toBe(false);
         expect(await columnas()).toBe(0);
         expect(
           (
@@ -653,11 +655,11 @@ describe.skipIf(base === null)("identidad de la carta (0077)", () => {
           await cl.query("commit");
         }
         expect(await columnas()).toBe(4);
-        expect(await existe("identidad_de_carta_empresa")).toBe(true);
+        expect(await existe("identidad_de_vidriera_de_empresa")).toBe(true);
         // La carta sigue ahí, intacta.
-        expect((await cl.query("select 1 from carta_publica where id = $1", [id])).rowCount).toBe(
-          1,
-        );
+        expect(
+          (await cl.query("select 1 from vidriera_publica where id = $1", [id])).rowCount,
+        ).toBe(1);
       } finally {
         await cl.end();
         await otra.destruir();

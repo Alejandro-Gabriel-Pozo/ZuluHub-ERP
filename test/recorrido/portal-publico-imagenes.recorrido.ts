@@ -81,7 +81,7 @@ describe.skipIf(base === null)("recorrido de las imágenes del portal público",
     codigoDeLaCarta = carta.codigo;
     // La identidad propia de esa sucursal: su color y su logo (la carta ya los guarda).
     await dueno.query(
-      `update carta_publica set color_propio = '#4b2e83', logo_proveedor = 'CLOUDINARY', logo_cuenta = 'demo', logo_id_publico = 'logos/sucursal',
+      `update vidriera_publica set color_propio = '#4b2e83', logo_proveedor = 'CLOUDINARY', logo_cuenta = 'demo', logo_id_publico = 'logos/sucursal',
          logo_version = '1700000009', logo_extension = 'png' where id = $1`,
       [carta.id],
     );

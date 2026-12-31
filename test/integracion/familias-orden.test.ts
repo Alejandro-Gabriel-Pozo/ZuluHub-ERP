@@ -32,12 +32,12 @@ describe.skipIf(base === null)("familias: orden y estrella (F3)", () => {
     const e = await c.escenario();
     const seccion = randomUUID();
     await c.dueno.query(
-      "insert into seccion_de_carta (id, empresa_id, nombre, nombre_clave, orden) values ($1, $2, $3, lower($3), 0)",
+      "insert into seccion_de_vidriera (id, empresa_id, nombre, nombre_clave, orden) values ($1, $2, $3, lower($3), 0)",
       [seccion, e.empresa, nombreUnico("Cafeteria")],
     );
     const producto = async (nombre: string) => {
       const id = await productoDeBase(c.dueno, e.empresa, { nombre });
-      await c.dueno.query("update producto set seccion_de_carta_id = $2 where id = $1", [
+      await c.dueno.query("update producto set seccion_de_vidriera_id = $2 where id = $1", [
         id,
         seccion,
       ]);
@@ -85,7 +85,7 @@ describe.skipIf(base === null)("familias: orden y estrella (F3)", () => {
       [x.cafe],
     );
     const p = await c.dueno.query<{ producto_id: string; orden: number }>(
-      "select producto_id, orden from lugar_en_carta_de_producto where empresa_id = $1",
+      "select producto_id, orden from lugar_en_vidriera_de_producto where empresa_id = $1",
       [x.e.empresa],
     );
     return {
@@ -274,7 +274,7 @@ describe.skipIf(base === null)("familias: orden y estrella (F3)", () => {
     expect([valorDe(a).yaEstaba, valorDe(b).yaEstaba].sort()).toEqual([false, true]);
     expect(await auditorias(x.e, "RENGLON_DESTACADO")).toBe(1);
     const { rows } = await c.dueno.query(
-      "select orden, destacado from lugar_en_carta_de_producto where producto_id = $1",
+      "select orden, destacado from lugar_en_vidriera_de_producto where producto_id = $1",
       [x.p.te],
     );
     expect(rows[0]).toEqual({ orden: 0, destacado: true });
@@ -289,7 +289,7 @@ describe.skipIf(base === null)("familias: orden y estrella (F3)", () => {
       await c.casos.destacarRenglon(x.e.gerente, { tipo: "FAMILIA", id: x.cafe, destacado: true }),
     );
     const todas = await c.dueno.query(
-      "select count(*)::int as n from lugar_en_carta_de_producto where empresa_id = $1 and destacado",
+      "select count(*)::int as n from lugar_en_vidriera_de_producto where empresa_id = $1 and destacado",
       [x.e.empresa],
     );
     expect(todas.rows[0]).toEqual({ n: 2 });

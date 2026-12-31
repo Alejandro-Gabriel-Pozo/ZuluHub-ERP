@@ -73,7 +73,7 @@ export interface RepositorioDeDisponibilidad {
   fijar(empresa: EmpresaId, cambio: FijarDisponibilidad): Promise<Disponibilidad>;
   /**
    * Fija la marca «fuera de la carta» (0174) del alcance SIN tocar `oculto`: el alta de la fila manda `oculto = false` (la columna es obligatoria) y, si ya había fila, el cambio escribe SOLO
-   * `fuera_de_carta`, `actualizado_por` y `actualizado_en`. Así «Ocultar» y «No ofrecer hoy» a la vez sobre la misma fila no se pisan (cada uno actualiza su columna). Mismo patrón que `fijar`.
+   * `fuera_de_vidriera`, `actualizado_por` y `actualizado_en`. Así «Ocultar» y «No ofrecer hoy» a la vez sobre la misma fila no se pisan (cada uno actualiza su columna). Mismo patrón que `fijar`.
    */
   fijarFueraDeCarta(empresa: EmpresaId, cambio: FijarFueraDeCarta): Promise<Disponibilidad>;
   /** Los productos hoy FUERA DE LA CARTA en ese local (solo la fila del local, no la de la empresa): para marcar los renglones de la sección. Por producto. */
@@ -192,7 +192,7 @@ export function crearRepositorioDeDisponibilidad(
     },
     async fijarFueraDeCarta(empresa, cambio) {
       const valores = {
-        fuera_de_carta: cambio.fuera,
+        fuera_de_vidriera: cambio.fuera,
         actualizado_por: cambio.actualizadoPor,
         actualizado_en: cambio.actualizadoEn,
       };
@@ -227,7 +227,7 @@ export function crearRepositorioDeDisponibilidad(
         .selectAll()
         .where("empresa_id", "=", empresa)
         .where("sucursal_id", "=", sucursal)
-        .where("fuera_de_carta", "=", true)
+        .where("fuera_de_vidriera", "=", true)
         .orderBy("producto_id")
         .execute();
       return filas.map(aDisponibilidad);
