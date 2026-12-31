@@ -48,6 +48,7 @@ export {
   registrarFacturacionDeEstadiaEnTx,
   senasDeLaEstadiaEnTx,
   facturaDeSenaEnTx,
+  nochesSinPasarEnTx,
   porFacturarDeLaEstadiaEnTx,
   registrarFacturaDeSenaEnTx,
   type CargosAFacturar,
@@ -154,3 +155,13 @@ export type {
   RetencionDeSenaParaReservas,
 } from "./casos-de-uso/puertos-de-cobro";
 export { situacionDeLaSenaEnTx, type SituacionDeLaSena } from "./consultas/sena-para-facturar";
+export type { PoliticaVigente } from "./consultas/politica-de-cancelacion";
+export {
+  LARGO_MAXIMO_DEL_TEXTO_DE_CANCELACION,
+  MAXIMO_DE_HORAS_DE_UN_TRAMO,
+  MAXIMO_DE_TRAMOS,
+  POLITICA_DE_CANCELACION_DE_FABRICA,
+  DESTINOS_DE_LO_NO_DEVUELTO,
+  type DestinoDeLoNoDevuelto,
+  type TramoDeCancelacion,
+} from "./dominio/cancelacion";

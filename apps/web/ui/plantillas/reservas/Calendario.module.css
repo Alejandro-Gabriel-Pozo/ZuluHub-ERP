@@ -444,6 +444,27 @@
   --texto-de-estado: var(--color-sobre-estadia-bloqueo);
 }
 
+/* Una reserva quedó bajo un bloqueo (0314): las reservas se achican y el bloqueo pasa a una franja debajo. */
+.pista[data-con-franja="si"] .barra {
+  top: 3px;
+  height: calc(var(--fila) - 26px);
+}
+
+.pista[data-con-franja="si"] .barra[data-bloqueo="si"] {
+  top: calc(var(--fila) - 21px);
+  height: 19px;
+  font-size: var(--tipo-tamano-chico);
+}
+
+/* La segunda línea no entra: no se ve, pero se sigue leyendo. */
+.pista[data-con-franja="si"] .barra .linea-dos {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
 .barra[data-apagada="si"] {
   opacity: 0.25;
 }

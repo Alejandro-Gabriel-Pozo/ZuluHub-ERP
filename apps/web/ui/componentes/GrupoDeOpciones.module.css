@@ -76,8 +76,11 @@
   column-gap: var(--espacio-3);
 }
 
+/* Un texto de una sola palabra larga (un email) corta en vez de correr la pantalla; el nombre no se achica de más, así la nota baja de renglón y no lo corta letra por letra. */
 .etiqueta {
   flex: 1;
+  min-width: min(100%, 8rem);
+  overflow-wrap: anywhere;
 }
 
 .nota {

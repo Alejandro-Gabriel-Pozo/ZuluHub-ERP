@@ -154,6 +154,20 @@ export const DATOS_DE_RESERVAS = {
     ponerPor: ["tipos_de_habitacion.editar"],
     requiere: REQUIERE_RESERVAS,
   },
+  "ficha-para-el-cobro": {
+    // Sin primitiva: la elección de una de las fichas parecidas que el servidor ofrece, o una nueva (lista cerrada).
+    ficha: "src/modulos/reservas/casos-de-uso/fichas-parecidas.ts",
+    propositos: [
+      {
+        para: "A quién cobrarle cuando hay fichas de clientes parecidas al huésped: una de ellas o una nueva.",
+        fuente:
+          "arquitectura/decisiones/autorizaciones-del-dueno.md (A-112 punto 2) y arquitectura/decisiones/registro/DEC-RES-152.json (dueño: «Avisá fichas parecidas, sin vincular sola»); quién: quien registra cobros y puede ver clientes",
+      },
+    ],
+    consumidores: ["apps/web/ui/plantillas/reservas/HojaDelCobroDeLaEstadia.cliente.tsx"],
+    ponerPor: ["reservas.registrar_cobro"],
+    requiere: REQUIERE_RESERVAS,
+  },
   "encuadre-de-tipo-de-habitacion": {
     ficha: DOMINIO,
     propositos: [DE_RESERVAS("«Cómo se vende» el tipo: hospedaje o locación.")],

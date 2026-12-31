@@ -70,6 +70,7 @@ const CLAVES_DE_WEB = [
   "devolucionDeCobroDeReservas",
   "resolucionDeSenaDeReservas",
   "configuracionDeLaEmpresa",
+  "politicaDeCancelacion",
   "cobranzaACuenta",
   "lecturasDeCobrarDeuda",
   "consultasDeLaCobranzaACuenta",
