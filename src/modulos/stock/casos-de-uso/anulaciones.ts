@@ -23,7 +23,12 @@ export type EntradaDeAnularMovimiento = Readonly<{
   /** Por qué se anula: obligatorio. */
   detalle: string;
 }>;
-export type SalidaDeAnularMovimiento = Readonly<{ anulacionId: string; yaExistia: boolean }>;
+export type SalidaDeAnularMovimiento = Readonly<{
+  anulacionId: string;
+  /** El depósito del acto: la pantalla vuelve a su lista. */
+  depositoId: string;
+  yaExistia: boolean;
+}>;
 
 /**
  * Anular un movimiento (E5 §3.2): guard `stock.anular`, detalle obligatorio. Solo se anulan los de origen `MANUAL` (`MOVIMIENTO_NO_ANULABLE`
@@ -67,7 +72,12 @@ export function armarAnularMovimiento(dependencias: DependenciasDeStock) {
           origen: null,
         });
         if (!repetido.ok) return repetido;
-        if (repetido.valor !== null) return ok({ anulacionId: repetido.valor.id, yaExistia: true });
+        if (repetido.valor !== null)
+          return ok({
+            anulacionId: repetido.valor.id,
+            depositoId: repetido.valor.depositoId,
+            yaExistia: true,
+          });
 
         if (!esAnulable(original.clase, original.origenTipo)) return err("MOVIMIENTO_NO_ANULABLE");
         if ((await tx.movimientosDeStock.anulacionDe(contexto.empresaId, original.id)) !== null) {
@@ -104,6 +114,7 @@ export function armarAnularMovimiento(dependencias: DependenciasDeStock) {
         if (!registrado.ok) return registrado;
         return ok({
           anulacionId: registrado.valor.movimiento.id,
+          depositoId: registrado.valor.movimiento.depositoId,
           yaExistia: registrado.valor.yaExistia,
         });
       },

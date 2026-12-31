@@ -11,6 +11,14 @@ const ROTULO_DEL_MOVIMIENTO = {
   nombre: "rotuloDelMovimiento",
 } as const;
 
+const USOS_DE_LA_SALIDA = [
+  {
+    como: "FUNCION",
+    archivo: "apps/web/ui/plantillas/caja/FormularioDeSalidaDeDinero.cliente.tsx",
+    nombre: "FormularioDeSalidaDeDinero",
+  },
+] as const;
+
 /**
  * Los textos del módulo `caja` (prefijo `caja.`). Nace vacío (E0-T4): cada etapa que construye el módulo suma acá los suyos, cada uno con su
  * fuente verificable, sin tocar `catalogo.ts` (que ya lo incluye). Existe aparte para que E2, E3 y E4 no editen el mismo archivo.
@@ -255,13 +263,7 @@ export const TEXTOS_DE_CAJA = {
   // «A CONFIRMAR» de la maqueta. «Motivo», «Anular», «Escribí el motivo», «Importe», «Cancelar», «Anulado», «Efectivo» y el genérico reusan las claves ya aprobadas.
   "caja.salida.titulo": {
     porDefecto: "Salida de dinero",
-    usos: [
-      {
-        como: "FUNCION",
-        archivo: "apps/web/ui/plantillas/caja/FormularioDeSalidaDeDinero.cliente.tsx",
-        nombre: "FormularioDeSalidaDeDinero",
-      },
-    ],
+    usos: USOS_DE_LA_SALIDA,
     fuente: { decision: "DEC-VEN-007" },
   },
   "caja.salida.categoria.retiro_del_dueno": {
@@ -321,80 +323,43 @@ export const TEXTOS_DE_CAJA = {
   },
   "caja.salida.campo.categoria": {
     porDefecto: "Categoría",
-    usos: [
-      {
-        como: "FUNCION",
-        archivo: "apps/web/ui/plantillas/caja/FormularioDeSalidaDeDinero.cliente.tsx",
-        nombre: "FormularioDeSalidaDeDinero",
-      },
-    ],
+    usos: USOS_DE_LA_SALIDA,
     fuente: { decision: "DEC-VEN-007" },
   },
   "caja.salida.campo.quien_recibio": {
     porDefecto: "Quién recibió",
-    usos: [
-      {
-        como: "FUNCION",
-        archivo: "apps/web/ui/plantillas/caja/FormularioDeSalidaDeDinero.cliente.tsx",
-        nombre: "FormularioDeSalidaDeDinero",
-      },
-    ],
+    usos: USOS_DE_LA_SALIDA,
     fuente: { decision: "DEC-VEN-007" },
   },
   "caja.salida.campo.referencia": {
     porDefecto: "Referencia",
-    usos: [
-      {
-        como: "FUNCION",
-        archivo: "apps/web/ui/plantillas/caja/FormularioDeSalidaDeDinero.cliente.tsx",
-        nombre: "FormularioDeSalidaDeDinero",
-      },
-    ],
+    usos: USOS_DE_LA_SALIDA,
     fuente: { decision: "DEC-VEN-007" },
   },
   // Sin rubros cargados (DEC-CAJ-119): lo acepta el orquestador por la delegación de la fila 173; reutiliza «rubros de gasto».
   "caja.salida.sin_rubros": {
     porDefecto: "Todavía no hay rubros de gasto.",
-    usos: [
-      {
-        como: "FUNCION",
-        archivo: "apps/web/ui/plantillas/caja/FormularioDeSalidaDeDinero.cliente.tsx",
-        nombre: "FormularioDeSalidaDeDinero",
-      },
-    ],
+    usos: USOS_DE_LA_SALIDA,
     fuente: { decision: "DEC-CAJ-119" },
+  },
+  "caja.salida.medio_no_activo": {
+    porDefecto: "Ese medio de pago ya no está activo. Elegí otro.",
+    usos: USOS_DE_LA_SALIDA,
+    fuente: { decision: "DEC-CAJ-180" },
   },
   "caja.salida.sin_identificar": {
     porDefecto: "Sin identificar",
-    usos: [
-      {
-        como: "FUNCION",
-        archivo: "apps/web/ui/plantillas/caja/FormularioDeSalidaDeDinero.cliente.tsx",
-        nombre: "FormularioDeSalidaDeDinero",
-      },
-    ],
+    usos: USOS_DE_LA_SALIDA,
     fuente: { decision: "DEC-VEN-007" },
   },
   "caja.salida.registrar": {
     porDefecto: "Registrar salida",
-    usos: [
-      {
-        como: "FUNCION",
-        archivo: "apps/web/ui/plantillas/caja/FormularioDeSalidaDeDinero.cliente.tsx",
-        nombre: "FormularioDeSalidaDeDinero",
-      },
-    ],
+    usos: USOS_DE_LA_SALIDA,
     fuente: { decision: "DEC-VEN-007" },
   },
   "caja.salida.registrada": {
     porDefecto: "Salida registrada",
-    usos: [
-      {
-        como: "FUNCION",
-        archivo: "apps/web/ui/plantillas/caja/FormularioDeSalidaDeDinero.cliente.tsx",
-        nombre: "FormularioDeSalidaDeDinero",
-      },
-    ],
+    usos: USOS_DE_LA_SALIDA,
     fuente: { decision: "DEC-VEN-007" },
   },
 } as const;

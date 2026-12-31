@@ -6,8 +6,8 @@ import type { ClaveDeTexto } from "../vocabulario/catalogo";
  * comprueba `test/web/ficha-de-pedir-el-pago.test.ts`. No crea acciones, permisos ni textos.
  *
  * SIN MAQUETA propia: lo mínimo para enviar el pedido.
- *  1. Sin el correo y la recepción de respuestas configurados no se ofrece el enlace y la ruta es el genérico (DEC-COM-199).
- *  2. Sin destinatario elegido, en vez del formulario sale el enlace a elegirlo (solo a quien puede).
+ *  1. Sin el correo, la recepción o el destinatario el pedido se arma igual, sin mandarlo, y la pantalla lo dice (DEC-COM-276, que corrige DEC-COM-199 y 215).
+ *  2. Sin destinatario elegido, además sale el enlace a elegirlo (solo a quien puede).
  *  3. La lista de pedidos enviados no está en esta pantalla: cada factura muestra lo suyo en su historial.
  */
 

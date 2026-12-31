@@ -162,11 +162,15 @@ describe.skipIf(base === null)("pedir el pago: composición web", () => {
     expect((await ofrecidas(m, proveedor)).facturas).toEqual([]);
   });
 
-  it("sin destinatario lo avisa y no crea nada", async () => {
+  it("sin destinatario avisa y arma el pedido igual, sin correo (DEC-COM-276)", async () => {
     const { m, factura, proveedor } = await armar(false);
-    expect((await ofrecidas(m, proveedor)).hayDestinatario).toBe(false);
-    expect((await pedirElPago(dependencias(), m.e.gerente, pedidoDe(factura))).ok).toBe(false);
-    expect(await contar("pedido_de_pago", m)).toBe(0);
+    expect(await ofrecidas(m, proveedor)).toMatchObject({
+      hayDestinatario: false,
+      porCorreo: false,
+    });
+    expect((await pedirElPago(dependencias(), m.e.gerente, pedidoDe(factura))).ok).toBe(true);
+    expect(await contar("pedido_de_pago", m)).toBe(1);
+    expect(await contar("trabajo", m)).toBe(0);
   });
 
   it("un doble toque (dos a la vez, misma clave) es UN pedido, UN trabajo y UN correo", async () => {
@@ -218,11 +222,18 @@ describe.skipIf(base === null)("pedir el pago: composición web", () => {
     expect(await contar("trabajo", m)).toBe(1);
   });
 
-  it("sin correo o recepción configurados no se ofrece ni se acepta", async () => {
+  it("sin correo o recepción configurados se arma sin mandarlo, y el formulario no puede pedir lo contrario", async () => {
     const { m, factura, proveedor } = await armar();
-    expect((await leerLoPedible(dependencias(false), m.e.gerente, proveedor)).ok).toBe(false);
-    expect((await pedirElPago(dependencias(false), m.e.gerente, pedidoDe(factura))).ok).toBe(false);
+    const antes = await leerLoPedible(dependencias(false), m.e.gerente, proveedor);
+    expect(antes).toMatchObject({ ok: true, dato: { porCorreo: false, hayDestinatario: true } });
+    const conCampoDeMas = await pedirElPago(dependencias(false), m.e.gerente, {
+      ...pedidoDe(factura),
+      sinCorreo: false,
+    });
+    expect(conCampoDeMas.ok).toBe(false);
     expect(await contar("pedido_de_pago", m)).toBe(0);
+    expect((await pedirElPago(dependencias(false), m.e.gerente, pedidoDe(factura))).ok).toBe(true);
+    expect(await contar("pedido_de_pago", m)).toBe(1);
     expect(await contar("trabajo", m)).toBe(0);
   });
 

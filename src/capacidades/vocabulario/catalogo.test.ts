@@ -419,7 +419,8 @@ describe("el catálogo de textos: lo que tiene que traer hoy", () => {
     // «+ Dar de alta otro» del selector de punto de venta (DEC-COM-289).
     // «Repartir por» y «Neto a repartir» del gasto en rubros (DEC-COM-296) y el aviso del rubro en cero.
     // El ajuste de saldo con un reintegro vigente (DEC-COM-297).
-    expect(Object.keys(de("compras"))).toHaveLength(498);
+
+    expect(Object.keys(de("compras"))).toHaveLength(502);
     expect(de("clientes")).toMatchObject({
       "clientes.lista.clientes_y_proveedores": "Clientes y proveedores",
       "clientes.error.cuit_invalido": "El CUIT no es válido",
@@ -619,6 +620,8 @@ describe("el catálogo de textos: lo que tiene que traer hoy", () => {
       "stock.carga_a_mano.parecida": "Ya hay una entrada parecida: {cantidadDeStock} el {fecha}.",
       "stock.carga_a_mano.suman_solos": "Recibir la compra y anular el ticket ya suman solos.",
       "stock.carga_a_mano.registrar_igual": "Registrar igual",
+      "stock.lotes.quedara_vencido":
+        "Va a quedar marcado «Vencido»: no se usa para vender ni producir",
       "stock.error.fecha_fuera_de_rango":
         "La fecha tiene que estar entre el {desde} y el {hasta}, que es el día en curso.",
       "stock.cobertura.al_cargar":
