@@ -1,23 +1,9 @@
 "use client";
 
-import { useEffect } from "react";
-import { Aviso } from "../componentes/Aviso";
+import { AvisoDeUnaVez } from "./AvisoDeUnaVez.cliente";
 import { PARAMETRO_DE_GUARDADO } from "./guardado";
 
-/**
- * «Guardado», con el aviso de éxito de siempre (`role="status"`: se anuncia sin robar el foco). Al mostrarse saca la marca `?guardado=1` de la dirección sin navegar, así que se ve UNA vez por visita:
- * recargar o volver a la pantalla ya no lo repite. El texto llega resuelto: la UI no inventa textos.
- */
+/** «Guardado», con el aviso de éxito de siempre (`role="status"`: se anuncia sin robar el foco), UNA vez por visita: la marca `?guardado=1` sale de la dirección. */
 export function AvisoDeGuardado({ texto }: Readonly<{ texto: string }>) {
-  useEffect(() => {
-    const direccion = new URL(window.location.href);
-    if (!direccion.searchParams.has(PARAMETRO_DE_GUARDADO)) return;
-    direccion.searchParams.delete(PARAMETRO_DE_GUARDADO);
-    window.history.replaceState(
-      null,
-      "",
-      `${direccion.pathname}${direccion.search}${direccion.hash}`,
-    );
-  }, []);
-  return <Aviso tono="exito">{texto}</Aviso>;
+  return <AvisoDeUnaVez texto={texto} marca={PARAMETRO_DE_GUARDADO} tono="exito" />;
 }
