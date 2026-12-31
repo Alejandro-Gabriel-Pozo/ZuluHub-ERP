@@ -38,8 +38,10 @@ import { acepta } from "./fiscal-apoyo";
 import { cuitUnico, sufijoUnico } from "./unicos";
 import {
   REGLAS_DE_PRUEBA_CON_CUENTA_CORRIENTE,
+  cuentaConLinea,
   montarVentas,
   nuevaClave,
+  nuevoId,
   valorDe,
   type EscenarioDeVentas,
   type MundoDeVentas,
@@ -209,6 +211,30 @@ export function casosDelCobroDeFactura(): void {
             );
         };
 
+        /** Un ticket de $1000 vendido a cuenta del cliente y su factura (el comprobante y el puntero que ventas guarda). */
+        const ticketFacturado = async () => {
+          const { cuenta } = await cuentaConLinea(m, e, e.gerente);
+          const ejemplarId = nuevoId();
+          const t = valorDe(
+            await m.casos.cerrarCuenta(e.gerente, {
+              cuentaId: cuenta,
+              ejemplarId,
+              clienteId,
+              totalEsperado: pesos("1000.00"),
+            }),
+          );
+          const facturaId = await comprobante((numero += 1), {
+            origen_tipo: "EJEMPLAR_DE_TICKET",
+            origen_id: ejemplarId,
+          });
+          await m.dueno.query(
+            `insert into documento_de_ticket (empresa_id, id, ticket_id, ejemplar_id, intento, clave, comprobante_id, creado_por, creado_en)
+         values ($1, gen_random_uuid(), $2, $3, 1, gen_random_uuid(), $4, $5, now())`,
+            [e.empresa, t.ticketId, ejemplarId, facturaId, persona],
+          );
+          return { facturaId };
+        };
+
         const abrirCaja = () => m.cajaAbierta(e, { fondo: "0.00" });
         const cobrar = (
           caja: Awaited<ReturnType<typeof abrirCaja>>,
@@ -290,6 +316,7 @@ export function casosDelCobroDeFactura(): void {
           comoSeCubrio,
           creditoAFavor,
           facturaACuenta,
+          ticketFacturado,
           notaDeMedia,
           abrirCaja,
           cobrar,
@@ -486,6 +513,18 @@ export function casosDelCobroDeFactura(): void {
           ["SALDO_A_FAVOR", 4000n, false],
           ["COBRANZA", 12100n, false],
         ]);
+      });
+
+      it("FACTURA DE UN TICKET A CUENTA: muestra lo que cubrió al ticket y cuánto falta; el operador, solo lo que falta", async () => {
+        const w = await mundo();
+        const f = await w.ticketFacturado();
+        expect(await lista(w, f.facturaId)).toEqual([100000n]);
+        valorDe(await w.cobrar(await w.abrirCaja(), "400.00"));
+        expect(await lista(w, f.facturaId)).toEqual([60000n, ["COBRANZA", 40000n, true]]);
+        const c = valorDe(await w.comoSeCubrio(f.facturaId));
+        expect(c?.detalle?.movimientos[0]?.medios).toEqual(["EFECTIVO"]);
+        const operador = valorDe(await w.comoSeCubrio(f.facturaId, w.e.operador));
+        expect([operador?.falta.unidades, operador?.detalle]).toEqual([60000n, null]);
       });
 
       it("PERMISOS Y AISLAMIENTO: el operador ve solo lo que falta (DEC-CCL-058); otra empresa no encuentra la factura", async () => {

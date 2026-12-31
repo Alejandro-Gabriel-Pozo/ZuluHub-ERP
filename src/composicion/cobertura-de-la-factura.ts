@@ -3,13 +3,18 @@ import type { ReglasDeEmpresa } from "../capacidades/permisos/empresa";
 import { exigirAccion, exigirAcciones } from "../capacidades/permisos/exigir";
 import type { MotivoDeRechazo } from "../capacidades/permisos/guard";
 import type { ContextoOperativo } from "../contexto/contexto";
-import { ORIGEN_DE_LA_COBRANZA_A_CUENTA } from "../modulos/cuenta_corriente/publico";
+import {
+  ORIGEN_DE_LA_COBRANZA_A_CUENTA,
+  ORIGEN_DE_LA_COBRANZA_DE_VENTA,
+  ORIGEN_DEL_CARGO_DE_VENTA,
+} from "../modulos/cuenta_corriente/publico";
 import {
   comprobanteId,
   exigirComprobanteEnAlcance,
   numeroImpreso,
 } from "../modulos/fiscal/publico";
 import { restar, type Importe } from "../primitivas/dinero/importe";
+import type { EmpresaId } from "../primitivas/identificadores/marca";
 import { err, ok, type Resultado } from "../primitivas/resultado/resultado";
 import type { ErrorDePersistencia, Transacciones } from "../puertos/transacciones";
 import { crearApoyoDeLaExportacionDeCuentaCorriente } from "./apoyo-de-exportacion-de-cuenta-corriente";
@@ -18,7 +23,7 @@ import type { TxDeApp } from "./conexiones";
 /**
  * CON QUÉ SE CUBRIÓ una factura a cuenta corriente y cuánto falta (DEC-CCL-058; dueño: «saber que esta abierto y poder rastrear porqué»). Con `comprobantes.ver` se sabe cuánto falta; el detalle
  * (cada cobro, nota o compensación, también lo anulado) solo con `cuenta_corriente.ver`, y si falta no sale del servidor. Una sola foto `serializable`: la lista y lo que falta no se contradicen.
- * `null`: la factura no dejó deuda en ninguna cuenta. Solo lectura.
+ * En la factura de un TICKET vendido a cuenta la deuda es del ticket: se muestra la de ese ticket (lo que quedó a cuenta, no lo cobrado en el mostrador). `null`: no hay deuda en ninguna cuenta. Solo lectura.
  */
 export type MovimientoDeCobertura = Readonly<{
   asientoId: string;
@@ -53,6 +58,17 @@ const TIPO_DE_LA_CLASE: ReadonlyMap<string, TipoDeCobertura> = new Map<string, T
 export type ErrorAlVerLaCobertura =
   MotivoDeRechazo | "COMPROBANTE_NO_ENCONTRADO" | ErrorDePersistencia;
 
+/** El cargo que dejó esa factura: el suyo (estadía o a mano) o, si es la factura de un ticket vendido a cuenta, el del ticket. */
+async function cargoDeLaFactura(tx: TxDeApp, empresa: EmpresaId, comprobante: string) {
+  const marca = await tx.facturasCargadas.deLaFactura(empresa, comprobante);
+  if (marca !== null) {
+    return marca.asientoId === null ? null : tx.asientos.obtener(empresa, marca.asientoId);
+  }
+  const documento = await tx.documentos.delComprobante(empresa, comprobante);
+  if (documento === null) return null;
+  return tx.asientos.porOrigen(empresa, ORIGEN_DEL_CARGO_DE_VENTA, documento.ticketId, 1);
+}
+
 export function crearVerComoSeCubrioLaFactura(
   d: Readonly<{ transacciones: () => Transacciones<TxDeApp>; reglas: ReglasDeEmpresa }>,
 ) {
@@ -78,11 +94,10 @@ export function crearVerComoSeCubrioLaFactura(
           const enAlcance = await exigirComprobanteEnAlcance(tx, contexto, id);
           if (!enAlcance.ok) return enAlcance;
           const { empresaId } = contexto;
-          const marca = await tx.facturasCargadas.deLaFactura(empresaId, id);
-          if (marca === null || marca.asientoId === null) return ok(null);
-          const cargo = await tx.asientos.obtener(empresaId, marca.asientoId);
-          const saldo = await tx.saldos.estadoDeAsiento(empresaId, marca.asientoId);
-          if (cargo === null || saldo === null) return err("COMPROBANTE_NO_ENCONTRADO");
+          const cargo = await cargoDeLaFactura(tx, empresaId, id);
+          if (cargo === null) return ok(null);
+          const saldo = await tx.saldos.estadoDeAsiento(empresaId, cargo.id);
+          if (saldo === null) return err("COMPROBANTE_NO_ENCONTRADO");
           if (saldo.anulado) return ok(null);
           const falta = restar(saldo.tope, saldo.imputado);
           const veLaCuenta = (
@@ -91,14 +106,22 @@ export function crearVerComoSeCubrioLaFactura(
             )
           ).ok;
           if (!veLaCuenta) return ok({ falta, detalle: null });
-          const historial = await tx.historialDeCargos.delCargo(empresaId, marca.asientoId);
-          const medios = await apoyo.mediosDeLosCobrosACuenta(
-            tx,
-            empresaId,
-            historial
-              .filter((h) => h.origenTipo === ORIGEN_DE_LA_COBRANZA_A_CUENTA)
-              .map((h) => h.origenId),
-          );
+          const historial = await tx.historialDeCargos.delCargo(empresaId, cargo.id);
+          const origenes = (tipo: string) =>
+            historial.filter((h) => h.origenTipo === tipo).map((h) => h.origenId);
+          // Los dos cobros posibles de una deuda: desde la cuenta (ingreso de Caja) o cobrando el ticket en el mostrador.
+          const medios = new Map([
+            ...(await apoyo.mediosDeLosCobrosACuenta(
+              tx,
+              empresaId,
+              origenes(ORIGEN_DE_LA_COBRANZA_A_CUENTA),
+            )),
+            ...(await apoyo.mediosDeCobranza(
+              tx,
+              empresaId,
+              origenes(ORIGEN_DE_LA_COBRANZA_DE_VENTA),
+            )),
+          ]);
           const movimientos: MovimientoDeCobertura[] = [];
           for (const h of historial) {
             const tipo = TIPO_DE_LA_CLASE.get(h.clase) ?? "OTRO";
