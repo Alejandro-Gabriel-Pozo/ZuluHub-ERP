@@ -64,6 +64,7 @@ const formulario = (
   accion: AccionDeFormulario = ok,
   puedeEnviar = true,
   articulos: readonly (typeof ARTICULOS)[number][] | typeof CON_LOTES = ARTICULOS,
+  motivoSinPermiso?: string,
 ) => (
   <FormularioDeMovimiento
     tipo={tipo}
@@ -75,6 +76,7 @@ const formulario = (
     sentidos={SENTIDOS}
     hrefDeCancelar="/stock/movimientos"
     puedeEnviar={puedeEnviar}
+    motivoSinPermiso={motivoSinPermiso}
     aviso={AVISO}
   />
 );
@@ -127,6 +129,15 @@ describe("FormularioDeMovimiento", () => {
     await expect.element(registrar).toBeDisabled();
     tocar(registrar);
     expect(accion).not.toHaveBeenCalled();
+  });
+
+  it("sin permiso, el motivo nombra cuál falta y describe el botón apagado (DEC-PAN-138)", async () => {
+    const motivo = "Te falta el permiso «Registrar entradas». Pedíselo a un administrador.";
+    await render(formulario("ENTRADA", ok, false, ARTICULOS, motivo));
+    await expect
+      .element(page.getByRole("button", { name: "Registrar" }))
+      .toHaveAccessibleDescription(motivo);
+    expect(await violacionesDeAccesibilidad()).toEqual([]);
   });
 
   it("manda los campos con los nombres del servidor y el doble toque dispara un solo envío", async () => {

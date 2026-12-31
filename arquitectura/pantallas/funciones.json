@@ -791,6 +791,10 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/compras/proveedores/[id]"
     },
+    "compras.actualizarPedidoDePago": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/proveedores/[id]/pedir-pago"
+    },
     "compras.anularPedidoDePago": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/compras/facturas/[id]"
@@ -2986,6 +2990,10 @@
     "reservas.habitacionesParaCargar": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/salon/cuenta/[mesaId]/cobrar"
+    },
+    "reservas.fichasParecidasParaCobrar": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/cobro"
     },
     "reservas.cuentaDeLaEstadia": {
       "estado": "CON_PANTALLA",

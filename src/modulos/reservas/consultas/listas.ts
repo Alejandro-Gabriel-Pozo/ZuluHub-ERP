@@ -17,6 +17,7 @@ import { crearConsultasDeBloqueos } from "./bloqueos";
 import { crearConsultasDeEstadias } from "./estadias";
 import { crearConsultasDePrecio } from "./precio";
 import { crearConsultasDeCuenta } from "./cuenta";
+import { crearConsultaDeFichasParecidas } from "./fichas-parecidas";
 import { crearConsultasParaCargar } from "./para-cargar";
 import { crearConsultaDelHuespedRecurrente } from "./huesped-recurrente";
 import { crearConsultasDeLaReserva } from "./reservas";
@@ -242,6 +243,7 @@ export function crearConsultasDeReservas(dependencias: DependenciasDeReservas) {
     ...crearConsultasDeEstadias(dependencias),
     ...crearConsultasDePrecio(dependencias),
     ...crearConsultasDeCuenta(dependencias),
+    ...crearConsultaDeFichasParecidas(dependencias),
     ...crearConsultasParaCargar(dependencias),
     ...crearConsultaDelHuespedRecurrente(dependencias),
     ...crearConsultasDeArmados(dependencias),
