@@ -6,7 +6,8 @@ import { huellaDeComando } from "../dominio/huella";
 import { esUuid } from "../dominio/identificadores";
 import { motivoDeAnulacionDesdeTexto } from "../dominio/registrar-compra";
 import { autorizar, exigirAlcanceDeTodas, traducir } from "./comun";
-import type { DependenciasDeCompras } from "./contrato";
+import type { PedidoGuardado } from "../persistencia/pedidos-guardados";
+import type { DependenciasDeCompras, TxDeCompras } from "./contrato";
 import { DECLARACIONES } from "./declaraciones";
 import type { ErrorDeCompras } from "./errores";
 
@@ -74,6 +75,32 @@ export function armarConfigurarDestinatarioDePedidos(dependencias: DependenciasD
   };
 }
 
+/** El espejo que anula un pedido y su auditoría, en la transacción de quien llama (que ya autorizó, tomó el bloqueo del pedido y vio que no está anulado). */
+export async function anularPedidoEnTx(
+  tx: Pick<TxDeCompras, "pedidosDePago" | "auditoria">,
+  contexto: ContextoOperativo,
+  pedido: PedidoGuardado,
+  motivo: string,
+  persona: NonNullable<ContextoOperativo["personaId"]>,
+): Promise<void> {
+  const { empresaId } = contexto;
+  const id = await tx.pedidosDePago.anular(empresaId, pedido, {
+    motivo,
+    por: persona,
+    clave: `anular-pedido-${pedido.id}`,
+    huella: huellaDeComando("anular_pedido_de_pago", [pedido.id, motivo], []),
+  });
+  await tx.auditoria.registrar({
+    empresaId,
+    actorPersonaId: persona,
+    accion: "PEDIDO_DE_PAGO_ANULADO",
+    entidad: "pedido_de_pago",
+    entidadId: pedido.id,
+    antes: { estado: "VIGENTE", numero: pedido.numero, total: pedido.total },
+    despues: { estado: "ANULADO", motivo, espejoId: id },
+  });
+}
+
 export type EntradaDeAnularPedido = Readonly<{ pedidoId: string; motivo: string }>;
 export type SalidaDeAnularPedido = Readonly<{ anulado: true; yaExistia: boolean }>;
 
@@ -118,21 +145,7 @@ export function armarAnularPedidoDePago(dependencias: DependenciasDeCompras) {
               ? ok({ anulado: true, yaExistia: true })
               : err("PEDIDO_DE_PAGO_YA_ANULADO");
           }
-          const id = await tx.pedidosDePago.anular(empresaId, pedido, {
-            motivo: motivo.valor,
-            por: persona,
-            clave: `anular-pedido-${pedido.id}`,
-            huella: huellaDeComando("anular_pedido_de_pago", [pedido.id, motivo.valor], []),
-          });
-          await tx.auditoria.registrar({
-            empresaId,
-            actorPersonaId: persona,
-            accion: "PEDIDO_DE_PAGO_ANULADO",
-            entidad: "pedido_de_pago",
-            entidadId: pedido.id,
-            antes: { estado: "VIGENTE", numero: pedido.numero, total: pedido.total },
-            despues: { estado: "ANULADO", motivo: motivo.valor, espejoId: id },
-          });
+          await anularPedidoEnTx(tx, contexto, pedido, motivo.valor, persona);
           return ok({ anulado: true, yaExistia: false });
         },
       ),

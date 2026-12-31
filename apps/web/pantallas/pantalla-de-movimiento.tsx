@@ -10,7 +10,8 @@ import {
   transferirAccion,
 } from "../app/s/app/acciones-de-movimientos";
 import { cargarLasOpcionesDeMovimiento } from "../servidor/movimientos-de-stock";
-import { puedeEnStock } from "../servidor/ofertas-de-stock";
+import { ofertaConNombreDelPermiso, puedeLaAccion } from "../servidor/permisos-de-la-persona";
+import { puedeRecibir } from "../servidor/recepciones";
 import { ErrorDelDetalle } from "../ui/patrones/ErrorDelDetalle";
 import { RUTA_DE_RECIBIR } from "../ui/plantillas/compras/rutas-de-compras";
 import { RUTA_DE_TICKETS_DEL_DIA } from "../ui/plantillas/venta/rutas-de-venta";
@@ -38,7 +39,7 @@ const DEL_TIPO: Readonly<
   ANULAR: { titulo: "stock.accion.anular", permiso: "stock.anular" },
 };
 
-const accionDe = (tipo: TipoDeMovimiento, movimientoId: string | null) => {
+const accionDe = (tipo: TipoDeMovimiento, movimientoId: string, depositoId: string) => {
   const clave = randomUUID();
   switch (tipo) {
     case "ENTRADA":
@@ -50,28 +51,38 @@ const accionDe = (tipo: TipoDeMovimiento, movimientoId: string | null) => {
     case "AJUSTAR":
       return ajustarAccion.bind(null, clave);
     case "ANULAR":
-      return anularAccion.bind(null, clave, movimientoId ?? "");
+      return anularAccion.bind(null, clave, movimientoId, depositoId);
   }
 };
 
 /**
  * Una pantalla de movimiento de stock a mano (maqueta `stock.html`, 09/11/2026): las pestañas de Stock y el formulario del tipo, dentro del armazón de operación. La sucursal la fija el servidor; los depósitos y
  * artículos que se ofrecen son los que el servidor deja mover. La clave de idempotencia se genera una vez al abrir la página: repetir el envío (doble toque, red cortada) no duplica. «Registrar» sale apagado
- * sin el permiso (el servidor igual decide). Anular recibe el movimiento por la dirección: uno que no existe o no es anulable sale con el genérico al enviar.
+ * sin el permiso y dice cuál falta (el servidor igual decide). El aviso de entrada parecida enlaza «Recibir» y «Tickets del día» solo si la persona puede entrar. Anular recibe el movimiento por la dirección (y el depósito
+ * desde el que se vino, para volver a él): uno que no existe o no es anulable sale con el genérico al enviar.
  */
-export function pantallaDeMovimiento(tipo: TipoDeMovimiento, movimientoId: string | null = null) {
+export function pantallaDeMovimiento(tipo: TipoDeMovimiento, movimientoId = "", depositoId = "") {
   const { titulo, permiso } = DEL_TIPO[tipo];
   return pantallaDeOperacion({ titulo }, async ({ contexto }) => {
     const opciones = await cargarLasOpcionesDeMovimiento(contexto);
     if (!opciones.ok) return <ErrorDelDetalle error={opciones.error} />;
     const dato = opciones.dato;
     const textoDe = (clave: ClaveDeTexto) => texto({}, clave);
+    const oferta = await ofertaConNombreDelPermiso(contexto, permiso);
+    const accesos = [
+      ...((await puedeRecibir(contexto))
+        ? [{ href: RUTA_DE_RECIBIR, etiqueta: textoDe("compras.recepcion.recibir") }]
+        : []),
+      ...((await puedeLaAccion(contexto, "ventas.ver"))
+        ? [{ href: RUTA_DE_TICKETS_DEL_DIA, etiqueta: textoDe("ventas.tickets.menu") }]
+        : []),
+    ];
     return (
       <>
         <PestanasDeStock pestanas={pestanasDeStock("movimientos")} />
         <FormularioDeMovimiento
           tipo={tipo}
-          accion={accionDe(tipo, movimientoId)}
+          accion={accionDe(tipo, movimientoId, depositoId)}
           textos={{
             deposito: textoDe("stock.pantalla.depositos"),
             origen: textoDe("stock.accion.origen"),
@@ -104,13 +115,11 @@ export function pantallaDeMovimiento(tipo: TipoDeMovimiento, movimientoId: strin
                 ? "stock.carga_a_mano.registrar_igual"
                 : "stock.lote_vencido.cargar",
             ),
-            accesos: [
-              { href: RUTA_DE_RECIBIR, etiqueta: textoDe("compras.recepcion.recibir") },
-              { href: RUTA_DE_TICKETS_DEL_DIA, etiqueta: textoDe("ventas.tickets.menu") },
-            ],
+            accesos,
           }}
           hrefDeCancelar={RUTAS_DE_MOVIMIENTOS.lista}
-          puedeEnviar={await puedeEnStock(contexto, permiso)}
+          puedeEnviar={oferta.permitida}
+          motivoSinPermiso={oferta.motivo ?? undefined}
         />
       </>
     );

@@ -791,6 +791,10 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/compras/proveedores/[id]"
     },
+    "compras.actualizarPedidoDePago": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/proveedores/[id]/pedir-pago"
+    },
     "compras.anularPedidoDePago": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/compras/facturas/[id]"
