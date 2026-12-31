@@ -1,4 +1,5 @@
 import { respuestaDeErrorDeDescarga } from "./respuesta-de-error-de-descarga";
+import { DESDE_COMPRAS } from "./origenes-de-descarga";
 import { exportarElArchivoDeCompras } from "../servidor/compras-exportacion";
 
 /**
@@ -7,7 +8,7 @@ import { exportarElArchivoDeCompras } from "../servidor/compras-exportacion";
  *
  * - Nunca se cachea (`private, no-store`): lleva importes de la empresa.
  * - El nombre del archivo sale del catálogo y de las dos fechas validadas; nada que escriba el cliente va en la cabecera.
- * - Un error sale como el TEXTO de su motivo (texto plano, el del catálogo) con el estado HTTP de su código: sin JSON, sin código técnico, sin detalle y sin lo que el cliente escribió (`respuestaDeErrorDeDescarga`).
+ * - Un error sale como el TEXTO de su motivo (el del catálogo, en la página de rechazo) con el estado HTTP de su código: sin JSON, sin código técnico, sin detalle y sin lo que el cliente escribió (`respuestaDeErrorDeDescarga`).
  * - Falla cerrado: ante cualquier fallo no sale un archivo a medias.
  * Chequeo: `test/web/compras-exportacion-descarga.test.ts`.
  */
@@ -20,7 +21,7 @@ export async function descargarElArchivoDeCompras(parametros: URLSearchParams): 
     desde: parametros.get("desde") ?? undefined,
     hasta: parametros.get("hasta") ?? undefined,
   });
-  if (!lectura.ok) return respuestaDeErrorDeDescarga(lectura.error);
+  if (!lectura.ok) return respuestaDeErrorDeDescarga(lectura.error, DESDE_COMPRAS);
   const { nombre, contenido } = lectura.dato;
   return new Response(contenido as Uint8Array<ArrayBuffer>, {
     status: 200,

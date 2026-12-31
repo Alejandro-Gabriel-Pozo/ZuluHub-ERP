@@ -23,12 +23,14 @@ import {
   sof,
 } from "../utilidades/imagenes";
 import { imagenesDelPdf, leerElPdf } from "../utilidades/pdf";
+import { leerLaPaginaDeRechazo } from "../utilidades/pagina-de-rechazo";
 
 /**
  * La descarga del PDF (`.../comprobantes/[id]/pdf`): misma autorización que la vista de impresión (la pide con `verElModeloDeImpresion` y,
  * si no hay modelo, no se genera nada), sin caché, nombre de archivo seguro, errores genéricos con referencia y sin que el texto del
  * cliente llegue a una respuesta de error ni al registro. Corre el generador REAL; solo se reemplaza la lectura del servidor.
  */
+vi.mock("next/headers", () => ({ headers: () => Promise.resolve({ get: () => null }) }));
 vi.mock("server-only", () => ({}));
 const registro = vi.hoisted((): { detalles: string[] } => ({ detalles: [] }));
 vi.mock("../../apps/web/servidor/sesion", () => ({
@@ -183,9 +185,11 @@ describe("la descarga del PDF", () => {
     async (id) => {
       const respuesta = await pedir(id);
       expect(respuesta.status).toBe(422);
-      expect(await respuesta.text()).toBe(
-        texto({}, errorDeCodigo("FISCAL_COMPROBANTE_NO_ENCONTRADO").clave),
-      );
+      expect(await leerLaPaginaDeRechazo(respuesta)).toMatchObject({
+        parrafos: [texto({}, errorDeCodigo("FISCAL_COMPROBANTE_NO_ENCONTRADO").clave)],
+        // Con un id que no lo es, «Volver» va a la lista y no escribe nada de lo pedido.
+        volver: "/facturacion/comprobantes",
+      });
       expect(respuesta.headers.get("Cache-Control")).toBe("private, no-store");
       expect(lectura.llamadas).toEqual([]);
     },
@@ -201,13 +205,17 @@ describe("la descarga del PDF", () => {
       lectura.respuesta = conError(errorDeCodigo(codigo));
       const respuesta = await pedir(ID);
       expect(respuesta.status).toBe(estado);
-      expect(respuesta.headers.get("Content-Type")).toBe("text/plain; charset=utf-8");
+      expect(respuesta.headers.get("Content-Type")).toBe("text/html; charset=utf-8");
       expect(respuesta.headers.get("Content-Disposition")).toBeNull();
       expect(respuesta.headers.get("Cache-Control")).toBe("private, no-store");
       expect(respuesta.headers.get("X-Content-Type-Options")).toBe("nosniff");
-      const cuerpo = await respuesta.text();
-      expect(cuerpo).toBe(texto({}, errorDeCodigo(codigo).clave));
-      expect(cuerpo).not.toContain(codigo);
+      const pagina = await leerLaPaginaDeRechazo(respuesta);
+      expect(pagina).toMatchObject({
+        titulo: texto({}, "fiscal.pantalla.titulo"),
+        parrafos: [texto({}, errorDeCodigo(codigo).clave)],
+        volver: `/facturacion/comprobantes/${ID}`,
+      });
+      expect(pagina.html).not.toContain(codigo);
     },
   );
 
@@ -215,22 +223,23 @@ describe("la descarga del PDF", () => {
     lectura.respuesta = conError({ ...errorDeCodigo("ERROR_INTERNO"), referencia: "PD-ABCD-1234" });
     const respuesta = await pedir(ID);
     expect(respuesta.status).toBe(500);
-    expect(await respuesta.text()).toBe(
-      `${texto({}, errorDeCodigo("ERROR_INTERNO").clave)}\nReferencia: PD-ABCD-1234`,
-    );
+    expect((await leerLaPaginaDeRechazo(respuesta)).parrafos).toEqual([
+      texto({}, errorDeCodigo("ERROR_INTERNO").clave),
+      "Referencia: PD-ABCD-1234",
+    ]);
   });
 
   it("un carácter que la tipografía no tiene falla cerrado: error genérico con referencia, y el texto del cliente no sale ni al registro", async () => {
     lectura.respuesta = conModelo(modeloDe("Cliente Secreto 😀"));
     const respuesta = await pedir(ID);
     expect(respuesta.status).toBe(500);
-    expect(respuesta.headers.get("Content-Type")).toBe("text/plain; charset=utf-8");
     expect(respuesta.headers.get("Cache-Control")).toBe("private, no-store");
-    const cuerpo = await respuesta.text();
-    const referencia = /PD-[A-Z0-9-]+/.exec(cuerpo)?.[0] ?? "";
-    expect(cuerpo).toBe(
-      `${texto({}, errorDeCodigo("ERROR_INTERNO").clave)}\nReferencia: ${referencia}`,
-    );
+    const { parrafos } = await leerLaPaginaDeRechazo(respuesta);
+    const referencia = /PD-[A-Z0-9-]+/.exec(parrafos[1] ?? "")?.[0] ?? "";
+    expect(parrafos).toEqual([
+      texto({}, errorDeCodigo("ERROR_INTERNO").clave),
+      `Referencia: ${referencia}`,
+    ]);
     expect(referencia).toMatch(/^PD-/);
     expect(registro.detalles).toHaveLength(1);
     expect(registro.detalles[0]).toContain(referencia);

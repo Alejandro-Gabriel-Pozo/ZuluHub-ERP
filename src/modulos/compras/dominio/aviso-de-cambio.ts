@@ -1,5 +1,5 @@
 import { importeGuardadoParaMostrar } from "../../../primitivas/dinero/importe-para-mostrar";
-import { escaparHtml } from "./escapar-html";
+import { escaparHtml } from "../../../primitivas/texto/escapar-html";
 
 /**
  * EL AVISO A ADMINISTRACIÓN DE QUE CAMBIÓ UNA FACTURA YA PEDIDA (dueño, 25/12/2026). Qué cambió sale de comparar lo pedido con lo que hoy se debe; los textos son los del dueño, palabra por palabra. El primer
