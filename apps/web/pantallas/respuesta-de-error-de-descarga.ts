@@ -46,8 +46,8 @@ export async function respuestaDeErrorDeDescarga(
     "<main>",
     `<h1>${titulo}</h1>`,
     ...parrafos.map((p) => `<p>${escaparHtml(p)}</p>`),
-    // La ruta es una de las fijas de `origenes-de-descarga.ts`: no lleva nada sin validar.
-    `<p><a href="${origen.volver}">${escaparHtml(texto({}, "ventas.ticket.volver"))}</a></p>`,
+    // La ruta sale de `origenes-de-descarga.ts`: una fija, con a lo sumo un identificador o dos fechas de forma comprobada.
+    `<p><a href="${escaparHtml(origen.volver)}">${escaparHtml(texto({}, "ventas.ticket.volver"))}</a></p>`,
     "</main>",
     "</body>",
     "</html>",

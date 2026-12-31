@@ -1,0 +1,10 @@
+{
+  "id": "DEC-PAN-151",
+  "fecha": "2026-12-31",
+  "quien": "padre",
+  "tipo": "CLIENTE",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "SUPUESTO. Libro IVA y gasto por rubro dicen por qué rechazan el período (largo, al revés o fecha mala) y conservan las fechas. Sin todas las sucursales, el libro dice que es de toda la empresa.",
+  "que_cambia": "Mensajes de las dos pantallas y sus descargas. Un texto nuevo: el del libro de toda la empresa.",
+  "donde": "Diseño 31/12/2026 (vía Padre); src/composicion/periodo-de-compras.ts"
+}

@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { Aviso } from "../../../componentes/Aviso";
 import { EnlaceDeAccion } from "../../../componentes/EnlaceDeAccion";
 import { RUTA_DE_EXPORTAR_EL_LIBRO_IVA, RUTA_DEL_LIBRO_IVA } from "../rutas-de-compras";
@@ -16,6 +17,8 @@ export type PropsDePantallaDelLibroIva = Readonly<{
   /** El período que se aplicó (lo que el servidor tomó de la dirección). */
   desde: string | null;
   hasta: string | null;
+  /** Por qué no se pudo armar con ese período: va debajo del formulario. */
+  motivo?: ReactNode;
 }>;
 
 /**
@@ -28,6 +31,7 @@ export function PantallaDelLibroIva({
   titulo,
   desde,
   hasta,
+  motivo = null,
 }: PropsDePantallaDelLibroIva) {
   const direccionDelArchivo =
     libro === null
@@ -51,6 +55,7 @@ export function PantallaDelLibroIva({
         hasta={hasta}
         textos={{ desde: textos.desde, hasta: textos.hasta, aplicar: textos.aplicarFiltros }}
       />
+      {motivo}
       {libro === null || libro.aviso === null ? null : <Aviso tono="aviso">{libro.aviso}</Aviso>}
       {armado === null ? null : (
         // La tabla se desliza sola (no la página): la zona recibe el foco para moverla con el teclado.

@@ -1,5 +1,6 @@
 import "server-only";
 import { buscarClientesDelDirectorio } from "./directorio";
+import { diciendoElPermiso } from "./permisos-de-la-persona";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { errorDeCodigo, type Respuesta } from "../../../src/capacidades/experiencia/respuesta";
@@ -385,14 +386,13 @@ export function verElModeloDeImpresion(
         dependenciasDeSesion.respuesta,
       );
     }
-    return respuesta;
+    return diciendoElPermiso(contexto, respuesta, "comprobantes.ver");
   });
 }
 
 /** El buscador de «Emitir» a cuenta corriente: los clientes activos del directorio (`directorio.ts`). */
-export async function buscarClientesParaFacturar(escrito: string) {
-  return buscarClientesDelDirectorio(escrito);
-}
+export const buscarClientesParaFacturar = async (escrito: string) =>
+  buscarClientesDelDirectorio(escrito);
 
 /** Si la empresa carga sola las facturas a cuenta; si no, «Emitir» no ofrece cuenta ni importe. */
 export function seCarganLasFacturasACuenta(contexto: ContextoOperativo): Promise<boolean> {
