@@ -25,6 +25,8 @@ export const CLAVES_DE_ERRORES_DE_COMPRAS = {
   COMPRAS_GASTO_RUBRO_SIN_IMPORTE: "compras.gasto.rubro_sin_importe",
   // Gastos (GS-3, DEC-COM-036): alguien ajustó la imputación mientras se la miraba.
   COMPRAS_GASTO_IMPUTACION_CAMBIO: "compras.gasto.imputacion_cambio",
+  // La planilla pasa el tope y no se genera: lo dice (dueño, 29/12, DEC-COM-278 y DEC-COM-299).
+  COMPRAS_RESULTADO_DEMASIADO_GRANDE: "compras.exportacion.demasiado_grande",
   // Ajuste de saldo con un reintegro vigente (dueño 29/12: «el mensaje lo dice»; DEC-COM-297).
   COMPRAS_AJUSTE_CON_REINTEGRO: "compras.cuenta.error_ajuste_con_reintegro",
   // Motivos que la persona puede corregir (DEC-PAN-122): cada uno con su texto.
