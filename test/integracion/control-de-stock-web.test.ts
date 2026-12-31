@@ -234,6 +234,19 @@ describe.skipIf(base === null)("el tilde «Se controla el stock» de la web", ()
     }
   });
 
+  it("limitado a sus sucursales: ni el stock ni el lote se cambian, y se dice por qué", async () => {
+    const producto = await insumo();
+    const alcance = { ok: false, error: errorDeCodigo("CATALOGO_NECESITA_TODAS_LAS_SUCURSALES") };
+    expect(await fijar(producto, true, e.administradorDeUnaSucursal)).toEqual(alcance);
+    expect(
+      await fijarElControlDeLote(d, e.administradorDeUnaSucursal, {
+        productoId: producto,
+        porLote: true,
+      }),
+    ).toEqual(alcance);
+    expect(await articulos(producto)).toBe(0);
+  });
+
   describe("«Controlar por lote»", () => {
     const lote = (producto: string, porLote: boolean, quien = e.gerente) =>
       fijarElControlDeLote(d, quien, { productoId: producto, porLote });
