@@ -20,9 +20,8 @@ import { vigilar, violacionesGravesDeAxe, type Vigilante } from "./apoyo/vigilan
 
 /**
  * EL CIRCUITO COMPLETO de una estadía, con UNA sola reserva y por las pantallas, en la app REAL construida, con navegador y base reales y en un celular: lo que cada tramo deja es lo que el
- * siguiente encuentra. Tramo 1: cargar la reserva → ponerle precio → seña → entrada → consumo a la habitación → noches a la cuenta → factura de la estadía a una empresa, a cuenta → cobro de
- * una parte al huésped. En cada paso se mira el saldo en la pantalla y en la base. Lo que mueve plata se toca DOS veces y deja UNA sola cosa.
- * Faltan (se suman cuando se mergeen): la salida con saldo, el folio abierto con motivo y el cobro de la empresa que lo cierra.
+ * siguiente encuentra. Tramo 1: cargar la reserva → ponerle precio → seña → entrada → consumo a la habitación → noches a la cuenta → factura de la estadía a una empresa, a cuenta. En cada paso se mira el saldo en la pantalla y en la base. Lo que mueve plata se toca DOS veces y deja UNA sola cosa.
+ * Faltan (se suman cuando se mergeen): el cobro de una parte al huésped, la salida con saldo, el folio abierto con motivo y el cobro de la empresa que lo cierra.
  */
 const valor = <T>(r: { ok: true; valor: T } | { ok: false; error: unknown }): T => {
   if (!r.ok) throw new Error(`se esperaba ok y fue ${JSON.stringify(r.error)}`);
@@ -442,31 +441,6 @@ describe.skipIf(base === null)("recorrido del circuito completo de una estadía"
         ),
       )
       .toBe("10800.00");
-    expect(vigilante.tomar()).toEqual([]);
-  });
-
-  // Espera PR 1 de Reservas: el cobro al huésped tiene como tope lo que falta cobrar directo ($20.000 + $800 − $10.800 de la empresa − $5.000 de seña). Activar al mergearlo y ajustar a sus textos.
-  it.skip("paso 8: cobro de una parte al huésped, con DOBLE toque, solo de lo que falta directo", async () => {
-    await pagina.goto(reserva);
-    await pagina.waitForLoadState("networkidle");
-    await pagina.getByRole("link", { name: "Registrar cobro" }).click();
-    await pagina.waitForURL(/\/reservas\/cobro\?/);
-    await pagina.waitForLoadState("networkidle");
-    await pagina
-      .getByText(/5\.000,00/)
-      .first()
-      .waitFor();
-    await pagina.getByLabel("Importe", { exact: true }).fill("3000");
-    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
-    await pagina.getByRole("button", { name: /^Cobrar \$\s?3\.000,00$/ }).dblclick();
-    await pagina.waitForURL(/\/reservas\/cuenta\?/);
-    await pagina
-      .getByText(/2\.000,00/)
-      .first()
-      .waitFor();
-    expect(
-      await contar("select count(*)::text as n from cobro_de_reserva where empresa_id = $1"),
-    ).toBe(2);
     expect(vigilante.tomar()).toEqual([]);
   });
 });
