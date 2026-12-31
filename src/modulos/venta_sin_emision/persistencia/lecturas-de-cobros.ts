@@ -47,6 +47,8 @@ export type FiltroDeCobros = Readonly<{
   soloLibres?: boolean | undefined;
   /** Lo buscado, ya interpretado: coincide el número de ticket O el importe del cobro (igual exacto). */
   buscar?: BusquedaDeCobro | undefined;
+  /** Solo estos cobros: para volver a mirar los ya elegidos. */
+  cobroIds?: readonly string[] | undefined;
 }>;
 
 /** Al menos uno de los dos; el importe es texto decimal («67800.00»). */
@@ -199,6 +201,7 @@ export function crearLecturasDeCobros(db: Kysely<VentaSinEmisionDb>): LecturasDe
            ${tipo === "INGRESO_DE_DINERO" ? sql`AND co.origen_tipo = ${ORIGEN_DE_INGRESO}` : sql``}
            ${tipo === "OTRO" ? sql`AND co.origen_tipo NOT IN (${ORIGEN_DE_TICKET}, ${ORIGEN_DE_INGRESO})` : sql``}
            ${filtro.soloLibres === true ? sql`AND v.id IS NULL` : sql``}
+           ${filtro.cobroIds === undefined ? sql`` : sql`AND co.movimiento_id = ANY(${[...filtro.cobroIds]}::uuid[])`}
            ${
              filtro.buscar === undefined
                ? sql``
