@@ -7,6 +7,7 @@ export type RechazoDeAnular = Readonly<{
   devolucion?: Readonly<{
     efectivo: string;
     sucursal: string;
+    laElegidaNoSirve: boolean;
     cajas: readonly Readonly<{ cajaId: string; nombre: string }>[];
   }>;
 }>;

@@ -1,5 +1,9 @@
 import "server-only";
-import type { ErrorPublico, Respuesta } from "../../../src/capacidades/experiencia/respuesta";
+import {
+  errorDeCodigo,
+  type ErrorPublico,
+  type Respuesta,
+} from "../../../src/capacidades/experiencia/respuesta";
 import { datosDeLaDevolucion } from "../../../src/composicion/devolucion-en-caja-web";
 import type { ErrorDeDevolucion } from "../../../src/modulos/compras/publico";
 import type { RechazoDeAnular } from "../ui/plantillas/compras/pago/devolucion";
@@ -34,26 +38,32 @@ async function rechazoDeAnular(
   error: ErrorPublico,
   devolucion: ErrorDeDevolucion | null,
 ): Promise<RechazoDeAnular> {
-  const r = await conLaEmpresa(async (contexto) => ({
-    ok: true as const,
-    dato: {
-      error: await errorConElPermisoQueFalta(contexto, error, [
-        "comprobantes_de_proveedor.anular_pago",
-      ]),
-      devolucion:
-        devolucion === null
-          ? null
-          : await datosDeLaDevolucion(
-              {
-                consultasDeCaja: web.consultasDeCaja,
-                consultasDeEmpresas: web.consultasDeEmpresas,
-                respuesta: dependenciasDeSesion.respuesta,
-              },
-              contexto,
-              devolucion,
-            ),
-    },
-  }));
+  const r = await conLaEmpresa(async (contexto) => {
+    const datos =
+      devolucion === null
+        ? null
+        : await datosDeLaDevolucion(
+            {
+              consultasDeCaja: web.consultasDeCaja,
+              consultasDeEmpresas: web.consultasDeEmpresas,
+              respuesta: dependenciasDeSesion.respuesta,
+            },
+            contexto,
+            devolucion,
+          );
+    // Hay que elegir una caja y no se pueden ver: se nombra ese permiso, no el consejo de ajustar la caja (dejaría el pago vigente).
+    const sinVerCajas =
+      devolucion !== null && datos === null
+        ? await errorConElPermisoQueFalta(contexto, errorDeCodigo("SIN_PERMISO"), ["cajas.ver"])
+        : null;
+    const rechazo =
+      sinVerCajas?.clave === "error.sin_permiso_con_nombre"
+        ? sinVerCajas
+        : await errorConElPermisoQueFalta(contexto, error, [
+            "comprobantes_de_proveedor.anular_pago",
+          ]);
+    return { ok: true as const, dato: { error: rechazo, devolucion: datos } };
+  });
   if (!r.ok) return { estado: "ERROR", error };
   return {
     estado: "ERROR",

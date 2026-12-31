@@ -229,6 +229,25 @@ export const TEXTOS_DE_MOTIVOS_CORREGIBLES_DE_COMPRAS = {
     ],
     fuente: { decision: "DEC-COM-300" },
   },
+  "compras.pagos.devolver_otra_caja": {
+    porDefecto:
+      "La caja que elegiste ya no está abierta. Elegí otra para los {importe} en efectivo.",
+    marcadores: ["importe"],
+    largoMaximo: 160,
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/compras/textos-de-compras.ts",
+        nombre: "textosDeCompras",
+      },
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/compras/cuenta/textos-de-cuenta.ts",
+        nombre: "textosDeCuenta",
+      },
+    ],
+    fuente: { decision: "DEC-COM-300" },
+  },
   "compras.pagos.caja_donde_entra": {
     porDefecto: "Caja donde entra la plata",
     usos: [

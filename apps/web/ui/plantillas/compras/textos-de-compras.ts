@@ -57,6 +57,7 @@ export type TextosDeCompras = Readonly<{
   sinElegir: string;
   devolverElegirCaja: string;
   devolverSinCajas: string;
+  devolverOtraCaja: string;
   cajaDondeEntra: string;
   anulado: string;
   /** «Efectivo», «Transferencia», …: el texto de cada medio de pago por su valor. */
@@ -115,6 +116,7 @@ export function textosDeCompras(): TextosDeCompras {
     sinElegir: texto({}, "catalogo.dato.sin_elegir"),
     devolverElegirCaja: texto({}, "compras.pagos.devolver_elegir_caja"),
     devolverSinCajas: texto({}, "compras.pagos.devolver_sin_cajas"),
+    devolverOtraCaja: texto({}, "compras.pagos.devolver_otra_caja"),
     cajaDondeEntra: texto({}, "compras.pagos.caja_donde_entra"),
     anulado: texto({}, "caja.estado.anulado"),
     // Un medio que la pantalla no conoce se dice con su propio valor (nunca se esconde).

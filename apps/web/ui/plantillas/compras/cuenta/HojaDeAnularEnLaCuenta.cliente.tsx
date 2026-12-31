@@ -40,6 +40,7 @@ export function HojaDeAnularEnLaCuenta({
   const devolucion = useDevolucionEnCaja({
     devolverElegirCaja: textos.devolverElegirCaja ?? "",
     devolverSinCajas: textos.devolverSinCajas ?? "",
+    devolverOtraCaja: textos.devolverOtraCaja ?? "",
     cajaDondeEntra: textos.cajaDondeEntra ?? "",
     sinElegir: textos.sinElegir ?? "",
   });

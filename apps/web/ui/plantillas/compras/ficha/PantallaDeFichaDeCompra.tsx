@@ -130,6 +130,7 @@ export function PantallaDeFichaDeCompra({
               textos={{
                 devolverElegirCaja: textos.devolverElegirCaja,
                 devolverSinCajas: textos.devolverSinCajas,
+                devolverOtraCaja: textos.devolverOtraCaja,
                 cajaDondeEntra: textos.cajaDondeEntra,
                 sinElegir: textos.sinElegir,
                 anular: textos.anular,

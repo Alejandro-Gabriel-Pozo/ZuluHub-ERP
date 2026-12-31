@@ -365,6 +365,36 @@ describe.skipIf(base === null)(
         .getByLabel("Caja donde entra la plata")
         .selectOption({ label: "Caja del recorrido" });
       expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+      // La caja elegida se cierra antes de tocar «Anular»: no anula, lo dice sin hablar de pagar y conserva el motivo.
+      await conLaCaja(async (caja, contextoDe) => {
+        valorDe(
+          await caja.cerrarSesion(contextoDe(), {
+            sesionId: nueva,
+            conteo: conteoDe("100.00"),
+            otros: [],
+            conformeGeneral: false,
+            observacion: null,
+          }),
+        );
+      });
+      await hoja.getByRole("button", { name: "Anular" }).click();
+      await hoja.getByText(/La caja de ese pago ya cerró\. Abrí una caja en /).waitFor();
+      expect(await hoja.getByText(/pag(á|ar) (por otro medio|en efectivo)/i).count()).toBe(0);
+      expect(await hoja.getByLabel("Motivo").inputValue()).toBe("Se pagó mal");
+      await conLaCaja(async (caja, contextoDe) => {
+        nueva = valorDe(
+          await caja.abrirSesion(contextoDe(), {
+            claveDeIdempotencia: `clave-${randomUUID()}`,
+            sucursalId: sucursalId(sucursal),
+            cajaId,
+            fondoInicial: { moneda: "ARS", monto: "100.00" },
+          }),
+        ).sesionId;
+      });
+      await hoja.getByRole("button", { name: "Anular" }).click();
+      await hoja
+        .getByLabel("Caja donde entra la plata")
+        .selectOption({ label: "Caja del recorrido" });
       const tamano = pagina.viewportSize();
       for (const [ancho, letra] of [
         [390, "16px"],

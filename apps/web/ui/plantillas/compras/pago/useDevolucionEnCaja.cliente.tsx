@@ -12,6 +12,7 @@ import type { RechazoDeAnular } from "./devolucion";
 export type TextosDeDevolucion = Readonly<{
   devolverElegirCaja: string;
   devolverSinCajas: string;
+  devolverOtraCaja: string;
   cajaDondeEntra: string;
   sinElegir: string;
 }>;
@@ -39,18 +40,18 @@ export function useDevolucionEnCaja(textos: TextosDeDevolucion) {
       const rechazo = conDevolucion(r);
       const d = rechazo?.devolucion;
       if (rechazo === null || d === undefined) return undefined;
-      // La primera vez se explica; después (la caja elegida ya no sirve) se dice qué pasó, y se vuelve a ofrecer.
-      const porLaCaja = rechazo.error.codigo !== "COMPRAS_ANULAR_CON_CAJA_CERRADA";
+      // UNA sola indicación. Que la caja elegida ya no sirva se dice con palabras de anular; otro rechazo (permiso, módulo) sale tal cual.
+      const otroRechazo =
+        !d.laElegidaNoSirve && rechazo.error.codigo !== "COMPRAS_ANULAR_CON_CAJA_CERRADA";
+      const texto = d.laElegidaNoSirve ? textos.devolverOtraCaja : textos.devolverElegirCaja;
       return (
         <Pila separacion={2}>
-          {porLaCaja ? <ErrorDeRespuesta error={rechazo.error} /> : null}
+          {otroRechazo ? <ErrorDeRespuesta error={rechazo.error} /> : null}
           <div role="alert">
             <Texto>
               {d.cajas.length === 0
                 ? textos.devolverSinCajas.replace("{sucursal}", () => d.sucursal)
-                : textos.devolverElegirCaja.replace("{importe}", () =>
-                    formatearImporteSinCortes(d.efectivo),
-                  )}
+                : texto.replace("{importe}", () => formatearImporteSinCortes(d.efectivo))}
             </Texto>
           </div>
           {d.cajas.length === 0 ? null : (
