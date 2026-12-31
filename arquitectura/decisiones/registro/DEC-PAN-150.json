@@ -1,0 +1,10 @@
+{
+  "id": "DEC-PAN-150",
+  "fecha": "2026-12-31",
+  "quien": "padre",
+  "tipo": "CLIENTE",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Una descarga rechazada muestra una página con el título de la pantalla de origen, el motivo y «Volver» a esa pantalla o a la ficha del registro, en vez de texto suelto.",
+  "que_cambia": "Lo que ve la persona cuando no puede bajar un Excel o un PDF. Sin textos nuevos.",
+  "donde": "Plan de Reportes aprobado por Diseño con 3 cambios, 31/12/2026; apps/web/pantallas/respuesta-de-error-de-descarga.ts"
+}

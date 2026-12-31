@@ -5,6 +5,7 @@ import {
   errorDeCodigo,
   type Respuesta,
 } from "../../src/capacidades/experiencia/respuesta";
+import { leerLaPaginaDeRechazo } from "../utilidades/pagina-de-rechazo";
 
 /**
  * La descarga del Libro IVA Compras (`/compras/libro-iva/exportar`): solo GET, sin caché, nombre de archivo del catálogo, error genérico sin texto del cliente, y un pedido que no sale de esta
@@ -101,12 +102,15 @@ describe("la descarga del Libro IVA Compras", () => {
     expect(r.status).toBe(CODIGOS_PUBLICOS["COMPRAS_ACCION_NO_PERMITIDA"].estadoHttp);
     expect(r.headers.get("Cache-Control")).toBe("private, no-store");
     expect(r.headers.get("Content-Disposition")).toBeNull();
-    const cuerpo = await r.text();
-    expect(r.headers.get("Content-Type")).toBe("text/plain; charset=utf-8");
-    expect(cuerpo).toBe(texto({}, errorDeCodigo("COMPRAS_ACCION_NO_PERMITIDA").clave));
+    const { html: cuerpo, ...pagina } = await leerLaPaginaDeRechazo(r);
+    expect(pagina).toEqual({
+      titulo: texto({}, "compras.libro_iva.titulo"),
+      volver: "/compras/libro-iva",
+      parrafos: [texto({}, errorDeCodigo("COMPRAS_ACCION_NO_PERMITIDA").clave)],
+    });
     expect(cuerpo).not.toContain("COMPRAS_ACCION_NO_PERMITIDA");
-    expect(cuerpo).not.toContain("{");
-    expect(cuerpo).not.toContain("script");
+    expect(cuerpo).not.toContain("<script");
+    expect(cuerpo).not.toContain("2026-09-30" /* nada de lo pedido */);
   });
 
   it.each(["cross-site", "same-site", "", "otra-cosa"])(

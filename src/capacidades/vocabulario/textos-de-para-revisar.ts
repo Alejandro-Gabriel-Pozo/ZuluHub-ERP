@@ -51,6 +51,35 @@ export const TEXTOS_DE_PARA_REVISAR = {
     usos: USOS,
     fuente: DESCRIPTIVOS,
   },
+  "para_revisar.la_revisa_otra_persona": {
+    porDefecto: "La revisa otra persona",
+    usos: USOS,
+    fuente: DESCRIPTIVOS,
+  },
+  "para_revisar.sin_revisar": {
+    porDefecto: "Sin revisar: {cantidad}",
+    marcadores: ["cantidad"],
+    usos: USOS,
+    fuente: DESCRIPTIVOS,
+  },
+  "para_revisar.sin_revisar_propias": {
+    porDefecto: "Tuyas sin revisar: {cantidad}",
+    marcadores: ["cantidad"],
+    usos: USOS,
+    fuente: DESCRIPTIVOS,
+  },
+  "para_revisar.sin_mas_cambios": {
+    porDefecto: "Esta marca ya no se puede cambiar más. Avisale a quien administra el sistema.",
+    largoMaximo: 120,
+    usos: USOS,
+    fuente: DESCRIPTIVOS,
+  },
+  "para_revisar.marcar": { porDefecto: "Marcar como revisado", usos: USOS, fuente: DESCRIPTIVOS },
+  "para_revisar.desmarcar": { porDefecto: "Desmarcar", usos: USOS, fuente: DESCRIPTIVOS },
+  "para_revisar.revisado_por": { porDefecto: "Revisado por", usos: USOS, fuente: DESCRIPTIVOS },
+  "roles.accion.para_revisar.marcar": nombreDeAccionDeRol("Marcar como revisado", undefined, {
+    decision: "DEC-AUD-020",
+  }),
   "roles.accion.para_revisar.ver": nombreDeAccionDeRol("Ver lo que hay para revisar", undefined, {
     decision: "DEC-AUD-020",
   }),

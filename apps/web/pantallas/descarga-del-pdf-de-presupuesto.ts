@@ -2,6 +2,7 @@ import { errorDeCodigo } from "../../../src/capacidades/experiencia/respuesta";
 import { conLaEmpresa } from "../servidor/con-la-empresa";
 import { pdfDelPresupuesto } from "../servidor/pdf-de-presupuesto";
 import { respuestaDeErrorDeDescarga } from "./respuesta-de-error-de-descarga";
+import { desdeElPresupuesto } from "./origenes-de-descarga";
 
 /**
  * La descarga del PDF de un presupuesto (`.../presupuestos/[id]/pdf`). El firmado se entrega redirigiendo al enlace de 60 s del almacén (es el mismo archivo que se emitió); el borrador se
@@ -12,12 +13,15 @@ const SIN_CACHE = "private, no-store";
 
 export async function descargarElPdfDePresupuesto(id: string): Promise<Response> {
   const respuesta = await conLaEmpresa((contexto) => pdfDelPresupuesto(contexto, id));
-  if (!respuesta.ok) return respuestaDeErrorDeDescarga(respuesta.error);
+  if (!respuesta.ok) return respuestaDeErrorDeDescarga(respuesta.error, desdeElPresupuesto(id));
   const pdf = respuesta.dato;
   if (pdf.tipo === "EMITIDO") {
     // Lo que no sea https (o el enlace falso de las pruebas) no se sigue.
     if (!pdf.enlace.startsWith("https://")) {
-      return respuestaDeErrorDeDescarga(errorDeCodigo("CATALOGO_ACCION_NO_PERMITIDA"));
+      return respuestaDeErrorDeDescarga(
+        errorDeCodigo("CATALOGO_ACCION_NO_PERMITIDA"),
+        desdeElPresupuesto(id),
+      );
     }
     return new Response(null, {
       status: 302,

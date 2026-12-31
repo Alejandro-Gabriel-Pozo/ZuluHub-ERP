@@ -64,6 +64,7 @@ export {
 } from "../persistencia/lecturas-de-facturas-para-cargar";
 export {
   comprobantesEmitidosQueValen,
+  situacionSinAutorizar,
   facturacionDeComprobantes,
 } from "../persistencia/facturacion-de-comprobantes";
 export type { FacturacionDeUnDocumento } from "../dominio/acreditacion";
@@ -79,3 +80,7 @@ export {
   type ReferenciaImpresa,
   type TotalesImpresos,
 } from "../dominio/modelo-de-impresion";
+export {
+  facturasVigentesDeComprobantes,
+  type FacturaVigenteDelSistema,
+} from "../persistencia/lectura-de-facturas-para-planilla";

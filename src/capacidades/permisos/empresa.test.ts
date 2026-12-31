@@ -102,6 +102,7 @@ const DE_LA_ESCALERA_DE_ELECCIONES = ["variantes.editar"] as const;
  * Caja, cierre y ventas (E0-T1, e0-cimientos-especificacion §3.1): los tres módulos pasaron a `disponible` (caja y ventas el 15/11/2026, DEC-0463); esta tabla fija quién puede cada acción.
  */
 const SOLO_DEL_GERENTE_DE_CAJA = [
+  "caja.configurar",
   "cajas.crear",
   "cajas.desactivar",
   "cajas.reactivar",
@@ -219,6 +220,7 @@ const DEL_ADMINISTRADOR_DE_RESERVAS = [
   "estadias.ajustar_precio",
   "estadias.cambiar_destino_de_sena",
   "estadias.configurar_cancelacion",
+  "estadias.deshacer",
   "estadias.dar_cortesia",
   "estadias.habilitar_consumos",
   "tarifas.crear",
@@ -453,6 +455,7 @@ const DEL_ADMINISTRADOR = [
   "modulos.ver",
   "motivos.administrar",
   "para_revisar.ver",
+  "para_revisar.marcar",
   "sucursales.crear",
   "sucursales.editar",
   "sucursales.ver",
@@ -464,6 +467,7 @@ const DEL_ADMINISTRADOR = [
   "usuarios.revocar_invitacion",
   "usuarios.ver",
   "comprobantes.quitar_factura_t",
+  "comprobantes.emitir_ventas_impagas",
   ...SOLO_DEL_ADMINISTRADOR_DE_CATALOGO_Y_STOCK,
   ...SOLO_DEL_ADMINISTRADOR_DE_LOTES,
   ...SOLO_DEL_ADMINISTRADOR_DE_PRODUCCION,
@@ -496,9 +500,9 @@ describe("la matriz rol → acciones (roles fijos, decisión 18)", () => {
     });
   });
 
-  it("hay 301 acciones (1 de «Para revisar», 1 de bajar la caja del día a Excel, 1 de bajar el stock a Excel, 1 de cuenta ya mostrada, 2 de cortesías de ventas, 1 de quitar la factura T, 8 de presupuestos, 3 de la caja fuerte, 51 de reservas (1 de encender el cobro de señas, 1 de anular un consumo de habitación, 1 de cambiar el destino de la seña, 1 del cobro de la seña, 1 de «no se presentó» antes de hora): 10 del PR-1 de Reservas, 1 de la lista de tipos de la empresa, 3 de bloqueos, 8 de estadías, 3 del precio pactado, 3 de la cuenta de la estadía, 2 de consumos a la habitación, 10 de armados y camas y 5 de tarifas): 41 de empresa (5 de roles propios y su asignación, 1 de motivos), configuración fiscal y facturación, 47 de catálogo, carta y stock (34 de T0, 1 de CE0, 6 de lotes de E6 y 1 de los avisos de cobertura de consumo), 45 de caja, cierre y ventas (una de PR-S2, una de PR-E1, tres del servicio, una de C2 y tres sobre lo de otra persona), 50 de clientes y compras (una de tolerancias de las diferencias, una de rubros de gasto de GS-1, una de ver los rubros de GS-CAJA, tres de gastos de GS-2 una de GS-3 y una de la cuenta del proveedor de CP-5 y una de la cuenta bancaria del proveedor de 0281) y 17 de salón y comandas (una de cerrar una cuenta sin consumo) y 11 de cuenta corriente (una del saldo inicial) (2 de CC-1, 2 de CC-2, 1 de CC-5, 4 de T1b y 1 de compensar de C)", () => {
+  it("hay 305 acciones (1 de facturar ventas a cuenta impagas, 2 de «Para revisar», 1 de deshacer lo ajeno, 1 de configurar la caja, 1 de «Para revisar», 1 de bajar la caja del día a Excel, 1 de bajar el stock a Excel, 1 de cuenta ya mostrada, 2 de cortesías de ventas, 1 de quitar la factura T, 8 de presupuestos, 3 de la caja fuerte, 52 de reservas (1 de encender el cobro de señas, 1 de anular un consumo de habitación, 1 de cambiar el destino de la seña, 1 del cobro de la seña, 1 de «no se presentó» antes de hora): 10 del PR-1 de Reservas, 1 de la lista de tipos de la empresa, 3 de bloqueos, 8 de estadías, 3 del precio pactado, 3 de la cuenta de la estadía, 2 de consumos a la habitación, 10 de armados y camas y 5 de tarifas): 41 de empresa (5 de roles propios y su asignación, 1 de motivos), configuración fiscal y facturación, 47 de catálogo, carta y stock (34 de T0, 1 de CE0, 6 de lotes de E6 y 1 de los avisos de cobertura de consumo), 45 de caja, cierre y ventas (una de PR-S2, una de PR-E1, tres del servicio, una de C2 y tres sobre lo de otra persona), 50 de clientes y compras (una de tolerancias de las diferencias, una de rubros de gasto de GS-1, una de ver los rubros de GS-CAJA, tres de gastos de GS-2 una de GS-3 y una de la cuenta del proveedor de CP-5 y una de la cuenta bancaria del proveedor de 0281) y 17 de salón y comandas (una de cerrar una cuenta sin consumo) y 11 de cuenta corriente (una del saldo inicial) (2 de CC-1, 2 de CC-2, 1 de CC-5, 4 de T1b y 1 de compensar de C)", () => {
     const todas = Object.keys(PERMISOS_DE_EMPRESA);
-    expect(todas).toHaveLength(301);
+    expect(todas).toHaveLength(305);
     const porPrefijo = (prefijo: string) => todas.filter((a) => a.startsWith(`${prefijo}.`)).length;
     expect(porPrefijo("presupuestos")).toBe(8);
     expect([
@@ -514,7 +518,7 @@ describe("la matriz rol → acciones (roles fijos, decisión 18)", () => {
       porPrefijo("certificados"),
       porPrefijo("datos_fiscales"),
       porPrefijo("emisores"),
-    ]).toEqual([8, 5, 5, 1, 1, 6, 1, 1, 5, 1, 2, 1]);
+    ]).toEqual([8, 5, 5, 1, 1, 7, 1, 1, 5, 1, 2, 1]);
     expect([
       porPrefijo("productos"),
       porPrefijo("categorias"),
@@ -672,11 +676,11 @@ describe("la matriz rol → acciones (roles fijos, decisión 18)", () => {
     for (const accion of tabla.ADMINISTRADOR) expect(tabla.GERENTE).toContain(accion);
   });
 
-  it("E0-T1: caja, cierre y ventas dan lo que dice la especificación, rol por rol (53 acciones)", () => {
+  it("E0-T1: caja, cierre y ventas dan lo que dice la especificación, rol por rol (54 acciones)", () => {
     const de = (modulo: "caja" | "cierre" | "ventas") =>
       Object.keys(CATALOGO_DE_MODULOS[modulo].acciones) as (keyof typeof PERMISOS_DE_EMPRESA)[];
     const nuevas = [...de("caja"), ...de("cierre"), ...de("ventas")];
-    expect(nuevas).toHaveLength(53);
+    expect(nuevas).toHaveLength(54);
     expect([...nuevas].sort()).toEqual(
       [
         ...SOLO_DEL_GERENTE_DE_CAJA,

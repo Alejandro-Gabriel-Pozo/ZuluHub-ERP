@@ -1,4 +1,4 @@
-import { escaparHtml } from "./escapar-html";
+import { escaparHtml } from "../../../primitivas/texto/escapar-html";
 import { PALABRAS_DEL_CORREO, type ContenidoDelPedido } from "./mensaje-del-pedido-contenido";
 
 /**

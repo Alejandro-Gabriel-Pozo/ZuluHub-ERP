@@ -44,6 +44,7 @@ const SIN: OfertasDeLaPantalla = {
   editarCliente: false,
   verCuenta: false,
   reprogramarEstadia: false,
+  deshacerEstadia: false,
 };
 const BLOQUEAR_Y_LEVANTAR = { ...SIN, crearBloqueo: true, levantarBloqueo: true };
 
@@ -270,7 +271,7 @@ describe("«Bloqueos»: las reservas que quedan bajo el bloqueo", () => {
     });
     expect(filas?.[1]?.cambiar).toMatchObject({
       libres: [],
-      sinLibres: "No hay habitaciones libres de este tipo. Consultá con gerencia o administración.",
+      sinLibres: "No hay habitaciones libres de este tipo. Avisale a un administrador.",
     });
   });
 });

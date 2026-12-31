@@ -30,3 +30,53 @@
   min-width: 9ch;
   overflow-wrap: anywhere;
 }
+
+.soloEnCelular {
+  display: none;
+}
+
+/* En el celular cada fila es un bloque: la tabla no se desliza y el botón entra entero. */
+@media (max-width: 30rem) {
+  .contenedor {
+    overflow: visible;
+  }
+
+  .tabla,
+  .tabla tbody,
+  .tabla tr {
+    display: block;
+  }
+
+  /* Los encabezados no se ven, pero el lector de pantalla los sigue teniendo. */
+  .tabla thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .tabla tr {
+    padding-block: var(--espacio-3);
+    border-bottom: var(--borde-grosor) solid var(--color-borde);
+  }
+
+  .tabla td,
+  .tabla .persona {
+    display: block;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    padding: 0;
+    border-bottom: 0;
+  }
+
+  .tabla td:empty {
+    display: none;
+  }
+
+  .soloEnCelular {
+    display: block;
+    color: var(--color-texto-suave);
+  }
+}

@@ -1,5 +1,7 @@
 import type { ReglasDeEmpresa } from "../../../capacidades/permisos/empresa";
 import { exigirSucursal, type ErrorDeAlcance } from "../../../capacidades/permisos/alcance";
+import type { ClaveAccion } from "../../../capacidades/modulos/catalogo";
+import { exigirAccion } from "../../../capacidades/permisos/exigir";
 import type { MotivoDeRechazo } from "../../../capacidades/permisos/guard";
 import type { ContextoOperativo } from "../../../contexto/contexto";
 import type { EmpresaNoOpera } from "../../../contexto/estados";
@@ -40,14 +42,19 @@ import {
   type LineaDeCompensacion,
 } from "../dominio/compensacion";
 import type { RepositorioDeCompensaciones } from "../persistencia/repositorio-de-compensaciones";
+import { ORIGEN_DEL_CARGO_DE_VENTA } from "../dominio/cargo-de-venta";
 import { prepararCaso, repetirSiOtroGano } from "./comun";
 import type { TxDeCuentaCorriente } from "./contrato";
 import { DECLARACIONES_DE_COMPENSACION } from "./declaraciones-de-compensacion";
+import type { VentaSinFactura, VentasDeLaCompensacion } from "./puertos-de-compensacion";
 
 /** La transacción de la compensación: la de la cuenta corriente, el libro entero (escribe asientos e imputaciones) y las compensaciones. La arma la composición con la conexión de la app. */
 export type TxDeCompensacion = TxDeCuentaCorriente &
   TxDeSaldos &
-  Readonly<{ compensaciones: RepositorioDeCompensaciones }>;
+  Readonly<{
+    compensaciones: RepositorioDeCompensaciones;
+    ventasDeLaCompensacion: VentasDeLaCompensacion;
+  }>;
 
 export type DependenciasDeCompensacion<Tx extends TxDeCompensacion> = Readonly<{
   transacciones: Transacciones<Tx>;
@@ -84,7 +91,15 @@ type ErrorPropio =
   | "CARGO_NO_ENCONTRADO"
   /** Un cargo es de otra parte: las dos cuentas que se compensan son de la MISMA parte. */
   | "PARTES_DISTINTAS"
-  | "DISTRIBUCION_INVALIDA";
+  | "DISTRIBUCION_INVALIDA"
+  | (Readonly<{
+      error: "VENTA_SIN_FACTURA";
+      /** El permiso que le falta a quien compensa para facturarla (no se le ofrece un acceso que rebota); `null` si la puede facturar. */
+      permisoQueFalta: ClaveAccion | null;
+      /** Si puede abrir el comprobante intentado. */
+      puedeVerComprobantes: boolean;
+    }> &
+      VentaSinFactura);
 
 export type ErrorAlCompensarCuentas =
   ErrorPropio | MotivoDeRechazo | EmpresaNoOpera | ErrorDePersistencia;
@@ -175,6 +190,7 @@ export function armarCompensarCuentas<Tx extends TxDeCompensacion>(
               // Cada factura: existe, es un cargo original del lado y de la parte, y su sucursal está en el alcance de quien compensa.
               const alcance = await tx.autorizacion.sucursalesDelActor(contexto);
               const distribucionDeLado = new Map<LadoDeLaCompensacion, Reparto[]>();
+              const ventasACompensar: string[] = [];
               for (const [lado, lineas] of [
                 ["A_COBRAR", aCobrar],
                 ["A_PAGAR", aPagar],
@@ -191,6 +207,9 @@ export function armarCompensarCuentas<Tx extends TxDeCompensacion>(
                     return err("CARGO_NO_ENCONTRADO");
                   }
                   if (cargo.parteId !== entrada.parteId) return err("PARTES_DISTINTAS");
+                  if (cargo.origenTipo === ORIGEN_DEL_CARGO_DE_VENTA) {
+                    ventasACompensar.push(cargo.origenId);
+                  }
                   const distribucion = await tx.asientos.distribucionDe(
                     contexto.empresaId,
                     cargo.id,
@@ -220,6 +239,39 @@ export function armarCompensarCuentas<Tx extends TxDeCompensacion>(
                 });
                 if (!juntos.ok) return err("DISTRIBUCION_INVALIDA");
                 distribucionDeLado.set(lado, juntos.valor);
+              }
+
+              // Una venta a cuenta se compensa con su factura ya autorizada (A-78). Solo si la empresa factura: sin Facturación, «facturá primero» no tendría salida.
+              if (ventasACompensar.length > 0) {
+                const puede = (accion: ClaveAccion) =>
+                  exigirAccion(d.reglas, accion, () => tx.autorizacion.delActor(contexto));
+                const factura = await puede("comprobantes.emitir");
+                if (factura.ok || factura.error === "SIN_PERMISO") {
+                  const falta = await tx.ventasDeLaCompensacion.primeraSinFactura(
+                    contexto.empresaId,
+                    ventasACompensar,
+                  );
+                  if (falta !== null) {
+                    // En el orden en que rebotaría: facturar, abrir la venta y la venta a cuenta impaga.
+                    let permisoQueFalta: ClaveAccion | null = null;
+                    for (const accion of [
+                      "comprobantes.emitir",
+                      tx.ventasDeLaCompensacion.accionParaAbrirLaVenta,
+                      "comprobantes.emitir_ventas_impagas",
+                    ] as const) {
+                      if (!(await puede(accion)).ok) {
+                        permisoQueFalta = accion;
+                        break;
+                      }
+                    }
+                    return err({
+                      error: "VENTA_SIN_FACTURA",
+                      ...falta,
+                      permisoQueFalta,
+                      puedeVerComprobantes: (await puede("comprobantes.ver")).ok,
+                    });
+                  }
+                }
               }
 
               // Los dos lados, siempre en el mismo orden. Cada uno: el asiento COMPENSACION (negativo) y su imputación a las facturas elegidas.

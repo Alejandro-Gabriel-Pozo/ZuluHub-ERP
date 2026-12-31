@@ -1,4 +1,5 @@
 import { respuestaDeErrorDeDescarga } from "./respuesta-de-error-de-descarga";
+import { desdeElComprobante } from "./origenes-de-descarga";
 import { errorDeCodigo } from "../../../src/capacidades/experiencia/respuesta";
 import { generarElPdfDeLaFactura } from "../servidor/pdf-de-la-factura";
 import { verElModeloDeImpresion } from "../servidor/facturacion";
@@ -12,7 +13,7 @@ import { entradaDelPdf, nombreDelArchivoPdf } from "./pdf-de-la-factura";
  *
  * - Nunca se cachea (`private, no-store`): es un comprobante con datos de un cliente.
  * - El nombre del archivo sale de listas cerradas del modelo (ver `nombreDelArchivoPdf`); nada del cliente va en la cabecera ni en la URL.
- * - Un error sale como el TEXTO de su motivo (texto plano, el del catálogo) con el estado HTTP de su código: sin JSON, sin código técnico, sin detalle y sin lo que el cliente escribió (`respuestaDeErrorDeDescarga`).
+ * - Un error sale como el TEXTO de su motivo (el del catálogo, en la página de rechazo) con el estado HTTP de su código: sin JSON, sin código técnico, sin detalle y sin lo que el cliente escribió (`respuestaDeErrorDeDescarga`).
  * - Descargar dos veces el mismo comprobante da el mismo PDF byte a byte: la fecha de creación de los metadatos es la de EMISIÓN (`entradaDelPdf`),
  *   no la hora de la descarga.
  * - Falla cerrado: ante cualquier fallo no sale un PDF a medias.
@@ -23,14 +24,17 @@ const SIN_CACHE = "private, no-store";
 
 export async function descargarElPdf(id: string): Promise<Response> {
   if (!FORMA_DE_ID.test(id)) {
-    return respuestaDeErrorDeDescarga(errorDeCodigo("FISCAL_COMPROBANTE_NO_ENCONTRADO"));
+    return respuestaDeErrorDeDescarga(
+      errorDeCodigo("FISCAL_COMPROBANTE_NO_ENCONTRADO"),
+      desdeElComprobante(id),
+    );
   }
   // El PDF pide SOLO su formato de logo (JPEG): el WebP de la pantalla no se trae.
   const lectura = await verElModeloDeImpresion({ comprobanteId: id }, "PDF");
-  if (!lectura.ok) return respuestaDeErrorDeDescarga(lectura.error);
+  if (!lectura.ok) return respuestaDeErrorDeDescarga(lectura.error, desdeElComprobante(id));
   const modelo = lectura.dato.modelo;
   const pdf = await generarElPdfDeLaFactura(entradaDelPdf(modelo, lectura.dato.logo));
-  if (!pdf.ok) return respuestaDeErrorDeDescarga(pdf.error);
+  if (!pdf.ok) return respuestaDeErrorDeDescarga(pdf.error, desdeElComprobante(id));
   return new Response(pdf.dato, {
     status: 200,
     headers: {

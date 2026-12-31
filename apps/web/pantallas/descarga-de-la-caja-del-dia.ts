@@ -1,4 +1,5 @@
 import { respuestaDeErrorDeDescarga } from "./respuesta-de-error-de-descarga";
+import { DESDE_EL_CIERRE_DEL_DIA } from "./origenes-de-descarga";
 import { exportarElArchivoDeLaCaja } from "../servidor/caja-del-dia-exportacion";
 
 /**
@@ -9,7 +10,7 @@ const TIPO_XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.s
 
 export async function descargarElArchivoDeLaCaja(parametros: URLSearchParams): Promise<Response> {
   const lectura = await exportarElArchivoDeLaCaja(parametros.get("fecha") ?? undefined);
-  if (!lectura.ok) return respuestaDeErrorDeDescarga(lectura.error);
+  if (!lectura.ok) return respuestaDeErrorDeDescarga(lectura.error, DESDE_EL_CIERRE_DEL_DIA);
   const { nombre, contenido } = lectura.dato;
   return new Response(contenido as Uint8Array<ArrayBuffer>, {
     status: 200,

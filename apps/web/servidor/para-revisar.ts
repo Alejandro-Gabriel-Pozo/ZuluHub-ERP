@@ -1,13 +1,22 @@
 import "server-only";
-import type { Respuesta } from "../../../src/capacidades/experiencia/respuesta";
+import { revalidatePath } from "next/cache";
 import {
+  errorDeCodigo,
+  type ErrorPublico,
+  type Respuesta,
+} from "../../../src/capacidades/experiencia/respuesta";
+import {
+  marcarRevisadaDesdeLaPantalla,
   paraRevisarParaLaPantalla,
   type DependenciasDeParaRevisarWeb,
   type ParaRevisarEnLaPantalla,
 } from "../../../src/composicion/para-revisar-web";
 import type { ContextoOperativo } from "../../../src/contexto/contexto";
+import { RUTA_DE_PARA_REVISAR } from "../ui/plantillas/para-revisar/ruta-de-para-revisar";
+import type { ResultadoDeAccion } from "./acciones";
 import { web } from "./composicion";
-import { errorConElPermisoQueFalta } from "./permisos-de-la-persona";
+import { conLaEmpresa } from "./con-la-empresa";
+import { errorConElPermisoQueFalta, permisosDeLaPersona } from "./permisos-de-la-persona";
 import { dependenciasDeSesion } from "./sesion";
 import { sucursalDelPedido } from "./sucursal-elegida";
 
@@ -34,6 +43,16 @@ export async function paraRevisarDeLaPagina(
   contexto: ContextoOperativo,
   pedido: Readonly<{ sucursal?: string | undefined; antesDe?: string | undefined }>,
 ): Promise<Respuesta<ParaRevisarDeLaPagina>> {
+  // El permiso primero: sin él no se ofrece ni el filtro, y se dice cuál falta.
+  const permisos = await permisosDeLaPersona(contexto);
+  if (permisos !== null && !permisos.acciones.includes("para_revisar.ver")) {
+    return {
+      ok: false,
+      error: await errorConElPermisoQueFalta(contexto, errorDeCodigo("SIN_PERMISO"), [
+        "para_revisar.ver",
+      ]),
+    };
+  }
   const sucursal = await sucursalDelPedido(contexto);
   if (!sucursal.ok) return sucursal;
   const sucursalId = pedido.sucursal || sucursal.dato.efectiva;
@@ -59,4 +78,41 @@ export async function paraRevisarDeLaPagina(
             },
     },
   };
+}
+
+/** La clave de idempotencia de cada botón, creada por vista: un doble clic o un reintento son una sola marca. */
+export const nuevaClaveDeRevision = (): string => crypto.randomUUID();
+
+/** El rechazo al marcar, nombrando el permiso si es lo que falta (también si se perdió con la pantalla abierta). */
+async function conLaEmpresaElPermiso(error: ErrorPublico): Promise<ErrorPublico> {
+  const nombrado = await conLaEmpresa(async (contexto) => ({
+    ok: true,
+    dato: await errorConElPermisoQueFalta(contexto, error, ["para_revisar.marcar"]),
+  }));
+  return nombrado.ok ? nombrado.dato : error;
+}
+
+export async function marcarRevisada(
+  pedido: Readonly<{
+    sucursalId: string;
+    id: string;
+    revisada: boolean;
+    numeroVisto: number;
+    claveIdempotencia: string;
+  }>,
+): Promise<ResultadoDeAccion> {
+  const respuesta = await conLaEmpresa((contexto) =>
+    marcarRevisadaDesdeLaPantalla(
+      { casos: web.casosDeUsoDeRevision, respuesta: dependenciasDeSesion.respuesta },
+      contexto,
+      pedido,
+    ),
+  );
+  // También si no salió: la lista se vuelve a pedir para que se vea cómo quedó.
+  revalidatePath(RUTA_DE_PARA_REVISAR);
+  return respuesta.ok
+    ? { error: null }
+    : {
+        error: await conLaEmpresaElPermiso(respuesta.error),
+      };
 }

@@ -3,6 +3,7 @@ import type { ContextoOperativo } from "../../../contexto/contexto";
 import type { LecturaDeDerechosDeUso } from "../../../puertos/derechos-de-uso";
 import type { EstadoDeTicket } from "../dominio/estados";
 import {
+  estaSaldado,
   saldadaQueSeFactura,
   type SaldadoDelTicket,
   type SaldadoDeVentas,
@@ -44,11 +45,22 @@ export async function facturarAntesDeCobrarEncendida(
   return exigirPerilla(derechos, "facturar_antes_de_cobrar", { empresaId: contexto.empresaId }).ok;
 }
 
+/** Venta a cuenta cerrada que todavía debe algo (A-78, cita 3): tiene su cargo vigente en la cuenta del cliente y quedó pendiente. */
+export function ventaACuentaImpaga(
+  estado: EstadoDeTicket,
+  saldado: SaldadoDelTicket | undefined,
+): boolean {
+  return estado === "EMITIDO" && saldado !== undefined && !estaSaldado(saldado);
+}
+
+/** `CON_PERMISO_PROPIO`: la venta a cuenta impaga, que además de facturar pide `comprobantes.emitir_ventas_impagas`, con la perilla o sin ella. */
+export type Facturabilidad = "NO" | "SI" | "CON_PERMISO_PROPIO";
+
 /**
- * ¿Este ticket se factura AHORA? La pregunta completa (perilla y, si hace falta, el saldado del libro), en la transacción en curso. Con `"bloquear"`
+ * ¿Este ticket se factura AHORA? La pregunta completa (perilla y, si sigue EMITIDO, el saldado del libro), en la transacción en curso. Con `"bloquear"`
  * (la emisión) el cargo de la cuenta queda tomado: anular su pago o su compensación no puede colarse entre la pregunta y el comprobante.
  */
-export async function sePuedeFacturarAhora(
+export async function facturabilidadAhora(
   tx: Readonly<{
     derechos: Pick<LecturaDeDerechosDeUso, "deLaEmpresa">;
     saldadoDeVentas: SaldadoDeVentas;
@@ -56,12 +68,15 @@ export async function sePuedeFacturarAhora(
   contexto: ContextoOperativo,
   ticket: Readonly<{ id: string; estado: EstadoDeTicket; cargadoAEstadiaId: string | null }>,
   bloquear?: "bloquear",
-): Promise<boolean> {
+): Promise<Facturabilidad> {
   // Cargado a una habitación (DEC-RES-101): no se factura por separado mientras siga cargado, con la perilla o sin ella.
-  if (ticket.cargadoAEstadiaId !== null) return false;
+  if (ticket.cargadoAEstadiaId !== null) return "NO";
   const antesDeCobrar = await facturarAntesDeCobrarEncendida(tx, contexto);
-  if (ticketSeFactura(ticket.estado, antesDeCobrar, undefined)) return true;
-  if (ticket.estado !== "EMITIDO") return false;
+  if (ticket.estado !== "EMITIDO") {
+    return ticketSeFactura(ticket.estado, antesDeCobrar, undefined) ? "SI" : "NO";
+  }
   const saldados = await tx.saldadoDeVentas.deLosTickets(contexto.empresaId, [ticket.id], bloquear);
-  return ticketSeFactura(ticket.estado, antesDeCobrar, saldados.get(ticket.id));
+  const saldado = saldados.get(ticket.id);
+  if (ventaACuentaImpaga(ticket.estado, saldado)) return "CON_PERMISO_PROPIO";
+  return ticketSeFactura(ticket.estado, antesDeCobrar, saldado) ? "SI" : "NO";
 }

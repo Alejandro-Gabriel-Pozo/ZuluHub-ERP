@@ -21,6 +21,7 @@ import {
   crearMundoDeVentaSinEmision,
   type MundoDeVentaSinEmision,
 } from "./venta-sin-emision-casos-apoyo";
+import { crearRepositorioDeComprobantesACuenta } from "../../src/modulos/cuenta_corriente/publico";
 
 /**
  * El cargo en cuenta corriente de una factura cargada a mano «a cuenta» (0242) con una base real: una sola deuda ante la repetición y la concurrencia, la reversa al anular o corregir, lo que no se deja
@@ -562,6 +563,20 @@ describe.skipIf(base === null)(
       const c = valor(a).comprobante.id;
       expect(valor(b).comprobante.id).toBe(c);
       valor(await casos.cargarComprobante(e.m.ctx(), pedido));
+      // La planilla de cobros de la caja identifica por acá los tickets a cuenta que ya tienen factura.
+      const enQueFactura = await entorno.ejecutar({ contexto: e.m.ctx() }, async (tx) => ({
+        ok: true as const,
+        valor: await crearRepositorioDeComprobantesACuenta(tx.db).facturaCargadaDeLosTickets(
+          e.m.ctx().empresaId,
+          [t1, t2],
+        ),
+      }));
+      expect([...valor(enQueFactura)]).toEqual(
+        expect.arrayContaining([
+          [t1, c],
+          [t2, c],
+        ]),
+      );
       // 300 + 200 de los tickets + 710 de la diferencia = el total de la factura, una sola vez.
       expect(await deudaDe(e)).toBe("1210.00");
       expect(await eleccionDe(c)).toEqual({

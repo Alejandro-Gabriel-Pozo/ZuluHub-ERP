@@ -82,7 +82,10 @@ import {
   DECLARACIONES_DE_CONSULTAS_DE_EMPRESAS,
 } from "../../src/modulos/empresas/publico";
 import { DECLARACIONES_DE_MOTIVOS } from "../../src/modulos/listas/publico";
-import { DECLARACIONES_DE_CONSULTAS as DECLARACIONES_DE_CONSULTAS_DE_REVISION } from "../../src/modulos/revision/publico";
+import {
+  DECLARACIONES_DE_REVISION,
+  DECLARACIONES_DE_CONSULTAS as DECLARACIONES_DE_CONSULTAS_DE_REVISION,
+} from "../../src/modulos/revision/publico";
 import {
   DECLARACIONES_DE_CONFIGURACION_FISCAL,
   DECLARACIONES_DE_CONSULTAS_DE_FISCAL,
@@ -151,15 +154,22 @@ const CERRADOS_HASTA_LA_PANTALLA: readonly string[] = ["presupuestos"];
  */
 const ACCIONES_PEDIDAS_DENTRO_DEL_CASO: Readonly<Record<string, string>> = {
   "variantes.editar": "src/modulos/catalogo/casos-de-uso/editar-opciones.ts",
+  // Solo se pide cuando lo que se factura es una venta a cuenta impaga (A-78, cita 3).
+  "comprobantes.emitir_ventas_impagas":
+    "src/modulos/ventas/casos-de-uso/permiso-de-facturar-sin-cobrar.ts",
   "movimientos_caja.anular_de_otros": "src/modulos/caja/casos-de-uso/anular-movimiento.ts",
   // Solo se pide cuando lo que se saca es de una cuenta ya mostrada (DEC-CAJ-182).
   "cuentas.anular_mostrada": "src/modulos/ventas/casos-de-uso/cuenta-mostrada.ts",
   // Solo se pide cuando «no se presentó» se marca en la jornada de la entrada (DEC-RES-140).
   "estadias.marcar_no_show_anticipado": "src/modulos/reservas/casos-de-uso/estadias-ciclo.ts",
+  // Solo se pide cuando se deshace lo de otra persona, de otra jornada o con movimientos (acta A-112 punto 5).
+  "estadias.deshacer": "src/modulos/reservas/casos-de-uso/estadias-deshacer.ts",
   // Solo se pide cuando la línea que se agrega va a $ 0 (DEC-VEN-194); la piden las altas de línea de ventas y del salón.
   "cortesias.dar": "src/modulos/ventas/casos-de-uso/comun.ts",
   // La pide «cambiar interruptor» según la función que se enciende o apaga (DEC-RES-155); la configuración vive en `empresas`, que no implementa el módulo de esa función.
   "reservas.configurar_cobro_de_senas": "src/modulos/empresas/configuracion/configuracion.ts",
+  // La pide «cambiar interruptor» para el arqueo ciego (DEC-CAJ-187): la acción de cada función la declara la lista de interruptores.
+  "caja.configurar": "src/modulos/empresas/casos-de-uso/permisos-de-las-funciones.ts",
   // Solo se pide cuando el ticket que se anula está cargado a una habitación (DEC-AUD-014); la pide `anularTicket`, de ventas.
   "consumos.anular": "src/modulos/ventas/casos-de-uso/anular-ticket.ts",
   // Solo se piden cuando lo que se toca es de otra persona (DEC-CAJ-173).
@@ -350,7 +360,10 @@ describe("P6: el catálogo REAL cumple los cruces", () => {
       DECLARACIONES_DE_CONSULTAS_DE_EMPRESAS,
     ),
     "modulos/listas": accionesDe(DECLARACIONES_DE_MOTIVOS),
-    "modulos/revision": accionesDe(DECLARACIONES_DE_CONSULTAS_DE_REVISION),
+    "modulos/revision": accionesDe(
+      DECLARACIONES_DE_REVISION,
+      DECLARACIONES_DE_CONSULTAS_DE_REVISION,
+    ),
     "modulos/catalogo": accionesDe(
       DECLARACIONES_DE_CATALOGO,
       DECLARACIONES_DE_CONSULTAS_DE_CATALOGO,

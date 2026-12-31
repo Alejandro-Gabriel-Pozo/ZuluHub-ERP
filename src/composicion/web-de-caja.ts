@@ -1,6 +1,7 @@
 import { crearCasosDeUsoDeCaja, crearConsultasDeCaja } from "../modulos/caja/publico";
 import { ticketsPorCobranzaDeLaComposicion } from "./cierre-de-caja";
 import { perezoso } from "./perezoso";
+import { ventasDeLosCobrosDeLaComposicion } from "./ventas-de-los-cobros";
 import type { BaseDeWeb } from "./web-base";
 
 export function armarWebDeCaja({ conexiones, reglas }: BaseDeWeb) {
@@ -15,6 +16,7 @@ export function armarWebDeCaja({ conexiones, reglas }: BaseDeWeb) {
         transacciones: conexiones.transaccionesDeApp(),
         reglas,
         tickets: ticketsPorCobranzaDeLaComposicion,
+        ventasDeLosCobros: ventasDeLosCobrosDeLaComposicion,
       }),
     ),
     consultasDeCaja: perezoso(() =>

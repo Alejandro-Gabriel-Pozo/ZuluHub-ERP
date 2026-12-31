@@ -225,6 +225,7 @@ const TABLAS_DE_NEGOCIO = [
   "aviso_de_anulacion",
   "anulacion_posterior", // 0260
   "cuenta_mostrada", // 0261
+  "revision_de_excepcion", // 0274
   "precuenta", // 0261
   "impresora",
   "trabajo_de_impresion",
@@ -344,6 +345,7 @@ const TABLAS_DE_NEGOCIO = [
   "bloqueo", // 0172
   "ocupacion_de_agenda", // 0172
   "estadia", // 0173
+  "deshacer_de_estadia", // 0315
   "armado", // 0175
   "cama", // 0175
   "armado_cama", // 0175
@@ -679,6 +681,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "aviso_de_anulacion:SELECT", // 0038
           "anulacion_posterior:SELECT", // 0260
           "cuenta_mostrada:SELECT", // 0261
+          "revision_de_excepcion:SELECT", // 0274
           "precuenta:SELECT", // 0261
           "impresora:SELECT", // 0038
           "trabajo_de_impresion:SELECT", // 0038
@@ -790,6 +793,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "bloqueo:SELECT", // 0172
           "ocupacion_de_agenda:SELECT", // 0172
           "estadia:SELECT", // 0173
+          "deshacer_de_estadia:SELECT", // 0315
           "armado:SELECT", // 0175
           "cama:SELECT", // 0175
           "armado_cama:SELECT", // 0175
@@ -3276,6 +3280,22 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
             "creada_por",
             "dado_de_alta_en",
           ].map((c) => `estadia.${c}`),
+          ...[
+            "id",
+            "empresa_id",
+            "sucursal_id",
+            "estadia_id",
+            "accion",
+            "accion_hecha_por",
+            "accion_hecha_en",
+            "motivo_anterior",
+            "salida_anterior",
+            "recurso_anterior",
+            "motivo",
+            "huella",
+            "hecho_por",
+            "hecho_en",
+          ].map((c) => `deshacer_de_estadia.${c}`), // 0315
           ...["id", "empresa_id", "nombre", "plazas", "orden", "creado_por", "dado_de_alta_en"].map(
             (c) => `armado.${c}`,
           ),
@@ -3715,6 +3735,15 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
             "origen",
             "sucursal_id",
           ].map((c) => `cuenta_mostrada.${c}`), // 0261
+          ...[
+            "auditoria_id",
+            "clave_idempotencia",
+            "empresa_id",
+            "hecha_por",
+            "huella",
+            "numero",
+            "revisada",
+          ].map((c) => `revision_de_excepcion.${c}`), // 0274
           ...[
             "clave",
             "cuenta_id",

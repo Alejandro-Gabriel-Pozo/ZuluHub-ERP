@@ -334,6 +334,32 @@
       "decision": "DEC-CAJ-186"
     }
   },
+  "caja.exportacion.estado_del_ticket": {
+    "porDefecto": "Estado del ticket",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "src/composicion/caja-del-dia-exportacion-textos.ts",
+        "nombre": "encabezadosDeLosCobros"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAJ-193"
+    }
+  },
+  "caja.exportacion.total_del_ticket": {
+    "porDefecto": "Total del ticket",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "src/composicion/caja-del-dia-exportacion-textos.ts",
+        "nombre": "encabezadosDeLosCobros"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAJ-193"
+    }
+  },
   "caja.fuerte.titulo": {
     "porDefecto": "Caja fuerte",
     "usos": [

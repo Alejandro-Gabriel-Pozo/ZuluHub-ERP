@@ -81,6 +81,13 @@ export interface RepositorioDePrecio {
     pactoId: string,
     renglones: readonly DatosDelRenglon[],
   ): Promise<readonly Renglon[]>;
+  /** Los que anuló, con ese motivo, el pacto hecho en ese instante (al cancelar o marcar el «no vino»). */
+  anuladosAl(
+    empresa: EmpresaId,
+    estadiaId: string,
+    en: Date,
+    motivo: MotivoDeAnulacionDeRenglon,
+  ): Promise<readonly Renglon[]>;
   /** Los renglones VIGENTES de la estadía, por noche, producto y ocupación. */
   vigentes(empresa: EmpresaId, estadiaId: string): Promise<readonly Renglon[]>;
   /** ¿La estadía tiene un renglón (vigente o anulado) con ese id? */

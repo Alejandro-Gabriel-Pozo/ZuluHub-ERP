@@ -166,7 +166,9 @@ import {
 } from "../../src/modulos/catalogo/publico";
 import {
   crearLecturasParaRevisar,
+  crearRepositorioDeRevisiones,
   type LecturasParaRevisar,
+  type RepositorioDeRevisiones,
 } from "../../src/modulos/revision/publico";
 import {
   armarDerechosEnTx,
@@ -178,6 +180,8 @@ import {
   type TicketsConComprobanteCargado,
 } from "../../src/composicion/tickets-con-comprobante-cargado";
 import { armarSaldadoDeVentas } from "../../src/composicion/saldado-de-ventas";
+import { armarVentasDeLaCompensacion } from "../../src/composicion/ventas-de-la-compensacion";
+import type { VentasDeLaCompensacion } from "../../src/modulos/cuenta_corriente/publico";
 import {
   crearLecturaDeSucursalBloqueada,
   type LecturaDeSucursalBloqueada,
@@ -209,6 +213,7 @@ export type TxDePrueba = Readonly<{
   jornadas: RepositorioDeJornadas;
   /** «Para revisar»: lectura sobre la auditoría. */
   paraRevisar: LecturasParaRevisar;
+  revisiones: RepositorioDeRevisiones;
   /** Lo de caja (E3) que necesita ventas para cobrar sobre la misma transacción. */
   sucursalBloqueada: LecturaDeSucursalBloqueada;
   /** Ventas (E4, 0028). */
@@ -269,6 +274,7 @@ export type TxDePrueba = Readonly<{
   /** Los tickets con un cobro vinculado a un comprobante cargado (CVC-4a): «Pendientes de facturar» de ventas los descarta. */
   Readonly<{ ticketsConComprobanteCargado: TicketsConComprobanteCargado }> &
   Readonly<{ saldadoDeVentas: SaldadoDeVentas }> &
+  Readonly<{ ventasDeLaCompensacion: VentasDeLaCompensacion }> &
   Readonly<{ notaDeCreditoPendiente: ReturnType<typeof armarNotaDeCreditoPendiente> }> &
   Readonly<{ facturacionSinCobrar: ReturnType<typeof facturacionSinCobrarEnTx> }> &
   TxDeIdentidad;
@@ -297,8 +303,10 @@ export function crearEntornoDePrueba(
       sucursalBloqueada: crearLecturaDeSucursalBloqueada(db.withTables<EmpresasDb>()),
       ...armarPiezasDeCajaEnTx(db),
       paraRevisar: crearLecturasParaRevisar(db),
+      revisiones: crearRepositorioDeRevisiones(db),
       ticketsConComprobanteCargado: armarTicketsConComprobanteCargado(db),
       saldadoDeVentas: armarSaldadoDeVentas(db),
+      ventasDeLaCompensacion: armarVentasDeLaCompensacion(db),
       notaDeCreditoPendiente: armarNotaDeCreditoPendiente(db),
       facturacionSinCobrar: facturacionSinCobrarEnTx(armarDerechosEnTx(db), contexto),
       ...crearRepositoriosDeClientes(db),
