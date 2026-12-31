@@ -328,7 +328,12 @@ describe.skipIf(base === null)("emitir la factura de una estadía (noches y cons
   });
 
   /** Una estadía de dos noches de $1000, en la casa, con las dos noches pasadas a la cuenta y un consumo de $1000. */
-  async function preparar(precioDeLasDosNoches = "2000", condicionIva?: "MONOTRIBUTO") {
+  async function preparar(
+    precioDeLasDosNoches = "2000",
+    condicionIva?: "MONOTRIBUTO",
+    alicuotaDelConsumo?: "10.5",
+    nochesALaCuenta = 2,
+  ) {
     const e = await escenarioFacturable(m, condicionIva);
     const habitacionId = await h.habitacion(e.gerente, e.sucursal);
     const estadiaId = randomUUID();
@@ -369,6 +374,10 @@ describe.skipIf(base === null)("emitir la factura de una estadía (noches y cons
       }),
     );
     valorDe(await h.casos.registrarEntrada(e.gerente, { estadiaId }));
+    // El mismo producto cambia de alícuota solo mientras se vende: el ticket la guarda y las noches salen al 21.
+    const conAlicuota = (alicuota: string) =>
+      m.dueno.query("update producto set alicuota_iva = $2 where id = $1", [e.producto, alicuota]);
+    if (alicuotaDelConsumo !== undefined) await conAlicuota(alicuotaDelConsumo);
     const venta = valorDe(
       await m.casos.venderALaHabitacion(e.gerente, {
         cuentaId: nuevoId(),
@@ -379,6 +388,7 @@ describe.skipIf(base === null)("emitir la factura de una estadía (noches y cons
         estadiaId,
       }),
     );
+    if (alicuotaDelConsumo !== undefined) await conAlicuota("21");
     // Pasados dos días se pueden pasar las dos noches.
     const luego: ContextoOperativo = {
       ...e.gerente,
@@ -389,7 +399,7 @@ describe.skipIf(base === null)("emitir la factura de una estadía (noches y cons
       await h.casos.pasarNochesALaCuenta(luego, {
         id: randomUUID(),
         estadiaId,
-        renglonIds: precio.renglones.map((r) => r.id),
+        renglonIds: precio.renglones.slice(0, nochesALaCuenta).map((r) => r.id),
       }),
     );
     const cargos = await m.filas(
@@ -1195,12 +1205,56 @@ describe.skipIf(base === null)("emitir la factura de una estadía (noches y cons
     expect(await descontado(p)).toBe("0.00");
   });
 
-  const avisoDeAlicuota = async (p: Preparada) => {
-    const { estadiaId, sucursalId, noches, consumos, receptor } = p.entrada();
+  const avisoDeAlicuota = async (
+    p: Preparada,
+    cambios: Partial<EntradaDeFacturaDeEstadia> = {},
+  ) => {
+    const { estadiaId, sucursalId, noches, consumos, receptor } = p.entrada(cambios);
     const seleccion = { estadiaId, sucursalId, noches, consumos, receptor };
     return valorDe(await previsualizarFacturaDeEstadia(dependencias(), p.alFacturar, seleccion))
       .senaConOtraAlicuota;
   };
+
+  // Noches de $10.000 al 21 y un consumo de $1000 al 10,5: la selección parcial no hace perder la seña de las noches.
+  it.each([
+    ["sin ninguna noche", "10000.00", [] as string[]],
+    ["con una sola noche", "20000.00", [FECHA_DE_NEGOCIO as string]],
+  ])("facturando %s no avisa por la seña que descuentan las otras", async (_, sena, noches) => {
+    const p = await preparar("20000", undefined, "10.5");
+    await senaFacturada(p, sena);
+    expect(await avisoDeAlicuota(p, { noches })).toBeNull();
+    expect(await avisoDeAlicuota(p)).toBeNull();
+    valorDe(await emitir(p.alFacturar, p.entrada({ noches })));
+    valorDe(
+      await emitir(
+        p.alFacturar,
+        p.entrada({
+          noches: [FECHA_DE_NEGOCIO, dia(1)].filter((n) => !noches.includes(n)),
+          consumos: [],
+        }),
+      ),
+    );
+    expect(await descontado(p)).toBe(sena);
+  });
+
+  it("no avisa por lo que van a descontar una noche que todavía no pasó a la cuenta o un consumo sin elegir", async () => {
+    const sinPasar = await preparar("20000", undefined, "10.5", 1);
+    await senaFacturada(sinPasar, "20000.00");
+    expect(await avisoDeAlicuota(sinPasar, { noches: [FECHA_DE_NEGOCIO] })).toBeNull();
+
+    const sinElegir = await preparar("20000", undefined, "10.5");
+    const cobroId = await cobrarSena(sinElegir, "500.00");
+    const factura = valorDe(await facturarSena(sinElegir, cobroId, { alicuota: "10.5" }));
+    await autorizar(sinElegir, factura.comprobanteId);
+    expect(await avisoDeAlicuota(sinElegir, { consumos: [] })).toBeNull();
+  });
+
+  it("avisa solo por lo que no entra en lo que queda de su alícuota", async () => {
+    const p = await preparar("20000", undefined, "10.5");
+    await senaFacturada(p, "20500.00");
+    expect(await avisoDeAlicuota(p, { noches: [] })).toBe("500.00");
+    expect(await avisoDeAlicuota(p)).toBe("500.00");
+  });
 
   it("una seña de la misma alícuota se descuenta sin aviso", async () => {
     const p = await preparar();

@@ -27,6 +27,7 @@ import {
   type SeleccionDeEstadia,
 } from "./armado-de-la-factura-de-estadia";
 import type { TxDeApp } from "./conexiones";
+import { senaSinDondeDescontarseEnTx } from "./sena-sin-donde-descontarse";
 import type { DependenciasDeFacturaDeEstadia } from "./factura-de-estadia";
 import type { ErrorDeFacturaDeEstadia } from "./factura-de-estadia-tipos";
 
@@ -172,6 +173,11 @@ async function enTx(
     (await senasDeLaEstadiaEnTx(tx, contexto, entrada.estadiaId)).some(
       (s) => s.factura?.documento.tipo === "SIN_IDENTIFICAR",
     );
+  const conOtraAlicuota = await senaSinDondeDescontarseEnTx(tx, reglas, contexto, {
+    entrada: { ...entrada, ...seleccion },
+    cuenta,
+    armada: armada.valor,
+  });
   return ok({
     senaARehacer,
     clientePropuesto,
@@ -195,10 +201,7 @@ async function enTx(
       ),
     })),
     avisos: armada.valor.alojamiento,
-    senaConOtraAlicuota:
-      armada.valor.senaConOtraAlicuota.unidades > 0n
-        ? importeATexto(armada.valor.senaConOtraAlicuota)
-        : null,
+    senaConOtraAlicuota: conOtraAlicuota.unidades > 0n ? importeATexto(conOtraAlicuota) : null,
     senaConOtrosDatos:
       armada.valor.senaConOtrosDatos.unidades > 0n
         ? importeATexto(armada.valor.senaConOtrosDatos)

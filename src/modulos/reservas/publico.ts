@@ -48,6 +48,7 @@ export {
   registrarFacturacionDeEstadiaEnTx,
   senasDeLaEstadiaEnTx,
   facturaDeSenaEnTx,
+  nochesSinPasarEnTx,
   porFacturarDeLaEstadiaEnTx,
   registrarFacturaDeSenaEnTx,
   type CargosAFacturar,

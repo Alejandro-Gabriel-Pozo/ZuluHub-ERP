@@ -67,9 +67,8 @@ export type FacturaArmadaDeEstadia = Readonly<{
     RenglonesDeAlojamiento,
     "tipoTomadoDeLaHabitacion" | "sinTipo" | "nombresAcortados"
   > | null;
-  /** Señas facturadas a otro documento, que esta factura no descuenta. */
-  /** Lo facturado de señas al mismo receptor que no se descuenta porque su alícuota no está (o ya no alcanza) entre lo que se factura. */
-  senaConOtraAlicuota: Importe;
+  /** Las señas que esta factura puede descontar, con lo que le queda a cada una. */
+  senasDisponibles: readonly AnticipoDisponible[];
   senaConOtrosDatos: Importe;
 }>;
 
@@ -258,23 +257,6 @@ export async function armarLaFacturaEnTx(
     importe: d.importe,
   }));
   const aFacturar = descuentos.reduce((queda, d) => restar(queda, d.importe), total);
-  // Queda algo por facturar y aun así una seña no se usó entera: sus renglones de la misma alícuota se acabaron (o no hay), y lo demás se factura sin descontarla.
-  const senaConOtraAlicuota =
-    aFacturar.unidades > 0n
-      ? senas.valor
-          .filter((s) => s.alicuota !== null)
-          .reduce(
-            (suma, s) =>
-              sumar(
-                suma,
-                descuentos
-                  .filter((d) => d.cobroId === s.id)
-                  .reduce((queda, d) => restar(queda, d.importe), s.disponible),
-              ),
-            importeCero(ARS),
-          )
-      : importeCero(ARS);
-
   return ok({
     renglones: neto.valor.renglones,
     total: aFacturar,
@@ -283,7 +265,7 @@ export async function armarLaFacturaEnTx(
     desde,
     hasta,
     alojamiento: avisos,
-    senaConOtraAlicuota,
+    senasDisponibles: senas.valor,
     senaConOtrosDatos: senaFacturadaAOtro(
       deLaEstadia,
       entrada.senas,
