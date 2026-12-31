@@ -132,8 +132,13 @@ export function casosDelPagoAlSalir(): void {
 
     it("con el cobro de señas apagado no entra una seña y no queda nada escrito; el pago al salir entra igual; lo de otra empresa no se apaga", async () => {
       const config = configuracionDePrueba(m);
+      // La pantalla junta también las opciones de otros módulos: acá interesa la del cobro de señas.
+      const deLasSenas = async (contexto: Parameters<typeof config.interruptoresDeLaEmpresa>[0]) =>
+        valorDe(await config.interruptoresDeLaEmpresa(contexto)).filter(
+          (i) => i.clave === "cobro_de_senas",
+        );
       const cambiar = async (encendido: boolean) => {
-        const [f] = valorDe(await config.interruptoresDeLaEmpresa(e.gerente));
+        const [f] = await deLasSenas(e.gerente);
         valorDe(
           await config.cambiarInterruptor(e.gerente, {
             clave: "cobro_de_senas",
@@ -161,9 +166,7 @@ export function casosDelPagoAlSalir(): void {
         valorDe(await cobrar(yaSalido, "200.00"));
         expect(await tipos(yaSalido)).toEqual(["PAGO"]);
         const otra = await m.escenario();
-        expect(valorDe(await config.interruptoresDeLaEmpresa(otra.gerente))).toMatchObject([
-          { numero: 0 },
-        ]);
+        expect(await deLasSenas(otra.gerente)).toMatchObject([{ numero: 0 }]);
       } finally {
         await cambiar(true);
       }

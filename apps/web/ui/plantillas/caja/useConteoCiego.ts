@@ -42,6 +42,7 @@ export type ConteoCiego = Readonly<{
   confirmar: () => void;
   volverAContar: () => void;
   descartarSiQuedoVieja: (rechazo: ErrorPublico) => void;
+  esDePantallaVieja: (rechazo: ErrorPublico | null) => boolean;
   /** Un doble toque en «Confirmar conteo» no cierra: el segundo toque cae sobre «Cerrar caja» antes de que nadie haya leído lo esperado. */
   enEspera: () => boolean;
 }>;
@@ -68,8 +69,10 @@ export function useConteoCiego({
   const confirmado = ciego ? confirmacion : null;
   const enEspera = useEsperaTrasElAviso(confirmado);
 
+  const esDePantallaVieja = (rechazo: ErrorPublico | null) =>
+    rechazo !== null && RECHAZOS_DE_PANTALLA_VIEJA.has(rechazo.codigo);
   const descartarSiQuedoVieja = (rechazo: ErrorPublico) => {
-    if (!RECHAZOS_DE_PANTALLA_VIEJA.has(rechazo.codigo)) return;
+    if (!esDePantallaVieja(rechazo)) return;
     setConfirmacion(null);
     router.refresh();
   };
@@ -136,6 +139,7 @@ export function useConteoCiego({
       setConfirmacion(null);
     },
     descartarSiQuedoVieja,
+    esDePantallaVieja,
     enEspera,
   };
 }

@@ -75,6 +75,8 @@ export type FilaDePantalla = BaseDeFila &
     accion: ClaveAccion;
     /** La función de pago (perilla) que tiene que estar encendida para ofrecerla; `null` = ninguna. Tiene que ser del mismo módulo de la fila. */
     perilla: ClavePerilla | null;
+    /** Otros permisos con los que también se ofrece: una pantalla que junta funciones de varios módulos (con tener una alcanza). */
+    tambien?: readonly Readonly<{ modulo: ClaveModulo; accion: ClaveAccion }>[];
     href: string;
     /**
      * COLUMNA RESERVADA: el departamento (unidad de negocio) al que pertenece la fila; `null` = vale para todos. Hoy ninguna fila lo usa y
@@ -150,7 +152,12 @@ export function armarElMenu<F extends FilaDelMenu>(
     if (f.departamento !== null && f.departamento !== departamentoElegido) return false;
     if (f.tipo === "accion") return true;
     const { modulo, accion, perilla } = f;
-    return seOfrece(CATALOGO_DE_MODULOS, permisos, { modulo, accion, perilla });
+    return (
+      seOfrece(CATALOGO_DE_MODULOS, permisos, { modulo, accion, perilla }) ||
+      ("tambien" in f ? (f.tambien ?? []) : []).some((o) =>
+        seOfrece(CATALOGO_DE_MODULOS, permisos, { ...o, perilla: null }),
+      )
+    );
   };
   const visibles = filas.filter(sePuedeVer);
   const areas: AreaDelMenu<F["clave"]>[] = [];

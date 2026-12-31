@@ -67,6 +67,7 @@ import {
   crearLecturaDeSucursalBloqueada,
   crearRepositorioDeEmpresas,
   crearRepositorioDeInterruptores,
+  type RepositorioDeInterruptores,
   crearRepositorioDeSucursales,
   type EmpresasDb,
   type GanchosAlDesactivarSucursal,
@@ -127,7 +128,7 @@ export type TxDeCajaDePrueba = TxDeCaja &
   TxDeAporteDeCaja &
   TxDeEmpresas &
   TxDeCierre &
-  Readonly<{ db: Kysely<SinTablas> }>;
+  Readonly<{ db: Kysely<SinTablas>; interruptoresDeEmpresa: RepositorioDeInterruptores }>;
 
 /**
  * Las transacciones de la puerta de la aplicación con lo que piden los casos de uso y las consultas de caja. `ajustar` envuelve lo que

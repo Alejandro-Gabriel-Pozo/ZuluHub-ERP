@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CAJ-188",
+  "fecha": "2026-12-31",
+  "quien": "padre",
+  "tipo": "CLIENTE",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "En una pantalla con varias opciones, quien entra sin permiso lee que se lo pida a alguien con alguno de los permisos que sirven, nombrados.",
+  "que_cambia": "Texto nuevo para la hoja del dueño. Revertir: cambiar el texto.",
+  "donde": "Caja 3, «Configuración»; pedido de Diseño sobre el PR #1661."
+}

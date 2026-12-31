@@ -439,20 +439,14 @@ describe.skipIf(base === null)("recorrido: la caja lista sin ayuda", () => {
   });
 
   it("9. conteo ciego: sin lo esperado hasta «Confirmar conteo» (un doble toque deja un solo conteo) y se cierra lo confirmado (DEC-AUD-017)", async () => {
-    // El interruptor lo cambiará la pantalla de configuración (otro tramo): acá lo pone el dueño de la base.
-    const c = mundo.mundo.dueno;
-    await c.query("begin");
-    try {
-      await c.query("set local session_replication_role = replica");
-      await c.query(
-        "insert into interruptor_de_empresa (empresa_id, clave, numero, encendido, cambiado_por) select empresa_id, 'conteo_ciego', 1, true, persona_id from membresia where empresa_id = $1 limit 1",
-        [mundo.empresa],
-      );
-      await c.query("commit");
-    } catch (error) {
-      await c.query("rollback");
-      throw error;
-    }
+    // Lo enciende el gerente por «Configuración», a la que llega desde Cuenta aunque la empresa no use Reservas. Un doble toque deja un solo cambio.
+    await ir("/cuenta");
+    await principal().getByRole("link", { name: "Configuración", exact: true }).click();
+    await pagina.getByRole("heading", { name: "Arqueo ciego" }).waitFor();
+    await sinViolacionesDeAxe();
+    await pagina.getByRole("button", { name: "Encender" }).dblclick();
+    await pagina.getByText("Encendido").waitFor({ timeout: 30_000 });
+    expect(await contar("interruptor_de_empresa")).toBe(1);
     const declarados = () =>
       contar("auditoria_empresa", "and accion = 'SESION_CAJA_CONTEO_DECLARADO'");
     const cerradas = () => contar("sesion_caja", "and estado = 'CERRADA'");
