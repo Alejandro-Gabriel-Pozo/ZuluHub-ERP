@@ -6,7 +6,10 @@ import {
   cargarLaDevolucionDeSena,
 } from "../../../../../../servidor/cuenta-de-estadia";
 import { quedaAlgoPorFacturar } from "../../../../../../servidor/factura-de-estadia";
-import { ofertaConNombreDelPermiso } from "../../../../../../servidor/permisos-de-la-persona";
+import {
+  ofertaConNombreDelPermiso,
+  puedeLaAccion,
+} from "../../../../../../servidor/permisos-de-la-persona";
 import { nuevaClaveDeReservas } from "../../../../../../servidor/reservas";
 import { ErrorDelDetalle } from "../../../../../../ui/patrones/ErrorDelDetalle";
 import { textosDeCobrar } from "../../../../../../ui/plantillas/cobrar/textos-de-cobrar";
@@ -46,6 +49,7 @@ export default async function PaginaDeLaCuenta({
       entrada: await ofertaConNombreDelPermiso(contexto, "estadias.registrar_entrada"),
       ajustarPrecio: await ofertaConNombreDelPermiso(contexto, "estadias.ajustar_precio"),
       facturar,
+      crearTarifa: await puedeLaAccion(contexto, "tarifas.crear"),
     });
     let pasar;
     if (leida.paraPasar.length > 0) {

@@ -1,10 +1,16 @@
 {
   "estado": "disponible",
   "obligatorio": false,
-  "requiere": ["administracion"],
-  "usaSiExiste": ["facturacion"],
+  "requiere": [
+    "administracion"
+  ],
+  "usaSiExiste": [
+    "facturacion"
+  ],
   "datosRequeridos": [],
-  "implementadoPor": ["modulos/caja"],
+  "implementadoPor": [
+    "modulos/caja"
+  ],
   "acciones": {
     "caja.configurar": {
       "capacidad": null,

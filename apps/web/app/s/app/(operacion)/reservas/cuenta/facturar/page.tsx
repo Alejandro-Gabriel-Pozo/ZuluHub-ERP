@@ -1,4 +1,6 @@
 import { redirect } from "next/navigation";
+import { texto } from "../../../../../../../../../src/capacidades/vocabulario/vocabulario";
+import { puedeAdministrarCuentas } from "../../../../../../../servidor/cuenta-corriente-escritura";
 import { pantallaDeOperacion } from "../../../../../../../pantallas/operacion";
 import {
   discriminaIvaParaEmitir,
@@ -13,6 +15,7 @@ import { clientesParaVenderDeLaPagina } from "../../../../../../../servidor/vend
 import { sucursalDeTrabajo } from "../../../../../../../servidor/reservas";
 import { ErrorDelDetalle } from "../../../../../../../ui/patrones/ErrorDelDetalle";
 import { PantallaDeFacturarEstadia } from "../../../../../../../ui/plantillas/facturacion/PantallaDeFacturarEstadia.cliente";
+import { RUTA_DE_HABILITAR_CUENTA } from "../../../../../../../ui/plantillas/cuenta-corriente/rutas-de-cuenta-corriente";
 import { rutaDeLaCuenta } from "../../../../../../../ui/plantillas/reservas/rutas-de-reservas";
 import { VolverALaReserva } from "../../../../../../../ui/plantillas/reservas/VolverALaReserva.cliente";
 import {
@@ -63,6 +66,16 @@ export default async function PaginaDeFacturarLaEstadia({
               ? {
                   buscar: buscarClientesParaFacturarAccion,
                   cuentas: cuentas.ok ? cuentas.dato.clientes : null,
+                  habilitar: (await puedeAdministrarCuentas(contexto))
+                    ? {
+                        href: RUTA_DE_HABILITAR_CUENTA,
+                        texto: texto({}, "cuenta_corriente.habilitar.titulo"),
+                      }
+                    : {
+                        pedir: texto({}, "reservas.cargar_reserva.pedirlo", {
+                          permiso: texto({}, "roles.accion.cuenta_corriente.administrar"),
+                        }),
+                      },
                 }
               : null
           }

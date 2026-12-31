@@ -1,10 +1,15 @@
 {
   "estado": "disponible",
   "obligatorio": false,
-  "requiere": ["ventas", "comandas"],
+  "requiere": [
+    "ventas",
+    "comandas"
+  ],
   "usaSiExiste": [],
   "datosRequeridos": [],
-  "implementadoPor": ["modulos/salon"],
+  "implementadoPor": [
+    "modulos/salon"
+  ],
   "acciones": {
     "mesas.ver": {
       "capacidad": null,

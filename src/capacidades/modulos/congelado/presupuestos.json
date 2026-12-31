@@ -1,10 +1,14 @@
 {
   "estado": "en_desarrollo",
   "obligatorio": false,
-  "requiere": ["clientes"],
+  "requiere": [
+    "clientes"
+  ],
   "usaSiExiste": [],
   "datosRequeridos": [],
-  "implementadoPor": ["modulos/presupuestos"],
+  "implementadoPor": [
+    "modulos/presupuestos"
+  ],
   "acciones": {
     "presupuestos.ver": {
       "capacidad": null,

@@ -1,10 +1,14 @@
 {
   "estado": "disponible",
   "obligatorio": false,
-  "requiere": ["clientes"],
+  "requiere": [
+    "clientes"
+  ],
   "usaSiExiste": [],
   "datosRequeridos": [],
-  "implementadoPor": ["modulos/cuenta_corriente"],
+  "implementadoPor": [
+    "modulos/cuenta_corriente"
+  ],
   "acciones": {
     "cuenta_corriente.ver": {
       "capacidad": null,

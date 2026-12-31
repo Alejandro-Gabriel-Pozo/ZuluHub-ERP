@@ -1,10 +1,15 @@
 {
   "estado": "disponible",
   "obligatorio": false,
-  "requiere": ["catalogo"],
+  "requiere": [
+    "catalogo"
+  ],
   "usaSiExiste": [],
   "datosRequeridos": [],
-  "implementadoPor": ["modulos/catalogo", "modulos/vidriera"],
+  "implementadoPor": [
+    "modulos/catalogo",
+    "modulos/vidriera"
+  ],
   "acciones": {
     "vidrieras.ver": {
       "capacidad": null,

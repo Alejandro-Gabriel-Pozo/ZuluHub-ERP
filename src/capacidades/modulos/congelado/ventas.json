@@ -1,10 +1,19 @@
 {
   "estado": "disponible",
   "obligatorio": false,
-  "requiere": ["administracion", "catalogo", "caja"],
-  "usaSiExiste": ["facturacion", "stock"],
+  "requiere": [
+    "administracion",
+    "catalogo",
+    "caja"
+  ],
+  "usaSiExiste": [
+    "facturacion",
+    "stock"
+  ],
   "datosRequeridos": [],
-  "implementadoPor": ["modulos/ventas"],
+  "implementadoPor": [
+    "modulos/ventas"
+  ],
   "acciones": {
     "ventas.ver": {
       "capacidad": null,

@@ -1,10 +1,15 @@
 {
   "estado": "disponible",
   "obligatorio": false,
-  "requiere": ["administracion"],
+  "requiere": [
+    "administracion"
+  ],
   "usaSiExiste": [],
   "datosRequeridos": [],
-  "implementadoPor": ["modulos/catalogo", "modulos/vidriera"],
+  "implementadoPor": [
+    "modulos/catalogo",
+    "modulos/vidriera"
+  ],
   "acciones": {
     "productos.ver": {
       "capacidad": null,

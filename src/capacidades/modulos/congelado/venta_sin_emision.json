@@ -1,10 +1,15 @@
 {
   "estado": "disponible",
   "obligatorio": false,
-  "requiere": ["administracion", "clientes"],
+  "requiere": [
+    "administracion",
+    "clientes"
+  ],
   "usaSiExiste": [],
   "datosRequeridos": [],
-  "implementadoPor": ["modulos/venta_sin_emision"],
+  "implementadoPor": [
+    "modulos/venta_sin_emision"
+  ],
   "acciones": {
     "ventas_cargadas.ver": {
       "capacidad": null,

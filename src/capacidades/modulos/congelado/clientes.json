@@ -1,10 +1,14 @@
 {
   "estado": "disponible",
   "obligatorio": true,
-  "requiere": ["administracion"],
+  "requiere": [
+    "administracion"
+  ],
   "usaSiExiste": [],
   "datosRequeridos": [],
-  "implementadoPor": ["modulos/clientes"],
+  "implementadoPor": [
+    "modulos/clientes"
+  ],
   "acciones": {
     "partes.ver": {
       "capacidad": null,
