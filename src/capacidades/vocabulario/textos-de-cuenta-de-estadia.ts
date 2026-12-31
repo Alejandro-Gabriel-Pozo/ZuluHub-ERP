@@ -1,3 +1,4 @@
+import { TEXTOS_DE_ACCIONES_DE_ESTADIAS } from "./textos-de-acciones-de-estadias";
 import type { FuenteDeTexto } from "./uso-y-fuente-de-texto";
 
 /**
@@ -7,6 +8,9 @@ import type { FuenteDeTexto } from "./uso-y-fuente-de-texto";
 const DE_LA_CUENTA: FuenteDeTexto = { decision: "DEC-RES-115" };
 const texto = (porDefecto: string, fuente: FuenteDeTexto = DE_LA_CUENTA) =>
   ({ porDefecto, usos: ["DE_FICHA"], fuente }) as const;
+
+const PERMISO_DE_SENAS =
+  TEXTOS_DE_ACCIONES_DE_ESTADIAS["roles.accion.reservas.configurar_cobro_de_senas"].porDefecto;
 
 export const TEXTOS_DE_CUENTA_DE_ESTADIA = {
   "reservas.cuenta.titulo": texto("Cuenta de la estadía"),
@@ -72,9 +76,9 @@ export const TEXTOS_DE_CUENTA_DE_ESTADIA = {
   },
   // DEC-PAN-138: qué pasa, qué se puede hacer y quién lo resuelve (DEC-RES-155).
   "reservas.error.senas_apagadas": {
-    porDefecto:
-      "El cobro de señas está apagado: se puede cobrar al salir, o pedile al gerente que lo encienda en Cuenta → Configuración.",
-    largoMaximo: 160,
+    // El permiso se puede dar a cualquier rol: se lo nombra como figura en «Roles», sin repetir el nombre.
+    porDefecto: `El cobro de señas está apagado: se puede cobrar al salir, o pedile a quien tenga el permiso «${PERMISO_DE_SENAS}» que lo encienda en Cuenta → Configuración.`,
+    largoMaximo: 200,
     fuente: { decision: "DEC-RES-155" },
   },
 } as const;
