@@ -8,7 +8,6 @@ import type { ErrorDePersistencia } from "../../../puertos/transacciones";
 import { cargarEstadosDeLaEmpresa } from "../../empresas/publico";
 import {
   leerLaConciliacionEnTx,
-  type ConciliacionDeLaJornada,
   type ErrorAlVerLaConciliacion,
 } from "../consultas/conciliacion-de-la-jornada";
 import type { TxDeConsultasDeCaja } from "../consultas/contrato";
@@ -22,6 +21,10 @@ import type { TicketsPorCobranza } from "../aporte/tickets-por-cobranza";
 import type { VentaDeUnCobro, VentasDeLosCobros } from "../aporte/ventas-de-los-cobros";
 import type { CobroDeLaJornada } from "../persistencia/repositorio-de-cobros-de-la-jornada";
 import type { DependenciasDeCaja, TxDeCaja } from "./contrato";
+import {
+  conciliacionQueSePuedeExportar,
+  type ConciliacionExportada,
+} from "./importes-que-se-pueden-exportar";
 import { DECLARACIONES } from "./declaraciones";
 
 /**
@@ -33,17 +36,45 @@ export type EntradaDeExportarCajaDelDia = EntradaDeJornadaDeCaja;
 
 export type SalidaDeExportarCajaDelDia = Readonly<{
   fechaDeNegocio: string;
-  conciliacion: ConciliacionDeLaJornada;
+  conciliacion: ConciliacionExportada;
   movimientos: readonly MovimientoManualVisto[];
   cobros: readonly CobroParaExportar[];
 }>;
 
 /** Un cobro de la jornada (también el anulado) con la caja donde entró y, si la tiene, la venta que lo identifica. */
 export type CobroParaExportar = Readonly<{
-  cobro: CobroDeLaJornada;
+  cobro: Omit<CobroDeLaJornada, "importe">;
+  /** `null` mientras el conteo ciego esconde lo esperado. */
+  importe: CobroDeLaJornada["importe"] | null;
   caja: string | null;
-  venta: VentaDeUnCobro | null;
+  venta: VentaExportada | null;
 }>;
+
+export type VentaExportada = Omit<VentaDeUnCobro, "tickets"> &
+  Readonly<{
+    tickets: readonly (Omit<VentaDeUnCobro["tickets"][number], "total"> &
+      Readonly<{ total: VentaDeUnCobro["tickets"][number]["total"] | null }>)[];
+  }>;
+
+function cobroParaExportar(
+  { importe, ...cobro }: CobroDeLaJornada,
+  caja: string | null,
+  venta: VentaDeUnCobro | null,
+  conImportes: boolean,
+): CobroParaExportar {
+  return {
+    cobro,
+    importe: conImportes ? importe : null,
+    caja,
+    venta:
+      venta === null
+        ? null
+        : {
+            ...venta,
+            tickets: venta.tickets.map((t) => ({ ...t, total: conImportes ? t.total : null })),
+          },
+  };
+}
 
 export type ErrorAlExportarLaCajaDelDia =
   | ErrorPrevio
@@ -132,6 +163,12 @@ export function armarExportarCajaDelDia(
           contexto.empresaId,
           filas.map((c) => ({ cobroId: c.cobroId, origen: c.origen })),
         );
+        const exportable = await conciliacionQueSePuedeExportar(
+          tx,
+          contexto,
+          jornada.valor,
+          conciliacion.valor,
+        );
         await tx.auditoria.registrar({
           empresaId: contexto.empresaId,
           actorPersonaId: persona,
@@ -148,13 +185,17 @@ export function armarExportarCajaDelDia(
         });
         return ok({
           fechaDeNegocio: jornada.valor.fecha,
-          conciliacion: conciliacion.valor,
+          conciliacion: exportable.conciliacion,
           movimientos: manuales.movimientos,
-          cobros: filas.map((cobro) => ({
-            cobro,
-            caja: cajas.get(cobro.sesionId) ?? null,
-            venta: ventas.get(cobro.cobroId) ?? null,
-          })),
+          // La suma de los cobros da lo esperado: con el conteo ciego sin confirmar no sale ningún importe (la misma regla del resumen).
+          cobros: filas.map((cobro) =>
+            cobroParaExportar(
+              cobro,
+              cajas.get(cobro.sesionId) ?? null,
+              ventas.get(cobro.cobroId) ?? null,
+              exportable.verEsperado,
+            ),
+          ),
         });
       },
     );

@@ -1,10 +1,10 @@
 /**
- * Lo que la ficha del Cierre del día suma por «Exportar» (DEC-CAJ-188): su botón y los textos que reutiliza. Va aparte por el largo de la
+ * Lo que la ficha del Cierre del día suma por «Exportar» (DEC-CAJ-191): su botón y los textos que reutiliza. Va aparte por el largo de la
  * ficha, que los incluye.
  */
 const DESCARGA_A_EXCEL = {
-  decidio: "el orquestador, 31/12/2026; textos ya aprobados que se reutilizan (DEC-CAJ-188)",
-  donde: "arquitectura/decisiones/registro/DEC-CAJ-188.json",
+  decidio: "el orquestador, 31/12/2026; textos ya aprobados que se reutilizan (DEC-CAJ-191)",
+  donde: "arquitectura/decisiones/registro/DEC-CAJ-191.json",
 } as const;
 
 export const BOTON_DE_EXPORTAR_LA_CAJA = {

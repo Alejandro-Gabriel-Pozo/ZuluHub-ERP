@@ -37,8 +37,8 @@ const MOVIMIENTO = {
 const ars100 = (monto: string) => importeDesdeTexto(ARS, monto);
 const COBRO = {
   caja: "Mostrador 1",
+  importe: ars100("0.30"),
   cobro: {
-    importe: ars100("0.30"),
     vigente: { medioTipo: "EFECTIVO", medioNombre: null, cuentaNombre: null },
     registradoEn: new Date("2026-11-10T02:30:00.000Z"),
     registradoPor: "p1",

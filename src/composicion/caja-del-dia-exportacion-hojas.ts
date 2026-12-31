@@ -1,5 +1,9 @@
-import type { CobroParaExportar, ConsultasDeCaja } from "../modulos/caja/publico";
-import { importeAJson, sumar } from "../primitivas/dinero/importe";
+import type {
+  CobroParaExportar,
+  ConciliacionExportada,
+  ConsultasDeCaja,
+} from "../modulos/caja/publico";
+import { importeAJson, sumar, type Importe } from "../primitivas/dinero/importe";
 import { ARS } from "../primitivas/dinero/moneda";
 import {
   celdaDecimal,
@@ -33,13 +37,12 @@ type ValorDe<F> = F extends (...a: never[]) => Promise<infer R>
     ? V
     : never
   : never;
-export type ConciliacionParaExportar = ValorDe<ConsultasDeCaja["conciliacionDeLaJornada"]>;
 export type MovimientosParaExportar = ValorDe<ConsultasDeCaja["movimientosManualesDeLaJornada"]>;
 
 export type DatosDeLaCajaDelDia = Readonly<{
   fechaDeNegocio: string;
   sucursal: string;
-  conciliacion: ConciliacionParaExportar;
+  conciliacion: ConciliacionExportada;
   movimientos: MovimientosParaExportar["movimientos"];
   cobros: readonly CobroParaExportar[];
   /** Quién registró, por id; una persona que no se puede ver queda con la celda vacía. */
@@ -59,8 +62,15 @@ const juntos = (valores: readonly (string | null)[]): Celda => {
   return celdaDeTexto(con.length === 0 ? null : con.join(" + "));
 };
 
+/** Lo que suman los tickets del cobro; vacío sin tickets o si el total no puede salir (conteo ciego sin confirmar). */
+const totalDe = (totales: readonly (Importe | null)[]): Celda => {
+  const visibles = totales.filter((t): t is Importe => t !== null);
+  if (visibles.length === 0 || visibles.length !== totales.length) return null;
+  return pesos(importeAJson(visibles.reduce(sumar)));
+};
+
 function filaDelCobro(
-  { cobro, caja, venta }: CobroParaExportar,
+  { cobro, importe, caja, venta }: CobroParaExportar,
   datos: DatosDeLaCajaDelDia,
 ): readonly Celda[] {
   const tickets = venta?.tickets ?? [];
@@ -72,13 +82,13 @@ function filaDelCobro(
     celdaDeTexto(fechaYHoraParaMostrar(cobro.registradoEn.toISOString())),
     celdaDeTexto(textoDelMedio(cobro.vigente.medioTipo, cobro.vigente.medioNombre)),
     celdaDeTexto(cobro.vigente.cuentaNombre),
-    pesos(importeAJson(cobro.importe)),
+    importe === null ? null : pesos(importeAJson(importe)),
     celdaDeTexto(ARS),
     celdaDeTexto(textoDeSiONo(cobro.efecto === "SIN_EFECTO")),
     celdaDeTexto(textoDeSiONo(cobro.correcciones.length > 0)),
     juntos(tickets.map((t) => String(t.numero))),
     juntos(tickets.map((t) => textoDelEstadoDelTicket(t.estado))),
-    tickets.length === 0 ? null : pesos(importeAJson(tickets.map((t) => t.total).reduce(sumar))),
+    totalDe(tickets.map((t) => t.total)),
     juntos(facturas.map((f) => nombreDelTipoParaElArchivo(f.tipo))),
     juntos(facturas.map((f) => conCeros(f.puntoDeVentaNumero, 5))),
     juntos(facturas.map((f) => (f.numero === null ? null : f.numero.padStart(8, "0")))),
