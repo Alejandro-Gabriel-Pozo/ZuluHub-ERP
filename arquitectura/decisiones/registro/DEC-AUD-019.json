@@ -4,7 +4,7 @@
   "quien": "padre",
   "tipo": "CLIENTE",
   "estado": "PENDIENTE_DE_OK",
-  "decision": "Rótulos descriptivos de «Para revisar»: los de cada tipo, el vacío, marcar y desmarcar, «Revisado por», lo propio y los conteos sin revisar.",
+  "decision": "Rótulos descriptivos de «Para revisar»: los de cada tipo, el vacío, marcar y desmarcar, «Revisado por», lo propio, los conteos sin revisar y el aviso de tope de cambios.",
   "que_cambia": "Solo textos de la pantalla. Cambiarlos no toca datos.",
   "donde": "src/capacidades/vocabulario/textos-de-para-revisar.ts"
 }
