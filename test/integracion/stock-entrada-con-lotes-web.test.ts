@@ -118,6 +118,7 @@ describe.skipIf(base === null)("entrada con lote de la web", () => {
 
   it("con la función apagada no se pide lote ni a lo ya marcado: entra sin lote como «sin asignar», con su movimiento y quién lo cargó; encendida vuelve a pedirlo", async () => {
     const a = await controlado();
+    const otroArticulo = await controlado();
     const modo = async () => {
       const r = await opcionesParaMover(d, e.gerente, e.sucursal);
       return r.ok
@@ -127,7 +128,28 @@ describe.skipIf(base === null)("entrada con lote de la web", () => {
     c.apagarPerillas();
     try {
       expect(await modo()).toBeNull();
-      expect(codigoDe(await entrar(a.articulo))).toBe("OK");
+      const clave = randomUUID();
+      // El mismo pedido dos veces (doble clic o reintento) es un solo movimiento y un solo renglón de lote.
+      expect(codigoDe(await entrar(a.articulo, { clave }))).toBe("OK");
+      expect(codigoDe(await entrar(a.articulo, { clave }))).toBe("OK");
+      expect(
+        await c.contar(
+          "select count(*) as n from movimiento_de_stock where empresa_id = $1 and clave_idempotencia = $2",
+          [e.empresa, clave],
+        ),
+      ).toBe(1);
+      const renglonesDe = (articulo: string) =>
+        c.contar(
+          `select count(*) as n from renglon_de_lote rl join lote l on l.id = rl.lote_id where l.articulo_id = $1`,
+          [articulo],
+        );
+      expect(await renglonesDe(a.articulo)).toBe(1);
+      expect(await renglonesDe(otroArticulo.articulo)).toBe(0);
+      expect(
+        await c.contar("select count(*) as n from renglon_de_lote where empresa_id = $1", [
+          otra.empresa,
+        ]),
+      ).toBe(0);
       const lotes = await lotesDe(a.articulo);
       expect(lotes.map((l) => [l.sinAsignar, l.existencia])).toEqual([[true, "5.0000"]]);
       await losLotesSuman(a.articulo);
