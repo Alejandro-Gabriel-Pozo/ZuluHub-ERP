@@ -2,6 +2,7 @@ import type { ClaveAccion } from "../../../../../../../../../src/capacidades/mod
 import { errorDeCodigo } from "../../../../../../../../../src/capacidades/experiencia/respuesta";
 import { FORMA_DE_ID } from "../../../../../../../pantallas/comprobante-por-id";
 import { conTitulo, pantallaDeOperacion } from "../../../../../../../pantallas/operacion";
+import { cargarComoSeCubrio } from "../../../../../../../servidor/cobertura-de-factura";
 import { verElComprobante } from "../../../../../../../servidor/facturacion";
 import { puedeEmitirNotasDeCredito } from "../../../../../../../servidor/modulos";
 import { ofertaConNombreDelPermiso } from "../../../../../../../servidor/permisos-de-la-persona";
@@ -16,6 +17,8 @@ import {
   reintentarComprobanteAccion,
   resincronizarSerieAccion,
 } from "../../../../acciones-de-facturacion";
+import { BloqueDeCobertura } from "../../../../../../../ui/plantillas/facturacion/BloqueDeCobertura";
+import { armarLaCobertura } from "../../../../../../../ui/plantillas/facturacion/modelo-de-cobertura";
 import { ErrorDelDetalle } from "../../../../../../../ui/patrones/ErrorDelDetalle";
 import {
   accionDeAnularDelDetalle,
@@ -89,6 +92,17 @@ export default async function PaginaDeDetalleDeComprobante({
           )}
         />
       );
+    // Con qué se cubrió: solo una factura autorizada puede haber dejado deuda. Si no se puede leer, el resto del comprobante se sigue viendo, con el error dicho.
+    const cubierta =
+      dato.estado === "AUTORIZADO" && dato.clase === "FACTURA"
+        ? await cargarComoSeCubrio(dato.id)
+        : null;
+    const cobertura =
+      cubierta === null ? null : !cubierta.ok ? (
+        <ErrorDelDetalle error={cubierta.error} />
+      ) : cubierta.dato === null ? null : (
+        <BloqueDeCobertura cobertura={armarLaCobertura(cubierta.dato)} />
+      );
     // El título real es el único h1 (el de un error sigue siendo el genérico del catálogo).
     return conTitulo(
       armarElDetalle(dato, {}).titulo,
@@ -97,6 +111,7 @@ export default async function PaginaDeDetalleDeComprobante({
         anular={accionDeAnularDelDetalle({}, dato, puedeAnular)}
         imprimir={accionDeImprimirDelDetalle({}, dato)}
         gestion={gestion}
+        cobertura={cobertura}
       />,
     );
   });

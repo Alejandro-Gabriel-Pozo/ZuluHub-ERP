@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, inject, it } from "vitest";
 import { crearCobranzaACuenta } from "../../src/composicion/cobranza-a-cuenta";
+import { crearVerComoSeCubrioLaFactura } from "../../src/composicion/cobertura-de-la-factura";
 import type { TxDeApp } from "../../src/composicion/conexiones";
 import {
   aplicarNotaDeCreditoEnTx,
@@ -9,7 +10,11 @@ import {
   type TxDeFacturaACuenta,
   type TxDeNotaDeCredito,
 } from "../../src/modulos/cuenta_corriente/publico";
-import { crearLecturaDeSaldado } from "../../src/modulos/saldos_de_partes/publico";
+import {
+  crearLecturaDeSaldado,
+  crearLecturaDelHistorialDeUnCargo,
+  type SaldosDb,
+} from "../../src/modulos/saldos_de_partes/publico";
 import { importeCero, importeDesdeTexto } from "../../src/primitivas/dinero/importe";
 import { ARS } from "../../src/primitivas/dinero/moneda";
 import { empresaId } from "../../src/primitivas/identificadores/marca";
@@ -43,7 +48,8 @@ import {
 /**
  * El cobro de CAJA contra el cargo de una FACTURA cargada a la cuenta (la de una estadía se carga igual, 0276), con una base real y por la composición: cobro completo, en dos pagos, un cobro sobre dos
  * facturas del mismo cliente, el doble clic, dos cajas a la vez y la nota de crédito sobre una factura cobrada en parte. Las pruebas de la cobranza a cuenta usan deudas de ticket: acá el cargo es el de
- * la factura (`fiscal.comprobante`), que es lo que mira quien necesita saber si esa factura está cobrada. NO corre sin Postgres 18. Los registra `cuenta-corriente-cobranza-a-cuenta.test.ts`: un archivo de prueba
+ * la factura (`fiscal.comprobante`), que es lo que mira quien necesita saber si esa factura está cobrada. También la lectura de «con qué se cubrió» del detalle del comprobante (DEC-CCL-058): cierra al
+ * centavo, lo anulado sigue a la vista, sin `cuenta_corriente.ver` llega solo lo que falta, y otra empresa no la ve. NO corre sin Postgres 18. Los registra `cuenta-corriente-cobranza-a-cuenta.test.ts`: un archivo de prueba
  * más empujaba una primitiva fiscal sobre el umbral de alcance (`alcance-de-archivos-real.test.ts`).
  */
 const ars = (t: string) => importeDesdeTexto(ARS, t);
@@ -60,7 +66,16 @@ export function casosDelCobroDeFactura(): void {
 
       beforeAll(async () => {
         if (base === null) return;
-        m = await montarVentas(base, { conexiones: 16, cuentaCorriente: true });
+        m = await montarVentas(base, {
+          conexiones: 16,
+          cuentaCorriente: true,
+          // Las lecturas de fiscal (el alcance del comprobante) y el historial del cargo, como en la transacción de la aplicación.
+          facturacion: true,
+          ajustarTx: (tx) => ({
+            ...tx,
+            historialDeCargos: crearLecturaDelHistorialDeUnCargo(tx.db.withTables<SaldosDb>()),
+          }),
+        });
         casos = crearCobranzaACuenta({
           transacciones: m.entorno as unknown as Transacciones<TxDeApp>,
           reglas: REGLAS_DE_PRUEBA_CON_CUENTA_CORRIENTE,
@@ -257,7 +272,23 @@ export function casosDelCobroDeFactura(): void {
             [e.empresa],
           );
 
+        const comoSeCubrio = (facturaId: string, contexto = e.gerente) =>
+          crearVerComoSeCubrioLaFactura({
+            transacciones: () => m.entorno as unknown as Transacciones<TxDeApp>,
+            reglas: REGLAS_DE_PRUEBA_CON_CUENTA_CORRIENTE,
+          })(contexto, { comprobanteId: facturaId });
+        const creditoAFavor = async () =>
+          (
+            await m.filas<{ id: string }>(
+              "select id from asiento_de_saldo where parte_id = $1 and clase = 'CREDITO_A_FAVOR' and origen_tipo = 'caja.movimiento_de_dinero'",
+              [clienteId],
+            )
+          )[0]?.id as string;
+
         return {
+          e,
+          comoSeCubrio,
+          creditoAFavor,
           facturaACuenta,
           notaDeMedia,
           abrirCaja,
@@ -384,6 +415,91 @@ export function casosDelCobroDeFactura(): void {
           expect(await w.saldo()).toBe(saldoFinal);
         },
       );
+
+      /** Lo que dice la lectura, en centavos; comprueba de paso que cargado − vigentes = lo que falta. */
+      const lista = async (
+        w: Awaited<ReturnType<typeof mundo>>,
+        facturaId: string,
+      ): Promise<readonly [bigint, ...(readonly [string, bigint, boolean])[]]> => {
+        const c = valorDe(await w.comoSeCubrio(facturaId));
+        if (c?.detalle === null || c === null) throw new Error("sin detalle");
+        const vigentes = c.detalle.movimientos
+          .filter((x) => x.vigente)
+          .reduce((suma, x) => suma + x.importe.unidades, 0n);
+        expect(c.detalle.cargado.unidades - vigentes).toBe(c.falta.unidades);
+        return [
+          c.falta.unidades,
+          ...c.detalle.movimientos.map((x) => [x.tipo, x.importe.unidades, x.vigente] as const),
+        ];
+      };
+
+      it("CON QUÉ SE CUBRIÓ: cobro y nota de crédito con su número; la lista cierra al centavo y un cobro para dos facturas muestra en cada una su parte", async () => {
+        const w = await mundo();
+        const primera = await w.facturaACuenta();
+        const segunda = await w.facturaACuenta();
+        expect(await lista(w, primera.facturaId)).toEqual([12100n]);
+        valorDe(await w.cobrar(await w.abrirCaja(), "181.50"));
+        expect(await lista(w, primera.facturaId)).toEqual([0n, ["COBRANZA", 12100n, true]]);
+        expect((await (await w.notaDeMedia(segunda.facturaId))()).ok).toBe(true);
+        expect(await lista(w, segunda.facturaId)).toEqual([
+          0n,
+          ["COBRANZA", 6050n, true],
+          ["NOTA_DE_CREDITO", 6050n, true],
+        ]);
+        const c = valorDe(await w.comoSeCubrio(segunda.facturaId));
+        expect(c?.detalle?.movimientos.map((x) => [x.medios, x.nota?.numero ?? null])).toEqual([
+          [["EFECTIVO"], null],
+          [[], expect.stringMatching(/^\d{5}-\d{8}$/)],
+        ]);
+      });
+
+      it("LO DESHECHO SE RASTREA: una cobranza anulada y un saldo a favor deshecho siguen en la lista, sin sumar, y la factura vuelve a faltar", async () => {
+        const w = await mundo();
+        // Un cobro sin deuda: queda entero a favor, y recién después hay factura.
+        const caja = await w.abrirCaja();
+        valorDe(await w.cobrar(caja, "40.00"));
+        const f = await w.facturaACuenta();
+        const pedido = () => ({
+          claveDeIdempotencia: nuevaClave(),
+          creditoId: "",
+          cargoId: f.cargo,
+          importe: pesos("40.00"),
+        });
+        const creditoId = await w.creditoAFavor();
+        valorDe(await casos.aplicarSaldoAFavor(w.e.gerente, { ...pedido(), creditoId }));
+        expect(await lista(w, f.facturaId)).toEqual([8100n, ["SALDO_A_FAVOR", 4000n, true]]);
+        valorDe(
+          await casos.deshacerAplicacionDeSaldoAFavor(w.e.gerente, { ...pedido(), creditoId }),
+        );
+        expect(await lista(w, f.facturaId)).toEqual([12100n, ["SALDO_A_FAVOR", 4000n, false]]);
+
+        const cobro = valorDe(await w.cobrar(caja, "121.00"));
+        valorDe(
+          await casos.anularCobranzaACuenta(w.e.gerente, {
+            claveDeIdempotencia: nuevaClave(),
+            ingresoId: cobro.ingresoId,
+            motivo: "Se cargó por error",
+          }),
+        );
+        expect(await lista(w, f.facturaId)).toEqual([
+          12100n,
+          ["SALDO_A_FAVOR", 4000n, false],
+          ["COBRANZA", 12100n, false],
+        ]);
+      });
+
+      it("PERMISOS Y AISLAMIENTO: el operador ve solo lo que falta (DEC-CCL-058); otra empresa no encuentra la factura", async () => {
+        const w = await mundo();
+        const f = await w.facturaACuenta();
+        valorDe(await w.cobrar(await w.abrirCaja(), "21.00"));
+        const operador = valorDe(await w.comoSeCubrio(f.facturaId, w.e.operador));
+        expect([operador?.falta.unidades, operador?.detalle]).toEqual([10000n, null]);
+        const otra = await mundo();
+        expect(await otra.comoSeCubrio(f.facturaId)).toEqual({
+          ok: false,
+          error: "COMPROBANTE_NO_ENCONTRADO",
+        });
+      });
     },
   );
 }
