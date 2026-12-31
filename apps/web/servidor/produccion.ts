@@ -29,6 +29,7 @@ import type { ResultadoDeAccion } from "./acciones";
 import { web } from "./composicion";
 import { conLaEmpresa } from "./con-la-empresa";
 import { textoDe } from "./formularios-de-caja";
+import { errorConElPermisoQueFalta } from "./permisos-de-la-persona";
 import { dependenciasDeSesion } from "./sesion";
 import { sucursalDelPedido } from "./sucursal-elegida";
 
@@ -106,14 +107,21 @@ export async function anularLaOrdenDeLaFicha(
   datos: FormData,
 ): Promise<ResultadoDeAccion> {
   return aLaFicha(
-    await conLaEmpresa((contexto) =>
-      anularLaOrden(dependencias, contexto, {
+    await conLaEmpresa(async (contexto) => {
+      const r = await anularLaOrden(dependencias, contexto, {
         ordenId,
         motivo: textoDe(datos, "motivo"),
         // La confirmación de «Va a quedar en negativo»: sin ella el aviso volvería sin fin.
         confirmar: textoDe(datos, "confirmar"),
-      }),
-    ),
+      });
+      // Sin el permiso (lo perdió con la hoja abierta) se nombra cuál falta (DEC-PAN-138).
+      return r.ok
+        ? r
+        : {
+            ok: false as const,
+            error: await errorConElPermisoQueFalta(contexto, r.error, ["transformaciones.anular"]),
+          };
+    }),
     ordenId,
   );
 }
