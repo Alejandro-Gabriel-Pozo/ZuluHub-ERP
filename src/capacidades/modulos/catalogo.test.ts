@@ -519,7 +519,7 @@ describe("el catálogo comercial de módulos", () => {
     // Y 4 de presupuestos (P2) 1 del precio de sus renglones (DEC-VEN-124) 1 de su plantilla (DEC-VEN-126) 1 de firmarlo (DEC-VEN-127) y 1 de cambiar el CBU y el alias (DEC-VEN-135).
     // Y 3 sobre lo que hizo otra persona en la caja (DEC-CAJ-173) y 1 de anular un consumo de habitación (DEC-AUD-014).
     expect(todas).toHaveLength(
-      32 + 10 + 46 + 43 + 56 + 17 + 5 + 11 + 10 + 49 + 8 + 2 + 1 + 3 + 1 + 1,
+      32 + 10 + 46 + 43 + 56 + 17 + 5 + 11 + 10 + 49 + 8 + 2 + 1 + 3 + 1 + 1 + 1,
     );
     expect(new Set(todas).size).toBe(todas.length);
   });
