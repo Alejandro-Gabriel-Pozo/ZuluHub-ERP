@@ -72,6 +72,8 @@ export type DevolucionDeDetalle = Readonly<{
   remitoFecha: string | null;
   fechaNegocio: string;
   estado: EstadoDeDevolucion;
+  /** La factura de la nota que la cubre (mientras la cubra, no se anula). */
+  facturaDeLaNotaId: string | null;
   notaPendiente: boolean;
   anuladaEn: Date | null;
   motivoDeAnulacion: string | null;
@@ -177,6 +179,10 @@ export async function obtenerDevolucionDentro(
     fechaNegocio: devolucion.fechaNegocio,
     estado: devolucion.estado,
     notaPendiente: devolucion.notaPendiente,
+    facturaDeLaNotaId: await tx.devolucionesAProveedor.facturaDeLaNotaQueCubre(
+      empresaId,
+      devolucion.id,
+    ),
     anuladaEn: devolucion.anuladaEn,
     motivoDeAnulacion: devolucion.motivoDeAnulacion,
     lineas: lineas.map((l) => ({
