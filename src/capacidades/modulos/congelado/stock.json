@@ -1,14 +1,10 @@
 {
   "estado": "disponible",
   "obligatorio": false,
-  "requiere": [
-    "catalogo"
-  ],
+  "requiere": ["catalogo"],
   "usaSiExiste": [],
   "datosRequeridos": [],
-  "implementadoPor": [
-    "modulos/stock"
-  ],
+  "implementadoPor": ["modulos/stock"],
   "acciones": {
     "stock.ver": {
       "capacidad": null,

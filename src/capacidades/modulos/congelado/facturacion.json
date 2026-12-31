@@ -1,17 +1,10 @@
 {
   "estado": "disponible",
   "obligatorio": false,
-  "requiere": [
-    "administracion"
-  ],
+  "requiere": ["administracion"],
   "usaSiExiste": [],
-  "datosRequeridos": [
-    "emisor_principal.datos_fiscales_confirmados",
-    "punto_de_venta.activo"
-  ],
-  "implementadoPor": [
-    "modulos/fiscal"
-  ],
+  "datosRequeridos": ["emisor_principal.datos_fiscales_confirmados", "punto_de_venta.activo"],
+  "implementadoPor": ["modulos/fiscal"],
   "acciones": {
     "comprobantes.emitir": {
       "capacidad": null,

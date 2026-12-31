@@ -1,16 +1,10 @@
 {
   "estado": "disponible",
   "obligatorio": false,
-  "requiere": [
-    "ventas"
-  ],
-  "usaSiExiste": [
-    "stock"
-  ],
+  "requiere": ["ventas"],
+  "usaSiExiste": ["stock"],
   "datosRequeridos": [],
-  "implementadoPor": [
-    "modulos/comandas"
-  ],
+  "implementadoPor": ["modulos/comandas"],
   "acciones": {
     "comandas.ver": {
       "capacidad": null,

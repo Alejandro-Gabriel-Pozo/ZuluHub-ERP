@@ -1,14 +1,10 @@
 {
   "estado": "disponible",
   "obligatorio": false,
-  "requiere": [
-    "administracion"
-  ],
+  "requiere": ["administracion"],
   "usaSiExiste": [],
   "datosRequeridos": [],
-  "implementadoPor": [
-    "modulos/cierre"
-  ],
+  "implementadoPor": ["modulos/cierre"],
   "acciones": {
     "jornadas.ver": {
       "capacidad": null,

@@ -1,18 +1,10 @@
 {
   "estado": "disponible",
   "obligatorio": false,
-  "requiere": [
-    "administracion",
-    "clientes",
-    "catalogo"
-  ],
-  "usaSiExiste": [
-    "stock"
-  ],
+  "requiere": ["administracion", "clientes", "catalogo"],
+  "usaSiExiste": ["stock"],
   "datosRequeridos": [],
-  "implementadoPor": [
-    "modulos/compras"
-  ],
+  "implementadoPor": ["modulos/compras"],
   "acciones": {
     "proveedores.editar_ficha": {
       "capacidad": null,

@@ -1,15 +1,10 @@
 {
   "estado": "disponible",
   "obligatorio": false,
-  "requiere": [
-    "administracion"
-  ],
+  "requiere": ["administracion"],
   "usaSiExiste": [],
   "datosRequeridos": [],
-  "implementadoPor": [
-    "modulos/reservas",
-    "modulos/tarifas"
-  ],
+  "implementadoPor": ["modulos/reservas", "modulos/tarifas"],
   "acciones": {
     "tipos_de_habitacion.ver": {
       "capacidad": null,
