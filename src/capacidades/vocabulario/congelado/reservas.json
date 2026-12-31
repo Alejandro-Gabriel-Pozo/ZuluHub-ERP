@@ -1770,5 +1770,40 @@
     "fuente": {
       "decision": "DEC-RES-155"
     }
+  },
+  "reservas.cobro.fichas_parecidas": {
+    "porDefecto": "Hay fichas parecidas",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-157"
+    }
+  },
+  "reservas.cobro.ficha_nueva": {
+    "porDefecto": "Crear una ficha nueva",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-157"
+    }
+  },
+  "reservas.cobro.mismo_telefono": {
+    "porDefecto": "mismo teléfono",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-157"
+    }
+  },
+  "reservas.cobro.mismo_email": {
+    "porDefecto": "mismo email",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-157"
+    }
+  },
+  "reservas.cobro.mismo_nombre": {
+    "porDefecto": "mismo nombre",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-157"
+    }
   }
 }

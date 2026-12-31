@@ -7,6 +7,7 @@ import { MAXIMO_DE_COBROS_POR_TICKET } from "../../../../../src/primitivas/diner
 import { Aviso } from "../../componentes/Aviso";
 import { Boton } from "../../componentes/Boton.cliente";
 import { EnlaceDeAccion } from "../../componentes/EnlaceDeAccion";
+import { GrupoDeOpciones } from "../../componentes/GrupoDeOpciones";
 import { Selector } from "../../componentes/Selector";
 import { AvisoDeEnvio } from "../../patrones/AvisoDeEnvio";
 import { ErrorDeRespuesta } from "../../patrones/ErrorDeRespuesta";
@@ -28,7 +29,14 @@ import {
 } from "../cobrar/modelo-de-cobro";
 import type { TextosDeCobrar } from "../cobrar/textos-de-cobrar";
 import { cobrarImporte, entraEnLaCaja } from "../cuenta-corriente/textos-de-cobrar-a-cuenta";
-import { pedidoDelCobro, seCobraDe, type CajaDelCobro } from "./modelo-del-cobro-de-la-estadia";
+import {
+  FICHA_NUEVA,
+  fichaElegida,
+  pedidoDelCobro,
+  seCobraDe,
+  type CajaDelCobro,
+  type FichaParaElegir,
+} from "./modelo-del-cobro-de-la-estadia";
 import estilos from "./Reserva.module.css";
 
 type TextosDeLaHoja = Readonly<{
@@ -39,12 +47,17 @@ type TextosDeLaHoja = Readonly<{
   verificando: string;
   vincular: string;
   verCuenta: string;
+  fichasParecidas: string;
+  fichaNueva: string;
+  elegirUna: string;
 }>;
 
 export type PropsDeHojaDelCobro = Readonly<{
   quien: string;
   saldo: string;
   conCliente: boolean;
+  /** Fichas de clientes parecidas al huésped: con alguna, hay que elegir antes de cobrar. Nunca se elige sola. */
+  parecidas?: readonly FichaParaElegir[];
   cajas: readonly CajaDelCobro[];
   opciones: OpcionesParaCobrar | null;
   textos: TextosDeLaHoja;
@@ -69,6 +82,7 @@ export function HojaDelCobroDeLaEstadia({
   quien,
   saldo,
   conCliente,
+  parecidas = [],
   cajas,
   opciones,
   textos,
@@ -86,6 +100,7 @@ export function HojaDelCobroDeLaEstadia({
   const [cajaId, setCajaId] = useState(() =>
     cajas.length === 1 ? (cajas[0] as CajaDelCobro).cajaId : "",
   );
+  const [eleccion, setEleccion] = useState("");
   const [pagos, setPagos] = useState<readonly PagoEnEdicion[]>(() => {
     const medio = medioInicial(medios);
     return medio === null ? [] : [pagoNuevo(nuevoId(), medio.id, saldo)];
@@ -134,7 +149,8 @@ export function HojaDelCobroDeLaEstadia({
     envio.enCurso || envio.estado.tipo === "incierto" || envio.estado.tipo === "hecho";
   const linea = lineaDeEstado(calculo.vuelto);
   const fecha = cajas.find((c) => c.cajaId === cajaId)?.fecha;
-  const puede = motivoSinPermiso === null && cajaId !== "" && seCobra !== null;
+  const elegida = fichaElegida(parecidas, eleccion);
+  const puede = motivoSinPermiso === null && cajaId !== "" && seCobra !== null && elegida !== "";
 
   const alCobrar = () => {
     if (!puede || congelado) {
@@ -155,6 +171,7 @@ export function HojaDelCobroDeLaEstadia({
         importe: { moneda: "ARS", monto },
         ...datosParaEnviar(pago, medio),
       })),
+      elegida,
     );
     envio.enviar();
   };
@@ -170,6 +187,24 @@ export function HojaDelCobroDeLaEstadia({
         <EnlaceDeAccion variante="secundaria" href={reserva}>
           {textos.vincular}
         </EnlaceDeAccion>
+      )}
+      {parecidas.length === 0 ? null : (
+        <GrupoDeOpciones
+          dato="ficha-para-el-cobro"
+          nombre={textos.fichasParecidas}
+          notaDelGrupo={elegida === "" ? textos.elegirUna : undefined}
+          varias={false}
+          opciones={[
+            // Lo que coincide va en la etiqueta: como nota a la derecha no baja de renglón y corre la pantalla con letra grande.
+            ...parecidas.map((f) => ({ id: f.parteId, etiqueta: `${f.nombre} · ${f.coincide}` })),
+            { id: FICHA_NUEVA, etiqueta: textos.fichaNueva },
+          ]}
+          valor={elegida === undefined || elegida === "" ? [] : [elegida]}
+          alCambiar={(valor) => {
+            setEleccion(valor[0] ?? "");
+          }}
+          deshabilitado={congelado}
+        />
       )}
       {cajas.length === 0 ? (
         <>

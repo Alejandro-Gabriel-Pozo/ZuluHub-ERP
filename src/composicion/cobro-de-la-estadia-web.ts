@@ -44,6 +44,12 @@ export type HojaDelCobroDeLaEstadia = Readonly<{
   saldo: string;
   /** Sin cliente no hay de quién sea la seña. */
   conCliente: boolean;
+  /** Fichas de clientes parecidas al huésped, para elegir antes de cobrar; vacía si no hay o si la persona no puede ver clientes. */
+  parecidas: readonly Readonly<{
+    parteId: string;
+    nombre: string;
+    coincide: readonly ("EMAIL" | "TELEFONO" | "NOMBRE")[];
+  }>[];
   sucursal: string | null;
   cajas: CajasParaCobrarParaLaPantalla["cajas"];
   jornadaActual: CajasParaCobrarParaLaPantalla["jornadaActual"];
@@ -79,6 +85,9 @@ export async function verElCobroDeLaEstadia(
     const elegibles = await d.sucursales().sucursalesElegibles(contexto);
     if (!elegibles.ok) return conError(elegibles.error, d);
     const c = cuenta.valor;
+    const parecidas = await d.consultas().fichasParecidasParaCobrar(contexto, { estadiaId });
+    // Quien no puede registrar cobros ve la hoja con «Cobrar» apagado: no hay nada que elegir.
+    if (!parecidas.ok && parecidas.error !== "SIN_PERMISO") return conError(parecidas.error, d);
     return {
       ok: true,
       dato: {
@@ -87,6 +96,7 @@ export async function verElCobroDeLaEstadia(
         titular: c.estadia.titular,
         saldo: c.saldo,
         conCliente: c.estadia.parteId !== null,
+        parecidas: parecidas.ok ? parecidas.valor : [],
         sucursal: elegibles.valor.find((s) => String(s.id) === sucursalId)?.nombre ?? null,
         cajas: cajas.cajas,
         jornadaActual: cajas.jornadaActual,
@@ -109,6 +119,7 @@ const formaDelCobro = z.strictObject({
   claveIdempotencia: identificador,
   cajaId: identificador,
   cobros: z.array(cobro).min(1).max(MAXIMO_DE_COBROS_POR_TICKET),
+  ficha: z.union([z.literal("NUEVA"), identificador]).optional(),
 });
 const formaDeLaPregunta = z.strictObject({
   estadiaId: identificador,
@@ -121,6 +132,10 @@ function traducirErrorDelCobro(error: unknown): unknown {
   if (error === "CAJA_EN_CIERRE") return { codigo: "VENTAS_CAJA_EN_CIERRE" };
   // Otra persona cobró mientras tanto: lo que se quería cobrar ya no es lo que se debe.
   if (error === "COBRO_SUPERA_EL_SALDO") return { codigo: "VENTAS_DEUDA_CAMBIO" };
+  // Las fichas parecidas cambiaron desde que se miró la hoja (o apareció un cliente): se vuelve a mirar y se elige.
+  if (error === "HAY_FICHAS_PARECIDAS" || error === "FICHA_ELEGIDA_NO_DISPONIBLE") {
+    return { codigo: "FISCAL_VERSION_DESACTUALIZADA" };
+  }
   // Apagado para esta empresa: el genérico, como cualquier función que el plan no trae.
   if (
     typeof error === "object" &&
@@ -177,6 +192,7 @@ export function registrarElCobroDeLaEstadia(
         id: e.claveIdempotencia,
         estadiaId: e.estadiaId,
         cajaId: e.cajaId,
+        ficha: e.ficha,
         cobros: e.cobros.map((c) => ({
           medioDePagoId: c.medioDePagoId,
           cuentaDeCobroId: c.cuentaDeCobroId,

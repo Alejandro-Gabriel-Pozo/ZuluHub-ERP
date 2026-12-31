@@ -1,0 +1,10 @@
+{
+  "id": "DEC-RES-157",
+  "fecha": "2026-12-31",
+  "quien": "padre",
+  "tipo": "CLIENTE",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "En «Registrar cobro» las fichas parecidas se muestran como «Hay fichas parecidas», cada una con su nombre y lo que coincide, más «Crear una ficha nueva».",
+  "que_cambia": "SUPUESTO los textos «Hay fichas parecidas», «Crear una ficha nueva», «mismo teléfono», «mismo email» y «mismo nombre».",
+  "donde": "src/capacidades/vocabulario/textos-de-cuenta-de-estadia.ts; DEC-RES-152."
+}
