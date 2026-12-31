@@ -35,7 +35,7 @@ import type { DependenciasDeFacturaDeEstadia } from "./factura-de-estadia";
 import { fecha } from "./noches-de-la-factura-de-estadia";
 
 /**
- * LA FACTURA DE LO RETENIDO de una seña (0323; A-112 punto 12): la penalidad, por lo retenido, con las fechas de la estadía y la alícuota que elige quien factura (mismas reglas que la factura de la seña).
+ * LA FACTURA DE LO RETENIDO de una seña (0323; A-94 punto 12): la penalidad, por lo retenido, con las fechas de la estadía y la alícuota que elige quien factura (mismas reglas que la factura de la seña).
  * Todo en una transacción serializable: la factura (PENDIENTE; a ARCA no se envía nada acá), su vínculo con la retención y la auditoría. Una retención tiene una sola factura que valga (lo impide la base);
  * repetir el mismo pedido devuelve la misma. Con la seña entera ya facturada no se emite nada más.
  */

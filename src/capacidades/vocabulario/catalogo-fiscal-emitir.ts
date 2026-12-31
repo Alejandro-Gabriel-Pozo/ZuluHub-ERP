@@ -181,7 +181,7 @@ export const TEXTOS_DE_FISCAL_EMITIR = {
   "fiscal.pantalla.pendientes_lista_para_facturar": { porDefecto: "Lista para facturar" },
   // Dueño 29/12/2026, acta A-103 punto 1 (DEC-FIS-083).
   "fiscal.pantalla.pendientes_sena_sin_facturar": { porDefecto: "Seña sin facturar" },
-  // Lo retenido de una seña todavía sin factura (A-112 punto 12; DEC-RES-158).
+  // Lo retenido de una seña todavía sin factura (A-94 punto 12; DEC-RES-158).
   "fiscal.pantalla.pendientes_penalidad_sin_facturar": {
     porDefecto: "Penalidad retenida sin facturar",
     fuente: { decision: "DEC-RES-158" },

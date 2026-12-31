@@ -1,4 +1,4 @@
--- 0323_factura_de_retencion: la factura de lo RETENIDO de una seña (la penalidad por cancelación). Dueño, A-112 punto 12: «Seña ya facturada y retenida: no se emite nada más. Cobrada sin factura y retenida:
+-- 0323_factura_de_retencion: la factura de lo RETENIDO de una seña (la penalidad por cancelación). Dueño, A-94 punto 12: «Seña ya facturada y retenida: no se emite nada más. Cobrada sin factura y retenida:
 -- va a Pendientes de facturar.»
 -- ADITIVA: una tabla nueva, sus disparadores y un origen más de comprobante. No toca filas.
 --

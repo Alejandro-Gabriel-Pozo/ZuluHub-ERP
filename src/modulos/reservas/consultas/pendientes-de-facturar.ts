@@ -35,7 +35,7 @@ export type EstadiaPendiente = Readonly<{
   /** Las noches que ya se pueden pasar a la cuenta, con lo que cobra cada una. */
   sinPasar: readonly Readonly<{ noche: string; productos: readonly string[] }>[];
   senas: readonly Readonly<{ cobroId: string; fecha: string; importe: string }>[];
-  /** Lo retenido de una seña que todavía no se facturó (A-112 punto 12). */
+  /** Lo retenido de una seña que todavía no se facturó (A-94 punto 12). */
   retenciones: readonly Readonly<{
     resolucionId: string;
     cobroId: string;

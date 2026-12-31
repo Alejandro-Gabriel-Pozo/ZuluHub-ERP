@@ -104,7 +104,7 @@ export function descontarAnticipos<R extends RenglonConAnticipo>(
 }
 
 /** El renglón de la factura de una seña (texto aprobado, acta A-97). */
-/** Lo retenido de una seña al cancelar o no presentarse (A-112 punto 12). */
+/** Lo retenido de una seña al cancelar o no presentarse (A-94 punto 12). */
 export const descripcionDePenalidad = (desde: FechaCivil, hasta: FechaCivil): string =>
   `Penalidad por cancelación de la estadía ${fraseDeFechas(desde, hasta)}`;
 

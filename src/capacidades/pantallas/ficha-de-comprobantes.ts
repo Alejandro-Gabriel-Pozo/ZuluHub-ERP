@@ -146,7 +146,7 @@ const FUENTE_28 = {
 } as const;
 const FUENTE_DE_LA_PENALIDAD = {
   decidio:
-    "el dueño, A-112 punto 12: lo retenido sin factura va a «Pendientes de facturar»; el rótulo es SUPUESTO (DEC-RES-158)",
+    "el dueño, A-94 punto 12: lo retenido sin factura va a «Pendientes de facturar»; el rótulo es SUPUESTO (DEC-RES-158)",
   donde: "arquitectura/decisiones/registro/DEC-RES-158.json",
 } as const;
 const FUENTE_29 = {
