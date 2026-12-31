@@ -293,6 +293,7 @@ describe.skipIf(base === null)("stock: idempotencia de los movimientos", () => {
     // La misma clave: es la misma anulación.
     expect(valorDe(await c.casos.anularMovimiento(e.gerente, pedido))).toEqual({
       anulacionId: primera.anulacionId,
+      depositoId: primera.depositoId,
       yaExistia: true,
     });
     // Otra clave sobre lo ya anulado: MOVIMIENTO_YA_ANULADO, nunca un segundo espejo.

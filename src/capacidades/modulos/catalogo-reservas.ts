@@ -66,5 +66,6 @@ export const MODULO_DE_RESERVAS = {
     "consumos.anular": { capacidad: null, efecto: "COMPLETA_CIERRA" },
     "estadias.habilitar_consumos": { capacidad: null, efecto: "CREA_AMPLIA" },
     "reservas.registrar_cobro": { capacidad: null, efecto: "CREA_AMPLIA" },
+    "reservas.configurar_cobro_de_senas": { capacidad: null, efecto: "CREA_AMPLIA" },
   },
 } as const;
