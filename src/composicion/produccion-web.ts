@@ -1,3 +1,4 @@
+import { CONTROL_DE_NEGATIVO } from "../modulos/stock/publico";
 import { errorDeCodigo, type Respuesta } from "../capacidades/experiencia/respuesta";
 import type { ContextoOperativo } from "../contexto/contexto";
 import type {
@@ -204,7 +205,12 @@ export function anularLaOrden(
     d.respuesta,
     crudo,
     entradaDeMotivoDeOrden,
-    (entrada) => d.casosDeUso().anularOrden(contexto, entrada),
+    ({ ordenId, motivo, confirmar }) =>
+      d.casosDeUso().anularOrden(contexto, {
+        ordenId,
+        motivo,
+        ...(confirmar === true ? { confirmaciones: [CONTROL_DE_NEGATIVO] } : {}),
+      }),
     (salida) => ({ yaEstaba: salida.yaEstaba }),
   );
 }

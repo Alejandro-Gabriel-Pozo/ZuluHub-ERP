@@ -87,7 +87,7 @@ describe.skipIf(base === null)("caja: ingreso por origen (reintegro del proveedo
   /** Las funciones del puerto, dentro de UNA transacción serializable real (la de Compras, aquí sola). */
   const ingresar = (
     m: MundoDeOperacion,
-    origen = origenNuevo(),
+    origen: Parameters<typeof cajaParaCompras.registrarIngresoEnTx>[2]["origen"] = origenNuevo(),
     resto: Partial<Parameters<typeof cajaParaCompras.registrarIngresoEnTx>[2]> = {},
     ctx = ctxEn(m),
   ) =>
@@ -560,5 +560,122 @@ describe.skipIf(base === null)("caja: ingreso por origen (reintegro del proveedo
       error: "MOTIVO_INVALIDO",
     });
     expect(await movimientos(m, "INGRESO_MANUAL")).toBe(0);
+  });
+
+  describe("anulación de un pago a proveedor con la caja del egreso ya cerrada (A-116)", () => {
+    const pagar = (m: MundoDeOperacion, pagoId: string, importe = "1000.00") => {
+      const ctx = ctxEn(m, 2);
+      return entorno.ejecutar({ contexto: ctx, reintentos: 20 }, (tx: TxDeCajaDePrueba) =>
+        cajaParaCompras.registrarEgresoEnTx(tx, ctx, {
+          cajaId: m.cajaId,
+          sucursalId: m.sucursal,
+          origen: { tipo: "PAGO_A_PROVEEDOR", id: pagoId },
+          importe: pesos(importe),
+          motivo: "Pago de factura",
+        }),
+      );
+    };
+    const cerrar = async (m: MundoDeOperacion, sesionId: string) => {
+      expect((await casos().iniciarCierre(ctxEn(m, 3), { sesionId })).ok).toBe(true);
+      const cierre = await casos().cerrarSesion(ctxEn(m, 4), {
+        sesionId,
+        conteo: { billetes: [{ denominacion: 1000, cantidad: 4 }], monedas: pesos("0.00") },
+        otros: [],
+        conformeGeneral: false,
+        observacion: null,
+      });
+      if (!cierre.ok) throw new Error(`no cerró: ${JSON.stringify(cierre.error)}`);
+    };
+    const devolver = (m: MundoDeOperacion, pagoId: string, importe = "1000.00") =>
+      ingresar(
+        m,
+        { tipo: "ANULACION_DE_PAGO_A_PROVEEDOR", id: pagoId },
+        { importe: pesos(importe), motivo: "Se anula el pago" },
+      );
+    /** Un pago de 1.000 desde una sesión que se cierra, y otra abierta hoy. */
+    const conPagoEnCajaCerrada = async () => {
+      const m = await mundo();
+      const primera = await abrir(m, "5000.00");
+      const pagoId = claveNueva();
+      const egreso = await pagar(m, pagoId);
+      if (!egreso.ok) throw new Error(`no pagó: ${JSON.stringify(egreso.error)}`);
+      await cerrar(m, primera);
+      const hoy = await abrir(m, "100.00");
+      return { m, pagoId, hoy, egresoId: egreso.valor.movimientoId };
+    };
+
+    it("entra UNA vez en la caja abierta de hoy, nombra el egreso original y no toca la sesión cerrada", async () => {
+      const { m, pagoId, hoy, egresoId } = await conPagoEnCajaCerrada();
+      const r = await devolver(m, pagoId);
+      expect(r.ok && r.valor).toMatchObject({ yaExistia: false, sesionId: hoy });
+      const repetido = await devolver(m, pagoId);
+      expect(repetido.ok && repetido.valor.yaExistia).toBe(true);
+      expect(await esperado(m, hoy)).toBe("1100.00");
+      expect(await movimientos(m, "INGRESO_MANUAL")).toBe(1);
+      const constancias = await filas<{ despues: Record<string, unknown> }>(
+        "select despues from auditoria_empresa where empresa_id = $1 and despues ->> 'origenTipo' = 'ANULACION_DE_PAGO_A_PROVEEDOR'",
+        [m.empresa],
+      );
+      expect(constancias.map((c) => c.despues["movimientoOriginalId"])).toEqual([egresoId]);
+    });
+
+    it("dos a la vez entran una sola vez", async () => {
+      const { m, pagoId, hoy } = await conPagoEnCajaCerrada();
+      const [a, b] = await Promise.all([devolver(m, pagoId), devolver(m, pagoId)]);
+      expect([a.ok, b.ok]).toEqual([true, true]);
+      expect(await movimientos(m, "INGRESO_MANUAL")).toBe(1);
+      expect(await esperado(m, hoy)).toBe("1100.00");
+    });
+
+    it("no entra plata que no salió: sin egreso, con otro importe, de otra empresa o con la sesión del egreso abierta", async () => {
+      const { m, pagoId } = await conPagoEnCajaCerrada();
+      expect(await devolver(m, claveNueva())).toEqual({
+        ok: false,
+        error: "PAGO_SIN_EGRESO_DE_CAJA",
+      });
+      expect(await devolver(m, pagoId, "1000.01")).toEqual({
+        ok: false,
+        error: "INGRESO_NO_COINCIDE_CON_EL_EGRESO",
+      });
+      const ajena = await mundo();
+      await abrir(ajena);
+      expect(await devolver(ajena, pagoId)).toEqual({
+        ok: false,
+        error: "PAGO_SIN_EGRESO_DE_CAJA",
+      });
+      const abierta = await mundo();
+      await abrir(abierta, "5000.00");
+      const otroPago = claveNueva();
+      expect((await pagar(abierta, otroPago)).ok).toBe(true);
+      expect(await devolver(abierta, otroPago)).toEqual({
+        ok: false,
+        error: "EGRESO_DE_CAJA_SE_PUEDE_ANULAR",
+      });
+      for (const caso of [m, ajena, abierta]) {
+        expect(await movimientos(caso, "INGRESO_MANUAL")).toBe(0);
+      }
+    });
+
+    it("sin caja abierta se rechaza, y desde Caja ese ingreso no se anula", async () => {
+      const { m, pagoId, hoy } = await conPagoEnCajaCerrada();
+      const r = await devolver(m, pagoId);
+      if (!r.ok) throw new Error("tenía que entrar");
+      const desdeCaja = await casos().anularMovimientoDeCaja(ctxEn(m, 8), {
+        claveDeIdempotencia: claveNueva(),
+        movimientoId: r.valor.movimientoId,
+        motivo: "A mano",
+      });
+      expect(desdeCaja).toMatchObject({ ok: false, error: { codigo: "MOVIMIENTO_CON_ORIGEN" } });
+      const sinCaja = await mundo();
+      const sesion = await abrir(sinCaja, "5000.00");
+      const pago = claveNueva();
+      expect((await pagar(sinCaja, pago)).ok).toBe(true);
+      await cerrar(sinCaja, sesion);
+      expect(await devolver(sinCaja, pago)).toMatchObject({
+        ok: false,
+        error: { codigo: "SIN_SESION_ABIERTA" },
+      });
+      expect(await esperado(m, hoy)).toBe("1100.00");
+    });
   });
 });
