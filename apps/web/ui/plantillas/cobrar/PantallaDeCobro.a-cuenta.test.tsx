@@ -395,6 +395,26 @@ describe("PantallaDeCobro: vender a cuenta corriente", () => {
     });
   });
 
+  it("si el límite baja a cero con la hoja abierta, queda un solo mensaje y «Confirmar» se apaga", async () => {
+    let consultas = 0;
+    await cobro({
+      ver: () => {
+        consultas += 1;
+        return Promise.resolve({
+          ok: true,
+          dato: { ...EXCEDE, pideAprobacion: consultas > 1 },
+        });
+      },
+      confirmar: () =>
+        Promise.resolve({ ok: false, error: errorDeCodigo("VENTAS_SUPERA_EL_LIMITE") }),
+    });
+    await abrirYElegir("c-constructora");
+    await userEvent.click(boton("Confirmar venta a cuenta"));
+    await expect.element(boton("Confirmar venta a cuenta")).toBeDisabled();
+    expect(page.getByText(/supera el límite/).elements()).toHaveLength(1);
+    expect(page.getByText(/Esta acción no está permitida/).elements()).toHaveLength(0);
+  });
+
   it("«Elegir otro cliente» limpia la elección y se puede vender a otro dentro del límite", async () => {
     const { confirmar } = await cobro({
       ver: (pedido) =>

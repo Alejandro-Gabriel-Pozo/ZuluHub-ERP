@@ -57,6 +57,13 @@ describe("traducirErrorDeCobrar", () => {
     expect(traducirErrorDeCobrar("EXISTENCIA_NEGATIVA_SIN_CONFIRMAR")).toEqual(GENERICO);
   });
 
+  it.each(["LIMITE_SIN_CONFIRMAR", "EXCEDE_EL_LIMITE"])(
+    "pasar el límite de crédito (%s) sale con su aviso, no con el genérico",
+    (error) => {
+      expect(traducirErrorDeCobrar(error)).toEqual({ codigo: "VENTAS_SUPERA_EL_LIMITE" });
+    },
+  );
+
   it("solo un texto con ese nombre es el día en cierre: un objeto o el nombre heredado no lo son", () => {
     expect(traducirErrorDeCobrar({ error: "JORNADA_CERRADA" })).toEqual(GENERICO);
     expect(traducirErrorDeCobrar("constructor")).toEqual(GENERICO);
