@@ -76,6 +76,11 @@ export {
   type RepositorioDeSaldos,
 } from "./persistencia/repositorio-de-saldos";
 export {
+  crearLecturaDelHistorialDeUnCargo,
+  type CoberturaDeUnCargo,
+  type LecturaDelHistorialDeUnCargo,
+} from "./persistencia/historial-de-un-cargo";
+export {
   crearLecturaDeSaldado,
   type LecturaDeSaldado,
   type SaldadoDeCargo,

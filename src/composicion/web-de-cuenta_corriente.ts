@@ -12,6 +12,7 @@ import {
   crearLecturasDeCobrarDeuda,
 } from "./cobranza-a-cuenta";
 import { crearCobroACuenta } from "./cobro-a-cuenta";
+import { crearVerComoSeCubrioLaFactura } from "./cobertura-de-la-factura";
 import { crearCompensacion, crearConsultasDeLaCompensacion } from "./compensacion";
 import { crearSaldoInicial } from "./saldo-inicial";
 import { crearCuentasDeConsumoParaVender } from "./cuentas-de-consumo-para-vender";
@@ -20,6 +21,10 @@ import type { BaseDeWeb } from "./web-base";
 
 export function armarWebDeCuentaCorriente({ conexiones, reglas }: BaseDeWeb) {
   return {
+    /** Con qué se cubrió una factura a cuenta: lo lee el detalle del comprobante. */
+    comoSeCubrioLaFactura: perezoso(() =>
+      crearVerComoSeCubrioLaFactura({ transacciones: conexiones.transaccionesDeApp, reglas }),
+    ),
     /**
      * Cuenta corriente de clientes (CC-5, A1): las consultas de la lista de clientes con cuenta y de la ficha con su estado de cuenta, cada una con SU acción (`cuenta_corriente.ver`). El apoyo de
      * ventas, caja y empresas (el ticket de cada movimiento, el medio de cada cobro y el nombre de las sucursales) lo arma esta composición: es el único lugar donde se tocan los módulos. Los casos

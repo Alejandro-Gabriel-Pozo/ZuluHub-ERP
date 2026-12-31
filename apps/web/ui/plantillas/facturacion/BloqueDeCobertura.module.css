@@ -1,0 +1,63 @@
+.raiz {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-3);
+  min-width: 0;
+}
+
+.linea,
+.estado {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--espacio-2);
+  margin: 0;
+}
+
+.titulo {
+  margin: 0;
+  font-size: var(--tipo-tamano-medio);
+}
+
+.estado {
+  font-weight: 700;
+}
+
+.lista {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.renglon {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espacio-2);
+  min-height: var(--objetivo-minimo);
+  color: var(--accion-primaria-fondo);
+  text-decoration: underline;
+}
+
+.concepto {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.importe,
+.importeAnulado {
+  margin-inline-start: auto;
+  font-variant-numeric: tabular-nums;
+}
+
+.importeAnulado {
+  text-decoration: line-through;
+}
+
+.texto {
+  margin: 0;
+  overflow-wrap: anywhere;
+}

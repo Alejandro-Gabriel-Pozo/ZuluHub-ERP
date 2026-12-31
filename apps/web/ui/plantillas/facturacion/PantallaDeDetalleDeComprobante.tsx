@@ -24,6 +24,8 @@ export type PropsDePantallaDeDetalleDeComprobante = Readonly<{
   imprimir?: AccionDeImprimirDelDetalle | null;
   /** Resincronizar, reintentar y descartar (`AccionesDelComprobante`), armadas por la página. */
   gestion?: ReactNode;
+  /** Con qué se cubrió (factura a cuenta corriente), armado por la página. */
+  cobertura?: ReactNode;
 }>;
 
 /**
@@ -36,6 +38,7 @@ export function PantallaDeDetalleDeComprobante({
   anular = null,
   imprimir = null,
   gestion = null,
+  cobertura = null,
 }: PropsDePantallaDeDetalleDeComprobante) {
   const m = armarElDetalle(detalle, diccionario);
   return (
@@ -118,6 +121,8 @@ export function PantallaDeDetalleDeComprobante({
           )}
         </section>
       )}
+
+      {cobertura}
 
       {gestion}
 

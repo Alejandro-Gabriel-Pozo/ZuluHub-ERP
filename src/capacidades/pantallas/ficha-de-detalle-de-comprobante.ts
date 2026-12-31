@@ -82,6 +82,13 @@ const FUENTE_15 = {
   donde: "src/capacidades/vocabulario/catalogo-*.ts (comentario de cada clave)",
 } as const;
 
+const FUENTE_16 = {
+  decidio:
+    "el dueño, 31/12/2026: «saber que esta abierto y poder rastrear porqué» (DEC-CCL-058); las palabras nuevas son supuestos (DEC-CCL-059)",
+  donde: "arquitectura/decisiones/registro/DEC-CCL-058.json y DEC-CCL-059.json",
+} as const;
+const COBERTURA = "modelo-de-cobertura.ts";
+
 export const FICHA_DE_DETALLE_DE_UN_COMPROBANTE = {
   archivos: [
     "apps/web/app/s/app/(operacion)/facturacion/comprobantes/[id]/page.tsx",
@@ -89,6 +96,8 @@ export const FICHA_DE_DETALLE_DE_UN_COMPROBANTE = {
     "apps/web/ui/plantillas/facturacion/modelo-del-detalle.ts",
     "apps/web/ui/plantillas/facturacion/AccionesDelComprobante.cliente.tsx",
     "apps/web/ui/plantillas/facturacion/gestion-del-comprobante.ts",
+    "apps/web/ui/plantillas/facturacion/BloqueDeCobertura.tsx",
+    "apps/web/ui/plantillas/facturacion/modelo-de-cobertura.ts",
   ],
   rutas: ["/facturacion/comprobantes/[id]"],
   titulo: "fiscal.pantalla.titulo",
@@ -189,6 +198,16 @@ export const FICHA_DE_DETALLE_DE_UN_COMPROBANTE = {
     "fiscal.pantalla.tipo_nota_de_debito": t(FUENTE_4, "modelo-del-detalle.ts"),
     "fiscal.pantalla.titulo": t(FUENTE_13, "comprobantes/[id]/page.tsx"),
     "fiscal.pantalla.ya_anulado": t(FUENTE_12, "modelo-del-detalle.ts"),
+    "cuenta_corriente.factura.titulo": t(FUENTE_16, COBERTURA),
+    "cuenta_corriente.factura.saldada": t(FUENTE_16, COBERTURA),
+    "cuenta_corriente.factura.sin_movimientos": t(FUENTE_16, COBERTURA),
+    "cuenta_corriente.movimiento.cobranza": t(FUENTE_16, COBERTURA),
+    "cuenta_corriente.movimiento.compensacion": t(FUENTE_16, COBERTURA),
+    "cuenta_corriente.movimiento.movimiento": t(FUENTE_16, COBERTURA),
+    "compras.cuenta.saldo_a_favor": t(FUENTE_16, COBERTURA),
+    "ventas.cobro.falta_cobrar": t(FUENTE_16, COBERTURA),
+    "ventas.anulaciones.a_cuenta_corriente": t(FUENTE_16, COBERTURA),
+    "caja.estado.anulado": t(FUENTE_16, COBERTURA),
   },
   estadoDeLaFicha: "TERMINADA",
 } as const satisfies FichaDePantalla;

@@ -7,6 +7,7 @@ import { CATALOGO_DE_MODULOS } from "../../src/capacidades/modulos/catalogo";
 import { FICHA_DE_COMPENSAR } from "../../src/capacidades/pantallas/ficha-de-compensar";
 import { FICHA_DE_SALDO_INICIAL } from "../../src/capacidades/pantallas/ficha-de-saldo-inicial";
 import { FICHA_DE_CUENTA_CORRIENTE } from "../../src/capacidades/pantallas/ficha-de-cuenta-corriente";
+import { FICHA_DE_DETALLE_DE_UN_COMPROBANTE } from "../../src/capacidades/pantallas/ficha-de-detalle-de-comprobante";
 import { CATALOGO_DE_TEXTOS } from "../../src/capacidades/vocabulario/catalogo";
 
 /**
@@ -42,12 +43,17 @@ describe("ficha de las pantallas de la cuenta corriente", () => {
     const delCatalogo = Object.keys(CATALOGO_DE_TEXTOS).filter((c) =>
       c.startsWith("cuenta_corriente."),
     );
-    // Los de «Compensar cuentas» y «Cobrar deuda» viven en sus propias fichas.
+    // Los de «Compensar cuentas», «Cobrar deuda» y el bloque del detalle del comprobante viven en sus propias fichas.
     const declarados = {
       ...ficha.textos,
       ...FICHA_DE_COMPENSAR.textos,
       ...FICHA_DE_SALDO_INICIAL.textos,
       ...FICHA_DE_COBRAR_DEUDA.textos,
+      ...Object.fromEntries(
+        Object.entries(FICHA_DE_DETALLE_DE_UN_COMPROBANTE.textos).filter(([c]) =>
+          c.startsWith("cuenta_corriente."),
+        ),
+      ),
     };
     expect(Object.keys(declarados).sort()).toEqual(delCatalogo.sort());
   });
