@@ -322,6 +322,13 @@ export const TEXTOS_DE_VENTAS = {
     usos: AL_TRADUCIR_UN_COBRO,
     fuente: { decision: "DEC-PAN-122" },
   },
+  "ventas.error.devolucion_previa_por_otro_medio": {
+    porDefecto:
+      "Ya se devolvió una parte por otro medio. Devolvé el resto con «Devolver», en la ficha del ticket, y después anulalo.",
+    largoMaximo: 160,
+    usos: AL_TRADUCIR_UN_COBRO,
+    fuente: { decision: "DEC-VEN-195" },
+  },
   // 0242: un ticket incluido en una factura cargada no se anula (DEC-VEN-131).
   // 0275 (dueño, 29/12/2026): no se factura por ARCA lo que ya está cargado a mano.
   "ventas.error.cobro_en_factura_cargada": {
