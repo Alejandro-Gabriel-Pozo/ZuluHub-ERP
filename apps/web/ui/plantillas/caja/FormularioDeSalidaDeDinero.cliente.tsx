@@ -1,6 +1,7 @@
 "use client";
 
 import { useAvisoDeEfectivoNegativo } from "./efectivo-negativo";
+import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import type { Respuesta } from "../../../../../src/capacidades/experiencia/respuesta";
 import { texto } from "../../../../../src/capacidades/vocabulario/vocabulario";
@@ -83,6 +84,7 @@ export function FormularioDeSalidaDeDinero({
   registrar,
   alRegistrar,
 }: PropsDeFormularioDeSalidaDeDinero) {
+  const router = useRouter();
   const vacia: ValoresDeLaSalida = { ...SALIDA_VACIA, sucursalImputadaId: sucursalDeLaCajaId };
   const [valores, setValores] = useState<ValoresDeLaSalida>(vacia);
   const ultima = useRef<SalidaRegistrada | null>(null);
@@ -93,6 +95,8 @@ export function FormularioDeSalidaDeDinero({
       );
       const leida = respuesta.ok ? leerLaRespuesta(respuesta.dato) : null;
       if (leida !== null) ultima.current = { ...leida, valores: enviados };
+      // Un rechazo puede ser porque el medio o la cuenta se desactivaron con la pantalla abierta: se vuelven a leer las opciones (lo escrito se conserva).
+      if (!respuesta.ok) router.refresh();
       return respuesta;
     },
     () => {
@@ -101,7 +105,26 @@ export function FormularioDeSalidaDeDinero({
   );
   const medioElegido = valores.medioDePagoId === "" ? medioDePagoId : valores.medioDePagoId;
   const medio = medios.find((m) => m.medioDePagoId === medioElegido);
+  // Lo elegido ya no se ofrece: no se cambia por efectivo en silencio; hay que volver a elegir.
+  const seDesactivo =
+    (valores.medioDePagoId !== "" && medio === undefined) ||
+    (valores.cuentaDeCobroId !== "" &&
+      medio?.cuentas.some((c) => c.cuentaDeCobroId === valores.cuentaDeCobroId) !== true);
   const aviso = useAvisoDeEfectivoNegativo(rechazo, valores);
+  // El rechazo que llegó porque lo elegido se desactivó se dice así (DEC-CAJ-180) hasta el próximo envío; volver a elegir lo quita.
+  const [porDesactivado, setPorDesactivado] = useState<typeof rechazo>(null);
+  if (seDesactivo && rechazo !== null && porDesactivado !== rechazo) setPorDesactivado(rechazo);
+  // Si lo desactivado fue la cuenta, el medio que tenga cuentas exige elegir una: no sale «sin cuenta» por inercia.
+  const [exigeCuenta, setExigeCuenta] = useState(false);
+  if (seDesactivo && valores.cuentaDeCobroId !== "" && !exigeCuenta) setExigeCuenta(true);
+  const faltaLaCuenta =
+    exigeCuenta && (medio?.cuentas.length ?? 0) > 0 && valores.cuentaDeCobroId === "";
+  const rechazoQueSeMuestra =
+    rechazo === null || porDesactivado !== rechazo
+      ? aviso.rechazo
+      : seDesactivo
+        ? { ...rechazo, clave: "caja.salida.medio_no_activo" as const }
+        : null;
   const cambiar = (cambio: Partial<ValoresDeLaSalida>) => {
     setValores((anteriores) => ({ ...anteriores, ...cambio }));
   };
@@ -114,7 +137,12 @@ export function FormularioDeSalidaDeDinero({
       textoDeEnviar={
         aviso.activo ? aviso.textoDeRegistrarIgual : texto({}, "caja.salida.registrar")
       }
-      puedeEnviar={puedeRegistrarLaSalida(valores, categoriasConRubro) && !envio.bloqueado}
+      puedeEnviar={
+        puedeRegistrarLaSalida(valores, categoriasConRubro) &&
+        !envio.bloqueado &&
+        !seDesactivo &&
+        !faltaLaCuenta
+      }
       textoDeCancelar={aviso.activo ? aviso.textoDeCorregir : texto({}, "caja.accion.cancelar")}
       alCancelar={() => {
         if (aviso.activo) aviso.corregir();
@@ -124,16 +152,16 @@ export function FormularioDeSalidaDeDinero({
       enCurso={envio.enCurso}
       incierto={envio.estado.tipo === "incierto"}
       referenciaIncierta={referenciaIncierta}
-      rechazo={aviso.rechazo}
+      rechazo={rechazoQueSeMuestra}
       despuesDelRechazo={aviso.indicacion}
       motivoQueNoPuede={envio.motivoQueNoPuede}
       conCambiosSinGuardar={hayCambios(valores, vacia)}
     >
-      {medios.length > 1 ? (
+      {medios.length > 1 || seDesactivo ? (
         <Selector
           dato="medio-de-cobro"
           etiqueta={texto({}, "ventas.cobro.medio")}
-          valor={medioElegido}
+          valor={seDesactivo ? "" : medioElegido}
           alCambiar={(nuevo) => {
             cambiar({ medioDePagoId: nuevo, cuentaDeCobroId: "" });
           }}
@@ -145,7 +173,7 @@ export function FormularioDeSalidaDeDinero({
           deshabilitado={ocupado}
         />
       ) : null}
-      {medio === undefined || medio.cuentas.length === 0 ? null : (
+      {seDesactivo || medio === undefined || medio.cuentas.length === 0 ? null : (
         <Selector
           dato="cuenta-de-cobro"
           etiqueta={texto({}, "ventas.cobro.cuenta_de_cobro")}

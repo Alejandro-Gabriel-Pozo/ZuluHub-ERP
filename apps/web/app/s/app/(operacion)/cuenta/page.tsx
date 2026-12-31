@@ -3,7 +3,7 @@ import { pantallasDeCuenta } from "../../../../../servidor/modulos";
 import { PantallaDeCuenta } from "../../../../../ui/plantillas/sesion/PantallaDeCuenta";
 import { cerrarSesionAccion } from "../../acciones";
 
-// Cuenta: la empresa y el rol, el acceso a Configuración fiscal, al Contacto de la sucursal, a Usuarios, a Roles, a Sucursales y a la configuración de caja (Cajas, Medios de pago y Cuentas de cobro; cada uno solo con su permiso) y
+// Cuenta: la empresa y el rol, el acceso a Configuración fiscal, a Configuración, al Contacto de la sucursal, a Usuarios, a Roles, a Sucursales y a la configuración de caja (Cajas, Medios de pago y Cuentas de cobro; cada uno solo con su permiso) y
 // cerrar sesión.
 export default function PaginaDeCuenta() {
   return pantallaDeOperacion(
@@ -13,6 +13,7 @@ export default function PaginaDeCuenta() {
       // a validar al abrir y al guardar.
       const pantallas = await pantallasDeCuenta(contexto);
       const configuracionFiscal = pantallas.get("configuracion-fiscal");
+      const configuracion = pantallas.get("configuracion");
       const contactoDeLaSucursal = pantallas.get("contacto");
       const usuarios = pantallas.get("usuarios");
       const roles = pantallas.get("roles");
@@ -25,6 +26,7 @@ export default function PaginaDeCuenta() {
         <PantallaDeCuenta
           empresa={empresa}
           {...(configuracionFiscal === undefined ? {} : { configuracionFiscal })}
+          {...(configuracion === undefined ? {} : { configuracion })}
           {...(contactoDeLaSucursal === undefined ? {} : { contactoDeLaSucursal })}
           {...(usuarios === undefined ? {} : { usuarios })}
           {...(roles === undefined ? {} : { roles })}

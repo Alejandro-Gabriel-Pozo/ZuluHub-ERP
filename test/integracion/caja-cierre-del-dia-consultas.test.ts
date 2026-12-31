@@ -94,12 +94,9 @@ describe.skipIf(base === null)("cierre del día de caja: consultas y permisos", 
       ]);
       const pedir = (cambios = {}, ctx = j.ctx(50)) =>
         caja.consultas.cobrosDeLaJornada(ctx, { ...j.entrada, ...cambios });
-      // Con la jornada abierta (sin auditar) todavía no se puede corregir.
+      // Con la jornada abierta ya se puede corregir (0267).
       const antes = await pedir();
-      expect(antes.ok && antes.valor.cobros.map((c) => c.correccionPosible)).toEqual([
-        false,
-        false,
-      ]);
+      expect(antes.ok && antes.valor.cobros.map((c) => c.correccionPosible)).toEqual([true, true]);
       await empezarElCierre(cierre, j);
       expect((await corregir(m, j, 0, "TARJETA_DEBITO", "terminal")).ok).toBe(true);
 

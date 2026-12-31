@@ -335,5 +335,6 @@
   "test/arquitectura/workflow-nocturna-de-integracion.test.ts": [
     ".github/workflows/codeql.yml",
     ".github/workflows/nocturna-de-integracion.yml"
-  ]
+  ],
+  "test/web/ficha-de-cierre-del-dia.test.ts": ["arquitectura/decisiones/registro/DEC-CAJ-178.json"]
 }

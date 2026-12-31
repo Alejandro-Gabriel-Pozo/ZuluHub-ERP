@@ -1,7 +1,11 @@
 import { fechaDeNegocio } from "../primitivas/tiempo/fecha-de-negocio";
 import { ganchoDeSucursalDeCaja } from "../modulos/caja/publico";
 import { crearGanchoDeCierreAlDesactivar } from "../modulos/cierre/publico";
-import { crearCasosDeUsoDeEmpresas, crearConsultasDeEmpresas } from "../modulos/empresas/publico";
+import {
+  crearCasosDeUsoDeEmpresas,
+  crearConfiguracionDeLaEmpresa,
+  crearConsultasDeEmpresas,
+} from "../modulos/empresas/publico";
 import { crearGanchoDeSucursalDeStock } from "../modulos/stock/publico";
 import { APORTES_AL_CIERRE } from "./aportes-al-cierre";
 import { perezoso } from "./perezoso";
@@ -22,6 +26,9 @@ export function armarWebDeEmpresas({ conexiones, reglas }: BaseDeWeb) {
           crearGanchoDeCierreAlDesactivar({ reglas, aportes: APORTES_AL_CIERRE }),
         ],
       }),
+    ),
+    configuracionDeLaEmpresa: perezoso(() =>
+      crearConfiguracionDeLaEmpresa({ transacciones: conexiones.transaccionesDeApp(), reglas }),
     ),
     consultasDeEmpresas: perezoso(() =>
       crearConsultasDeEmpresas({ transacciones: conexiones.transaccionesDeApp(), reglas }),

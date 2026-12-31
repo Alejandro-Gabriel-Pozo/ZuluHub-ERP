@@ -1,3 +1,4 @@
+import { RUTA_DE_LA_CONFIGURACION } from "../plantillas/configuracion/rutas-de-configuracion";
 import { RUTAS_DE_CAJA } from "../plantillas/caja/lista-de-caja";
 import { RUTAS_DE_CONFIGURACION } from "../plantillas/configuracion-fiscal/lista-de-lo-que-falta";
 import { RUTAS_DE_CUENTA } from "../plantillas/sesion/rutas-de-cuenta";
@@ -18,6 +19,18 @@ export const FILAS_DE_CUENTA = [
     perilla: null,
     href: RUTAS_DE_CONFIGURACION.lista,
     etiqueta: "fiscal.pantalla.config_titulo",
+    departamento: null,
+  },
+  {
+    tipo: "pantalla",
+    clave: "configuracion",
+    area: "cuenta",
+    grupo: "empresa",
+    modulo: "reservas",
+    accion: "reservas.configurar_cobro_de_senas",
+    perilla: null,
+    href: RUTA_DE_LA_CONFIGURACION,
+    etiqueta: "configuracion.titulo",
     departamento: null,
   },
   {

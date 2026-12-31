@@ -158,10 +158,18 @@ describe("traducirErrorDeCompras", () => {
     "COMPROBANTE_ANULADO",
     "CAJA_NO_ENCONTRADA",
     "JORNADA_DE_CAJA_NO_ABIERTA",
-    "EXPORTACION_DEMASIADO_GRANDE",
   ])("%s todavía sale como el genérico (su texto no está aprobado)", (error) => {
     expect(traducirErrorDeCompras(error)).toEqual(GENERICO);
   });
+
+  it.each(["EXPORTACION_DEMASIADO_GRANDE", "LIBRO_DEMASIADO_GRANDE", "INFORME_DEMASIADO_GRANDE"])(
+    "%s dice que no se generó (nunca una planilla cortada sin aviso)",
+    (error) => {
+      expect(traducirErrorDeCompras(error)).toEqual({
+        codigo: "COMPRAS_RESULTADO_DEMASIADO_GRANDE",
+      });
+    },
+  );
 
   it("una acción rechazada por un motivo corregible dice cuál es, deja el interno en el registro y no lo trae en la respuesta", async () => {
     const registros: string[] = [];
@@ -317,7 +325,6 @@ describe("traducirErrorDeCompras: todos los errores propios de compras", () => {
     "DIFERENCIA_YA_RESUELTA",
     "EGRESO_DE_CAJA_NO_ANULABLE",
     "EGRESO_DE_CAJA_RECHAZADO",
-    "EXPORTACION_DEMASIADO_GRANDE",
     "FUERA_DE_RANGO",
     "JORNADA_DE_CAJA_NO_ABIERTA",
     "LINEA_DE_ORDEN_DE_OTRO_PRODUCTO",

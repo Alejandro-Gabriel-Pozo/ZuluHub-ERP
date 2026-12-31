@@ -4,11 +4,13 @@ import {
 } from "../../../../../../../../src/modulos/caja/publico";
 import { pantallaDeOperacion } from "../../../../../../pantallas/operacion";
 import { puedeAdministrarLosRubros } from "../../../../../../servidor/ofertas-de-compras";
+import { ofertaConNombreDelPermiso } from "../../../../../../servidor/permisos-de-la-persona";
 import {
   cargarLaCajaDeLaSucursal,
   cargarLosMediosParaElIngreso,
   cargarLaImputacionDeLaSalida,
 } from "../../../../../../servidor/sesion-de-caja";
+import { Aviso } from "../../../../../../ui/componentes/Aviso";
 import { ErrorDelDetalle } from "../../../../../../ui/patrones/ErrorDelDetalle";
 import { ESTADOS_DE_CAJA } from "../../../../../../ui/plantillas/caja/modelo-de-la-caja";
 import {
@@ -22,9 +24,14 @@ import {
 
 // `/caja/salida-de-dinero`: sacar plata de la caja sin compra, por cualquier medio activo (DEC-CAJ-166) (maqueta M2 `salida-de-dinero.html`). Un bloque por cada caja con sesión abierta de la sucursal elegida; sin ninguna, el aviso «Abrí la caja
 // para cobrar». El medio (el efectivo de la sesión) sale de las líneas de la sesión: el servidor lo vuelve a validar. Sin sucursal elegida no se asume «todas»: sale el genérico. El permiso lo decide el
-// servidor al enviar; la fila del menú solo se ofrece a quien tiene la acción.
+// servidor al enviar; a quien no lo tiene y entra por la dirección se le dice cuál pedir.
 export default async function PaginaDeSalidaDeDinero() {
   return pantallaDeOperacion({ titulo: "caja.salida.titulo" }, async ({ contexto }) => {
+    // Sin permiso se dice cuál pedir antes de cargar el formulario (DEC-PAN-138). El servidor lo vuelve a exigir al registrar.
+    const oferta = await ofertaConNombreDelPermiso(contexto, "salidas_de_dinero.registrar");
+    if (!oferta.permitida && oferta.motivo !== null) {
+      return <Aviso tono="aviso">{oferta.motivo}</Aviso>;
+    }
     const lectura = await cargarLaCajaDeLaSucursal(contexto);
     if (!lectura.ok) return <ErrorDelDetalle error={lectura.error} />;
     const imputacion = await cargarLaImputacionDeLaSalida(contexto);

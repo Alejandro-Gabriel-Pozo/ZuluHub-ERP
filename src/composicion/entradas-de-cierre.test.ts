@@ -128,6 +128,8 @@ describe("entradas del cierre del día: de lo que manda el navegador a lo que re
       cobroId: ID,
       medioDestinoId: OTRO_ID,
       cuentaDestinoId: ID,
+      medioVistoId: ID,
+      cuentaVistaId: null,
       motivo: "Se cobró con crédito y era débito",
     };
 
@@ -154,6 +156,8 @@ describe("entradas del cierre del día: de lo que manda el navegador a lo que re
       );
       expect(entradaDeCorregirElMedio({ ...pedido, cuentaDestinoId: "" })).toEqual(MALA);
       expect(entradaDeCorregirElMedio({ ...pedido, cuentaDestinoId: undefined })).toEqual(MALA);
+      expect(entradaDeCorregirElMedio({ ...pedido, medioVistoId: undefined })).toEqual(MALA);
+      expect(entradaDeCorregirElMedio({ ...pedido, cuentaVistaId: undefined })).toEqual(MALA);
       expect(entradaDeCorregirElMedio({ ...pedido, motivo: 5 })).toEqual(MALA);
       expect(entradaDeCorregirElMedio({ ...pedido, claveDeIdempotencia: 5 })).toEqual(MALA);
       expect(entradaDeCorregirElMedio({ ...pedido, claveDeIdempotencia: undefined })).toEqual(MALA);

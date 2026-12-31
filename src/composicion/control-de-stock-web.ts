@@ -18,6 +18,7 @@ import {
   leerElPedidoDeControlDeLote,
   leerElPedidoDeControlDeStock,
 } from "./entradas-de-control-de-stock";
+import { errorDeAlcanceDeLaFicha } from "./errores-de-catalogo";
 import { CONTROL_DE_LOTE_DE_LA_PANTALLA } from "./lotes-escritura-web";
 
 /**
@@ -58,6 +59,13 @@ function conError(error: unknown, d: DependenciasDeControlDeStockWeb): ErrorPubl
   return deObjeto || (typeof error === "string" && error !== "ERROR_DE_LA_BASE_NO_TRADUCIDO")
     ? GENERICO
     : errorAPublico(error, d.respuesta);
+}
+
+/** Al fijar, «sin permiso» y «fuera de alcance» salen con su motivo, no con el genérico (DEC-PAN-138): el permiso lo nombra la web. */
+function errorAlFijar(error: unknown, d: DependenciasDeControlDeStockWeb): ErrorPublico {
+  if (error === "SIN_PERMISO") return errorAPublico(error, d.respuesta);
+  const alcance = errorDeAlcanceDeLaFicha(error);
+  return alcance === null ? conError(error, d) : errorAPublico(alcance, d.respuesta);
 }
 
 /** Si el producto lleva control de stock (artículo activo). Es una LECTURA: no escribe ni audita. */
@@ -103,12 +111,12 @@ export async function fijarElControlDeStock(
       });
       return hecho.ok
         ? { ok: true, dato: { productoId, controlado, yaEstaba: hecho.valor.yaExistia } }
-        : { ok: false, error: conError(hecho.error, d) };
+        : { ok: false, error: errorAlFijar(hecho.error, d) };
     }
     const hecho = await d.casosDeUso().dejarDeControlar(contexto, { productoId });
     return hecho.ok
       ? { ok: true, dato: { productoId, controlado, yaEstaba: hecho.valor.yaEstaba } }
-      : { ok: false, error: conError(hecho.error, d) };
+      : { ok: false, error: errorAlFijar(hecho.error, d) };
   } catch (excepcion) {
     return aRespuestaDeExcepcion(excepcion, d.respuesta);
   }
@@ -130,12 +138,12 @@ export async function fijarElControlDeLote(
         .controlarLote(contexto, { productoId, ...CONTROL_DE_LOTE_DE_LA_PANTALLA });
       return hecho.ok
         ? { ok: true, dato: { productoId, porLote, yaEstaba: hecho.valor.yaExistia } }
-        : { ok: false, error: conError(hecho.error, d) };
+        : { ok: false, error: errorAlFijar(hecho.error, d) };
     }
     const hecho = await d.casosDeUso().dejarDeControlarLote(contexto, { productoId });
     return hecho.ok
       ? { ok: true, dato: { productoId, porLote, yaEstaba: hecho.valor.yaEstaba } }
-      : { ok: false, error: conError(hecho.error, d) };
+      : { ok: false, error: errorAlFijar(hecho.error, d) };
   } catch (excepcion) {
     return aRespuestaDeExcepcion(excepcion, d.respuesta);
   }

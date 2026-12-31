@@ -16,8 +16,7 @@ import { Pila } from "../../../../../../../../ui/primitivas/Pila";
 import { Texto } from "../../../../../../../../ui/primitivas/Texto";
 import { pedirPagoAccion } from "../../../../../acciones-de-pedir-pago";
 
-// `/compras/proveedores/[id]/pedir-pago`: elegir las facturas de un proveedor y mandarle el pedido de pago a Administración. El id es lo único que viene de la dirección. Sin permiso, sin alcance o sin el correo y la
-// recepción configurados sale el genérico. La clave del intento la fija la página y viaja ligada a la acción: un doble toque o un reintento es un solo pedido. Leer no escribe.
+// `/compras/proveedores/[id]/pedir-pago`: elegir las facturas de un proveedor y mandarle el pedido de pago a Administración. El id es lo único que viene de la dirección. Sin permiso o sin alcance sale el genérico; sin correo, recepción o destinatario el pedido se arma sin mandarlo. La clave del intento la fija la página y viaja ligada a la acción: un doble toque o un reintento es un solo pedido. Leer no escribe.
 export default async function PaginaDePedirElPago({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   return pantallaDeOperacion(
@@ -26,7 +25,8 @@ export default async function PaginaDePedirElPago({ params }: { params: Promise<
       const pedible = await cargarLoPedible(contexto, id);
       if (!pedible.ok) return <ErrorDelDetalle error={pedible.error} />;
       const textos = textosDePedirPago();
-      const { proveedorNombre, hayDestinatario, facturas, cuentaBancaria } = pedible.dato;
+      const { proveedorNombre, porCorreo, hayDestinatario, facturas, cuentaBancaria } =
+        pedible.dato;
       // Se avisa y se puede pedir igual: sin una cuenta confirmada el mail dice «CBU pendiente», sin número.
       const avisoDelCbu = {
         SIN_CUENTA: "compras.cuentas.falta",
@@ -48,13 +48,22 @@ export default async function PaginaDePedirElPago({ params }: { params: Promise<
                 : texto({}, "compras.cuentas.cargar")}
             </EnlaceDeAccion>
           )}
-          {!hayDestinatario ? (
-            (await puedeElegirElDestinatario(contexto)) ? (
-              <EnlaceDeAccion href={RUTA_DEL_DESTINATARIO_DE_PEDIDOS}>
-                {textos.elegirDestinatario}
-              </EnlaceDeAccion>
-            ) : null
-          ) : facturas.length === 0 ? (
+          {porCorreo ? null : (
+            <Texto>
+              {texto(
+                {},
+                hayDestinatario
+                  ? "compras.pedidos_de_pago.no_va_por_correo"
+                  : "compras.pedidos_de_pago.falta_destinatario",
+              )}
+            </Texto>
+          )}
+          {!hayDestinatario && (await puedeElegirElDestinatario(contexto)) ? (
+            <EnlaceDeAccion href={RUTA_DEL_DESTINATARIO_DE_PEDIDOS} variante="secundaria">
+              {textos.elegirDestinatario}
+            </EnlaceDeAccion>
+          ) : null}
+          {facturas.length === 0 ? (
             <Texto variante="suave">{textos.sinResultados}</Texto>
           ) : (
             <FormularioDePedirPago
@@ -63,9 +72,12 @@ export default async function PaginaDePedirElPago({ params }: { params: Promise<
               facturas={facturasParaElegir(facturas)}
               rutaDeVuelta={rutaDeLaFichaDelProveedor(id)}
               textos={
-                aviso === null
-                  ? textos
-                  : { ...textos, guardar: texto({}, "compras.cuentas.enviar_con_pendiente") }
+                // Sin correo no se envía nada: el botón solo guarda el pedido.
+                !porCorreo
+                  ? { ...textos, guardar: texto({}, "catalogo.accion.guardar") }
+                  : aviso === null
+                    ? textos
+                    : { ...textos, guardar: texto({}, "compras.cuentas.enviar_con_pendiente") }
               }
             />
           )}
