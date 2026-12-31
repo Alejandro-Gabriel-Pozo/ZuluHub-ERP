@@ -41,7 +41,7 @@ import {
   leerElPedidoDeLaFicha,
   leerElPedidoDeLaFoto,
 } from "./entradas-de-ficha-de-producto";
-import { traducirErrorDeCatalogo } from "./errores-de-catalogo";
+import { errorDeAlcanceDeLaFicha, traducirErrorDeCatalogo } from "./errores-de-catalogo";
 import type { Web } from "./web";
 
 /** El cuerpo `editarProductoEnTx` de catálogo, o uno falso en las pruebas sin base: igual forma, sin transacción propia (la abre quien llama). */
@@ -297,7 +297,9 @@ export async function guardarLaFichaDeProducto(
       };
     }
     return aRespuesta(
-      deNegocio.ok ? deNegocio : err(traducirErrorDeCatalogo(deNegocio.error)),
+      deNegocio.ok
+        ? deNegocio
+        : err(errorDeAlcanceDeLaFicha(deNegocio.error) ?? traducirErrorDeCatalogo(deNegocio.error)),
       d.respuesta,
       (salida) => ({ productoId: producto.id, version: salida.version }),
     );

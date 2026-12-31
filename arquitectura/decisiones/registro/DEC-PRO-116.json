@@ -1,0 +1,10 @@
+{
+  "id": "DEC-PRO-116",
+  "fecha": "2026-12-30",
+  "quien": "padre",
+  "tipo": "CLIENTE",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Anular una orden cuyo lote ya se usó sigue rechazado, y el mensaje dice que ya se usó una parte y que quien administra el stock puede corregir la diferencia con un ajuste.",
+  "que_cambia": "Qué lee la persona al no poder anular una orden con lote usado.",
+  "donde": "Orquestador (Padre), respuesta al plan de Stock 2 del 30/12/2026, punto 3."
+}
