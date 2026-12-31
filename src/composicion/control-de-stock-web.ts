@@ -18,6 +18,7 @@ import {
   leerElPedidoDeControlDeLote,
   leerElPedidoDeControlDeStock,
 } from "./entradas-de-control-de-stock";
+import { errorDeAlcanceDeLaFicha } from "./errores-de-catalogo";
 import { CONTROL_DE_LOTE_DE_LA_PANTALLA } from "./lotes-escritura-web";
 
 /**
@@ -60,9 +61,11 @@ function conError(error: unknown, d: DependenciasDeControlDeStockWeb): ErrorPubl
     : errorAPublico(error, d.respuesta);
 }
 
-/** Al fijar, «sin permiso» sale como tal (no genérico): la web nombra cuál pedir (DEC-PAN-138). */
+/** Al fijar, «sin permiso» y «fuera de alcance» salen con su motivo, no con el genérico (DEC-PAN-138): el permiso lo nombra la web. */
 function errorAlFijar(error: unknown, d: DependenciasDeControlDeStockWeb): ErrorPublico {
-  return error === "SIN_PERMISO" ? errorAPublico(error, d.respuesta) : conError(error, d);
+  if (error === "SIN_PERMISO") return errorAPublico(error, d.respuesta);
+  const alcance = errorDeAlcanceDeLaFicha(error);
+  return alcance === null ? conError(error, d) : errorAPublico(alcance, d.respuesta);
 }
 
 /** Si el producto lleva control de stock (artículo activo). Es una LECTURA: no escribe ni audita. */

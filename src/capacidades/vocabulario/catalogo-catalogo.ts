@@ -131,6 +131,20 @@ export const TEXTOS_DE_CATALOGO = {
   // lista vacía con «Sin resultados»», `decisiones-del-dueno-2026-11.md`).
   "catalogo.lista.sin_resultados": { porDefecto: "Sin resultados" },
   "catalogo.error.accion_no_permitida": { porDefecto: "Esta acción no está permitida" },
+  // La ficha del producto rechazada por alcance: dice por qué y quién lo resuelve (DEC-PAN-138; SUPUESTO pendiente de OK del dueño).
+  "catalogo.error.necesita_todas_las_sucursales": {
+    porDefecto:
+      "Los productos son de toda la empresa. Pedíselo a alguien con acceso a todas las sucursales.",
+    largoMaximo: 160,
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "src/composicion/errores-de-catalogo.ts",
+        nombre: "errorDeAlcanceDeLaFicha",
+      },
+    ],
+    fuente: { decision: "DEC-CAT-079" },
+  },
   "catalogo.accion.cancelar": { porDefecto: "Cancelar" },
 
   // Ocultar un producto (A15). Los cinco rótulos son T13 de `textos-nuevos-pendientes.md` (maqueta `productos.html:310-318`, `carta-real-especificacion.md` §10.6 punto 6), aprobados por el dueño el

@@ -15,6 +15,18 @@ import type { CodigoDeCatalogo } from "../capacidades/experiencia/respuesta-de-c
  * Chequeo: `errores-de-catalogo.test.ts`.
  */
 
+/**
+ * El rechazo por alcance al escribir la ficha del producto (sus datos, el control de stock y el de lote): es de toda la empresa, así que se dice por qué y quién lo resuelve. Solo para esos caminos:
+ * en otros, «fuera de alcance» es por una sucursal puntual y este texto no vale. `null` si el error es otro.
+ */
+export function errorDeAlcanceDeLaFicha(
+  error: unknown,
+): Readonly<{ codigo: CodigoDeCatalogo }> | null {
+  return error === "SUCURSAL_FUERA_DE_ALCANCE"
+    ? { codigo: "CATALOGO_NECESITA_TODAS_LAS_SUCURSALES" }
+    : null;
+}
+
 type ErrorConTexto = Readonly<{
   codigo: CodigoDeCatalogo;
   /** Sin campo: un aviso que no apunta a un campo del formulario (el de la clasificación, al desactivar un nodo con hijos activos). */

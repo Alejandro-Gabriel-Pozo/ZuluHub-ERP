@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CAT-079",
+  "fecha": "2026-12-31",
+  "quien": "padre",
+  "tipo": "CLIENTE",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "SUPUESTO: si alguien limitado a sus sucursales guarda la ficha de un producto, lee «Los productos son de toda la empresa. Pedíselo a alguien con acceso a todas las sucursales.»",
+  "que_cambia": "Antes leía «Esta acción no está permitida». No cambia lo que exige el servidor.",
+  "donde": "src/capacidades/vocabulario/catalogo-catalogo.ts; pedido de Padre por el bloqueo de Diseño a la ficha, con el criterio de DEC-PAN-138."
+}

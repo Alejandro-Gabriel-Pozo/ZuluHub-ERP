@@ -939,6 +939,20 @@
   "catalogo.error.accion_no_permitida": {
     "porDefecto": "Esta acción no está permitida"
   },
+  "catalogo.error.necesita_todas_las_sucursales": {
+    "porDefecto": "Los productos son de toda la empresa. Pedíselo a alguien con acceso a todas las sucursales.",
+    "largoMaximo": 160,
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "src/composicion/errores-de-catalogo.ts",
+        "nombre": "errorDeAlcanceDeLaFicha"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-079"
+    }
+  },
   "catalogo.accion.cancelar": {
     "porDefecto": "Cancelar"
   },

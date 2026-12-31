@@ -555,7 +555,7 @@ describe.skipIf(base === null)("ficha de datos de un producto de la web", () => 
     });
     expect(await guardar(id, 1, {}, e.administradorDeUnaSucursal)).toMatchObject({
       ok: false,
-      error: { codigo: GENERICO },
+      error: { codigo: "CATALOGO_NECESITA_TODAS_LAS_SUCURSALES" },
     });
     expect(
       codigoDe(await guardar(id, 1, { nombre: "Por el administrador" }, e.administrador)),
