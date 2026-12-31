@@ -105,6 +105,7 @@ const TABLAS_DE_NEGOCIO = [
   "pedido_de_pago_factura", // 0196
   "pedido_de_pago_archivo", // 0196
   "envio_de_pedido", // 0196
+  "envio_por_otro_medio", // 0336
   "respuesta_de_pedido", // 0206
   "cierre_de_pedido", // 0207
   "correo_sin_pedido", // 0280
@@ -424,6 +425,38 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
       )
     ).rows;
 
+  // Las dos miran TABLAS ('r' y 'p'): una vista (0267, con `security_invoker`) no tiene claves ni políticas propias; la protegen las de las tablas que lee.
+  const tablasSinClaveAEmpresa = async (cliente: pg.Client) =>
+    (
+      await cliente.query<{ tabla: string }>(
+        `select c.table_name as tabla
+         from information_schema.columns c
+         join pg_class t on t.oid = format('public.%I', c.table_name)::regclass and t.relkind in ('r', 'p')
+         where c.table_schema = 'public' and c.column_name = 'empresa_id'
+           and not exists (
+             select 1 from pg_constraint k
+             where k.conrelid = t.oid and k.contype = 'f' and k.confrelid = 'public.empresa'::regclass
+           )`,
+      )
+    ).rows;
+
+  const tablasSinPolitica = async (cliente: pg.Client) =>
+    (
+      await cliente.query<{ tabla: string; rol: string }>(
+        `select p.table_name as tabla, p.grantee as rol
+         from information_schema.table_privileges p
+         join pg_class t on t.oid = format('public.%I', p.table_name)::regclass and t.relkind in ('r', 'p')
+         where p.table_schema = 'public' and p.grantee = any($1)
+           and p.privilege_type in ('SELECT', 'INSERT', 'UPDATE')
+           and not exists (
+             select 1 from pg_policies pol
+             where pol.schemaname = 'public' and pol.tablename = p.table_name and p.grantee = any(pol.roles::text[])
+           )
+         group by 1, 2`,
+        [[...ROLES]],
+      )
+    ).rows;
+
   describe("aislamiento", () => {
     it("toda tabla de negocio tiene RLS activo y forzado", async () => {
       const tablas = await tablasDeNegocio(dueno);
@@ -469,33 +502,11 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
     });
 
     it("toda tabla con empresa_id tiene una clave foránea a empresa(id)", async () => {
-      const sinClave = await filas<{ tabla: string }>(
-        `select c.table_name as tabla
-         from information_schema.columns c
-         where c.table_schema = 'public' and c.column_name = 'empresa_id'
-           and not exists (
-             select 1 from pg_constraint k
-             where k.conrelid = format('public.%I', c.table_name)::regclass
-               and k.contype = 'f' and k.confrelid = 'public.empresa'::regclass
-           )`,
-      );
-      expect(sinClave).toEqual([]);
+      expect(await tablasSinClaveAEmpresa(dueno)).toEqual([]);
     });
 
     it("toda tabla de negocio tiene al menos una política por rol que puede tocarla", async () => {
-      const sinPoliticas = await filas<{ tabla: string; rol: string }>(
-        `select p.table_name as tabla, p.grantee as rol
-         from information_schema.table_privileges p
-         where p.table_schema = 'public' and p.grantee = any($1)
-           and p.privilege_type in ('SELECT', 'INSERT', 'UPDATE')
-           and not exists (
-             select 1 from pg_policies pol
-             where pol.schemaname = 'public' and pol.tablename = p.table_name and p.grantee = any(pol.roles::text[])
-           )
-         group by 1, 2`,
-        [[...ROLES]],
-      );
-      expect(sinPoliticas).toEqual([]);
+      expect(await tablasSinPolitica(dueno)).toEqual([]);
     });
   });
 
@@ -700,6 +711,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "medio_de_un_pago:SELECT",
           "ficha_de_compra_del_proveedor:SELECT",
           "importe_por_alicuota:SELECT",
+          "importe_de_sesion_por_medio:SELECT", // 0267: vista con security_invoker
           "linea_de_comprobante:SELECT",
           "linea_de_recepcion:SELECT",
           "oferta_de_proveedor:SELECT",
@@ -841,6 +853,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "pedido_de_pago_factura:SELECT", // 0196
           "pedido_de_pago_archivo:SELECT", // 0196
           "envio_de_pedido:SELECT", // 0196
+          "envio_por_otro_medio:SELECT", // 0336
           "respuesta_de_pedido:SELECT", // 0206
           "cierre_de_pedido:SELECT", // 0207
           "correo_sin_pedido:SELECT", // 0280
@@ -2340,6 +2353,9 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
         "reenvio_de_pedido.motivo",
         "reenvio_de_pedido.destinatario",
         "reenvio_de_pedido.pedido_por",
+        "envio_por_otro_medio.empresa_id", // 0336
+        "envio_por_otro_medio.pedido_id", // 0336
+        "envio_por_otro_medio.registrado_por", // 0336
         "envio_de_pedido.numero_de_envio",
         "aviso_de_cambio.empresa_id",
         "aviso_de_cambio.pedido_id",
@@ -4628,6 +4644,16 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "create materialized view vista_materializada as select id from tenant",
         );
         await cliente.query("create table madre (id int not null, v int) partition by range (id)");
+        // Una tabla con empresa_id, sin clave ni política y con permiso: la ven los dos chequeos. Una vista igual, no.
+        await cliente.query("create table suelta (empresa_id uuid)");
+        await cliente.query(
+          "create view vista_con_empresa with (security_invoker = true) as select empresa_id from suelta",
+        );
+        await cliente.query("grant select on suelta, vista_con_empresa to pedernal_app");
+        expect(await tablasSinClaveAEmpresa(cliente)).toEqual([{ tabla: "suelta" }]);
+        expect(await tablasSinPolitica(cliente)).toEqual([
+          { tabla: "suelta", rol: "pedernal_app" },
+        ]);
         expect(await vistasSinSecurityInvoker(cliente)).toEqual([
           { relname: "vista_abierta", relkind: "v" },
         ]);
