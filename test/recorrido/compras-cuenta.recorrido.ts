@@ -284,6 +284,48 @@ describe.skipIf(base === null)("recorrido de compras: la cuenta del proveedor", 
     expect(await pagina.getByRole("button", { name: "Pagar a cuenta" }).count()).toBe(0);
   });
 
+  it("«Recuperar saldo a favor» desde dos pestañas: entra una; la otra, con la hoja abierta, lee que los datos cambiaron y no puede registrar", async () => {
+    await ir(`/compras/proveedores/${proveedor}`);
+    await pagina.getByRole("button", { name: "Registrar anticipo" }).click();
+    const panel = pagina.getByRole("dialog");
+    await panel.getByLabel("Medio 1").selectOption("TRANSFERENCIA");
+    await panel.getByLabel("Importe transferido 1").fill("50,25");
+    await panel.getByRole("button", { name: "Guardar" }).click();
+    await pagina.getByRole("dialog").waitFor({ state: "detached" });
+
+    const abrirYLlenar = async (p: Page) => {
+      await p.getByRole("button", { name: "Recuperar saldo a favor" }).click();
+      const hoja = p.getByRole("dialog");
+      await hoja.getByLabel("Medio").selectOption("TRANSFERENCIA");
+      await hoja.getByLabel("Importe").fill("50,25");
+      await hoja.getByLabel("Motivo").fill("Lo devolvió");
+      return hoja;
+    };
+    await ir(`/compras/proveedores/${proveedor}`);
+    const primera = await abrirYLlenar(pagina);
+    const otra = await contexto.newPage();
+    try {
+      await otra.goto(pagina.url());
+      await otra.waitForLoadState("networkidle");
+      const segunda = await abrirYLlenar(otra);
+      await segunda.getByRole("button", { name: "Registrar reintegro" }).click();
+      await otra.getByRole("dialog").waitFor({ state: "detached" });
+    } finally {
+      await otra.close();
+    }
+    await primera.getByRole("button", { name: "Registrar reintegro" }).click();
+    await primera.getByText(/Los datos cambiaron mientras los mirabas/).waitFor();
+    await pagina.waitForLoadState("networkidle");
+    // La ficha ya releyó (no queda saldo) y la hoja sigue a la vista, con lo escrito y sin poder registrar.
+    expect(await primera.getByLabel("Motivo").inputValue()).toBe("Lo devolvió");
+    expect(await primera.getByRole("button", { name: "Registrar reintegro" }).isDisabled()).toBe(
+      true,
+    );
+    await primera.getByRole("button", { name: "Cancelar" }).click();
+    expect(await pagina.getByRole("button", { name: "Recuperar saldo a favor" }).count()).toBe(0);
+    vigilante.tomar();
+  });
+
   it.each([360, 390])(
     "la ficha del proveedor no se pasa de ancho a %i px con la letra en 28 px",
     async (ancho) => {

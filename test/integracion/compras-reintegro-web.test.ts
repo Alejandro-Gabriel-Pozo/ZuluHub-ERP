@@ -170,6 +170,20 @@ describe.skipIf(base === null)("composición web: recuperar un saldo a favor", (
     expect(await auditorias(m, "REINTEGRO_DE_PROVEEDOR_REGISTRADO")).toBe(1);
   });
 
+  it("DOS PERSONAS A LA VEZ recuperan el mismo saldo: entra una sola y la otra lee que supera lo disponible", async () => {
+    const m = await armarMundo(c);
+    const a = await anticipo(m);
+    const rs = await Promise.all([
+      registrarUnReintegro(d, m.e.gerente, pedido(m, a, { importe: "800.00" })),
+      registrarUnReintegro(d, m.e.gerente, pedido(m, a, { importe: "800.00" })),
+    ]);
+    expect(rs.filter((r) => r.ok)).toHaveLength(1);
+    expect(rs.find((r) => !r.ok)).toMatchObject({
+      error: { codigo: "COMPRAS_REINTEGRO_SUPERA_EL_SALDO" },
+    });
+    expect(await cabeceras(m)).toBe(1);
+  });
+
   it("LISTA DE PERMITIDOS: un campo de más, el efectivo, un saldo mal escrito o un motivo en blanco son el genérico y no queda nada", async () => {
     const m = await armarMundo(c);
     const a = await anticipo(m);

@@ -566,28 +566,68 @@ describe("HojaDeRecuperarSaldo", () => {
     await expect.element(dialogo.getByLabelText("Motivo")).toHaveValue("Pide de más");
   });
 
-  it("ante un rechazo la ficha NO se relee con la hoja abierta (sacaría el botón y la hoja, y parecería registrado): se relee al cerrar", async () => {
-    refrescar.mockClear();
-    const error = {
-      codigo: "COMPRAS_REINTEGRO_SUPERA_EL_SALDO",
-      clave: "compras.cuenta.error_reintegro_supera_el_saldo",
-      presentacion: "AVISO",
-    } as never;
-    const accion = vi.fn<Accion>(() => Promise.resolve({ estado: "ERROR", error }));
-    await render(hojaDeRecuperar(accion));
+  const SUPERA = {
+    codigo: "COMPRAS_REINTEGRO_SUPERA_EL_SALDO",
+    clave: "compras.cuenta.error_reintegro_supera_el_saldo",
+    presentacion: "AVISO",
+  } as never;
+  const pedirDeMas = async () => {
     const dialogo = await abrir("Recuperar saldo a favor");
     await userEvent.selectOptions(dialogo.getByLabelText("Medio"), "TRANSFERENCIA");
     await userEvent.fill(dialogo.getByLabelText("Importe"), "80000");
     await userEvent.fill(dialogo.getByLabelText("Motivo"), "Pide de más");
     tocar(recuperar(dialogo));
+    return dialogo;
+  };
+  const rechaza = () => vi.fn<Accion>(() => Promise.resolve({ estado: "ERROR", error: SUPERA }));
+
+  it("ante un rechazo relee con la hoja abierta: se ve lo que queda, sin perder lo escrito", async () => {
+    refrescar.mockClear();
+    const accion = rechaza();
+    const pantalla = await render(hojaDeRecuperar(accion));
+    const dialogo = await pedirDeMas();
     await expect
       .element(
         dialogo.getByText("El importe supera el saldo a favor disponible. Cargá un importe menor."),
       )
-      .toBeVisible();
-    expect(refrescar).not.toHaveBeenCalled();
+      .toBeInTheDocument();
+    await vi.waitFor(() => expect(refrescar).toHaveBeenCalled());
+    await pantalla.rerender(hojaDeRecuperar(accion, [{ ...ANTICIPO, abierto: "20000.00" }, NOTA]));
+    await expect
+      .element(dialogo.getByRole("option", { name: "10/11/2026 · $ 20.000,00" }))
+      .toBeInTheDocument();
+    await expect.element(dialogo.getByLabelText("Motivo")).toHaveValue("Pide de más");
+  });
+
+  it("si el saldo elegido ya no está (lo usó o anuló otra persona) dice que los datos cambiaron, no elige otro y apaga «Registrar reintegro», aunque ya no quede ninguno", async () => {
+    const accion = rechaza();
+    const pantalla = await render(hojaDeRecuperar(accion));
+    const dialogo = await pedirDeMas();
+    await expect.element(dialogo.getByText(/El importe supera/)).toBeInTheDocument();
+    await pantalla.rerender(
+      <HojaDeRecuperarSaldo
+        accion={accion}
+        creditos={[]}
+        cajas={CAJAS}
+        hoy="2026-12-05"
+        textos={textos}
+        ofrecida={false}
+      />,
+    );
+    await expect.element(dialogo.getByText(/Los datos cambiaron/)).toBeVisible();
+    await expect.element(recuperar(dialogo)).toBeDisabled();
+    await expect.element(dialogo.getByLabelText("Motivo")).toHaveValue("Pide de más");
+  });
+
+  it("al cerrar y reabrir no quedan el importe, el motivo ni el rechazo anteriores", async () => {
+    await render(hojaDeRecuperar(rechaza()));
+    const dialogo = await pedirDeMas();
+    await expect.element(dialogo.getByText(/El importe supera/)).toBeInTheDocument();
     await userEvent.click(dialogo.getByRole("button", { name: "Cancelar" }));
-    expect(refrescar).toHaveBeenCalledTimes(1);
+    const otra = await abrir("Recuperar saldo a favor");
+    await expect.element(otra.getByLabelText("Importe")).toHaveValue("");
+    await expect.element(otra.getByLabelText("Motivo")).toHaveValue("");
+    expect(otra.getByText(/El importe supera/).elements()).toHaveLength(0);
   });
 });
 
