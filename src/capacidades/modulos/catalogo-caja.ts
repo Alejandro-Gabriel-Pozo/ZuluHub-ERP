@@ -18,6 +18,8 @@ export const MODULO_DE_CAJA = {
   implementadoPor: ["modulos/caja"],
   acciones: {
     "cajas.ver": { capacidad: null, efecto: "LECTURA" },
+    // Bajar la caja del día a Excel: mirar y auditar, no mueve plata (DEC-CAJ-188).
+    "cajas.exportar": { capacidad: null, efecto: "LECTURA" },
     "cajas.crear": { capacidad: null, efecto: "CREA_AMPLIA" },
     "cajas.editar": { capacidad: null, efecto: "CREA_AMPLIA" },
     "cajas.reactivar": { capacidad: null, efecto: "CREA_AMPLIA" },

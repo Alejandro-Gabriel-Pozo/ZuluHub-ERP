@@ -37,6 +37,7 @@ import { armarRegistrarIngresoDeDinero } from "./registrar-ingreso-de-dinero";
 import { armarRegistrarDiferenciaDeJornadaCerrada } from "./registrar-diferencia-de-jornada-cerrada";
 import { armarRegistrarMovimientoManual } from "./registrar-movimiento-manual";
 import { armarRegistrarSalidaDeDinero } from "./registrar-salida-de-dinero";
+import { armarExportarCajaDelDia } from "./exportar-caja-del-dia";
 
 /**
  * Los casos de uso de la caja, listos para que la composición los ofrezca. El `satisfies` exige que sean EXACTAMENTE los que declara
@@ -83,6 +84,7 @@ export function crearCasosDeUsoDeCaja(dependencias: DependenciasDeCaja) {
     traspasarCajaFuerte: armarTraspasarCajaFuerte(dependencias),
     anularTraspasoDeCajaFuerte: armarAnularTraspasoDeCajaFuerte(dependencias),
     contarCajaFuerte: armarContarCajaFuerte(dependencias),
+    exportarCajaDelDia: armarExportarCajaDelDia(dependencias),
   } satisfies Record<keyof typeof DECLARACIONES, unknown>;
 }
 

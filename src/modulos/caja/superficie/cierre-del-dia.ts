@@ -66,3 +66,8 @@ export type {
   ErrorAlVerElInformeDeCaja,
   InformeDeCajaDelDia,
 } from "../consultas/informe-de-caja-del-dia";
+export type {
+  EntradaDeExportarCajaDelDia,
+  ErrorAlExportarLaCajaDelDia,
+  SalidaDeExportarCajaDelDia,
+} from "../casos-de-uso/exportar-caja-del-dia";

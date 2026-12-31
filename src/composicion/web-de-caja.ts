@@ -11,7 +11,11 @@ export function armarWebDeCaja({ conexiones, reglas }: BaseDeWeb) {
      * La operación (sesiones, movimientos, cobro) y el cierre del día de caja (corregir un medio, declarar totales, la conciliación) salen por acá.
      */
     casosDeUsoDeCaja: perezoso(() =>
-      crearCasosDeUsoDeCaja({ transacciones: conexiones.transaccionesDeApp(), reglas }),
+      crearCasosDeUsoDeCaja({
+        transacciones: conexiones.transaccionesDeApp(),
+        reglas,
+        tickets: ticketsPorCobranzaDeLaComposicion,
+      }),
     ),
     consultasDeCaja: perezoso(() =>
       crearConsultasDeCaja({

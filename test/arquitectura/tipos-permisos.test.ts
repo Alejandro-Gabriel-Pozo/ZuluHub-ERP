@@ -171,6 +171,7 @@ describe("tipos cerrados derivados del catálogo", () => {
       | "transformaciones.cancelar"
       | "transformaciones.anular"
       | "cajas.ver"
+      | "cajas.exportar"
       | "cajas.crear"
       | "cajas.editar"
       | "cajas.reactivar"

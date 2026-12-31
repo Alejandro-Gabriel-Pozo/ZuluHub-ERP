@@ -19,6 +19,7 @@ import {
   jornadaParaMirar,
   type EntradaDeJornadaDeCaja,
   type ErrorDeConsultaDeJornada,
+  type JornadaElegida,
 } from "./jornada-comun";
 
 export type EntradaDeConciliacionDeLaJornada = EntradaDeJornadaDeCaja;
@@ -149,6 +150,113 @@ async function nombresDeLosPares(
 }
 
 /**
+ * La conciliación de una jornada ya elegida, leída en la transacción de quien llama (que ya pidió el permiso y validó el alcance). La comparten la consulta del Cierre del día y la
+ * exportación de la caja del día: una sola lectura y un solo cálculo, para que el archivo coincida con la pantalla.
+ */
+export async function leerLaConciliacionEnTx(
+  tx: TxDeConsultasDeCaja,
+  contexto: ContextoOperativo,
+  { sucursal, fecha }: JornadaElegida,
+  tickets: DependenciasDeConsultasDeCaja["tickets"],
+): Promise<Resultado<ConciliacionDeLaJornada, ErrorAlLeerLaJornada>> {
+  const empresa = contexto.empresaId;
+  const estado = await jornadaDeSucursal.estadoDeJornada(tx, empresa, sucursal, fecha);
+
+  if (estado === "CERRADA") {
+    const lineas = await tx.fotos.lineas(empresa, sucursal, fecha);
+    const origenes = await tx.fotos.origenes(empresa, sucursal, fecha);
+    const informativo = await cobradoYDevueltoPorPar(tx, empresa, sucursal, fecha);
+    const correcciones = await tx.diferenciasDeJornada.diferenciasDeUnaJornada(
+      empresa,
+      sucursal,
+      fecha,
+    );
+    const nombresDeLaCorreccion =
+      correcciones.length === 0 ? null : await nombresDeLosPares(tx, contexto, sucursal);
+    return ok({
+      estadoDeLaJornada: estado,
+      enVivo: false,
+      lineas: lineas.map((l) => ({
+        medioDePagoId: l.medioDePagoId,
+        medioTipo: l.medioTipo,
+        medioNombre: l.medioNombre,
+        cuentaDeCobroId: l.cuentaDeCobroId,
+        cuentaNombre: l.cuentaNombre,
+        registrado: importeAJson(l.registrado),
+        ...informativoVisto(informativo(l.medioDePagoId, l.cuentaDeCobroId)),
+        correcciones: importeAJson(l.correcciones),
+        declarado: jsonONulo(l.declarado),
+        estadoDeConteo: l.estado,
+        conformePor: l.conformePor,
+        conformeEn: l.conformeEn === null ? null : l.conformeEn.toISOString(),
+        diferencia: jsonONulo(l.diferencia),
+        explicacion: l.explicacion,
+      })),
+      cobradoContraTicket: origenes.map((o) => ({
+        origen: { tipo: o.origenTipo, id: o.origenId },
+        ticketId: o.ticketId,
+        cobrado: importeAJson(o.cobrado),
+        totalDelTicket: importeAJson(o.totalDelTicket),
+        diferencia: importeAJson(o.diferencia),
+        explicacion: o.explicacion,
+      })),
+      ajustesQueCorrigenJornadasCerradas: (
+        await tx.laJornada.ajustesQueCorrigen(empresa, sucursal, fecha)
+      ).map(ajusteVisto),
+      ajustesPosteriores: (await tx.laJornada.ajustesPosteriores(empresa, sucursal, fecha)).map(
+        ajusteVisto,
+      ),
+      correccionesPosteriores:
+        nombresDeLaCorreccion === null
+          ? []
+          : correcciones.map((c) => ({
+              ...nombresDeLaCorreccion(c.medioDePagoId, c.cuentaDeCobroId),
+              id: c.id,
+              sesionCorregidaId: c.sesionCorregidaId,
+              cajaNombre: c.cajaNombre,
+              importe: importeAJson(c.importe),
+              motivo: c.motivo,
+              fechaDeRegistro: c.fechaDeRegistro,
+              registradoEn: c.registradoEn.toISOString(),
+              registradoPor: c.registradoPor,
+            })),
+    });
+  }
+
+  const jornada = await leerLaJornada(tx, empresa, sucursal, fecha, tickets);
+  if (!jornada.ok) return err(jornada.error);
+  const nombres = await nombresDeLosPares(tx, contexto, sucursal);
+  const informativo = await cobradoYDevueltoPorPar(tx, empresa, sucursal, fecha);
+  return ok({
+    estadoDeLaJornada: estado,
+    enVivo: true,
+    lineas: jornada.valor.lineas.map((l) => ({
+      ...nombres(l.medioDePagoId, l.cuentaDeCobroId),
+      registrado: importeAJson(l.registrado),
+      ...informativoVisto(informativo(l.medioDePagoId, l.cuentaDeCobroId)),
+      correcciones: importeAJson(l.correcciones),
+      declarado: jsonONulo(l.declarado),
+      estadoDeConteo: l.estado,
+      conformePor: l.conformePor,
+      conformeEn: l.conformeEn === null ? null : l.conformeEn.toISOString(),
+      diferencia: jsonONulo(l.diferencia),
+      explicacion: null,
+    })),
+    cobradoContraTicket: jornada.valor.diferenciasDeTicket.map((d) => ({
+      origen: d.origen,
+      ticketId: d.ticketId,
+      cobrado: importeAJson(d.cobrado),
+      totalDelTicket: importeAJson(d.totalDelTicket),
+      diferencia: importeAJson(d.diferencia),
+      explicacion: null,
+    })),
+    ajustesQueCorrigenJornadasCerradas: jornada.valor.ajustes.map(ajusteVisto),
+    ajustesPosteriores: [],
+    correccionesPosteriores: [],
+  });
+}
+
+/**
  * La conciliación por medio de la jornada (e3b §4.4 y §4.5): por (medio, cuenta o «sin cuenta») lo registrado, las correcciones, lo
  * declarado y la diferencia, al centavo; más el cobrado contra el total del ticket y los ajustes que corrigen una jornada cerrada. En VIVO
  * mientras la jornada no está cerrada (la misma lectura y el mismo cálculo que usa el aporte de caja al cierre: lo que se muestra es lo que se
@@ -180,102 +288,7 @@ export function armarConciliacionDeLaJornada({
         if (!permiso.ok) return permiso;
         const elegida = await jornadaParaMirar(tx, contexto, entrada);
         if (!elegida.ok) return elegida;
-        const { sucursal, fecha } = elegida.valor;
-        const empresa = contexto.empresaId;
-        const estado = await jornadaDeSucursal.estadoDeJornada(tx, empresa, sucursal, fecha);
-
-        if (estado === "CERRADA") {
-          const lineas = await tx.fotos.lineas(empresa, sucursal, fecha);
-          const origenes = await tx.fotos.origenes(empresa, sucursal, fecha);
-          const informativo = await cobradoYDevueltoPorPar(tx, empresa, sucursal, fecha);
-          const correcciones = await tx.diferenciasDeJornada.diferenciasDeUnaJornada(
-            empresa,
-            sucursal,
-            fecha,
-          );
-          const nombresDeLaCorreccion =
-            correcciones.length === 0 ? null : await nombresDeLosPares(tx, contexto, sucursal);
-          return ok({
-            estadoDeLaJornada: estado,
-            enVivo: false,
-            lineas: lineas.map((l) => ({
-              medioDePagoId: l.medioDePagoId,
-              medioTipo: l.medioTipo,
-              medioNombre: l.medioNombre,
-              cuentaDeCobroId: l.cuentaDeCobroId,
-              cuentaNombre: l.cuentaNombre,
-              registrado: importeAJson(l.registrado),
-              ...informativoVisto(informativo(l.medioDePagoId, l.cuentaDeCobroId)),
-              correcciones: importeAJson(l.correcciones),
-              declarado: jsonONulo(l.declarado),
-              estadoDeConteo: l.estado,
-              conformePor: l.conformePor,
-              conformeEn: l.conformeEn === null ? null : l.conformeEn.toISOString(),
-              diferencia: jsonONulo(l.diferencia),
-              explicacion: l.explicacion,
-            })),
-            cobradoContraTicket: origenes.map((o) => ({
-              origen: { tipo: o.origenTipo, id: o.origenId },
-              ticketId: o.ticketId,
-              cobrado: importeAJson(o.cobrado),
-              totalDelTicket: importeAJson(o.totalDelTicket),
-              diferencia: importeAJson(o.diferencia),
-              explicacion: o.explicacion,
-            })),
-            ajustesQueCorrigenJornadasCerradas: (
-              await tx.laJornada.ajustesQueCorrigen(empresa, sucursal, fecha)
-            ).map(ajusteVisto),
-            ajustesPosteriores: (
-              await tx.laJornada.ajustesPosteriores(empresa, sucursal, fecha)
-            ).map(ajusteVisto),
-            correccionesPosteriores:
-              nombresDeLaCorreccion === null
-                ? []
-                : correcciones.map((c) => ({
-                    ...nombresDeLaCorreccion(c.medioDePagoId, c.cuentaDeCobroId),
-                    id: c.id,
-                    sesionCorregidaId: c.sesionCorregidaId,
-                    cajaNombre: c.cajaNombre,
-                    importe: importeAJson(c.importe),
-                    motivo: c.motivo,
-                    fechaDeRegistro: c.fechaDeRegistro,
-                    registradoEn: c.registradoEn.toISOString(),
-                    registradoPor: c.registradoPor,
-                  })),
-          });
-        }
-
-        const jornada = await leerLaJornada(tx, empresa, sucursal, fecha, tickets);
-        if (!jornada.ok) return err(jornada.error);
-        const nombres = await nombresDeLosPares(tx, contexto, sucursal);
-        const informativo = await cobradoYDevueltoPorPar(tx, empresa, sucursal, fecha);
-        return ok({
-          estadoDeLaJornada: estado,
-          enVivo: true,
-          lineas: jornada.valor.lineas.map((l) => ({
-            ...nombres(l.medioDePagoId, l.cuentaDeCobroId),
-            registrado: importeAJson(l.registrado),
-            ...informativoVisto(informativo(l.medioDePagoId, l.cuentaDeCobroId)),
-            correcciones: importeAJson(l.correcciones),
-            declarado: jsonONulo(l.declarado),
-            estadoDeConteo: l.estado,
-            conformePor: l.conformePor,
-            conformeEn: l.conformeEn === null ? null : l.conformeEn.toISOString(),
-            diferencia: jsonONulo(l.diferencia),
-            explicacion: null,
-          })),
-          cobradoContraTicket: jornada.valor.diferenciasDeTicket.map((d) => ({
-            origen: d.origen,
-            ticketId: d.ticketId,
-            cobrado: importeAJson(d.cobrado),
-            totalDelTicket: importeAJson(d.totalDelTicket),
-            diferencia: importeAJson(d.diferencia),
-            explicacion: null,
-          })),
-          ajustesQueCorrigenJornadasCerradas: jornada.valor.ajustes.map(ajusteVisto),
-          ajustesPosteriores: [],
-          correccionesPosteriores: [],
-        });
+        return leerLaConciliacionEnTx(tx, contexto, elegida.valor, tickets);
       },
     );
   };

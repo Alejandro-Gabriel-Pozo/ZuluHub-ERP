@@ -1,0 +1,193 @@
+import pg from "pg";
+import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
+import { armarExportarCajaDelDia } from "../../src/modulos/caja/casos-de-uso/exportar-caja-del-dia";
+import { REGLAS_DE_CAJA, armarCaja, crearEntornoDeCaja } from "./caja-configuracion-apoyo";
+import {
+  cobrarComoVentas,
+  crearMundoDeCobro,
+  entradaDeCobro,
+  importe,
+  origenNuevo,
+  type MundoDeCobro,
+} from "./caja-cobrar-apoyo";
+import {
+  armarCierreConCaja,
+  cerrarElDia,
+  empezarElCierre,
+  jornadaConCobros,
+  ticketsFalsos,
+  type CobroDePrueba,
+  type OpcionesDeJornada,
+} from "./caja-cierre-del-dia-apoyo";
+import { conAhora, instanteLocal } from "./caja-operacion-apoyo";
+import { codigoDe } from "./concurrencia-apoyo";
+import { crearBaseAparte, crearEntornoDePrueba } from "./entorno";
+
+/**
+ * La descarga de la caja del día contra la base real (lo que se lee; el archivo se arma aparte): coincide con el Cierre del día, permisos, aislamiento, un día ya cerrado, repetición (dos
+ * descargas iguales dejan dos registros de auditoría y no tocan la caja), concurrencia con un cobro y tope.
+ */
+
+const base = inject("baseDePruebas");
+vi.setConfig({ testTimeout: 180_000 });
+
+describe.skipIf(base === null)("caja: exportación de la caja del día", () => {
+  let propia: Awaited<ReturnType<typeof crearBaseAparte>>;
+  let entornoBase: ReturnType<typeof crearEntornoDePrueba>;
+  let entorno: ReturnType<typeof crearEntornoDeCaja>;
+  let dueno: pg.Client;
+  let caja: ReturnType<typeof armarCaja>;
+  let cierre: ReturnType<typeof armarCierreConCaja>;
+  const tickets = ticketsFalsos();
+
+  beforeAll(async () => {
+    if (base === null) return;
+    propia = await crearBaseAparte(base);
+    entornoBase = crearEntornoDePrueba(propia.base, 4);
+    entorno = crearEntornoDeCaja(propia.base, 8);
+    caja = armarCaja(entorno, REGLAS_DE_CAJA, tickets);
+    cierre = armarCierreConCaja(entorno, tickets);
+    dueno = new pg.Client({ connectionString: propia.base.dueno });
+    await dueno.connect();
+  });
+  afterAll(async () => {
+    await dueno.end();
+    await entorno.cerrar();
+    await entornoBase.cerrar();
+    await propia.destruir();
+  });
+
+  const COBROS: readonly CobroDePrueba[] = [
+    { medio: "EFECTIVO", importe: "1000.10" },
+    { medio: "TARJETA_DEBITO", cuenta: "terminal", importe: "500.25" },
+  ];
+  const mundo = (opciones = {}) => crearMundoDeCobro(entornoBase, dueno, caja, opciones);
+  const listo = (m: MundoDeCobro, opciones: OpcionesDeJornada = {}) =>
+    jornadaConCobros(entorno, caja, m, COBROS, { tickets, ...opciones });
+  const auditorias = async (m: MundoDeCobro) =>
+    (
+      await dueno.query<{ despues: Record<string, unknown> }>(
+        "select despues from auditoria_empresa where empresa_id = $1 and accion = 'CAJA_DEL_DIA_EXPORTADA'",
+        [m.empresa],
+      )
+    ).rows;
+  const cajaDe = async (m: MundoDeCobro) =>
+    (
+      await dueno.query(
+        "select count(*)::text as n, sum(importe)::text as total from movimiento_caja where empresa_id = $1",
+        [m.empresa],
+      )
+    ).rows;
+
+  it("coincide con la conciliación del Cierre del día y trae los movimientos, con el día abierto y ya cerrado", async () => {
+    const m = await mundo();
+    const j = await listo(m);
+    const abierto = await caja.casos.exportarCajaDelDia(j.ctx(30), j.entrada);
+    const pantalla = await caja.consultas.conciliacionDeLaJornada(j.ctx(30), j.entrada);
+    if (!abierto.ok || !pantalla.ok) throw new Error("se esperaba ok");
+    expect(abierto.valor.conciliacion).toEqual(pantalla.valor);
+    expect(abierto.valor.fechaDeNegocio).toBe(j.fecha);
+
+    await empezarElCierre(cierre, j);
+    expect((await cerrarElDia(cierre, j)).ok).toBe(true);
+    const cerrado = await caja.casos.exportarCajaDelDia(j.ctx(90), j.entrada);
+    if (!cerrado.ok) throw new Error(JSON.stringify(cerrado.error));
+    expect(cerrado.valor.conciliacion.estadoDeLaJornada).toBe("CERRADA");
+    expect(cerrado.valor.conciliacion.lineas.map((l) => l.registrado.monto).sort()).toEqual(
+      pantalla.valor.lineas.map((l) => l.registrado.monto).sort(),
+    );
+  });
+
+  it("permisos: el operador no descarga, y no queda auditado", async () => {
+    const m = await mundo({ rol: "OPERADOR", asignarALaSucursal: true });
+    const j = await listo(m);
+    expect(codigoDe(await caja.casos.exportarCajaDelDia(j.ctx(30), j.entrada))).toBe("SIN_PERMISO");
+    expect(await auditorias(m)).toHaveLength(0);
+  });
+
+  it("aislamiento: con la sucursal de otra empresa no sale ningún dato de ella", async () => {
+    const a = await mundo();
+    const j = await listo(a);
+    const b = await mundo();
+    const otra = await caja.casos.exportarCajaDelDia(conAhora(b.ctx(), j.ctx(30).ahora), j.entrada);
+    if (otra.ok) {
+      expect(otra.valor.conciliacion.lineas).toEqual([]);
+      expect(otra.valor.movimientos).toEqual([]);
+    }
+    expect(await auditorias(a)).toHaveLength(0);
+  });
+
+  it("una fecha mal formada se rechaza", async () => {
+    const m = await mundo();
+    const j = await listo(m);
+    expect(
+      codigoDe(
+        await caja.casos.exportarCajaDelDia(j.ctx(30), {
+          sucursalId: m.sucursal,
+          fechaDeNegocio: "",
+        }),
+      ),
+    ).toBe("FECHA_INVALIDA");
+  });
+
+  it("I6: exportar dos veces el mismo día da lo mismo, deja dos registros de auditoría sin los datos y no cambia la caja", async () => {
+    const m = await mundo();
+    const j = await listo(m);
+    const antes = await cajaDe(m);
+    const [uno, dos] = await Promise.all([
+      caja.casos.exportarCajaDelDia(j.ctx(30), j.entrada),
+      caja.casos.exportarCajaDelDia(j.ctx(30), j.entrada),
+    ]);
+    expect(uno.ok).toBe(true);
+    expect(dos).toEqual(uno);
+    const registros = await auditorias(m);
+    expect(registros).toHaveLength(2);
+    expect(Object.keys(registros[0]?.despues ?? {}).sort()).toEqual([
+      "fechaDeNegocio",
+      "filasDeMovimientos",
+      "filasDeResumen",
+      "sucursal",
+    ]);
+    expect(await cajaDe(m)).toEqual(antes);
+  });
+
+  it("concurrencia: un cobro a la vez que la descarga deja una foto entera, la de antes o la de después", async () => {
+    const m = await mundo();
+    const j = await listo(m, { sinCerrar: true });
+    const [salida, cobrado] = await Promise.all([
+      caja.casos.exportarCajaDelDia(j.ctx(30), j.entrada),
+      cobrarComoVentas(
+        entorno,
+        conAhora(j.ctx(30), new Date(instanteLocal(1, "11:00").getTime())),
+        entradaDeCobro(m, {
+          origen: origenNuevo("otro.tipo"),
+          medioDePagoId: m.medios["EFECTIVO"] as string,
+          cuentaDeCobroId: null,
+          importe: importe("200.00"),
+        }),
+      ),
+    ]);
+    expect(cobrado.ok).toBe(true);
+    if (!salida.ok) throw new Error(JSON.stringify(salida.error));
+    const efectivo = salida.valor.conciliacion.lineas.find((l) => l.medioTipo === "EFECTIVO");
+    // Fondo 1000 + 1000,10, con o sin el cobro nuevo: registrado y cobrado cambian juntos.
+    expect([
+      ["2000.10", "1000.10"],
+      ["2200.10", "1200.10"],
+    ]).toContainEqual([efectivo?.registrado.monto, efectivo?.cobrado.monto]);
+    expect(salida.valor.fechaDeNegocio).toBe(j.fecha);
+  });
+
+  it("tope: por encima no sale un archivo cortado ni queda auditado", async () => {
+    const m = await mundo();
+    const j = await listo(m);
+    const exportar = armarExportarCajaDelDia(
+      { transacciones: entorno, reglas: REGLAS_DE_CAJA, tickets },
+      1,
+    );
+    expect(codigoDe(await exportar(j.ctx(30), j.entrada))).toBe(
+      "EXPORTACION_DE_CAJA_DEMASIADO_GRANDE",
+    );
+    expect(await auditorias(m)).toHaveLength(0);
+  });
+});
