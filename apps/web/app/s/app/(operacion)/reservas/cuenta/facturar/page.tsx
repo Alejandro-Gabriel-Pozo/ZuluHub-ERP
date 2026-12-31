@@ -16,6 +16,7 @@ import { sucursalDeTrabajo } from "../../../../../../../servidor/reservas";
 import { ErrorDelDetalle } from "../../../../../../../ui/patrones/ErrorDelDetalle";
 import { PantallaDeFacturarEstadia } from "../../../../../../../ui/plantillas/facturacion/PantallaDeFacturarEstadia.cliente";
 import { RUTA_DE_HABILITAR_CUENTA } from "../../../../../../../ui/plantillas/cuenta-corriente/rutas-de-cuenta-corriente";
+import { ReleerAlVolver } from "../../../../../../../ui/plantillas/facturacion/ReleerAlVolver.cliente";
 import { rutaDeLaCuenta } from "../../../../../../../ui/plantillas/reservas/rutas-de-reservas";
 import { VolverALaReserva } from "../../../../../../../ui/plantillas/reservas/VolverALaReserva.cliente";
 import {
@@ -53,6 +54,7 @@ export default async function PaginaDeFacturarLaEstadia({
     return (
       <>
         <VolverALaReserva href={volver} />
+        {seCargan ? <ReleerAlVolver /> : null}
         <PantallaDeFacturarEstadia
           estadiaId={estadiaId}
           cuenta={volver}

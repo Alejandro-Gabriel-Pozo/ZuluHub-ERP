@@ -203,18 +203,4 @@ export const TEXTOS_DE_EMITIR_Y_ANULAR: Readonly<Partial<Record<ClaveDeTexto, Te
     [`${PLANTILLAS}useACuentaDeLaFactura.cliente.tsx`],
     ["fiscal.pantalla.aviso_no_suma_deuda"],
   ),
-  ...declarar(
-    {
-      decidio:
-        "por delegación del dueño (fila 173 de decisiones-del-dueno-2026-11.md), 31/12/2026: ningún mensaje deja sin salida (DEC-RES-171)",
-      donde:
-        "Pedernal-docs 11-especificaciones/decisiones-del-dueno-2026-11.md (fila 173) y arquitectura/decisiones/registro/DEC-RES-171.json del repositorio de código",
-    },
-    [`${PLANTILLAS}useACuentaDeLaFactura.cliente.tsx`],
-    [
-      "cuenta_corriente.habilitar.titulo",
-      "roles.accion.cuenta_corriente.administrar",
-      "reservas.cargar_reserva.pedirlo",
-    ],
-  ),
 };

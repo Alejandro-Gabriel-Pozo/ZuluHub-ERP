@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { violacionesDeAccesibilidad } from "../../pruebas/ayudas";
+import { ReleerAlVolver } from "./ReleerAlVolver.cliente";
 import { SalidaSinCuentaCorriente } from "./SalidaSinCuentaCorriente.cliente";
 
 /**
@@ -12,8 +13,8 @@ const router = vi.hoisted(() => ({ refresh: vi.fn(), push: vi.fn() }));
 vi.mock("next/navigation", () => ({ useRouter: () => router }));
 
 describe("SalidaSinCuentaCorriente", () => {
-  it("con permiso: enlace aparte con el cliente, y al volver se releen las cuentas", async () => {
-    const vista = await render(
+  it("con permiso: enlace aparte con el cliente", async () => {
+    await render(
       <SalidaSinCuentaCorriente
         salida={{ href: "/caja/cuenta-corriente/habilitar", texto: "Habilitar cuenta corriente" }}
         clienteId="c-1"
@@ -24,13 +25,7 @@ describe("SalidaSinCuentaCorriente", () => {
       .element(enlace)
       .toHaveAttribute("href", "/caja/cuenta-corriente/habilitar?cliente=c-1");
     await expect.element(enlace).toHaveAttribute("target", "_blank");
-    expect(router.refresh).not.toHaveBeenCalled();
-    window.dispatchEvent(new Event("focus"));
-    expect(router.refresh).toHaveBeenCalledTimes(1);
     expect(await violacionesDeAccesibilidad()).toEqual([]);
-    await vista.unmount();
-    window.dispatchEvent(new Event("focus"));
-    expect(router.refresh).toHaveBeenCalledTimes(1);
   });
 
   it("sin permiso: dice a quién pedírselo y no ofrece el enlace", async () => {
@@ -39,5 +34,15 @@ describe("SalidaSinCuentaCorriente", () => {
     );
     await expect.element(page.getByText("Pedíselo a alguien.")).toBeVisible();
     expect(page.getByRole("link").elements()).toEqual([]);
+  });
+
+  it("al volver a la pestaña se releen los datos; fuera de la pantalla ya no", async () => {
+    const vista = await render(<ReleerAlVolver />);
+    expect(router.refresh).not.toHaveBeenCalled();
+    window.dispatchEvent(new Event("focus"));
+    expect(router.refresh).toHaveBeenCalledTimes(1);
+    await vista.unmount();
+    window.dispatchEvent(new Event("focus"));
+    expect(router.refresh).toHaveBeenCalledTimes(1);
   });
 });
