@@ -15,6 +15,8 @@ export type BotonDeLaHabitacion = Readonly<{
   texto: string;
   /** Lo que se pregunta antes de hacerlo (y, al deshacer, qué se deshace); ya con el nombre. */
   pregunta?: string | undefined;
+  /** Solo en «Registrar entrada»: lo bloqueado de la habitación; avisa y deja seguir. */
+  avisos?: readonly string[] | undefined;
   /** Solo en «Deshacer» y si la persona puede verla: la cuenta, para anular lo de la seña. */
   cuenta?: Readonly<{ texto: string; href: string }> | undefined;
 }>;

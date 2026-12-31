@@ -699,6 +699,24 @@
       "decision": "DEC-RES-160"
     }
   },
+  "reservas.reserva.aviso_de_bloqueo": {
+    "porDefecto": "La habitación está bloqueada del {desde} al {hasta}: {motivo}.",
+    "largoMaximo": 200,
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-164"
+    },
+    "marcadores": ["desde", "hasta", "motivo"]
+  },
+  "reservas.reserva.aviso_de_bloqueo_sin_motivo": {
+    "porDefecto": "La habitación está bloqueada del {desde} al {hasta}.",
+    "largoMaximo": 200,
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-164"
+    },
+    "marcadores": ["desde", "hasta"]
+  },
   "reservas.reserva.preguntar_entrada": {
     "porDefecto": "¿Registrar la entrada de {titular}?",
     "largoMaximo": 200,

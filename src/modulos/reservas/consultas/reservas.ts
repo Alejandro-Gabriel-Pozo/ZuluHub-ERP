@@ -13,6 +13,7 @@ import type { DependenciasDeReservas } from "../casos-de-uso/contrato";
 import type { ErrorDeReservas } from "../casos-de-uso/errores";
 import type { EstadiaDeLaLista } from "../persistencia/repositorio-de-estadias";
 import type { Reserva } from "../persistencia/repositorio-de-reservas";
+import type { NochesBloqueadas } from "../persistencia/repositorio-de-bloqueos";
 import { haySenaResuelta, haySenaSinResolver } from "./cobros-en-tx";
 import { DECLARACIONES_DE_CONSULTAS_DE_RESERVAS as D } from "./declaraciones";
 
@@ -30,6 +31,8 @@ export type HabitacionDeLaFicha = EstadiaDeLaLista &
     senaPendiente: boolean;
     /** Cancelada o no presentada con seña retenida o dejada a favor. */
     senaResuelta: boolean;
+    /** Solo en una confirmada: lo bloqueado de su habitación entre la jornada y la salida (se avisa al registrar la entrada, no la frena). */
+    bloqueosAlEntrar: readonly NochesBloqueadas[];
   }>;
 
 export type FichaDeReserva = Readonly<{
@@ -68,6 +71,8 @@ export function crearConsultasDeLaReserva(dependencias: DependenciasDeReservas) 
           const enAlcance = exigirSucursal(alcance, aSucursalId(reserva.sucursalId));
           if (!enAlcance.ok) return enAlcance;
           const estadias = await tx.estadias.delaReserva(contexto.empresaId, reserva.id);
+          const jornada = await jornadaDeHoy(tx, contexto, reserva.sucursalId);
+          if (!jornada.ok) return jornada;
           const habitaciones: HabitacionDeLaFicha[] = [];
           for (const e of estadias) {
             const fila = await tx.estadias.deLaListaPorId(contexto.empresaId, e.id);
@@ -80,6 +85,15 @@ export function crearConsultasDeLaReserva(dependencias: DependenciasDeReservas) 
             const cuenta = await tx.cuentasDeEstadia.principalDe(contexto.empresaId, fila.id);
             habitaciones.push({
               ...fila,
+              bloqueosAlEntrar:
+                fila.estado === "CONFIRMADA"
+                  ? await tx.bloqueos.sobreLasNoches(
+                      contexto.empresaId,
+                      fila.habitacionId,
+                      jornada.valor,
+                      fila.salida,
+                    )
+                  : [],
               permiteConsumos: permite === true,
               motivoSinConsumos: motivoSinConsumos(permite === true, huesped, cuenta),
               senaPendiente:
@@ -90,8 +104,6 @@ export function crearConsultasDeLaReserva(dependencias: DependenciasDeReservas) 
                 (await haySenaResuelta(tx, contexto, fila.id)),
             });
           }
-          const jornada = await jornadaDeHoy(tx, contexto, reserva.sucursalId);
-          if (!jornada.ok) return jornada;
           return ok({ reserva, habitaciones, jornada: jornada.valor });
         },
       );

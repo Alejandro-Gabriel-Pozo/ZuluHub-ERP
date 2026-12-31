@@ -56,6 +56,7 @@ const habitacion = (h: Partial<DatosDeLaReserva["habitaciones"][number]>) => ({
   camaId: null,
   parteId: null,
   precio: null,
+  bloqueosAlEntrar: [],
   ...h,
 });
 const DATOS: DatosDeLaReserva = {
@@ -203,6 +204,54 @@ describe("PantallaDeLaReserva", () => {
     expect(await violacionesDeAccesibilidad()).toEqual([]);
   });
 
+  it("«Registrar entrada» en una habitación bloqueada avisa las noches y el motivo, sin HTML, y deja seguir; entra en 360 y 390 px con letra grande", async () => {
+    const a = acciones();
+    const antes = document.documentElement.style.fontSize;
+    await render(
+      pantalla(TODAS, a, {
+        ...DATOS,
+        habitaciones: [
+          habitacion({
+            bloqueosAlEntrar: [
+              { desde: "2026-12-12", hasta: "2026-12-14", motivo: "Pintura <b>fresca</b>." },
+              { desde: "2026-12-14", hasta: "2026-12-15", motivo: "" },
+            ],
+          }),
+        ],
+      }),
+    );
+    await userEvent.click(tarjeta("101").getByRole("button", { name: "Registrar entrada" }));
+    const ventana = page.getByRole("dialog");
+    await expect
+      .element(
+        ventana.getByText(
+          "La habitación está bloqueada del 12/12/2026 al 14/12/2026: Pintura <b>fresca</b>.",
+        ),
+      )
+      .toBeVisible();
+    await expect
+      .element(ventana.getByText("La habitación está bloqueada del 14/12/2026 al 15/12/2026."))
+      .toBeVisible();
+    try {
+      document.documentElement.style.fontSize = "28px";
+      for (const ancho of [360, 390]) {
+        await page.viewport(ancho, 1800);
+        const caja = ventana.element() as HTMLElement;
+        expect(caja.scrollWidth, String(ancho)).toBeLessThanOrEqual(caja.clientWidth);
+        await expect
+          .element(ventana.getByRole("button", { name: "Registrar entrada" }))
+          .toBeVisible();
+      }
+      expect(await violacionesDeAccesibilidad()).toEqual([]);
+    } finally {
+      document.documentElement.style.fontSize = antes;
+      await page.viewport(1280, 800);
+    }
+    await new Promise((listo) => setTimeout(listo, ESPERA_ANTES_DE_CONFIRMAR_MS + 100));
+    await userEvent.dblClick(ventana.getByRole("button", { name: "Registrar entrada" }));
+    await vi.waitFor(() => expect(a.entrada).toHaveBeenCalledTimes(1));
+  });
+
   it("«Deshacer» abre su ventana con el motivo, que se puede dejar vacío, y manda lo escrito", async () => {
     const a = acciones();
     await render(pantalla(TODAS, a));
@@ -238,18 +287,15 @@ describe("PantallaDeLaReserva", () => {
     "RESERVAS_DESHACER_CON_FACTURA",
     "RESERVAS_DESHACER_CON_COBRO",
     "RESERVAS_DESHACER_CON_CARGADOS",
-  ] as const)(
-    "el rechazo %s también lleva a la cuenta",
-    async (codigo) => {
-      const a = acciones({ error: errorDeCodigo(codigo) });
-      await render(pantalla({ ...TODAS, verCuenta: true }, a));
-      await userEvent.click(tarjeta("201").getByRole("button", { name: "Deshacer" }));
-      const ventana = page.getByRole("dialog");
-      await new Promise((listo) => setTimeout(listo, ESPERA_ANTES_DE_CONFIRMAR_MS + 100));
-      await userEvent.click(ventana.getByRole("button", { name: "Deshacer" }));
-      await expect.element(ventana.getByRole("link", { name: "Ver cuenta" })).toBeVisible();
-    },
-  );
+  ] as const)("el rechazo %s también lleva a la cuenta", async (codigo) => {
+    const a = acciones({ error: errorDeCodigo(codigo) });
+    await render(pantalla({ ...TODAS, verCuenta: true }, a));
+    await userEvent.click(tarjeta("201").getByRole("button", { name: "Deshacer" }));
+    const ventana = page.getByRole("dialog");
+    await new Promise((listo) => setTimeout(listo, ESPERA_ANTES_DE_CONFIRMAR_MS + 100));
+    await userEvent.click(ventana.getByRole("button", { name: "Deshacer" }));
+    await expect.element(ventana.getByRole("link", { name: "Ver cuenta" })).toBeVisible();
+  });
 
   it("avisa las noches sin precio junto a «Registrar salida» y no la traba: un doble toque manda una sola", async () => {
     const a = acciones();

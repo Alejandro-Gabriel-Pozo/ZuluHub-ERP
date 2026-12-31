@@ -10,6 +10,14 @@ const DELEGADO: FuenteDeTexto = {
 };
 
 export const TEXTOS_DE_LA_FICHA_DE_DESHACER = {
+  "reservas.reserva.aviso_de_bloqueo": {
+    usos: ["aviso al registrar la entrada en una habitación bloqueada"],
+    fuente: DELEGADO,
+  },
+  "reservas.reserva.aviso_de_bloqueo_sin_motivo": {
+    usos: ["el mismo aviso, con un bloqueo sin motivo"],
+    fuente: DELEGADO,
+  },
   "reservas.reserva.preguntar_entrada": {
     usos: ["pregunta antes de registrar la entrada"],
     fuente: DELEGADO,

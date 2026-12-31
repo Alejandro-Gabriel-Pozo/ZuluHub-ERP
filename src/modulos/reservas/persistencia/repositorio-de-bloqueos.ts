@@ -38,6 +38,8 @@ export type AltaDeOcupacion = Readonly<{
   creadaEn: Date;
 }>;
 
+export type NochesBloqueadas = Readonly<{ desde: string; hasta: string; motivo: string }>;
+
 export type BloqueoDeLaLista = Bloqueo &
   Readonly<{
     /** El nombre de la habitación bloqueada. */
@@ -67,6 +69,13 @@ export interface RepositorioDeBloqueos {
   ): Promise<Bloqueo | null>;
   /** Pasa a liberadas todas las ocupaciones vigentes del bloqueo; devuelve cuántas. */
   liberarOcupaciones(empresa: EmpresaId, bloqueoId: string, en: Date): Promise<number>;
+  /** Lo bloqueado de esa habitación dentro de `[desde, hasta)`, recortado a ese rango y por fecha, con el motivo de cada bloqueo. */
+  sobreLasNoches(
+    empresa: EmpresaId,
+    habitacionId: string,
+    desde: string,
+    hasta: string,
+  ): Promise<readonly NochesBloqueadas[]>;
   /** Los bloqueos de las sucursales dadas (`null` = todas), con el nombre de la habitación. Vigentes (sin levantar y con noches por delante a `hoy`) y, si se piden, los levantados. */
   listar(
     empresa: EmpresaId,
@@ -184,6 +193,17 @@ export function crearRepositorioDeBloqueos(db: Kysely<ReservasDb>): RepositorioD
         .returning("id")
         .execute();
       return filas.length;
+    },
+    async sobreLasNoches(empresa, habitacionId, desde, hasta) {
+      const r = await sql<NochesBloqueadas>`
+        SELECT greatest(lower(o.noches), ${desde}::date)::text AS desde, least(upper(o.noches), ${hasta}::date)::text AS hasta, b.motivo AS motivo
+          FROM ocupacion_de_agenda o
+          JOIN bloqueo b ON b.id = o.bloqueo_id AND b.empresa_id = o.empresa_id
+         WHERE o.empresa_id = ${empresa} AND o.recurso_id = ${habitacionId} AND o.vigente
+           AND o.noches && daterange(${desde}::date, ${hasta}::date, '[)')
+         ORDER BY 1, b.id
+      `.execute(db);
+      return r.rows;
     },
     async listar(empresa, sucursales, incluirLevantados, hoy) {
       if (sucursales !== null && sucursales.length === 0) return [];

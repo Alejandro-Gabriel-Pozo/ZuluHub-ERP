@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
+import { Aviso } from "../../componentes/Aviso";
 import { Campo } from "../../componentes/Campo";
 import { Casilla } from "../../componentes/Casilla";
 import { EnlaceDeAccion } from "../../componentes/EnlaceDeAccion";
@@ -77,6 +78,11 @@ export function AccionesDeLaHabitacion({
             esperarAntesDeConfirmar
           >
             <p>{boton.pregunta}</p>
+            {boton.avisos?.map((aviso, i) => (
+              <Aviso key={i} tono="aviso">
+                {aviso}
+              </Aviso>
+            ))}
           </VentanaDeReservas>
         );
       })}

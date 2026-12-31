@@ -17,6 +17,14 @@ const conTitular = <const T extends string>(porDefecto: T) => ({
 });
 
 export const TEXTOS_DE_DESHACER = {
+  "reservas.reserva.aviso_de_bloqueo": {
+    ...t("La habitación está bloqueada del {desde} al {hasta}: {motivo}."),
+    marcadores: ["desde", "hasta", "motivo"],
+  },
+  "reservas.reserva.aviso_de_bloqueo_sin_motivo": {
+    ...t("La habitación está bloqueada del {desde} al {hasta}."),
+    marcadores: ["desde", "hasta"],
+  },
   "reservas.reserva.preguntar_entrada": conTitular("¿Registrar la entrada de {titular}?"),
   "reservas.reserva.preguntar_salida": conTitular("¿Registrar la salida de {titular}?"),
   "reservas.reserva.preguntar_no_show": conTitular("¿{titular} no se presentó?"),

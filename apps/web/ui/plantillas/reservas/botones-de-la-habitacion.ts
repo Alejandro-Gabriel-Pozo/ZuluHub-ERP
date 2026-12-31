@@ -2,9 +2,21 @@ import {
   texto,
   type DiccionarioResuelto,
 } from "../../../../../src/capacidades/vocabulario/vocabulario";
-import { puede, type OfertasDeLaPantalla } from "./modelo-de-reservas";
+import { fechaDeReservas, puede, type OfertasDeLaPantalla } from "./modelo-de-reservas";
 import { rutaDeLaCuenta } from "./rutas-de-reservas";
 import type { BotonDeLaHabitacion } from "./vista-de-la-reserva";
+
+/** «La habitación está bloqueada del 31/12/2026 al 02/01/2027: Pintura.» El motivo es texto del hotel: su punto final no se repite y sin él no van los dos puntos. */
+function avisoDeBloqueo(
+  b: Readonly<{ desde: string; hasta: string; motivo: string }>,
+  d: DiccionarioResuelto,
+): string {
+  const fechas = { desde: fechaDeReservas(b.desde), hasta: fechaDeReservas(b.hasta) };
+  const motivo = b.motivo.trim().replace(/\.+$/, "");
+  return motivo === ""
+    ? texto(d, "reservas.reserva.aviso_de_bloqueo_sin_motivo", fechas)
+    : texto(d, "reservas.reserva.aviso_de_bloqueo", { ...fechas, motivo });
+}
 
 /**
  * Qué botones de recepción ofrece cada habitación según su estado y el permiso de ESA acción (una ayuda: el servidor vuelve a decidir). Entrada, salida y «no vino» llevan su pregunta; lo
@@ -17,6 +29,7 @@ export function botonesDe(
     entrada: string;
     hoy: string;
     titular: string;
+    bloqueosAlEntrar?: readonly Readonly<{ desde: string; hasta: string; motivo: string }>[];
   }>,
   ofertas: Partial<OfertasDeLaPantalla>,
   d: DiccionarioResuelto,
@@ -62,6 +75,7 @@ export function botonesDe(
                 accion: "entrada",
                 texto: texto(d, "reservas.reserva.registrar_entrada"),
                 pregunta: pregunta("reservas.reserva.preguntar_entrada"),
+                avisos: e.bloqueosAlEntrar?.map((b) => avisoDeBloqueo(b, d)),
               } as const,
             ]
           : []),
