@@ -1,6 +1,7 @@
 import type { AltaDeFacturaDeRetencion } from "../persistencia/repositorio-de-facturas-de-retencion";
 import type { ContextoOperativo } from "../../../contexto/contexto";
-import { saldoDeLaEstadia } from "../dominio/precio-pactado";
+import { nochesSinPrecio, saldoDeLaEstadia } from "../dominio/precio-pactado";
+import type { FechaCivil } from "../../../primitivas/tiempo/fecha-civil";
 import { cargosPorFacturar } from "../dominio/cargos-por-facturar";
 import type { Cargo } from "../persistencia/repositorio-de-cuenta";
 import type { AltaDeFacturacionDeEstadia } from "../persistencia/repositorio-de-facturacion";
@@ -105,6 +106,21 @@ export function comprobantesDeLaEstadiaEnTx(
   estadiaId: string,
 ): Promise<readonly string[]> {
   return tx.facturacionDeEstadia.comprobantesDeLaEstadia(contexto.empresaId, estadiaId);
+}
+
+/** Las noches de la estadía sin precio cargado; ninguna en una cancelada o que no se presentó. */
+export async function nochesSinPrecioDeLaEstadiaEnTx(
+  tx: Pick<TxDeFacturacionDeEstadia, "renglonesPactados">,
+  contexto: ContextoOperativo,
+  estadia: Readonly<{ id: string; estado: string; entrada: string; salida: string }>,
+): Promise<readonly string[]> {
+  if (estadia.estado === "CANCELADA" || estadia.estado === "NO_SHOW") return [];
+  const renglones = await tx.renglonesPactados.vigentes(contexto.empresaId, estadia.id);
+  return nochesSinPrecio(
+    estadia.entrada as FechaCivil,
+    estadia.salida as FechaCivil,
+    renglones.map((r) => r.noche),
+  );
 }
 
 /** La facturación ya hecha con esa clave, o `null`. */
