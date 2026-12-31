@@ -43,11 +43,11 @@ beforeEach(() => {
   router.refresh.mockReset();
 });
 
-const formulario = () => (
+const formulario = (cancelar: () => Promise<Respuesta<unknown>> = () => Promise.resolve(BIEN)) => (
   <FormularioDeCierre
     conteo={CIEGO}
     cerrar={cerrar}
-    cancelarCierre={() => Promise.resolve(BIEN)}
+    cancelarCierre={cancelar}
     anotarConteo={() => Promise.resolve(BIEN)}
     confirmarConteo={confirmarConteo}
     puedeCerrar
@@ -122,6 +122,37 @@ describe("Contar a ciegas", () => {
     await expect.element(page.getByLabelText("$ 20.000", { exact: true })).toHaveValue("2");
     await expect.element(boton("Confirmar conteo")).toBeEnabled();
     expect(router.refresh).toHaveBeenCalled();
+  });
+
+  // Hallazgo de Diseño: al aparecer lo esperado los botones se corren; el segundo toque de un doble toque no puede caer en «Cancelar cierre» ni en «Volver».
+  it.each([360, 390])(
+    "en el celular (%i px), donde estaba «Confirmar conteo» no queda ningún botón que cancele ni cierre",
+    async (ancho) => {
+      await page.viewport(ancho, 844);
+      await render(<div style={{ padding: "0 16px" }}>{formulario()}</div>);
+      await contarTodo();
+      const confirmar = boton("Confirmar conteo").element() as HTMLElement;
+      confirmar.scrollIntoView({ block: "end" });
+      const antes = confirmar.getBoundingClientRect();
+      const x = antes.x + antes.width / 2;
+      const y = antes.y + antes.height / 2;
+      tocar(boton("Confirmar conteo"));
+      await expect.element(boton("Volver a contar")).toBeVisible();
+      await new Promise((listo) => setTimeout(listo, 100));
+      const debajoDelDedo = document.elementFromPoint(x, y)?.closest("button");
+      expect(debajoDelDedo?.textContent ?? null).toBeNull();
+    },
+  );
+
+  it("apenas confirmado, «Cancelar cierre» y «Volver» no toman el toque", async () => {
+    const cancelar = vi.fn(() => Promise.resolve(BIEN));
+    await render(formulario(cancelar));
+    await contarTodo();
+    tocar(boton("Confirmar conteo"));
+    await expect.element(boton("Volver a contar")).toBeVisible();
+    tocar(boton("Cancelar cierre"));
+    tocar(boton("Volver"));
+    expect(cancelar).not.toHaveBeenCalled();
   });
 
   it.each([360, 390])("en el celular (%i px) con letra de 28px no se ensancha", async (ancho) => {

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import type { Respuesta } from "../../../../../src/capacidades/experiencia/respuesta";
 import { texto } from "../../../../../src/capacidades/vocabulario/vocabulario";
 import { Aviso } from "../../componentes/Aviso";
@@ -91,6 +91,16 @@ export function FormularioDeCierre({
   });
   const vista = vistaDelConteo(ciego.visible);
   const { confirmado, porConfirmar } = ciego;
+  // Al aparecer lo esperado los botones se corren y el dedo puede quedar sobre «Cancelar cierre»: se lleva la vista a «Esperado», que además es lo que hay que leer.
+  const loEsperado = useRef<HTMLParagraphElement>(null);
+  useLayoutEffect(() => {
+    if (confirmado) loEsperado.current?.scrollIntoView({ block: "start" });
+  }, [confirmado]);
+  // La misma espera de «Cerrar caja»: el segundo toque de un doble toque tampoco cancela el cierre.
+  const cancelarElCierreDesdeLaPantalla = () => {
+    if (ciego.enEspera()) return;
+    cancelacion.enviarCon({});
+  };
   const [observacion, setObservacion] = useState("");
   const pedidoDeSalida = armarElPedidoDeCancelacion(
     conteo.sesionId,
@@ -174,9 +184,7 @@ export function FormularioDeCierre({
         !cancelacion.ocupado
       }
       textoDeCancelar={texto({}, "caja.sesion.cancelar_cierre")}
-      alCancelar={() => {
-        cancelacion.enviarCon({});
-      }}
+      alCancelar={cancelarElCierreDesdeLaPantalla}
       cancelarApagado={!puedeCancelarCierre}
       ocupado={ocupado}
       enCurso={principal.envio.enCurso || cancelacion.envio.enCurso}
@@ -197,13 +205,7 @@ export function FormularioDeCierre({
         {/* Volver cancela el cierre para poder seguir cobrando (dueño, DEC-CAJ-176); quien no puede cancelarlo (lo empezó otra persona) solo vuelve. */}
         <Boton
           variante="secundaria"
-          alTocar={
-            puedeCancelarCierre
-              ? () => {
-                  cancelacion.enviarCon({});
-                }
-              : alVolver
-          }
+          alTocar={puedeCancelarCierre ? cancelarElCierreDesdeLaPantalla : alVolver}
           enviando={ocupado}
         >
           {texto({}, "fiscal.pantalla.anular_volver")}
@@ -212,7 +214,7 @@ export function FormularioDeCierre({
       <fieldset className={estilos["tarjeta"]} disabled={fijo}>
         <legend className={estilos["leyenda"]}>{texto({}, "caja.medios.tipo.efectivo")}</legend>
         {porConfirmar ? null : (
-          <p className={estilos["fila"]}>
+          <p ref={loEsperado} className={estilos["fila"]}>
             <span className={estilos["suave"]}>{texto({}, "caja.arqueo.esperado")}</span>
             <span>{vista.efectivo.esperadoParaMostrar}</span>
           </p>

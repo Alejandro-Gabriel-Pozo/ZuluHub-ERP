@@ -465,11 +465,28 @@ describe.skipIf(base === null)("recorrido: la caja lista sin ayuda", () => {
     await pagina.getByLabel("$ 1.000", { exact: true }).fill("1");
     for (const contado of await pagina.getByLabel("Contado").all()) await contado.fill("0");
     await sinViolacionesDeAxe();
-    await pagina.getByRole("button", { name: "Confirmar conteo" }).dblclick();
-    await pagina.getByRole("button", { name: "Volver a contar" }).waitFor({ timeout: 30_000 });
-    await pagina.getByText("Esperado").first().waitFor();
-    expect(await declarados()).toBe(1);
-    expect(await cerradas()).toBe(antes);
+    // En el celular los botones se corren al aparecer lo esperado: el segundo toque, en el mismo lugar, no puede cancelar el cierre (390 y 360 de ancho).
+    for (const [vez, ancho] of [390, 360].entries()) {
+      await pagina.setViewportSize({ width: ancho, height: 844 });
+      if (vez > 0) await pagina.getByRole("button", { name: "Volver a contar" }).click();
+      const confirmar = pagina.getByRole("button", { name: "Confirmar conteo" });
+      await confirmar.scrollIntoViewIfNeeded();
+      const caja = await confirmar.boundingBox();
+      if (caja === null) throw new Error("no se ve «Confirmar conteo»");
+      const [x, y] = [caja.x + caja.width / 2, caja.y + caja.height / 2];
+      await pagina.mouse.click(x, y);
+      await pagina.waitForTimeout(150);
+      await pagina.mouse.click(x, y);
+      await pagina.getByRole("button", { name: "Volver a contar" }).waitFor({ timeout: 30_000 });
+      await pagina.waitForTimeout(700);
+      await pagina.mouse.click(x, y);
+      await pagina.waitForLoadState("networkidle");
+      await pagina.getByText("Esperado").first().waitFor();
+      expect(await contar("sesion_caja", "and estado = 'EN_CIERRE'")).toBe(1);
+      expect(await declarados()).toBe(vez + 1);
+      expect(await cerradas()).toBe(antes);
+    }
+    await pagina.setViewportSize({ width: 1280, height: 720 });
 
     // Pasada la espera que descarta el doble toque.
     await pagina.waitForTimeout(700);
