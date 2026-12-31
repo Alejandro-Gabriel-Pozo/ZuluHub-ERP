@@ -122,8 +122,17 @@ export function armarDeclararPagoACuenta(dependencias: DependenciasDeCompras) {
             empresaId,
             entrada.proveedorId,
             "PROVEEDOR",
+            // A un proveedor desactivado se le paga lo que se le debe (DEC-COM-281); lo que quede a favor se rechaza más abajo.
+            { admiteDeBaja: true },
           );
           if (!proveedor.ok) return err("PROVEEDOR_NO_ENCONTRADO");
+          // Desactivado: solo sin saldo a favor (un adelanto nuevo necesita el aviso, que todavía no existe).
+          const activo = await directorio.parteParaOperacion(
+            tx,
+            empresaId,
+            entrada.proveedorId,
+            "PROVEEDOR",
+          );
           // Qué comprobantes bloquear: los pedidos o, con «lo más antiguo», los que tienen algo abierto en el libro (lectura sin bloqueo; lo pendiente que cuenta se vuelve a leer bajo bloqueo).
           let candidatos: readonly string[];
           if (imputaciones !== null) {
@@ -193,6 +202,7 @@ export function armarDeclararPagoACuenta(dependencias: DependenciasDeCompras) {
             sucursalIds: [],
             porcentajes: null,
             accion: "PAGO_A_CUENTA_DECLARADO",
+            soloLoQueSeDebe: !activo.ok,
           });
         },
       ),
