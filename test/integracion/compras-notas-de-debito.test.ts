@@ -531,4 +531,27 @@ describe.skipIf(base === null)("compras: notas de débito del proveedor", () => 
       expect(await saldo(m)).toBe("1460.00");
     }
   });
+
+  it("una nota de débito pagada A CUENTA se puede anular: lo pagado deja de imputarse y la deuda de la factura queda bien", async () => {
+    const m = await armar();
+    const nota = valorDe(await cargarND(m, "500.00")).comprobanteId;
+    valorDe(
+      await c.casos.declararPagoACuenta(m.e.gerente, {
+        clave: nuevoId(),
+        proveedorId: m.proveedor,
+        fechaDePago: "2026-10-11",
+        medios: [{ medio: "TRANSFERENCIA", importe: "500.00" }],
+        imputaciones: [{ comprobanteId: nota, importe: "500.00" }],
+      } as never),
+    );
+    expect(await saldo(m)).toBe("1210.00");
+    valorDe(await anularND(m, nota));
+    // Se debe la factura (1210) menos lo ya entregado (500), que queda a favor sin imputar.
+    expect(await saldo(m)).toBe("710.00");
+    const [imputado] = await c.filas<{ s: string }>(
+      "select coalesce(sum(importe), 0)::text as s from imputacion_de_saldo where empresa_id = $1",
+      [m.e.empresa],
+    );
+    expect(Number(imputado?.s)).toBe(0);
+  });
 });
