@@ -35,6 +35,7 @@ const SIN: OfertasDeLaPantalla = {
   cancelarEstadia: false,
   editarEstadia: false,
   crearCliente: false,
+  verClientes: false,
   editarCliente: false,
   verCuenta: false,
   reprogramarEstadia: false,

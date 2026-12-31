@@ -665,6 +665,7 @@ describe.skipIf(base === null)("reservas: tipos de habitación", () => {
       "devolucion_de_cobro_de_reserva",
       "resolucion_de_sena",
       "anulacion_de_resolucion_de_sena",
+      "factura_de_retencion",
       "politica_de_cancelacion",
       "tramo_de_cancelacion",
       "tipo_de_habitacion_de_empresa",
@@ -807,6 +808,14 @@ describe.skipIf(base === null)("reservas: tipos de habitación", () => {
       "factura_de_sena_de_un_pago",
       "sena_descontada_de_un_pago",
       "devolucion_de_cobro_de_reserva_de_un_pago",
+      // 0323: la factura de la penalidad retenida.
+      "factura_de_retencion_aislamiento",
+      "factura_de_retencion_persona_del_contexto",
+      "factura_de_retencion_de_una_vigente",
+      "factura_de_retencion_sena_facturada",
+      "factura_de_retencion_de_su_importe",
+      "anulacion_de_resolucion_de_sena_facturada",
+      "factura_de_sena_con_retencion_facturada",
       // 0313: la política de cancelación.
       "politica_de_cancelacion_persona_del_contexto",
       "politica_de_cancelacion_momento",

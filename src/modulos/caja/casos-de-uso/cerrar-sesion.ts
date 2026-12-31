@@ -19,9 +19,14 @@ import {
   type ErrorDeArqueo,
   type TotalDeclarado,
 } from "../dominio/arqueo";
+import { conteoComparable } from "../dominio/conteo-ciego";
 import { sumarImportes } from "../dominio/importes";
 import {
-  cargarSesion,
+  conteoCiegoEncendido,
+  declaradosDelCierre,
+} from "../persistencia/lectura-del-conteo-ciego";
+import {
+  cargarSesionBloqueada,
   dejarConstancia,
   prepararCaso,
   REINTENTOS_EN_LA_SESION_DE_CAJA,
@@ -65,6 +70,8 @@ type ErrorPropio =
   | "SESION_CERRADA"
   | "CONFORME_NO_ADMITIDO_EN_EFECTIVO"
   | "FALTA_EXPLICAR_LA_DIFERENCIA"
+  | "FALTA_CONFIRMAR_EL_CONTEO"
+  | "CONTEO_CAMBIO"
   | ErrorDeArqueo;
 
 export type ErrorAlCerrarSesion =
@@ -82,7 +89,7 @@ const jsonONulo = (importe: Importe | null): ImporteJson | null =>
   importe === null ? null : importeAJson(importe);
 
 /** Lo mismo para una línea recién calculada que para una guardada: lo que ve quien cierra. */
-function lineaDeSalida(
+export function lineaDeSalida(
   l: Readonly<{
     medioDePagoId: string;
     cuentaDeCobroId: string | null;
@@ -135,7 +142,7 @@ export function armarCerrarSesion({ transacciones, reglas }: DependenciasDeCaja)
       > => {
         const previo = await prepararCaso(tx, contexto, reglas, DECLARACIONES.cerrarSesion.accion);
         if (!previo.ok) return previo;
-        const sesion = await cargarSesion(tx, contexto, entrada.sesionId);
+        const sesion = await cargarSesionBloqueada(tx, contexto, entrada.sesionId);
         if (!sesion.ok) return sesion;
         // Cerrar la caja que abrió OTRA persona pide su permiso (dueño, 29/12/2026, DEC-CAJ-173).
         if (sesion.valor.abiertaPor !== previo.valor.persona) {
@@ -147,18 +154,20 @@ export function armarCerrarSesion({ transacciones, reglas }: DependenciasDeCaja)
 
         const efectivo = await tx.mediosDePago.obtenerEfectivo(empresaId);
         if (efectivo === null) throw new Error("invariante rota: una sesión sin medio efectivo");
+        const estado = sesion.valor.estado;
+        // Conteo ciego: no vale aceptar sin contar, y hay que haber confirmado lo mismo que se cierra. Una sesión ya cerrada se compara con lo guardado, sin mirar el interruptor.
+        const ciego = estado !== "CERRADA" && (await conteoCiegoEncendido(tx, empresaId));
         const decision = decidirArqueo({
           efectivoId: efectivo.id,
           movimientos: await tx.movimientos.paraSumar(empresaId, sesion.valor.id),
           conteo: entrada.conteo,
           otros: entrada.otros,
-          conformeGeneral: entrada.conformeGeneral,
+          conformeGeneral: !ciego && entrada.conformeGeneral,
           observacion: entrada.observacion,
           cierraPor: previo.valor.persona,
           cierraEn: ahora,
         });
 
-        const estado = sesion.valor.estado;
         if (estado === "CERRADA") {
           const guardado = await tx.arqueos.deLaSesion(empresaId, sesion.valor.id);
           if (!decision.ok || !repiteElCierre(guardado, decision.valor)) {
@@ -169,7 +178,15 @@ export function armarCerrarSesion({ transacciones, reglas }: DependenciasDeCaja)
             yaEstabaCerrada: true,
           });
         }
+        const declarados = ciego ? await declaradosDelCierre(tx, empresaId, sesion.valor) : null;
+        if (declarados !== null && declarados.length === 0) return err("FALTA_CONFIRMAR_EL_CONTEO");
         if (!decision.ok) return decision;
+        if (
+          declarados !== null &&
+          declarados.at(-1)?.contado !== JSON.stringify(conteoComparable(decision.valor))
+        ) {
+          return err("CONTEO_CAMBIO");
+        }
         const { lineas, billetes, observacion } = decision.valor;
         const conDiferencia = hayDiferenciaDeArqueo(lineas);
         // Con diferencia se pide decir por qué («No sé de dónde sale» vale: no impide cerrar; dueño, 29/12/2026, DEC-CAJ-170). Va acá y no en el dominio: repetir un cierre ya guardado no la pide.

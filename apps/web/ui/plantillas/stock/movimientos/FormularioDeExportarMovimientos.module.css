@@ -1,0 +1,21 @@
+.panel {
+  min-width: 0;
+  margin-block-end: var(--espacio-4);
+}
+
+/* «Exportar»: un objetivo de 48 px que se lee como botón y abre las fechas de la descarga. */
+.resumen {
+  display: flex;
+  align-items: center;
+  min-height: var(--objetivo-minimo);
+  padding: var(--espacio-2) var(--espacio-4);
+  border: var(--borde-grosor-fuerte) solid var(--color-borde);
+  border-radius: var(--radio-base);
+  background: var(--color-fondo);
+  font-weight: var(--tipo-peso-fuerte);
+  cursor: pointer;
+}
+
+.panel[open] .resumen {
+  margin-block-end: var(--espacio-3);
+}

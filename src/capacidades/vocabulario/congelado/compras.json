@@ -1979,6 +1979,123 @@
       "decision": "DEC-PAN-122"
     }
   },
+  "compras.error.devolucion_con_nota": {
+    "porDefecto": "Primero anulá la nota de crédito que la cubre.",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "src/composicion/errores-de-compras.ts",
+        "nombre": "traducirErrorDeCompras"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-301"
+    }
+  },
+  "compras.devolucion_proveedor.ver_la_nota": {
+    "porDefecto": "Ver la nota",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/devoluciones/textos-de-devoluciones.ts",
+        "nombre": "textosDeDevoluciones"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-301"
+    }
+  },
+  "compras.notas.ver_el_pago": {
+    "porDefecto": "Ver el pago",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/notas/textos-de-notas.ts",
+        "nombre": "textosDeNotas"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-301"
+    }
+  },
+  "compras.pagos.devolver_elegir_caja": {
+    "porDefecto": "La caja de ese pago ya cerró. Elegí en qué caja abierta entran los {importe} en efectivo.",
+    "marcadores": ["importe"],
+    "largoMaximo": 160,
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/textos-de-compras.ts",
+        "nombre": "textosDeCompras"
+      },
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/cuenta/textos-de-cuenta.ts",
+        "nombre": "textosDeCuenta"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-300"
+    }
+  },
+  "compras.pagos.devolver_sin_cajas": {
+    "porDefecto": "La caja de ese pago ya cerró. Abrí una caja en {sucursal}, o pedíselo a quien pueda, y volvé a anular.",
+    "marcadores": ["sucursal"],
+    "largoMaximo": 200,
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/textos-de-compras.ts",
+        "nombre": "textosDeCompras"
+      },
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/cuenta/textos-de-cuenta.ts",
+        "nombre": "textosDeCuenta"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-300"
+    }
+  },
+  "compras.pagos.devolver_otra_caja": {
+    "porDefecto": "La caja que elegiste ya no está abierta. Elegí otra para los {importe} en efectivo.",
+    "marcadores": ["importe"],
+    "largoMaximo": 160,
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/textos-de-compras.ts",
+        "nombre": "textosDeCompras"
+      },
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/cuenta/textos-de-cuenta.ts",
+        "nombre": "textosDeCuenta"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-300"
+    }
+  },
+  "compras.pagos.caja_donde_entra": {
+    "porDefecto": "Caja donde entra la plata",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/textos-de-compras.ts",
+        "nombre": "textosDeCompras"
+      },
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/cuenta/textos-de-cuenta.ts",
+        "nombre": "textosDeCuenta"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-300"
+    }
+  },
   "compras.adjuntos.titulo": {
     "porDefecto": "Adjuntos",
     "usos": [

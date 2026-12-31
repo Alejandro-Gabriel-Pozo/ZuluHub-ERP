@@ -68,6 +68,8 @@ describe("catálogo de orígenes", () => {
       // La factura de una seña cobrada (0303) y su reemisión tras un rechazo.
       "SENA_DE_ESTADIA",
       "REEMISION_DE_SENA_DE_ESTADIA",
+      // La factura de la penalidad retenida de una seña (0323).
+      "RETENCION_DE_SENA",
     ]);
   });
 

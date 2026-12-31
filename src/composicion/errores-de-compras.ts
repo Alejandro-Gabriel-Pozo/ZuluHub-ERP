@@ -107,6 +107,7 @@ const CODIGO_DE_ERROR_PROPIO: Readonly<Record<ErrorPropio, CodigoDeCompras | Cod
   DEVOLUCION_EXCEDE_LO_RECIBIDO: "COMPRAS_ACCION_NO_PERMITIDA",
   DEVOLUCION_NO_ENCONTRADA: "COMPRAS_ACCION_NO_PERMITIDA",
   DEVOLUCION_YA_CUBIERTA: "COMPRAS_ACCION_NO_PERMITIDA",
+  DEVOLUCION_CUBIERTA_POR_NOTA: "COMPRAS_DEVOLUCION_CON_NOTA",
   DIFERENCIA_ANULADA: "COMPRAS_ACCION_NO_PERMITIDA",
   DIFERENCIA_NO_ENCONTRADA: "COMPRAS_ACCION_NO_PERMITIDA",
   DIFERENCIA_YA_RESUELTA: "COMPRAS_ACCION_NO_PERMITIDA",
@@ -308,6 +309,10 @@ export function traducirErrorDeCompras(error: unknown): unknown {
         codigo: "COMPRAS_FECHA_ANTERIOR_A_LOS_DATOS_FISCALES" satisfies CodigoDeCompras,
         parametros: { fecha: (error as { fecha?: unknown }).fecha },
       };
+    }
+    if (nombre === "DEVOLUCION_EN_CAJA") {
+      // El código público es el del motivo; la sucursal y el importe los usa la hoja por otro lado.
+      return traducirErrorDeCompras((error as { porque?: unknown }).porque);
     }
     if (nombre === "OTRO_PAGO_REGISTRADO") {
       return {

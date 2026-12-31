@@ -14,6 +14,7 @@ import {
 } from "./entradas-de-facturacion";
 import { traducirErrorFiscal } from "./errores-fiscales";
 import type { DependenciasDeFacturaDeEstadia } from "./factura-de-estadia";
+import { emitirFacturaDeRetencion, verRetencionPorFacturar } from "./factura-de-retencion";
 import { emitirFacturaDeSena, verSenaPorFacturar, type SenaPorFacturar } from "./factura-de-sena";
 
 /**
@@ -25,10 +26,16 @@ export type DependenciasDeFacturaDeSenaWeb = Readonly<{
   respuesta: DependenciasDeRespuesta;
 }>;
 
-const formaDeVer = z.object({ estadiaId: identificador, cobroId: identificador });
+// Con `resolucionId` se factura lo retenido de esa seña; sin él, la seña entera.
+const formaDeVer = z.object({
+  estadiaId: identificador,
+  cobroId: identificador,
+  resolucionId: identificador.optional(),
+});
 const formaDeEmitir = z.object({
   estadiaId: identificador,
   cobroId: identificador,
+  resolucionId: identificador.optional(),
   puntoDeVentaId: identificador,
   /** Un uuid por intento de la pantalla (idempotencia). */
   clave: identificador,
@@ -39,7 +46,12 @@ const formaDeEmitir = z.object({
 
 const conError = (error: unknown): unknown => {
   // La facturó otra persona, o el cobro se anuló o devolvió: los datos que se veían ya no valen (la pantalla dice cuál y ofrece volver).
-  if (error === "SENA_YA_FACTURADA" || error === "COBRO_NO_ENCONTRADO") {
+  if (
+    error === "SENA_YA_FACTURADA" ||
+    error === "COBRO_NO_ENCONTRADO" ||
+    error === "RETENCION_YA_FACTURADA" ||
+    error === "RETENCION_NO_ENCONTRADA"
+  ) {
     return { codigo: "FISCAL_VERSION_DESACTUALIZADA" };
   }
   if (error === "SENA_DE_RESERVA_CANCELADA") {
@@ -63,7 +75,15 @@ export function verSenaAFacturar(
     crudo,
     (c) => leer(formaDeVer, c),
     async (entrada): Promise<Resultado<SenaPorFacturar, unknown>> => {
-      const r = await verSenaPorFacturar(d.factura(), contexto, { ...entrada, sucursalId });
+      const { resolucionId, ...sena } = entrada;
+      const r =
+        resolucionId === undefined
+          ? await verSenaPorFacturar(d.factura(), contexto, { ...sena, sucursalId })
+          : await verRetencionPorFacturar(d.factura(), contexto, {
+              estadiaId: sena.estadiaId,
+              resolucionId,
+              sucursalId,
+            });
       return r.ok ? r : err(conError(r.error));
     },
     (v) => v,
@@ -92,16 +112,22 @@ export function emitirDesdeSena(
         : err({ codigo: "FISCAL_DATOS_INVALIDOS", campo: "receptor" });
     },
     async (e) => {
-      const r = await emitirFacturaDeSena(d.factura(), contexto, {
+      const comun = {
         facturacionId: e.clave,
         estadiaId: e.estadiaId,
         sucursalId,
-        cobroId: e.cobroId,
         puntoDeVentaId: e.puntoDeVentaId,
         receptor: e.receptor,
         condicionDeVenta: e.condicionDeVenta,
         alicuota: e.alicuota ?? null,
-      });
+      };
+      const r =
+        e.resolucionId === undefined
+          ? await emitirFacturaDeSena(d.factura(), contexto, { ...comun, cobroId: e.cobroId })
+          : await emitirFacturaDeRetencion(d.factura(), contexto, {
+              ...comun,
+              resolucionId: e.resolucionId,
+            });
       return r.ok ? r : err(conError(r.error));
     },
     (s) => ({ comprobanteId: s.comprobanteId, yaExistia: s.yaExistia }),

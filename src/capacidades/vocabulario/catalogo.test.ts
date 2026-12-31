@@ -402,7 +402,7 @@ describe("el catálogo de textos: lo que tiene que traer hoy", () => {
           .map((c) => [c, CATALOGO_DE_TEXTOS[c].porDefecto]),
       );
     // 32 de directorio.html (09/11/2026) y 15 de «Anonimizar» (DEC-CLI-001, 06/12/2026).
-    expect(Object.keys(de("clientes"))).toHaveLength(47);
+    expect(Object.keys(de("clientes"))).toHaveLength(48); // 47 aprobados y el aviso del país (DEC-RES-168, SUPUESTO).
     // Los 3 de «Respuestas a los pedidos de pago» (DEC-COM-206 y DEC-COM-213).
     // Los buscadores (#1120), la caja cerrada (DEC-COM-216), los 2 de «Nota de crédito pendiente» (DEC-COM-222) y los 2 avisos al cargar la factura (DEC-COM-220).
     // Los 4 de «Pedidos de pago» (DEC-COM-223).
@@ -420,7 +420,7 @@ describe("el catálogo de textos: lo que tiene que traer hoy", () => {
     // La planilla que pasa el tope (DEC-COM-299).
     // El ajuste de saldo con un reintegro vigente (DEC-COM-297).
     // «Repartir por» y «Neto a repartir» del gasto en rubros (DEC-COM-296) y el aviso del rubro en cero.
-    expect(Object.keys(de("compras"))).toHaveLength(504);
+    expect(Object.keys(de("compras"))).toHaveLength(511);
     expect(de("clientes")).toMatchObject({
       "clientes.lista.clientes_y_proveedores": "Clientes y proveedores",
       "clientes.error.cuit_invalido": "El CUIT no es válido",
@@ -518,6 +518,9 @@ describe("el catálogo de textos: lo que tiene que traer hoy", () => {
           .map((c) => [c, CATALOGO_DE_TEXTOS[c].porDefecto]),
       ),
     ).toEqual({
+      "stock.error.exportacion_demasiado_grande":
+        "Hay demasiadas filas para un solo archivo: elegí un período más corto.",
+      "stock.error.exportacion_periodo_largo": "El período puede tener hasta 12 meses.",
       "stock.pantalla.stock": "Stock",
       "stock.pantalla.existencias": "Existencias",
       "stock.pantalla.movimientos": "Movimientos",

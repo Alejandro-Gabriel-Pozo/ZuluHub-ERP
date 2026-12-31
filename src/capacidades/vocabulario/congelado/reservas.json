@@ -1090,6 +1090,32 @@
       "decision": "DEC-RES-134"
     }
   },
+  "reservas.reserva.pasaporte_sin_ficha": {
+    "porDefecto": "Con pasaporte la ficha no se crea sola. Si ya es cliente, usá «Vincular cliente» en la habitación; si no, crealo con el país.",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-166"
+    },
+    "largoMaximo": 170
+  },
+  "reservas.reserva.pasaporte_sin_permiso_de_crear": {
+    "porDefecto": "Con pasaporte la ficha no se crea sola. Si ya es cliente, vinculalo en la habitación; si no, pedíselo a alguien con el permiso «{permiso}».",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-166"
+    },
+    "marcadores": ["permiso"],
+    "largoMaximo": 170
+  },
+  "reservas.reserva.pasaporte_sin_permiso_de_editar": {
+    "porDefecto": "Con pasaporte la ficha no se crea sola. Pedíselo a alguien con el permiso «{permiso}».",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-166"
+    },
+    "marcadores": ["permiso"],
+    "largoMaximo": 170
+  },
   "reservas.reserva.ficha_desactivada": {
     "porDefecto": "Esta persona ya tiene una ficha desactivada. Pedile a quien administra los clientes que la active.",
     "usos": ["DE_FICHA"],
@@ -1946,6 +1972,13 @@
       "decision": "DEC-RES-154"
     },
     "largoMaximo": 120
+  },
+  "reservas.error.penalidad_facturada": {
+    "porDefecto": "La penalidad ya está facturada: antes va la nota de crédito de esa factura, o pedísela a quien pueda emitir comprobantes.",
+    "largoMaximo": 160,
+    "fuente": {
+      "decision": "DEC-RES-158"
+    }
   },
   "reservas.error.senas_apagadas": {
     "porDefecto": "El cobro de señas está apagado: se puede cobrar al salir, o pedile a quien tenga el permiso «Encender o apagar el cobro de señas» que lo encienda en Cuenta → Configuración.",

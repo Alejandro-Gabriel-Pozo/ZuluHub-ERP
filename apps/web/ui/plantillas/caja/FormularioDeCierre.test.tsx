@@ -38,6 +38,7 @@ const formulario = (
     cerrar={cerrar}
     cancelarCierre={cancelarCierre}
     anotarConteo={() => Promise.resolve({ ok: true, dato: null })}
+    confirmarConteo={() => Promise.resolve({ ok: true, dato: null })}
     puedeCerrar={cambios.puedeCerrar ?? true}
     puedeCancelarCierre={cambios.puedeCancelarCierre ?? true}
     largoMaximoDeLaObservacion={30}

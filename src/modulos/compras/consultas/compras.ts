@@ -9,6 +9,12 @@ import type { PaginaDeCompras, CompraDeLista, FichaDeCompra } from "../casos-de-
 
 export type { EntradaDeListarCompras, PaginaDeCompras, CompraDeLista, FichaDeCompra };
 
+/** Lo que pide la ficha de una compra: la lectura y quien ofrece llevar a ella usan esta misma lista. */
+export const ACCIONES_DE_LA_FICHA_DE_COMPRA = [
+  "recepciones.ver",
+  "comprobantes_de_proveedor.ver",
+] as const;
+
 export function armarConsultasDeCompras(leer: Lector) {
   return {
     /** Las compras de la empresa y del alcance de quien pide, de la más nueva a la más vieja, con su estado derivado, paginadas por cursor. */
@@ -27,7 +33,7 @@ export function armarConsultasDeCompras(leer: Lector) {
       contexto: Parameters<Lector>[0],
       entrada: Readonly<{ recepcionId: string }>,
     ): Promise<RDeConsulta<FichaDeCompra | null>> {
-      const r = await leer(contexto, ["recepciones.ver", "comprobantes_de_proveedor.ver"], (tx) =>
+      const r = await leer(contexto, ACCIONES_DE_LA_FICHA_DE_COMPRA, (tx) =>
         fichaDeCompraDentro(tx, contexto, entrada),
       );
       return r.ok ? r.valor : r;

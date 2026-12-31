@@ -110,7 +110,7 @@ describe.skipIf(base === null)("corregir el medio con la jornada abierta", () =>
   const resumen = async (x: Awaited<ReturnType<typeof escena>>) => {
     const r = await caja.consultas.resumenDeSesion(x.j.ctx(50), { sesionId: x.j.sesionId });
     if (!r.ok) throw new Error(`no hay resumen: ${JSON.stringify(r.error)}`);
-    return r.valor.lineas.map((l) => [l.medioTipo, l.esperado.monto]).sort();
+    return r.valor.lineas.map((l) => [l.medioTipo, l.esperado?.monto]).sort();
   };
 
   it("con correcciones hechas antes (en auditoría, caja cerrada), aplicar la 0267 no cambia ningún arqueo ni lo que muestra", async () => {

@@ -238,6 +238,15 @@ export const FICHA_DE_DIRECTORIO = {
     "clientes.error.falta_el_nombre": { usos: [USO_DEL_ERROR], fuente: MAQUETA_APROBADA },
     "clientes.error.cuit_invalido": { usos: [USO_DEL_ERROR], fuente: MAQUETA_APROBADA },
     "clientes.error.dni_invalido": { usos: [USO_DEL_ERROR], fuente: MAQUETA_APROBADA },
+    "clientes.error.pais_invalido": {
+      usos: [USO_DEL_ERROR],
+      fuente: {
+        decidio:
+          "SUPUESTO pendiente del OK del dueño (DEC-RES-168): sin país válido no se guarda el documento extranjero",
+        donde:
+          "todavía sin acta en Pedernal-docs; arquitectura/decisiones/registro/DEC-RES-168.json",
+      },
+    },
     "clientes.error.empresa_solo_cuit_o_extranjero": {
       usos: [USO_DEL_ERROR],
       fuente: MAQUETA_APROBADA,

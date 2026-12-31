@@ -5,6 +5,7 @@ import {
   anularElMovimientoDeCaja,
   anotarElConteoDeLaCaja,
   cancelarElCierreDeLaCaja,
+  confirmarElConteoDeLaCaja,
   cerrarLaCajaConElArqueo,
   iniciarElCierreDeLaCaja,
   registrarLaSalidaDeDineroDeCaja,
@@ -31,6 +32,10 @@ export async function cancelarCierreDeCajaAccion(entrada: unknown) {
 
 export async function anotarConteoDeCajaAccion(entrada: unknown) {
   return anotarElConteoDeLaCaja(entrada);
+}
+
+export async function confirmarConteoDeCajaAccion(entrada: unknown) {
+  return confirmarElConteoDeLaCaja(entrada);
 }
 
 export async function cerrarCajaAccion(entrada: unknown) {

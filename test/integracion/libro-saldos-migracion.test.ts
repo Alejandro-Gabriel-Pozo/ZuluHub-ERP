@@ -1456,6 +1456,8 @@ describe.skipIf(base === null)("migración 0092: libro de saldos (SQL directo)",
             f !== "0310_devolucion_de_cobro_de_reserva.sql" &&
             f !== "0311_pago_de_la_estadia.sql" &&
             f !== "0312_resolucion_de_sena.sql" &&
+            // 0323 (factura de la penalidad) cuelga de 0303 y de 0312.
+            f !== "0323_factura_de_retencion.sql" &&
             f !== "0313_politica_de_cancelacion.sql" &&
             f !== "0284_cuenta_de_parte_anonimizada.sql" &&
             // 0330 (candado de una factura por pedido) cuelga de 0207 y de 0281.

@@ -66,9 +66,17 @@ export function entradaDeDeclararPago(
   };
 }
 
-export type EntradaWebDeAnularPago = Readonly<{ pagoId: string; motivo: string }>;
+export type EntradaWebDeAnularPago = Readonly<{
+  pagoId: string;
+  motivo: string;
+  devolverEnCajaId?: string | undefined;
+}>;
 
-const FORMA_DE_ANULAR = z.strictObject({ pagoId: identificador, motivo: texto });
+const FORMA_DE_ANULAR = z.strictObject({
+  pagoId: identificador,
+  motivo: texto,
+  devolverEnCajaId: identificador.optional(),
+});
 
 export function entradaDeAnularPago(
   crudo: unknown,

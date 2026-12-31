@@ -13,6 +13,8 @@ export type PropsDeFormularioDeFiltros = Readonly<{
   clase?: string | undefined;
   /** El aspecto del botón de envío; sin decirlo, el primario. `secundaria` para las pantallas que ya tienen otra acción principal. */
   variante?: "primaria" | "secundaria";
+  /** El botón de envío apagado (p. ej. mientras falta un dato obligatorio). */
+  deshabilitado?: boolean;
   /** Los campos: cada uno con su `name`, su `dato` y su estado (los guarda quien usa el formulario). */
   children: ReactNode;
 }>;
@@ -28,6 +30,7 @@ export function FormularioDeFiltros({
   buscador = false,
   clase,
   variante = "primaria",
+  deshabilitado = false,
   children,
 }: PropsDeFormularioDeFiltros) {
   return (
@@ -39,7 +42,7 @@ export function FormularioDeFiltros({
     >
       {children}
       <div className={estilos["acciones"]}>
-        <Boton tipo="submit" variante={variante}>
+        <Boton tipo="submit" variante={variante} deshabilitado={deshabilitado}>
           {aplicar}
         </Boton>
       </div>

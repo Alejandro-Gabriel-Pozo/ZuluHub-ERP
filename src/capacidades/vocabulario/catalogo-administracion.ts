@@ -1,3 +1,4 @@
+import { TEXTOS_DE_PARA_REVISAR } from "./textos-de-para-revisar";
 import { TEXTOS_DE_ACCIONES_DE_ROLES } from "./textos-de-acciones-de-roles";
 import { TEXTOS_DE_ROLES } from "./textos-de-roles";
 import { TEXTOS_DE_SUCURSALES } from "./textos-de-sucursales";
@@ -10,4 +11,5 @@ export const TEXTOS_DE_ADMINISTRACION = {
   ...TEXTOS_DE_ACCIONES_DE_ROLES,
   ...TEXTOS_DE_ROLES,
   ...TEXTOS_DE_SUCURSALES,
+  ...TEXTOS_DE_PARA_REVISAR,
 } as const;

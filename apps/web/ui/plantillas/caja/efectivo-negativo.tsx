@@ -6,7 +6,14 @@ import { useEsperaTrasElAviso } from "../../patrones/useEsperaTrasElAviso";
 import { conImportesDeLaPantalla } from "../../patrones/importes-del-rechazo";
 import { Texto } from "../../primitivas/Texto";
 
-export const CODIGO_DE_AVISO_DE_EFECTIVO = "CAJA_EFECTIVO_NEGATIVO_AVISA" satisfies CodigoDeCaja;
+/** El aviso, con el importe o sin él (conteo ciego). */
+const CODIGOS_DE_AVISO_DE_EFECTIVO: ReadonlySet<string> = new Set([
+  "CAJA_EFECTIVO_NEGATIVO_AVISA",
+  "CAJA_EFECTIVO_NEGATIVO_A_CIEGAS",
+] satisfies CodigoDeCaja[]);
+
+export const esAvisoDeEfectivo = (codigo: string | undefined): boolean =>
+  CODIGOS_DE_AVISO_DE_EFECTIVO.has(codigo ?? "");
 
 export type AvisoDeEfectivoNegativo = Readonly<{
   /** El servidor avisó sobre lo que sigue escrito: los botones son «Corregir» y «Registrar igual», y el próximo envío confirma. */
@@ -31,7 +38,7 @@ export function useAvisoDeEfectivoNegativo(
 ): AvisoDeEfectivoNegativo {
   const actual = JSON.stringify(loEscrito);
   const [visto, setVisto] = useState<string | null>(null);
-  const esDelAviso = rechazo?.codigo === CODIGO_DE_AVISO_DE_EFECTIVO;
+  const esDelAviso = esAvisoDeEfectivo(rechazo?.codigo);
   const activo = esDelAviso && visto === actual;
   // Un doble toque o un Enter sostenido no confirma ni descarta lo que nadie llegó a leer (la misma espera de los demás avisos).
   const enEspera = useEsperaTrasElAviso(activo ? rechazo : null);

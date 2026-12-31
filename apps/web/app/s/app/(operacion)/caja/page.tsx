@@ -18,6 +18,7 @@ import {
 import {
   abrirCajaAccion,
   anotarConteoDeCajaAccion,
+  confirmarConteoDeCajaAccion,
   cancelarCierreDeCajaAccion,
   cerrarCajaAccion,
   iniciarCierreDeCajaAccion,
@@ -82,6 +83,7 @@ export default async function PaginaDeLaCaja() {
           iniciarCierre: iniciarCierreDeCajaAccion,
           cancelarCierre: cancelarCierreDeCajaAccion,
           cerrar: cerrarCajaAccion,
+          confirmarConteo: confirmarConteoDeCajaAccion,
           anotarConteo: anotarConteoDeCajaAccion,
         }}
         largoMaximoDelTexto={LARGO_MAXIMO_DE_LA_EXPLICACION}
