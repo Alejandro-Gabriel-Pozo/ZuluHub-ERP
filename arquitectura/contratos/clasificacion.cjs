@@ -81,7 +81,6 @@ const CLASES_ESPERADAS = Object.freeze([
 
 const MODULOS_DE_NEGOCIO = [
   "caja",
-  "carta",
   "catalogo",
   "cierre",
   "comandas",
@@ -106,6 +105,7 @@ const MODULOS_DE_NEGOCIO = [
   "tenants",
   "venta_sin_emision",
   "ventas",
+  "vidriera",
 ];
 const GRUPOS_DE_SRC = [
   "adaptadores",

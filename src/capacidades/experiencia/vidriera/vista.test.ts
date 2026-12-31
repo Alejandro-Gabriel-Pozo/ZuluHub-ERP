@@ -9,7 +9,7 @@ import {
   type VidrieraDeEjemplo,
 } from "../../../../test/fixtures/vidrieras";
 import type { VidrieraPublicada } from "../../../puertos/vidriera-publica";
-import { COLOR_POR_DEFECTO_DE_LA_CARTA } from "./color-de-la-carta";
+import { COLOR_POR_DEFECTO_DE_LA_CARTA } from "./color-de-la-vidriera";
 import { resolverProductoPorSegmento } from "./direccion";
 import { temaDeLaCarta } from "./tema-de-la-carta";
 import {

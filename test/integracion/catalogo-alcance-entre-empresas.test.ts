@@ -197,7 +197,7 @@ describe.skipIf(base === null)("catálogo: ninguna consulta muestra lo de otra e
       }),
     ).seccionId;
     const producto = await productoDeBase(c.dueno, e, { nombre: nombre("Plato") });
-    await c.dueno.query("update producto set seccion_de_carta_id = $2 where id = $1", [
+    await c.dueno.query("update producto set seccion_de_vidriera_id = $2 where id = $1", [
       producto,
       seccion,
     ]);
@@ -322,7 +322,7 @@ describe.skipIf(base === null)("catálogo: ninguna consulta muestra lo de otra e
     const carta = await cartaDeBase(c.dueno, e, duena.sucursal, { nombre: nombre("Carta") });
     const fuera = await productoDeBase(c.dueno, e, { nombre: nombre("Fuera") });
     await c.dueno.query(
-      `insert into disponibilidad_de_producto (empresa_id, producto_id, sucursal_id, oculto, fuera_de_carta, actualizado_en)
+      `insert into disponibilidad_de_producto (empresa_id, producto_id, sucursal_id, oculto, fuera_de_vidriera, actualizado_en)
        values ($1, $2, $3, false, true, $4)`,
       [e, fuera, duena.sucursal, AHORA],
     );

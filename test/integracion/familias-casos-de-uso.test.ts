@@ -60,10 +60,10 @@ describe.skipIf(base === null)("familias: casos de uso (F1)", () => {
       const e = await c.escenario();
       const { familiaId } = await nueva(e, "Gaseosa 500 cc");
       const { rows } = await c.dueno.query(
-        "select agrupar_en_carta, agrupar_en_pos, activa from familia_de_producto where id = $1",
+        "select agrupar_en_vidriera, agrupar_en_pos, activa from familia_de_producto where id = $1",
         [familiaId],
       );
-      expect(rows[0]).toEqual({ agrupar_en_carta: false, agrupar_en_pos: false, activa: true });
+      expect(rows[0]).toEqual({ agrupar_en_vidriera: false, agrupar_en_pos: false, activa: true });
       expect(
         await c.casos.crearFamilia(e.gerente, { id: randomUUID(), nombre: "GASEOSA 500 CC" }),
       ).toEqual({ ok: false, error: "FAMILIA_DUPLICADA" });

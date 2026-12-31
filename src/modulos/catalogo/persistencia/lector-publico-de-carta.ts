@@ -17,7 +17,7 @@ export type PublicoDeCartaDb = {
   tenant: { id: string; estado: string; marca_id: string };
   sucursal: { id: string; empresa_id: string; activa: boolean };
   /** 0077: solo el color y la empresa (la política deja ver la fila de la empresa de la carta pedida). */
-  identidad_de_carta_empresa: { empresa_id: string; color_principal: string | null };
+  identidad_de_vidriera_de_empresa: { empresa_id: string; color_principal: string | null };
 };
 
 /**
@@ -72,7 +72,7 @@ export function crearLecturaPublicaDeCartas(db: {
       // La empresa del host: desde acá y hasta el final de la transacción, la política de 0096 deja ver solo las cartas EN LÍNEA de ESA empresa. El `where` repite la empresa y el estado.
       await sql`select set_config('app.empresa_del_host', ${id}, true)`.execute(k);
       const filas = await k
-        .selectFrom("carta_publica")
+        .selectFrom("vidriera_publica")
         .select(["codigo"])
         .where("empresa_id", "=", id)
         .where("estado", "=", "EN_LINEA")
@@ -94,7 +94,7 @@ export function crearLecturaPublicaDeCartas(db: {
       );
       try {
         const fila = await k
-          .selectFrom("carta_publica")
+          .selectFrom("vidriera_publica")
           .select(["codigo"])
           .where("nombre_de_direccion", "=", nombre)
           .where("estado", "=", "EN_LINEA")
@@ -110,7 +110,7 @@ export function crearLecturaPublicaDeCartas(db: {
       // El código de la visita: desde acá y hasta el final de la transacción, las políticas dejan ver solo esa carta (y solo si está en línea).
       await sql`select set_config('app.codigo_de_carta', ${codigo}, true)`.execute(k);
       const cartaFila = await k
-        .selectFrom("carta_publica")
+        .selectFrom("vidriera_publica")
         .select([
           "id",
           "empresa_id",
@@ -173,13 +173,13 @@ export function crearLecturaPublicaDeCartas(db: {
         .orderBy("cuenta")
         .execute();
       const identidadDeLaEmpresa = await k
-        .selectFrom("identidad_de_carta_empresa")
+        .selectFrom("identidad_de_vidriera_de_empresa")
         .select(["color_principal"])
         .where("empresa_id", "=", empresa)
         .executeTakeFirst();
 
       const secciones = await k
-        .selectFrom("seccion_de_carta")
+        .selectFrom("seccion_de_vidriera")
         .select(["id", "nombre", "activa", "orden_de_renglones"])
         .where("empresa_id", "=", empresa)
         .orderBy("orden")
@@ -192,8 +192,8 @@ export function crearLecturaPublicaDeCartas(db: {
         .select([
           "id",
           "nombre",
-          "descripcion_en_carta",
-          "seccion_de_carta_id",
+          "descripcion_en_vidriera",
+          "seccion_de_vidriera_id",
           "activo",
           "clase_de_uso",
         ])
@@ -216,14 +216,14 @@ export function crearLecturaPublicaDeCartas(db: {
       const disponibilidad = (
         await k
           .selectFrom("disponibilidad_de_producto")
-          .select(["producto_id", "sucursal_id", "oculto", "fuera_de_carta"])
+          .select(["producto_id", "sucursal_id", "oculto", "fuera_de_vidriera"])
           .where("empresa_id", "=", empresa)
           .execute()
       ).map((d) => ({
         productoId: productoId(d.producto_id),
         sucursalId: d.sucursal_id === null ? null : sucursalId(d.sucursal_id),
         oculto: d.oculto,
-        fueraDeCarta: d.fuera_de_carta,
+        fueraDeCarta: d.fuera_de_vidriera,
       }));
 
       // Lo oculto o fuera de la carta en esta sucursal no se mira más (ni sus grupos ni sus precios): la regla es la única de `fueraDeLaCartaPor` (que incluye a `ocultoPor`).
@@ -239,15 +239,15 @@ export function crearLecturaPublicaDeCartas(db: {
       const lugares = new Map(
         (
           await k
-            .selectFrom("lugar_en_carta_de_producto")
+            .selectFrom("lugar_en_vidriera_de_producto")
             .select(["producto_id", "orden"])
             .where("empresa_id", "=", empresa)
             .execute()
         ).map((l) => [l.producto_id, l.orden] as const),
       );
       const conSeccion = visibles.filter(
-        (p): p is (typeof visibles)[number] & { seccion_de_carta_id: string } =>
-          p.seccion_de_carta_id !== null,
+        (p): p is (typeof visibles)[number] & { seccion_de_vidriera_id: string } =>
+          p.seccion_de_vidriera_id !== null,
       );
       const platos: ProductoLeido[] = (
         await leerProductosParaLaCarta(k, {
@@ -258,7 +258,7 @@ export function crearLecturaPublicaDeCartas(db: {
         })
       ).map(({ fila, leido }) => ({
         ...leido,
-        seccionId: fila.seccion_de_carta_id,
+        seccionId: fila.seccion_de_vidriera_id,
         lugarEnLaCarta: lugares.get(fila.id) ?? null,
       }));
       // Las promociones prendidas en esta carta cuyos platos están todos a la vista (E8-T10, PR-E3): se suman como un plato más.
@@ -267,7 +267,10 @@ export function crearLecturaPublicaDeCartas(db: {
         sucursal: cartaFila.sucursal_id,
         ahora,
         filas: filasDePromociones,
-        visibles: conSeccion.map((p) => ({ productoId: p.id, seccionId: p.seccion_de_carta_id })),
+        visibles: conSeccion.map((p) => ({
+          productoId: p.id,
+          seccionId: p.seccion_de_vidriera_id,
+        })),
       });
       const productos: ProductoLeido[] = [...platos, ...promociones];
       return {

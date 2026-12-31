@@ -25,7 +25,7 @@ export type TablasDeConjuntos = {
     cantidad: number;
     producto_id: string | null;
     variante_opcion_id: string | null;
-    seccion_de_carta_id: string | null;
+    seccion_de_vidriera_id: string | null;
     candidatos: number;
     creado_en: Generated<Date>;
   };
@@ -80,7 +80,7 @@ export const COLUMNAS_DE_CONJUNTOS = {
     "cantidad",
     "producto_id",
     "variante_opcion_id",
-    "seccion_de_carta_id",
+    "seccion_de_vidriera_id",
     "candidatos",
     "creado_en",
   ],

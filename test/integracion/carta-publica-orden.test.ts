@@ -52,13 +52,13 @@ describe.skipIf(base === null)("la carta pública en el orden guardado a mano", 
     const e = ensayo.e;
     const seccion = randomUUID();
     await q(
-      "insert into seccion_de_carta (id, empresa_id, nombre, nombre_clave, orden) values ($1, $2, $3, lower($3), 9)",
+      "insert into seccion_de_vidriera (id, empresa_id, nombre, nombre_clave, orden) values ($1, $2, $3, lower($3), 9)",
       [seccion, e.empresa, nombre],
     );
     const ids: Record<string, string> = {};
     for (const plato of ["Agua", "Jugo", "Soda", "Cortado", "Espresso"]) {
       const id = await productoDeBase(c.dueno, e.empresa, { nombre: `${plato} ${nombre}` });
-      await q("update producto set seccion_de_carta_id = $2 where id = $1", [id, seccion]);
+      await q("update producto set seccion_de_vidriera_id = $2 where id = $1", [id, seccion]);
       await precioDeBase(c.dueno, {
         empresa: e.empresa,
         producto: id,
@@ -69,7 +69,7 @@ describe.skipIf(base === null)("la carta pública en el orden guardado a mano", 
     }
     const familia = randomUUID();
     await q(
-      "insert into familia_de_producto (id, empresa_id, nombre, nombre_clave, agrupar_en_carta, forma_en_la_carta) values ($1, $2, $3, lower($3), true, 'EN_FILA')",
+      "insert into familia_de_producto (id, empresa_id, nombre, nombre_clave, agrupar_en_vidriera, forma_en_la_vidriera) values ($1, $2, $3, lower($3), true, 'EN_FILA')",
       [familia, e.empresa, `Cafés ${nombre}`],
     );
     for (const [i, plato] of ["Espresso", "Cortado"].entries()) {
@@ -200,7 +200,7 @@ describe.skipIf(base === null)("la carta pública en el orden guardado a mano", 
     ]);
     expect(suya.seccion).not.toBe(mia.seccion);
     const filas = await q(
-      "select count(*)::int as n from lugar_en_carta_de_producto where empresa_id = $1",
+      "select count(*)::int as n from lugar_en_vidriera_de_producto where empresa_id = $1",
       [otra.e.empresa],
     );
     expect((filas.rows[0] as { n: number }).n).toBe(0);

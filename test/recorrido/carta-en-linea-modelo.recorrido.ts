@@ -54,7 +54,7 @@ describe.skipIf(base === null)("recorrido del modelo y el mensaje de portada de 
         codigo: string;
         estado: string;
       }>(
-        "select modelo, mensaje_de_portada, codigo, estado from carta_publica where empresa_id = $1",
+        "select modelo, mensaje_de_portada, codigo, estado from vidriera_publica where empresa_id = $1",
         [mundo.empresa],
       )
     ).rows;
@@ -80,11 +80,11 @@ describe.skipIf(base === null)("recorrido del modelo y el mensaje de portada de 
       });
       const seccion = (
         await dueno.query<{ id: string }>(
-          "insert into seccion_de_carta (empresa_id, nombre, nombre_clave, orden, activa) values ($1, 'Platos', 'platos', 0, true) returning id",
+          "insert into seccion_de_vidriera (empresa_id, nombre, nombre_clave, orden, activa) values ($1, 'Platos', 'platos', 0, true) returning id",
           [mundo.empresa],
         )
       ).rows[0]?.id as string;
-      await dueno.query("update producto set seccion_de_carta_id = $2 where id = $1", [
+      await dueno.query("update producto set seccion_de_vidriera_id = $2 where id = $1", [
         producto,
         seccion,
       ]);

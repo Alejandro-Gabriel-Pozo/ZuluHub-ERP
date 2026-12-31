@@ -35,13 +35,16 @@ describe.skipIf(base === null)("recorrido de «Nueva promoción»: del menú al 
     const seccion = async (nombre: string, orden: number) =>
       (
         await c.query<{ id: string }>(
-          "insert into seccion_de_carta (empresa_id, nombre, nombre_clave, orden) values ($1, $2, $3, $4) returning id",
+          "insert into seccion_de_vidriera (empresa_id, nombre, nombre_clave, orden) values ($1, $2, $3, $4) returning id",
           [mundo.empresa, nombre, nombre.toLowerCase(), orden],
         )
       ).rows[0]?.id;
     const plato = async (nombre: string, seccionId: string | undefined, precio: string) => {
       const id = await productoDeBase(c, mundo.empresa, { nombre });
-      await c.query("update producto set seccion_de_carta_id = $1 where id = $2", [seccionId, id]);
+      await c.query("update producto set seccion_de_vidriera_id = $1 where id = $2", [
+        seccionId,
+        id,
+      ]);
       await precioDeBase(c, { empresa: mundo.empresa, producto: id, precio, desde: DESDE });
     };
     const bebidas = await seccion("Bebidas", 1);
@@ -201,7 +204,7 @@ describe.skipIf(base === null)("recorrido de «Nueva promoción»: del menú al 
       await contar(
         `select count(*)::text as n from componente_de_conjunto c join version_de_conjunto v on v.id = c.version_id
            join producto p on p.id = v.producto_id
-          where c.empresa_id = $1 and p.nombre = $2 and c.tipo = 'ELECCION_EN_LISTA' and c.seccion_de_carta_id is null and c.candidatos = 2`,
+          where c.empresa_id = $1 and p.nombre = $2 and c.tipo = 'ELECCION_EN_LISTA' and c.seccion_de_vidriera_id is null and c.candidatos = 2`,
         [mundo.empresa, "Combo a elegir"],
       ),
     ).toBe(1);

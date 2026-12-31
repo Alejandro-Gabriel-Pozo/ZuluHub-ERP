@@ -53,13 +53,13 @@ describe.skipIf(base === null)("platos de la carta en línea", () => {
     const e = await c.escenario();
     const seccion = randomUUID();
     await c.dueno.query(
-      "insert into seccion_de_carta (id, empresa_id, nombre, nombre_clave, orden) values ($1, $2, $3, lower($3), 0)",
+      "insert into seccion_de_vidriera (id, empresa_id, nombre, nombre_clave, orden) values ($1, $2, $3, lower($3), 0)",
       [seccion, e.empresa, nombreUnico("Bebidas")],
     );
     const producto = async (nombre: string, conSeccion = true) => {
       const id = await productoDeBase(c.dueno, e.empresa, { nombre });
       if (conSeccion)
-        await c.dueno.query("update producto set seccion_de_carta_id = $2 where id = $1", [
+        await c.dueno.query("update producto set seccion_de_vidriera_id = $2 where id = $1", [
           id,
           seccion,
         ]);

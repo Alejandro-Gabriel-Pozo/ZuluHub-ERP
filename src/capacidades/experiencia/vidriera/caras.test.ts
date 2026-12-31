@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { CARAS_DE_VIDRIERA, CARA_POR_DEFECTO, esCaraDeVidriera } from "./caras";
 
 describe("caras de la carta: lista cerrada", () => {
-  it("son exactamente tres, en este orden (la base copia las mismas claves en `carta_publica_cara_ck`)", () => {
+  it("son exactamente tres, en este orden (la base copia las mismas claves en `vidriera_publica_cara_ck`)", () => {
     expect([...CARAS_DE_VIDRIERA]).toEqual(["DIA", "BOLICHE", "NOCHE"]);
   });
 

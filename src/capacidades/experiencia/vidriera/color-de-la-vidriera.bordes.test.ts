@@ -20,7 +20,7 @@ vi.mock("../../../primitivas/color/contraste", async (importar) => {
   };
 });
 
-import { colorDeLaCarta } from "./color-de-la-carta";
+import { colorDeLaCarta } from "./color-de-la-vidriera";
 
 beforeEach(() => {
   razon.llamadas = [];

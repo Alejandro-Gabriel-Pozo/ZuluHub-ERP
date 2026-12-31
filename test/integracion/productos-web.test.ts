@@ -122,7 +122,7 @@ describe.skipIf(base === null)("lista de productos de la web", () => {
     const seccion = async (nombre: string, activa: boolean) => {
       const id = randomUUID();
       await c.dueno.query(
-        "insert into seccion_de_carta (id, empresa_id, nombre, nombre_clave, orden, activa) values ($1, $2, $3, $4, $5, $6)",
+        "insert into seccion_de_vidriera (id, empresa_id, nombre, nombre_clave, orden, activa) values ($1, $2, $3, $4, $5, $6)",
         [id, x.empresa, nombre, nombre.toLowerCase(), 0, activa],
       );
       return id;
@@ -131,7 +131,7 @@ describe.skipIf(base === null)("lista de productos de la web", () => {
     const postres = await seccion("Postres", false);
     const poner = async (nombre: string, seccionId: string | null) => {
       const id = await productoDeBase(c.dueno, x.empresa, { nombre });
-      await c.dueno.query("update producto set seccion_de_carta_id = $2 where id = $1", [
+      await c.dueno.query("update producto set seccion_de_vidriera_id = $2 where id = $1", [
         id,
         seccionId,
       ]);

@@ -3,7 +3,7 @@ import type { ContextoOperativo } from "../../src/contexto/contexto";
 import { REGLAS_DE_EMPRESA } from "../../src/capacidades/permisos/empresa";
 import type { AlcanceDeSucursales } from "../../src/capacidades/permisos/alcance";
 import { sucursalId } from "../../src/primitivas/identificadores/marca";
-import { exigirAlcanceTotal as totalDeCarta } from "../../src/modulos/carta/casos-de-uso/comun";
+import { exigirAlcanceTotal as totalDeCarta } from "../../src/modulos/vidriera/casos-de-uso/comun";
 import { exigirAlcanceTotal as totalDeCatalogo } from "../../src/modulos/catalogo/casos-de-uso/comun";
 import { exigirAlcanceTotal as totalDePortal } from "../../src/modulos/portal/casos-de-uso/comun";
 import { exigirAlcanceTotal as totalDeStock } from "../../src/modulos/stock/casos-de-uso/comun";

@@ -107,7 +107,7 @@ export function crearRepositorioDeCartas(db: Kysely<CatalogoDb>): RepositorioDeC
   async function leer(empresa: EmpresaId, id: string, bloquear: boolean) {
     if (!esUuid(id)) return null;
     let consulta = db
-      .selectFrom("carta_publica")
+      .selectFrom("vidriera_publica")
       .selectAll()
       .where("empresa_id", "=", empresa)
       .where("id", "=", id);
@@ -121,7 +121,7 @@ export function crearRepositorioDeCartas(db: Kysely<CatalogoDb>): RepositorioDeC
     async deLaSucursal(empresa, sucursal) {
       if (!esUuid(sucursal)) return null;
       const fila = await db
-        .selectFrom("carta_publica")
+        .selectFrom("vidriera_publica")
         .selectAll()
         .where("empresa_id", "=", empresa)
         .where("sucursal_id", "=", sucursal)
@@ -130,7 +130,7 @@ export function crearRepositorioDeCartas(db: Kysely<CatalogoDb>): RepositorioDeC
     },
     async insertar(empresa, alta) {
       const nueva = () =>
-        db.insertInto("carta_publica").values({
+        db.insertInto("vidriera_publica").values({
           id: alta.id,
           empresa_id: empresa,
           sucursal_id: alta.sucursalId,
@@ -155,7 +155,7 @@ export function crearRepositorioDeCartas(db: Kysely<CatalogoDb>): RepositorioDeC
             .executeTakeFirst(),
         async () =>
           (await db
-            .selectFrom("carta_publica")
+            .selectFrom("vidriera_publica")
             .select("id")
             .where("empresa_id", "=", empresa)
             .where("id", "=", alta.id)
@@ -167,7 +167,7 @@ export function crearRepositorioDeCartas(db: Kysely<CatalogoDb>): RepositorioDeC
     async actualizar(empresa, id, versionEsperada, cambios) {
       if (!esUuid(id)) return null;
       const fila = await db
-        .updateTable("carta_publica")
+        .updateTable("vidriera_publica")
         .set({
           nombre: cambios.nombre,
           rubro: cambios.rubro,

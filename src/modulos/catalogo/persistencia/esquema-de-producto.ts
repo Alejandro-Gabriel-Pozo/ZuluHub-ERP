@@ -11,7 +11,7 @@ export type TablasDeProducto = {
     nombre: string;
     nombre_clave: string;
     nombre_de_cocina: string | null;
-    descripcion_en_carta: string | null;
+    descripcion_en_vidriera: string | null;
     codigo: string | null;
     codigo_de_barras: string | null;
     foto_proveedor: string | null;
@@ -31,7 +31,7 @@ export type TablasDeProducto = {
     falta_completar: Generated<boolean>;
     /** Columna generada: no se escribe. */
     se_vende: Generated<boolean>;
-    seccion_de_carta_id: string | null;
+    seccion_de_vidriera_id: string | null;
     activo: Generated<boolean>;
     version_de_opciones: Generated<number>;
     creado_por: string | null;
@@ -48,7 +48,7 @@ export const COLUMNAS_DE_PRODUCTO = {
     "nombre",
     "nombre_clave",
     "nombre_de_cocina",
-    "descripcion_en_carta",
+    "descripcion_en_vidriera",
     "codigo",
     "codigo_de_barras",
     "tipo",
@@ -60,7 +60,7 @@ export const COLUMNAS_DE_PRODUCTO = {
     "alicuota_iva",
     "falta_completar",
     "se_vende",
-    "seccion_de_carta_id",
+    "seccion_de_vidriera_id",
     "activo",
     "version_de_opciones",
     "creado_por",

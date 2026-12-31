@@ -34,8 +34,8 @@ export async function leerLosConjuntosDeLaCarta(
 ): Promise<ReadonlyArray<ProductoLeido>> {
   const { empresa, sucursal } = entrada;
   const prendidos = await k
-    .selectFrom("conjunto_en_la_carta")
-    .select(["producto_id", "seccion_de_carta_id"])
+    .selectFrom("conjunto_en_la_vidriera")
+    .select(["producto_id", "seccion_de_vidriera_id"])
     .where("empresa_id", "=", empresa)
     .where("sucursal_id", "=", sucursal)
     .where("sale", "=", true)
@@ -43,7 +43,7 @@ export async function leerLosConjuntosDeLaCarta(
     .execute();
   const combos = entrada.filas.flatMap((f) => {
     const p = prendidos.find((x) => x.producto_id === f.id);
-    return p === undefined || !f.activo ? [] : [{ fila: f, seccionId: p.seccion_de_carta_id }];
+    return p === undefined || !f.activo ? [] : [{ fila: f, seccionId: p.seccion_de_vidriera_id }];
   });
   if (combos.length === 0) return [];
   const ids = combos.map((c) => c.fila.id);
@@ -64,7 +64,7 @@ export async function leerLosConjuntosDeLaCarta(
   if (versionIds.length === 0) return [];
   const componentes = await k
     .selectFrom("componente_de_conjunto")
-    .select(["version_id", "posicion", "tipo", "producto_id", "seccion_de_carta_id"])
+    .select(["version_id", "posicion", "tipo", "producto_id", "seccion_de_vidriera_id"])
     .where("empresa_id", "=", empresa)
     .where("version_id", "in", versionIds)
     .orderBy("version_id")
@@ -90,11 +90,11 @@ export async function leerLosConjuntosDeLaCarta(
         if (c.tipo === "FIJO") {
           return c.producto_id === null ? [] : [{ tipo: "FIJO", productoId: c.producto_id }];
         }
-        if (c.seccion_de_carta_id === null) return [];
+        if (c.seccion_de_vidriera_id === null) return [];
         return [
           {
             tipo: "ELECCION_EN_SECCION",
-            seccionId: c.seccion_de_carta_id,
+            seccionId: c.seccion_de_vidriera_id,
             candidatos: candidatos
               .filter((x) => x.version_id === versionId && x.posicion === c.posicion)
               .map((x) => x.producto_id),

@@ -158,13 +158,13 @@ describe.skipIf(base === null)("stock: producto oculto (carta real T9)", () => {
     expect(await c.existencia(alla, a.articulo)).toBe("1.0000");
   });
 
-  it("«No ofrecer hoy» (0174, `fuera_de_carta`) NO toca el stock: entradas, transferencias, ajustes y conteos siguen, en el local y en toda la empresa", async () => {
+  it("«No ofrecer hoy» (0174, `fuera_de_vidriera`) NO toca el stock: entradas, transferencias, ajustes y conteos siguen, en el local y en toda la empresa", async () => {
     const a = await c.articulo(e);
     const dep = await c.deposito(e);
     const otro = await c.deposito(e);
     for (const sucursal of [e.sucursal, null]) {
       await c.dueno.query(
-        "insert into disponibilidad_de_producto (empresa_id, producto_id, sucursal_id, oculto, fuera_de_carta, actualizado_en) values ($1, $2, $3, false, true, now())",
+        "insert into disponibilidad_de_producto (empresa_id, producto_id, sucursal_id, oculto, fuera_de_vidriera, actualizado_en) values ($1, $2, $3, false, true, now())",
         [e.empresa, a.producto, sucursal],
       );
     }

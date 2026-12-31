@@ -41,10 +41,10 @@ describe.skipIf(base === null)("el modelo efectivo de la carta pública", () => 
     const e = await empresaDeCarta(c.entorno, c.dueno);
     const seccion = randomUUID();
     await c.dueno.query(
-      "insert into seccion_de_carta (id, empresa_id, nombre, nombre_clave, orden, activa) values ($1, $2, 'Platos', 'platos', 0, true)",
+      "insert into seccion_de_vidriera (id, empresa_id, nombre, nombre_clave, orden, activa) values ($1, $2, 'Platos', 'platos', 0, true)",
       [seccion, e.empresa],
     );
-    await c.dueno.query("update producto set seccion_de_carta_id = $2 where id = $1", [
+    await c.dueno.query("update producto set seccion_de_vidriera_id = $2 where id = $1", [
       e.producto,
       seccion,
     ]);
@@ -55,7 +55,10 @@ describe.skipIf(base === null)("el modelo efectivo de la carta pública", () => 
       desde: "2026-10-01T00:00:00Z",
     });
     const carta = await cartaDeBase(c.dueno, e.empresa, e.s1, { nombre: "Parador" });
-    await c.dueno.query("update carta_publica set modelo = $2 where id = $1", [carta.id, modelo]);
+    await c.dueno.query("update vidriera_publica set modelo = $2 where id = $1", [
+      carta.id,
+      modelo,
+    ]);
     const plan = await darleLaCartaAlPlan(c, e.empresa);
     return { ...e, carta, plan };
   };
@@ -91,7 +94,7 @@ describe.skipIf(base === null)("el modelo efectivo de la carta pública", () => 
     await cambiarElPlan(m.plan.tenant, "2026-10-02T00:00:00Z", true);
     expect((await leer(m.carta.codigo)).perillasDeModelo).toEqual(["vidriera_modelo_libro"]);
     expect(await modeloDe(m.carta.codigo)).toBe("LIBRO");
-    await c.dueno.query("update carta_publica set modelo = 'LISTA' where id = $1", [m.carta.id]);
+    await c.dueno.query("update vidriera_publica set modelo = 'LISTA' where id = $1", [m.carta.id]);
     expect(await modeloDe(m.carta.codigo)).toBe("LISTA");
   });
 

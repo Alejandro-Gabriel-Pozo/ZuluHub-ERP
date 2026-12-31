@@ -30,7 +30,7 @@ describe.skipIf(base === null)("carta pública y «Ocultar»: casos de uso", () 
     const seccion = async (nombre: string, orden: number, activa = true) => {
       const id = randomUUID();
       await c.dueno.query(
-        "insert into seccion_de_carta (id, empresa_id, nombre, nombre_clave, orden, activa) values ($1, $2, $3, $4, $5, $6)",
+        "insert into seccion_de_vidriera (id, empresa_id, nombre, nombre_clave, orden, activa) values ($1, $2, $3, $4, $5, $6)",
         [id, e.empresa, nombre, nombre.toLowerCase(), orden, activa],
       );
       return id;
@@ -43,7 +43,7 @@ describe.skipIf(base === null)("carta pública y «Ocultar»: casos de uso", () 
     ) => {
       const id = await productoDeBase(c.dueno, e.empresa, { nombre, activo });
       if (seccionId !== null)
-        await c.dueno.query("update producto set seccion_de_carta_id = $2 where id = $1", [
+        await c.dueno.query("update producto set seccion_de_vidriera_id = $2 where id = $1", [
           id,
           seccionId,
         ]);
@@ -106,7 +106,7 @@ describe.skipIf(base === null)("carta pública y «Ocultar»: casos de uso", () 
       const segunda = valorDe(await c.casos.guardarCartaPublica(e.gerente, pedido));
       expect(segunda).toEqual({ ...primera, yaExistia: true });
       expect(
-        await c.contar("select count(*) as n from carta_publica where empresa_id = $1", [
+        await c.contar("select count(*) as n from vidriera_publica where empresa_id = $1", [
           e.empresa,
         ]),
       ).toBe(1);
@@ -138,7 +138,7 @@ describe.skipIf(base === null)("carta pública y «Ocultar»: casos de uso", () 
         rubro: string | null;
         lugar: string | null;
         mensaje_de_portada: string | null;
-      }>("select nombre, rubro, lugar, mensaje_de_portada from carta_publica where id = $1", [
+      }>("select nombre, rubro, lugar, mensaje_de_portada from vidriera_publica where id = $1", [
         pedido.id,
       ]);
       expect(rows[0]).toEqual({
@@ -194,7 +194,7 @@ describe.skipIf(base === null)("carta pública y «Ocultar»: casos de uso", () 
         await c.casos.guardarCartaPublica(vacia.gerente, cartaNueva(vacia, { estado: "EN_LINEA" })),
       ).toEqual({ ok: false, error: "CARTA_SIN_PRODUCTOS_VISIBLES" });
       expect(
-        await c.contar("select count(*) as n from carta_publica where empresa_id = $1", [
+        await c.contar("select count(*) as n from vidriera_publica where empresa_id = $1", [
           vacia.empresa,
         ]),
       ).toBe(0);
@@ -278,7 +278,7 @@ describe.skipIf(base === null)("carta pública y «Ocultar»: casos de uso", () 
       });
       expect(ajeno).toMatchObject({ ok: false });
       expect(
-        await c.contar("select count(*) as n from carta_publica where empresa_id = $1", [
+        await c.contar("select count(*) as n from vidriera_publica where empresa_id = $1", [
           otra.empresa,
         ]),
       ).toBe(0);
@@ -288,7 +288,7 @@ describe.skipIf(base === null)("carta pública y «Ocultar»: casos de uso", () 
   describe("secciones: reordenar y reactivar", () => {
     const versiones = async (e: EscenarioDeCatalogo) =>
       await c.filas<{ id: string; orden: number; version: number }>(
-        "select id, orden, version from seccion_de_carta where empresa_id = $1 and activa order by orden, id",
+        "select id, orden, version from seccion_de_vidriera where empresa_id = $1 and activa order by orden, id",
         [e.empresa],
       );
     const lista = (filas: readonly { id: string; version: number }[], ids: readonly string[]) =>
@@ -387,7 +387,7 @@ describe.skipIf(base === null)("carta pública y «Ocultar»: casos de uso", () 
       await sinCambios();
       // C-7: otra persona crea «Bebidas» mientras se arrastraba.
       await c.dueno.query(
-        "insert into seccion_de_carta (empresa_id, nombre, nombre_clave, orden) values ($1, 'Bebidas', 'bebidas', 4)",
+        "insert into seccion_de_vidriera (empresa_id, nombre, nombre_clave, orden) values ($1, 'Bebidas', 'bebidas', 4)",
         [e.empresa],
       );
       expect(

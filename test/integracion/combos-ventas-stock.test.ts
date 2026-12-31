@@ -49,7 +49,7 @@ describe.skipIf(base === null)("combos: vender una promoción con stock", () => 
     const dep = await depositoDeBase(m.dueno, e, { deVenta: true });
     const bebidas = await seccionParaCombos(m, e.empresa, "Bebidas");
     const gaseosa = await articuloDeBase(m.dueno, e, { clase: "REVENTA" });
-    await m.dueno.query("update producto set seccion_de_carta_id = $2 where id = $1", [
+    await m.dueno.query("update producto set seccion_de_vidriera_id = $2 where id = $1", [
       gaseosa.producto,
       bebidas,
     ]);

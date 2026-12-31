@@ -34,7 +34,7 @@ describe.skipIf(base === null)("recorrido del modelo de la carta", () => {
       maxRedirects: 0,
     });
   const elegir = (modelo: string) =>
-    mundo.mundo.dueno.query("update carta_publica set modelo = $2 where id = $1", [
+    mundo.mundo.dueno.query("update vidriera_publica set modelo = $2 where id = $1", [
       carta.id,
       modelo,
     ]);
@@ -65,11 +65,11 @@ describe.skipIf(base === null)("recorrido del modelo de la carta", () => {
     });
     const seccion = (
       await dueno.query<{ id: string }>(
-        "insert into seccion_de_carta (empresa_id, nombre, nombre_clave, orden, activa) values ($1, 'Platos', 'platos', 0, true) returning id",
+        "insert into seccion_de_vidriera (empresa_id, nombre, nombre_clave, orden, activa) values ($1, 'Platos', 'platos', 0, true) returning id",
         [mundo.empresa],
       )
     ).rows[0]?.id as string;
-    await dueno.query("update producto set seccion_de_carta_id = $2 where id = $1", [
+    await dueno.query("update producto set seccion_de_vidriera_id = $2 where id = $1", [
       producto,
       seccion,
     ]);

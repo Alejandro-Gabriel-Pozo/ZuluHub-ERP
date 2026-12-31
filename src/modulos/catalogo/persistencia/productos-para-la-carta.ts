@@ -17,7 +17,7 @@ export type ProductoLeidoSinSeccion = Omit<ProductoLeido, "seccionId">;
 export type FilaDeProductoParaLaCarta = Readonly<{
   id: string;
   nombre: string;
-  descripcion_en_carta: string | null;
+  descripcion_en_vidriera: string | null;
   activo: boolean;
   foto_proveedor: string | null;
   foto_cuenta: string | null;
@@ -144,7 +144,7 @@ export async function leerProductosParaLaCarta<F extends FilaDeProductoParaLaCar
       leido: {
         id: p.id,
         nombre: p.nombre,
-        descripcion: p.descripcion_en_carta,
+        descripcion: p.descripcion_en_vidriera,
         activo: p.activo,
         // Con tamaños el precio vive en cada tamaño: el del producto sin opción no se pregunta.
         precioBase: conTamanos ? null : await precioDe(p.id, null),

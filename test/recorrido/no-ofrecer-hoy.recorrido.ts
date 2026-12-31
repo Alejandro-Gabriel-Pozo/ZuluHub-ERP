@@ -33,7 +33,7 @@ describe.skipIf(base === null)("recorrido de «No ofrecer hoy»: del menú a la 
     Number((await mundo.mundo.dueno.query<{ n: string }>(sql, [mundo.empresa, id])).rows[0]?.n);
   const fueraDeCarta = (id: string) =>
     consultar(
-      "select count(*)::text as n from disponibilidad_de_producto where empresa_id = $1 and producto_id = $2 and fuera_de_carta",
+      "select count(*)::text as n from disponibilidad_de_producto where empresa_id = $1 and producto_id = $2 and fuera_de_vidriera",
       id,
     );
   const filas = (id: string) =>
@@ -53,11 +53,11 @@ describe.skipIf(base === null)("recorrido de «No ofrecer hoy»: del menú a la 
     );
   const seccionDe = async (id: string) =>
     (
-      await mundo.mundo.dueno.query<{ seccion_de_carta_id: string | null }>(
-        "select seccion_de_carta_id from producto where empresa_id = $1 and id = $2",
+      await mundo.mundo.dueno.query<{ seccion_de_vidriera_id: string | null }>(
+        "select seccion_de_vidriera_id from producto where empresa_id = $1 and id = $2",
         [mundo.empresa, id],
       )
-    ).rows[0]?.seccion_de_carta_id;
+    ).rows[0]?.seccion_de_vidriera_id;
   const menu = () => pagina.getByRole("navigation", { name: "Navegación principal" });
   const boton = (nombre: string) => pagina.getByRole("button", { name: nombre, exact: true });
   const tarjeta = (nombre: string) => pagina.locator("li").filter({ hasText: nombre });
@@ -70,13 +70,13 @@ describe.skipIf(base === null)("recorrido de «No ofrecer hoy»: del menú a la 
     });
     seccion = randomUUID();
     await mundo.mundo.dueno.query(
-      "insert into seccion_de_carta (id, empresa_id, nombre, nombre_clave, orden) values ($1, $2, 'Desayunos', 'desayunos', 0)",
+      "insert into seccion_de_vidriera (id, empresa_id, nombre, nombre_clave, orden) values ($1, $2, 'Desayunos', 'desayunos', 0)",
       [seccion, mundo.empresa],
     );
     cafe = await productoDeBase(mundo.mundo.dueno, mundo.empresa, { nombre: "Cafe con leche" });
     tostado = await productoDeBase(mundo.mundo.dueno, mundo.empresa, { nombre: "Tostado" });
     await mundo.mundo.dueno.query(
-      "update producto set seccion_de_carta_id = $3 where empresa_id = $1 and id = any($2::uuid[])",
+      "update producto set seccion_de_vidriera_id = $3 where empresa_id = $1 and id = any($2::uuid[])",
       [mundo.empresa, [cafe, tostado], seccion],
     );
     const ejecutable = process.env["PEDERNAL_NAVEGADOR"];

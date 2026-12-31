@@ -1,4 +1,4 @@
-import { PALETAS_DE_LA_CARTA } from "../../../../../src/capacidades/experiencia/vidriera/color-de-la-carta";
+import { PALETAS_DE_LA_CARTA } from "../../../../../src/capacidades/experiencia/vidriera/color-de-la-vidriera";
 import type { ClaveDeTexto } from "../../../../../src/capacidades/vocabulario/catalogo";
 import {
   texto,

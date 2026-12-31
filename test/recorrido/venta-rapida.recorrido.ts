@@ -73,11 +73,11 @@ describe.skipIf(base === null)("recorrido de la venta rápida: de la lista al to
     // Una sección de la carta con el Latte: así la pantalla ofrece «Todo» y la sección.
     const cafes = (
       await c.query<{ id: string }>(
-        "insert into seccion_de_carta (empresa_id, nombre, nombre_clave, orden) values ($1, 'Cafés', 'cafes', 1) returning id",
+        "insert into seccion_de_vidriera (empresa_id, nombre, nombre_clave, orden) values ($1, 'Cafés', 'cafes', 1) returning id",
         [mundo.empresa],
       )
     ).rows[0]?.id;
-    await c.query("update producto set seccion_de_carta_id = $1 where id = $2", [cafes, latte]);
+    await c.query("update producto set seccion_de_vidriera_id = $1 where id = $2", [cafes, latte]);
     const medida = await grupoDeBase(c, mundo.empresa, latte, {
       clase: "VARIANTE",
       nombre: "Tamaño",

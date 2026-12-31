@@ -2,7 +2,7 @@ import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import "../../../../test/propiedades/configuracion";
 import { razonDeContraste } from "../../../primitivas/color/contraste";
-import { CONTRASTE_MINIMO_DE_LA_CARTA, colorDeLaCarta } from "./color-de-la-carta";
+import { CONTRASTE_MINIMO_DE_LA_CARTA, colorDeLaCarta } from "./color-de-la-vidriera";
 
 /**
  * Propiedades del color de la carta (CARAS línea 168: «ningún par bajo 7 a 1»). La TOLERANCIA DEL TONO

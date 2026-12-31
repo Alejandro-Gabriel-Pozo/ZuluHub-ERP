@@ -42,7 +42,7 @@ describe.skipIf(base === null)("combos: casos de uso del catálogo", () => {
   const seccion = async (empresa: string, nombre: string): Promise<string> => {
     const id = nuevoId();
     await c.dueno.query(
-      "insert into seccion_de_carta (id, empresa_id, nombre, nombre_clave, orden) values ($1, $2, $3, $4, 0)",
+      "insert into seccion_de_vidriera (id, empresa_id, nombre, nombre_clave, orden) values ($1, $2, $3, $4, 0)",
       [id, empresa, nombre, nombre.toLowerCase()],
     );
     return id;
@@ -50,7 +50,7 @@ describe.skipIf(base === null)("combos: casos de uso del catálogo", () => {
   const vendible = async (empresa: string, nombre: string, seccionId: string | null) => {
     const id = await productoDeBase(c.dueno, empresa, { nombre: nombreAlAzarDeProducto(nombre) });
     if (seccionId !== null) {
-      await c.dueno.query("update producto set seccion_de_carta_id = $2 where id = $1", [
+      await c.dueno.query("update producto set seccion_de_vidriera_id = $2 where id = $1", [
         id,
         seccionId,
       ]);
@@ -69,7 +69,7 @@ describe.skipIf(base === null)("combos: casos de uso del catálogo", () => {
     p.gaseosa = await vendible(e.empresa, "Gaseosa", p.bebidas);
     p.jugo = await vendible(e.empresa, "Jugo", p.bebidas);
     p.cafe = await productoDeBase(c.dueno, e.empresa, { nombre: nombreAlAzarDeProducto("Cafe") });
-    await c.dueno.query("update producto set seccion_de_carta_id = $2 where id = $1", [
+    await c.dueno.query("update producto set seccion_de_vidriera_id = $2 where id = $1", [
       p.cafe,
       p.bebidas,
     ]);
@@ -675,12 +675,12 @@ describe.skipIf(base === null)("combos: casos de uso del catálogo", () => {
       valor: { version: 2, yaExistia: false },
     });
     expect(
-      await c.filas<{ tipo: string; seccion_de_carta_id: string | null; candidatos: number }>(
-        `select c.tipo, c.seccion_de_carta_id, c.candidatos from componente_de_conjunto c join version_de_conjunto v on v.id = c.version_id
+      await c.filas<{ tipo: string; seccion_de_vidriera_id: string | null; candidatos: number }>(
+        `select c.tipo, c.seccion_de_vidriera_id, c.candidatos from componente_de_conjunto c join version_de_conjunto v on v.id = c.version_id
           where v.producto_id = $1 and v.numero = 2`,
         [combo],
       ),
-    ).toEqual([{ tipo: "ELECCION_EN_LISTA", seccion_de_carta_id: null, candidatos: 3 }]);
+    ).toEqual([{ tipo: "ELECCION_EN_LISTA", seccion_de_vidriera_id: null, candidatos: 3 }]);
     const fila = (await c.auditoria(e.empresa, "CONJUNTO_GUARDADO")).find(
       (a) => a["entidad_id"] === combo,
     );

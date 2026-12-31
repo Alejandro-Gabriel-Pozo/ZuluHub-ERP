@@ -29,7 +29,7 @@ vi.setConfig({ testTimeout: 300_000, hookTimeout: 300_000 });
 const COLUMNAS_PUBLICAS_DE_PRODUCTO = [
   "activo",
   "clase_de_uso",
-  "descripcion_en_carta",
+  "descripcion_en_vidriera",
   "empresa_id",
   "foto_cuenta",
   "foto_extension",
@@ -40,7 +40,7 @@ const COLUMNAS_PUBLICAS_DE_PRODUCTO = [
   "id",
   "nombre",
   "nombre_clave",
-  "seccion_de_carta_id",
+  "seccion_de_vidriera_id",
 ];
 
 describe.skipIf(base === null)("promociones en la carta pública (0212) con el rol real", () => {
@@ -119,7 +119,7 @@ describe.skipIf(base === null)("promociones en la carta pública (0212) con el r
     const s = async (carta: string) =>
       (
         await c.dueno.query<{ sucursal_id: string }>(
-          "select sucursal_id from carta_publica where id = $1",
+          "select sucursal_id from vidriera_publica where id = $1",
           [carta],
         )
       ).rows[0]?.sucursal_id as string;
@@ -132,11 +132,11 @@ describe.skipIf(base === null)("promociones en la carta pública (0212) con el r
 
   it("COLUMNAS: el rol público lee de `producto` exactamente las de siempre (la política nueva no suma ninguna), y del contenido solo ids y cantidades", async () => {
     expect(await columnasDe("producto")).toEqual(COLUMNAS_PUBLICAS_DE_PRODUCTO);
-    expect(await columnasDe("conjunto_en_la_carta")).toEqual([
+    expect(await columnasDe("conjunto_en_la_vidriera")).toEqual([
       "empresa_id",
       "producto_id",
       "sale",
-      "seccion_de_carta_id",
+      "seccion_de_vidriera_id",
       "sucursal_id",
     ]);
     expect(await columnasDe("version_de_conjunto")).toEqual([
@@ -150,7 +150,7 @@ describe.skipIf(base === null)("promociones en la carta pública (0212) con el r
       "empresa_id",
       "posicion",
       "producto_id",
-      "seccion_de_carta_id",
+      "seccion_de_vidriera_id",
       "tipo",
       "version_id",
     ]);
@@ -180,11 +180,11 @@ describe.skipIf(base === null)("promociones en la carta pública (0212) con el r
         "select creada_por from version_de_conjunto",
         "select cantidad from componente_de_conjunto",
         "select orden from candidato_de_componente",
-        "select actualizado_por from conjunto_en_la_carta",
+        "select actualizado_por from conjunto_en_la_vidriera",
         "select * from linea_cuenta_componente",
-        "insert into conjunto_en_la_carta (empresa_id, sucursal_id, producto_id, seccion_de_carta_id, sale, actualizado_por, actualizado_en) values (gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), true, gen_random_uuid(), now())",
-        "update conjunto_en_la_carta set sale = true",
-        "delete from conjunto_en_la_carta",
+        "insert into conjunto_en_la_vidriera (empresa_id, sucursal_id, producto_id, seccion_de_vidriera_id, sale, actualizado_por, actualizado_en) values (gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), true, gen_random_uuid(), now())",
+        "update conjunto_en_la_vidriera set sale = true",
+        "delete from conjunto_en_la_vidriera",
       ]) {
         await expect(cliente.query(consulta), consulta).rejects.toMatchObject({ code: "42501" });
       }
@@ -201,8 +201,8 @@ describe.skipIf(base === null)("promociones en la carta pública (0212) con el r
     expect(await ve(en.carta1.codigo, "producto", "id", combo)).toBe(true);
     expect(await ve(en.carta2.codigo, "producto", "id", combo)).toBe(false);
     expect(await ve(otra.carta1.codigo, "producto", "id", combo)).toBe(false);
-    expect(await ve(en.carta1.codigo, "conjunto_en_la_carta", "producto_id", combo)).toBe(true);
-    expect(await ve(en.carta2.codigo, "conjunto_en_la_carta", "producto_id", combo)).toBe(false);
+    expect(await ve(en.carta1.codigo, "conjunto_en_la_vidriera", "producto_id", combo)).toBe(true);
+    expect(await ve(en.carta2.codigo, "conjunto_en_la_vidriera", "producto_id", combo)).toBe(false);
     // Apagado: deja de verse.
     await prender(combo, sucursal1, en.secciones.platos, false);
     expect(await ve(en.carta1.codigo, "producto", "id", combo)).toBe(false);
@@ -296,7 +296,7 @@ describe.skipIf(base === null)("promociones en la carta pública (0212) con el r
     );
     expect(await estaEnLaCarta()).toBe(true);
     await c.dueno.query(
-      "update disponibilidad_de_producto set fuera_de_carta = true where producto_id = $1 and sucursal_id = $2",
+      "update disponibilidad_de_producto set fuera_de_vidriera = true where producto_id = $1 and sucursal_id = $2",
       [en.p.flan, sucursal1],
     );
     expect(await estaEnLaCarta()).toBe(false);
@@ -314,7 +314,7 @@ describe.skipIf(base === null)("promociones en la carta pública (0212) con el r
     };
     const sucursalDeOtra = (
       await c.dueno.query<{ sucursal_id: string }>(
-        "select sucursal_id from carta_publica where id = $1",
+        "select sucursal_id from vidriera_publica where id = $1",
         [otra.carta1.id],
       )
     ).rows[0]?.sucursal_id as string;

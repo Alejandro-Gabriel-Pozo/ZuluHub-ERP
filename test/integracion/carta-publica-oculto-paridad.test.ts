@@ -44,7 +44,7 @@ const CASOS: readonly Caso[] = [
     veEnS1: false,
     veEnS2: true,
   },
-  // 0174: «hoy no ofrecemos esto» (`fuera_de_carta`) saca el producto de la carta con la MISMA regla de alcance que «Ocultar» (`fueraDeLaCartaPor` y la política).
+  // 0174: «hoy no ofrecemos esto» (`fuera_de_vidriera`) saca el producto de la carta con la MISMA regla de alcance que «Ocultar» (`fueraDeLaCartaPor` y la política).
   {
     nombre: "fuera de la carta en la empresa: fuera en las dos",
     filas: [{ en: "EMPRESA", oculto: false, fuera: true }],
@@ -130,7 +130,7 @@ describe.skipIf(base === null)("CAT-PUB-1: la política pública de `producto` =
   /** La tabla de disponibilidad no admite borrados (se anula con otra fila): cada caso usa su propio producto, vendible, con sección y con precio. */
   const productoNuevo = async (nombre: string): Promise<string> => {
     const id = await productoDeBase(c.dueno, en.e.empresa, { nombre });
-    await c.dueno.query("update producto set seccion_de_carta_id = $2 where id = $1", [
+    await c.dueno.query("update producto set seccion_de_vidriera_id = $2 where id = $1", [
       id,
       en.secciones.postres,
     ]);
@@ -161,7 +161,7 @@ describe.skipIf(base === null)("CAT-PUB-1: la política pública de `producto` =
     const producto = await productoNuevo(nombre);
     for (const f of caso.filas) {
       await c.dueno.query(
-        "insert into disponibilidad_de_producto (empresa_id, producto_id, sucursal_id, oculto, fuera_de_carta, actualizado_en) values ($1, $2, $3, $4, $5, now())",
+        "insert into disponibilidad_de_producto (empresa_id, producto_id, sucursal_id, oculto, fuera_de_vidriera, actualizado_en) values ($1, $2, $3, $4, $5, now())",
         [en.e.empresa, producto, sucursalDe(f.en), f.oculto, f.fuera ?? false],
       );
     }

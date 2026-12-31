@@ -5,6 +5,7 @@ import { describe, expect, inject, it, vi } from "vitest";
 import { reaplicarMigraciones } from "./reaplicar-migraciones";
 import { crearBaseAparte } from "./entorno";
 import type { BaseDePruebas } from "./global";
+import { MIGRACION_DEL_RENOMBRE, revertirElRenombre } from "./renombre-de-vidriera-apoyo";
 
 /**
  * Migración 0050 (el plan en la lectura pública de la carta, T6) contra una base real: exige sus requisitos, su reversión no cambia datos y se puede repetir, y
@@ -48,6 +49,7 @@ describe.skipIf(base === null)("migración 0050: el plan en la lectura pública 
     const aparte = await crearBaseAparte(base as BaseDePruebas);
     try {
       await conCliente(aparte.base.dueno, async (c) => {
+        await revertirElRenombre(c);
         const otorgado = await permisos(c);
         expect(otorgado.rows).toEqual([
           {
@@ -93,7 +95,8 @@ describe.skipIf(base === null)("migración 0050: el plan en la lectura pública 
         expect(despues.rows).toEqual(antes.rows);
       });
       const otra = await reaplicarMigraciones(aparte.base.dueno, CARPETA);
-      expect(otra).toEqual([MIGRACION]);
+      // Se reponen la revertida y la del renombrado, en ese orden.
+      expect(otra).toEqual([MIGRACION, MIGRACION_DEL_RENOMBRE]);
       await conCliente(aparte.base.dueno, async (c) => {
         expect((await permisos(c)).rows).toHaveLength(4);
         expect((await politicas(c)).rows).toHaveLength(4);
@@ -107,6 +110,7 @@ describe.skipIf(base === null)("migración 0050: el plan en la lectura pública 
     const aparte = await crearBaseAparte(base as BaseDePruebas);
     try {
       await conCliente(aparte.base.dueno, async (c) => {
+        await revertirElRenombre(c);
         await c.query("begin");
         await c.query(await readFile(REVERSION, "utf8"));
         await c.query("drop policy empresa_publico_de_carta on empresa");

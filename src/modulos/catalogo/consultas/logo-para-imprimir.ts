@@ -10,7 +10,7 @@ import type { RepositorioDeCuentasDeImagen } from "../persistencia/repositorio-d
  * EL logo para imprimir de una sucursal (DEC-FIS-052, dueño, 15/12/2026): la única función que decide qué logo lleva un comprobante, para que la hoja y el PDF no sepan de dónde sale.
  * ORDEN DE RESOLUCIÓN (decisión del dueño, marca blanca «Nivel 1» y decisión 104: un logo propio por sucursal, que la sucursal sube desde el celular):
  *   1. el logo PROPIO de la sucursal: todavía no existe (su subida y su pantalla son un tramo aparte); cuando exista entra acá, como primer eslabón, sin tocar la hoja ni el PDF;
- *   2. el logo de la CARTA de esa sucursal (`carta_publica.logo_*`);
+ *   2. el logo de la CARTA de esa sucursal (`vidriera_publica.logo_*`);
  *   3. ninguno: la hoja sale sin logo y sin hueco.
  * Un eslabón cuenta solo si la empresa tiene declarada y ACTIVA la cuenta de imágenes de su logo (la misma puerta, `armarDestinoDeLogo`, que usa la carta pública): una cuenta retirada, o unas
  * partes que la base guardó mal, lo dejan en `null`. La carta de OTRA sucursal o de la empresa no se hereda. Lee con la conexión de la transacción de quien llama (las políticas de la base filtran por empresa).

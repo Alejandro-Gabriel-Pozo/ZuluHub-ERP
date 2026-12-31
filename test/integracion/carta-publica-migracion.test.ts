@@ -13,6 +13,7 @@ import {
   type EmpresaDeCarta,
 } from "./carta-publica-apoyo";
 import { productoDeBase } from "./catalogo-apoyo";
+import { revertirElRenombre } from "./renombre-de-vidriera-apoyo";
 
 /**
  * 0043 (carta pública y botón «Ocultar») contra una base real: la lista de permitidos ampliada (T0), la forma de las dos tablas, lo que impone la base aunque el
@@ -24,17 +25,17 @@ const REVERSION = join(
   import.meta.dirname,
   "../../migraciones/reversiones/0043_revertir_carta_publica.sql",
 );
-/** 0212 (las promociones en la carta) se revierte primero de todo: su tabla y sus políticas del rol público miran `carta_publica`. */
+/** 0212 (las promociones en la carta) se revierte primero de todo: su tabla y sus políticas del rol público miran `vidriera_publica`. */
 const REVERSION_DE_LAS_PROMOCIONES = join(
   import.meta.dirname,
   "../../migraciones/reversiones/0212_revertir_conjunto_en_la_carta.sql",
 );
-/** 0077 (la identidad de la carta) se revierte antes que 0043: su tabla y sus columnas cuelgan de `carta_publica`. */
+/** 0077 (la identidad de la carta) se revierte antes que 0043: su tabla y sus columnas cuelgan de `vidriera_publica`. */
 const REVERSION_DE_LA_IDENTIDAD = join(
   import.meta.dirname,
   "../../migraciones/reversiones/0077_revertir_identidad_de_la_carta.sql",
 );
-/** 0123 a 0125 (nombre de la dirección, portada y redes) suman columnas y funciones a `carta_publica`: se revierten antes que 0077 (sin datos, no frenan). */
+/** 0123 a 0125 (nombre de la dirección, portada y redes) suman columnas y funciones a `vidriera_publica`: se revierten antes que 0077 (sin datos, no frenan). */
 const REVERSIONES_DE_LA_DIRECCION_LA_PORTADA_Y_LAS_REDES = [
   "0125_revertir_redes_de_la_carta.sql",
   "0124_revertir_portada_de_la_carta.sql",
@@ -64,12 +65,12 @@ const REVERSION_DEL_PORTAL_POR_PLAN = join(
   import.meta.dirname,
   "../../migraciones/reversiones/0083_revertir_portal_por_plan.sql",
 );
-/** 0050 (el plan en la lectura pública) se revierte primero de todo: también mira `carta_publica`, y 0044 es su requisito. */
+/** 0050 (el plan en la lectura pública) se revierte primero de todo: también mira `vidriera_publica`, y 0044 es su requisito. */
 const REVERSION_DEL_PLAN = join(
   import.meta.dirname,
   "../../migraciones/reversiones/0050_revertir_plan_en_la_lectura_publica_de_carta.sql",
 );
-/** 0044 (la lectura pública del catálogo) se revierte ANTES: sus políticas miran `carta_publica`. */
+/** 0044 (la lectura pública del catálogo) se revierte ANTES: sus políticas miran `vidriera_publica`. */
 const REVERSION_DE_LA_LECTURA = join(
   import.meta.dirname,
   "../../migraciones/reversiones/0044_revertir_lectura_publica_de_carta.sql",
@@ -148,27 +149,27 @@ describe.skipIf(base === null)("migración 0043: carta pública y botón «Ocult
       const carta = cartaA;
       await dueno.query("begin");
       expect(
-        await falla(dueno, "update carta_publica set codigo = $2 where id = $1", [
+        await falla(dueno, "update vidriera_publica set codigo = $2 where id = $1", [
           carta.id,
           codigoAlAzar(),
         ]),
-      ).toBe("23514:carta_publica_codigo_inmutable");
+      ).toBe("23514:vidriera_publica_codigo_inmutable");
       expect(
-        await falla(dueno, "update carta_publica set sucursal_id = $2 where id = $1", [
+        await falla(dueno, "update vidriera_publica set sucursal_id = $2 where id = $1", [
           carta.id,
           a.s2,
         ]),
-      ).toBe("23514:carta_publica_sucursal_inmutable");
+      ).toBe("23514:vidriera_publica_sucursal_inmutable");
       expect(
-        await falla(dueno, "update carta_publica set empresa_id = $2 where id = $1", [
+        await falla(dueno, "update vidriera_publica set empresa_id = $2 where id = $1", [
           carta.id,
           b.empresa,
         ]),
-      ).toBe("23514:carta_publica_identidad_inmutable");
+      ).toBe("23514:vidriera_publica_identidad_inmutable");
       expect(
         await falla(
           dueno,
-          "update carta_publica set nombre = 'Otro', estado = 'FUERA_DE_LINEA' where id = $1",
+          "update vidriera_publica set nombre = 'Otro', estado = 'FUERA_DE_LINEA' where id = $1",
           [carta.id],
         ),
       ).toBeNull();
@@ -177,12 +178,12 @@ describe.skipIf(base === null)("migración 0043: carta pública y botón «Ocult
 
     it("la versión de la carta la sube el disparador y nadie la escribe a mano", async () => {
       const { id } = await cartaDeBase(dueno, a.empresa, a.s2);
-      await dueno.query("update carta_publica set nombre = 'Uno', version = 99 where id = $1", [
+      await dueno.query("update vidriera_publica set nombre = 'Uno', version = 99 where id = $1", [
         id,
       ]);
-      await dueno.query("update carta_publica set nombre = 'Dos' where id = $1", [id]);
+      await dueno.query("update vidriera_publica set nombre = 'Dos' where id = $1", [id]);
       const { rows } = await dueno.query<{ version: number }>(
-        "select version from carta_publica where id = $1",
+        "select version from vidriera_publica where id = $1",
         [id],
       );
       expect(rows[0]?.version).toBe(3);
@@ -192,8 +193,8 @@ describe.skipIf(base === null)("migración 0043: carta pública y botón «Ocult
       await disponibilidadDeBase(dueno, a.empresa, a.producto, a.s1, true);
       await dueno.query("begin");
       for (const sql of [
-        "delete from carta_publica",
-        "truncate carta_publica",
+        "delete from vidriera_publica",
+        "truncate vidriera_publica",
         "delete from disponibilidad_de_producto",
         "truncate disponibilidad_de_producto",
       ]) {
@@ -271,23 +272,23 @@ describe.skipIf(base === null)("migración 0043: carta pública y botón «Ocult
       const alta = (campo: string, valor: string, sucursal = b.s2, codigo = codigoAlAzar()) =>
         falla(
           dueno,
-          `insert into carta_publica (empresa_id, sucursal_id, codigo, nombre, ${campo}) values ($1, $2, $3, 'N', $4)`,
+          `insert into vidriera_publica (empresa_id, sucursal_id, codigo, nombre, ${campo}) values ($1, $2, $3, 'N', $4)`,
           [b.empresa, sucursal, codigo, valor],
         );
       expect(
         await falla(
           dueno,
-          "insert into carta_publica (empresa_id, sucursal_id, codigo, nombre) values ($1, $2, $3, 'N')",
+          "insert into vidriera_publica (empresa_id, sucursal_id, codigo, nombre) values ($1, $2, $3, 'N')",
           [a.empresa, libre, c.codigo],
         ),
-      ).toBe("23505:carta_publica_codigo_uk");
+      ).toBe("23505:vidriera_publica_codigo_uk");
       expect(
         await falla(
           dueno,
-          "insert into carta_publica (empresa_id, sucursal_id, codigo, nombre) values ($1, $2, $3, 'N')",
+          "insert into vidriera_publica (empresa_id, sucursal_id, codigo, nombre) values ($1, $2, $3, 'N')",
           [b.empresa, b.s1, codigoAlAzar()],
         ),
-      ).toBe("23505:carta_publica_sucursal_uk");
+      ).toBe("23505:vidriera_publica_sucursal_uk");
       for (const malo of [
         "a".repeat(21),
         "a".repeat(65),
@@ -298,29 +299,29 @@ describe.skipIf(base === null)("migración 0043: carta pública y botón «Ocult
         expect(
           await falla(
             dueno,
-            "insert into carta_publica (empresa_id, sucursal_id, codigo, nombre) values ($1, $2, $3, 'N')",
+            "insert into vidriera_publica (empresa_id, sucursal_id, codigo, nombre) values ($1, $2, $3, 'N')",
             [b.empresa, b.s2, malo],
           ),
           JSON.stringify(malo),
-        ).toBe("23514:carta_publica_codigo_ck");
+        ).toBe("23514:vidriera_publica_codigo_ck");
       }
       expect(
         await falla(
           dueno,
-          "insert into carta_publica (empresa_id, sucursal_id, codigo, nombre) values ($1, $2, $3, 'N')",
+          "insert into vidriera_publica (empresa_id, sucursal_id, codigo, nombre) values ($1, $2, $3, 'N')",
           [b.empresa, a.s2, codigoAlAzar()],
         ),
-      ).toBe("23503:carta_publica_sucursal_fkey");
-      expect(await alta("estado", "BORRADOR")).toBe("23514:carta_publica_estado_ck");
-      expect(await alta("rubro", "a".repeat(41))).toBe("23514:carta_publica_rubro_ck");
-      expect(await alta("lugar", "a".repeat(121))).toBe("23514:carta_publica_lugar_ck");
-      expect(await alta("lugar", "<b>")).toBe("23514:carta_publica_lugar_ck");
+      ).toBe("23503:vidriera_publica_sucursal_fkey");
+      expect(await alta("estado", "BORRADOR")).toBe("23514:vidriera_publica_estado_ck");
+      expect(await alta("rubro", "a".repeat(41))).toBe("23514:vidriera_publica_rubro_ck");
+      expect(await alta("lugar", "a".repeat(121))).toBe("23514:vidriera_publica_lugar_ck");
+      expect(await alta("lugar", "<b>")).toBe("23514:vidriera_publica_lugar_ck");
       // El mensaje de la portada: opcional (NULL), hasta 60, con la lista de catálogo; vacío no es un mensaje (es NULL).
       expect(await alta("mensaje_de_portada", "a".repeat(61))).toBe(
-        "23514:carta_publica_mensaje_ck",
+        "23514:vidriera_publica_mensaje_ck",
       );
-      expect(await alta("mensaje_de_portada", "")).toBe("23514:carta_publica_mensaje_ck");
-      expect(await alta("mensaje_de_portada", "<b>")).toBe("23514:carta_publica_mensaje_ck");
+      expect(await alta("mensaje_de_portada", "")).toBe("23514:vidriera_publica_mensaje_ck");
+      expect(await alta("mensaje_de_portada", "<b>")).toBe("23514:vidriera_publica_mensaje_ck");
       // Los casos válidos, cada uno en una sucursal sin carta (una carta por sucursal).
       const nueva = async (nombre: string) =>
         (
@@ -362,7 +363,7 @@ describe.skipIf(base === null)("migración 0043: carta pública y botón «Ocult
       const publico = (base as BaseDePruebas).publico;
       for (const codigo of [null, codigoAlAzar(), "", retirada.codigo]) {
         expect(
-          await comoPublico(publico, codigo, "select id from carta_publica"),
+          await comoPublico(publico, codigo, "select id from vidriera_publica"),
           String(codigo),
         ).toEqual([]);
         expect(
@@ -380,13 +381,13 @@ describe.skipIf(base === null)("migración 0043: carta pública y botón «Ocult
         empresa_id: string;
         sucursal_id: string;
         estado: string;
-      }>(publico, codigo, "select codigo, empresa_id, sucursal_id, estado from carta_publica");
+      }>(publico, codigo, "select codigo, empresa_id, sucursal_id, estado from vidriera_publica");
       expect(filas).toEqual([
         { codigo, empresa_id: a.empresa, sucursal_id: a.s1, estado: "EN_LINEA" },
       ]);
       for (const columna of ["creado_por", "creado_en", "actualizado_en", "version"]) {
         await expect(
-          comoPublico(publico, codigo, `select ${columna} from carta_publica`),
+          comoPublico(publico, codigo, `select ${columna} from vidriera_publica`),
           columna,
         ).rejects.toMatchObject({ code: "42501" });
       }
@@ -424,14 +425,14 @@ describe.skipIf(base === null)("migración 0043: carta pública y botón «Ocult
       await publico.connect();
       try {
         for (const sql of [
-          "update carta_publica set nombre = 'x'",
-          "delete from carta_publica",
-          "insert into carta_publica (empresa_id, sucursal_id, codigo, nombre) values (gen_random_uuid(), gen_random_uuid(), 'x', 'x')",
+          "update vidriera_publica set nombre = 'x'",
+          "delete from vidriera_publica",
+          "insert into vidriera_publica (empresa_id, sucursal_id, codigo, nombre) values (gen_random_uuid(), gen_random_uuid(), 'x', 'x')",
           "update disponibilidad_de_producto set oculto = false",
           "delete from disponibilidad_de_producto",
           // Lo de 0044 también es solo lectura: nada de escribir el catálogo.
           "update producto set nombre = 'x'",
-          "delete from seccion_de_carta",
+          "delete from seccion_de_vidriera",
           "insert into precio_de_venta (empresa_id, producto_id, unidad_id, paso_minimo, vigente_desde) values (gen_random_uuid(), gen_random_uuid(), 'UNIDAD', '1', now())",
         ]) {
           await expect(publico.query(sql), sql).rejects.toMatchObject({ code: "42501" });
@@ -441,41 +442,41 @@ describe.skipIf(base === null)("migración 0043: carta pública y botón «Ocult
       }
       const { rows } = await dueno.query<{ tabla: string; columna: string; privilegio: string }>(
         `select table_name as tabla, column_name as columna, privilege_type as privilegio from information_schema.column_privileges
-          where grantee = 'pedernal_publico' and table_schema = 'public' and table_name in ('carta_publica', 'disponibilidad_de_producto') order by 1, 2, 3`,
+          where grantee = 'pedernal_publico' and table_schema = 'public' and table_name in ('vidriera_publica', 'disponibilidad_de_producto') order by 1, 2, 3`,
       );
       expect(rows.map((r) => `${r.tabla}.${r.columna}:${r.privilegio}`)).toEqual([
-        "carta_publica.cara:SELECT", // 0077
-        "carta_publica.codigo:SELECT",
-        "carta_publica.color_propio:SELECT", // 0077
-        "carta_publica.empresa_id:SELECT",
-        "carta_publica.estado:SELECT",
-        "carta_publica.id:SELECT",
-        "carta_publica.logo_cuenta:SELECT", // 0077
-        "carta_publica.logo_extension:SELECT", // 0077
-        "carta_publica.logo_id_publico:SELECT", // 0077
-        "carta_publica.logo_proveedor:SELECT", // 0077
-        "carta_publica.logo_version:SELECT", // 0077
-        "carta_publica.lugar:SELECT",
-        "carta_publica.mensaje_de_portada:SELECT",
-        "carta_publica.modelo:SELECT", // 0077
-        "carta_publica.nombre:SELECT",
-        "carta_publica.nombre_de_direccion:SELECT", // 0123
-        "carta_publica.portada_cuenta:SELECT", // 0124
-        "carta_publica.portada_extension:SELECT",
-        "carta_publica.portada_id_publico:SELECT",
-        "carta_publica.portada_proveedor:SELECT",
-        "carta_publica.portada_version:SELECT",
-        "carta_publica.red_facebook:SELECT", // 0125
-        "carta_publica.red_instagram:SELECT",
-        "carta_publica.red_ubicacion:SELECT",
-        "carta_publica.red_whatsapp:SELECT",
-        "carta_publica.rubro:SELECT",
-        "carta_publica.sucursal_id:SELECT",
         "disponibilidad_de_producto.empresa_id:SELECT",
-        "disponibilidad_de_producto.fuera_de_carta:SELECT", // 0174
+        "disponibilidad_de_producto.fuera_de_vidriera:SELECT", // 0174
         "disponibilidad_de_producto.oculto:SELECT",
         "disponibilidad_de_producto.producto_id:SELECT",
         "disponibilidad_de_producto.sucursal_id:SELECT",
+        "vidriera_publica.cara:SELECT", // 0077
+        "vidriera_publica.codigo:SELECT",
+        "vidriera_publica.color_propio:SELECT", // 0077
+        "vidriera_publica.empresa_id:SELECT",
+        "vidriera_publica.estado:SELECT",
+        "vidriera_publica.id:SELECT",
+        "vidriera_publica.logo_cuenta:SELECT", // 0077
+        "vidriera_publica.logo_extension:SELECT", // 0077
+        "vidriera_publica.logo_id_publico:SELECT", // 0077
+        "vidriera_publica.logo_proveedor:SELECT", // 0077
+        "vidriera_publica.logo_version:SELECT", // 0077
+        "vidriera_publica.lugar:SELECT",
+        "vidriera_publica.mensaje_de_portada:SELECT",
+        "vidriera_publica.modelo:SELECT", // 0077
+        "vidriera_publica.nombre:SELECT",
+        "vidriera_publica.nombre_de_direccion:SELECT", // 0123
+        "vidriera_publica.portada_cuenta:SELECT", // 0124
+        "vidriera_publica.portada_extension:SELECT",
+        "vidriera_publica.portada_id_publico:SELECT",
+        "vidriera_publica.portada_proveedor:SELECT",
+        "vidriera_publica.portada_version:SELECT",
+        "vidriera_publica.red_facebook:SELECT", // 0125
+        "vidriera_publica.red_instagram:SELECT",
+        "vidriera_publica.red_ubicacion:SELECT",
+        "vidriera_publica.red_whatsapp:SELECT",
+        "vidriera_publica.rubro:SELECT",
+        "vidriera_publica.sucursal_id:SELECT",
       ]);
     });
   });
@@ -485,6 +486,7 @@ describe.skipIf(base === null)("migración 0043: carta pública y botón «Ocult
       const otra = await crearBaseAparte(base as BaseDePruebas);
       const c = new pg.Client({ connectionString: otra.base.dueno });
       await c.connect();
+      await revertirElRenombre(c);
       try {
         const sql = await readFile(REVERSION, "utf8");
         const correr = async (confirmar = false) => {

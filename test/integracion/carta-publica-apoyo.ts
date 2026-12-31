@@ -49,8 +49,13 @@ export async function cartaDeBase(
 ): Promise<{ id: string; codigo: string }> {
   const id = datos.id ?? randomUUID();
   const codigo = datos.codigo ?? codigoAlAzar();
+  // Las pruebas de migraciones anteriores a 0365 siembran con la tabla como se llamaba entonces.
+  const { rows } = await dueno.query<{ hay: boolean }>(
+    "select to_regclass('public.vidriera_publica') is not null as hay",
+  );
+  const tabla = rows[0]?.hay === true ? "vidriera_publica" : "carta_publica";
   await dueno.query(
-    `insert into carta_publica (id, empresa_id, sucursal_id, codigo, nombre, estado) values ($1, $2, $3, $4, $5, $6)`,
+    `insert into ${tabla} (id, empresa_id, sucursal_id, codigo, nombre, estado) values ($1, $2, $3, $4, $5, $6)`,
     [
       id,
       empresa,

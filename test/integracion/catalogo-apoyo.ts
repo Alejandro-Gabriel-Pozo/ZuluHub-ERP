@@ -10,7 +10,7 @@ import {
   crearConsultasDeCatalogo,
   type DependenciasDeCatalogo,
 } from "../../src/modulos/catalogo/publico";
-import { crearCasosDeUsoDeCarta } from "../../src/modulos/carta/publico";
+import { crearCasosDeUsoDeCarta } from "../../src/modulos/vidriera/publico";
 import {
   empresaId,
   personaId,
@@ -115,9 +115,14 @@ export async function grupoDeBase(
   const clase = datos.clase ?? "ADICIONAL";
   const id = datos.id ?? randomUUID();
   const nombre = datos.nombre ?? nombreAlAzarDeProducto("Grupo");
+  // Las pruebas de migraciones anteriores a 0365 siembran con la columna como se llamaba entonces.
+  const { rows: columnas } = await c.query(
+    "select 1 from information_schema.columns where table_schema = 'public' and table_name = 'grupo_de_elecciones' and column_name = 'se_muestra_en_vidriera'",
+  );
+  const seMuestra = columnas.length === 1 ? "se_muestra_en_vidriera" : "se_muestra_en_carta";
   await c.query(
     `insert into grupo_de_elecciones (id, empresa_id, producto_id, clase, es_tamano, nombre, nombre_clave, es_obligatorio,
-                                      admite_varias, se_muestra_en_carta, orden, activo)
+                                      admite_varias, ${seMuestra}, orden, activo)
      values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)`,
     [
       id,

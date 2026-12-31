@@ -63,12 +63,12 @@ describe.skipIf(base === null)("carta en línea de la web", () => {
     const e = await c.escenario();
     const seccionId = randomUUID();
     await c.dueno.query(
-      "insert into seccion_de_carta (id, empresa_id, nombre, nombre_clave, orden) values ($1, $2, 'Postres', 'postres', 0)",
+      "insert into seccion_de_vidriera (id, empresa_id, nombre, nombre_clave, orden) values ($1, $2, 'Postres', 'postres', 0)",
       [seccionId, e.empresa],
     );
     if (conSalida) {
       const id = await productoDeBase(c.dueno, e.empresa, { nombre: "Flan" });
-      await c.dueno.query("update producto set seccion_de_carta_id = $2 where id = $1", [
+      await c.dueno.query("update producto set seccion_de_vidriera_id = $2 where id = $1", [
         id,
         seccionId,
       ]);
@@ -80,7 +80,7 @@ describe.skipIf(base === null)("carta en línea de la web", () => {
       });
     }
     const sinPrecio = await productoDeBase(c.dueno, e.empresa, { nombre: "Helado" });
-    await c.dueno.query("update producto set seccion_de_carta_id = $2 where id = $1", [
+    await c.dueno.query("update producto set seccion_de_vidriera_id = $2 where id = $1", [
       sinPrecio,
       seccionId,
     ]);
@@ -122,11 +122,11 @@ describe.skipIf(base === null)("carta en línea de la web", () => {
       e.sucursal,
     );
   const cuantas = (e: EscenarioDeCatalogo) =>
-    c.contar("select count(*) as n from carta_publica where empresa_id = $1", [e.empresa]);
+    c.contar("select count(*) as n from vidriera_publica where empresa_id = $1", [e.empresa]);
   const auditorias = async (e: EscenarioDeCatalogo, accion: string) =>
     (await c.auditoria(e.empresa, accion)).length;
   const fila = async (id: string) =>
-    (await c.filas("select * from carta_publica where id = $1", [id]))[0];
+    (await c.filas("select * from vidriera_publica where id = $1", [id]))[0];
   /** Un pedido que perdió la carrera se repite igual: es seguro por su clave o por su estado. */
   const firme = async <R extends { ok: boolean }>(trabajo: () => Promise<R>): Promise<R> => {
     const primero = await trabajo();
@@ -225,7 +225,7 @@ describe.skipIf(base === null)("carta en línea de la web", () => {
     const e = await conProductos();
     const creada = await crear(e);
     await c.dueno.query(
-      "update carta_publica set mensaje_de_portada = 'Desliza para ver el menú' where id = $1",
+      "update vidriera_publica set mensaje_de_portada = 'Desliza para ver el menú' where id = $1",
       [creada.id],
     );
     const v1 = (await ver(e)).carta;
@@ -434,11 +434,11 @@ describe.skipIf(base === null)("carta en línea de la web", () => {
     // Un producto que sale (con sección y precio): así lo único que cambia entre rechazar y aceptar es la perilla.
     const seccionId = randomUUID();
     await cerrado.dueno.query(
-      "insert into seccion_de_carta (id, empresa_id, nombre, nombre_clave, orden) values ($1, $2, 'Postres', 'postres', 0)",
+      "insert into seccion_de_vidriera (id, empresa_id, nombre, nombre_clave, orden) values ($1, $2, 'Postres', 'postres', 0)",
       [seccionId, x.empresa],
     );
     const productoId = await productoDeBase(cerrado.dueno, x.empresa, { nombre: "Flan" });
-    await cerrado.dueno.query("update producto set seccion_de_carta_id = $2 where id = $1", [
+    await cerrado.dueno.query("update producto set seccion_de_vidriera_id = $2 where id = $1", [
       productoId,
       seccionId,
     ]);
@@ -452,7 +452,7 @@ describe.skipIf(base === null)("carta en línea de la web", () => {
     const delOperador = await guardarLaCartaEnLinea(dependencias, x.operador, pedido, x.sucursal);
     expect(delOperador).toMatchObject({ ok: false, error: { codigo: "SIN_PERMISO" } });
     expect(
-      await cerrado.contar("select count(*) as n from carta_publica where empresa_id = $1", [
+      await cerrado.contar("select count(*) as n from vidriera_publica where empresa_id = $1", [
         x.empresa,
       ]),
     ).toBe(0);

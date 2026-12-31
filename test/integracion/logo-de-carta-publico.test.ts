@@ -55,10 +55,10 @@ describe.skipIf(base === null)("el logo de la carta pública, contra la base rea
     const e = await empresaDeCarta(c.entorno, c.dueno);
     const seccion = randomUUID();
     await c.dueno.query(
-      "insert into seccion_de_carta (id, empresa_id, nombre, nombre_clave, orden, activa) values ($1, $2, 'Platos', 'platos', 0, true)",
+      "insert into seccion_de_vidriera (id, empresa_id, nombre, nombre_clave, orden, activa) values ($1, $2, 'Platos', 'platos', 0, true)",
       [seccion, e.empresa],
     );
-    await c.dueno.query("update producto set seccion_de_carta_id = $2 where id = $1", [
+    await c.dueno.query("update producto set seccion_de_vidriera_id = $2 where id = $1", [
       e.producto,
       seccion,
     ]);
@@ -89,7 +89,7 @@ describe.skipIf(base === null)("el logo de la carta pública, contra la base rea
     // La cuenta del logo tiene que estar declarada por la empresa ANTES de guardar el logo (0102).
     await cuentaDeImagenDeBase(c.dueno, e.empresa, e.persona, LOGO.logo_cuenta);
     await c.dueno.query(
-      `update carta_publica set logo_proveedor = $2, logo_cuenta = $3, logo_id_publico = $4, logo_version = $5, logo_extension = $6 where id = $1`,
+      `update vidriera_publica set logo_proveedor = $2, logo_cuenta = $3, logo_id_publico = $4, logo_version = $5, logo_extension = $6 where id = $1`,
       [carta.id, ...Object.values(LOGO)],
     );
     return { ...e, carta };
@@ -137,7 +137,7 @@ describe.skipIf(base === null)("el logo de la carta pública, contra la base rea
 
   it("una carta fuera de línea deja de entregar su logo", async () => {
     const m = await empresaConCarta();
-    await c.dueno.query("update carta_publica set estado = 'FUERA_DE_LINEA' where id = $1", [
+    await c.dueno.query("update vidriera_publica set estado = 'FUERA_DE_LINEA' where id = $1", [
       m.carta.id,
     ]);
     const { traerLogo, pedir } = sistema();
@@ -164,7 +164,7 @@ describe.skipIf(base === null)("el logo de la carta pública, contra la base rea
     const m = await empresaConCarta();
     const sinLogo = await empresaConCarta();
     await c.dueno.query(
-      "update carta_publica set logo_proveedor = null, logo_cuenta = null, logo_id_publico = null, logo_version = null, logo_extension = null where id = $1",
+      "update vidriera_publica set logo_proveedor = null, logo_cuenta = null, logo_id_publico = null, logo_version = null, logo_extension = null where id = $1",
       [sinLogo.carta.id],
     );
     const { traerLogo, pedir } = sistema();
@@ -179,7 +179,7 @@ describe.skipIf(base === null)("el logo de la carta pública, contra la base rea
     const m = await empresaConCarta();
     const { traerLogo, pedir } = sistema();
     expect(await pedir(deLaMarca(MARCA_DEL_HOST), m.carta.codigo)).toBe(BYTES);
-    await c.dueno.query("update carta_publica set logo_version = '1800000000' where id = $1", [
+    await c.dueno.query("update vidriera_publica set logo_version = '1800000000' where id = $1", [
       m.carta.id,
     ]);
     expect(await pedir(deLaMarca(MARCA_DEL_HOST), m.carta.codigo)).toBeNull();
@@ -244,7 +244,7 @@ describe.skipIf(base === null)("el logo de la carta pública, contra la base rea
     expect(await otro.pedir(host, m.carta.codigo, "1699999999.webp")).toBeNull();
     // La carta guarda su logo (no se tocó): al declarar la cuenta de nuevo, vuelve.
     const { rows } = await c.dueno.query<{ logo_cuenta: string | null }>(
-      "select logo_cuenta from carta_publica where id = $1",
+      "select logo_cuenta from vidriera_publica where id = $1",
       [m.carta.id],
     );
     expect(rows[0]?.logo_cuenta).toBe(LOGO.logo_cuenta);

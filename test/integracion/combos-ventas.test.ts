@@ -40,7 +40,7 @@ describe.skipIf(base === null)("combos: vender una promoción", () => {
   const s = { bebidas: "", cafes: "" };
 
   const enSeccion = (producto: string, seccionId: string) =>
-    m.dueno.query("update producto set seccion_de_carta_id = $2 where id = $1", [
+    m.dueno.query("update producto set seccion_de_vidriera_id = $2 where id = $1", [
       producto,
       seccionId,
     ]);
