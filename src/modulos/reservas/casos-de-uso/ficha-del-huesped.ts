@@ -6,6 +6,7 @@ import { esLaMismaPersona } from "../dominio/misma-persona";
 import type { Estadia } from "../persistencia/repositorio-de-estadias";
 import { dejarConstancia, prepararCaso } from "./comun";
 import type { DependenciasDeReservas, TxDeReservas } from "./contrato";
+import { fichasParecidasEnTx } from "./fichas-parecidas";
 
 /**
  * La ficha del huésped (DEC-RES-105): al registrar la entrada o al cargar el documento de quien ya está en la casa, en la MISMA transacción que ese cambio. La ficha es un cliente (`parte`) del directorio; la crea su puerto (`crearEnTx`), así las
@@ -103,7 +104,7 @@ async function crearYVincular(
 
 /**
  * La ficha para cobrarle a quien todavía no tiene cliente (DEC-RES-138): con documento argentino, la regla de siempre (`fichaDelHuespedEnTx`); sin documento o con pasaporte se crea acá con lo mínimo
- * (nombre, teléfono y correo), sin buscar por esos datos: atarle plata a la ficha de otra persona por un parecido es peor que una ficha repetida (SUPUESTO (DEC-RES-152); «Vincular cliente» antes de cobrar la evita).
+ * (nombre, teléfono y correo). Nunca vincula sola por parecido: atarle plata a la ficha de otra persona es peor que una ficha repetida; las parecidas se avisan y elige la persona (`fichas-parecidas.ts`).
  * Si el documento ya es de otra ficha no la vincula sola: la propone. Va en la transacción del cobro: si el cobro no entra, no queda ficha.
  */
 async function fichaParaCobrarEnTx(
@@ -127,11 +128,18 @@ type ErrorAlBuscarAQuienCobrar =
   | "SIN_PERMISO"
   | "CLIENTE_NO_IDENTIFICADO"
   | "DOCUMENTO_DE_OTRA_FICHA"
-  | "CLIENTES_DISTINTOS_EN_LA_RESERVA";
+  | "CLIENTES_DISTINTOS_EN_LA_RESERVA"
+  | "HAY_FICHAS_PARECIDAS"
+  | "FICHA_ELEGIDA_NO_DISPONIBLE";
+
+/** Lo que eligió la persona ante las fichas parecidas: una de ellas (su id) o una nueva. Sin fichas para elegir, no viene. */
+export type EleccionDeFicha = string;
+export const FICHA_NUEVA = "NUEVA";
 
 /**
  * A quién cobrarle una estadía sin cliente. Primero las otras habitaciones de la reserva de la MISMA persona (`esLaMismaPersona`): si alguna ya tiene cliente, es ese; si hay dos distintos, no se
  * elige. Si ninguna, se arma la ficha (`fichaParaCobrarEnTx`). El cliente queda solo en las habitaciones sin cliente de esa persona: las de otro titular no se tocan, porque el vínculo no se cambia.
+ * Con fichas parecidas y sin `eleccion` no cobra (`HAY_FICHAS_PARECIDAS`); una elegida que ya no es parecida, o un cliente que apareció mientras tanto, es `FICHA_ELEGIDA_NO_DISPONIBLE`.
  * Quien llama ya tomó las estadías de la reserva (`bloquearLasDeLaReserva`). Vincular pide `estadias.editar` y el alta, además, `partes.crear`.
  */
 export async function clienteParaCobrarEnTx(
@@ -140,6 +148,7 @@ export async function clienteParaCobrarEnTx(
   reglas: DependenciasDeReservas["reglas"],
   persona: PersonaId,
   estadia: Estadia,
+  eleccion: EleccionDeFicha | undefined,
 ): Promise<Resultado<string, ErrorAlBuscarAQuienCobrar>> {
   const puede = await prepararCaso(tx, contexto, reglas, "estadias.editar");
   if (!puede.ok) return err("SIN_PERMISO");
@@ -150,6 +159,19 @@ export async function clienteParaCobrarEnTx(
   const clientes = [...new Set(suyas.flatMap((h) => (h.parteId === null ? [] : [h.parteId])))];
   if (clientes.length > 1) return err("CLIENTES_DISTINTOS_EN_LA_RESERVA");
   let parteId = clientes[0];
+  // Lo que la persona eligió se miró sin cliente: si ya hay uno y no es ese, lo que vio cambió.
+  if (parteId !== undefined && eleccion !== undefined && eleccion !== parteId) {
+    return err("FICHA_ELEGIDA_NO_DISPONIBLE");
+  }
+  if (parteId === undefined && eleccion !== FICHA_NUEVA) {
+    const parecidas = await fichasParecidasEnTx(tx, contexto, reglas, estadia);
+    if (eleccion !== undefined) {
+      if (!parecidas.some((f) => f.parteId === eleccion)) return err("FICHA_ELEGIDA_NO_DISPONIBLE");
+      parteId = eleccion;
+    } else if (parecidas.length > 0) {
+      return err("HAY_FICHAS_PARECIDAS");
+    }
+  }
   if (parteId === undefined) {
     const ficha = await fichaParaCobrarEnTx(tx, contexto, reglas, persona, estadia);
     if (ficha.estado === "PROPUESTA") return err("DOCUMENTO_DE_OTRA_FICHA");
