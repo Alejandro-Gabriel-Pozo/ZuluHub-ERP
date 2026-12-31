@@ -5,6 +5,7 @@ import {
   errorDeCodigo,
   type Respuesta,
 } from "../../src/capacidades/experiencia/respuesta";
+import { leerLaPaginaDeRechazo } from "../utilidades/pagina-de-rechazo";
 
 /**
  * La descarga de la caja del día (`/caja/cierre-del-dia/exportar`): solo GET, sin caché, la sucursal la pone el servidor, solo se lee la fecha, y un pedido que no sale de esta misma aplicación
@@ -93,12 +94,16 @@ describe("la descarga de la caja del día", () => {
     expect(estado.llamadas).toEqual([]);
   });
 
-  it("un rechazo por permiso busca cuál falta y sale como texto plano", async () => {
+  it("un rechazo por permiso busca cuál falta y sale en la página de rechazo, con su «Volver»", async () => {
     estado.respuesta = { ok: false, error: errorDeCodigo("SIN_PERMISO") };
     const r = await pedir();
     expect(estado.acciones).toEqual(["cajas.exportar", "cajas.ver"]);
     expect(r.status).toBe(CODIGOS_PUBLICOS["SIN_PERMISO"].estadoHttp);
-    expect(await r.text()).toBe(texto({}, errorDeCodigo("SIN_PERMISO").clave));
+    expect(await leerLaPaginaDeRechazo(r)).toMatchObject({
+      titulo: texto({}, "cierre.titulo"),
+      volver: "/caja/cierre-del-dia",
+      parrafos: [texto({}, errorDeCodigo("SIN_PERMISO").clave)],
+    });
   });
 
   it.each(["cross-site", "same-site", "", "otra-cosa"])(

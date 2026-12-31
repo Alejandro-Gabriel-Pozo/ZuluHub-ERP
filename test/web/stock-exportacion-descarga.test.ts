@@ -5,6 +5,7 @@ import {
   errorDeCodigo,
   type Respuesta,
 } from "../../src/capacidades/experiencia/respuesta";
+import { leerLaPaginaDeRechazo } from "../utilidades/pagina-de-rechazo";
 
 /**
  * Las descargas de stock (`/stock/valorizado/exportar` y `/stock/movimientos/exportar`): solo GET, sin caché, la sucursal la pone el servidor, y un pedido que no sale de esta misma aplicación
@@ -98,11 +99,14 @@ describe.each(["valorizado", "movimientos"])("la descarga de stock «%s»", (pes
     expect(estado.llamadas).toEqual([]);
   });
 
-  it("un error sale como texto plano, sin código técnico", async () => {
+  it("un error sale en la página de rechazo de su pantalla, sin código técnico", async () => {
     estado.respuesta = { ok: false, error: errorDeCodigo("STOCK_ACCION_NO_PERMITIDA") };
     const r = await pedir(pestana);
     expect(r.status).toBe(CODIGOS_PUBLICOS["STOCK_ACCION_NO_PERMITIDA"].estadoHttp);
-    expect(await r.text()).toBe(texto({}, errorDeCodigo("STOCK_ACCION_NO_PERMITIDA").clave));
+    const pagina = await leerLaPaginaDeRechazo(r);
+    expect(pagina.parrafos).toEqual([texto({}, errorDeCodigo("STOCK_ACCION_NO_PERMITIDA").clave)]);
+    expect(["/stock/valorizado", "/stock/movimientos"]).toContain(pagina.volver);
+    expect(pagina.html).not.toContain("STOCK_ACCION_NO_PERMITIDA");
   });
 
   it.each(["cross-site", "same-site", "", "otra-cosa"])(
