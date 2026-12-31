@@ -13,8 +13,10 @@ export type AccionDeLaHabitacion = "entrada" | "salida" | "no_show" | "cancelar"
 export type BotonDeLaHabitacion = Readonly<{
   accion: AccionDeLaHabitacion;
   texto: string;
-  /** Lo que se pregunta antes de hacerlo (entrada, salida y «no vino»); ya con el nombre. */
+  /** Lo que se pregunta antes de hacerlo (y, al deshacer, qué se deshace); ya con el nombre. */
   pregunta?: string | undefined;
+  /** Solo en «Deshacer» y si la persona puede verla: la cuenta, para anular lo de la seña. */
+  cuenta?: Readonly<{ texto: string; href: string }> | undefined;
 }>;
 
 export type DatoDelHuesped = Readonly<{ rotulo: string; valor: string }>;

@@ -141,6 +141,20 @@ export function armarDeshacerCambioDeEstadia(dependencias: DependenciasDeReserva
               : hecha.accion === "ENTRADA"
                 ? []
                 : await tx.estadias.nochesLiberadasEn(contexto.empresaId, e.id, hecha.hechaEn);
+          // Al deshacer una salida anticipada solo falta lo que va desde la salida: lo anterior sigue ocupado.
+          const aRetomar = liberadas.map((t) => ({
+            habitacionId: t.habitacionId,
+            desde: hecha.accion === "SALIDA" && t.desde < e.salida ? e.salida : t.desde,
+            hasta: t.hasta,
+          }));
+          // Una habitación bloqueada se dice como tal: no hay ninguna reserva que buscar, hay que levantar el bloqueo.
+          for (const t of aRetomar) {
+            if (
+              await tx.estadias.hayBloqueoEn(contexto.empresaId, t.habitacionId, t.desde, t.hasta)
+            ) {
+              return err("HABITACION_BLOQUEADA");
+            }
+          }
           const ultima = [...liberadas].sort((a, b) => a.hasta.localeCompare(b.hasta)).at(-1);
           const anterior =
             hecha.accion === "SALIDA"
@@ -165,15 +179,11 @@ export function armarDeshacerCambioDeEstadia(dependencias: DependenciasDeReserva
           if (!(await tx.estadias.volverAtras(contexto.empresaId, e.id, hecha, anterior))) {
             throw new Error("el cambio no se pudo deshacer estando tomada la estadía");
           }
-          for (const t of liberadas) {
-            // Al deshacer una salida anticipada solo falta lo que va desde la salida: lo anterior sigue ocupado.
-            const desde = hecha.accion === "SALIDA" && t.desde < e.salida ? e.salida : t.desde;
+          for (const t of aRetomar) {
             await tx.estadias.ocupar(contexto.empresaId, {
+              ...t,
               sucursalId: e.sucursalId,
-              habitacionId: t.habitacionId,
               estadiaId: e.id,
-              desde,
-              hasta: t.hasta,
               creadaEn: contexto.ahora,
             });
           }

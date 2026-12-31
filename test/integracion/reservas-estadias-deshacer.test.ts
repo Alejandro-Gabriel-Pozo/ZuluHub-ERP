@@ -302,6 +302,24 @@ describe.skipIf(base === null)("reservas: deshacer", () => {
       expect((await estadoDe(e.id)).estado).toBe("CANCELADA");
     });
 
+    it("cancelada y la habitación bloqueada después: dice que está bloqueada; levantado el bloqueo, se deshace", async () => {
+      const e = await reservar();
+      valor(await casos.cancelarEstadia(operador(), { estadiaId: e.id, motivo: "No viaja" }));
+      const bloqueo = valor(
+        await casos.crearBloqueo(m.ctx(), {
+          id: id(),
+          habitacionId: e.habitacionId,
+          desde: dia(1),
+          hasta: dia(2),
+          motivo: "Pintura",
+        }),
+      ).bloqueo;
+      expect(error(await deshacer(operador(), e.id))).toBe("HABITACION_BLOQUEADA");
+      expect((await estadoDe(e.id)).estado).toBe("CANCELADA");
+      valor(await casos.levantarBloqueo(m.ctx(), { bloqueoId: bloqueo.id }));
+      valor(await deshacer(operador(), e.id));
+    });
+
     it("deshacer y vender la misma habitación a la vez: gana una sola", async () => {
       const e = await reservar();
       valor(await casos.cancelarEstadia(operador(), { estadiaId: e.id, motivo: "No viaja" }));

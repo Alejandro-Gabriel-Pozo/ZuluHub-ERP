@@ -53,6 +53,13 @@ export interface RepositorioDeEstadiasDeshacer {
     empresa: EmpresaId,
     estadiaId: string,
   ): Promise<Readonly<{ facturaVigente: boolean; cobroAlSalir: boolean }>>;
+  /** ¿Hay un bloqueo vigente sobre esa habitación en alguna noche de `[desde, hasta)`? */
+  hayBloqueoEn(
+    empresa: EmpresaId,
+    habitacionId: string,
+    desde: string,
+    hasta: string,
+  ): Promise<boolean>;
   /** ¿Entró o salió plata, se facturó o cambió el precio desde ese momento? */
   huboMovimientosDesde(empresa: EmpresaId, estadiaId: string, desde: Date): Promise<boolean>;
   /** Vuelve la estadía al estado anterior. `false` si no estaba como se esperaba. */

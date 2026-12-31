@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { Campo } from "../../componentes/Campo";
 import { Casilla } from "../../componentes/Casilla";
+import { EnlaceDeAccion } from "../../componentes/EnlaceDeAccion";
 import { ErrorDeRespuesta } from "../../patrones/ErrorDeRespuesta";
 import type { AccionDeFormulario } from "../../patrones/FormularioDeAccion.cliente";
 import type {
@@ -57,6 +58,7 @@ export function AccionesDeLaHabitacion({
             key={boton.accion}
             abrir={boton.texto}
             titulo={tituloDeLaVentana}
+            boton={boton}
             accion={accion}
             textos={ventana}
           />
@@ -82,19 +84,22 @@ export function AccionesDeLaHabitacion({
   );
 }
 
-/** «Deshacer · Habitación 101»: el motivo se ofrece siempre; el servidor lo exige cuando deshace gerencia. */
+/** «Deshacer · Habitación 101»: dice qué se deshace; el motivo se ofrece siempre y el servidor lo exige cuando lo deshecho no es propio (lo escrito se conserva). */
 function VentanaDeDeshacer({
   abrir,
   titulo,
+  boton,
   accion,
   textos,
 }: Readonly<{
   abrir: string;
   titulo: string;
+  boton: BotonDeLaHabitacion;
   accion: AccionDeFormulario;
   textos: TextosDeLaVentanaDeCancelar;
 }>) {
   const [motivo, setMotivo] = useState("");
+  const { cuenta } = boton;
   return (
     <VentanaDeReservas
       abrir={abrir}
@@ -106,7 +111,15 @@ function VentanaDeDeshacer({
       completo
       proposito="confirmar"
       esperarAntesDeConfirmar
+      salidaDelRechazo={(codigo) =>
+        codigo === "RESERVAS_DESHACER_SENA" && cuenta !== undefined ? (
+          <EnlaceDeAccion variante="secundaria" href={cuenta.href}>
+            {cuenta.texto}
+          </EnlaceDeAccion>
+        ) : null
+      }
     >
+      <p>{boton.pregunta}</p>
       <Campo
         dato="motivo-de-deshacer-de-la-estadia"
         etiqueta={textos.motivo}

@@ -46,6 +46,8 @@ export type PropsDeVentanaDeReservas = Readonly<{
   confirmacion?: Readonly<{ texto: string; confirmar: string }> | undefined;
   /** Recién abierta, no confirma (la espera de la decisión 171): el segundo toque de quien tocó dos veces no hace lo que no leyó. */
   esperarAntesDeConfirmar?: boolean | undefined;
+  /** Lo que se ofrece junto a un rechazo (adónde ir a resolverlo), según su código. */
+  salidaDelRechazo?: ((codigo: string) => ReactNode) | undefined;
   /** Si al tocar el botón hay que abrir; sin dato, siempre. */
   puedeAbrir?: (() => boolean) | undefined;
   children: ReactNode;
@@ -71,6 +73,7 @@ export function VentanaDeReservas({
   confirmacion,
   puedeAbrir,
   esperarAntesDeConfirmar = false,
+  salidaDelRechazo,
   children,
 }: PropsDeVentanaDeReservas) {
   const alcance = useContext(ContextoDeAlcance);
@@ -135,6 +138,7 @@ export function VentanaDeReservas({
               {resultado.error === null ? null : (
                 <div ref={aviso} tabIndex={-1}>
                   <ErrorDeRespuesta error={resultado.error} />
+                  {salidaDelRechazo?.(resultado.error.codigo)}
                 </div>
               )}
               {children}

@@ -44,6 +44,18 @@ export const TEXTOS_DE_LA_FICHA_DE_DESHACER = {
     usos: ["rechazo del servidor al deshacer"],
     fuente: DELEGADO,
   },
+  "reservas.reserva.preguntar_deshacer_entrada": { usos: ["qué se deshace"], fuente: DELEGADO },
+  "reservas.reserva.preguntar_deshacer_salida": { usos: ["qué se deshace"], fuente: DELEGADO },
+  "reservas.reserva.preguntar_deshacer_no_show": { usos: ["qué se deshace"], fuente: DELEGADO },
+  "reservas.reserva.preguntar_deshacer_cancelacion": { usos: ["qué se deshace"], fuente: DELEGADO },
+  "reservas.error.deshacer_bloqueada": {
+    usos: ["rechazo del servidor al deshacer"],
+    fuente: DELEGADO,
+  },
+  "reservas.error.deshacer_sin_motivo": {
+    usos: ["rechazo del servidor al deshacer"],
+    fuente: DELEGADO,
+  },
 } as const;
 
 export const BOTON_DE_DESHACER = {

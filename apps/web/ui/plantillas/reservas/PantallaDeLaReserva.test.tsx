@@ -214,6 +214,25 @@ describe("PantallaDeLaReserva", () => {
     expect((a.deshacer.mock.calls[0]?.[1] as FormData).get("motivo")).toBe("Se canceló la otra");
   });
 
+  it("«Deshacer» dice qué se deshace; un rechazo conserva el motivo escrito y, si es por la seña, lleva a la cuenta", async () => {
+    const a = acciones({ error: errorDeCodigo("RESERVAS_DESHACER_SENA") });
+    await render(pantalla(TODAS, a));
+    await userEvent.click(tarjeta("201").getByRole("button", { name: "Deshacer" }));
+    const ventana = page.getByRole("dialog");
+    await expect
+      .element(ventana.getByText("¿Deshacer la cancelación de", { exact: false }))
+      .toBeVisible();
+    await userEvent.fill(ventana.getByRole("textbox", { name: "Motivo" }), "Se canceló la otra");
+    await new Promise((listo) => setTimeout(listo, ESPERA_ANTES_DE_CONFIRMAR_MS + 100));
+    await userEvent.click(ventana.getByRole("button", { name: "Deshacer" }));
+    await expect.element(page.getByText("Primero anulá lo que se hizo con la seña.")).toBeVisible();
+    await expect.element(ventana.getByRole("link", { name: "Ver cuenta" })).toBeVisible();
+    await expect
+      .element(ventana.getByRole("textbox", { name: "Motivo" }))
+      .toHaveValue("Se canceló la otra");
+    expect(await violacionesDeAccesibilidad()).toEqual([]);
+  });
+
   it("avisa las noches sin precio junto a «Registrar salida» y no la traba: un doble toque manda una sola", async () => {
     const a = acciones();
     const sinPrecio = (total: string | null): DatosDeLaReserva => ({

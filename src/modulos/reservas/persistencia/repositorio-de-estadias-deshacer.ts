@@ -141,6 +141,19 @@ export function crearRepositorioDeEstadiasDeshacer(
       // Sin respuesta se traba (cierra, no abre).
       return { facturaVigente: fila?.factura ?? true, cobroAlSalir: fila?.cobro ?? true };
     },
+    async hayBloqueoEn(empresa, habitacionId, desde, hasta) {
+      const f = await db
+        .selectFrom("ocupacion_de_agenda")
+        .select("id")
+        .where("empresa_id", "=", empresa)
+        .where("recurso_id", "=", habitacionId)
+        .where("vigente", "=", true)
+        .where("bloqueo_id", "is not", null)
+        .where(sql<boolean>`noches && daterange(${desde}::date, ${hasta}::date, '[)')`)
+        .limit(1)
+        .executeTakeFirst();
+      return f !== undefined;
+    },
     async huboMovimientosDesde(empresa, estadiaId, desde) {
       const r = await sql<{ hubo: boolean }>`
         SELECT EXISTS (SELECT 1 FROM cargo_de_folio WHERE empresa_id = ${empresa} AND estadia_id = ${estadiaId} AND cargado_en >= ${desde})

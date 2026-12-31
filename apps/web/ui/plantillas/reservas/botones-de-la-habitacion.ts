@@ -3,6 +3,7 @@ import {
   type DiccionarioResuelto,
 } from "../../../../../src/capacidades/vocabulario/vocabulario";
 import { puede, type OfertasDeLaPantalla } from "./modelo-de-reservas";
+import { rutaDeLaCuenta } from "./rutas-de-reservas";
 import type { BotonDeLaHabitacion } from "./vista-de-la-reserva";
 
 /**
@@ -11,6 +12,7 @@ import type { BotonDeLaHabitacion } from "./vista-de-la-reserva";
  */
 export function botonesDe(
   e: Readonly<{
+    id: string;
     estado: "CONFIRMADA" | "EN_CASA" | "FINALIZADA" | "CANCELADA" | "NO_SHOW";
     entrada: string;
     hoy: string;
@@ -18,16 +20,38 @@ export function botonesDe(
   }>,
   ofertas: Partial<OfertasDeLaPantalla>,
   d: DiccionarioResuelto,
+  reservaId: string,
 ): BotonDeLaHabitacion[] {
   const pregunta = (
     clave:
       | "reservas.reserva.preguntar_entrada"
       | "reservas.reserva.preguntar_salida"
-      | "reservas.reserva.preguntar_no_show",
+      | "reservas.reserva.preguntar_no_show"
+      | "reservas.reserva.preguntar_deshacer_entrada"
+      | "reservas.reserva.preguntar_deshacer_salida"
+      | "reservas.reserva.preguntar_deshacer_no_show"
+      | "reservas.reserva.preguntar_deshacer_cancelacion",
   ) => texto(d, clave, { titular: e.titular });
-  const deshacer = (propio: boolean | undefined): BotonDeLaHabitacion[] =>
+  const deshacer = (
+    propio: boolean | undefined,
+    que: Parameters<typeof pregunta>[0],
+  ): BotonDeLaHabitacion[] =>
     puede(propio) || puede(ofertas.deshacerEstadia)
-      ? [{ accion: "deshacer", texto: texto(d, "reservas.reserva.deshacer") }]
+      ? [
+          {
+            accion: "deshacer",
+            texto: texto(d, "reservas.reserva.deshacer"),
+            pregunta: pregunta(que),
+            ...(puede(ofertas.verCuenta)
+              ? {
+                  cuenta: {
+                    texto: texto(d, "ventas.venta.ver_cuenta"),
+                    href: rutaDeLaCuenta(e.id, reservaId),
+                  },
+                }
+              : {}),
+          },
+        ]
       : [];
   switch (e.estado) {
     case "CONFIRMADA":
@@ -65,13 +89,13 @@ export function botonesDe(
               } as const,
             ]
           : []),
-        ...deshacer(ofertas.registrarEntrada),
+        ...deshacer(ofertas.registrarEntrada, "reservas.reserva.preguntar_deshacer_entrada"),
       ];
     case "FINALIZADA":
-      return deshacer(ofertas.registrarSalida);
+      return deshacer(ofertas.registrarSalida, "reservas.reserva.preguntar_deshacer_salida");
     case "NO_SHOW":
-      return deshacer(ofertas.noSePresento);
+      return deshacer(ofertas.noSePresento, "reservas.reserva.preguntar_deshacer_no_show");
     case "CANCELADA":
-      return deshacer(ofertas.cancelarEstadia);
+      return deshacer(ofertas.cancelarEstadia, "reservas.reserva.preguntar_deshacer_cancelacion");
   }
 }

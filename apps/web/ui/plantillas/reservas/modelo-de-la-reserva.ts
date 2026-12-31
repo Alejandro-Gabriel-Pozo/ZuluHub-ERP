@@ -226,7 +226,7 @@ function tarjetaDe(
   const cliente = e.parteId === null ? undefined : extras.clientes?.find((c) => c.id === e.parteId);
   const estado = ESTADOS[e.estado];
   const producto = [e.tipo, e.armado, e.cama].filter((x): x is string => x !== null);
-  const botones = botonesDe({ ...e, hoy: datos.jornada }, ofertas, d);
+  const botones = botonesDe({ ...e, hoy: datos.jornada }, ofertas, d, datos.id);
   return {
     id: e.id,
     titulo: tituloDeLaHabitacion(e.habitacion, d),
