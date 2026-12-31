@@ -295,7 +295,7 @@ function archivosDeCasosDeUso(raiz: string): string[] {
   const modulos = join(raiz, "src/modulos");
   for (const modulo of readdirSync(modulos, { withFileTypes: true })) {
     if (!modulo.isDirectory()) continue;
-    for (const carpeta of ["casos-de-uso", "consultas"]) {
+    for (const carpeta of ["casos-de-uso", "consultas", "configuracion"]) {
       try {
         recorrer(join(modulos, modulo.name, carpeta));
       } catch (error) {
