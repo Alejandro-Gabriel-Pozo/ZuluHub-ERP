@@ -231,6 +231,10 @@ export const FICHA_DE_FICHA_DE_PRODUCTO = {
       usos: ["al guardar, cuando otra persona guardó antes la misma ficha"],
       fuente: DEL_DUENO_SIN_SALIDA,
     },
+    "catalogo.error.necesita_todas_las_sucursales": {
+      usos: ["al guardar, con una persona limitada a sus sucursales"],
+      fuente: DEL_DUENO_SIN_SALIDA,
+    },
     "catalogo.control_de_stock.activar": {
       usos: ["cuerpo del diálogo que confirma al tildar «Se controla el stock»"],
       fuente: DEL_DUENO,
