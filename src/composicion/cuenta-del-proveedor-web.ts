@@ -1,3 +1,5 @@
+import type { ErrorDeDevolucion } from "../modulos/compras/publico";
+import { esDevolucionEnCaja } from "./es-devolucion-en-caja";
 import type { Respuesta } from "../capacidades/experiencia/respuesta";
 import type { ContextoOperativo } from "../contexto/contexto";
 import type { DependenciasDeRespuesta } from "./a-respuesta";
@@ -91,12 +93,18 @@ export function anularUnPagoACuenta(
   d: DependenciasDeCuentaDelProveedorWeb,
   contexto: ContextoOperativo,
   crudo: unknown,
+  /** El rechazo que pide elegir una caja, para que quien llama arme la elección. */
+  alPedirDevolucion?: (rechazo: ErrorDeDevolucion) => void,
 ): Promise<Respuesta<AnulacionParaLaPantalla>> {
   return accionDeCompras(
     d.respuesta,
     crudo,
     entradaDeAnularPagoACuenta,
-    (entrada) => d.casosDeUso().anularPagoACuenta(contexto, entrada),
+    async (entrada) => {
+      const r = await d.casosDeUso().anularPagoACuenta(contexto, entrada);
+      if (!r.ok && esDevolucionEnCaja(r.error)) alPedirDevolucion?.(r.error);
+      return r;
+    },
     (s) => ({ yaExistia: s.yaExistia }),
   );
 }
