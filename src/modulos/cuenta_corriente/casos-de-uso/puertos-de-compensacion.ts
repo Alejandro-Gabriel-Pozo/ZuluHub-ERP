@@ -40,12 +40,17 @@ export interface ApoyoDeLaCompensacion<Tx> {
 export type VentaSinFactura = Readonly<{
   ticketId: string;
   numero: number;
-  situacion: "SIN_FACTURA" | "SIN_AUTORIZAR" | "NO_AUTORIZADA";
+  situacion: "SIN_FACTURA" | "SIN_AUTORIZAR" | "RECHAZADA" | "ANULADA";
+  /** El comprobante que se intentó, para verlo mientras ARCA no contesta; `null` sin intento. */
+  comprobanteId: string | null;
 }>;
 
 /** Lo que compensar necesita saber de las ventas y sus facturas. Lo implementa la composición (ventas y fiscal), sobre la MISMA transacción. */
 export interface VentasDeLaCompensacion {
-  /** De esos tickets, el primero (en ese orden) sin factura autorizada por ARCA ni factura cargada a mano; `null` si todos la tienen. */
+  /**
+   * De esos tickets, el primero (en ese orden) sin factura autorizada por ARCA ni factura cargada a mano; `null` si todos la tienen. TOMA las filas de los tickets
+   * (`FOR UPDATE`) hasta el fin de la transacción: facturar, anular o compensar el mismo ticket a la vez se turnan.
+   */
   primeraSinFactura(
     empresa: EmpresaId,
     ticketIds: readonly string[],

@@ -57,21 +57,23 @@ export async function comprobantesEmitidosQueValen(
   );
 }
 
+/** Por qué un comprobante que no salió o dejó de valer no alcanza: ARCA todavía no contestó, lo rechazó, o se anuló (nota de crédito total, descartado o de otro ambiente). */
+export type SituacionSinAutorizar = "EN_TRAMITE" | "RECHAZADO" | "ANULADO";
+
 /**
- * Cuáles de esos comprobantes todavía esperan la respuesta de ARCA (ni autorizados ni caídos): de ellos se dice «todavía no la autorizó», no «no quedó».
- * Misma lectura y mismo alcance por empresa que las de arriba.
+ * La situación de UN comprobante que `comprobantesEmitidosQueValen` no devolvió: de cada una se dice algo distinto. Misma regla de vigencia, misma lectura y mismo alcance por
+ * empresa que las de arriba; `null` si no existe en la empresa.
  */
-export async function comprobantesEnTramite(
-  lecturas: Pick<LecturasDeComprobantes, "paraVigencia">,
+export async function situacionSinAutorizar(
+  lecturas: Pick<LecturasDeComprobantes, "paraVigencia" | "notasQueCitanA">,
   empresa: EmpresaId,
-  ids: readonly string[],
-): Promise<ReadonlySet<string>> {
-  const validos = [...new Set(ids.filter(esUuid))].map(comprobanteId);
-  if (validos.length === 0) return new Set();
-  const facturas = await lecturas.paraVigencia(empresa, validos);
-  return new Set(
-    facturas
-      .filter((f) => f.estado !== "AUTORIZADO" && motivoDeNoVigencia(f, []) === null)
-      .map((f) => String(f.id)),
-  );
+  id: string,
+): Promise<SituacionSinAutorizar | null> {
+  if (!esUuid(id)) return null;
+  const [factura] = await lecturas.paraVigencia(empresa, [comprobanteId(id)]);
+  if (factura === undefined) return null;
+  const notas = await lecturas.notasQueCitanA(empresa, [factura.id]);
+  const motivo = motivoDeNoVigencia(factura, notas.get(factura.id) ?? []);
+  if (motivo === "RECHAZADO") return "RECHAZADO";
+  return motivo === null ? "EN_TRAMITE" : "ANULADO";
 }

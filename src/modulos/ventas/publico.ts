@@ -158,7 +158,7 @@ export type { MesaDeLaCuenta, MesaDelTicket } from "./casos-de-uso/puertos-de-me
 export { quedaOtraParteEnPie } from "./casos-de-uso/platos-compartidos";
 export type { StockDeVentas as StockParaPerdidas } from "./casos-de-uso/puertos-de-stock";
 export { anclaValida, type Ancla } from "./dominio/ancla";
-export { esUuid } from "./dominio/identificadores";
+export { esUuid, ticketId } from "./dominio/identificadores";
 export type { Cuenta, Linea, OpcionDeLinea, ModoDeCopia } from "./persistencia/modelo-de-cuentas";
 export type {
   EntradaDeVenderACuenta,

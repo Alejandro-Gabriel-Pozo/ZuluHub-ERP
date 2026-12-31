@@ -1,5 +1,6 @@
 import type { ReglasDeEmpresa } from "../../../capacidades/permisos/empresa";
 import { exigirSucursal, type ErrorDeAlcance } from "../../../capacidades/permisos/alcance";
+import type { ClaveAccion } from "../../../capacidades/modulos/catalogo";
 import { exigirAccion } from "../../../capacidades/permisos/exigir";
 import type { MotivoDeRechazo } from "../../../capacidades/permisos/guard";
 import type { ContextoOperativo } from "../../../contexto/contexto";
@@ -91,7 +92,14 @@ type ErrorPropio =
   /** Un cargo es de otra parte: las dos cuentas que se compensan son de la MISMA parte. */
   | "PARTES_DISTINTAS"
   | "DISTRIBUCION_INVALIDA"
-  | (Readonly<{ error: "VENTA_SIN_FACTURA" }> & VentaSinFactura);
+  | (Readonly<{
+      error: "VENTA_SIN_FACTURA";
+      /** El permiso que le falta a quien compensa para facturarla (no se le ofrece un acceso que rebota); `null` si la puede facturar. */
+      permisoQueFalta: "comprobantes.emitir" | "comprobantes.emitir_ventas_impagas" | null;
+      /** Si puede abrir el comprobante intentado. */
+      puedeVerComprobantes: boolean;
+    }> &
+      VentaSinFactura);
 
 export type ErrorAlCompensarCuentas =
   ErrorPropio | MotivoDeRechazo | EmpresaNoOpera | ErrorDePersistencia;
@@ -235,15 +243,27 @@ export function armarCompensarCuentas<Tx extends TxDeCompensacion>(
 
               // Una venta a cuenta se compensa con su factura ya autorizada (A-78). Solo si la empresa factura: sin Facturación, «facturá primero» no tendría salida.
               if (ventasACompensar.length > 0) {
-                const factura = await exigirAccion(d.reglas, "comprobantes.emitir", () =>
-                  tx.autorizacion.delActor(contexto),
-                );
+                const puede = (accion: ClaveAccion) =>
+                  exigirAccion(d.reglas, accion, () => tx.autorizacion.delActor(contexto));
+                const factura = await puede("comprobantes.emitir");
                 if (factura.ok || factura.error === "SIN_PERMISO") {
                   const falta = await tx.ventasDeLaCompensacion.primeraSinFactura(
                     contexto.empresaId,
                     ventasACompensar,
                   );
-                  if (falta !== null) return err({ error: "VENTA_SIN_FACTURA", ...falta });
+                  if (falta !== null) {
+                    const impagas = await puede("comprobantes.emitir_ventas_impagas");
+                    return err({
+                      error: "VENTA_SIN_FACTURA",
+                      ...falta,
+                      permisoQueFalta: !factura.ok
+                        ? "comprobantes.emitir"
+                        : impagas.ok
+                          ? null
+                          : "comprobantes.emitir_ventas_impagas",
+                      puedeVerComprobantes: (await puede("comprobantes.ver")).ok,
+                    });
+                  }
                 }
               }
 

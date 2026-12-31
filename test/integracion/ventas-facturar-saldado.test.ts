@@ -977,7 +977,7 @@ describe.skipIf(base === null)("ventas: facturar una venta a cuenta saldada", ()
       fiscal.falsa.programar("RECHAZA");
       await fiscal.autorizar(e, rechazada.comprobanteId);
       expect(await intentarCompensar(clienteId, ticketId)).toMatchObject(
-        pideFactura(ticketId, "NO_AUTORIZADA"),
+        pideFactura(ticketId, "RECHAZADA"),
       );
       // Rechazada, queda en «Pendientes de facturar» (cita 3, punto 6), aunque la perilla esté apagada.
       expect(await pendientes()).toContain(ticketId);
@@ -1001,6 +1001,75 @@ describe.skipIf(base === null)("ventas: facturar una venta a cuenta saldada", ()
     } finally {
       exigirFactura = false;
       sinFacturacion = false;
+    }
+  });
+
+  it("anulada con nota de crédito se dice «anulada», no «rechazada»", async () => {
+    exigirFactura = true;
+    try {
+      const { clienteId, ticketId } = await venta();
+      const factura = valorDe(await facturar(ticketId));
+      await fiscal.autorizar(e, factura.comprobanteId);
+      await fiscal.autorizar(e, await fiscal.notaDeCredito(e, factura.comprobanteId, "1000.00"));
+      expect(await intentarCompensar(clienteId, ticketId)).toMatchObject(
+        pideFactura(ticketId, "ANULADA"),
+      );
+    } finally {
+      exigirFactura = false;
+    }
+  });
+
+  it("compensar mientras otra persona factura: no entra sin la autorización de ARCA y queda una sola factura", async () => {
+    exigirFactura = true;
+    try {
+      for (let ronda = 0; ronda < 4; ronda++) {
+        const { clienteId, ticketId } = await venta();
+        m.armarBarrera(2);
+        const [emision, compensada] = await Promise.all([
+          facturar(ticketId),
+          intentarCompensar(clienteId, ticketId),
+        ]).finally(m.soltarBarrera);
+        expect(emision.ok, JSON.stringify(emision)).toBe(true);
+        // La factura recién emitida todavía no tiene la respuesta de ARCA: compensar no puede haber entrado.
+        expect(compensada.r).toMatchObject({ ok: false, error: { error: "VENTA_SIN_FACTURA" } });
+        expect(compensada.escritos).toBe(0);
+        expect(await vigentes(ticketId)).toBe(1);
+      }
+    } finally {
+      exigirFactura = false;
+    }
+  });
+
+  it("doble toque de «Compensar» con la factura autorizada: un solo efecto y la segunda devuelve lo hecho", async () => {
+    exigirFactura = true;
+    try {
+      const { clienteId, ticketId } = await venta();
+      const factura = valorDe(await facturar(ticketId));
+      await fiscal.autorizar(e, factura.comprobanteId);
+      const aPagar = await asiento(clienteId, "A_PAGAR", "CARGO_DE_FACTURA_DE_COMPRA", "1000.00");
+      const antes = await movimientos(clienteId);
+      const pesos = { moneda: "ARS", monto: "1000.00" };
+      const casos = crearCompensacion({
+        transacciones: transaccionesDeLaHoja,
+        reglas: REGLAS_DE_PRUEBA_CON_CUENTA_CORRIENTE,
+      });
+      const pedido = {
+        claveDeIdempotencia: claveNueva(),
+        parteId: clienteId,
+        importe: pesos,
+        referencia: null,
+        aCobrar: [{ cargoId: await cargoDe(ticketId), importe: pesos }],
+        aPagar: [{ cargoId: aPagar, importe: pesos }],
+      };
+      m.armarBarrera(2);
+      const dos = await Promise.all([
+        casos.compensarCuentas(ctx(), pedido),
+        casos.compensarCuentas(ctx(), pedido),
+      ]).finally(m.soltarBarrera);
+      expect(dos.map((r) => r.ok)).toEqual([true, true]);
+      expect((await movimientos(clienteId)) - antes).toBe(2);
+    } finally {
+      exigirFactura = false;
     }
   });
 });
