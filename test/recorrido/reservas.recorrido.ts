@@ -1194,7 +1194,11 @@ describe.skipIf(base === null)("recorrido de tipos de habitación y habitaciones
     await pagina.getByRole("link", { name: "Configuración", exact: true }).first().click();
     await pagina.waitForURL(`${mundo.url}/configuracion`);
     await pagina.waitForLoadState("networkidle");
-    const principal = pagina.getByRole("main");
+    // La fila del cobro de señas: la pantalla puede juntar opciones de otros módulos.
+    const principal = pagina
+      .getByRole("main")
+      .getByRole("listitem")
+      .filter({ has: pagina.getByRole("heading", { name: "Cobro de señas" }) });
     await principal.getByText("Apagado", { exact: true }).waitFor();
     expect(await principal.getByRole("button", { name: "Encender" }).isDisabled()).toBe(true);
     await principal.getByText("Esta función no está incluida en el plan de la empresa.").waitFor();
