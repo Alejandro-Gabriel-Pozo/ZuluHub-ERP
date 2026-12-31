@@ -84,6 +84,7 @@ export const VUELVE_A: Readonly<Record<string, string>> = {
   "/compras/proveedores/[id]/pedir-pago": "/compras/proveedores/[id]",
   "/compras/recepciones/recibir": "/compras/recepciones",
   // Cuenta, facturación y configuración
+  "/configuracion": "/cuenta",
   "/configuracion-fiscal": "/cuenta",
   "/cuenta/contacto-de-la-sucursal": "/cuenta",
   "/cuenta/roles": "/cuenta",

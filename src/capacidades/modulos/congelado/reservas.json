@@ -205,6 +205,10 @@
     "reservas.registrar_cobro": {
       "capacidad": null,
       "efecto": "CREA_AMPLIA"
+    },
+    "reservas.configurar_cobro_de_senas": {
+      "capacidad": null,
+      "efecto": "CREA_AMPLIA"
     }
   }
 }
