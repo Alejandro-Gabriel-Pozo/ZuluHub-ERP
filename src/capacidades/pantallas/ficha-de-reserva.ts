@@ -220,6 +220,24 @@ export const FICHA_DE_RESERVA = {
           "Pedernal-docs; arquitectura/decisiones/autorizaciones-del-dueno.md, acta A-112 punto 9",
       },
     },
+    "reservas.reserva.pasaporte_sin_permiso_de_crear": {
+      usos: [USO_DEL_MODELO, "lo mismo, sin permiso de crear clientes"],
+      fuente: {
+        decidio:
+          "el dueño, 29/12/2026: el aviso de pasaporte va ahora (DEC-RES-142); el texto es SUPUESTO (DEC-RES-166)",
+        donde:
+          "Pedernal-docs; arquitectura/decisiones/autorizaciones-del-dueno.md, acta A-112 punto 9",
+      },
+    },
+    "reservas.reserva.pasaporte_sin_permiso_de_editar": {
+      usos: [USO_DEL_MODELO, "lo mismo, sin permiso de editar estadías"],
+      fuente: {
+        decidio:
+          "el dueño, 29/12/2026: el aviso de pasaporte va ahora (DEC-RES-142); el texto es SUPUESTO (DEC-RES-166)",
+        donde:
+          "Pedernal-docs; arquitectura/decisiones/autorizaciones-del-dueno.md, acta A-112 punto 9",
+      },
+    },
     "reservas.reserva.ficha_desactivada": {
       usos: [USO_DEL_MODELO, "el documento es de una ficha desactivada"],
       fuente: FICHA_DESACTIVADA,

@@ -71,10 +71,26 @@ export const TEXTOS_DE_LA_RESERVA = {
   },
   "reservas.reserva.pasaporte_sin_ficha": {
     porDefecto:
-      "Con pasaporte la ficha del huésped no se crea sola: creá el cliente con el país y vinculalo, o pedíselo a quien administra los clientes.",
+      "Con pasaporte la ficha no se crea sola. Si ya es cliente, usá «Vincular cliente» en la habitación; si no, crealo con el país.",
     usos: ["DE_FICHA"],
     fuente: { decision: "DEC-RES-166" },
-    largoMaximo: 160,
+    largoMaximo: 170,
+  },
+  "reservas.reserva.pasaporte_sin_permiso_de_crear": {
+    porDefecto:
+      "Con pasaporte la ficha no se crea sola. Si ya es cliente, vinculalo en la habitación; si no, pedíselo a alguien con el permiso «{permiso}».",
+    usos: ["DE_FICHA"],
+    fuente: { decision: "DEC-RES-166" },
+    marcadores: ["permiso"],
+    largoMaximo: 170,
+  },
+  "reservas.reserva.pasaporte_sin_permiso_de_editar": {
+    porDefecto:
+      "Con pasaporte la ficha no se crea sola. Pedíselo a alguien con el permiso «{permiso}».",
+    usos: ["DE_FICHA"],
+    fuente: { decision: "DEC-RES-166" },
+    marcadores: ["permiso"],
+    largoMaximo: 170,
   },
   "reservas.reserva.ficha_desactivada": {
     porDefecto:

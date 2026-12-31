@@ -844,7 +844,7 @@ describe("PantallaDeLaReserva", () => {
   });
 
   describe("huésped con pasaporte sin ficha (DEC-RES-166)", () => {
-    const AVISO = /^Con pasaporte la ficha del huésped no se crea sola/;
+    const AVISO = /^Con pasaporte la ficha no se crea sola/;
     const CREAR = "Crear cliente a partir de este huésped";
     const conPasaporte = (cambios: Partial<DatosDeLaReserva> = {}): DatosDeLaReserva => ({
       ...DATOS,
@@ -872,6 +872,7 @@ describe("PantallaDeLaReserva", () => {
           "https://x.test",
         );
         expect(url.searchParams.get("documentoTipo")).toBe("PASAPORTE");
+        expect(url.searchParams.get("rol")).toBe("cliente");
         expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(360);
         expect(await violacionesDeAccesibilidad()).toEqual([]);
       } finally {
@@ -880,10 +881,21 @@ describe("PantallaDeLaReserva", () => {
       }
     });
 
-    it("sin permiso queda el aviso (dice quién resuelve) y no el enlace; con «ya se alojó» salen los dos renglones", () => {
-      const sin = armarLaReserva(conPasaporte(), { editarEstadia: true, crearCliente: false });
-      expect(sin.aviso?.texto).toMatch(AVISO);
-      expect(sin.aviso?.crearCliente).toBeNull();
+    it("sin un permiso, el aviso lo nombra y no ofrece crear; con «ya se alojó» salen los dos renglones", () => {
+      const sinCrear = armarLaReserva(conPasaporte(), { editarEstadia: true, crearCliente: false });
+      expect(sinCrear.aviso?.texto).toMatch(AVISO);
+      expect(sinCrear.aviso?.texto).toContain(
+        "pedíselo a alguien con el permiso «Crear clientes y proveedores»",
+      );
+      expect(sinCrear.aviso?.crearCliente).toBeNull();
+      const sinEditar = armarLaReserva(conPasaporte(), {
+        editarEstadia: false,
+        crearCliente: true,
+      });
+      expect(sinEditar.aviso?.texto).toContain(
+        "Pedíselo a alguien con el permiso «Editar estadías»",
+      );
+      expect(sinEditar.aviso?.crearCliente).toBeNull();
       const ambos = armarLaReserva(
         conPasaporte({ huesped: { ...conPasaporte().huesped, yaSeAlojo: true } }),
         ofertas,

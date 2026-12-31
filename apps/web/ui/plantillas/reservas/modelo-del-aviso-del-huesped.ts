@@ -22,6 +22,24 @@ type ReservaDelAviso = Readonly<{
   habitaciones: readonly Readonly<{ estado: string; conCliente: boolean }>[];
 }>;
 
+/** Cómo seguir con un pasaporte según lo que puede quien mira: si falta un permiso, se lo nombra (A-78). Los dos caminos: vincular al que ya es cliente o crearlo con el país. */
+function salidaConPasaporte(
+  ofertas: Partial<OfertasDeLaPantalla & OfertasDelPrecio>,
+  d: DiccionarioResuelto,
+): string {
+  if (!puede(ofertas.editarEstadia)) {
+    return texto(d, "reservas.reserva.pasaporte_sin_permiso_de_editar", {
+      permiso: texto(d, "roles.accion.estadias.editar"),
+    });
+  }
+  if (!puede(ofertas.crearCliente)) {
+    return texto(d, "reservas.reserva.pasaporte_sin_permiso_de_crear", {
+      permiso: texto(d, "roles.accion.partes.crear"),
+    });
+  }
+  return texto(d, "reservas.reserva.pasaporte_sin_ficha");
+}
+
 /**
  * El aviso del huésped que ya se alojó antes (DEC-RES-045) y el del huésped con pasaporte (DEC-RES-166: su ficha no se crea sola, porque la estadía no guarda el país) y, dentro, «Crear cliente a partir de este huésped» (DEC-RES-048).
  * El botón se ofrece SOLO si alguna habitación todavía no tiene cliente y la persona puede editar la estadía Y crear un cliente (una ayuda: el servidor decide al ejecutar); sin alguno de los dos, no se dibuja. El formulario de Clientes sale
@@ -42,7 +60,7 @@ export function avisoDelHuesped(
     );
   const textos = [
     ...(h.yaSeAlojo ? [texto(d, "reservas.cargar_reserva.huesped_ya_se_alojo")] : []),
-    ...(conPasaporte ? [texto(d, "reservas.reserva.pasaporte_sin_ficha")] : []),
+    ...(conPasaporte ? [salidaConPasaporte(ofertas, d)] : []),
   ];
   const [primero, ...resto] = textos;
   if (primero === undefined) return null;
@@ -59,7 +77,8 @@ export function avisoDelHuesped(
     crearCliente: ofrecer
       ? {
           texto: texto(d, "reservas.reserva.crear_cliente"),
-          href: rutaDeLaParteNuevaPrecargada(
+          // `rol=cliente`: la casilla «Cliente» nace tildada, como en la ficha que se crea sola; sin ese rol no aparece en «Vincular cliente».
+          href: `${rutaDeLaParteNuevaPrecargada(
             {
               nombre: h.titular,
               ...(conDocumento
@@ -69,7 +88,7 @@ export function avisoDelHuesped(
               email: h.email ?? "",
             },
             rutaParaVolverDeClientes(datos.id),
-          ),
+          )}&rol=cliente`,
         }
       : null,
   };
