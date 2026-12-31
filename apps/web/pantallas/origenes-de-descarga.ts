@@ -43,3 +43,17 @@ export const desdeElPedidoDePago = deUnRegistro(
   "/compras/pedidos-de-pago",
 );
 export const desdeElPresupuesto = deUnRegistro("presupuestos.menu.titulo", "/presupuestos");
+
+const FORMA_DE_FECHA = /^\d{4}-\d{2}-\d{2}$/;
+
+/** «Volver» con el período que se había elegido, para corregirlo sin escribirlo de nuevo: solo dos fechas con forma de fecha; cualquier otra cosa no viaja. */
+export function conElPeriodo(
+  origen: OrigenDeLaDescarga,
+  parametros: URLSearchParams,
+): OrigenDeLaDescarga {
+  const desde = parametros.get("desde") ?? "";
+  const hasta = parametros.get("hasta") ?? "";
+  return FORMA_DE_FECHA.test(desde) && FORMA_DE_FECHA.test(hasta)
+    ? fija(origen.titulo, `${origen.volver}?desde=${desde}&hasta=${hasta}`)
+    : origen;
+}

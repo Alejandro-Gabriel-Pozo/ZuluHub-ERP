@@ -15,5 +15,5 @@ export async function leerLaPaginaDeRechazo(respuesta: Response) {
     throw new Error("a la página de rechazo le falta el título o el enlace");
   }
   const parrafos = [...html.matchAll(/<p>(?!<a )(.*?)<\/p>/gs)].map((m) => sinEscapes(m[1] ?? ""));
-  return { html, titulo: sinEscapes(titulo), parrafos, volver: enlace };
+  return { html, titulo: sinEscapes(titulo), parrafos, volver: sinEscapes(enlace) };
 }

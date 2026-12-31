@@ -1862,6 +1862,19 @@
       "decision": "DEC-PAN-122"
     }
   },
+  "compras.error.libro_de_toda_la_empresa": {
+    "porDefecto": "El Libro IVA es de toda la empresa. Pedíselo a alguien con acceso a todas las sucursales.",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "src/composicion/errores-de-compras.ts",
+        "nombre": "traducirErrorDeCompras"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-PAN-151"
+    }
+  },
   "compras.error.medios_no_suman": {
     "porDefecto": "Los medios de pago tienen que sumar el total.",
     "usos": [

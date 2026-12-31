@@ -1,5 +1,5 @@
 import { respuestaDeErrorDeDescarga } from "./respuesta-de-error-de-descarga";
-import { DESDE_EL_GASTO_POR_RUBRO } from "./origenes-de-descarga";
+import { conElPeriodo, DESDE_EL_GASTO_POR_RUBRO } from "./origenes-de-descarga";
 import { exportarElArchivoDelGastoPorRubro } from "../servidor/gasto-por-rubro";
 
 /**
@@ -23,7 +23,11 @@ export async function descargarElArchivoDelGastoPorRubro(
     desde: parametros.get("desde") ?? undefined,
     hasta: parametros.get("hasta") ?? undefined,
   });
-  if (!lectura.ok) return respuestaDeErrorDeDescarga(lectura.error, DESDE_EL_GASTO_POR_RUBRO);
+  if (!lectura.ok)
+    return respuestaDeErrorDeDescarga(
+      lectura.error,
+      conElPeriodo(DESDE_EL_GASTO_POR_RUBRO, parametros),
+    );
   const { nombre, contenido } = lectura.dato;
   return new Response(contenido as Uint8Array<ArrayBuffer>, {
     status: 200,

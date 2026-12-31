@@ -3,11 +3,12 @@ import type { ContextoOperativo } from "../contexto/contexto";
 import type { InformeDeGasto } from "../modulos/compras/publico";
 import type { Celda, HojaDePlanilla } from "../primitivas/planilla/celda";
 import { celdaDeTexto, celdaDecimal } from "../primitivas/planilla/celda";
-import { ok } from "../primitivas/resultado/resultado";
+import { err, ok } from "../primitivas/resultado/resultado";
 import type { EscritorDePlanilla } from "../puertos/escritor-de-planilla";
 import type { DependenciasDeRespuesta } from "./a-respuesta";
 import { entradaDeExportarCompras } from "./entradas-de-compras";
 import { accionDeCompras } from "./errores-de-compras";
+import { conLaFechaMalEscrita, motivoDelPeriodo } from "./periodo-de-compras";
 import {
   encabezadosDeLasSalidasConFactura,
   encabezadosDelGastoPorRubro,
@@ -124,22 +125,33 @@ export function hojasDelInforme(informe: InformeParaMostrar): readonly HojaDePla
   ];
 }
 
+/** El período rechazado se dice por su nombre; el resto sale como llegó. */
+const conElMotivo = <R extends Readonly<{ ok: boolean; error?: unknown }>>(
+  entrada: Readonly<{ desde: string; hasta: string }>,
+  r: R,
+) => (!r.ok && r.error === "PERIODO_INVALIDO" ? err(motivoDelPeriodo(entrada)) : r);
+
 /** El informe de los meses entre `desde` y `hasta` (las dos obligatorias) para la pantalla; lo no permitido es el genérico. */
 export function cargarElGastoPorRubro(
   d: DependenciasDelGastoPorRubroWeb,
   contexto: ContextoOperativo,
   crudo: unknown,
 ): Promise<Respuesta<InformeParaMostrar>> {
-  return accionDeCompras(
-    d.respuesta,
-    crudo,
-    entradaDeExportarCompras,
-    async (entrada) => {
-      const r = await d.consultas().gastoPorRubroSucursalYMes(contexto, entrada);
-      if (!r.ok) return r;
-      return ok({ informe: r.valor, sucursales: await d.sucursales(contexto) });
-    },
-    ({ informe, sucursales }) => armarElInformeParaMostrar(informe, sucursales),
+  return conLaFechaMalEscrita(crudo, () =>
+    accionDeCompras(
+      d.respuesta,
+      crudo,
+      entradaDeExportarCompras,
+      async (entrada) => {
+        const r = conElMotivo(
+          entrada,
+          await d.consultas().gastoPorRubroSucursalYMes(contexto, entrada),
+        );
+        if (!r.ok) return r;
+        return ok({ informe: r.valor, sucursales: await d.sucursales(contexto) });
+      },
+      ({ informe, sucursales }) => armarElInformeParaMostrar(informe, sucursales),
+    ),
   );
 }
 
@@ -149,26 +161,31 @@ export function exportarElGastoPorRubro(
   contexto: ContextoOperativo,
   crudo: unknown,
 ): Promise<Respuesta<ArchivoDelGastoPorRubro>> {
-  return accionDeCompras(
-    d.respuesta,
-    crudo,
-    entradaDeExportarCompras,
-    async (entrada) => {
-      const r = await d.consultas().exportarGastoPorRubroSucursalYMes(contexto, entrada);
-      if (!r.ok) return r;
-      const informe = armarElInformeParaMostrar(r.valor, await d.sucursales(contexto));
-      return ok({
-        informe,
-        contenido: await d.escritor.escribir(hojasDelInforme(informe)),
-      });
-    },
-    ({ informe, contenido }) => ({
-      nombre: nombreDelArchivoDelGastoPorRubro(
-        informe.desde,
-        informe.hasta,
-        diaCivilEnArgentina(contexto.ahora),
-      ),
-      contenido,
-    }),
+  return conLaFechaMalEscrita(crudo, () =>
+    accionDeCompras(
+      d.respuesta,
+      crudo,
+      entradaDeExportarCompras,
+      async (entrada) => {
+        const r = conElMotivo(
+          entrada,
+          await d.consultas().exportarGastoPorRubroSucursalYMes(contexto, entrada),
+        );
+        if (!r.ok) return r;
+        const informe = armarElInformeParaMostrar(r.valor, await d.sucursales(contexto));
+        return ok({
+          informe,
+          contenido: await d.escritor.escribir(hojasDelInforme(informe)),
+        });
+      },
+      ({ informe, contenido }) => ({
+        nombre: nombreDelArchivoDelGastoPorRubro(
+          informe.desde,
+          informe.hasta,
+          diaCivilEnArgentina(contexto.ahora),
+        ),
+        contenido,
+      }),
+    ),
   );
 }

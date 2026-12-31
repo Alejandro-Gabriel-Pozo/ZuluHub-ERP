@@ -1,4 +1,5 @@
 import { texto } from "../../../../../../../../src/capacidades/vocabulario/vocabulario";
+import { esRechazoDelPeriodo } from "../../../../../../../../src/composicion/periodo-de-compras";
 import { pantallaDeOperacion } from "../../../../../../pantallas/operacion";
 import { cargarElLibroDeLaPantalla } from "../../../../../../servidor/libro-iva";
 import { ErrorDelDetalle } from "../../../../../../ui/patrones/ErrorDelDetalle";
@@ -25,14 +26,19 @@ export default async function PaginaDelLibroIva({
         desde === null || hasta === null
           ? null
           : await cargarElLibroDeLaPantalla(contexto, { desde, hasta });
-      if (libro !== null && !libro.ok) return <ErrorDelDetalle error={libro.error} />;
+      // Un período rechazado no tira la pantalla: queda el formulario con lo elegido y el motivo debajo.
+      const rechazo = libro !== null && !libro.ok ? libro.error : null;
+      if (rechazo !== null && !esRechazoDelPeriodo(rechazo.codigo)) {
+        return <ErrorDelDetalle error={rechazo} />;
+      }
       return (
         <PantallaDelLibroIva
-          libro={libro === null ? null : libro.dato}
+          libro={libro?.ok === true ? libro.dato : null}
           textos={textosDeCompras()}
           titulo={texto({}, "compras.libro_iva.titulo")}
           desde={desde}
           hasta={hasta}
+          motivo={rechazo === null ? null : <ErrorDelDetalle error={rechazo} />}
         />
       );
     },
