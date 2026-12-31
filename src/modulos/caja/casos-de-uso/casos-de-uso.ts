@@ -7,7 +7,6 @@ import {
   armarDesactivarMedioDePago,
   armarReactivarMedioDePago,
 } from "./cambiar-estado-de-medio-de-pago";
-import type { DependenciasDeCaja } from "./contrato";
 import { armarAbrirSesion } from "./abrir-sesion";
 import { armarAnularDevolucion } from "./anular-devolucion";
 import { armarAnularMovimientoDeCaja } from "./anular-movimiento";
@@ -38,7 +37,10 @@ import { armarRegistrarIngresoDeDinero } from "./registrar-ingreso-de-dinero";
 import { armarRegistrarDiferenciaDeJornadaCerrada } from "./registrar-diferencia-de-jornada-cerrada";
 import { armarRegistrarMovimientoManual } from "./registrar-movimiento-manual";
 import { armarRegistrarSalidaDeDinero } from "./registrar-salida-de-dinero";
-import { armarExportarCajaDelDia } from "./exportar-caja-del-dia";
+import {
+  armarExportarCajaDelDia,
+  type DependenciasDeExportarLaCaja,
+} from "./exportar-caja-del-dia";
 
 /**
  * Los casos de uso de la caja, listos para que la composición los ofrezca. El `satisfies` exige que sean EXACTAMENTE los que declara
@@ -46,7 +48,7 @@ import { armarExportarCajaDelDia } from "./exportar-caja-del-dia";
  * La configuración (cajas, medios de pago y cuentas de cobro) y la operación de la caja (sesión, cierre, movimientos manuales, ajustes y
  * anulaciones) y la contribución al cierre del día (corregir el medio de un cobro, declarar un total y el «conforme general»).
  */
-export function crearCasosDeUsoDeCaja(dependencias: DependenciasDeCaja) {
+export function crearCasosDeUsoDeCaja(dependencias: DependenciasDeExportarLaCaja) {
   return {
     crearCaja: armarCrearCaja(dependencias),
     asegurarCajaPorDefecto: armarAsegurarCajaPorDefecto(dependencias),

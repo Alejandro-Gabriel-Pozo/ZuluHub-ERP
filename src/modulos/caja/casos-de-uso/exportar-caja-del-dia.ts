@@ -18,6 +18,7 @@ import {
   type MovimientoManualVisto,
 } from "../consultas/movimientos-manuales-de-la-jornada";
 import type { ErrorPrevio } from "./comun";
+import type { TicketsPorCobranza } from "../aporte/tickets-por-cobranza";
 import type { DependenciasDeCaja, TxDeCaja } from "./contrato";
 import { DECLARACIONES } from "./declaraciones";
 
@@ -44,8 +45,15 @@ export type ErrorAlExportarLaCajaDelDia =
 const conLecturas = (tx: TxDeCaja): tx is TxDeCaja & TxDeConsultasDeCaja =>
   "laJornada" in tx && "cobrosDeLaJornada" in tx && "fotos" in tx;
 
+/**
+ * Lo que la exportación pide además de lo común de caja: el total vigente del ticket de cada cobranza (lo implementa la composición con
+ * ventas). Va acá y no en `contrato.ts` porque allá armaba un ciclo de imports. Sin él, falla cerrado.
+ */
+export type DependenciasDeExportarLaCaja = DependenciasDeCaja &
+  Readonly<{ tickets?: TicketsPorCobranza | undefined }>;
+
 export function armarExportarCajaDelDia(
-  { transacciones, reglas, tickets }: DependenciasDeCaja,
+  { transacciones, reglas, tickets }: DependenciasDeExportarLaCaja,
   /** El tope de filas; solo las pruebas lo cambian. */
   filasMaximas: number = FILAS_MAXIMAS_DE_LA_EXPORTACION,
 ) {

@@ -12,7 +12,6 @@ import type { CargaDeAutorizacion } from "../../../puertos/autorizacion";
 import type { LecturaDeDerechosDeUso } from "../../../puertos/derechos-de-uso";
 import type { Transacciones } from "../../../puertos/transacciones";
 import type { TxDeJornadas } from "../../cierre/publico";
-import type { TicketsPorCobranza } from "../aporte/tickets-por-cobranza";
 import type {
   LecturaDeEstados,
   LecturaDeSucursalBloqueada,
@@ -137,6 +136,4 @@ export type DependenciasDeCaja = Readonly<{
   transacciones: Transacciones<TxDeCaja>;
   /** El catálogo y la matriz rol → acciones con los que el guard autoriza (los pasa la composición). */
   reglas: ReglasDeEmpresa;
-  /** El total vigente del ticket de cada cobranza (lo implementa la composición con ventas): lo usa la exportación de la caja del día. Sin él, falla cerrado. */
-  tickets?: TicketsPorCobranza | undefined;
 }>;

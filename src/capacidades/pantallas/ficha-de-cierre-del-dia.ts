@@ -1,5 +1,9 @@
 import type { ClaveAccion } from "../modulos/catalogo";
 import type { ClaveDeTexto } from "../vocabulario/catalogo";
+import {
+  BOTON_DE_EXPORTAR_LA_CAJA,
+  TEXTOS_DE_EXPORTAR_LA_CAJA,
+} from "./exportar-la-caja-desde-el-cierre";
 
 /**
  * LA FICHA DE «CIERRE DEL DÍA» (DDD:174: toda pantalla nace con ficha). Una ruta, `/caja/cierre-del-dia`, con tres pasos mientras el día está en cierre (Cobros, Conciliación por medio, Hay que reconocer),
@@ -16,9 +20,9 @@ import type { ClaveDeTexto } from "../vocabulario/catalogo";
  *  5. Quién cerró, reconoció o corrigió se muestra con el correo, no con el nombre (CIE-7, valor por defecto).
  *  6. La pantalla opera la jornada más vieja sin cerrar entre las últimas 100; si no hay, la de hoy (DEC-0512, confirmada el 21/11/2026).
  *  7. Los controles de stock no se muestran y un control sin texto aprobado hace fallar la pantalla entera con el genérico (DEC-0514, confirmada el 21/11/2026). Producción y stock en el cierre son CD-5, todavía sin hacer.
- *  9. Debajo de la pantalla, con `cajas.exportar`, «Exportar» (plegado) baja a Excel la caja de la fecha elegida (DEC-CAJ-188); la pantalla del cierre no cambia.
  *  8. Con el día en cierre o cerrado, Caja y Venta avisan «El día está en cierre. Cancelá el cierre para seguir» y «El día ya está cerrado» (CD-4, `cierre.error.en_cierre` y `cierre.error.cerrada`); esta pantalla, con un rechazo
  *     de negocio, muestra el genérico (el único aviso propio es «Cambió algo mientras mirabas…»).
+ *  9. Debajo de la pantalla, con `cajas.exportar`, «Exportar» (plegado) baja a Excel la caja de la fecha elegida (DEC-CAJ-188); la pantalla del cierre no cambia.
  */
 
 type FuenteDeTexto = Readonly<{ decidio: string; donde: string }>;
@@ -111,10 +115,6 @@ const CAJA_EN_CIERRE: FuenteDeTexto = {
   decidio: "el orquestador, 30/12/2026; DEC-CAJ-178",
   donde: "arquitectura/decisiones/registro/DEC-CAJ-178.json",
 };
-const DESCARGA_A_EXCEL: FuenteDeTexto = {
-  decidio: "el orquestador, 31/12/2026; textos ya aprobados que se reutilizan (DEC-CAJ-188)",
-  donde: "arquitectura/decisiones/registro/DEC-CAJ-188.json",
-};
 const USO = "apps/web/ui/plantillas/cierre/";
 
 export const FICHA_DE_CIERRE_DEL_DIA = {
@@ -146,12 +146,7 @@ export const FICHA_DE_CIERRE_DEL_DIA = {
   ],
   rutas: ["/caja/cierre-del-dia"],
   botones: [
-    {
-      id: "exportar-la-caja",
-      texto: "compras.exportacion.exportar",
-      hace: "baja-un-archivo",
-      sinPermiso: "AUSENTE",
-    },
+    BOTON_DE_EXPORTAR_LA_CAJA,
     {
       id: "empezar-el-cierre",
       texto: "cierre.accion.iniciar",
@@ -249,14 +244,7 @@ export const FICHA_DE_CIERRE_DEL_DIA = {
     COBRO_SIN_CORRECCION: "cierre.error.cobro_sin_correccion",
   },
   textos: {
-    "compras.exportacion.exportar": {
-      usos: ["plegable y botón que bajan la caja del día a Excel (solo con `cajas.exportar`)"],
-      fuente: DESCARGA_A_EXCEL,
-    },
-    "fiscal.pantalla.rotulo_fecha": {
-      usos: ["fecha de la jornada que se baja"],
-      fuente: DESCARGA_A_EXCEL,
-    },
+    ...TEXTOS_DE_EXPORTAR_LA_CAJA,
     "cierre.titulo": { usos: ["título de la pantalla y fila del menú «Caja»"], fuente: DEL_DUENO },
     "cierre.estado.en_auditoria": {
       usos: [`${USO}modelo-del-cierre.ts`, "etiqueta de la jornada en cierre"],
