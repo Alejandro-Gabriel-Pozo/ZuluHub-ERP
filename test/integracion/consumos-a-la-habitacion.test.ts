@@ -227,6 +227,55 @@ describe.skipIf(base === null)("consumos a la habitación", () => {
     expect(valorDe(await renglonesDe(estadia, []))).toEqual([]);
   });
 
+  const deshacerLaEntrada = async (estadiaId: string, id: string = randomUUID()) => {
+    const [fila] = await m.filas("select version from estadia where id = $1", [estadiaId]);
+    return () =>
+      h.casos.deshacerCambioDeEstadia(e.gerente, {
+        id,
+        estadiaId,
+        versionEsperada: (fila as { version: number }).version,
+        motivo: "Se registro antes de tiempo",
+      });
+  };
+  const estadoDe = async (estadiaId: string) =>
+    (
+      (await m.filas("select estado from estadia where id = $1", [estadiaId]))[0] as {
+        estado: string;
+      }
+    ).estado;
+
+  it("con un consumo cargado no se deshace la entrada, ni con doble toque; anulado el consumo, sí", async () => {
+    const estadia = await estadiaEnCasa();
+    const venta = valorDe(await vender(pedido(estadia)));
+    const deshacer = await deshacerLaEntrada(estadia);
+    expect((await Promise.all([deshacer(), deshacer()])).map(error)).toEqual([
+      "ENTRADA_CON_CONSUMOS",
+      "ENTRADA_CON_CONSUMOS",
+    ]);
+    expect(await estadoDe(estadia)).toBe("EN_CASA");
+    valorDe(await anular(venta));
+    valorDe(await (await deshacerLaEntrada(estadia))());
+    expect(await estadoDe(estadia)).toBe("CONFIRMADA");
+  });
+
+  it("un consumo que entra mientras se deshace la entrada no se cuela: o se carga y no se deshace, o se deshace y no se carga", async () => {
+    for (let vuelta = 0; vuelta < 6; vuelta += 1) {
+      const estadia = await estadiaEnCasa();
+      const deshacer = await deshacerLaEntrada(estadia);
+      const [venta, deshecho] = await Promise.all([vender(pedido(estadia)), deshacer()]);
+      if (venta.ok) {
+        expect(error(deshecho)).toBe("ENTRADA_CON_CONSUMOS");
+        expect(await estadoDe(estadia)).toBe("EN_CASA");
+        expect(await h.cuentaDe(estadia)).toMatchObject({ cargos: 1, saldo: "1000.00" });
+      } else {
+        valorDe(deshecho);
+        expect(venta.error).toBe("ESTADIA_NO_EN_CASA");
+        expect(await estadoDe(estadia)).toBe("CONFIRMADA");
+        expect(await ticketsDe(estadia)).toBe(0);
+      }
+    }
+  });
+
   it("renglones: un ticket anulado, de otra estadía, repetido o de otra empresa no sale, y no sale ninguno", async () => {
     const estadia = await estadiaEnCasa();
     const viva = valorDe(await vender(pedido(estadia)));

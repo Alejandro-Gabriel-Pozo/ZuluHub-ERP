@@ -77,6 +77,9 @@ function armar(cambios: Partial<Record<string, unknown>> = {}) {
                 registradoEn: "2026-11-30T15:00:00.000Z",
                 registradoPor: P1,
                 anulada: false,
+                porMedio: [
+                  { medioDePagoId: MEDIO, cuentaDeCobroId: CUENTA, importe: pesos("7000.00") },
+                ],
               },
             ],
             cobradoPorMedio: [
@@ -170,11 +173,38 @@ describe("la hoja de devolver", () => {
             registradaEn: "2026-11-30T15:00:00.000Z",
             registradaPor: "gerente@hotel.test",
             anulada: false,
+            porMedio: [
+              {
+                medioTipo: "TRANSFERENCIA",
+                medioNombre: null,
+                cuentaNombre: "Banco Río",
+                importe: pesos("7000.00"),
+              },
+            ],
           },
         ],
       },
     });
     expect(JSON.stringify(r)).not.toContain(P1);
+  });
+
+  it("el medio dado de baja de una devolución se escribe igual, aunque no se ofrezca para devolver", async () => {
+    const { d } = armar({
+      medios: ok({
+        medios: [{ id: MEDIO, tipo: "TRANSFERENCIA", nombre: "Banco viejo", activo: false }],
+      }),
+    });
+    const r = await datosDeLaHojaDeDevolver(d, CONTEXTO, { cobranzaId: COBRANZA });
+    expect(r.ok && r.dato.medios).toEqual([]);
+    expect(r.ok && r.dato.devoluciones[0]?.porMedio[0]?.medioNombre).toBe("Banco viejo");
+  });
+
+  it("sin permiso para mirar la caja no sale ninguna devolución ni su medio", async () => {
+    const { d, f } = armar({ cobros: { ok: false, error: "SIN_PERMISO" } });
+    const r = await datosDeLaHojaDeDevolver(d, CONTEXTO, { cobranzaId: COBRANZA });
+    expect(r.ok).toBe(false);
+    expect(JSON.stringify(r)).not.toContain("porMedio");
+    expect(f.listarMediosDePago).not.toHaveBeenCalled();
   });
 
   it("VFCP-10: ofrece los medios ACTIVOS con las cuentas activas de la sucursal de trabajo que cada medio admite; sin sucursal, sin cuentas", async () => {

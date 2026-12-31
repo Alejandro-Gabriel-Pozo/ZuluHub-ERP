@@ -444,8 +444,12 @@ describe.skipIf(base === null)("recorrido: la caja lista sin ayuda", () => {
     await principal().getByRole("link", { name: "Configuración", exact: true }).click();
     await pagina.getByRole("heading", { name: "Arqueo ciego" }).waitFor();
     await sinViolacionesDeAxe();
-    await pagina.getByRole("button", { name: "Encender" }).dblclick();
-    await pagina.getByText("Encendido").waitFor({ timeout: 30_000 });
+    // La pantalla junta las opciones de varios módulos (también «Facturar antes de cobrar», de ventas): se mira la del arqueo.
+    const arqueo = principal()
+      .getByRole("listitem")
+      .filter({ has: pagina.getByRole("heading", { name: "Arqueo ciego" }) });
+    await arqueo.getByRole("button", { name: "Encender" }).dblclick();
+    await arqueo.getByText("Encendido").waitFor({ timeout: 30_000 });
     expect(await contar("interruptor_de_empresa")).toBe(1);
     const declarados = () =>
       contar("auditoria_empresa", "and accion = 'SESION_CAJA_CONTEO_DECLARADO'");

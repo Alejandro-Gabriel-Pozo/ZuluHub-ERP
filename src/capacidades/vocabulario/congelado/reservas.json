@@ -699,6 +699,24 @@
       "decision": "DEC-RES-160"
     }
   },
+  "reservas.reserva.aviso_de_bloqueo": {
+    "porDefecto": "La habitación está bloqueada del {desde} al {hasta}: {motivo}.",
+    "largoMaximo": 200,
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-164"
+    },
+    "marcadores": ["desde", "hasta", "motivo"]
+  },
+  "reservas.reserva.aviso_de_bloqueo_sin_motivo": {
+    "porDefecto": "La habitación está bloqueada del {desde} al {hasta}.",
+    "largoMaximo": 200,
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-164"
+    },
+    "marcadores": ["desde", "hasta"]
+  },
   "reservas.reserva.preguntar_entrada": {
     "porDefecto": "¿Registrar la entrada de {titular}?",
     "largoMaximo": 200,
@@ -833,6 +851,40 @@
     "fuente": {
       "decision": "DEC-RES-164"
     }
+  },
+  "reservas.error.deshacer_con_consumos": {
+    "porDefecto": "La estadía tiene consumos cargados. Anulalos o registrá la salida.",
+    "largoMaximo": 200,
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-164"
+    }
+  },
+  "reservas.error.deshacer_con_consumos_sin_permiso": {
+    "porDefecto": "La estadía tiene consumos cargados. Pedíselo a alguien con el permiso «{permiso}», o registrá la salida.",
+    "largoMaximo": 200,
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-164"
+    },
+    "marcadores": ["permiso"]
+  },
+  "reservas.error.deshacer_con_pagos": {
+    "porDefecto": "La estadía tiene pagos cargados. Anulalos o registrá la salida.",
+    "largoMaximo": 200,
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-164"
+    }
+  },
+  "reservas.error.deshacer_con_pagos_sin_permiso": {
+    "porDefecto": "La estadía tiene pagos cargados. Pedíselo a alguien con el permiso «{permiso}», o registrá la salida.",
+    "largoMaximo": 200,
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-164"
+    },
+    "marcadores": ["permiso"]
   },
   "reservas.calendario.titulo": {
     "porDefecto": "Calendario",

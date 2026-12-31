@@ -33,6 +33,7 @@ describe("códigos públicos de compras", () => {
       COMPRAS_LINEAS_REQUERIDAS: "compras.error.lineas_requeridas",
       COMPRAS_LINEA_SIN_PRECIO: "compras.error.linea_sin_precio",
       COMPRAS_FECHA_INVALIDA: "compras.error.fecha_invalida",
+      COMPRAS_LIBRO_DE_TODA_LA_EMPRESA: "compras.error.libro_de_toda_la_empresa",
       COMPRAS_MEDIOS_NO_SUMAN: "compras.error.medios_no_suman",
       COMPRAS_NADA_PARA_PAGAR: "compras.error.nada_para_pagar",
       COMPRAS_DEPOSITO_A_ELEGIR: "compras.error.deposito_a_elegir",

@@ -72,6 +72,14 @@
   color: var(--color-texto-suave);
 }
 
+/* El nombre del medio o de la cuenta lo escribe el negocio: puede ser largo y sin espacios, y no puede correr la página. */
+.medio {
+  grid-column: 1 / -1;
+  min-width: 0;
+  color: var(--color-texto-suave);
+  overflow-wrap: anywhere;
+}
+
 .suave {
   margin: 0;
   color: var(--color-texto-suave);

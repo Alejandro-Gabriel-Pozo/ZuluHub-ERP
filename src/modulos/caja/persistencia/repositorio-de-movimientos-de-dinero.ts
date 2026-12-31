@@ -111,7 +111,12 @@ export interface RepositorioDeMovimientosDeDinero
     empresa: EmpresaId,
     tipo: OrigenDevoluble,
     id: string,
-  ): Promise<Array<MovimientoDeDineroGuardado & Readonly<{ anulada: boolean }>>>;
+  ): Promise<
+    Array<
+      MovimientoDeDineroGuardado &
+        Readonly<{ anulada: boolean; medioDePagoId: string; cuentaDeCobroId: string | null }>
+    >
+  >;
   /** Lo ya devuelto de una cobranza: Σ de sus devoluciones vigentes (las que no tienen su egreso anulado). */
   devueltoDeOrigen(empresa: EmpresaId, tipo: OrigenDevoluble, id: string): Promise<Importe>;
   /** Lo que queda por devolver de un origen (una entrada de dinero o una cobranza de ticket): la función de la base, la regla única del tope. */
@@ -325,7 +330,12 @@ export function crearRepositorioDeMovimientosDeDinero(
       if (!esUuid(id)) return [];
       const filas = await db
         .selectFrom("movimiento_de_dinero as d")
+        // El medio de cada línea es el de su egreso (toda devolución tiene el suyo).
+        .innerJoin("movimiento_caja as m", (unir) =>
+          unir.onRef("m.id", "=", "d.movimiento_id").onRef("m.empresa_id", "=", "d.empresa_id"),
+        )
         .select(columnas)
+        .select(["m.medio_de_pago_id as medio_de_pago_id", "m.cuenta_de_cobro_id as cuenta_id"])
         .select((eb) =>
           eb
             .exists(
@@ -345,7 +355,12 @@ export function crearRepositorioDeMovimientosDeDinero(
         .orderBy("d.registrado_en")
         .orderBy("d.id")
         .execute();
-      return filas.map((f) => ({ ...aGuardado(f), anulada: f.anulada === true }));
+      return filas.map((f) => ({
+        ...aGuardado(f),
+        anulada: f.anulada === true,
+        medioDePagoId: f.medio_de_pago_id,
+        cuentaDeCobroId: f.cuenta_id,
+      }));
     },
 
     async devueltoDeOrigen(empresa, tipo, id) {

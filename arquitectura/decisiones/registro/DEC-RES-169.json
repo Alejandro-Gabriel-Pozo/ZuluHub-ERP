@@ -1,0 +1,10 @@
+{
+  "id": "DEC-RES-169",
+  "fecha": "2026-12-31",
+  "quien": "padre",
+  "tipo": "CLIENTE",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "No se deshace una entrada con consumos sin anular o cobros hechos desde la entrada: antes se anulan, o se registra la salida.",
+  "que_cambia": "El dueño respondió «Si me cierran las recomendaciones»; la lectura es SUPUESTO. La seña de antes de llegar no traba. El texto es SUPUESTO.",
+  "donde": "Orquestador 31/12/2026, recomendación 1 de su hoja."
+}

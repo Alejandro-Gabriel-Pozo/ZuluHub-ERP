@@ -157,6 +157,8 @@ const ACCIONES_PEDIDAS_DENTRO_DEL_CASO: Readonly<Record<string, string>> = {
   // Solo se pide cuando lo que se factura es una venta a cuenta impaga (A-78, cita 3).
   "comprobantes.emitir_ventas_impagas":
     "src/modulos/ventas/casos-de-uso/permiso-de-facturar-sin-cobrar.ts",
+  // La pide «cambiar interruptor» para «Facturar antes de cobrar».
+  "ventas.configurar": "src/modulos/empresas/casos-de-uso/permisos-de-las-funciones.ts",
   "movimientos_caja.anular_de_otros": "src/modulos/caja/casos-de-uso/anular-movimiento.ts",
   // Solo se pide cuando lo que se saca es de una cuenta ya mostrada (DEC-CAJ-182).
   "cuentas.anular_mostrada": "src/modulos/ventas/casos-de-uso/cuenta-mostrada.ts",

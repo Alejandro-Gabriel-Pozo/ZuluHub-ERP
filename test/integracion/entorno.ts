@@ -185,6 +185,7 @@ import type { VentasDeLaCompensacion } from "../../src/modulos/cuenta_corriente/
 import {
   crearLecturaDeSucursalBloqueada,
   type LecturaDeSucursalBloqueada,
+  crearRepositorioDeInterruptores,
 } from "../../src/modulos/empresas/publico";
 import type { LecturasDeSesion } from "../../src/puertos/sesion";
 import type { IdempotenciaDePlataforma } from "../../src/puertos/idempotencia";
@@ -308,7 +309,11 @@ export function crearEntornoDePrueba(
       saldadoDeVentas: armarSaldadoDeVentas(db),
       ventasDeLaCompensacion: armarVentasDeLaCompensacion(db),
       notaDeCreditoPendiente: armarNotaDeCreditoPendiente(db),
-      facturacionSinCobrar: facturacionSinCobrarEnTx(armarDerechosEnTx(db), contexto),
+      facturacionSinCobrar: facturacionSinCobrarEnTx(
+        armarDerechosEnTx(db),
+        crearRepositorioDeInterruptores(db.withTables<EmpresasDb>()),
+        contexto,
+      ),
       ...crearRepositoriosDeClientes(db),
       cuentas: crearRepositorioDeCuentas(db.withTables<VentasDb>()),
       cuentasMostradas: crearRepositorioDeCuentasMostradas(db.withTables<SalonDb>()),

@@ -8,6 +8,7 @@ import { lotesDelArticulo, type DependenciasDeLotesWeb } from "../../src/composi
 import {
   opcionesParaMover,
   registrarElMovimiento,
+  anularElMovimiento,
   type DependenciasDeMovimientosWeb,
 } from "../../src/composicion/movimientos-web";
 import { asignarPlan, crearPlanPublicado } from "./marcas-apoyo";
@@ -98,6 +99,41 @@ describe.skipIf(base === null)("entrada con lote de la web", () => {
       confirmarParecida: "1",
       ...extra,
     });
+
+  it("anular una entrada hecha con la función apagada la deshace una sola vez (misma clave repetida y dos a la vez), con la función apagada o ya encendida, y los lotes siguen sumando la existencia", async () => {
+    for (const encenderAntes of [false, true]) {
+      const a = await controlado();
+      c.apagarPerillas();
+      try {
+        const entrada = await entrar(a.articulo);
+        if (!entrada.ok) throw new Error(JSON.stringify(entrada));
+        const movimientoId = entrada.dato.movimientoId;
+        if (encenderAntes) c.encenderPerilla("lotes");
+        const pedido = { clave: randomUUID(), movimientoId, detalle: "Cargado por error" };
+        const juntas = await aLaVez(
+          c,
+          [
+            () => anularElMovimiento(d, e.gerente, pedido),
+            () => anularElMovimiento(d, e.gerente, pedido),
+          ],
+          0,
+        );
+        expect(juntas.map((r) => r.ok && r.dato.yaExistia).sort()).toEqual([false, true]);
+        expect(juntas.every((r) => r.ok)).toBe(true);
+        const repetida = await anularElMovimiento(d, e.gerente, pedido);
+        expect(repetida).toMatchObject({ ok: true, dato: { yaExistia: true } });
+        // Con otra clave tampoco se descuenta de nuevo: lo anulado no se anula dos veces.
+        expect(
+          (await anularElMovimiento(d, e.gerente, { ...pedido, clave: randomUUID() })).ok,
+        ).toBe(false);
+      } finally {
+        c.encenderPerilla("lotes");
+      }
+      expect(await c.existencia(deposito, a.articulo)).toBe("0.0000");
+      expect((await lotesDe(a.articulo)).filter((l) => l.existencia !== "0.0000")).toEqual([]);
+      await losLotesSuman(a.articulo);
+    }
+  });
 
   it("las opciones dicen cómo se controla cada artículo por lote: modo si está activo, null si no se controla o se dejó de controlar; el operador las ve; otra empresa no ve las ajenas", async () => {
     const con = await controlado();

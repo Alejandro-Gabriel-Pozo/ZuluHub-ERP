@@ -272,6 +272,7 @@ describe.skipIf(base === null)("reserva de la web", () => {
       "armado",
       "armadoId",
       "avisarDocumento",
+      "bloqueosAlEntrar",
       "cama",
       "camaId",
       "conCliente",

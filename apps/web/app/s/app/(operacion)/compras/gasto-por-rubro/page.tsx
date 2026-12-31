@@ -1,6 +1,9 @@
 import { texto } from "../../../../../../../../src/capacidades/vocabulario/vocabulario";
 import { pantallaDeOperacion } from "../../../../../../pantallas/operacion";
-import { cargarElGastoPorRubroDeLaPantalla } from "../../../../../../servidor/gasto-por-rubro";
+import {
+  cargarElGastoPorRubroDeLaPantalla,
+  esRechazoDelPeriodo,
+} from "../../../../../../servidor/gasto-por-rubro";
 import { ErrorDelDetalle } from "../../../../../../ui/patrones/ErrorDelDetalle";
 import { PantallaDelGastoPorRubro } from "../../../../../../ui/plantillas/compras/gasto-por-rubro/PantallaDelGastoPorRubro";
 import { textosDeCompras } from "../../../../../../ui/plantillas/compras/textos-de-compras";
@@ -25,15 +28,20 @@ export default async function PaginaDelGastoPorRubro({
         desde === null || hasta === null
           ? null
           : await cargarElGastoPorRubroDeLaPantalla(contexto, { desde, hasta });
-      if (informe !== null && !informe.ok) return <ErrorDelDetalle error={informe.error} />;
+      // Un período rechazado no tira la pantalla: queda el formulario con lo elegido y el motivo debajo.
+      const rechazo = informe !== null && !informe.ok ? informe.error : null;
+      if (rechazo !== null && !esRechazoDelPeriodo(rechazo.codigo)) {
+        return <ErrorDelDetalle error={rechazo} />;
+      }
       return (
         <PantallaDelGastoPorRubro
-          informe={informe === null ? null : informe.dato}
+          informe={informe?.ok === true ? informe.dato : null}
           textos={textosDeCompras()}
           titulo={texto({}, "compras.gasto_por_rubro.titulo")}
           tituloDeLasSalidasConFactura={texto({}, "compras.gasto_por_rubro.salidas_con_factura")}
           desde={desde}
           hasta={hasta}
+          motivo={rechazo === null ? null : <ErrorDelDetalle error={rechazo} />}
         />
       );
     },

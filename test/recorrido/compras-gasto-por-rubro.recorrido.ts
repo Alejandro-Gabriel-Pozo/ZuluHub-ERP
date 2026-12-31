@@ -156,6 +156,11 @@ describe.skipIf(base === null)("recorrido de compras: Gasto por rubro y sucursal
     await verificarLaPaginaDeRechazo(pagina);
     await pagina.getByRole("link", { name: "Volver", exact: true }).click();
     await pagina.waitForURL((url) => url.pathname === "/compras/gasto-por-rubro");
+    await pagina.getByRole("main").getByText("El período puede tener hasta 12 meses.").waitFor();
+    expect(await pagina.getByLabel("Desde").inputValue()).toBe("2025-01-01");
+    expect(await pagina.getByLabel("Hasta").inputValue()).toBe("2026-12-31");
+    expect(await pagina.getByRole("link", { name: "Exportar" }).count()).toBe(0);
+    await sinViolacionesDeAxe();
   });
 
   it("el operador no ve la entrada y, si pide la dirección a mano, no recibe ningún archivo", async () => {

@@ -80,4 +80,18 @@ export const TEXTOS_DE_ANULAR_UN_TICKET_COBRADO = {
     usos: USO,
     fuente: { decision: "DEC-VEN-120" },
   },
+  // Parte del cobro ya se devolvió por un medio con que no se cobró: anular no adivina el resto (DEC-PAN-138: dice cómo seguir).
+  "ventas.error.devolucion_previa_por_otro_medio": {
+    porDefecto:
+      "Ya se devolvió una parte por otro medio. Devolvé el resto con «Devolver», en la ficha del ticket, y después anulalo.",
+    largoMaximo: 160,
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "src/composicion/errores-de-cobrar.ts",
+        nombre: "traducirErrorDeCobrar",
+      },
+    ],
+    fuente: { decision: "DEC-VEN-195" },
+  },
 } as const;

@@ -12,8 +12,12 @@ import type { ContextoOperativo } from "../../../src/contexto/contexto";
 import type { GastoPorRubroParaLaPantalla } from "../ui/plantillas/compras/gasto-por-rubro/modelo-del-gasto-por-rubro";
 import { web } from "./composicion";
 import { conLaEmpresa } from "./con-la-empresa";
+import { errorConElPermisoQueFalta } from "./permisos-de-la-persona";
 import { dependenciasDeSesion } from "./sesion";
 import { sucursalesParaElegir } from "./sucursal-elegida";
+
+// Qué rechazos conservan el formulario: la pantalla lo pregunta por acá (solo el servidor de la app importa la composición).
+export { esRechazoDelPeriodo } from "../../../src/composicion/periodo-de-compras";
 
 /**
  * El informe «Gasto por rubro y sucursal» para la página (`/compras/gasto-por-rubro`) y para la descarga (`/compras/gasto-por-rubro/exportar`): resuelven QUIÉN y DÓNDE (sesión y empresa elegida, nunca lo que diga el navegador) y llaman
@@ -42,7 +46,30 @@ export function cargarElGastoPorRubroDeLaPantalla(
   contexto: ContextoOperativo,
   parametros: unknown,
 ): Promise<Respuesta<GastoPorRubroParaLaPantalla>> {
-  return cargarElGastoPorRubro(dependencias, contexto, parametros);
+  return conElPermisoNombrado(
+    contexto,
+    cargarElGastoPorRubro(dependencias, contexto, parametros),
+    VER_EL_INFORME,
+  );
+}
+
+/** Lo que pide la consulta; la descarga suma exportar compras. */
+const VER_EL_INFORME = ["gastos.ver", "costos.ver"] as const;
+const BAJAR_EL_INFORME = [...VER_EL_INFORME, "compras.exportar"] as const;
+
+/** El rechazo por permiso nombra cuál falta (DEC-PAN-138), en la pantalla y en la descarga. */
+async function conElPermisoNombrado<D>(
+  contexto: ContextoOperativo,
+  pedido: Promise<Respuesta<D>>,
+  acciones: Parameters<typeof errorConElPermisoQueFalta>[2],
+): Promise<Respuesta<D>> {
+  const respuesta = await pedido;
+  return respuesta.ok
+    ? respuesta
+    : {
+        ...respuesta,
+        error: await errorConElPermisoQueFalta(contexto, respuesta.error, acciones),
+      };
 }
 
 /** Desde esta misma aplicación: un clic en un enlace del sitio (`same-origin`) o la dirección tipeada o marcada (`none`). Lo demás, incluida la ausencia del dato, se rechaza. */
@@ -55,5 +82,11 @@ export async function exportarElArchivoDelGastoPorRubro(
   if (origen === null || !ORIGENES_PERMITIDOS.has(origen)) {
     return { ok: false, error: errorDeCodigo("SIN_PERMISO") };
   }
-  return conLaEmpresa((contexto) => exportarElGastoPorRubro(dependencias, contexto, parametros));
+  return conLaEmpresa((contexto) =>
+    conElPermisoNombrado(
+      contexto,
+      exportarElGastoPorRubro(dependencias, contexto, parametros),
+      BAJAR_EL_INFORME,
+    ),
+  );
 }

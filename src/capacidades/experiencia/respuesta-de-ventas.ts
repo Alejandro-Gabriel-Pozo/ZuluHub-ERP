@@ -20,6 +20,7 @@ export const CLAVES_DE_ERRORES_DE_VENTAS = {
   VENTAS_CAJA_CERRADA: "ventas.error.caja_cerrada",
   VENTAS_CAJA_EN_CIERRE: "ventas.error.caja_en_cierre",
   VENTAS_TICKET_YA_ANULADO: "ventas.error.ticket_ya_anulado",
+  VENTAS_DEVOLUCION_PREVIA_POR_OTRO_MEDIO: "ventas.error.devolucion_previa_por_otro_medio",
   VENTAS_VENTA_CON_PAGOS_EN_CUENTA: "ventas.error.venta_con_pagos_en_cuenta",
   // Cargar a la habitación (DEC-RES-101 y 112). El de la salida nombra la habitación y lo escribe la hoja, que sabe cuál se eligió; en cualquier otro lugar este código cae en el genérico.
   VENTAS_HABITACION_SIN_CONSUMOS: "ventas.habitacion.sin_consumos",
@@ -38,6 +39,8 @@ export const CLAVES_DE_ERRORES_DE_VENTAS = {
   VENTAS_COMPENSAR_FACTURA_RECHAZADA: "ventas.error.compensar_factura_rechazada",
   VENTAS_COMPENSAR_FACTURA_ANULADA: "ventas.error.compensar_factura_anulada",
   VENTAS_FACTURAR_SIN_COBRAR_SIN_PERMISO: "ventas.error.facturar_sin_cobrar_sin_permiso",
+  // La venta dejó de poder facturarse (p. ej. se apagó «Facturar antes de cobrar» con la hoja abierta): el aviso dice cómo seguir (DEC-PAN-138).
+  VENTAS_TICKET_NO_FACTURABLE: "ventas.error.ticket_no_facturable",
   // «Para revisar»: la marca llegó a su tope de cambios (0274); el texto dice a quién acudir.
   VENTAS_REVISION_SIN_MAS_CAMBIOS: "para_revisar.sin_mas_cambios",
   // Pasar el límite de crédito sin haber confirmado ese exceso: el mismo aviso de la hoja, sin el genérico (A-112 p.26).

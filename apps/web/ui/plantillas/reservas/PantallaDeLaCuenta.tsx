@@ -23,8 +23,12 @@ function Filas({
         <li key={r.id} className={estilos["renglon"]}>
           <span>{r.fecha}</span>
           <span className={estilos["importe"]}>{r.importe}</span>
-          {r.descripcion === "" ? null : (
+          {r.descripcion === "" ? null : r.href === undefined ? (
             <span className={estilos["detalle"]}>{r.descripcion}</span>
+          ) : (
+            <a className={estilos["detalle"]} href={r.href}>
+              {r.descripcion}
+            </a>
           )}
           {r.desde === null ? null : <span className={estilos["detalle"]}>{r.desde}</span>}
           {accion === undefined ? null : accion(r.id)}

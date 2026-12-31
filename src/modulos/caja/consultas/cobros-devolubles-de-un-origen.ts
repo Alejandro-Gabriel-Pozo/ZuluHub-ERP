@@ -40,6 +40,8 @@ export type DevolucionDeUnOrigen = Readonly<{
   registradoEn: string;
   registradoPor: string;
   anulada: boolean;
+  /** Por qué medio y cuenta salió la plata, una entrada por línea del pedido (el par no se repite). */
+  porMedio: readonly CobradoPorMedio[];
 }>;
 
 /** Lo que se devolvería al anular el ticket por cada par (medio, cuenta): lo cobrado menos lo devuelto vigente de ese par (VFCP-9). */
@@ -153,6 +155,11 @@ export function armarCobrosDevolublesDeUnOrigen({
               registradoEn: primera.registradoEn.toISOString(),
               registradoPor: primera.registradoPor,
               anulada: ls.every((l) => l.anulada),
+              porMedio: ls.map((l) => ({
+                medioDePagoId: l.medioDePagoId,
+                cuentaDeCobroId: l.cuentaDeCobroId,
+                importe: importeAJson(l.importe),
+              })),
             };
           })
           // La más reciente primero; con el mismo instante, por id: el orden no depende de cómo la base devuelva las filas.

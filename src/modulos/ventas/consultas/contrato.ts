@@ -1,3 +1,4 @@
+import type { RepositorioDeInterruptores } from "../../empresas/publico";
 import type { HabitacionDelTicket } from "../casos-de-uso/puertos-de-habitacion";
 import type { MesaDelTicket } from "../casos-de-uso/puertos-de-mesa";
 import type { ReglasDeEmpresa } from "../../../capacidades/permisos/empresa";
@@ -32,6 +33,8 @@ export type TxDeConsultasDeVentas = LecturasDeCatalogo &
     documentos: Pick<RepositorioDeDocumentos, "vigentesDe">;
     /** Con qué se saldó la venta cargada a la cuenta (solo lectura). */
     saldadoDeVentas: SaldadoDeVentas;
+    /** Lo que el negocio encendió o apagó en «Configuración» (solo lectura). */
+    interruptoresDeEmpresa: Pick<RepositorioDeInterruptores, "ultimo">;
     /** Si de una cobranza falta la nota de crédito (lo arma la composición con caja y fiscal). */
     notaDeCreditoPendiente: (empresa: EmpresaId, cobranzaId: string) => Promise<boolean>;
     /**

@@ -6,6 +6,7 @@ import {
   VARIABLE_DEL_PAQUETE_DE_CLIENTE,
   altaDeCliente,
   armarPaqueteDeCliente,
+  conLasDeFabrica,
   codigoDelCliente,
   leerPaqueteDeCliente,
   MODULOS_INICIALES_DE_LA_MARCA,
@@ -496,6 +497,23 @@ describe("alta de un cliente: el secreto solo trae lo personal y el archivo lo d
     expect(problemas(SECRETO, { ...(archivo as object), fechaDeCorte: "1/12/2026" })).toContain(
       "fechaDeCorte: tiene que ser una fecha AAAA-MM-DD",
     );
+  });
+});
+
+describe("alta de un cliente: «facturar antes de cobrar» de fábrica (A-111, D2)", () => {
+  const encendida = { tipo: "INTERRUPTOR", encendida: true };
+  const apagada = { tipo: "INTERRUPTOR", encendida: false };
+
+  it("un cliente nuevo con Ventas la trae encendida aunque su archivo no la nombre; si la nombra, manda el archivo", () => {
+    expect(conLasDeFabrica(["ventas"], {})).toEqual({ facturar_antes_de_cobrar: encendida });
+    expect(conLasDeFabrica(["ventas"], { facturar_antes_de_cobrar: apagada })).toEqual({
+      facturar_antes_de_cobrar: apagada,
+    });
+  });
+
+  it("sin Ventas no se agrega, y la base de la perilla sigue apagada: ninguna empresa ya dada de alta cambia", () => {
+    expect(conLasDeFabrica(["reservas"], {})).toEqual({});
+    expect(CATALOGO_DE_PERILLAS.facturar_antes_de_cobrar.base).toEqual({ encendida: false });
   });
 });
 

@@ -8,11 +8,12 @@ import {
   celdaEntera,
 } from "../primitivas/planilla/celda";
 import type { EscritorDePlanilla } from "../puertos/escritor-de-planilla";
-import { ok } from "../primitivas/resultado/resultado";
+import { err, ok } from "../primitivas/resultado/resultado";
 import type { LibroIvaCompras } from "../modulos/compras/publico";
 import type { DependenciasDeRespuesta } from "./a-respuesta";
 import { entradaDeExportarCompras } from "./entradas-de-compras";
 import { accionDeCompras } from "./errores-de-compras";
+import { conLaFechaMalEscrita, motivoDelPeriodo } from "./periodo-de-compras";
 import {
   COLUMNAS_FIJAS_DEL_LIBRO,
   encabezadoDelIvaPorAlicuota,
@@ -129,18 +130,34 @@ export function cargarElLibroIva(
 ): Promise<
   Respuesta<HojaDePlanilla & Readonly<{ desde: string; hasta: string; aviso: string | null }>>
 > {
-  return accionDeCompras(
-    d.respuesta,
-    crudo,
-    entradaDeExportarCompras,
-    (entrada) => d.consultas().libroIvaCompras(contexto, entrada),
-    (libro) => ({
-      ...hojaDelLibroIva(libro),
-      desde: libro.desde,
-      hasta: libro.hasta,
-      aviso: avisoDeOtroTributo(libro.importesEnOtroTributo),
-    }),
+  return conLaFechaMalEscrita(crudo, () =>
+    accionDeCompras(
+      d.respuesta,
+      crudo,
+      entradaDeExportarCompras,
+      (entrada) => leerElLibro(d, contexto, entrada),
+      (libro) => ({
+        ...hojaDelLibroIva(libro),
+        desde: libro.desde,
+        hasta: libro.hasta,
+        aviso: avisoDeOtroTributo(libro.importesEnOtroTributo),
+      }),
+    ),
   );
+}
+
+/** La consulta, con sus dos rechazos propios dichos por su nombre: el período y que el libro es de todas las sucursales (no es un permiso). */
+async function leerElLibro(
+  d: DependenciasDelLibroIvaWeb,
+  contexto: ContextoOperativo,
+  entrada: Readonly<{ desde: string; hasta: string }>,
+) {
+  const r = await d.consultas().libroIvaCompras(contexto, entrada);
+  if (r.ok) return r;
+  if (r.error === "PERIODO_INVALIDO") return err(motivoDelPeriodo(entrada));
+  return r.error === "SUCURSAL_FUERA_DE_ALCANCE"
+    ? err("COMPRAS_LIBRO_DE_TODA_LA_EMPRESA" as const)
+    : r;
 }
 
 /** El archivo del libro para la ruta de descarga. Mismo pedido que la pantalla, misma hoja. */
@@ -149,26 +166,28 @@ export function exportarElLibroIva(
   contexto: ContextoOperativo,
   crudo: unknown,
 ): Promise<Respuesta<ArchivoDelLibroIva>> {
-  return accionDeCompras(
-    d.respuesta,
-    crudo,
-    entradaDeExportarCompras,
-    async (entrada) => {
-      const r = await d.consultas().libroIvaCompras(contexto, entrada);
-      if (!r.ok) return r;
-      return ok({
-        libro: r.valor,
-        contenido: await d.escritor.escribir([hojaDelLibroIva(r.valor)]),
-      });
-    },
-    ({ libro, contenido }) => ({
-      nombre: nombreDelArchivoDelLibroIva(
-        libro.desde,
-        libro.hasta,
-        diaCivilEnArgentina(contexto.ahora),
-      ),
-      contenido,
-    }),
+  return conLaFechaMalEscrita(crudo, () =>
+    accionDeCompras(
+      d.respuesta,
+      crudo,
+      entradaDeExportarCompras,
+      async (entrada) => {
+        const r = await leerElLibro(d, contexto, entrada);
+        if (!r.ok) return r;
+        return ok({
+          libro: r.valor,
+          contenido: await d.escritor.escribir([hojaDelLibroIva(r.valor)]),
+        });
+      },
+      ({ libro, contenido }) => ({
+        nombre: nombreDelArchivoDelLibroIva(
+          libro.desde,
+          libro.hasta,
+          diaCivilEnArgentina(contexto.ahora),
+        ),
+        contenido,
+      }),
+    ),
   );
 }
 

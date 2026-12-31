@@ -5,6 +5,7 @@ import { texto } from "../../../../../src/capacidades/vocabulario/vocabulario";
 /** Cómo se llama cada función en la pantalla. Una función nueva no compila sin su texto. */
 const TITULO: Readonly<Record<ClaveDeInterruptor, ClaveDeTexto>> = {
   cobro_de_senas: "configuracion.cobro_de_senas",
+  facturar_antes_de_cobrar: "configuracion.facturar_antes_de_cobrar",
   conteo_ciego: "configuracion.conteo_ciego",
 };
 

@@ -34,6 +34,27 @@ describe.skipIf(base === null)("recorrido de compras: Libro IVA Compras", () => 
     await pagina.waitForLoadState("networkidle");
     return respuesta;
   };
+  const verificarElPeriodoRechazado = async (desde: string, hasta: string, motivo: string) => {
+    await pagina.getByRole("main").getByText(motivo).waitFor();
+    expect(await pagina.getByLabel("Desde").inputValue()).toBe(desde);
+    expect(await pagina.getByLabel("Hasta").inputValue()).toBe(hasta);
+    expect(await pagina.getByRole("main").getByRole("table").count()).toBe(0);
+    expect(await pagina.getByRole("link", { name: "Exportar" }).count()).toBe(0);
+    for (const [ancho, letra] of [
+      [390, "16px"],
+      [360, "16px"],
+      [360, "28px"],
+    ] as const) {
+      await pagina.setViewportSize({ width: ancho, height: 800 });
+      await pagina.evaluate(`document.documentElement.style.fontSize = "${letra}"`);
+      expect(
+        await pagina.evaluate<boolean>("document.documentElement.scrollWidth <= window.innerWidth"),
+      ).toBe(true);
+      await sinViolacionesDeAxe();
+    }
+    await pagina.evaluate(`document.documentElement.style.fontSize = ""`);
+    await pagina.setViewportSize({ width: 390, height: 844 });
+  };
   const sinViolacionesDeAxe = async () => expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
 
   /** Una factura de proveedor del mes de `fecha`, por SQL del dueño (como la deja el alta). */
@@ -236,7 +257,20 @@ describe.skipIf(base === null)("recorrido de compras: Libro IVA Compras", () => 
     expect(cuerpo).not.toMatch(/[A-Z]{2,}(?:_[A-Z]+)+/);
     await verificarLaPaginaDeRechazo(pagina);
     await pagina.getByRole("link", { name: "Volver", exact: true }).click();
+    // «Volver» trae las fechas que se habían elegido, y la pantalla las conserva con el motivo debajo, sin tabla ni «Exportar» (DEC-PAN-151).
     await pagina.waitForURL((url) => url.pathname === "/compras/libro-iva");
+    await verificarElPeriodoRechazado(
+      "2025-01-01",
+      "2026-12-31",
+      "El período puede tener hasta 12 meses.",
+    );
+    // Al revés no puede decir «hasta 12 meses».
+    await ir("/compras/libro-iva?desde=2026-12-01&hasta=2026-01-01");
+    await verificarElPeriodoRechazado(
+      "2026-12-01",
+      "2026-01-01",
+      "La fecha «desde» es posterior a «hasta».",
+    );
   });
 
   it("el operador no ve la entrada y, si pide la dirección a mano, no recibe ningún archivo", async () => {
@@ -266,6 +300,9 @@ describe.skipIf(base === null)("recorrido de compras: Libro IVA Compras", () => 
     expect(respuesta?.status()).toBeGreaterThanOrEqual(400);
     expect(respuesta?.headers()["content-disposition"]).toBeUndefined();
     await pagina.getByRole("heading", { level: 1, name: "Libro IVA Compras" }).waitFor();
+    expect(await pagina.getByRole("main").innerText()).not.toContain(
+      "Esta acción no está permitida",
+    );
     await verificarLaPaginaDeRechazo(pagina);
     // Lo mismo en una descarga de PDF: sin permiso, la página de rechazo con la vuelta a la ficha de ese pedido.
     const pedido = randomUUID();

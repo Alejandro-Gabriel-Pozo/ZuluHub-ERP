@@ -76,6 +76,7 @@ export type HabitacionDeLaReserva = Readonly<{
   senaPendiente: boolean;
   /** Cancelada o no presentada con seña retenida o dejada a favor: se entra a la cuenta para anularlo. */
   senaResuelta: boolean;
+  bloqueosAlEntrar: readonly Readonly<{ desde: string; hasta: string; motivo: string }>[];
   /** Modificar la habitación (DEC-RES-049): la versión que se ve (viaja ligada con cada cambio), el titular y su contacto de ESTA habitación, el armado y la cama elegidos y el cliente vinculado. */
   version: number;
   habitacionId: string;
@@ -301,6 +302,7 @@ export async function verLaReserva(
             porCobrar: conSaldoPorCobrar.has(e.id),
             senaPendiente: e.senaPendiente,
             senaResuelta: e.senaResuelta,
+            bloqueosAlEntrar: e.bloqueosAlEntrar,
             precio: precios.get(e.id) ?? null,
           }))
           .sort(porNombre),

@@ -61,6 +61,7 @@ export type CuentaLeida = Readonly<{
     fecha: string;
     concepto: string | null;
     ticket: number | null;
+    ticketId?: string | null | undefined;
     esConsumo: boolean;
     importe: string;
     anulado: boolean;
@@ -82,6 +83,8 @@ export type RenglonArmado = Readonly<{
   descripcion: string;
   /** «Se puede pasar desde el…», en su propio renglón; `null` si no corresponde. */
   desde: string | null;
+  /** La ficha del ticket de un consumo: la descripción es su enlace. */
+  href?: string | undefined;
 }>;
 
 export type CuentaArmada = Readonly<{
@@ -243,6 +246,7 @@ export function armarLaCuenta(
         importe: formatearImporte(c.importe),
         descripcion: c.anulado ? `${concepto} · ${texto(d, "ventas.ticket.anulado")}` : concepto,
         desde: null,
+        ...(c.ticketId == null ? {} : { href: `/ventas/tickets-del-dia/${c.ticketId}` }),
       };
     }),
     facturar: hayQueFacturar

@@ -293,4 +293,35 @@ describe.skipIf(base === null)("recorrido de cuenta corriente: compensar cuentas
     await ir(`${RUTA_DE_LA_CUENTA_CORRIENTE}/${c}/compensar`);
     expect(vigilante.tomar()).toEqual([]);
   });
+
+  it("«Configuración»: desde Cuenta, «Facturar antes de cobrar» viene encendida con el plan y se apaga con doble toque (un solo cambio)", async () => {
+    await ir("/cuenta");
+    await pagina.getByRole("link", { name: "Configuración", exact: true }).first().click();
+    await pagina.waitForURL(`${mundo.url}/configuracion`);
+    await pagina.waitForLoadState("networkidle");
+    const fila = pagina
+      .getByRole("main")
+      .getByRole("listitem")
+      .filter({ has: pagina.getByRole("heading", { name: "Facturar antes de cobrar" }) });
+    // Sin el plan no se puede encender; con el plan rige sin que el negocio toque nada.
+    expect(await fila.getByRole("button", { name: "Encender" }).isDisabled()).toBe(true);
+    await mundo.mundo.dueno.query(
+      `insert into ajuste_de_perilla (tenant_id, empresa_id, perilla, numero, valor, vigente_desde, motivo, asignado_por, creado_en)
+       select tenant_id, id, 'facturar_antes_de_cobrar', 1, '1', $2, 'prueba', 'prueba', $2 from empresa where id = $1`,
+      [mundo.empresa, "2020-01-01T00:00:00Z"],
+    );
+    await pagina.reload();
+    await pagina.waitForLoadState("networkidle");
+    await fila.getByText("Encendido", { exact: true }).waitFor();
+    await fila.getByRole("button", { name: "Apagar" }).dblclick();
+    await fila.getByText("Apagado", { exact: true }).waitFor();
+    expect(
+      await consulta<{ n: string }>(
+        "select count(*)::text as n from interruptor_de_empresa where empresa_id = $1 and clave = 'facturar_antes_de_cobrar'",
+        [mundo.empresa],
+      ),
+    ).toEqual([{ n: "1" }]);
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+    expect(vigilante.tomar()).toEqual([]);
+  });
 });

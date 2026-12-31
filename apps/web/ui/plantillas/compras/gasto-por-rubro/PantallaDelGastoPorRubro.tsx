@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { EnlaceDeAccion } from "../../../componentes/EnlaceDeAccion";
 import { RUTA_DE_EXPORTAR_EL_GASTO_POR_RUBRO, RUTA_DEL_GASTO_POR_RUBRO } from "../rutas-de-compras";
 import type { TextosDeCompras } from "../textos-de-compras";
@@ -21,6 +22,8 @@ export type PropsDePantallaDelGastoPorRubro = Readonly<{
   /** El período que se aplicó (lo que el servidor tomó de la dirección). */
   desde: string | null;
   hasta: string | null;
+  /** Por qué no se pudo armar con ese período: va debajo del formulario. */
+  motivo?: ReactNode;
 }>;
 
 function Tabla({
@@ -88,6 +91,7 @@ export function PantallaDelGastoPorRubro({
   tituloDeLasSalidasConFactura,
   desde,
   hasta,
+  motivo = null,
 }: PropsDePantallaDelGastoPorRubro) {
   const direccionDelArchivo =
     informe === null
@@ -111,6 +115,7 @@ export function PantallaDelGastoPorRubro({
         hasta={hasta}
         textos={{ desde: textos.desde, hasta: textos.hasta, aplicar: textos.aplicarFiltros }}
       />
+      {motivo}
       {armado === null ? null : (
         <>
           <Tabla nombre={titulo} datos={armado.principal} pie={armado.totales} />

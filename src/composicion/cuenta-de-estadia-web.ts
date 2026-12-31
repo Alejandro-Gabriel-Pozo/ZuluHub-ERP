@@ -79,6 +79,8 @@ export type CuentaDeEstadiaParaLaPantalla = Readonly<{
     concepto: string | null;
     /** El número del ticket de un consumo; `null` en una noche o si no se puede leer. */
     ticket: number | null;
+    /** El id, para abrir su ficha; `null` si no hay número. */
+    ticketId: string | null;
     esConsumo: boolean;
     importe: string;
     /** El cargo que se anuló y su inverso. */
@@ -157,6 +159,8 @@ export async function verLaCuentaDeLaEstadia(
             fecha: x.noche ?? x.fechaNegocio,
             concepto: x.productoId === null ? null : (nombres.get(x.productoId) ?? null),
             ticket: x.ticketId === null ? null : (numeros.get(x.ticketId) ?? null),
+            // Solo con el número leído: quien no puede ver el ticket no recibe el enlace.
+            ticketId: x.ticketId !== null && numeros.has(x.ticketId) ? x.ticketId : null,
             esConsumo: x.origen === "CONSUMO",
             importe: x.importe,
             anulado: x.anuladoPorId !== null || x.anulaCargoId !== null,

@@ -337,6 +337,19 @@
       "decision": "DEC-FIS-152"
     }
   },
+  "roles.accion.ventas.configurar": {
+    "porDefecto": "Configurar ventas",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-FIS-156"
+    }
+  },
   "roles.accion.armados.ver": {
     "porDefecto": "Ver los armados",
     "usos": [
