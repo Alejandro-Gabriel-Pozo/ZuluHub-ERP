@@ -1,8 +1,6 @@
 import type { ClaveAccion } from "../../../capacidades/modulos/catalogo";
-import { registroDeExcepcion } from "../../../capacidades/controles/decision";
 import {
   cantidadConSignoATexto,
-  cantidadConSignoDesdeTexto,
   sumarConSigno,
   type CantidadConSigno,
 } from "../../../primitivas/cantidad/con-signo";
@@ -31,11 +29,19 @@ import type { Movimiento } from "../persistencia/modelo";
 import { llaveDeSaldo } from "../persistencia/repositorio-de-movimientos";
 import { costearMovimiento, type CostosDeclarados } from "./costos";
 import { asignarLotesDelLibro, type LotesDelPedido } from "./lotes-del-libro";
+import {
+  CONTROL_DE_NEGATIVO,
+  dejarConstanciaDelNegativo,
+  detalleDeNegativos,
+  registrarExcepcionDeNegativo,
+  saldoComoCantidad,
+} from "./constancia-del-negativo";
 import type { TxDeStock } from "./contrato";
 import type { ControlDeStock, DetalleDeNegativo, ErrorDeStock } from "./errores";
 
+export { CONTROL_DE_NEGATIVO, saldoComoCantidad };
+
 /** El único control que mira el libro (D125, declarado en `capacidades/controles`). */
-export const CONTROL_DE_NEGATIVO: ControlDeStock = "stock.existencia_negativa";
 
 /** Lo que identifica un movimiento que viene de otro módulo: el ejemplar de un ticket (ventas), la recepción (compras), la devolución al proveedor (compras) o la orden de producción. */
 const ORIGENES_DE_OTRO_MODULO: readonly string[] = [
@@ -135,13 +141,6 @@ export async function buscarRepeticion(
 const llaveDe = (depositoId: string, articuloId: string): string =>
   llaveDeSaldo(depositoId, articuloId);
 
-/** El saldo guardado como cantidad con signo: la única lectura del texto del saldo (el libro, los faltantes y la conciliación la comparten). */
-export function saldoComoCantidad(texto: string): CantidadConSigno {
-  const leido = cantidadConSignoDesdeTexto(texto);
-  if (!leido.ok) throw new RangeError("stock: el saldo guardado no es una cantidad");
-  return leido.valor;
-}
-
 /**
  * Lee los saldos de los pares que toca el movimiento, BLOQUEÁNDOLOS (`FOR UPDATE`) en el orden canónico `(depósito, artículo)`, y decide
  * contra el nivel de `stock.existencia_negativa` de la sucursal del depósito del acto. Quien resta en el mismo par dos veces (dos versiones
@@ -186,24 +185,6 @@ async function decidirControl(
     };
   });
   return ok({ decision: decidirExistenciaNegativa(nivel, pedido.clase, aControlar), nivel });
-}
-
-/** Los saldos que quedarían (o quedaron) en negativo, con el producto de cada artículo, para el detalle de los errores del control. */
-async function detalleDeNegativos(
-  tx: TxDeStock,
-  contexto: ContextoOperativo,
-  decision: DecisionDeNegativo,
-): Promise<readonly DetalleDeNegativo[]> {
-  const articulos = await tx.articulosDeStock.porIds(
-    contexto.empresaId,
-    decision.negativos.map((n) => n.articuloId),
-  );
-  const productoDe = new Map(articulos.map((a) => [a.id, a.productoId]));
-  return decision.negativos.map((n) => ({
-    productoId: productoDe.get(n.articuloId) ?? n.articuloId,
-    depositoId: n.depositoId,
-    existenciaResultante: cantidadConSignoATexto(n.existenciaResultante),
-  }));
 }
 
 /**
@@ -332,31 +313,18 @@ export async function registrarMovimientoEnTx(
 
   const excepciones =
     decision.negativos.length === 0 ? [] : await detalleDeNegativos(tx, contexto, decision);
+  await dejarConstanciaDelNegativo(tx, contexto, pedido, movimiento.id, ordenados);
   // Con un control que permite (o avisa y se confirmó) cada renglón que queda en negativo es una excepción y queda en la auditoría.
-  {
-    for (const [indice, negativo] of decision.negativos.entries()) {
-      const registro = registroDeExcepcion(
-        {
-          control: CONTROL_DE_NEGATIVO,
-          nivel: nivelVigente,
-          confirmado: pedido.confirmaciones.includes(CONTROL_DE_NEGATIVO),
-        },
-        { entidad: "movimiento_de_stock", entidadId: movimiento.id },
-      );
-      await tx.auditoria.registrar({
-        empresaId: contexto.empresaId,
-        actorPersonaId: persona,
-        accion: registro.accion,
-        entidad: registro.entidad,
-        entidadId: registro.entidadId,
-        despues: {
-          ...registro.despues,
-          depositoId: negativo.depositoId,
-          productoId: excepciones[indice]?.productoId ?? negativo.articuloId,
-          existenciaResultante: cantidadConSignoATexto(negativo.existenciaResultante),
-        },
-      });
-    }
+  const confirmado = pedido.confirmaciones.includes(CONTROL_DE_NEGATIVO);
+  for (const excepcion of excepciones) {
+    await registrarExcepcionDeNegativo(
+      tx,
+      contexto,
+      movimiento.id,
+      nivelVigente,
+      confirmado,
+      excepcion,
+    );
   }
   return ok({ movimiento, yaExistia: false, excepciones });
 }
