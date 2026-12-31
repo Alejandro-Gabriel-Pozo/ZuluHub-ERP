@@ -211,6 +211,34 @@ export function casosDeRetenerLaSena(): void {
       valorDe(await devolver(s, "100.00"));
     });
 
+    it("con la seña retenida no se deshace la cancelación; anulada la retención, sí, y la seña sigue cobrada", async () => {
+      const s = await conSena();
+      const resolucionId = randomUUID();
+      valorDe(await resolver(s, "RETENCION", "100.00", { id: resolucionId }));
+      const { rows } = await m.dueno.query<{ version: number }>(
+        "select version from estadia where id = $1",
+        [s.estadiaId],
+      );
+      const deshacer = () =>
+        h.casos.deshacerCambioDeEstadia(e.gerente, {
+          id: randomUUID(),
+          estadiaId: s.estadiaId,
+          versionEsperada: rows[0]?.version as number,
+          motivo: "Se cancelo por error",
+        });
+      expect(await fallo(deshacer())).toBe("SENA_RESUELTA");
+      valorDe(
+        await resolucion.anularResolucionDeSena(e.gerente, {
+          id: randomUUID(),
+          estadiaId: s.estadiaId,
+          resolucionId,
+          motivo: "Se deshace la cancelacion",
+        }),
+      );
+      expect(valorDe(await deshacer()).estadia.estado).toBe("CONFIRMADA");
+      expect(await libre(s)).toBe("100.00");
+    });
+
     it("confirmar lo propuesto no pide el permiso de cambiarlo; apartarse sí, con motivo; y ni otra empresa ni una sin cancelar", async () => {
       // Cancelada recién y con la entrada hoy o ya pasada: menos de 48 h, se propone retener todo.
       const s = await conSena();

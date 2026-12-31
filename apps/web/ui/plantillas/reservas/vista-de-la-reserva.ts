@@ -7,10 +7,17 @@ import type { ErrorPublico } from "../../../../../src/capacidades/experiencia/re
 
 export type EstadoDeLaTarjeta = "confirmada" | "en_casa" | "finalizada" | "cancelada" | "no_show";
 
-/** Las cuatro acciones de recepción de una habitación. */
-export type AccionDeLaHabitacion = "entrada" | "salida" | "no_show" | "cancelar";
+/** Las acciones de recepción de una habitación. */
+export type AccionDeLaHabitacion = "entrada" | "salida" | "no_show" | "cancelar" | "deshacer";
 
-export type BotonDeLaHabitacion = Readonly<{ accion: AccionDeLaHabitacion; texto: string }>;
+export type BotonDeLaHabitacion = Readonly<{
+  accion: AccionDeLaHabitacion;
+  texto: string;
+  /** Lo que se pregunta antes de hacerlo (y, al deshacer, qué se deshace); ya con el nombre. */
+  pregunta?: string | undefined;
+  /** Solo en «Deshacer» y si la persona puede verla: la cuenta, para anular lo de la seña. */
+  cuenta?: Readonly<{ texto: string; href: string }> | undefined;
+}>;
 
 export type DatoDelHuesped = Readonly<{ rotulo: string; valor: string }>;
 

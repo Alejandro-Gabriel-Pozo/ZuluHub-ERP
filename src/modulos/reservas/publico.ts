@@ -55,6 +55,7 @@ export {
   type TxDeFacturacionDeEstadia,
 } from "./casos-de-uso/facturacion-en-tx";
 export { estadiasPendientesDeFacturarEnTx } from "./consultas/pendientes-de-facturar";
+export { PERMISO_DE_LA_ACCION } from "./casos-de-uso/estadias-deshacer";
 export type { EstadiaPendiente, EstadiasPendientes } from "./consultas/pendientes-de-facturar";
 export type { OrigenDelTipoFacturado } from "./persistencia/repositorio-de-facturacion";
 export type {

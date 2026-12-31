@@ -232,16 +232,23 @@ describe("armarLaReserva", () => {
     expect(t({ tipo: null, armado: null, cama: null })).toBeNull();
   });
 
-  it("una confirmada ofrece entrada, «No se presentó» y «Cancelar»; en la casa, solo la salida; el resto solo se mira", () => {
+  it("una confirmada ofrece entrada, «No se presentó» y «Cancelar»; en la casa, la salida y deshacer; las cerradas, deshacer", () => {
     expect(botonesDe(TODAS, "e1")).toEqual(["entrada", "no_show", "cancelar"]);
-    expect(botonesDe(TODAS, "e2")).toEqual(["salida"]);
-    expect(botonesDe(TODAS, "e3")).toEqual([]);
-    expect(botonesDe(TODAS, "e4")).toEqual([]);
-    expect(botonesDe(TODAS, "e5")).toEqual([]);
+    expect(botonesDe(TODAS, "e2")).toEqual(["salida", "deshacer"]);
+    for (const id of ["e3", "e4", "e5"]) expect(botonesDe(TODAS, id)).toEqual(["deshacer"]);
     const textos = armarLaReserva(DATOS, TODAS).habitaciones.tarjetas.flatMap((t) =>
       t.botones.map((b) => b.texto),
     );
-    expect(textos).toEqual(["Registrar entrada", "No se presentó", "Cancelar", "Registrar salida"]);
+    expect(textos).toEqual([
+      "Registrar entrada",
+      "No se presentó",
+      "Cancelar",
+      "Registrar salida",
+      "Deshacer",
+      "Deshacer",
+      "Deshacer",
+      "Deshacer",
+    ]);
   });
 
   it("una cancelada muestra «Ver cuenta» y «Pendiente de resolver» solo si su seña está sin resolver y se pueden ver cuentas", () => {
@@ -286,7 +293,12 @@ describe("armarLaReserva", () => {
     expect(botonesDe({ cancelarEstadia: true }, "e1")).toEqual(["cancelar"]);
     expect(botonesDe({ registrarSalida: true }, "e1")).toEqual([]);
     expect(botonesDe({ registrarSalida: true }, "e2")).toEqual(["salida"]);
-    expect(botonesDe({ registrarEntrada: true, cancelarEstadia: true }, "e2")).toEqual([]);
+    // Deshacer lo último sale con el permiso de haberlo hecho o con el de deshacer lo ajeno.
+    expect(botonesDe({ registrarEntrada: true, cancelarEstadia: true }, "e2")).toEqual([
+      "deshacer",
+    ]);
+    expect(botonesDe({ deshacerEstadia: true }, "e2")).toEqual(["deshacer"]);
+    expect(botonesDe({ deshacerEstadia: true }, "e1")).toEqual([]);
   });
 
   it("sin ninguna oferta (solo puede ver, o no se leyeron los permisos): ningún botón", () => {

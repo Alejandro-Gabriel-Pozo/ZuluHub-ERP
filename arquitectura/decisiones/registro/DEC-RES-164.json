@@ -1,0 +1,10 @@
+{
+  "id": "DEC-RES-164",
+  "fecha": "2026-12-31",
+  "quien": "padre",
+  "tipo": "CLIENTE",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Entrada, salida y «no vino» piden confirmar con una pregunta; «Deshacer» abre una ventana con «Motivo» y sus rechazos dicen quién lo resuelve.",
+  "que_cambia": "SUPUESTOS: con factura vigente o cobro al salir no se deshace entrada ni salida; preguntas y rechazos, que mandan a «un administrador» o nombran el permiso.",
+  "donde": "Dueño, acta A-112 punto 5; orquestador 30/12/2026."
+}

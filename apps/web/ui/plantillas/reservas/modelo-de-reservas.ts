@@ -90,6 +90,7 @@ export type OfertasDeLaPantalla = Readonly<{
   registrarSalida: boolean;
   noSePresento: boolean;
   cancelarEstadia: boolean;
+  deshacerEstadia: boolean;
   /** «Reserva»: editar la estadía (vincularla con un cliente) y, de Clientes, crear un cliente: las dos hacen falta para ofrecer «Crear cliente a partir de este huésped». */
   editarEstadia: boolean;
   crearCliente: boolean;
