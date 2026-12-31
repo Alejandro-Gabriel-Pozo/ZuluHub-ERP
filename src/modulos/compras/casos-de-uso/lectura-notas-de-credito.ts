@@ -265,6 +265,24 @@ export type NotasDeUnaFactura = Readonly<{
 }>;
 
 /**
+ * La compra cuya ficha muestra ESTA factura (y por lo tanto su pago): la ficha muestra una sola por compra, así que con dos facturas sobre la misma compra la primera línea no alcanza. `null` si ninguna la muestra.
+ */
+async function compraQueMuestra(
+  tx: TxDeConsultasDeCompras,
+  empresaId: ContextoOperativo["empresaId"],
+  facturaId: string,
+): Promise<string | null> {
+  const lineas = await tx.detalleDeComprobantes.lineasDe(empresaId, facturaId);
+  for (const id of new Set(
+    lineas.flatMap((l) => (l.recepcionId === null ? [] : [l.recepcionId])),
+  )) {
+    if ((await tx.comprobantesDeProveedor.delaRecepcion(empresaId, id))?.id === facturaId)
+      return id;
+  }
+  return null;
+}
+
+/**
  * Las notas de una factura para quien puede ver las de crédito y las de débito (el lector pide las dos acciones); `null` si la factura no existe, es de otra empresa, no es una factura o quien pide no tiene
  * alcance sobre todas sus sucursales (indistinguibles). Es la lectura de «notas vigentes de la factura» que usa la regla de la conciliación con notas.
  */
@@ -320,10 +338,7 @@ export async function notasDeUnaFacturaDentro(
     debitado: await tx.notasDeCredito.debitadoDe(empresaId, factura.id),
     netoAPagar: neto,
     saldoAFavorPendiente: exceso,
-    recepcionId:
-      (await tx.detalleDeComprobantes.lineasDe(empresaId, factura.id)).find(
-        (l) => l.recepcionId !== null,
-      )?.recepcionId ?? null,
+    recepcionId: await compraQueMuestra(tx, empresaId, factura.id),
     notas: [
       ...creditos.map((f) => ({ ...enLista(f), clase: "NOTA_DE_CREDITO" as const })),
       ...debitos.map((f) => ({ ...enLista(f), clase: "NOTA_DE_DEBITO" as const })),
