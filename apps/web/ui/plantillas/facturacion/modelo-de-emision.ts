@@ -182,6 +182,8 @@ export type VistaDeLaRevision = Readonly<{
   }>;
   /** Algo de una seña que esta factura no toma en cuenta: se muestra con los renglones, sin bloquear. */
   avisoDeSena?: string | null;
+  /** Una seña que no se descuenta por tener otra alícuota: también se muestra con los renglones, sin bloquear. */
+  avisoDeAlicuota?: string | null;
 }>;
 
 export const vistaDeLosPasos = (d: DiccionarioResuelto): VistaDeLosPasos => ({

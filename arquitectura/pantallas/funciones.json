@@ -2999,6 +2999,10 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/salon/cuenta/[mesaId]/cobrar"
     },
+    "reservas.fichasParecidasParaCobrar": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/cobro"
+    },
     "reservas.cuentaDeLaEstadia": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/reservas/cuenta"

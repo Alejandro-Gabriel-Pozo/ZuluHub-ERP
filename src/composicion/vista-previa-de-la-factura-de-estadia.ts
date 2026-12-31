@@ -27,6 +27,7 @@ import {
   type SeleccionDeEstadia,
 } from "./armado-de-la-factura-de-estadia";
 import type { TxDeApp } from "./conexiones";
+import { senaSinDondeDescontarseEnTx } from "./sena-sin-donde-descontarse";
 import type { DependenciasDeFacturaDeEstadia } from "./factura-de-estadia";
 import type { ErrorDeFacturaDeEstadia } from "./factura-de-estadia-tipos";
 
@@ -64,6 +65,8 @@ export type VistaPreviaDeEstadia = Readonly<{
   hayCobros: boolean;
   /** Lo facturado de señas a otros datos de cliente, que no se descuenta: se avisa (texto decimal) o `null`. */
   senaConOtrosDatos: string | null;
+  /** Lo facturado de señas con otra alícuota, que no se descuenta: se avisa sin frenar (texto decimal) o `null`. */
+  senaConOtraAlicuota: string | null;
   /** Esa seña salió sin identificar y el receptor de esta factura es exento o no alcanzado: no hay datos con los que descontarla, se rehace con una nota de crédito. */
   senaARehacer: boolean;
 }>;
@@ -140,6 +143,7 @@ async function enTx(
     descontado: [],
     avisos: null,
     senaConOtrosDatos: null,
+    senaConOtraAlicuota: null,
     senaARehacer: false,
   };
   if (seleccion.noches.length + seleccion.consumos.length === 0) return ok(nada);
@@ -169,6 +173,11 @@ async function enTx(
     (await senasDeLaEstadiaEnTx(tx, contexto, entrada.estadiaId)).some(
       (s) => s.factura?.documento.tipo === "SIN_IDENTIFICAR",
     );
+  const conOtraAlicuota = await senaSinDondeDescontarseEnTx(tx, reglas, contexto, {
+    entrada: { ...entrada, ...seleccion },
+    cuenta,
+    armada: armada.valor,
+  });
   return ok({
     senaARehacer,
     clientePropuesto,
@@ -192,6 +201,7 @@ async function enTx(
       ),
     })),
     avisos: armada.valor.alojamiento,
+    senaConOtraAlicuota: conOtraAlicuota.unidades > 0n ? importeATexto(conOtraAlicuota) : null,
     senaConOtrosDatos:
       armada.valor.senaConOtrosDatos.unidades > 0n
         ? importeATexto(armada.valor.senaConOtrosDatos)
