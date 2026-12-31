@@ -338,6 +338,7 @@
   ],
   "test/web/ficha-de-cierre-del-dia.test.ts": [
     "arquitectura/decisiones/registro/DEC-CAJ-178.json",
-    "arquitectura/decisiones/registro/DEC-CAJ-185.json"
+    "arquitectura/decisiones/registro/DEC-CAJ-185.json",
+    "arquitectura/decisiones/registro/DEC-CAJ-188.json"
   ]
 }
