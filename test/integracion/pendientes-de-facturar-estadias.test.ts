@@ -29,7 +29,6 @@ import {
   ticketCobrado,
   type EscenarioDeFacturacionDeTickets,
 } from "./ventas-facturar-apoyo";
-import { encenderCobroDeSenas } from "./interruptor-apoyo";
 import { FECHA_DE_NEGOCIO, nuevoId, valorDe } from "./ventas-apoyo";
 
 /**
@@ -231,7 +230,6 @@ describe.skipIf(base === null)("pendientes de facturar: estadías y señas", () 
        select tenant_id, id, 'cobro_de_senas', 1, '1', $2, 'prueba', 'prueba', $2 from empresa where id = $1`,
       [e.empresa, "2020-01-01T00:00:00Z"],
     );
-    await encenderCobroDeSenas(m, e.gerente);
     const cobro = crearCobroDeReservas({ transacciones: transacciones(), reglas: m.reglas });
     const cobrar = async (estadiaId: string, monto: string) =>
       valorDe(

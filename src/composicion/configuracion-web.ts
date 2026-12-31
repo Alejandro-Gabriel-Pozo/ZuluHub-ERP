@@ -45,7 +45,9 @@ export async function verLaConfiguracion(
     const leido = await d.configuracion().interruptoresDeLaEmpresa(contexto);
     if (!leido.ok) return { ok: false, error: errorAPublico(leido.error, d.respuesta) };
     // Quien no puede configurar ninguna no entra a la pantalla.
-    return leido.valor.length === 0 ? generico() : { ok: true, dato: leido.valor };
+    return leido.valor.length === 0
+      ? { ok: false, error: errorDeCodigo("SIN_PERMISO") }
+      : { ok: true, dato: leido.valor };
   } catch (excepcion) {
     return aRespuestaDeExcepcion(excepcion, d.respuesta);
   }

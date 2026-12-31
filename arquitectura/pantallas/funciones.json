@@ -1406,10 +1406,6 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/configuracion"
     },
-    "empresas.estaEncendida": {
-      "estado": "CON_PANTALLA",
-      "ruta": "web:/s/app/reservas/cobro"
-    },
     "empresas.interruptoresDeLaEmpresa": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/configuracion"

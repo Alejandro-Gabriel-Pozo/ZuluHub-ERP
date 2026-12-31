@@ -70,4 +70,11 @@ export const TEXTOS_DE_CUENTA_DE_ESTADIA = {
     }),
     largoMaximo: 120,
   },
+  // DEC-PAN-138: qué pasa, qué se puede hacer y quién lo resuelve (DEC-RES-155).
+  "reservas.error.senas_apagadas": {
+    porDefecto:
+      "El cobro de señas está apagado: se puede cobrar al salir, o pedile al gerente que lo encienda en Cuenta → Configuración.",
+    largoMaximo: 160,
+    fuente: { decision: "DEC-RES-155" },
+  },
 } as const;

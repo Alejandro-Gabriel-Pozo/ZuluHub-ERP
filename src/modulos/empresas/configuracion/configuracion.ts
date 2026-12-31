@@ -42,8 +42,6 @@ export const DECLARACIONES_DE_CONFIGURACION = {
   },
   // Cada función se muestra solo a quien tiene SU acción.
   interruptoresDeLaEmpresa: { accion: "permisos.ver_propios" },
-  // Para ofrecer o no un botón, a cualquiera que opere.
-  estaEncendida: { accion: "permisos.ver_propios" },
 } as const satisfies Record<string, DeclaracionDeCaso | { accion: string; repeticion: unknown }>;
 
 export type TxDeConfiguracion = LecturaDeEstados &
@@ -100,7 +98,7 @@ function armarCambiarInterruptor({ transacciones, reglas }: DependenciasDeConfig
       transacciones.ejecutar(
         { contexto },
         async (tx): Promise<Resultado<SalidaDeCambiarInterruptor, Fallo>> => {
-          const permiso = await exigirAccion(reglas, INTERRUPTORES_DEL_NEGOCIO[clave], () =>
+          const permiso = await exigirAccion(reglas, INTERRUPTORES_DEL_NEGOCIO[clave].accion, () =>
             tx.autorizacion.delActor(contexto),
           );
           if (!permiso.ok) return permiso;
@@ -110,7 +108,9 @@ function armarCambiarInterruptor({ transacciones, reglas }: DependenciasDeConfig
           if (personaId === null) return err("SIN_PERMISO");
           const ultimo = await tx.interruptoresDeEmpresa.ultimo(empresaId, clave);
           const numero = ultimo?.numero ?? 0;
-          if ((ultimo?.encendido ?? false) === entrada.encendido) {
+          if (
+            (ultimo?.encendido ?? INTERRUPTORES_DEL_NEGOCIO[clave].porDefecto) === entrada.encendido
+          ) {
             return ok({ numero, yaEstaba: true });
           }
           if (numero !== entrada.numeroVisto) return err("VERSION_DESACTUALIZADA");
@@ -168,30 +168,21 @@ export function crearConfiguracionDeLaEmpresa(d: DependenciasDeConfiguracion) {
         const derechos = await tx.derechos.deLaEmpresa(contexto);
         const lista: InterruptorParaConfigurar[] = [];
         for (const clave of CLAVES_DE_INTERRUPTOR) {
-          const puede = await exigirAccion(d.reglas, INTERRUPTORES_DEL_NEGOCIO[clave], delActor);
+          const puede = await exigirAccion(
+            d.reglas,
+            INTERRUPTORES_DEL_NEGOCIO[clave].accion,
+            delActor,
+          );
           if (!puede.ok) continue;
           const ultimo = await tx.interruptoresDeEmpresa.ultimo(contexto.empresaId, clave);
           lista.push({
             clave,
             incluida: estaEncendida(valorDePerilla(derechos, clave)),
-            encendida: ultimo?.encendido ?? false,
+            encendida: ultimo?.encendido ?? INTERRUPTORES_DEL_NEGOCIO[clave].porDefecto,
             numero: ultimo?.numero ?? 0,
           });
         }
         return ok(lista);
-      }),
-
-    /** Si el negocio la encendió (lo que incluye el plan se mira aparte). Sin fila, `false`. */
-    estaEncendida: (contexto: ContextoOperativo, clave: ClaveDeInterruptor) =>
-      leer<boolean>(contexto, async (tx) => {
-        const permiso = await exigirAccion(
-          d.reglas,
-          DECLARACIONES_DE_CONFIGURACION.estaEncendida.accion,
-          () => tx.autorizacion.delActor(contexto),
-        );
-        if (!permiso.ok) return permiso;
-        const ultimo = await tx.interruptoresDeEmpresa.ultimo(contexto.empresaId, clave);
-        return ok(ultimo?.encendido === true);
       }),
   };
 }

@@ -16,7 +16,6 @@ import {
 } from "../../src/modulos/reservas/publico";
 import type { Transacciones } from "../../src/puertos/transacciones";
 import { ayudantesDeHabitaciones } from "./consumos-apoyo";
-import { encenderCobroDeSenas } from "./interruptor-apoyo";
 import { personaConRolPropio } from "./roles-propios-apoyo";
 import { montarVentas, valorDe, type EscenarioDeVentas, type MundoDeVentas } from "./ventas-apoyo";
 
@@ -50,7 +49,6 @@ export function casosDeDevolverElCobroDeEstadia(): void {
          select tenant_id, id, 'cobro_de_senas', 1, '1', $2, 'prueba', 'prueba', $2 from empresa where id = $1`,
         [e.empresa, "2020-01-01T00:00:00Z"],
       );
-      await encenderCobroDeSenas(m, e.gerente);
       caja = await m.cajaAbierta(e, { fondo: "0.00" });
       const transacciones = m.entorno as unknown as Transacciones<TxDeApp>;
       cobro = crearCobroDeReservas({ transacciones, reglas: m.reglas });

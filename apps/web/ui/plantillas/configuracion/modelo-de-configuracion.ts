@@ -15,7 +15,7 @@ export type FuncionArmada = Readonly<{
   boton: string;
   /** Con lo que se la enviaría: lo contrario de como está, y el número que se leyó. */
   cambio: Readonly<{ encendido: boolean; numeroVisto: number }>;
-  /** El plan no la incluye: se lo dice, y encender queda apagado (apagar se puede siempre). */
+  /** El plan no la incluye: se la muestra apagada, se lo dice y no se puede encender. */
   nota: string | null;
   bloqueada: boolean;
 }>;
@@ -29,14 +29,18 @@ type FuncionLeida = Readonly<{
 }>;
 
 export function armarLasFunciones(lista: readonly FuncionLeida[]): readonly FuncionArmada[] {
-  return lista.map((f) => ({
-    clave: f.clave,
-    titulo: texto({}, TITULO[f.clave]),
-    estado: texto({}, f.encendida ? "configuracion.encendido" : "configuracion.apagado"),
-    encendida: f.encendida,
-    boton: texto({}, f.encendida ? "configuracion.apagar" : "configuracion.encender"),
-    cambio: { encendido: !f.encendida, numeroVisto: f.numero },
-    nota: f.incluida ? null : texto({}, "error.funcion_no_incluida"),
-    bloqueada: !f.incluida && !f.encendida,
-  }));
+  return lista.map((f) => {
+    // Sin el plan no rige, esté como esté el interruptor.
+    const encendida = f.incluida && f.encendida;
+    return {
+      clave: f.clave,
+      titulo: texto({}, TITULO[f.clave]),
+      estado: texto({}, encendida ? "configuracion.encendido" : "configuracion.apagado"),
+      encendida,
+      boton: texto({}, encendida ? "configuracion.apagar" : "configuracion.encender"),
+      cambio: { encendido: !encendida, numeroVisto: f.numero },
+      nota: f.incluida ? null : texto({}, "error.funcion_no_incluida"),
+      bloqueada: !f.incluida,
+    };
+  });
 }

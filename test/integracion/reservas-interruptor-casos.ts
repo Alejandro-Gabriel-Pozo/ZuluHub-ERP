@@ -67,31 +67,37 @@ export function casosDelInterruptor(): void {
       }
     };
 
-    it("sin fila está apagado, y con un plan que no la incluye el gerente no la puede encender", async () => {
-      expect(valorDe(await config.estaEncendida(e.gerente, "cobro_de_senas"))).toBe(false);
-      expect(await fallo(cambiar(sinPlan.gerente, true, 0))).toMatchObject({
+    const comoEsta = async (contexto: ContextoOperativo) =>
+      valorDe(await config.interruptoresDeLaEmpresa(contexto));
+
+    it("sin fila vale el defecto (encendido), y con un plan que no la incluye no se puede encender", async () => {
+      expect(await comoEsta(e.gerente)).toEqual([
+        { clave: "cobro_de_senas", incluida: true, encendida: true, numero: 0 },
+      ]);
+      expect(valorDe(await cambiar(sinPlan.gerente, false, 0))).toEqual({
+        numero: 1,
+        yaEstaba: false,
+      });
+      expect(await fallo(cambiar(sinPlan.gerente, true, 1))).toMatchObject({
         codigo: "FUNCION_NO_INCLUIDA",
         perilla: "cobro_de_senas",
       });
-      expect(await filas(sinPlan.empresa)).toBe(0);
-      expect(valorDe(await config.interruptoresDeLaEmpresa(sinPlan.gerente))).toEqual([
-        { clave: "cobro_de_senas", incluida: false, encendida: false, numero: 0 },
-      ]);
+      expect(await filas(sinPlan.empresa)).toBe(1);
     });
 
     it("repetir lo que ya está no escribe, y dos cambios a la vez dejan una sola fila", async () => {
-      const dos = await Promise.all([cambiar(e.gerente, true, 0), cambiar(e.gerente, true, 0)]);
+      expect(valorDe(await cambiar(e.gerente, true, 0))).toEqual({ numero: 0, yaEstaba: true });
+      expect(await filas(e.empresa)).toBe(0);
+      const dos = await Promise.all([cambiar(e.gerente, false, 0), cambiar(e.gerente, false, 0)]);
       expect(dos.map((r) => valorDe(r).yaEstaba).sort()).toEqual([false, true]);
       expect(await filas(e.empresa)).toBe(1);
-      expect(valorDe(await cambiar(e.gerente, true, 0))).toEqual({ numero: 1, yaEstaba: true });
-      // Contrarios a la vez, mirando lo mismo: uno entra y el otro sabe que cambió.
-      const apagar = await Promise.all([
-        cambiar(e.gerente, false, 1),
-        cambiar(e.gerente, false, 1),
+      const encender = await Promise.all([
+        cambiar(e.gerente, true, 1),
+        cambiar(e.gerente, true, 1),
       ]);
-      expect(apagar.map((r) => r.ok)).toEqual([true, true]);
+      expect(encender.map((r) => r.ok)).toEqual([true, true]);
       expect(await filas(e.empresa)).toBe(2);
-      expect(await fallo(cambiar(e.gerente, true, 1))).toBe("VERSION_DESACTUALIZADA");
+      expect(await fallo(cambiar(e.gerente, false, 1))).toBe("VERSION_DESACTUALIZADA");
       expect(await filas(e.empresa)).toBe(2);
       expect(
         await m.contar(
@@ -108,15 +114,15 @@ export function casosDelInterruptor(): void {
         acciones: ["reservas.registrar_cobro"],
         ahora: e.gerente.ahora,
       });
-      expect(await fallo(cambiar(recepcion, true, 2))).toBe("SIN_PERMISO");
-      expect(await fallo(cambiar(e.administrador, true, 2))).toBe("SIN_PERMISO");
-      expect(valorDe(await config.interruptoresDeLaEmpresa(recepcion))).toEqual([]);
+      expect(await fallo(cambiar(recepcion, false, 2))).toBe("SIN_PERMISO");
+      expect(await fallo(cambiar(e.administrador, false, 2))).toBe("SIN_PERMISO");
+      expect(await comoEsta(recepcion)).toEqual([]);
       expect(await filas(e.empresa)).toBe(2);
     });
 
     it("la base solo deja agregar la de la empresa propia y de la lista, firmada, sin editar ni borrar", async () => {
       expect(CLAVES_DE_INTERRUPTOR).toEqual(["cobro_de_senas"]);
-      valorDe(await cambiar(otra.gerente, true, 0));
+      valorDe(await cambiar(otra.gerente, false, 0));
       const alta = (empresa: string, clave: string, persona: string, numero = 1) =>
         sql`insert into interruptor_de_empresa (id, empresa_id, clave, numero, encendido, cambiado_por)
             values (${randomUUID()}, ${empresa}, ${clave}, ${numero}, true, ${persona})`;
@@ -134,15 +140,15 @@ export function casosDelInterruptor(): void {
       }
       expect(await filas(e.empresa)).toBe(2);
       expect(await filas(otra.empresa)).toBe(1);
-      // La otra empresa tampoco se lee.
-      expect(valorDe(await config.estaEncendida(e.gerente, "cobro_de_senas"))).toBe(false);
+      // Lo de una empresa no se lee ni rige en la otra.
+      expect(await comoEsta(e.gerente)).toMatchObject([{ encendida: true, numero: 2 }]);
+      expect(await comoEsta(otra.gerente)).toMatchObject([{ encendida: false, numero: 1 }]);
     });
 
-    it("la oferta de «Registrar cobro» sale del plan; el interruptor se pregunta aparte", async () => {
+    it("la oferta de «Registrar cobro» sale del plan, también con las señas apagadas", async () => {
       const consultas = crearConsultasDeEmpresas({ transacciones: m.entorno, reglas: m.reglas });
-      const permisos = valorDe(await consultas.permisosDelActor(e.gerente));
+      const permisos = valorDe(await consultas.permisosDelActor(otra.gerente));
       expect(permisos.funcionesEncendidas).toContain("cobro_de_senas");
-      expect(valorDe(await config.estaEncendida(otra.gerente, "cobro_de_senas"))).toBe(true);
     });
 
     const leerMigracion = (nombre: string) =>
@@ -208,7 +214,7 @@ export function casosDelInterruptor(): void {
         await traba.query("lock table auditoria_empresa in access exclusive mode");
         const guardado = configuracionDePrueba(nuevo).cambiarInterruptor(x.gerente, {
           clave: "cobro_de_senas",
-          encendido: true,
+          encendido: false,
           numeroVisto: 0,
         });
         await esperando(1);

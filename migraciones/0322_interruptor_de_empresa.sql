@@ -1,5 +1,5 @@
 -- 0322_interruptor_de_empresa: lo que el negocio enciende o apaga desde su configuración (DEC-RES-137; acta A-112 punto 1: el «Cobro de señas» lo enciende el gerente).
--- ADITIVA: una tabla nueva y sus disparadores. Sin fila, está APAGADO.
+-- ADITIVA: una tabla nueva y sus disparadores. Sin fila vale lo que declare el código para esa clave.
 --
 --  * El plan es el tope: la función rige solo si el plan la incluye Y el negocio la encendió. Esta tabla no toca `plan` ni `ajuste_de_perilla` (la plataforma).
 --  * Solo alta: cada cambio es una fila, con quién y cuándo. Rige la de mayor `numero`. El número correlativo y su índice único impiden dos cambios pisados.

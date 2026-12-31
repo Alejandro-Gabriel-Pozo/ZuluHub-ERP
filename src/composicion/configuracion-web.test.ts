@@ -29,11 +29,9 @@ const PEDIDO = { clave: "cobro_de_senas", encendido: true, numeroVisto: 0 };
 
 /** Previene: que la pantalla mande al caso de uso algo que el navegador deformó, o que un cambio ajeno salga como un fallo. */
 describe("«Configuración» desde la web", () => {
-  it("muestra las funciones que la persona puede configurar; sin ninguna, el genérico", async () => {
+  it("muestra las funciones que la persona puede configurar; sin ninguna, falta el permiso", async () => {
     expect(await verLaConfiguracion(armar().d, contexto)).toEqual({ ok: true, dato: [FUNCION] });
-    expect(codigo(await verLaConfiguracion(armar(undefined, []).d, contexto))).toBe(
-      "CATALOGO_ACCION_NO_PERMITIDA",
-    );
+    expect(codigo(await verLaConfiguracion(armar(undefined, []).d, contexto))).toBe("SIN_PERMISO");
   });
 
   it("manda solo los tres datos que valida", async () => {

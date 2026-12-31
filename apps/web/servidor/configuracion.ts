@@ -19,8 +19,22 @@ const dependencias: DependenciasDeConfiguracionWeb = {
   respuesta: dependenciasDeSesion.respuesta,
 };
 
-export function cargarLaConfiguracion(contexto: ContextoOperativo) {
-  return verLaConfiguracion(dependencias, contexto);
+/** Qué permiso pedir cuando no se tiene (DEC-PAN-138): al entrar y si se perdió con la pantalla abierta. */
+const nombrandoElPermiso = async <T>(
+  contexto: ContextoOperativo,
+  hecho: Respuesta<T>,
+): Promise<Respuesta<T>> =>
+  hecho.ok
+    ? hecho
+    : {
+        ok: false,
+        error: await errorConElPermisoQueFalta(contexto, hecho.error, [
+          "reservas.configurar_cobro_de_senas",
+        ]),
+      };
+
+export async function cargarLaConfiguracion(contexto: ContextoOperativo) {
+  return nombrandoElPermiso(contexto, await verLaConfiguracion(dependencias, contexto));
 }
 
 export function cambiarLaFuncion(pedido: unknown) {
@@ -28,13 +42,6 @@ export function cambiarLaFuncion(pedido: unknown) {
     const hecho = await cambiarUnaFuncion(dependencias, contexto, pedido);
     // Con éxito o sin él, la pantalla muestra cómo quedó.
     revalidatePath(RUTA_DE_LA_CONFIGURACION);
-    return hecho.ok
-      ? hecho
-      : {
-          ok: false,
-          error: await errorConElPermisoQueFalta(contexto, hecho.error, [
-            "reservas.configurar_cobro_de_senas",
-          ]),
-        };
+    return nombrandoElPermiso(contexto, hecho);
   });
 }

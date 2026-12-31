@@ -1,11 +1,8 @@
-import { Boton } from "../../componentes/Boton.cliente";
 import { Insignia } from "../../componentes/Insignia";
-import { BotonDeEnvio } from "../../patrones/BotonDeEnvio.cliente";
-import {
-  FormularioDeAccion,
-  type AccionDeFormulario,
-} from "../../patrones/FormularioDeAccion.cliente";
+import { Boton } from "../../componentes/Boton.cliente";
+import type { AccionDeFormulario } from "../../patrones/FormularioDeAccion.cliente";
 import { Texto } from "../../primitivas/Texto";
+import { CambioDeFuncion } from "./CambioDeFuncion.cliente";
 import type { FuncionArmada } from "./modelo-de-configuracion";
 import estilos from "./PantallaDeConfiguracion.module.css";
 
@@ -25,12 +22,12 @@ export function PantallaDeConfiguracion({
           {f.bloqueada ? (
             <Boton deshabilitado>{f.boton}</Boton>
           ) : (
-            // La clave cambia con el número: tras cambiarla, el formulario arranca limpio.
-            <FormularioDeAccion key={f.cambio.numeroVisto} accion={f.accion}>
-              <BotonDeEnvio variante={f.encendida ? "secundaria" : "primaria"}>
-                {f.boton}
-              </BotonDeEnvio>
-            </FormularioDeAccion>
+            <CambioDeFuncion
+              accion={f.accion}
+              numero={f.cambio.numeroVisto}
+              boton={f.boton}
+              encendida={f.encendida}
+            />
           )}
         </li>
       ))}

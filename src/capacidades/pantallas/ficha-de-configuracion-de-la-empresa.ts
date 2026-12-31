@@ -15,6 +15,7 @@ export const FICHA_DE_CONFIGURACION_DE_LA_EMPRESA = {
   archivos: [
     "apps/web/app/s/app/(operacion)/configuracion/page.tsx",
     "apps/web/ui/plantillas/configuracion/PantallaDeConfiguracion.tsx",
+    "apps/web/ui/plantillas/configuracion/CambioDeFuncion.cliente.tsx",
     "apps/web/ui/plantillas/configuracion/modelo-de-configuracion.ts",
   ],
   rutas: ["/configuracion"],

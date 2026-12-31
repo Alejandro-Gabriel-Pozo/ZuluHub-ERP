@@ -32,12 +32,10 @@ const PERMISOS_PARA_COBRAR = [
   "partes.crear",
 ] as const;
 
-/** ¿El plan incluye el cobro de señas Y el negocio lo encendió (DEC-RES-137)? Decide si se ofrece; cobrar lo vuelve a exigir el servidor. Ante la duda, `false`. */
+/** ¿El plan de la empresa enciende el cobro de señas? Decide si se ofrece; cobrar lo vuelve a exigir el servidor. Sin permisos legibles, `false`. */
 export async function cobroDeSenasEncendido(contexto: ContextoOperativo): Promise<boolean> {
   const permisos = await permisosDeLaPersona(contexto);
-  if (permisos === null || !permisos.funcionesEncendidas.includes("cobro_de_senas")) return false;
-  const encendido = await web.configuracionDeLaEmpresa().estaEncendida(contexto, "cobro_de_senas");
-  return encendido.ok && encendido.valor;
+  return permisos !== null && permisos.funcionesEncendidas.includes("cobro_de_senas");
 }
 
 export async function cargarElCobroDeLaEstadia(
