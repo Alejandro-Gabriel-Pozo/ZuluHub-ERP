@@ -24,9 +24,7 @@ export function armarVentasDeLaCompensacion(
       if (ticketIds.length === 0) return null;
       const aMano = await cargados.deLosTickets(empresa, ticketIds);
       const documentos = await ventas.documentos.vigentesDe(empresa, ticketIds);
-      const comprobanteDe = new Map(
-        documentos.map((d) => [d.ticketId as string, d.comprobanteId]),
-      );
+      const comprobanteDe = new Map(documentos.map((d) => [d.ticketId as string, d.comprobanteId]));
       const emitidos = await comprobantesEmitidosQueValen(comprobantes, empresa, [
         ...comprobanteDe.values(),
       ]);

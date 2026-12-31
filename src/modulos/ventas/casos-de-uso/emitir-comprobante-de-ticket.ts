@@ -45,7 +45,7 @@ export type SalidaDeEmitirComprobanteDeTicket = Readonly<{
  * elige el receptor. Una transacción serializable, con el guard primero (`ventas.ver` y `comprobantes.emitir`; fiscal vuelve a pedir la suya):
  *  1. La clave ya usada devuelve ese comprobante sin escribir (con otro ticket, `CLAVE_REUTILIZADA`).
  *  2. El ticket es de la empresa y está en el alcance de quien pide; tiene que estar COBRADO, o EMITIDO con la perilla encendida o como venta a cuenta
- *     (`TICKET_NO_FACTURABLE`). La venta a cuenta impaga pide además `comprobantes.emitir_sin_cobrar` (`SIN_PERMISO_PARA_FACTURAR_SIN_COBRAR`).
+ *     (`TICKET_NO_FACTURABLE`). La venta a cuenta impaga pide además `comprobantes.emitir_ventas_impagas` (`SIN_PERMISO_PARA_FACTURAR_SIN_COBRAR`).
  *     Facturar no cambia el estado del ticket ni lo cobrado: un EMITIDO facturado sigue EMITIDO y se cobra después como siempre.
  *  3. La fila del ticket se toma `FOR UPDATE`: dos personas que facturan el mismo ticket se turnan.
  *  4. Si ya tiene un documento vigente se le pregunta a FISCAL (`consultarComprobanteDelTicket`, la misma pregunta que hace `anularTicket`) si el

@@ -18,7 +18,7 @@ export const MODULO_DE_FACTURACION = {
     "comprobantes.emitir": { capacidad: null, efecto: "COMPLETA_CIERRA" },
     "comprobantes.ver": { capacidad: null, efecto: "LECTURA" },
     // Facturar una venta a cuenta impaga (A-78): como emitir, cierra lo que ya se vendió. La pide ventas, además de `comprobantes.emitir`.
-    "comprobantes.emitir_sin_cobrar": { capacidad: null, efecto: "COMPLETA_CIERRA" },
+    "comprobantes.emitir_ventas_impagas": { capacidad: null, efecto: "COMPLETA_CIERRA" },
     // Quitar la factura T de una estadía (0302; dueño, A-79): corrige lo ya hecho.
     "comprobantes.quitar_factura_t": { capacidad: null, efecto: "COMPLETA_CIERRA" },
     // H7 facturación §C (F5): emitir a mano CREA un cargo (la factura y la nota de débito) y no se permite en

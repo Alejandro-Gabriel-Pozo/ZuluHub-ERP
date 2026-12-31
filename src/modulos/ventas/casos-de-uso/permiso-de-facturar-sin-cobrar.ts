@@ -13,7 +13,7 @@ export async function exigirPermisoDeFacturarSinCobrar(
   contexto: ContextoOperativo,
   reglas: ReglasDeEmpresa,
 ): Promise<Resultado<null, "SIN_PERMISO_PARA_FACTURAR_SIN_COBRAR">> {
-  const permiso = await exigirAccion(reglas, "comprobantes.emitir_sin_cobrar", () =>
+  const permiso = await exigirAccion(reglas, "comprobantes.emitir_ventas_impagas", () =>
     tx.autorizacion.delActor(contexto),
   );
   return permiso.ok ? ok(null) : err("SIN_PERMISO_PARA_FACTURAR_SIN_COBRAR");

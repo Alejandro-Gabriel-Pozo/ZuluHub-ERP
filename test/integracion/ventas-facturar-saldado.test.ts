@@ -109,7 +109,9 @@ describe.skipIf(base === null)("ventas: facturar una venta a cuenta saldada", ()
                 ? {
                     autorizacion: {
                       ...tx.autorizacion,
-                      delActor: async (contexto: Parameters<typeof tx.autorizacion.delActor>[0]) => {
+                      delActor: async (
+                        contexto: Parameters<typeof tx.autorizacion.delActor>[0],
+                      ) => {
                         const actor = await tx.autorizacion.delActor(contexto);
                         const sin = (lista: readonly string[]) =>
                           lista.filter((x) => x !== "facturacion");
@@ -866,7 +868,11 @@ describe.skipIf(base === null)("ventas: facturar una venta a cuenta saldada", ()
   });
 
   /** A-78, cita 3: facturar una venta a cuenta que todavía se debe. */
-  const facturarComo = (persona: typeof e.gerente, ticketId: string, clave = nuevaClaveDeFactura()) =>
+  const facturarComo = (
+    persona: typeof e.gerente,
+    ticketId: string,
+    clave = nuevaClaveDeFactura(),
+  ) =>
     m.casos.emitirComprobanteDeTicket(
       { ...persona, ahora: fiscal.reloj.ahora() },
       {

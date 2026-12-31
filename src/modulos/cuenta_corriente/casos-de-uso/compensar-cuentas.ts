@@ -91,7 +91,7 @@ type ErrorPropio =
   /** Un cargo es de otra parte: las dos cuentas que se compensan son de la MISMA parte. */
   | "PARTES_DISTINTAS"
   | "DISTRIBUCION_INVALIDA"
-  | Readonly<{ error: "VENTA_SIN_FACTURA" }> & VentaSinFactura;
+  | (Readonly<{ error: "VENTA_SIN_FACTURA" }> & VentaSinFactura);
 
 export type ErrorAlCompensarCuentas =
   ErrorPropio | MotivoDeRechazo | EmpresaNoOpera | ErrorDePersistencia;

@@ -7,7 +7,7 @@ export const PERMISOS_DE_FACTURACION = {
   // H7 facturación §B.4.9 (F6): las consultas del facturador; mirar lo emitido lo pueden los tres roles.
   "comprobantes.ver": ["GERENTE", "ADMINISTRADOR", "OPERADOR"],
   // Facturar una venta a cuenta que sigue impaga (A-78, cita 3; A-111 C16: «las cuentas cerradas sin cobrar siguen siendo de gerente y administrador»). Delegable (A-79, punto 10).
-  "comprobantes.emitir_sin_cobrar": ["GERENTE", "ADMINISTRADOR"],
+  "comprobantes.emitir_ventas_impagas": ["GERENTE", "ADMINISTRADOR"],
   // «Quitar la T vinculada» (A-79, 26/12): solo gerente y administrador. Vincularla es `comprobantes.emitir`.
   "comprobantes.quitar_factura_t": ["GERENTE", "ADMINISTRADOR"],
   // H7 facturación §C (F5). Emitir a mano (P10, DECIDIDO), la nota de crédito (P9, recomendada A), descartar y

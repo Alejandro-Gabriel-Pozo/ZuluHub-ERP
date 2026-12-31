@@ -53,7 +53,7 @@ export function ventaACuentaImpaga(
   return estado === "EMITIDO" && saldado !== undefined && !estaSaldado(saldado);
 }
 
-/** `CON_PERMISO_PROPIO`: la venta a cuenta impaga, que además de facturar pide `comprobantes.emitir_sin_cobrar`, con la perilla o sin ella. */
+/** `CON_PERMISO_PROPIO`: la venta a cuenta impaga, que además de facturar pide `comprobantes.emitir_ventas_impagas`, con la perilla o sin ella. */
 export type Facturabilidad = "NO" | "SI" | "CON_PERMISO_PROPIO";
 
 /**
