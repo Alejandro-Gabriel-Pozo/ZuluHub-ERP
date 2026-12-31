@@ -139,6 +139,14 @@ export const FICHA_DE_DETALLE_DE_UN_COMPROBANTE = {
     "fiscal.pantalla.accion_resincronizar": t(FUENTE_14, "AccionesDelComprobante.cliente.tsx"),
     "fiscal.pantalla.accion_descartar": t(FUENTE_14, "AccionesDelComprobante.cliente.tsx"),
     "estado.reintentar": t(FUENTE_14, "AccionesDelComprobante.cliente.tsx"),
+    "reservas.reserva.ver_reserva": {
+      usos: ["page.tsx (de la factura de una estadía a su reserva)"],
+      fuente: {
+        decidio:
+          "por delegación del dueño (fila 173 de decisiones-del-dueno-2026-11.md), 31/12/2026: ningún mensaje deja sin salida; se reusa el texto ya aprobado (DEC-RES-171)",
+        donde: "src/capacidades/vocabulario; DEC-PAN-138",
+      },
+    },
     "caja.accion.cancelar": t(
       FUENTE_15,
       "AccionesDelComprobante.cliente.tsx (confirmar descartar)",
