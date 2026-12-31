@@ -1,9 +1,6 @@
 import "server-only";
-import type { ErrorDeDevolucion } from "../../../src/modulos/compras/publico";
-import { rechazoDeAnular } from "./devolucion-en-caja";
 import type { Respuesta } from "../../../src/capacidades/experiencia/respuesta";
 import {
-  anularUnPagoACuenta,
   anularUnaRetencion,
   aplicarUnAnticipo,
   cargarLaCuentaDelProveedor,
@@ -247,32 +244,6 @@ export async function registrarElAnticipoDelProveedor(
     ),
     ruta,
   );
-}
-
-export async function anularElPagoACuentaDelProveedor(
-  pagoId: string,
-  clave: string,
-  ruta: string,
-  datos: FormData,
-): Promise<ResultadoDeCuenta> {
-  const devolverEnCajaId = textoDe(datos, "devolverEnCajaId");
-  let rechazo: ErrorDeDevolucion | null = null;
-  const r = await conLaEmpresa((contexto) =>
-    anularUnPagoACuenta(
-      dependencias,
-      contexto,
-      {
-        clave,
-        pagoId,
-        motivo: textoDe(datos, "motivo"),
-        ...(devolverEnCajaId === "" ? {} : { devolverEnCajaId }),
-      },
-      (e) => {
-        rechazo = e;
-      },
-    ),
-  );
-  return r.ok ? terminar(r, ruta) : rechazoDeAnular(r.error, rechazo);
 }
 
 export async function anularLaRetencionDelPago(

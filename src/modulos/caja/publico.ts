@@ -308,9 +308,7 @@ export type {
   SalidaDeAnularMovimientoDeCaja,
 } from "./casos-de-uso/anular-movimiento";
 export { cajaParaVentas } from "./cobrar/caja-para-ventas";
-export { cajaParaCompras } from "./egreso/caja-para-compras";
-/** La clave con la que un origen sacó plata: la composición la usa para saber de qué sucursal salió un pago (A-116). */
-export { claveDeEgreso } from "./egreso/egreso-por-origen";
+export { cajaParaCompras, claveDeEgreso } from "./egreso/caja-para-compras";
 export type {
   CajaParaCompras,
   EntradaDeAnularEgresoPorOrigen,
