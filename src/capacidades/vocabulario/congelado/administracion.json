@@ -558,6 +558,19 @@
       "decision": "DEC-CAJ-128"
     }
   },
+  "roles.accion.cajas.exportar": {
+    "porDefecto": "Exportar la caja del día a Excel",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAJ-191"
+    }
+  },
   "roles.accion.presupuestos.ver": {
     "porDefecto": "Ver presupuestos",
     "usos": [

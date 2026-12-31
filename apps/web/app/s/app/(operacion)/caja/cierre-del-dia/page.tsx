@@ -8,6 +8,9 @@ import {
   esErrorDelModelo,
 } from "../../../../../../ui/plantillas/cierre/modelo-del-cierre";
 import { PantallaDelCierre } from "../../../../../../ui/plantillas/cierre/PantallaDelCierre.cliente";
+import { FormularioDeExportarLaCaja } from "../../../../../../ui/plantillas/cierre/FormularioDeExportarLaCaja.cliente";
+import { puedeLaAccion } from "../../../../../../servidor/permisos-de-la-persona";
+import { texto } from "../../../../../../../../src/capacidades/vocabulario/vocabulario";
 import { ProveedorDeCargadoAHabitaciones } from "../../../../../../ui/plantillas/cierre/CargadoAHabitaciones.cliente";
 import { cargadoAHabitacionesDeLaPagina } from "../../../../../../servidor/cargar-a-la-habitacion";
 import {
@@ -32,6 +35,10 @@ export default async function PaginaDelCierreDelDia() {
       return <ErrorDelDetalle error={errorDeCodigo("CIERRE_ACCION_NO_PERMITIDA")} />;
     }
     const cargado = await cargadoAHabitacionesDeLaPagina(contexto, cierre.dato.fechaDeNegocio);
+    // La descarga pide las dos: sin «Ver las cajas» no se ofrece.
+    const puedeExportar =
+      (await puedeLaAccion(contexto, "cajas.exportar")) &&
+      (await puedeLaAccion(contexto, "cajas.ver"));
     return (
       <ProveedorDeCargadoAHabitaciones total={cargado}>
         <PantallaDelCierre
@@ -46,6 +53,15 @@ export default async function PaginaDelCierreDelDia() {
             diferencia: registrarDiferenciaAccion,
           }}
         />
+        {puedeExportar ? (
+          <FormularioDeExportarLaCaja
+            fecha={cierre.dato.fechaDeNegocio}
+            textos={{
+              fecha: texto({}, "fiscal.pantalla.rotulo_fecha"),
+              exportar: texto({}, "compras.exportacion.exportar"),
+            }}
+          />
+        ) : null}
       </ProveedorDeCargadoAHabitaciones>
     );
   });
