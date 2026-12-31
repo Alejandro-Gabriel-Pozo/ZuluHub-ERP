@@ -62,6 +62,24 @@ async function esquema(c: pg.Client): Promise<string[]> {
   return rows.map((r) => r.linea);
 }
 
+/** El cuerpo de cada función de `public`, por firma. */
+async function cuerpos(c: pg.Client): Promise<Map<string, string>> {
+  const { rows } = await c.query<{ f: string; t: string }>(
+    "select oid::regprocedure::text as f, prosrc as t from pg_proc where pronamespace = 'public'::regnamespace and prokind = 'f' order by 1",
+  );
+  return new Map(rows.map((r) => [r.f, r.t]));
+}
+
+const REDEFINIDAS = [
+  "cargo_de_consumo_validar_alta()",
+  "cobranza_de_habitacion_rechazar()",
+  "documento_de_habitacion_rechazar()",
+  "factura_cargada_validar()",
+  "facturacion_de_estadia_validar_alta()",
+  "ticket_de_habitacion_validar_alta()",
+  "ticket_de_habitacion_validar_cambio()",
+];
+
 const revertir = async (c: pg.Client) => c.query(await readFile(REVERSION, "utf8"));
 
 describe.skipIf(base === null)("migración 0364: estadía → reserva en los nombres internos", () => {
@@ -80,6 +98,40 @@ describe.skipIf(base === null)("migración 0364: estadía → reserva en los nom
       await expect(revertir(b.c)).rejects.toThrow(/0364 no está aplicada/);
       await b.migrar0364();
       expect(await esquema(b.c)).toEqual(despues);
+    } finally {
+      await b.cerrar();
+    }
+  });
+
+  it("los cuerpos redefinidos son idénticos a los anteriores salvo los renombres, y nada en ningún esquema nombra lo viejo", async () => {
+    const b = await baseAnterior();
+    try {
+      const antes = await cuerpos(b.c);
+      // Sin literales nuevos de antemano: si no, deshacer los reemplazos podría pisar algo que ya estaba.
+      expect(
+        [...antes.values()].filter((t) => /'(REEMISION_DE_)?RESERVA'|cargado_a_renglon/.test(t)),
+      ).toEqual([]);
+      await b.migrar0364();
+      const despues = await cuerpos(b.c);
+      const cambiadas = [...despues].filter(([f, t]) => antes.get(f) !== t).map(([f]) => f);
+      expect(cambiadas.sort()).toEqual(REDEFINIDAS);
+      const deshecho = new Map(
+        [...despues].map(([f, t]) => [
+          f,
+          t
+            .replaceAll("cargado_a_renglon_de_reserva_id", "cargado_a_estadia_id")
+            .replaceAll("'REEMISION_DE_RESERVA'", "'REEMISION_DE_ESTADIA'")
+            .replaceAll("'RESERVA'", "'ESTADIA'"),
+        ]),
+      );
+      expect(deshecho).toEqual(antes);
+      const { rows } = await b.c.query(`
+        with viejo as (select $re$cargado_a_estadia_id|'(REEMISION_DE_)?ESTADIA'$re$::text as re)
+        select 'funcion' as que, n.nspname || '.' || p.proname as cual from pg_proc p join pg_namespace n on n.oid = p.pronamespace, viejo where p.prosrc ~ re
+        union all select 'vista', schemaname || '.' || viewname from pg_views, viejo where definition ~ re
+        union all select 'vista materializada', schemaname || '.' || matviewname from pg_matviews, viejo where definition ~ re
+        union all select 'politica', schemaname || '.' || policyname from pg_policies, viejo where coalesce(qual, '') || coalesce(with_check, '') ~ re`);
+      expect(rows).toEqual([]);
     } finally {
       await b.cerrar();
     }
