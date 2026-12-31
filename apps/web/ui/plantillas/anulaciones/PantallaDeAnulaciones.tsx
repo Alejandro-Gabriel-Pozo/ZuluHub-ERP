@@ -1,11 +1,11 @@
 import type { ReactNode } from "react";
 import { Aviso } from "../../componentes/Aviso";
+import { TablaDeInforme as Tabla } from "./TablaDeInforme";
 import { RUTA_DE_ANULACIONES } from "../venta/rutas-de-venta";
 import { FormularioDeAnulaciones } from "./FormularioDeAnulaciones.cliente";
 import {
   armarLasAnulaciones,
   type InformeDeAnulacionesParaLaPantalla,
-  type TablaArmada,
   type TotalesDeUnTipo,
 } from "./modelo-de-anulaciones";
 import type { TextosDeAnulaciones } from "./textos-de-anulaciones";
@@ -22,50 +22,6 @@ export type PropsDePantallaDeAnulaciones = Readonly<{
   error?: ReactNode;
   textos: TextosDeAnulaciones;
 }>;
-
-/** Una tabla que se desliza sola (no la página): la zona recibe el foco para moverla con el teclado y lleva el nombre de su bloque. */
-function Tabla({
-  nombre,
-  datos,
-  columnaDePersona,
-}: {
-  nombre: string;
-  datos: TablaArmada;
-  columnaDePersona: string;
-}) {
-  const claseDe = (i: number): string | undefined =>
-    datos.numericas[i] === true
-      ? estilos["numerica"]
-      : datos.encabezados[i] === columnaDePersona
-        ? estilos["persona"]
-        : undefined;
-  return (
-    <div className={estilos["contenedor"]} role="region" aria-label={nombre} tabIndex={0}>
-      <table className={estilos["tabla"]}>
-        <thead>
-          <tr>
-            {datos.encabezados.map((e, i) => (
-              <th key={e} scope="col" className={claseDe(i)}>
-                {e}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {datos.filas.map((fila, f) => (
-            <tr key={f}>
-              {fila.map((celda, i) => (
-                <td key={i} className={claseDe(i)}>
-                  {celda}
-                </td>
-              ))}
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  );
-}
 
 /** Los totales de un bloque, uno por tipo de anulación, cada uno rotulado. */
 function Totales({

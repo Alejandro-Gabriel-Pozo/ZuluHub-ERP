@@ -74,6 +74,8 @@ describe("tipos cerrados derivados del catálogo", () => {
       | "presupuestos.anular"
       | "motivos.administrar"
       | "informe_de_anulaciones.ver"
+      | "cortesias.dar"
+      | "informe_de_cortesias.ver"
       | "usuarios.invitar"
       | "usuarios.reenviar_invitacion"
       | "usuarios.apagar"
