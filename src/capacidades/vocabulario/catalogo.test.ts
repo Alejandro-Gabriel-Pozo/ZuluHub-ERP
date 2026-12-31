@@ -518,6 +518,9 @@ describe("el catálogo de textos: lo que tiene que traer hoy", () => {
           .map((c) => [c, CATALOGO_DE_TEXTOS[c].porDefecto]),
       ),
     ).toEqual({
+      "stock.error.exportacion_demasiado_grande":
+        "Hay demasiadas filas para un solo archivo: elegí un período más corto.",
+      "stock.error.exportacion_periodo_largo": "El período puede tener hasta 12 meses.",
       "stock.pantalla.stock": "Stock",
       "stock.pantalla.existencias": "Existencias",
       "stock.pantalla.movimientos": "Movimientos",
