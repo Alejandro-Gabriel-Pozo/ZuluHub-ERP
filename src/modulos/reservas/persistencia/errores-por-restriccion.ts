@@ -186,6 +186,8 @@ export const ERRORES_DE_RESERVAS_POR_RESTRICCION: Readonly<Record<string, string
   deshacer_de_estadia_persona: "NO_TRADUCIDA",
   deshacer_de_estadia_salida: "NO_TRADUCIDA",
   deshacer_de_estadia_sin_efecto: "NO_TRADUCIDA",
+  // Nombre del disparador: su error sale como `deshacer_de_estadia_sin_efecto`.
+  deshacer_de_estadia_con_efecto: "NO_TRADUCIDA",
   deshacer_de_estadia_empresa_fkey: "NO_TRADUCIDA",
   deshacer_de_estadia_estadia_fkey: "NO_TRADUCIDA",
   deshacer_de_estadia_recurso_fkey: "NO_TRADUCIDA",

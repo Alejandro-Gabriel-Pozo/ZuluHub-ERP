@@ -641,6 +641,7 @@ describe.skipIf(base === null)("reservas: tipos de habitación", () => {
       "bloqueo",
       "ocupacion_de_agenda",
       "estadia",
+      "deshacer_de_estadia",
       "armado",
       "cama",
       "armado_cama",
@@ -694,6 +695,14 @@ describe.skipIf(base === null)("reservas: tipos de habitación", () => {
       "estadia_cerrada",
       "estadia_rastro_inmutable",
       "estadia_entrada_ya_registrada",
+      // Deshacer (0315).
+      "deshacer_de_estadia_estado",
+      "deshacer_de_estadia_persona",
+      "deshacer_de_estadia_anonimizada",
+      "deshacer_de_estadia_cuenta_cerrada",
+      "deshacer_de_estadia_sena_resuelta",
+      "deshacer_de_estadia_salida",
+      "deshacer_de_estadia_sin_efecto",
       "estadia_transicion",
       "estadia_transicion_pura",
       // Los de los armados y las camas (0175).
