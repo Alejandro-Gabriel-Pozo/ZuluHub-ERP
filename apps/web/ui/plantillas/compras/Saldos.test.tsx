@@ -581,7 +581,9 @@ describe("HojaDeRecuperarSaldo", () => {
     await userEvent.fill(dialogo.getByLabelText("Motivo"), "Pide de más");
     tocar(recuperar(dialogo));
     await expect
-      .element(dialogo.getByText("El importe supera el saldo a favor disponible."))
+      .element(
+        dialogo.getByText("El importe supera el saldo a favor disponible. Cargá un importe menor."),
+      )
       .toBeVisible();
     expect(refrescar).not.toHaveBeenCalled();
     await userEvent.click(dialogo.getByRole("button", { name: "Cancelar" }));

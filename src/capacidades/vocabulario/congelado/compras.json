@@ -2717,7 +2717,7 @@
     }
   },
   "compras.cuenta.error_reintegro_supera_el_saldo": {
-    "porDefecto": "El importe supera el saldo a favor disponible.",
+    "porDefecto": "El importe supera el saldo a favor disponible. Cargá un importe menor.",
     "largoMaximo": 120,
     "usos": ["DE_FICHA"],
     "fuente": {
