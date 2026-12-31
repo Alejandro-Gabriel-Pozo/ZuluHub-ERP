@@ -1,4 +1,6 @@
 import "server-only";
+import type { ErrorDeDevolucion } from "../../../src/modulos/compras/publico";
+import { rechazoDeAnular } from "./devolucion-en-caja";
 import { errorDeCodigo, type Respuesta } from "../../../src/capacidades/experiencia/respuesta";
 import {
   anularElPago,
@@ -103,12 +105,24 @@ export async function anularElPagoDeLaFactura(
   pagoId: string,
   datos: FormData,
 ): Promise<ResultadoDeAnularPago> {
+  const devolverEnCajaId = textoDe(datos, "devolverEnCajaId");
+  let rechazo: ErrorDeDevolucion | null = null;
   const r = await conLaEmpresa((contexto) =>
-    anularElPago(dependencias, contexto, { pagoId, motivo: textoDe(datos, "motivo") }),
+    anularElPago(
+      dependencias,
+      contexto,
+      {
+        pagoId,
+        motivo: textoDe(datos, "motivo"),
+        ...(devolverEnCajaId === "" ? {} : { devolverEnCajaId }),
+      },
+      (e) => {
+        rechazo = e;
+      },
+    ),
   );
-  return r.ok
-    ? { estado: "HECHO", ruta: rutaDeLaCompra(recepcionId) }
-    : { estado: "ERROR", error: r.error };
+  if (r.ok) return { estado: "HECHO", ruta: rutaDeLaCompra(recepcionId) };
+  return rechazoDeAnular(r.error, rechazo);
 }
 
 const SIN_SUCURSAL = { ok: false, error: errorDeCodigo("COMPRAS_ACCION_NO_PERMITIDA") } as const;

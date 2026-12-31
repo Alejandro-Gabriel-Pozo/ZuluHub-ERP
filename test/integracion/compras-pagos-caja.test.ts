@@ -445,6 +445,14 @@ describe.skipIf(base === null)("compras: pago en efectivo desde la caja", () => 
         ok: false,
         error: { error: "DEVOLUCION_EN_CAJA", porque: "CAJA_CERRADA_PARA_ANULAR" },
       });
+      // La caja elegida ya no sirve (es la cerrada): no anula, dice por qué y vuelve a dar sucursal e importe.
+      expect(
+        await c.casos.anularPago(m.e.gerente, {
+          pagoId: pago.pagoId,
+          motivo: "Error",
+          devolverEnCajaId: m.caja.cajaId === hoy.cajaId ? nuevoId() : m.caja.cajaId,
+        }),
+      ).toMatchObject({ ok: false, error: { error: "DEVOLUCION_EN_CAJA", efectivo: "2420.00" } });
       c.armarBarrera(2);
       try {
         const rs = await Promise.all([anular(m.e.gerente), anular(m.e.administrador)]);
