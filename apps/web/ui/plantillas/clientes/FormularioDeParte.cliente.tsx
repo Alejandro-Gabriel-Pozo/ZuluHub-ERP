@@ -48,7 +48,7 @@ export type PropsDeFormularioDeParte = Readonly<{
 }>;
 
 /** Los campos a los que un error puede apuntarse (los que muestran su propio error). */
-const CAMPOS = ["nombre", "documentoNumero", "email", "telefono"];
+const CAMPOS = ["nombre", "documentoNumero", "documentoPais", "email", "telefono"];
 
 const INICIAL: ResultadoDelFormularioDeParte = {
   error: null,
@@ -201,6 +201,7 @@ export function FormularioDeParte({
                 valor={pais}
                 alCambiar={setPais}
                 autoComplete="off"
+                error={errorDe("documentoPais")}
               />
             ) : null}
             <Selector

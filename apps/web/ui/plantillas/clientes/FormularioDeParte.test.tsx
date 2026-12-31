@@ -196,6 +196,27 @@ describe("FormularioDeParte", () => {
     expect(tipo.value).toBe("CUIT");
   });
 
+  it("un país que falta o está mal marca el campo País y dice qué escribir (DEC-RES-168)", async () => {
+    const aviso = "Escribí el país con sus dos letras en mayúsculas. Ejemplo: BR para Brasil.";
+    const error: ErrorPublico = {
+      codigo: "CLIENTES_PAIS_INVALIDO",
+      clave: "clientes.error.pais_invalido",
+      presentacion: "AVISO",
+      campo: "documentoPais",
+    };
+    await render(formulario(() => resultado({ error })));
+    await userEvent.selectOptions(page.getByLabelText("Tipo de documento"), "PASAPORTE");
+    tocar(guardar());
+    await expect.element(page.getByText(aviso)).toBeVisible();
+    const pais = page.getByLabelText("País").element();
+    expect(pais.getAttribute("aria-invalid")).toBe("true");
+    const id = pais.getAttribute("aria-describedby") ?? "";
+    expect(document.getElementById(id)?.textContent).toContain(aviso);
+    // Una sola vez: no se repite abajo como error sin campo.
+    expect(document.body.textContent?.split(aviso).length).toBe(2);
+    expect(await violacionesDeAccesibilidad()).toEqual([]);
+  });
+
   it("el país solo aparece con Pasaporte", async () => {
     await render(formulario());
     expect(document.querySelector('[name="documentoPais"]')).toBeNull();
