@@ -83,9 +83,9 @@ describe("Contar a ciegas", () => {
   it("al confirmar manda lo contado y recién ahí muestra lo esperado; lo escrito queda fijo hasta «Volver a contar»; un doble toque no cierra", async () => {
     await render(formulario());
     await contarTodo();
-    await tocar(boton("Confirmar conteo"));
+    tocar(boton("Confirmar conteo"));
     await expect.element(boton("Cerrar caja")).toBeVisible();
-    await tocar(boton("Cerrar caja"));
+    tocar(boton("Cerrar caja"));
     expect(cerrar).not.toHaveBeenCalled();
     expect(confirmarConteo).toHaveBeenCalledTimes(1);
     expect(confirmarConteo.mock.calls[0]?.[0]).toMatchObject({ declaracionesVistas: 0 });
@@ -93,11 +93,11 @@ describe("Contar a ciegas", () => {
     await expect.element(page.getByLabelText("Monedas")).toBeDisabled();
     expect(await violacionesDeAccesibilidad()).toEqual([]);
     await new Promise((listo) => setTimeout(listo, 600));
-    await tocar(boton("Volver a contar"));
+    tocar(boton("Volver a contar"));
     await expect.element(page.getByLabelText("Monedas")).toBeEnabled();
     await expect.element(page.getByLabelText("$ 20.000", { exact: true })).toHaveValue("2");
     expect(page.getByText("Esperado").elements()).toHaveLength(0);
-    await tocar(boton("Confirmar conteo"));
+    tocar(boton("Confirmar conteo"));
     await expect.element(boton("Cerrar caja")).toBeVisible();
     expect(confirmarConteo.mock.calls[1]?.[0]).toMatchObject({ declaracionesVistas: 1 });
   });
@@ -105,10 +105,10 @@ describe("Contar a ciegas", () => {
   it("confirmado y leído, «Cerrar caja» manda lo mismo que se confirmó, sin «conforme»", async () => {
     await render(formulario());
     await contarTodo();
-    await tocar(boton("Confirmar conteo"));
+    tocar(boton("Confirmar conteo"));
     await expect.element(boton("Cerrar caja")).toBeVisible();
     await new Promise((listo) => setTimeout(listo, 600));
-    await tocar(boton("Cerrar caja"));
+    tocar(boton("Cerrar caja"));
     expect(cerrar).toHaveBeenCalledTimes(1);
     expect(cerrar.mock.calls[0]?.[0]).toMatchObject({ conformeGeneral: false });
   });
@@ -117,7 +117,7 @@ describe("Contar a ciegas", () => {
     confirmarConteo.mockResolvedValue({ ok: false, error: errorDeCodigo("CAJA_CONTEO_CAMBIO") });
     await render(formulario());
     await contarTodo();
-    await tocar(boton("Confirmar conteo"));
+    tocar(boton("Confirmar conteo"));
     await expect.element(page.getByText(/^Los datos cambiaron/)).toBeVisible();
     await expect.element(page.getByLabelText("$ 20.000", { exact: true })).toHaveValue("2");
     await expect.element(boton("Confirmar conteo")).toBeEnabled();
@@ -134,7 +134,7 @@ describe("Contar a ciegas", () => {
       };
       sinDesborde();
       await contarTodo();
-      await tocar(boton("Confirmar conteo"));
+      tocar(boton("Confirmar conteo"));
       await expect.element(boton("Volver a contar")).toBeVisible();
       sinDesborde();
     } finally {
