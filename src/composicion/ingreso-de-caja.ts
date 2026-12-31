@@ -1,6 +1,7 @@
 import type { ReglasDeEmpresa } from "../capacidades/permisos/empresa";
 import { exigirSucursal } from "../capacidades/permisos/alcance";
-import { cajaParaCompras } from "../modulos/caja/publico";
+import { cajaParaCompras, claveDeEgreso } from "../modulos/caja/publico";
+import { importeATexto } from "../primitivas/dinero/importe";
 import type { CodigoDeIngresoDeCaja, IngresoDeCaja } from "../modulos/compras/publico";
 import { comoTxDeCaja, rechazoSinModuloDeCaja } from "./egreso-de-caja";
 
@@ -78,6 +79,19 @@ export function crearIngresoDeCaja(reglas: Pick<ReglasDeEmpresa, "catalogo">): I
     // Chequeo: `test/integracion/compras-pago-sin-caja.test.ts`.
     registrar: (tx, contexto, entrada) =>
       entrar(tx, contexto, entrada, { tipo: "REINTEGRO_DE_PROVEEDOR", id: entrada.reintegroId }),
+    async dondeSalio(tx, contexto, entrada) {
+      const txDeCaja = comoTxDeCaja(tx);
+      const clave = claveDeEgreso({ tipo: "PAGO_A_PROVEEDOR", id: entrada.pagoId });
+      const guardado = await txDeCaja.movimientos.obtenerPorClave(contexto.empresaId, clave);
+      if (guardado === null) return null;
+      const egreso = await txDeCaja.movimientos.obtener(contexto.empresaId, guardado.id);
+      if (egreso === null) throw new Error("invariante rota: un egreso sin su movimiento");
+      return {
+        sucursalId: egreso.sucursalId,
+        // El egreso es negativo: lo que vuelve, en positivo.
+        efectivo: importeATexto({ ...egreso.importe, unidades: -egreso.importe.unidades }),
+      };
+    },
     devolverPago: (tx, contexto, entrada) =>
       entrar(tx, contexto, entrada, {
         tipo: "ANULACION_DE_PAGO_A_PROVEEDOR",

@@ -109,13 +109,11 @@ export function armarAnularPagoACuenta(dependencias: DependenciasDeCompras & Con
           });
           if (!enElLibro.ok) return err(enElLibro.error);
           if (pago.cajaId !== null) {
-            const medios = await tx.pagosACuentaDeProveedor.mediosDe(empresaId, pago.id);
             const devuelto = await devolverElEfectivo(dependencias, tx, contexto, {
               pagoId: pago.id,
               motivo: motivo.valor,
               cajaDeOrigenId: pago.cajaId,
               devolverEnCajaId: entrada.devolverEnCajaId,
-              efectivo: medios.find((l) => l.medio === "EFECTIVO")?.importe ?? "0.00",
             });
             if (!devuelto.ok) return devuelto;
           }

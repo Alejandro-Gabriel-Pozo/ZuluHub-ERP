@@ -281,7 +281,6 @@ export function armarAnularPago(dependencias: DependenciasDeCompras & ConIngreso
             pagoId: pago.id,
             motivo: motivo.valor,
             devolverEnCajaId: entrada.devolverEnCajaId,
-            efectivo: efectivo(await tx.pagosDeProveedor.mediosDe(empresaId, pago.id)),
           });
           if (!devuelto.ok) return devuelto;
           const enElLibro = await anularElPagoDeLaFactura(tx, contexto, dependencias, pago.id);

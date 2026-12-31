@@ -228,7 +228,10 @@ describe.skipIf(base === null)("compras: anular un pago a cuenta", () => {
         observacion: null,
       }),
     );
-    expect(await anular(m, s.pagoId)).toEqual({ ok: false, error: "CAJA_CERRADA_PARA_ANULAR" });
+    expect(await anular(m, s.pagoId)).toMatchObject({
+      ok: false,
+      error: { error: "DEVOLUCION_EN_CAJA", porque: "CAJA_CERRADA_PARA_ANULAR" },
+    });
     expect(await l.pendiente(g)).toBe("0.00");
     // A-116: eligiendo una caja abierta, entra ahí y la deuda vuelve; repetir la misma clave no mete la plata otra vez.
     const hoy = await c.cajaAbierta(m.e, "100.00");

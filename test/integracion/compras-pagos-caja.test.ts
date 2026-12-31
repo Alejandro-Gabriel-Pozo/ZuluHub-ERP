@@ -411,7 +411,10 @@ describe.skipIf(base === null)("compras: pago en efectivo desde la caja", () => 
     );
     expect(
       await c.casos.anularPago(m.e.gerente, { pagoId: pago.pagoId, motivo: "Error de carga" }),
-    ).toEqual({ ok: false, error: "CAJA_CERRADA_PARA_ANULAR" });
+    ).toMatchObject({
+      ok: false,
+      error: { error: "DEVOLUCION_EN_CAJA", porque: "CAJA_CERRADA_PARA_ANULAR" },
+    });
     expect(await movimientos(m.caja.sesionId)).toBe(2);
   });
 
@@ -438,7 +441,10 @@ describe.skipIf(base === null)("compras: pago en efectivo desde la caja", () => 
       // Sin elegir caja no se anula nada.
       expect(
         await c.casos.anularPago(m.e.gerente, { pagoId: pago.pagoId, motivo: "Error" }),
-      ).toEqual({ ok: false, error: "CAJA_CERRADA_PARA_ANULAR" });
+      ).toMatchObject({
+        ok: false,
+        error: { error: "DEVOLUCION_EN_CAJA", porque: "CAJA_CERRADA_PARA_ANULAR" },
+      });
       c.armarBarrera(2);
       try {
         const rs = await Promise.all([anular(m.e.gerente), anular(m.e.administrador)]);
