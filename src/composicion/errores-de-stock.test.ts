@@ -96,6 +96,14 @@ describe("traducirErrorDeStock", () => {
     expect(traducirErrorDeStock(disfrazado)).toBe(disfrazado);
   });
 
+  it("un lote que otra persona corrigió y un movimiento ya anulado dicen que los datos cambiaron", () => {
+    for (const error of ["LOTE_DESACTUALIZADO", "MOVIMIENTO_YA_ANULADO"]) {
+      expect(traducirErrorDeStock(error), error).toEqual({
+        codigo: "FISCAL_VERSION_DESACTUALIZADA",
+      });
+    }
+  });
+
   it("una fecha fuera de rango dice desde y hasta cuándo se puede", () => {
     expect(
       traducirErrorDeStock({

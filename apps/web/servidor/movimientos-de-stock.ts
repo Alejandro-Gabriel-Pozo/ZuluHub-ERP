@@ -133,13 +133,20 @@ export async function anularElMovimientoDeLaSucursal(
   movimientoId: string,
   datos: FormData,
 ): Promise<ResultadoDeAccion> {
-  const respuesta = await conLaEmpresa((contexto) =>
-    anularElMovimiento(dependencias, contexto, {
+  const respuesta = await conLaEmpresa(async (contexto) => {
+    const r = await anularElMovimiento(dependencias, contexto, {
       clave,
       movimientoId,
       detalle: textoDe(datos, "detalle"),
-    }),
-  );
+    });
+    // Sin el permiso (lo perdió con la pantalla abierta) se nombra cuál falta (DEC-PAN-138).
+    return r.ok
+      ? r
+      : {
+          ok: false as const,
+          error: await errorConElPermisoQueFalta(contexto, r.error, ["stock.anular"]),
+        };
+  });
   // La lista avisa si el stock volvió a un producto oculto (DEC-STK-041); la dirección solo lleva ids.
   const lista = respuesta.ok
     ? `${RUTAS_DE_MOVIMIENTOS.lista}?${new URLSearchParams({

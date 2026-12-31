@@ -5,10 +5,19 @@ import { describe, expect, it, vi } from "vitest";
  */
 vi.mock("server-only", () => ({}));
 const crudos = vi.hoisted(() => [] as unknown[]);
+const sinPermiso = vi.hoisted(() => ({ activo: false, pedidas: [] as unknown[] }));
+vi.mock("../../apps/web/servidor/permisos-de-la-persona", () => ({
+  errorConElPermisoQueFalta: (_c: unknown, error: unknown, acciones: unknown) => {
+    sinPermiso.pedidas.push(acciones);
+    return Promise.resolve({ ...(error as object), nombrado: true });
+  },
+}));
 vi.mock("../../src/composicion/lotes-escritura-web", () => ({
   corregirElLote: (_d: unknown, _c: unknown, crudo: unknown) => {
     crudos.push(crudo);
-    return Promise.resolve({ ok: true, dato: {} });
+    return Promise.resolve(
+      sinPermiso.activo ? { ok: false, error: { codigo: "SIN_PERMISO" } } : { ok: true, dato: {} },
+    );
   },
 }));
 vi.mock("../../apps/web/servidor/composicion", () => ({ web: {} }));
@@ -22,7 +31,8 @@ vi.mock("../../apps/web/servidor/formularios-de-caja", () => ({
     const valor = datos.get(nombre);
     return typeof valor === "string" ? valor : "";
   },
-  aLaLista: () => Promise.resolve({ error: null }),
+  aLaLista: (r: { ok: boolean; error?: unknown }) =>
+    Promise.resolve({ error: r.ok ? null : r.error }),
 }));
 
 import { corregirElLoteDeLaPagina } from "../../apps/web/servidor/lotes-escritura-de-stock";
@@ -43,5 +53,13 @@ describe("la acción de corregir un lote", () => {
         confirmarVencido: "1",
       },
     ]);
+  });
+
+  it("sin el permiso lo nombra (DEC-PAN-138)", async () => {
+    sinPermiso.activo = true;
+    expect(await corregirElLoteDeLaPagina("articulo", "lote", 3, new FormData())).toEqual({
+      error: { codigo: "SIN_PERMISO", nombrado: true },
+    });
+    expect(sinPermiso.pedidas).toEqual([["lotes.corregir"]]);
   });
 });
