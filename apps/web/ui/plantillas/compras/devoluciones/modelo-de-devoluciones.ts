@@ -66,8 +66,8 @@ export type HojaDeDevolverParaLaPantalla = Readonly<{
 
 /** Lo que la persona puede hacer; sin decirlo, nada (todo nace cerrado). */
 export type AccionesDeLaDevolucion = Readonly<{
-  /** Puede abrir las notas de una factura y anular una de crédito: decide si se ofrece llevar hasta ahí. */
-  anularNota?: boolean;
+  /** Para llevar hasta la nota que la cubre: `null` si puede abrirla y anularla; si no, el aviso que nombra el permiso que falta. Sin dato, no se ofrece. */
+  faltaParaLaNota?: string | null;
   devolver: boolean;
   anular: boolean;
 }>;

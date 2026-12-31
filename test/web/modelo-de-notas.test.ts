@@ -24,7 +24,6 @@ const TODO: AccionesDeLasNotas = {
   registrarDebito: true,
   anularCredito: true,
   anularDebito: true,
-  anularPago: true,
 };
 const datos = (cambios: Partial<NotasParaLaPantalla> = {}): NotasParaLaPantalla => ({
   facturaId: FACTURA,
@@ -168,7 +167,6 @@ describe("«Notas de la factura»", () => {
     const soloCredito = armarLaPantallaDeNotas(datos(), textos, {
       ...TODO,
       anularDebito: false,
-      anularPago: false,
     }).filas.map((f) => f.anulable);
     expect(soloCredito).toEqual([true, false, false]);
     const soloDebito = armarLaPantallaDeNotas(datos(), textos, {

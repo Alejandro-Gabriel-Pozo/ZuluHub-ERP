@@ -1,5 +1,3 @@
-import { claveDelNombreDeLaAccion } from "../../../../../../src/capacidades/vocabulario/nombre-de-la-accion";
-import type { ClaveDeTexto } from "../../../../../../src/capacidades/vocabulario/catalogo";
 import { texto } from "../../../../../../src/capacidades/vocabulario/vocabulario";
 
 /**
@@ -8,7 +6,6 @@ import { texto } from "../../../../../../src/capacidades/vocabulario/vocabulario
  */
 export type TextosDeDevoluciones = Readonly<{
   verLaNota: string;
-  faltaPermisoDeAnularNota: string;
   titulo: string;
   devolucion: string;
   devolverAlProveedor: string;
@@ -39,12 +36,6 @@ export type TextosDeDevoluciones = Readonly<{
 export function textosDeDevoluciones(): TextosDeDevoluciones {
   return {
     verLaNota: texto({}, "compras.devolucion_proveedor.ver_la_nota"),
-    faltaPermisoDeAnularNota: texto({}, "error.sin_permiso_con_nombre", {
-      permiso: texto(
-        {},
-        claveDelNombreDeLaAccion("notas_de_credito_de_proveedor.anular") as ClaveDeTexto,
-      ),
-    }),
     titulo: texto({}, "compras.devolucion_proveedor.titulo_lista"),
     devolucion: texto({}, "compras.devolucion_proveedor.devolucion"),
     devolverAlProveedor: texto({}, "compras.control.devolver_al_proveedor"),

@@ -41,15 +41,14 @@ export type AccionesDeLasNotas = Readonly<{
   registrarDebito: boolean;
   anularCredito: boolean;
   anularDebito: boolean;
-  /** Anular el pago de la factura: decide si se ofrece llevar hasta él. */
-  anularPago: boolean;
+  /** Para llevar hasta el pago de la factura: `null` si puede abrirlo y anularlo; si no, el aviso que nombra el permiso que falta. Sin dato, no se ofrece. */
+  faltaParaElPago?: string | null;
 }>;
 export const SIN_ACCIONES_DE_LAS_NOTAS: AccionesDeLasNotas = {
   registrarCredito: false,
   registrarDebito: false,
   anularCredito: false,
   anularDebito: false,
-  anularPago: false,
 };
 
 /** El importe del que no hay nada para pagar: el neto que manda el servidor con dos decimales. */
@@ -137,11 +136,11 @@ export function armarLaPantallaDeNotas(
         vigente,
         anulable: vigente && (credito ? acciones.anularCredito : acciones.anularDebito),
         siLaDescontoElPago:
-          !credito || datos.recepcionId === null
+          !credito || datos.recepcionId === null || acciones.faltaParaElPago === undefined
             ? null
-            : acciones.anularPago
+            : acciones.faltaParaElPago === null
               ? { href: rutaDeLaCompra(datos.recepcionId), texto: textos.verElPago }
-              : { aviso: textos.faltaPermisoDeAnularPago },
+              : { aviso: acciones.faltaParaElPago },
       };
     }),
     cargarCredito: acciones.registrarCredito

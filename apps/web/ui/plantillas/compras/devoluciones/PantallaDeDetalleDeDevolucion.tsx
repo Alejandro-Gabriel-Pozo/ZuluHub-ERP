@@ -68,11 +68,11 @@ export function PantallaDeDetalleDeDevolucion({
         <AnularDevolucion
           accion={accionDeAnular}
           salida={
-            ficha.facturaDeLaNotaId === null
+            ficha.facturaDeLaNotaId === null || acciones?.faltaParaLaNota === undefined
               ? undefined
-              : acciones?.anularNota === true
+              : acciones.faltaParaLaNota === null
                 ? { href: rutaDeLasNotas(ficha.facturaDeLaNotaId), texto: textos.verLaNota }
-                : { aviso: textos.faltaPermisoDeAnularNota }
+                : { aviso: acciones.faltaParaLaNota }
           }
           // Solo los textos que usa: a un componente de cliente no puede pasarse una función.
           textos={{
