@@ -100,6 +100,7 @@ export type FichaDeDevolucionParaLaPantalla = Readonly<{
   estado: EstadoDeDevolucion;
   notaPendiente: boolean;
   /** Solo si está anulada: el motivo que se escribió. */
+  facturaDeLaNotaId: string | null;
   motivoDeAnulacion: string | null;
   lineas: readonly Readonly<{
     numero: number;
@@ -141,6 +142,7 @@ export function fichaDeLaDevolucion(
           : { numero: f.remitoNumero, fecha: f.remitoFecha },
       estado: f.estado,
       notaPendiente: f.notaPendiente,
+      facturaDeLaNotaId: f.facturaDeLaNotaId,
       motivoDeAnulacion: f.motivoDeAnulacion,
       lineas: f.lineas.map((l) => ({
         numero: l.numero,
