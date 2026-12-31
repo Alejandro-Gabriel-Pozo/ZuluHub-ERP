@@ -12,7 +12,10 @@ import {
   type SalidaDeCrearParte,
 } from "./casos-de-uso/partes";
 import { claveDeDocumento, entradaDeParte } from "./casos-de-uso/partes-comun";
+import { nombreCompletoDeParte, normalizarParaBusqueda } from "./dominio/busqueda";
 import { validarDatosDeParte } from "./dominio/datos-de-parte";
+import { distinguirParecidas, type Distincion, type PistaDeParecido } from "./dominio/distinguir";
+import { digitosDeTelefono, razonesDeDuplicado, type RazonDeDuplicado } from "./dominio/duplicados";
 import {
   documentoDeParteDesdeDatos,
   documentoNormalizado,
@@ -30,6 +33,16 @@ import { TOPE_DE_CANDIDATOS_DE_BUSQUEDA } from "./persistencia/repositorios-de-p
  * Los puertos que el directorio ofrece a otros módulos (E9 §3.11), para que compras, ventas y facturación lo usen sin tocar sus tablas. Corren en la
  * TRANSACCIÓN de quien los llama (`tx`): nunca abren la suya. El directorio no importa compras ni ningún otro módulo de negocio.
  */
+
+/** Una ficha de cliente que se parece a unos datos, con lo que coincide. Sin documento, contacto ni nada más. */
+export type ClienteParecido = Readonly<{
+  parteId: string;
+  nombre: string;
+  coincide: readonly RazonDeDuplicado[];
+  /** Solo si otra se leería igual: lo que la distingue (`dominio/distinguir.ts`). */
+  pistas: readonly PistaDeParecido[];
+  indistinguible: boolean;
+}>;
 
 /** Lo que otro módulo necesita de una parte para operar con ella (comprar, facturar). */
 export type ParteParaOperacion = Readonly<{
@@ -76,6 +89,15 @@ export interface DirectorioDePartes {
     empresa: EmpresaId,
     parteIds: readonly string[],
   ): Promise<ReadonlyMap<string, string | null>>;
+  /**
+   * Las fichas de CLIENTE activas de la empresa con el mismo email (en minúsculas y sin espacios), teléfono (solo dígitos) o nombre (sin mayúsculas, tildes ni espacios de más). Igualdad exacta: no
+   * adivina. Sin las anonimizadas ni las desactivadas; las de alta rápida (sin documento) sí, que son las que más se repiten. Solo lee: no exige permiso, que es de quien llama.
+   */
+  clientesParecidos(
+    tx: Pick<TxDeClientes, "partes">,
+    empresa: EmpresaId,
+    datos: Readonly<{ nombre: string; telefono: string | null; email: string | null }>,
+  ): Promise<readonly ClienteParecido[]>;
   /** Los contactos de la ficha de una parte de la empresa, o `null` si no existe o está anonimizada. Solo lee: no exige permiso, que es de quien llama. */
   contactosDe(
     tx: Pick<TxDeClientes, "partes">,
@@ -120,6 +142,60 @@ export function crearDirectorioDePartes(): DirectorioDePartes {
         nombres.set(p.id, p.estado === "ANONIMIZADA" ? null : nombreParaMostrar(p) || null);
       }
       return nombres;
+    },
+    async clientesParecidos(tx, empresa, datos) {
+      const juntar = (texto: string) => texto.replace(/\s+/g, " ").trim();
+      const buscado = {
+        email: datos.email === null ? null : datos.email.replace(/\s+/g, "").toLowerCase() || null,
+        telefono: datos.telefono,
+        nombreCompleto: juntar(datos.nombre),
+      };
+      const candidatas = (
+        await tx.partes.posiblesDuplicados(
+          empresa,
+          {
+            email: buscado.email,
+            telefonoDigitos: digitosDeTelefono(buscado.telefono),
+            nombreNormalizado: normalizarParaBusqueda(buscado.nombreCompleto),
+          },
+          null,
+        )
+      ).filter((p) => p.estado === "ACTIVA");
+      const clientes = new Set(
+        (
+          await tx.partes.rolesDe(
+            empresa,
+            candidatas.map((p) => p.id),
+          )
+        )
+          .filter((r) => r.activo && r.rol === "CUSTOMER")
+          .map((r) => r.parteId),
+      );
+      const parecidas = candidatas
+        .filter((p) => clientes.has(p.id))
+        .map((p) => ({
+          ficha: p,
+          coincide: razonesDeDuplicado(buscado, {
+            email: p.email,
+            telefono: p.telefono,
+            nombreCompleto: juntar(nombreCompletoDeParte(p)),
+          }),
+        }))
+        .filter((c) => c.coincide.length > 0);
+      const distinciones = distinguirParecidas(
+        parecidas.map(({ ficha, coincide }) => ({
+          seLee: `${normalizarParaBusqueda(juntar(nombreParaMostrar(ficha)))}|${coincide.join()}`,
+          telefonoDigitos: digitosDeTelefono(ficha.telefono),
+          documentoNumero: ficha.documento?.numero ?? null,
+          email: ficha.email,
+        })),
+      );
+      return parecidas.map(({ ficha, coincide }, i) => ({
+        parteId: ficha.id,
+        nombre: nombreParaMostrar(ficha),
+        coincide,
+        ...(distinciones[i] as Distincion),
+      }));
     },
     async contactosDe(tx, empresa, parteId, cambiadosDesde) {
       if (!esUuid(parteId)) return null;

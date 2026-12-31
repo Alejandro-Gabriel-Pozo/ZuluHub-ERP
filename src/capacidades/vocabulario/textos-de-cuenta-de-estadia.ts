@@ -5,6 +5,7 @@ import type { FuenteDeTexto } from "./uso-y-fuente-de-texto";
  * declara `ficha-de-cuenta-de-estadia.ts`.
  */
 const DE_LA_CUENTA: FuenteDeTexto = { decision: "DEC-RES-115" };
+const DE_LAS_PARECIDAS: FuenteDeTexto = { decision: "DEC-RES-157" };
 const texto = (porDefecto: string, fuente: FuenteDeTexto = DE_LA_CUENTA) =>
   ({ porDefecto, usos: ["DE_FICHA"], fuente }) as const;
 
@@ -76,5 +77,20 @@ export const TEXTOS_DE_CUENTA_DE_ESTADIA = {
       "El cobro de señas está apagado: se puede cobrar al salir, o pedile al gerente que lo encienda en Cuenta → Configuración.",
     largoMaximo: 160,
     fuente: { decision: "DEC-RES-155" },
+  },
+  // «Avisá fichas parecidas, sin vincular sola» (DEC-RES-152), en la hoja de «Registrar cobro».
+  "reservas.cobro.fichas_parecidas": texto("Hay fichas parecidas", DE_LAS_PARECIDAS),
+  "reservas.cobro.ficha_nueva": texto("Crear una ficha nueva", DE_LAS_PARECIDAS),
+  "reservas.cobro.mismo_telefono": texto("mismo teléfono", DE_LAS_PARECIDAS),
+  "reservas.cobro.mismo_email": texto("mismo email", DE_LAS_PARECIDAS),
+  "reservas.cobro.mismo_nombre": texto("mismo nombre", DE_LAS_PARECIDAS),
+  // Para distinguir dos que se leerían igual.
+  "reservas.cobro.telefono_termina": {
+    ...texto("teléfono termina en {digitos}", DE_LAS_PARECIDAS),
+    marcadores: ["digitos"],
+  },
+  "reservas.cobro.documento_termina": {
+    ...texto("documento termina en {digitos}", DE_LAS_PARECIDAS),
+    marcadores: ["digitos"],
   },
 } as const;

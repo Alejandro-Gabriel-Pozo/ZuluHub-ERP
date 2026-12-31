@@ -20,6 +20,8 @@ type Props = Readonly<{
   armarPedido: () => Readonly<Record<string, unknown>>;
   /** `true` si la acción exige clave de idempotencia (corregir, declarar, conforme); empezar, cancelar y cerrar se repiten sin duplicar por el estado de la jornada. */
   conClave: boolean;
+  /** Se pregunta en el mismo toque: `false` descarta ese toque (por ejemplo, justo después de un aviso). */
+  puedeEnviar?: () => boolean;
   /** Se llama UNA vez con la respuesta definitiva, hecha o rechazada. */
   alResponder: (respuesta: Respuesta<unknown>) => void;
   /** Avisa cuándo hay un envío en vuelo, para que lo que rodea al botón (cerrar un cuadro) también se apague. */
@@ -39,6 +41,7 @@ export function BotonDeAccionDelCierre({
   accion,
   armarPedido,
   conClave,
+  puedeEnviar,
   alResponder,
   alCambiarEnCurso,
 }: Props) {
@@ -96,7 +99,9 @@ export function BotonDeAccionDelCierre({
         motivo={envio.motivoQueNoPuede}
         enviando={envio.enCurso}
         textoEnviando={texto({}, "conexion.enviando")}
-        alTocar={envio.enviar}
+        alTocar={() => {
+          if (puedeEnviar?.() !== false) envio.enviar();
+        }}
       >
         {children}
       </Boton>

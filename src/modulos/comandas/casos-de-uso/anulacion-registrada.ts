@@ -1,3 +1,4 @@
+import type { ReglasDeEmpresa } from "../../../capacidades/permisos/empresa";
 import type { ContextoOperativo } from "../../../contexto/contexto";
 import { restar, importeDesdeTexto, importeATexto } from "../../../primitivas/dinero/importe";
 import { ARS } from "../../../primitivas/dinero/moneda";
@@ -52,6 +53,7 @@ export async function anularYRegistrarEnTx(
   persona: PersonaId,
   stock: StockParaPerdidas<TxDeVentas> | undefined,
   entrada: EntradaDeAnularConRegistro,
+  reglas: ReglasDeEmpresa,
 ): Promise<R<SalidaDeAnularItemEnviado>> {
   const { empresaId } = contexto;
   const { destino, ...pedido } = entrada;
@@ -60,7 +62,7 @@ export async function anularYRegistrarEnTx(
   // La foto de antes: el total y la línea. Si algo no está, la anulación lo rechaza con su propio motivo.
   const antes = await cuentaPorId(tx, empresaId, entrada.cuentaId);
   const linea = antes === null ? null : await lineaPorId(tx, empresaId, entrada.lineaId);
-  const anulada = await anularItemEnviadoEnTx(tx, contexto, persona, pedido);
+  const anulada = await anularItemEnviadoEnTx(tx, contexto, persona, pedido, reglas);
   if (!anulada.ok || anulada.valor.yaExistia || antes === null || linea === null) return anulada;
 
   const despues = await cuentaPorId(tx, empresaId, entrada.cuentaId);
@@ -121,7 +123,14 @@ async function anularItem(
     accionesDeCaso(DECLARACIONES.anularItemEnviado),
   );
   if (!persona.ok) return persona;
-  return anularYRegistrarEnTx(tx, contexto, persona.valor, dependencias.stock, entrada);
+  return anularYRegistrarEnTx(
+    tx,
+    contexto,
+    persona.valor,
+    dependencias.stock,
+    entrada,
+    dependencias.reglas,
+  );
 }
 
 export function armarAnularItemEnviado(dependencias: DependenciasDeComandas) {
