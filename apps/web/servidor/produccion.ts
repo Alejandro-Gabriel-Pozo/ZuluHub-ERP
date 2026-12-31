@@ -136,6 +136,10 @@ export async function abrirLaOrdenDelFormulario(
       clave,
       productoId: textoDe(datos, "productoId"),
       cantidad: textoDe(datos, "cantidad"),
+      // Sin estos tres, la fecha cargada se perdía (no se podía abrir) y la respuesta de «¿Cuánto queda?» se guardaba como «No sé» sin avisar, dejando mal la existencia.
+      vence: textoDe(datos, "vence"),
+      cuantoQueda: textoDe(datos, "cuantoQueda"),
+      noSe: textoDe(datos, "noSe"),
       confirmar: textoDe(datos, "confirmar"),
     });
   });
