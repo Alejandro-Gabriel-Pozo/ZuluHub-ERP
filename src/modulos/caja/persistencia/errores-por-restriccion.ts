@@ -250,6 +250,7 @@ export const ERRORES_DE_CAJA_POR_RESTRICCION: Readonly<Record<string, string>> =
   correccion_de_medio_cobro_invalido: "COBRO_NO_ENCONTRADO",
   correccion_de_medio_jornada_invalida: "NO_TRADUCIDA",
   correccion_de_medio_jornada_no_en_auditoria: "NO_TRADUCIDA",
+  correccion_de_medio_sesion_en_cierre: "CAJA_DEL_COBRO_EN_CIERRE",
   correccion_de_medio_secuencia_invalida: "NO_TRADUCIDA",
   correccion_de_medio_antes_no_vigente: "NO_TRADUCIDA",
   // La lanza `correccion_de_medio_exigir_cobro_vigente` (0230): red de seguridad (el caso de uso decide antes con `efectoDelCobro`).

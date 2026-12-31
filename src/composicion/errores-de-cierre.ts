@@ -116,7 +116,10 @@ const ERRORES_PROPIOS: Readonly<Record<ErrorPropio, CodigoDeCierre>> = {
   CUENTA_DE_COBRO_INACTIVA: GENERICO,
   CUENTA_DE_COBRO_INCOMPATIBLE: GENERICO,
   COBRO_NO_ENCONTRADO: GENERICO,
-  COBRO_SIN_EFECTO: GENERICO,
+  // Lo que la persona veía ya no es (anulado, devuelto o corregido por otra): se le dice que actualice.
+  COBRO_SIN_EFECTO: "CIERRE_DATOS_CAMBIARON",
+  // Con su propio aviso: dice qué hacer.
+  CAJA_DEL_COBRO_EN_CIERRE: "CIERRE_CAJA_EN_CIERRE",
   MEDIO_DEL_COBRO_SIN_CAMBIOS: GENERICO,
   MEDIO_NO_DECLARABLE: GENERICO,
   CURSOR_INVALIDO: GENERICO,
@@ -158,7 +161,7 @@ const ERRORES_DE_OBJETO_GENERICOS: Readonly<
   CONTROLES_QUE_BLOQUEAN: GENERICO,
   // Con su propio aviso: dice qué tocar (DEC-CAJ-144).
   CONTROLES_SIN_RECONOCER: "CIERRE_FALTA_RECONOCER",
-  MEDIO_DEL_COBRO_CAMBIO: GENERICO,
+  MEDIO_DEL_COBRO_CAMBIO: "CIERRE_DATOS_CAMBIARON",
 };
 
 /** El error del caso de uso tal como lo entiende `aRespuesta`: un código público del cierre o, si no es del cierre, el mismo error. */

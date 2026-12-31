@@ -6,6 +6,7 @@ import { fechaCivilDesdeTexto } from "../../../primitivas/tiempo/fecha-civil";
 import type { ErrorDePersistencia } from "../../../puertos/transacciones";
 import { cargarEstadosDeLaEmpresa } from "../../empresas/publico";
 import { ES_UUID } from "../casos-de-uso/pedido-de-comprobante";
+import { MAXIMO_DE_COBROS_POR_COMPROBANTE } from "../casos-de-uso/vinculos-en-tx";
 import { centavosDeUnImporte } from "../../../primitivas/comprobante-fiscal/desglose";
 import type { DependenciasDeVentaSinEmision, TxDeVentaSinEmision } from "../casos-de-uso/contrato";
 import type { ErrorDeVentaSinEmision } from "../casos-de-uso/errores";
@@ -104,6 +105,8 @@ export type EntradaDeCobrosParaVincular = Readonly<{
   /** Número de ticket o importe exacto (texto decimal) del cobro buscado. */
   buscar?:
     Readonly<{ ticketNumero?: number | undefined; importe?: string | undefined }> | undefined;
+  /** Solo estos cobros (de 1 a 50): para saber cuáles de los elegidos se pueden vincular todavía. */
+  cobroIds?: readonly string[] | undefined;
   limite?: number | undefined;
   despuesDe?: Readonly<{ registradoEn: Date; id: string }> | undefined;
 }>;
@@ -235,6 +238,15 @@ export function crearConsultasDeVentaSinEmision(dependencias: DependenciasDeVent
       ) {
         return err("FILTRO_INVALIDO");
       }
+      const cobroIds = entrada.cobroIds;
+      if (
+        cobroIds !== undefined &&
+        (cobroIds.length < 1 ||
+          cobroIds.length > MAXIMO_DE_COBROS_POR_COMPROBANTE ||
+          !cobroIds.every((id) => ES_UUID.test(id)))
+      ) {
+        return err("FILTRO_INVALIDO");
+      }
       const despuesDe = entrada.despuesDe;
       if (
         despuesDe !== undefined &&
@@ -257,6 +269,7 @@ export function crearConsultasDeVentaSinEmision(dependencias: DependenciasDeVent
             sucursalId: entrada.sucursalId,
             soloLibres: entrada.soloLibres,
             buscar,
+            cobroIds,
           },
           despuesDe ?? null,
           limite.valor + 1,

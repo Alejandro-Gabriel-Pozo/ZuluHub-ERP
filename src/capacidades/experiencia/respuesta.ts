@@ -4,7 +4,6 @@ import { parametrosDeclarados } from "./parametros-de-codigos";
 import { precioDeVentaDesdeTexto } from "../../primitivas/dinero/precio-de-venta";
 import type { MotivoDeRechazo } from "../permisos/guard";
 import type { ClaveDeTexto } from "../vocabulario/catalogo";
-import { texto } from "../vocabulario/vocabulario";
 import { CLAVES_DE_ERRORES_DE_CAJA, type CodigoDeCaja } from "./respuesta-de-caja";
 import { CLAVES_DE_ERRORES_DE_RECETAS, type CodigoDeReceta } from "./respuesta-de-recetas";
 import {
@@ -22,7 +21,11 @@ import { CLAVES_DE_ERRORES_DE_CLIENTES, type CodigoDeClientes } from "./respuest
 import { CLAVES_DE_ERRORES_DE_COMPRAS, type CodigoDeCompras } from "./respuesta-de-compras";
 import { CLAVES_DE_ERRORES_DE_RESERVAS, type CodigoDeReservas } from "./respuesta-de-reservas";
 import { CLAVES_DE_ERRORES_DE_SALON, type CodigoDeSalon } from "./respuesta-de-salon";
-import { CLAVES_DE_ERRORES_DE_VENTAS, type CodigoDeVentas } from "./respuesta-de-ventas";
+import {
+  CLAVES_DE_ERRORES_DE_VENTAS,
+  NOMBRES_DE_PERMISO_PUBLICOS,
+  type CodigoDeVentas,
+} from "./respuesta-de-ventas";
 import { CLAVES_DE_ERRORES_DE_USUARIOS, type CodigoDeUsuarios } from "./respuesta-de-usuarios";
 import { CLAVES_DE_ERRORES_FISCALES, type CodigoFiscal } from "./respuesta-fiscal";
 
@@ -284,9 +287,6 @@ function esParametroValido(nombre: string, valor: unknown): valor is string {
 
 /** Una cantidad de stock: texto decimal sin signo, con hasta cuatro decimales (la escala del libro). */
 const FORMA_DE_CANTIDAD = /^(0|[1-9][0-9]{0,13})(\.[0-9]{1,4})?$/;
-
-/** Los permisos que un código de la tabla puede nombrar, tal como se llaman en «Roles». */
-const NOMBRES_DE_PERMISO_PUBLICOS: readonly string[] = [texto({}, "roles.accion.cortesias.dar")];
 
 /** `saldo` es el único importe que puede ser negativo (lo que quedaría en la caja): pesos con hasta dos decimales y signo opcional. */
 const FORMA_DE_SALDO = /^-?(0|[1-9][0-9]{0,11})(\.[0-9]{1,2})?$/;

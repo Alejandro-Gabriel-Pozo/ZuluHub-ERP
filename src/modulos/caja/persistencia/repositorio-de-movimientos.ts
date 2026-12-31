@@ -1,3 +1,5 @@
+import { esperadoPorLineaDeLaSesion, type EsperadoDeLinea } from "./lecturas-de-esperado";
+export type { EsperadoDeLinea };
 import { sql, type Kysely } from "kysely";
 import { importeATexto, importeDesdeTexto, type Importe } from "../../../primitivas/dinero/importe";
 import { ARS } from "../../../primitivas/dinero/moneda";
@@ -62,16 +64,6 @@ export type MovimientoParaSumar = Readonly<{
   medioDePagoId: string;
   cuentaDeCobroId: string | null;
   importe: Importe;
-}>;
-
-/** El esperado de una línea (medio, cuenta) de la sesión: Σ exacta de sus movimientos, con lo que hace falta para mostrarla. */
-export type EsperadoDeLinea = Readonly<{
-  medioDePagoId: string;
-  medioTipo: TipoDeMedio;
-  medioNombre: string | null;
-  cuentaDeCobroId: string | null;
-  cuentaNombre: string | null;
-  esperado: Importe;
 }>;
 
 /** Dónde seguir una lista paginada: el último `(registrado_en, id)` visto. */
@@ -284,7 +276,7 @@ export function crearRepositorioDeMovimientos(db: Kysely<CajaDb>): RepositorioDe
     altasDe: (empresa, ids) => altasDeLosMovimientos(db, empresa, ids),
     async paraSumar(empresa, sesionId) {
       const filas = await db
-        .selectFrom("movimiento_caja")
+        .selectFrom("importe_de_sesion_por_medio")
         .select([
           "medio_de_pago_id",
           "cuenta_de_cobro_id",
@@ -300,59 +292,37 @@ export function crearRepositorioDeMovimientos(db: Kysely<CajaDb>): RepositorioDe
       }));
     },
 
-    async esperadoPorLinea(empresa, sesionId) {
-      const filas = await db
-        .selectFrom("movimiento_caja as m")
-        .innerJoin("medio_de_pago as md", (unir) =>
-          unir
-            .onRef("md.id", "=", "m.medio_de_pago_id")
-            .onRef("md.empresa_id", "=", "m.empresa_id"),
-        )
-        .leftJoin("cuenta_de_cobro as cu", (unir) =>
-          unir
-            .onRef("cu.id", "=", "m.cuenta_de_cobro_id")
-            .onRef("cu.empresa_id", "=", "m.empresa_id"),
-        )
-        .select([
-          "m.medio_de_pago_id as medio_de_pago_id",
-          "md.tipo as medio_tipo",
-          "md.nombre as medio_nombre",
-          "m.cuenta_de_cobro_id as cuenta_de_cobro_id",
-          "cu.nombre as cuenta_nombre",
-          sql<string>`sum(m.importe)::text`.as("esperado"),
-        ])
-        .where("m.empresa_id", "=", empresa)
-        .where("m.sesion_id", "=", sesionId)
-        .groupBy([
-          "m.medio_de_pago_id",
-          "md.tipo",
-          "md.nombre",
-          "m.cuenta_de_cobro_id",
-          "cu.nombre",
-        ])
-        .orderBy("m.medio_de_pago_id")
-        .orderBy("m.cuenta_de_cobro_id")
-        .execute();
-      return filas.map((fila) => ({
-        medioDePagoId: fila.medio_de_pago_id,
-        medioTipo: fila.medio_tipo,
-        medioNombre: fila.medio_nombre,
-        cuentaDeCobroId: fila.cuenta_de_cobro_id,
-        cuentaNombre: fila.cuenta_nombre,
-        esperado: importeDesdeTexto(ARS, fila.esperado),
-      }));
-    },
+    esperadoPorLinea: (empresa, sesionId) => esperadoPorLineaDeLaSesion(db, empresa, sesionId),
 
     async pagina(empresa, sesionId, despuesDe, limite) {
+      // La lista nombra el medio CORREGIDO de cada cobro (0267), para que sume lo mismo que los totales; con la caja cerrada, el de su alta. Los ids del movimiento no cambian.
       let consulta = seleccionar()
+        .leftJoinLateral(
+          (eb) =>
+            eb
+              .selectFrom("correccion_de_medio as k")
+              .select(["k.medio_despues_id", "k.cuenta_despues_id"])
+              .whereRef("k.empresa_id", "=", "m.empresa_id")
+              .whereRef("k.cobro_id", "=", "m.id")
+              .where(
+                sql<boolean>`exists (select 1 from sesion_caja s where s.id = m.sesion_id and s.empresa_id = m.empresa_id and s.estado <> 'CERRADA')
+                  and not exists (select 1 from movimiento_caja x where x.empresa_id = m.empresa_id and x.anula_a = m.id)`,
+              )
+              .orderBy("k.secuencia", "desc")
+              .limit(1)
+              .as("v"),
+          (unir) => unir.onTrue(),
+        )
         .innerJoin("medio_de_pago as md", (unir) =>
           unir
-            .onRef("md.id", "=", "m.medio_de_pago_id")
+            .on(sql<boolean>`md.id = coalesce(v.medio_despues_id, m.medio_de_pago_id)`)
             .onRef("md.empresa_id", "=", "m.empresa_id"),
         )
         .leftJoin("cuenta_de_cobro as cu", (unir) =>
           unir
-            .onRef("cu.id", "=", "m.cuenta_de_cobro_id")
+            .on(
+              sql<boolean>`cu.id = case when v.medio_despues_id is null then m.cuenta_de_cobro_id else v.cuenta_despues_id end`,
+            )
             .onRef("cu.empresa_id", "=", "m.empresa_id"),
         )
         .select([

@@ -1,4 +1,5 @@
 import type { ClaveDeTexto } from "../vocabulario/catalogo";
+import { texto } from "../vocabulario/vocabulario";
 
 /**
  * Los códigos públicos de negocio de ventas (ADR-016): lo ÚNICO que sale hacia la pantalla cuando una consulta o un caso de uso del mostrador no puede completarse por una regla del
@@ -34,6 +35,11 @@ export const CLAVES_DE_ERRORES_DE_VENTAS = {
   // Quien no puede dar cortesías lee qué permiso le falta (DEC-PAN-138), con el texto ya aprobado.
   VENTAS_SIN_PERMISO_DE_CORTESIA: "error.sin_permiso_con_nombre",
 } as const satisfies Record<string, ClaveDeTexto>;
+
+/** Los permisos que un código de la tabla puede nombrar, tal como se llaman en «Roles». */
+export const NOMBRES_DE_PERMISO_PUBLICOS: readonly string[] = [
+  texto({}, "roles.accion.cortesias.dar"),
+];
 
 /** Los marcadores que exige el texto de cada código. */
 export const PARAMETROS_DE_VENTAS = {
