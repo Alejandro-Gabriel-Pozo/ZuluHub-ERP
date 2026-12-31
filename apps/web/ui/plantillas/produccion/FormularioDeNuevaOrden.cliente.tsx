@@ -26,6 +26,8 @@ export type PropsDeFormularioDeNuevaOrden = Readonly<{
   hrefDeCancelar: string;
   /** Si el servidor deja abrir hoy: si no, el botón sale apagado. Solo una ayuda: el guard decide. */
   puedeEnviar: boolean;
+  /** Si se ofrece «Vence»: con la función de lotes apagada no se pide (DEC-STK-043). */
+  pideVencimiento: boolean;
 }>;
 
 /**
@@ -39,6 +41,7 @@ export function FormularioDeNuevaOrden({
   productos,
   hrefDeCancelar,
   puedeEnviar,
+  pideVencimiento,
 }: PropsDeFormularioDeNuevaOrden) {
   const [producto, setProducto] = useState(productos[0]?.valor ?? "");
   const [cantidad, setCantidad] = useState("");
@@ -120,18 +123,20 @@ export function FormularioDeNuevaOrden({
         }}
         regla={REGLA_DE_CANTIDAD}
       />
-      <Campo
-        dato="vencimiento-del-lote-de-orden"
-        etiqueta={textos.vence}
-        nombre="vence"
-        valor={vence}
-        alCambiar={(valor) => {
-          setAvisado(false);
-          setVence(valor);
-        }}
-        tipo="date"
-        autoComplete="off"
-      />
+      {pideVencimiento ? (
+        <Campo
+          dato="vencimiento-del-lote-de-orden"
+          etiqueta={textos.vence}
+          nombre="vence"
+          valor={vence}
+          alCambiar={(valor) => {
+            setAvisado(false);
+            setVence(valor);
+          }}
+          tipo="date"
+          autoComplete="off"
+        />
+      ) : null}
       <div className={estilos["acciones"]}>
         <a className={estilos["secundario"]} href={hrefDeCancelar}>
           {textos.cancelar}

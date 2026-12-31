@@ -42,6 +42,7 @@ const formulario = (
   accion: AccionDeFormulario = ok,
   puedeEnviar = true,
   productos: typeof PRODUCTOS | typeof CON_SALDO = PRODUCTOS,
+  pideVencimiento = true,
 ) => (
   <FormularioDeNuevaOrden
     accion={accion}
@@ -49,10 +50,26 @@ const formulario = (
     productos={productos}
     hrefDeCancelar="/catalogo/produccion"
     puedeEnviar={puedeEnviar}
+    pideVencimiento={pideVencimiento}
   />
 );
 
 describe("FormularioDeNuevaOrden", () => {
+  it("con la función de lotes apagada no pide «Vence» (DEC-STK-043) y no lo manda", async () => {
+    const accion = vi.fn(async (_previo: unknown, datos: FormData) => {
+      void datos;
+      return { error: null };
+    });
+    await render(formulario(accion, true, PRODUCTOS, false));
+    expect(page.getByLabelText("Vence").query()).toBeNull();
+    await userEvent.selectOptions(page.getByLabelText("Producto"), "p1");
+    await userEvent.fill(page.getByLabelText("Cantidad a producir"), "2");
+    await userEvent.click(page.getByRole("button", { name: TEXTOS.abrir }));
+    await vi.waitFor(() => expect(accion).toHaveBeenCalledTimes(1));
+    expect(accion.mock.calls[0]![1].has("vence")).toBe(false);
+    expect(await violacionesDeAccesibilidad()).toEqual([]);
+  });
+
   it("lleva el producto (con su unidad) y la cantidad, «Cancelar» vuelve a la lista y es accesible", async () => {
     await render(formulario());
     await expect.element(page.getByLabelText("Producto")).toBeVisible();

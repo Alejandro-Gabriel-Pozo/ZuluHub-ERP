@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { pantallaDeOperacion } from "../../../../../../../../pantallas/operacion";
 import { accionesDeProduccion } from "../../../../../../../../servidor/ofertas-de-produccion";
+import { lotesEncendidos } from "../../../../../../../../servidor/ofertas-de-stock";
 import { cargarLaOrdenParaElCierre } from "../../../../../../../../servidor/produccion";
 import { ErrorDelDetalle } from "../../../../../../../../ui/patrones/ErrorDelDetalle";
 import { FormularioDeCierreDeOrden } from "../../../../../../../../ui/plantillas/produccion/FormularioDeCierreDeOrden.cliente";
@@ -26,6 +27,7 @@ export default async function PaginaDelCierreDeLaOrden({ params }: PropsDePagina
           accion={cerrarOrdenAccion.bind(null, respuesta.dato.id, randomUUID())}
           cierre={cierre}
           puedeEnviar={(await accionesDeProduccion(contexto)).cerrar === true}
+          pideVencimiento={await lotesEncendidos(contexto)}
         />
       );
     },

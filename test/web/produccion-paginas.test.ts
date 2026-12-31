@@ -165,10 +165,14 @@ const respondeLista = (r: Respuesta<unknown>) => {
 const respondeOrden = (r: Respuesta<unknown>) => {
   mundo.orden = r;
 };
-const puede = (acciones: string[]) => {
+const puede = (acciones: string[], funcionesEncendidas: string[] = ["lotes"]) => {
   mundo.permisos = {
     ok: true,
-    valor: { acciones, modulos: { activos: ["produccion"], enSoloLectura: [] } },
+    valor: {
+      acciones,
+      funcionesEncendidas,
+      modulos: { activos: ["produccion"], enSoloLectura: [] },
+    },
   };
 };
 
@@ -360,6 +364,15 @@ describe("«Cerrar con lo real» en la ficha", () => {
 });
 
 describe("la página de «Cerrar con lo real»", () => {
+  it("con la función de lotes apagada no pide «Vence» (DEC-STK-043); con ella encendida sí, acá y en «Nueva orden»", async () => {
+    puede(["transformaciones.ver", "transformaciones.abrir", "transformaciones.cerrar"], []);
+    expect(await htmlDelCierre()).not.toContain('name="vence"');
+    expect(await htmlDeLaNueva()).not.toContain('name="vence"');
+    puede(["transformaciones.ver", "transformaciones.abrir", "transformaciones.cerrar"]);
+    expect(await htmlDelCierre()).toContain('name="vence"');
+    expect(await htmlDeLaNueva()).toContain('name="vence"');
+  });
+
   it("un solo h1, «Cerrar con lo real», con un campo por ingrediente (con lo esperado), la cantidad obtenida, el vencimiento y «Cerrar la orden»; Cancelar vuelve a la ficha", async () => {
     puede(["transformaciones.ver", "transformaciones.cerrar"]);
     const html = await htmlDelCierre();

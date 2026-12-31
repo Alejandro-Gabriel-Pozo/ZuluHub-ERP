@@ -24,11 +24,33 @@ const CIERRE = armarElCierre({
   ],
 });
 const ok: AccionDeFormulario = () => Promise.resolve({ error: null });
-const formulario = (accion: AccionDeFormulario = ok, puedeEnviar = true) => (
-  <FormularioDeCierreDeOrden accion={accion} cierre={CIERRE} puedeEnviar={puedeEnviar} />
+const formulario = (
+  accion: AccionDeFormulario = ok,
+  puedeEnviar = true,
+  pideVencimiento = true,
+) => (
+  <FormularioDeCierreDeOrden
+    accion={accion}
+    cierre={CIERRE}
+    puedeEnviar={puedeEnviar}
+    pideVencimiento={pideVencimiento}
+  />
 );
 
 describe("FormularioDeCierreDeOrden", () => {
+  it("con la función de lotes apagada no pide «Vence» (DEC-STK-043) y cierra sin mandarlo", async () => {
+    const accion = vi.fn(async (_previo: unknown, datos: FormData) => {
+      void datos;
+      return { error: null };
+    });
+    await render(formulario(accion, true, false));
+    expect(page.getByLabelText("Vence").query()).toBeNull();
+    await userEvent.click(page.getByRole("button", { name: "Cerrar la orden" }));
+    await vi.waitFor(() => expect(accion).toHaveBeenCalledTimes(1));
+    expect(accion.mock.calls[0]![1].has("vence")).toBe(false);
+    expect(await violacionesDeAccesibilidad()).toEqual([]);
+  });
+
   it("lleva un campo por ingrediente con lo esperado, la cantidad obtenida (con lo esperado), el vencimiento y «Cancelar» a la ficha; es accesible", async () => {
     await render(formulario());
     await expect.element(page.getByLabelText("Harina 000 (Kilogramo)")).toHaveValue("12");
