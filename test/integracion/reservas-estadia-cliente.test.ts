@@ -1,7 +1,6 @@
 import { randomUUID } from "node:crypto";
 import pg from "pg";
 import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
-import { REGLAS_DE_EMPRESA } from "../../src/capacidades/permisos/empresa";
 import type { Capacidad } from "../../src/modulos/reservas/publico";
 import type { Resultado } from "../../src/primitivas/resultado/resultado";
 import { crearBaseAparte, crearEntornoDePrueba } from "./entorno";
@@ -16,6 +15,7 @@ import {
   crearMundoDeReservas,
   sumarPersonaDeReservas,
   type MundoDeReservas,
+  REGLAS_CON_RESERVAS_EN_DESARROLLO,
 } from "./reservas-apoyo";
 import { nombreUnico } from "./unicos";
 import { sumarDiasCiviles } from "../../src/primitivas/tiempo/fecha-civil";
@@ -263,8 +263,8 @@ describe.skipIf(base === null)("reservas: cliente de la estadía", () => {
       parteId: parte,
     });
     expect(error(sinPermiso)).toBe("MODULO_NO_ACTIVO");
-    // El catálogo real tiene `reservas` en desarrollo: nadie opera.
-    const enDesarrollo = armarCasosDeReservas(entorno, REGLAS_DE_EMPRESA);
+    // Con `reservas` sin abrir nadie opera, aunque la empresa lo tenga activado.
+    const enDesarrollo = armarCasosDeReservas(entorno, REGLAS_CON_RESERVAS_EN_DESARROLLO);
     const rechazo = await enDesarrollo.vincularEstadiaConCliente(m.ctx(), {
       estadiaId: e.id,
       parteId: parte,
