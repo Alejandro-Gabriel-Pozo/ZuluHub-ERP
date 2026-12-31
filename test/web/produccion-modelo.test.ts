@@ -376,6 +376,7 @@ describe("armarLaOrden", () => {
   it("«Cancelar la orden» solo en una abierta y solo si el servidor deja; la hoja lleva los textos aprobados", () => {
     expect(armarLaOrden(abierta, todo).accion).toEqual({
       tipo: "CANCELAR",
+      ofrecida: true,
       boton: "Cancelar la orden",
       titulo: "Cancelar la orden 14",
       motivo: "Motivo",
@@ -384,12 +385,13 @@ describe("armarLaOrden", () => {
       explicacion: null,
       sinConexion: "No se puede enviar sin conexión.",
     });
-    expect(armarLaOrden(abierta, { cancelar: false, anular: true }).accion).toBeNull();
+    expect(armarLaOrden(abierta, { cancelar: false, anular: true }).accion?.ofrecida).toBe(false);
   });
 
   it("«Anular la orden» solo en una cerrada y solo si el servidor deja", () => {
     expect(armarLaOrden(cerrada, todo).accion).toEqual({
       tipo: "ANULAR",
+      ofrecida: true,
       boton: "Anular la orden",
       titulo: "Anular la orden 14",
       motivo: "Motivo",
@@ -399,13 +401,13 @@ describe("armarLaOrden", () => {
         "Se devuelve lo consumido y se saca lo producido. Queda el registro de la orden.",
       sinConexion: "No se puede enviar sin conexión.",
     });
-    expect(armarLaOrden(cerrada, { cancelar: true, anular: false }).accion).toBeNull();
+    expect(armarLaOrden(cerrada, { cancelar: true, anular: false }).accion?.ofrecida).toBe(false);
   });
 
   it("los botones nacen cerrados: lo que no sea exactamente `true` no los muestra", () => {
     const dudoso = { cancelar: "true", anular: 1 } as never;
-    expect(armarLaOrden(abierta, dudoso).accion).toBeNull();
-    expect(armarLaOrden(cerrada, dudoso).accion).toBeNull();
-    expect(armarLaOrden(abierta, {} as never).accion).toBeNull();
+    expect(armarLaOrden(abierta, dudoso).accion?.ofrecida).toBe(false);
+    expect(armarLaOrden(cerrada, dudoso).accion?.ofrecida).toBe(false);
+    expect(armarLaOrden(abierta, {} as never).accion?.ofrecida).toBe(false);
   });
 });
