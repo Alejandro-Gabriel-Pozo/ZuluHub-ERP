@@ -10,7 +10,20 @@ import {
 import type { CuentaDelClienteDb } from "./esquema";
 
 export type MotivoSinEfecto =
-  "SIN_TICKET" | "SIN_CARGO_A_CUENTA" | "NADA_QUE_ASIGNAR" | "NOTA_RECHAZADA" | "NOTA_DESCARTADA";
+  | "SIN_TICKET"
+  | "SIN_CARGO_A_CUENTA"
+  | "NADA_QUE_ASIGNAR"
+  | "NOTA_RECHAZADA"
+  | "NOTA_DESCARTADA"
+  /** La factura que corrige ya fue reemplazada por otra del mismo ticket: no toca la deuda de la nueva. */
+  | "FACTURA_REEMPLAZADA";
+
+export type NotaAplicadaDelTicket = Readonly<{
+  comprobanteId: string;
+  asignado: Importe;
+  asientoId: string | null;
+  excedenteAsientoId: string | null;
+}>;
 
 export type NotaAplicadaNueva = Readonly<{
   empresa: EmpresaId;
@@ -47,6 +60,11 @@ export interface RepositorioDeNotasAplicadas {
   yaMarcadas(empresa: EmpresaId, comprobanteIds: readonly string[]): Promise<ReadonlySet<string>>;
   /** Σ de lo asignado a la cuenta del cliente por las notas APLICADAS de ese ticket (cero si ninguna). */
   asignadoDelTicket(empresa: EmpresaId, ticketId: string): Promise<Importe>;
+  /** Las marcas APLICADAS del ticket, con sus asientos (en orden de aplicación). */
+  aplicadasDelTicket(
+    empresa: EmpresaId,
+    ticketId: string,
+  ): Promise<readonly NotaAplicadaDelTicket[]>;
   /** Σ de lo asignado a la cuenta del cliente por las notas APLICADAS de esa factura cargada (cero si ninguna). */
   asignadoDeLaFactura(empresa: EmpresaId, facturaId: string): Promise<Importe>;
   /** Los asientos de saldo a favor (el excedente) que dejaron las notas APLICADAS de ese ticket. */
@@ -103,6 +121,29 @@ export function crearRepositorioDeNotasAplicadas(
         .where("resultado", "=", "APLICADA")
         .executeTakeFirstOrThrow();
       return importeDesdeTexto(ARS, f.total);
+    },
+
+    async aplicadasDelTicket(empresa, ticketId) {
+      if (!esUuidCanonico(ticketId)) return [];
+      const filas = await db
+        .selectFrom("nota_de_credito_aplicada_a_cuenta")
+        .select([
+          "comprobante_id",
+          sql<string>`asignado::text`.as("asignado"),
+          "asiento_id",
+          "excedente_asiento_id",
+        ])
+        .where("empresa_id", "=", empresa)
+        .where("ticket_id", "=", ticketId)
+        .where("resultado", "=", "APLICADA")
+        .orderBy("id")
+        .execute();
+      return filas.map((f) => ({
+        comprobanteId: f.comprobante_id,
+        asignado: importeDesdeTexto(ARS, f.asignado),
+        asientoId: f.asiento_id,
+        excedenteAsientoId: f.excedente_asiento_id,
+      }));
     },
 
     async asignadoDeLaFactura(empresa, facturaId) {
