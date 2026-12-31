@@ -15,15 +15,14 @@ export async function verificarLaPaginaDeRechazo(pagina: Page): Promise<void> {
   ] as const) {
     await pagina.setViewportSize({ width: ancho, height: 800 });
     // El tamaño de letra se pone por CSSOM: la política no admite un atributo `style` escrito.
-    await pagina.evaluate((v) => document.documentElement.style.setProperty("font-size", v), letra);
-    const medidas = await pagina.evaluate(() => ({
-      contenido: document.documentElement.scrollWidth,
-      volver: document.querySelector("main a")?.getBoundingClientRect().height ?? 0,
-    }));
+    await pagina.evaluate(`document.documentElement.style.fontSize = "${letra}"`);
+    const medidas = await pagina.evaluate<{ contenido: number; volver: number }>(
+      `({ contenido: document.documentElement.scrollWidth, volver: document.querySelector("main a").getBoundingClientRect().height })`,
+    );
     expect(medidas.contenido).toBeLessThanOrEqual(ancho);
     expect(medidas.volver).toBeGreaterThanOrEqual(48);
     expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
   }
-  await pagina.evaluate(() => document.documentElement.style.removeProperty("font-size"));
+  await pagina.evaluate(`document.documentElement.style.fontSize = ""`);
   await pagina.setViewportSize(original);
 }
