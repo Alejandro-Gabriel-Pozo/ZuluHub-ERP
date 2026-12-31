@@ -9,6 +9,9 @@
 --  * RLS activa y FORZADA; nadie recibe UPDATE, DELETE ni TRUNCATE. Ninguna función SECURITY DEFINER; `search_path` fijo.
 --  * Reversión: `migraciones/reversiones/0315_revertir_deshacer_de_estadia.sql`. FRENA (55000) si hay registros.
 
+-- Primera sentencia: la estadía se toma antes de cambiarle los disparadores y colgarle la tabla nueva, para no cruzarse con el tráfico.
+LOCK TABLE public.estadia IN ACCESS EXCLUSIVE MODE;
+
 DO $$
 BEGIN
   IF to_regclass('public.estadia') IS NULL OR to_regclass('public.folio') IS NULL OR to_regclass('public.resolucion_de_sena') IS NULL
