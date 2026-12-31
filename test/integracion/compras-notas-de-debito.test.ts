@@ -542,7 +542,7 @@ describe.skipIf(base === null)("compras: notas de débito del proveedor", () => 
         fechaDePago: "2026-10-11",
         medios: [{ medio: "TRANSFERENCIA", importe: "500.00" }],
         imputaciones: [{ comprobanteId: nota, importe: "500.00" }],
-      } as never),
+      }),
     );
     expect(await saldo(m)).toBe("1210.00");
     valorDe(await anularND(m, nota));
