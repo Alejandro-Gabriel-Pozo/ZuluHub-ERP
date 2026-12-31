@@ -344,6 +344,16 @@ export const TEXTOS_DE_CAJA = {
     usos: USOS_DE_LA_SALIDA,
     fuente: { decision: "DEC-CAJ-119" },
   },
+  "caja.salida.cuenta_no_activa": {
+    porDefecto: "Esa cuenta de cobro ya no está activa. Elegí otra.",
+    usos: USOS_DE_LA_SALIDA,
+    fuente: { decision: "DEC-CAJ-183" },
+  },
+  "caja.salida.cuenta_no_activa_sin_otra": {
+    porDefecto: "Esa cuenta de cobro ya no está activa. Elegí el medio de nuevo.",
+    usos: USOS_DE_LA_SALIDA,
+    fuente: { decision: "DEC-CAJ-183" },
+  },
   "caja.salida.medio_no_activo": {
     porDefecto: "Ese medio de pago ya no está activo. Elegí otro.",
     usos: USOS_DE_LA_SALIDA,

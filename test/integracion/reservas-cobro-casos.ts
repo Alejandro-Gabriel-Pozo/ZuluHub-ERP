@@ -248,7 +248,9 @@ export function casosDelCobroDeEstadia(): void {
       const fichas = () =>
         m.contar("select count(*) as n from parte where empresa_id = $1", [e.empresa]);
       const cliente = async (estadiaId: string) => (await cuenta(estadiaId)).estadia.parteId;
-      const rechazada = await estadia("200", { conFicha: false });
+      // Cada huésped con su nombre: con uno repetido el cobro avisa la ficha parecida (su propia prueba).
+      const sinCliente = () => estadia("200", { conFicha: false, titular: nombreUnico("Huésped") });
+      const rechazada = await sinCliente();
       const antes = await fichas();
       expect(await sinEscribir(() => fallo(cobrar(rechazada, "500.00")))).toBe(
         "COBRO_SUPERA_EL_SALDO",
@@ -256,7 +258,7 @@ export function casosDelCobroDeEstadia(): void {
       expect(await fichas()).toBe(antes);
       expect(await cliente(rechazada)).toBeNull();
 
-      const id = await estadia("200", { conFicha: false });
+      const id = await sinCliente();
       const clave = randomUUID();
       const dos = await Promise.all([
         cobrar(id, "50.00", { id: clave }),
@@ -267,7 +269,7 @@ export function casosDelCobroDeEstadia(): void {
       expect(await cliente(id)).not.toBeNull();
 
       // Dos cobros distintos a la vez sobre la misma estadía: también una sola ficha.
-      const otraSinFicha = await estadia("200", { conFicha: false });
+      const otraSinFicha = await sinCliente();
       const juntos = await Promise.all([
         cobrar(otraSinFicha, "10.00"),
         cobrar(otraSinFicha, "20.00"),
@@ -282,6 +284,7 @@ export function casosDelCobroDeEstadia(): void {
       dni?: string,
       titulares: readonly Readonly<{ titular: string; documentoNumero?: string }>[] = [],
     ): Promise<readonly string[]> => {
+      const titular = nombreUnico("Huésped");
       const habitaciones = [];
       for (let i = 0; i < cuantas; i += 1) {
         const suyo = titulares[i];
@@ -290,7 +293,7 @@ export function casosDelCobroDeEstadia(): void {
           habitacionId: await h.habitacion(e.gerente, e.sucursal),
           entrada: FECHA_DE_NEGOCIO,
           salida: "2026-11-11",
-          titular: suyo?.titular ?? "Ana Pérez",
+          titular: suyo?.titular ?? titular,
           adultos: 2,
           menores: 0,
           ...((suyo?.documentoNumero ?? dni) === undefined
@@ -338,7 +341,7 @@ export function casosDelCobroDeEstadia(): void {
           { titular: "Maria Dos", documentoNumero: "30555002" },
         ],
       ],
-      ["sin documento y otro nombre", [{ titular: "Juan Uno" }, { titular: "Maria Dos" }]],
+      ["sin documento y otro nombre", [{ titular: "Juan Solo" }, { titular: "Maria Sola" }]],
     ])(
       "habitaciones de dos personas %s: cada cobro arma la ficha de la suya, también a la vez",
       async (_nombre, titulares) => {
