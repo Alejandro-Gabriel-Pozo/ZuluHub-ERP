@@ -43,6 +43,8 @@ import { useEnvioDeLaEmision, type EmitirLaFactura } from "./useEnvioDeLaEmision
 export type PedidoDeFacturaDeSena = Readonly<{
   estadiaId: string;
   cobroId: string;
+  /** Si viene, se factura lo retenido de esa seña. */
+  resolucionId?: string;
   puntoDeVentaId: string;
   receptor: PedidoDeEmision["receptor"];
   condicionDeVenta: readonly string[];
@@ -53,6 +55,7 @@ export type PedidoDeFacturaDeSena = Readonly<{
 export type PropsDePantallaDeFacturarSena = Readonly<{
   estadiaId: string;
   cobroId: string;
+  resolucionId?: string;
   sena: SenaParaFacturar;
   discriminaIva: boolean;
   puntosDeVenta: readonly PuntoParaEmitir[];
@@ -73,6 +76,7 @@ const irAPorDefecto = (ruta: string): void => {
 export function PantallaDeFacturarSena({
   estadiaId,
   cobroId,
+  resolucionId,
   sena,
   discriminaIva,
   puntosDeVenta,
@@ -190,6 +194,7 @@ export function PantallaDeFacturarSena({
     emitirFactura({
       estadiaId,
       cobroId,
+      ...(resolucionId === undefined ? {} : { resolucionId }),
       puntoDeVentaId: elegido.id,
       receptor: receptorDe(clienteElegido),
       condicionDeVenta: condicionDeVentaDelPedido(condicionDeVenta),

@@ -345,6 +345,22 @@ export type ReservasDb = EsquemaDeFacturaT &
       hecha_en: Date;
       creado_en: Generated<Date>;
     };
+    factura_de_retencion: {
+      id: Generated<string>;
+      empresa_id: string;
+      sucursal_id: string;
+      estadia_id: string;
+      cobro_id: string;
+      resolucion_id: string;
+      comprobante_id: string;
+      alicuota: string | null;
+      /** La fija la base. */
+      vuelta: Generated<number>;
+      huella: string;
+      hecha_por: string;
+      hecha_en: Date;
+      creado_en: Generated<Date>;
+    };
     sena_descontada: {
       empresa_id: string;
       facturacion_id: string;

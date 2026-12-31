@@ -4,6 +4,7 @@ import { ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import type { ErrorDePersistencia } from "../../../puertos/transacciones";
 import type { EstadoDeSesion } from "../estados";
 import { exigirPermisoDeConsulta, sesionParaMirar, type ErrorDeConsultaDeSesion } from "./comun";
+import { visibilidadDelEsperado } from "../persistencia/lectura-del-conteo-ciego";
 import type { DependenciasDeConsultasDeCaja } from "./contrato";
 import { DECLARACIONES_DE_CONSULTAS } from "./declaraciones";
 import type { LineaEsperadaDeSesion } from "./resumen-de-sesion";
@@ -21,6 +22,9 @@ export type CierrePreparado = Readonly<{
   estado: EstadoDeSesion;
   /** Las líneas que tiene que cubrir el cierre: el efectivo (siempre) y cada medio con cuenta que tuvo movimientos. */
   lineas: readonly LineaParaCerrar[];
+  conteoCiego: boolean;
+  /** Cuántos conteos se confirmaron en el cierre en curso (conteo ciego). */
+  declaraciones: number;
 }>;
 
 export type ErrorAlPrepararCierre = ErrorDeConsultaDeSesion | ErrorDePersistencia;
@@ -47,7 +51,14 @@ export function armarPrepararCierre({ transacciones, reglas }: DependenciasDeCon
         const sesion = await sesionParaMirar(tx, contexto, entrada.sesionId);
         if (!sesion.ok) return sesion;
         const lineas = await tx.movimientos.esperadoPorLinea(contexto.empresaId, sesion.valor.id);
+        const { conteoCiego, declaraciones, verEsperado } = await visibilidadDelEsperado(
+          tx,
+          contexto.empresaId,
+          sesion.valor,
+        );
         return ok({
+          conteoCiego,
+          declaraciones,
           sesionId: sesion.valor.id,
           estado: sesion.valor.estado,
           lineas: lineas.map((l) => ({
@@ -56,7 +67,7 @@ export function armarPrepararCierre({ transacciones, reglas }: DependenciasDeCon
             medioNombre: l.medioNombre,
             cuentaDeCobroId: l.cuentaDeCobroId,
             cuentaNombre: l.cuentaNombre,
-            esperado: importeAJson(l.esperado),
+            esperado: verEsperado ? importeAJson(l.esperado) : null,
             contarConBilletes: l.medioTipo === "EFECTIVO",
           })),
         });

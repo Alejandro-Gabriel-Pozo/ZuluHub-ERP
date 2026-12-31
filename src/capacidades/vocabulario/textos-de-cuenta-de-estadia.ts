@@ -75,6 +75,12 @@ export const TEXTOS_DE_CUENTA_DE_ESTADIA = {
     }),
     largoMaximo: 120,
   },
+  "reservas.error.penalidad_facturada": {
+    porDefecto:
+      "La penalidad ya está facturada: antes va la nota de crédito de esa factura, o pedísela a quien pueda emitir comprobantes.",
+    largoMaximo: 160,
+    fuente: { decision: "DEC-RES-158" },
+  },
   // DEC-PAN-138: qué pasa, qué se puede hacer y quién lo resuelve (DEC-RES-155).
   "reservas.error.senas_apagadas": {
     // El permiso se puede dar a cualquier rol: se lo nombra como figura en «Roles», sin repetir el nombre.

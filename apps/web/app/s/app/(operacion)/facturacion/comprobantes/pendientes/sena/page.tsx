@@ -19,7 +19,7 @@ export const maxDuration = 90;
 
 const unico = (v: string | string[] | undefined): string => (typeof v === "string" ? v : "");
 
-// `/facturacion/comprobantes/pendientes/sena?estadia=<id>&cobro=<id>`: emitir la factura de una seña cobrada. Pide «Emitir comprobantes»: lo vuelve a decidir el servidor en cada paso.
+// `/facturacion/comprobantes/pendientes/sena?estadia=<id>&cobro=<id>[&retencion=<id>]`: emitir la factura de una seña cobrada o, con `retencion`, la de lo retenido. Pide «Emitir comprobantes»: lo vuelve a decidir el servidor en cada paso.
 export default async function PaginaDeFacturarLaSena({
   searchParams,
 }: {
@@ -31,9 +31,11 @@ export default async function PaginaDeFacturarLaSena({
     async ({ contexto }) => {
       const sucursal = await sucursalDeTrabajo(contexto);
       if (!sucursal.ok) return <ErrorDelDetalle error={sucursal.error} />;
+      const retencion = unico(consulta["retencion"]);
       const sena = await cargarLaSenaAFacturar(contexto, {
         estadiaId: unico(consulta["estadia"]),
         cobroId: unico(consulta["cobro"]),
+        ...(retencion === "" ? {} : { resolucionId: retencion }),
       });
       if (!sena.ok) return <ErrorDelDetalle error={sena.error} />;
       if (sena.dato.estado === "FACTURADA") redirect(direccionDelDetalle(sena.dato.comprobanteId));
@@ -46,6 +48,7 @@ export default async function PaginaDeFacturarLaSena({
         <PantallaDeFacturarSena
           estadiaId={unico(consulta["estadia"])}
           cobroId={unico(consulta["cobro"])}
+          {...(retencion === "" ? {} : { resolucionId: retencion })}
           sena={sena.dato}
           discriminaIva={discrimina.dato.discriminaIva}
           puntosDeVenta={puntos.dato.items}

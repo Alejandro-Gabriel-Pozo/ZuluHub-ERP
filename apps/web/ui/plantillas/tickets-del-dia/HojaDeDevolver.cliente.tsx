@@ -12,7 +12,7 @@ import { AvisoDeEnvio } from "../../patrones/AvisoDeEnvio";
 import { ErrorDeRespuesta } from "../../patrones/ErrorDeRespuesta";
 import { formatearImporte } from "../../patrones/formato-fiscal";
 import { Superposicion } from "../../patrones/Superposicion";
-import { CODIGO_DE_AVISO_DE_EFECTIVO, useAvisoDeEfectivoNegativo } from "../caja/efectivo-negativo";
+import { esAvisoDeEfectivo, useAvisoDeEfectivoNegativo } from "../caja/efectivo-negativo";
 import estilosDeCobrar from "../cobrar/Cobrar.module.css";
 import { type TextosDeCobrar } from "../cobrar/textos-de-cobrar";
 import { useEnvioDelPedido } from "../cobrar/useEnvioDelPedido.cliente";
@@ -89,7 +89,7 @@ export function HojaDeDevolver({
     if (rechazo === null || rechazoAvisado.current === rechazo) return;
     rechazoAvisado.current = rechazo;
     // El aviso de la caja en negativo no cambió nada en el servidor: no hay qué releer.
-    if (rechazo.codigo !== CODIGO_DE_AVISO_DE_EFECTIVO) alRechazado?.();
+    if (!esAvisoDeEfectivo(rechazo.codigo)) alRechazado?.();
   }, [rechazo, alRechazado]);
 
   // ¿Sale plata en mano? Algún importe escrito en un medio en efectivo, de los del cobro o de los sumados.

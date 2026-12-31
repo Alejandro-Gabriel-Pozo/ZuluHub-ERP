@@ -1,4 +1,6 @@
 import "server-only";
+import { ACCIONES_DE_LA_FICHA_DE_COMPRA } from "../../../src/modulos/compras/publico";
+import { avisoDelPermisoQueFalta } from "./aviso-del-permiso-que-falta";
 import { errorDeCodigo, type Respuesta } from "../../../src/capacidades/experiencia/respuesta";
 import type { ClaveAccion } from "../../../src/capacidades/modulos/catalogo";
 import {
@@ -52,6 +54,11 @@ export async function accionesDeLasNotas(contexto: ContextoOperativo): Promise<A
     registrarDebito: puede("notas_de_debito_de_proveedor.registrar"),
     anularCredito: puede("notas_de_credito_de_proveedor.anular"),
     anularDebito: puede("notas_de_debito_de_proveedor.anular"),
+    // El pago se anula en la ficha de la compra: hace falta abrirla y anular.
+    faltaParaElPago: avisoDelPermisoQueFalta(permisos.acciones, [
+      ...ACCIONES_DE_LA_FICHA_DE_COMPRA,
+      "comprobantes_de_proveedor.anular_pago",
+    ]),
   };
 }
 

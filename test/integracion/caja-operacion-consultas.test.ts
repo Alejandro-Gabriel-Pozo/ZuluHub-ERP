@@ -290,8 +290,8 @@ describe.skipIf(base === null)("operación de caja: consultas y aislamiento entr
         conformeGeneral: true,
         observacion: "No sé de dónde sale",
       });
-      expect(cierre.ok && cierre.valor.arqueo.map((l) => l.esperado.monto).sort()).toEqual(
-        preparado.valor.lineas.map((l) => l.esperado.monto).sort(),
+      expect(cierre.ok && cierre.valor.arqueo.map((l) => l.esperado?.monto).sort()).toEqual(
+        preparado.valor.lineas.map((l) => l.esperado?.monto).sort(),
       );
     });
 

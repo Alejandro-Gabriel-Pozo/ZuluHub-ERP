@@ -29,7 +29,8 @@ export type CodigoDeEgresoDeCaja =
 export type AvisoDeCajaBajoCero = Readonly<{
   codigo: "CONTROL_REQUIERE_CONFIRMACION";
   control: string;
-  parametros: Readonly<{ saldo: string }>;
+  /** Sin importe con el conteo ciego de la caja. */
+  parametros?: Readonly<{ saldo: string }>;
 }>;
 
 /**

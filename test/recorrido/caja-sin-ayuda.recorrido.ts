@@ -437,4 +437,63 @@ describe.skipIf(base === null)("recorrido: la caja lista sin ayuda", () => {
     await expect.poll(enCierre, { timeout: 30_000 }).toBe(0);
     pantallaLimpia();
   });
+
+  it("9. conteo ciego: sin lo esperado hasta «Confirmar conteo» (un doble toque deja un solo conteo) y se cierra lo confirmado (DEC-AUD-017)", async () => {
+    // El interruptor lo cambiará la pantalla de configuración (otro tramo): acá lo pone el dueño de la base.
+    const c = mundo.mundo.dueno;
+    await c.query("begin");
+    try {
+      await c.query("set local session_replication_role = replica");
+      await c.query(
+        "insert into interruptor_de_empresa (empresa_id, clave, numero, encendido, cambiado_por) select empresa_id, 'conteo_ciego', 1, true, persona_id from membresia where empresa_id = $1 limit 1",
+        [mundo.empresa],
+      );
+      await c.query("commit");
+    } catch (error) {
+      await c.query("rollback");
+      throw error;
+    }
+    const declarados = () =>
+      contar("auditoria_empresa", "and accion = 'SESION_CAJA_CONTEO_DECLARADO'");
+    const cerradas = () => contar("sesion_caja", "and estado = 'CERRADA'");
+    const antes = await cerradas();
+
+    await ir("/caja");
+    await pagina.getByRole("button", { name: "Cerrar caja" }).first().click();
+    await pagina.getByRole("heading", { name: "Contar" }).waitFor();
+    expect(await principal().innerText()).not.toMatch(/Esperado|Diferencia/);
+    await pagina.getByLabel("$ 1.000", { exact: true }).fill("1");
+    for (const contado of await pagina.getByLabel("Contado").all()) await contado.fill("0");
+    await sinViolacionesDeAxe();
+    // En el celular los botones se corren al aparecer lo esperado: el segundo toque, en el mismo lugar, no puede cancelar el cierre (390 y 360 de ancho).
+    for (const [vez, ancho] of [390, 360].entries()) {
+      await pagina.setViewportSize({ width: ancho, height: 844 });
+      if (vez > 0) await pagina.getByRole("button", { name: "Volver a contar" }).click();
+      const confirmar = pagina.getByRole("button", { name: "Confirmar conteo" });
+      await confirmar.scrollIntoViewIfNeeded();
+      const caja = await confirmar.boundingBox();
+      if (caja === null) throw new Error("no se ve «Confirmar conteo»");
+      const [x, y] = [caja.x + caja.width / 2, caja.y + caja.height / 2];
+      await pagina.mouse.click(x, y);
+      await pagina.waitForTimeout(150);
+      await pagina.mouse.click(x, y);
+      await pagina.getByRole("button", { name: "Volver a contar" }).waitFor({ timeout: 30_000 });
+      await pagina.waitForTimeout(700);
+      await pagina.mouse.click(x, y);
+      await pagina.waitForLoadState("networkidle");
+      await pagina.getByText("Esperado").first().waitFor();
+      expect(await contar("sesion_caja", "and estado = 'EN_CIERRE'")).toBe(1);
+      expect(await declarados()).toBe(vez + 1);
+      expect(await cerradas()).toBe(antes);
+    }
+    await pagina.setViewportSize({ width: 1280, height: 720 });
+
+    // Pasada la espera que descarta el doble toque.
+    await pagina.waitForTimeout(700);
+    const sinExplicacion = pagina.getByRole("button", { name: "No sé de dónde sale" });
+    if (await sinExplicacion.isVisible()) await sinExplicacion.click();
+    await pagina.getByRole("button", { name: "Cerrar caja", exact: true }).click();
+    await expect.poll(cerradas, { timeout: 30_000 }).toBe(antes + 1);
+    pantallaLimpia();
+  });
 });
