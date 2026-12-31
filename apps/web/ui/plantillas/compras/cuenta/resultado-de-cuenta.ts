@@ -1,4 +1,4 @@
-import type { ErrorPublico } from "../../../../../../src/capacidades/experiencia/respuesta";
+import type { RechazoDeAnular } from "../pago/devolucion";
 
 /**
  * Lo que devuelven las acciones de la cuenta del proveedor (Compras CP-2c-1: pagar a cuenta, registrar anticipo, anular un pago o una retención) a su pantalla, con la forma que lee `useActionState`. Ninguna acción redirige (un `redirect`
@@ -6,8 +6,6 @@ import type { ErrorPublico } from "../../../../../../src/capacidades/experiencia
  * interfaz porque lo leen componentes de cliente; el servidor lo importa de acá (una regla, un lugar).
  */
 export type ResultadoDeCuenta =
-  | Readonly<{ estado: "INICIAL" }>
-  | Readonly<{ estado: "HECHO"; ruta: string }>
-  | Readonly<{ estado: "ERROR"; error: ErrorPublico }>;
+  Readonly<{ estado: "INICIAL" }> | Readonly<{ estado: "HECHO"; ruta: string }> | RechazoDeAnular;
 
 export const CUENTA_INICIAL: ResultadoDeCuenta = { estado: "INICIAL" };

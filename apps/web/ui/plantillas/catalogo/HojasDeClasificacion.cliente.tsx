@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { ErrorPublico, Respuesta } from "../../../../../src/capacidades/experiencia/respuesta";
 import { texto } from "../../../../../src/capacidades/vocabulario/vocabulario";
 import { Boton } from "../../componentes/Boton.cliente";
@@ -9,6 +9,7 @@ import { Campo } from "../../componentes/Campo";
 import { Selector } from "../../componentes/Selector";
 import { ErrorDelDetalle } from "../../patrones/ErrorDelDetalle";
 import { Superposicion } from "../../patrones/Superposicion";
+import { useEsperaTrasElAviso } from "../../patrones/useEsperaTrasElAviso";
 import type { EnvioConClave } from "../../patrones/useEnvioConClave";
 import { Pila } from "../../primitivas/Pila";
 import { Texto } from "../../primitivas/Texto";
@@ -219,6 +220,15 @@ export function HojaDeAcciones({
 }: PropsDeHojaDeAcciones) {
   const { envio, enviarCon } = useEnvioFijado<object, unknown>(alternar);
   useAlTerminar(envio, alCerrar);
+  // El motivo va debajo de los botones para no correrlos; y recién aparecido, un toque repetido no cuenta (decisión 171).
+  const recienRechazado = useEsperaTrasElAviso(
+    envio.estado.tipo === "rechazado" ? envio.estado.rechazo : null,
+  );
+  // Debajo de los botones puede quedar fuera de la pantalla (letra grande, celular): el foco lo trae a la vista, como en las ventanas de reservas.
+  const aviso = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (envio.estado.tipo === "rechazado") aviso.current?.focus();
+  }, [envio.estado]);
   return (
     <Superposicion
       abierta
@@ -236,8 +246,14 @@ export function HojaDeAcciones({
           )}
           {nodo.caminoDelPadre === "" ? null : <Texto como="span">{nodo.caminoDelPadre}</Texto>}
         </div>
-        <Resultado envio={envio} />
-        <div className={estilos["acciones"]}>
+        <div
+          className={estilos["acciones"]}
+          onClickCapture={(evento) => {
+            if (!recienRechazado()) return;
+            evento.preventDefault();
+            evento.stopPropagation();
+          }}
+        >
           <Boton variante="secundaria" deshabilitado={!nodo.admiteHijos} alTocar={alCrear}>
             {texto({}, "catalogo.clasificacion.crear")}
           </Boton>
@@ -263,6 +279,9 @@ export function HojaDeAcciones({
           <Boton variante="secundaria" deshabilitado={envio.enCurso} alTocar={alCerrar}>
             {texto({}, "catalogo.accion.cancelar")}
           </Boton>
+        </div>
+        <div ref={aviso} tabIndex={-1}>
+          <Resultado envio={envio} />
         </div>
       </Pila>
     </Superposicion>

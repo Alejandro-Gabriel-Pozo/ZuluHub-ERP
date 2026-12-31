@@ -102,6 +102,7 @@ const ORIGENES_DE_SERVICIO: ReadonlySet<string> = new Set([
   "REEMISION_DE_ESTADIA",
   "SENA_DE_ESTADIA",
   "REEMISION_DE_SENA_DE_ESTADIA",
+  "RETENCION_DE_SENA",
 ]);
 
 /** Errores propios de esta puerta; el resto son los de emitir (`ErrorPropioAlEmitir`), el guard y la empresa que no opera. */

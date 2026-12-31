@@ -18,6 +18,11 @@ const RECUPERAR = ["comprobantes_de_proveedor.pagar"] as const;
 const REINTEGRO = "src/modulos/compras/dominio/reintegro-de-proveedor.ts";
 const HOJA_DE_RECUPERAR = "apps/web/ui/plantillas/compras/cuenta/HojaDeRecuperarSaldo.cliente.tsx";
 
+const DEVOLUCION = "src/modulos/compras/casos-de-uso/devolver-el-efectivo.ts";
+const ELECCION_DE_DEVOLUCION =
+  "apps/web/ui/plantillas/compras/pago/useDevolucionEnCaja.cliente.tsx";
+const ANULAR_PAGO = ["comprobantes_de_proveedor.anular_pago"] as const;
+
 export const DATOS_DE_COMPRAS_SALDOS = {
   "direccion-del-ajuste-de-saldo": {
     // Dos opciones cerradas: «Debemos más» (suma a lo que se debe) o «Debemos menos»; la lista vive en el dominio y el servidor rechaza cualquier otra.
@@ -99,6 +104,18 @@ export const DATOS_DE_COMPRAS_SALDOS = {
     ],
     consumidores: [HOJA_DE_RECUPERAR],
     ponerPor: RECUPERAR,
+    requiere: REQUIERE_COMPRAS,
+  },
+  "caja-donde-entra-la-anulacion": {
+    // Que la caja exista, esté abierta, sea de la sucursal del efectivo que salió y esté en el alcance de quien anula lo decide el servidor (el ingreso de Caja).
+    ficha: DEVOLUCION,
+    propositos: [
+      DE_LA_CUENTA(
+        "Caja abierta donde entra el efectivo al anular un pago cuya caja ya cerró (solo en ese caso, y obligatoria).",
+      ),
+    ],
+    consumidores: [ELECCION_DE_DEVOLUCION],
+    ponerPor: ANULAR_PAGO,
     requiere: REQUIERE_COMPRAS,
   },
   "caja-del-reintegro-de-proveedor": {

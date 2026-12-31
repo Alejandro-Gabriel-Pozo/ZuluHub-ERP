@@ -4,6 +4,7 @@ import { afterAll, beforeAll, describe, expect, inject, it } from "vitest";
 import { PREFIJO_DE_NAVEGADOR } from "../../src/capacidades/autenticacion/host-de-autenticacion";
 import { crearCasosDeUsoDeCaja } from "../../src/modulos/caja/publico";
 import { empresaId, personaId, sucursalId } from "../../src/primitivas/identificadores/marca";
+import { conteoDe } from "../integracion/caja-cierre-del-dia-apoyo";
 import { productoDeBase } from "../integracion/catalogo-apoyo";
 import {
   claveDeCompra,
@@ -111,6 +112,28 @@ describe.skipIf(base === null)(
         throw error;
       }
       return { recepcionId, comprobanteId };
+    };
+
+    const contextoDeCaja = () => ({
+      ...comoEmpresa(empresaId(mundo.empresa), personaId(persona), mundo.mundo.marcaA),
+      ahora: ahoraDeLaCorrida(),
+    });
+    /** Los casos de uso de caja reales, para preparar el estado de la caja. */
+    const conLaCaja = async (
+      hacer: (
+        caja: ReturnType<typeof crearCasosDeUsoDeCaja>,
+        contextoDe: typeof contextoDeCaja,
+      ) => Promise<void>,
+    ) => {
+      const entorno = crearEntornoDePrueba(mundo.mundo.propia.base, 4);
+      try {
+        await hacer(
+          crearCasosDeUsoDeCaja({ transacciones: entorno, reglas: REGLAS_DE_PRUEBA }),
+          contextoDeCaja,
+        );
+      } finally {
+        await entorno.cerrar();
+      }
     };
 
     beforeAll(async () => {
@@ -287,6 +310,120 @@ describe.skipIf(base === null)(
       ).toBe(1);
       expect(await auditorias("PAGO_ANULADO")).toBe(anuladasAntes + 1);
       expect(await saldoDeLaCaja()).toBe(antes);
+      expect(vigilante.tomar()).toEqual([]);
+    });
+
+    it("con la caja de ese pago ya cerrada (A-116): la hoja conserva el motivo, sin cajas abiertas dice dónde abrir; con una abierta se elige y dos toques = UNA anulación y UN ingreso", async () => {
+      const { recepcionId, comprobanteId } = await compraConFactura();
+      await ir(`/compras/${recepcionId}/pago`);
+      await pagina.getByLabel("Medio").selectOption("EFECTIVO");
+      await pagina.getByLabel("Caja").selectOption({ label: "Caja del recorrido" });
+      await pagina.getByLabel("Motivo").fill("Pago al contado");
+      await pagina.getByRole("button", { name: "Declarar pago" }).click();
+      await pagina.waitForURL(`**/compras/${recepcionId}`);
+      // La sesión de ese pago se cierra y, después, se abre otra (por los casos de uso de caja).
+      const esperado = Number(await saldoDeLaCaja());
+      await conLaCaja(async (caja, contextoDe) => {
+        valorDe(
+          await caja.cerrarSesion(contextoDe(), {
+            sesionId,
+            conteo: conteoDe((5000 + esperado).toFixed(2)),
+            otros: [],
+            conformeGeneral: false,
+            observacion: "Cierre del recorrido",
+          }),
+        );
+      });
+      await ir(`/compras/${recepcionId}`);
+      const abrirLaHoja = () =>
+        pagina
+          .locator("section")
+          .filter({ hasText: /Efectivo · \d{2}\/\d{2}\/\d{4}/ })
+          .getByRole("button", { name: "Anular" })
+          .click();
+      await abrirLaHoja();
+      const hoja = pagina.getByRole("dialog");
+      await hoja.getByLabel("Motivo").fill("Se pagó mal");
+      await hoja.getByRole("button", { name: "Anular" }).click();
+      await hoja.getByText(/La caja de ese pago ya cerró\. Abrí una caja en /).waitFor();
+      expect(await hoja.getByLabel("Motivo").inputValue()).toBe("Se pagó mal");
+      let nueva = "";
+      await conLaCaja(async (caja, contextoDe) => {
+        nueva = valorDe(
+          await caja.abrirSesion(contextoDe(), {
+            claveDeIdempotencia: `clave-${randomUUID()}`,
+            sucursalId: sucursalId(sucursal),
+            cajaId,
+            fondoInicial: { moneda: "ARS", monto: "100.00" },
+          }),
+        ).sesionId;
+      });
+      await hoja.getByRole("button", { name: "Anular" }).click();
+      await hoja.getByText(/entran los \$\s?1\.210,00 en efectivo/).waitFor();
+      expect(await hoja.getByRole("button", { name: "Anular" }).isDisabled()).toBe(true);
+      await hoja
+        .getByLabel("Caja donde entra la plata")
+        .selectOption({ label: "Caja del recorrido" });
+      expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+      // La caja elegida se cierra antes de tocar «Anular»: no anula, lo dice sin hablar de pagar y conserva el motivo.
+      await conLaCaja(async (caja, contextoDe) => {
+        valorDe(
+          await caja.cerrarSesion(contextoDe(), {
+            sesionId: nueva,
+            conteo: conteoDe("100.00"),
+            otros: [],
+            conformeGeneral: false,
+            observacion: null,
+          }),
+        );
+      });
+      await hoja.getByRole("button", { name: "Anular" }).click();
+      await hoja.getByText(/La caja de ese pago ya cerró\. Abrí una caja en /).waitFor();
+      expect(await hoja.getByText(/pag(á|ar) (por otro medio|en efectivo)/i).count()).toBe(0);
+      expect(await hoja.getByLabel("Motivo").inputValue()).toBe("Se pagó mal");
+      await conLaCaja(async (caja, contextoDe) => {
+        nueva = valorDe(
+          await caja.abrirSesion(contextoDe(), {
+            claveDeIdempotencia: `clave-${randomUUID()}`,
+            sucursalId: sucursalId(sucursal),
+            cajaId,
+            fondoInicial: { moneda: "ARS", monto: "100.00" },
+          }),
+        ).sesionId;
+      });
+      await hoja.getByRole("button", { name: "Anular" }).click();
+      await hoja
+        .getByLabel("Caja donde entra la plata")
+        .selectOption({ label: "Caja del recorrido" });
+      const tamano = pagina.viewportSize();
+      for (const [ancho, letra] of [
+        [390, "16px"],
+        [360, "16px"],
+        [360, "28px"],
+      ] as const) {
+        await pagina.setViewportSize({ width: ancho, height: 800 });
+        const sobra = await pagina.evaluate<number>(`(() => {
+          document.documentElement.style.fontSize = "${letra}";
+          return document.documentElement.scrollWidth - window.innerWidth;
+        })()`);
+        expect(sobra, `${String(ancho)} ${letra}`).toBeLessThanOrEqual(0);
+      }
+      await pagina.evaluate(`document.documentElement.style.fontSize = ""`);
+      if (tamano !== null) await pagina.setViewportSize(tamano);
+      await hoja.getByRole("button", { name: "Anular" }).dblclick();
+      await pagina.getByRole("link", { name: "Declarar pago" }).waitFor();
+      expect(
+        await contar(
+          "select count(*)::text as n from pago_de_comprobante where comprobante_id = $1 and estado = 'ANULADO'",
+          [comprobanteId],
+        ),
+      ).toBe(1);
+      expect(
+        await contar(
+          "select count(*)::text as n from movimiento_caja where sesion_id = $1 and clase = 'INGRESO_MANUAL'",
+          [nueva],
+        ),
+      ).toBe(1);
       expect(vigilante.tomar()).toEqual([]);
     });
 
