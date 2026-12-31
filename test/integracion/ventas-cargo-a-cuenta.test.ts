@@ -193,7 +193,7 @@ describe.skipIf(base === null)("ventas: cargo a cuenta corriente (CC-2)", () => 
 
     const c = await cliente({ limite: "999.99" });
     // Sin aprobación, o con ella pero quien cierra no puede aprobar (el operador cierra, no aprueba): no se hace.
-    expect((await venta(c)).r).toEqual({ ok: false, error: "EXCEDE_EL_LIMITE" });
+    expect((await venta(c)).r).toEqual({ ok: false, error: "LIMITE_SIN_CONFIRMAR" });
     expect((await venta(c, e.gerente, { motivo: "   " })).r).toEqual({
       ok: false,
       error: "EXCEDE_EL_LIMITE",
@@ -389,7 +389,9 @@ describe.skipIf(base === null)("ventas: cargo a cuenta corriente (CC-2)", () => 
         resultados.filter((r) => r.ok),
         `ronda ${ronda}`,
       ).toHaveLength(1);
-      expect(resultados.filter((r) => !r.ok)).toEqual([{ ok: false, error: "EXCEDE_EL_LIMITE" }]);
+      expect(resultados.filter((r) => !r.ok)).toEqual([
+        { ok: false, error: "LIMITE_SIN_CONFIRMAR" },
+      ]);
       expect(await saldo(c)).toBe("1000.00");
       expect(await asientos(c)).toHaveLength(1);
     }

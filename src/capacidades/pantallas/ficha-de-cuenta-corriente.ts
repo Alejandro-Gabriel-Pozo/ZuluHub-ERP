@@ -365,6 +365,10 @@ export const FICHA_DE_CUENTA_CORRIENTE = {
       usos: ["aviso de la hoja cuando la venta pasa el límite del cliente"],
       fuente: VENDER,
     },
+    "cuenta_corriente.vender.se_pasa_en": {
+      usos: ["en el aviso del límite, cuánto se pasa la venta"],
+      fuente: VENDER,
+    },
     "cuenta_corriente.vender.sin_permiso_para_aprobar": {
       usos: ["aviso de la hoja, solo a quien no tiene aprobar_exceso"],
       fuente: VENDER,

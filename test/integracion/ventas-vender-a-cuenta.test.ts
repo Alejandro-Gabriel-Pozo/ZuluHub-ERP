@@ -194,14 +194,17 @@ describe.skipIf(base === null)("ventas: venta a cuenta corriente (CC-5)", () => 
     expect(await a.asientos(e, suspendido)).toEqual([]);
   });
 
-  it("límite: el saldo igual al límite pasa; un centavo más pide aprobación, que solo vale con motivo y con `aprobar_exceso` (el gerente), y queda auditada", async () => {
+  it("límite: el saldo igual al límite pasa; un centavo más avisa (sin confirmar no vende); la aprobación solo vale con motivo y con `aprobar_exceso` (el gerente), y queda auditada", async () => {
     const justo = await a.cliente(e, { limite: "1000.00" });
     valorDe(await vender(e.gerente, pedido(e, justo)));
     expect(await a.saldo(e, justo)).toBe("1000.00");
 
     const c = await a.cliente(e, { limite: "999.99" });
     const sinAprobar = pedido(e, c);
-    expect(await vender(e.gerente, sinAprobar)).toEqual({ ok: false, error: "EXCEDE_EL_LIMITE" });
+    expect(await vender(e.gerente, sinAprobar)).toEqual({
+      ok: false,
+      error: "LIMITE_SIN_CONFIRMAR",
+    });
     const sinMotivo = pedido(e, c, { aprobacionDelExceso: { motivo: "   " } });
     expect(await vender(e.gerente, sinMotivo)).toEqual({ ok: false, error: "EXCEDE_EL_LIMITE" });
     const operadorAprueba = pedido(e, c, {
@@ -222,6 +225,31 @@ describe.skipIf(base === null)("ventas: venta a cuenta corriente (CC-5)", () => 
       (f) => (f.despues as { ticketId?: string }).ticketId === r.ticketId,
     );
     expect(auditoria?.actor_persona_id).toBe(e.gerente.personaId);
+  });
+
+  it("pasar el límite AVISA y deja seguir: confirmando se vende y queda UNA excepción; con límite cero sigue pidiendo aprobación (A-112 p.26, DEC-1221)", async () => {
+    const c = await a.cliente(e, { limite: "999.99" });
+    const confirmada = pedido(e, c, { confirmaciones: ["LIMITE_DE_CREDITO"] });
+    const r = valorDe(await vender(e.operador, confirmada));
+    valorDe(await vender(e.operador, confirmada));
+    expect(await a.saldo(e, c)).toBe("1000.00");
+    const excepciones = (await m.auditoria(e.empresa, "CONTROL_EXCEPCION")).filter(
+      (f) => (f.despues as { parteId?: string }).parteId === c,
+    );
+    expect(excepciones.map((f) => f.despues)).toEqual([
+      expect.objectContaining({
+        control: "ventas.limite_de_credito",
+        nivel: "AVISAR",
+        avisoAceptado: true,
+        exceso: "0.01",
+      }),
+    ]);
+    expect(excepciones[0]?.entidad_id).toBe(r.ticketId);
+
+    const enCero = await a.cliente(e, { limite: "0.00" });
+    const p = pedido(e, enCero, { confirmaciones: ["LIMITE_DE_CREDITO"] });
+    expect(await vender(e.gerente, p)).toEqual({ ok: false, error: "EXCEDE_EL_LIMITE" });
+    expect(await huellaDeBase(p.cuentaId)).toEqual(nada);
   });
 
   it("sin persona o sin membresía en la empresa, no pasa nada y no se escribe nada; el operador de una sucursal ajena recibe SUCURSAL_FUERA_DE_ALCANCE", async () => {
@@ -382,7 +410,10 @@ describe.skipIf(base === null)("ventas: venta a cuenta corriente (CC-5)", () => 
       const justa = await a.cliente(x, { limite: "999.99" });
       const antes = valorDe(await vender(x.gerente, pedido(x, buena)));
       const rechazada = pedido(x, justa);
-      expect(await vender(x.gerente, rechazada)).toEqual({ ok: false, error: "EXCEDE_EL_LIMITE" });
+      expect(await vender(x.gerente, rechazada)).toEqual({
+        ok: false,
+        error: "LIMITE_SIN_CONFIRMAR",
+      });
       expect(await huellaDeBase(rechazada.cuentaId)).toEqual(nada);
       expect(await auditado(x, rechazada.cuentaId)).toBe(0);
       expect(await a.asientos(x, justa)).toEqual([]);
@@ -465,7 +496,9 @@ describe.skipIf(base === null)("ventas: venta a cuenta corriente (CC-5)", () => 
       );
       const resultados = [r1, r2];
       expect(resultados.filter((r) => r.ok)).toHaveLength(1);
-      expect(resultados.filter((r) => !r.ok)).toEqual([{ ok: false, error: "EXCEDE_EL_LIMITE" }]);
+      expect(resultados.filter((r) => !r.ok)).toEqual([
+        { ok: false, error: "LIMITE_SIN_CONFIRMAR" },
+      ]);
       const gano = r1.ok ? p1 : p2;
       const perdio = r1.ok ? p2 : p1;
       expect(await huellaDeBase(gano.cuentaId)).toEqual({

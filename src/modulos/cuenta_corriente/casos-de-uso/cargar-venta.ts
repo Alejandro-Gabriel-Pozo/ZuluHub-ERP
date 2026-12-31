@@ -1,7 +1,14 @@
+import {
+  decidirControl,
+  registroDeExcepcion,
+  type ExcepcionDeControl,
+} from "../../../capacidades/controles/decision";
+import type { NivelesDeControl } from "../../../capacidades/controles/niveles";
 import type { ReglasDeEmpresa } from "../../../capacidades/permisos/empresa";
 import { exigirAccion } from "../../../capacidades/permisos/exigir";
 import type { MotivoDeRechazo } from "../../../capacidades/permisos/guard";
 import type { ContextoOperativo } from "../../../contexto/contexto";
+import { sucursalId as aSucursalId } from "../../../primitivas/identificadores/marca";
 import {
   importeATexto,
   importeCero,
@@ -38,7 +45,8 @@ import type { TxDeCuentaCorriente } from "./contrato";
 
 /** Lo que el cargo necesita de la transacción del llamador (ventas): la ficha, el libro entero (escribe el asiento), la auditoría y la autorización. */
 export type TxDeCargoDeVenta = Pick<TxDeCuentaCorriente, "cuentasDeClientes" | "autorizacion"> &
-  TxDeSaldos;
+  TxDeSaldos &
+  Readonly<{ niveles: NivelesDeControl }>;
 
 export type EntradaDelCargoDeVenta = Readonly<{
   clienteId: string;
@@ -51,12 +59,19 @@ export type EntradaDelCargoDeVenta = Readonly<{
   fechaDeNegocio: FechaCivil;
   /** El motivo con el que quien cierra aprueba pasar el límite; solo se mira si el cargo lo supera. */
   aprobacion?: Readonly<{ motivo: string }> | undefined;
+  /** Quien vende ya vio el aviso de que pasa el límite. */
+  confirmoElLimite?: boolean | undefined;
 }>;
+
+/** El control de pasar el límite de crédito (catálogo de controles). */
+export const CONTROL_DEL_LIMITE = "ventas.limite_de_credito" as const;
 
 export type ErrorDelCargoDeVenta =
   | "CLIENTE_SIN_CUENTA_HABILITADA"
   | "CUENTA_SUSPENDIDA"
   | "EXCEDE_EL_LIMITE"
+  /** El control avisa (`ventas.limite_de_credito` en `AVISAR`) y quien vende todavía no confirmó: no se escribió nada. */
+  | "LIMITE_SIN_CONFIRMAR"
   | MotivoDeRechazo
   | ErrorDelLibro;
 
@@ -84,8 +99,8 @@ export type CargoDeVentaRegistrado = Readonly<{ asientoId: string; yaExistia: bo
  * Carga la venta a la cuenta del cliente (CC-2), DENTRO de la transacción del cierre del ticket; el permiso de cerrar a cuenta lo exige quien llama. Orden:
  *  1. La ficha del cliente se toma `FOR UPDATE` ANTES de leer el saldo: dos cargos al mismo cliente se turnan y el segundo ve el saldo del primero (y espera a quien la suspende).
  *     Sin ficha o suspendida, el cargo no se hace.
- *  2. Si el saldo más el total supera el límite hace falta una aprobación: solo vale si quien actúa tiene `cuenta_corriente.aprobar_exceso` (el servidor lo decide) y manda un motivo; si no,
- *     `EXCEDE_EL_LIMITE`. La aprobación deja su constancia (quién, cuánto excede, el límite y el saldo de antes) en la misma transacción.
+ *  2. Si el saldo más el total supera el límite, AVISA y deja seguir (A-112 p.26, DEC-CCL-048): el control `ventas.limite_de_credito` pide confirmar en `AVISAR` y queda la excepción en la auditoría, en la
+ *     misma transacción. Con límite CERO (DEC-1221) hace falta una aprobación: solo vale si quien actúa tiene `cuenta_corriente.aprobar_exceso` (el servidor lo decide) y manda un motivo; si no, `EXCEDE_EL_LIMITE`.
  *  3. El asiento `A_COBRAR` por el total, con vencimiento = fecha de negocio del ticket + plazo de la ficha, origen = el ticket y clave determinista: repetir no duplica nada.
  *  4. Un solo centro de costo: la sucursal del ticket. El asiento va AL FINAL de lo que escribe el llamador (el libro serializa el saldo de la parte hasta que confirma).
  */
@@ -113,10 +128,25 @@ export async function cargarVentaEnTx(
   const saldo = await tx.saldos.saldoDeParte(contexto.empresaId, entrada.clienteId, "A_COBRAR");
   const exceso = excesoDelLimite(ficha.limite, saldo, total);
   let motivo: string | null = null;
-  if (exceso !== null) {
+  let excepcion: ExcepcionDeControl<typeof CONTROL_DEL_LIMITE> | null = null;
+  if (exceso !== null && (ficha.limite.unidades === 0n || entrada.aprobacion !== undefined)) {
     const aprobado = await aprobarExcesoEnTx(tx, contexto, reglas, entrada.aprobacion?.motivo);
     if (!aprobado.ok) return aprobado;
     motivo = aprobado.valor;
+  } else if (exceso !== null) {
+    // `true`: el control no depende del plan (no hay perilla).
+    const nivel = await tx.niveles.nivel(
+      CONTROL_DEL_LIMITE,
+      { empresaId: contexto.empresaId, sucursalId: aSucursalId(entrada.sucursalId) },
+      true,
+    );
+    const decision = decidirControl(
+      CONTROL_DEL_LIMITE,
+      nivel,
+      entrada.confirmoElLimite === true ? [CONTROL_DEL_LIMITE] : [],
+    );
+    if (!decision.ok) return err("LIMITE_SIN_CONFIRMAR");
+    excepcion = decision.valor;
   }
 
   const vence = sumarDiasCiviles(entrada.fechaDeNegocio, ficha.plazoDias);
@@ -148,6 +178,27 @@ export async function cargarVentaEnTx(
         limite: importeATexto(ficha.limite),
         saldoPrevio: importeATexto(saldo),
         motivo,
+      },
+    });
+  }
+  if (exceso !== null && excepcion !== null && !asiento.valor.yaExistia) {
+    const registro = registroDeExcepcion(excepcion, {
+      entidad: "ticket",
+      entidadId: entrada.ticketId,
+    });
+    await tx.auditoria.registrar({
+      empresaId: contexto.empresaId,
+      actorPersonaId: persona,
+      accion: registro.accion,
+      entidad: registro.entidad,
+      entidadId: registro.entidadId,
+      despues: {
+        ...registro.despues,
+        parteId: entrada.clienteId,
+        total: importeATexto(total),
+        exceso: importeATexto(exceso),
+        limite: importeATexto(ficha.limite),
+        saldoPrevio: importeATexto(saldo),
       },
     });
   }

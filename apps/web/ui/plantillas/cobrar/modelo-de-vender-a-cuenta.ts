@@ -28,6 +28,7 @@ export type ClienteElegidoAlVender = Readonly<{
   disponible: Importe;
   excedido: boolean;
   puedeAprobarElExceso: boolean;
+  pideAprobacion: boolean;
   saldoDespues: Importe | null;
   excedeEn: Importe | null;
 }>;
@@ -58,6 +59,8 @@ export type TextosDeVenderACuenta = Readonly<{
   confirmar: string;
   elegirOtroCliente: string;
   superaElLimite: string;
+  /** «Se pasa en {importe}.», con el marcador sin llenar. */
+  sePasaEn: string;
   sinPermisoParaAprobar: string;
 }>;
 
@@ -86,7 +89,7 @@ export const superaElLimite = (cliente: ClienteElegidoAlVender): boolean =>
 /**
  * El pedido de «Confirmar venta a cuenta» (CC-5 B1b; la forma de `entradaDeVenderACuenta` y `entradaDeCerrarLaMesaACuenta`, que el servidor vuelve a leer con lista de permitidos): lo mismo que el de cobrar, sin caja ni
  * cobros, con el CLIENTE elegido. Los ids (cuenta, ejemplar, líneas) son los MISMOS del intento de cobro de la pantalla: repetir el envío devuelve el mismo ticket y no vuelve a cargar nada. Nunca lleva la aprobación de un exceso
- * (la primera etapa no la ofrece). `sinLineas`: la cuenta ya existe (la mesa). Devuelve `null` si hay líneas que no se pueden mandar: nunca un pedido a medias.
+ * (pasar el límite se confirma en `confirmaciones`; con límite cero la aprobación no se ofrece acá). `sinLineas`: la cuenta ya existe (la mesa). Devuelve `null` si hay líneas que no se pueden mandar: nunca un pedido a medias.
  */
 export function pedidoDeVenderACuenta(
   entrada: Readonly<{

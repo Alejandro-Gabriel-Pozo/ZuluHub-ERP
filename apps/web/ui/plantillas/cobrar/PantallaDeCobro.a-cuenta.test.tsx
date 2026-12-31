@@ -60,6 +60,7 @@ const DENTRO: ClienteElegidoAlVender = {
   disponible: importe("680000.00"),
   excedido: false,
   puedeAprobarElExceso: false,
+  pideAprobacion: true,
   saldoDespues: importe("180000.00"),
   excedeEn: importe("0.00"),
 };
@@ -301,7 +302,7 @@ describe("PantallaDeCobro: vender a cuenta corriente", () => {
     expect(await violacionesDeAccesibilidad()).toEqual([]);
   });
 
-  it("con el límite pasado «Confirmar» queda apagado y quien NO puede aprobar ve que no puede; no se manda nada", async () => {
+  it("con límite cero, al pasarlo «Confirmar» queda apagado y quien NO puede aprobar ve que no puede; no se manda nada", async () => {
     const { confirmar } = await cobro({
       ver: () => Promise.resolve({ ok: true, dato: { ...EXCEDE, puedeAprobarElExceso: false } }),
     });
@@ -335,6 +336,24 @@ describe("PantallaDeCobro: vender a cuenta corriente", () => {
     expect(page.getByText(/Pedir aprobación/).elements()).toHaveLength(0);
     await expect.element(boton("Confirmar venta a cuenta")).toBeDisabled();
     expect(confirmar).not.toHaveBeenCalled();
+  });
+
+  it("con un límite que no es cero, pasarlo AVISA cuánto y deja confirmar: ese toque lleva la confirmación", async () => {
+    const { confirmar } = await cobro({
+      ver: () => Promise.resolve({ ok: true, dato: { ...EXCEDE, pideAprobacion: false } }),
+    });
+    await abrirYElegir("c-constructora");
+    await expect
+      .element(
+        page.getByText(/supera el límite de crédito del cliente\. Se pasa en \$ 30\.000,00\./),
+      )
+      .toBeVisible();
+    expect(page.getByText(/No tenés permiso/).elements()).toHaveLength(0);
+    await userEvent.click(boton("Confirmar venta a cuenta"));
+    await vi.waitFor(() => {
+      expect(confirmar).toHaveBeenCalledTimes(1);
+    });
+    expect(pedidoDe(confirmar, 0)).toMatchObject({ confirmaciones: ["LIMITE_DE_CREDITO"] });
   });
 
   it("«Elegir otro cliente» limpia la elección y se puede vender a otro dentro del límite", async () => {

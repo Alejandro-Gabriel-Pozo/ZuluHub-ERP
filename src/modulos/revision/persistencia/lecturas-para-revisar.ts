@@ -27,6 +27,7 @@ export const TIPO_DE_CADA_CONTROL = {
   "caja.ingreso_sin_identificar": "SIN_IDENTIFICAR",
   "caja.salida_sin_identificar": "SIN_IDENTIFICAR",
   "ventas.cobro_de_ticket_sin_identificar": "SIN_IDENTIFICAR",
+  "ventas.limite_de_credito": "LIMITE_SUPERADO",
 } as const satisfies Record<string, TipoParaRevisar>;
 
 export type ExcepcionParaRevisar = Readonly<{
@@ -94,6 +95,15 @@ export function crearLecturasParaRevisar<DB>(db: Kysely<DB>): LecturasParaRevisa
              join caja c on c.empresa_id = s.empresa_id and c.id = s.caja_id
             where a.accion = 'CONTROL_EXCEPCION' and a.entidad = 'movimiento_caja'
               and m.empresa_id = a.empresa_id and m.id = a.entidad_id::uuid
+           union all
+           select ${controles}::jsonb ->> (a.despues ->> 'control'), null, t.numero, t.sucursal_id
+             from ticket t
+            where a.accion = 'CONTROL_EXCEPCION' and a.entidad = 'ticket'
+              and t.empresa_id = a.empresa_id and t.id = a.entidad_id::uuid
+           union all
+           -- Un comprobante cargado a la cuenta por encima del límite: la sucursal va en el propio registro (se valida contra la pedida).
+           select ${controles}::jsonb ->> (a.despues ->> 'control'), null, null, (a.despues ->> 'sucursalId')::uuid
+            where a.accion = 'CONTROL_EXCEPCION' and a.entidad = 'comprobante_cargado_a_cuenta'
            union all
            select 'LIMITE_SUPERADO', null, t.numero, t.sucursal_id
              from ticket t

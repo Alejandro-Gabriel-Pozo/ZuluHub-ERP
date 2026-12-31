@@ -11,9 +11,13 @@ import type { EstadoDeCuenta, EstadoDeLinea, EstadoDeTicket } from "./estados";
 
 /**
  * Lo que hay que confirmar: vender a $0 (decisión 155) y vender sin existencias, que deja el stock en negativo con el control en `AVISAR`
- * (DEC-STK-011): la confirma la persona que vende, sin un permiso aparte (DEC-STK-015); el servidor solo la hace valer si el nivel es `AVISAR`.
+ * (DEC-STK-011): la confirma la persona que vende, sin un permiso aparte (DEC-STK-015); el servidor solo la hace valer si el nivel es `AVISAR`. Pasar el límite de crédito de la cuenta corriente, igual (A-112 p.26).
  */
-export const CONFIRMACIONES_DE_VENTA = ["VENTA_A_CERO", "EXISTENCIA_NEGATIVA"] as const;
+export const CONFIRMACIONES_DE_VENTA = [
+  "VENTA_A_CERO",
+  "EXISTENCIA_NEGATIVA",
+  "LIMITE_DE_CREDITO",
+] as const;
 export type ConfirmacionDeVenta = (typeof CONFIRMACIONES_DE_VENTA)[number];
 
 export type ErrorDeConfirmacion = "CONFIRMACION_INVALIDA";

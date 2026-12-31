@@ -147,12 +147,12 @@ describe.skipIf(base === null)("recorrido de cuenta corriente: abrir y vender a 
       await c.query("rollback");
       throw error;
     }
-    // Dos clientes: uno se habilita desde la pantalla; el otro ya tiene la cuenta con un límite chico (la venta de $ 800 se lo pasa).
+    // Dos clientes: uno se habilita desde la pantalla; el otro ya tiene la cuenta con límite cero (la venta de $ 800 se lo pasa y pide aprobación); al final se le carga un límite chico.
     agencia = await clienteDeBase("Agencia Cóndor Viajes");
     constructora = await clienteDeBase("Constructora Patagonia");
     await consulta(
       `insert into cuenta_del_cliente (empresa_id, parte_id, plazo_dias, limite, clave_idempotencia, huella, habilitada_por)
-       values ($1, $2, 60, '500.00', $3, $4, $5)`,
+       values ($1, $2, 60, '0.00', $3, $4, $5)`,
       [mundo.empresa, constructora, `recorrido-${"b".repeat(20)}`, "1".repeat(64), persona],
     );
     const ejecutable = process.env["PEDERNAL_NAVEGADOR"];
@@ -210,7 +210,7 @@ describe.skipIf(base === null)("recorrido de cuenta corriente: abrir y vender a 
     expect(vigilante.tomar()).toEqual([]);
   });
 
-  it("un cliente al que la venta le pasa el límite: la hoja avisa, «Confirmar» queda apagado y no se escribe nada; el gerente no ve la frase de permiso", async () => {
+  it("con límite cero, pasarlo sigue pidiendo aprobación: la hoja avisa, «Confirmar» queda apagado y no se escribe nada; el gerente no ve la frase de permiso", async () => {
     await abrirLaHojaDesdeLaVentaRapida();
     await elegirCliente(constructora);
     await pagina.getByText("Esta venta supera el límite de crédito del cliente.").waitFor();
@@ -289,5 +289,20 @@ describe.skipIf(base === null)("recorrido de cuenta corriente: abrir y vender a 
     } finally {
       await ponerRol("GERENTE");
     }
+  });
+
+  it("con un límite que no es cero avisa cuánto se pasa, deja confirmar y la venta queda en «Para revisar»", async () => {
+    await consulta("update cuenta_del_cliente set limite = '500.00' where parte_id = $1", [
+      constructora,
+    ]);
+    await abrirLaHojaDesdeLaVentaRapida();
+    await elegirCliente(constructora);
+    await pagina.getByText("Se pasa en $ 300,00.", { exact: false }).waitFor();
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+    await pagina.getByRole("button", { name: "Confirmar venta a cuenta", exact: true }).click();
+    await pagina.getByText(/^Ticket N\.º \d+$/).waitFor();
+    expect(await cargosDe(constructora)).toBe(1);
+    await ir("/para-revisar");
+    await pagina.getByRole("cell", { name: "Límite de crédito superado", exact: true }).waitFor();
   });
 });

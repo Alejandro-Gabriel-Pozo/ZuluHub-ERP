@@ -142,6 +142,15 @@ describe.skipIf(base === null)("Para revisar", () => {
     expect(propia.filas).toEqual([]);
   });
 
+  it("una venta o un comprobante que pasa el límite de crédito aparece en su sucursal", async () => {
+    await auditar(e.empresa, "CONTROL_EXCEPCION", "comprobante_cargado_a_cuenta", randomUUID(), {
+      control: "ventas.limite_de_credito",
+      sucursalId: e.otraSucursal,
+    });
+    const pagina = valorDe(await consultas.paraRevisar(e.gerente, { sucursalId: e.otraSucursal }));
+    expect(pagina.filas.map((f) => f.tipo)).toEqual(["LIMITE_SUPERADO"]);
+  });
+
   it("el operador no la ve, y una sucursal fuera del alcance se rechaza", async () => {
     expect(await consultas.paraRevisar(e.operador, { sucursalId: e.sucursal })).toMatchObject({
       ok: false,

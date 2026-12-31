@@ -37,6 +37,7 @@ export type PropsDeHojaDeVenderACuenta = Readonly<{
   pedidoDeLaVenta: (
     clienteId: string,
     confirmaElNegativo: boolean,
+    confirmaElLimite: boolean,
   ) => Readonly<Record<string, unknown>> | null;
   /** Solo la mesa: la cuenta de consumo ABIERTA donde se vende (la venta rápida no tiene cuenta hasta confirmar). */
   cuentaDeConsumoId?: string | undefined;
@@ -62,8 +63,8 @@ const etiquetaDelCliente = (c: ClienteParaElegirAlVender, cuit: (c: string) => s
  * venta (todo calculado por el servidor: la pantalla no suma dinero) y se confirma. El servidor decide todo lo que importa (permiso, cliente de la empresa y con cuenta habilitada, límite, total que cambió, stock):
  * la pantalla solo ofrece lo que él ofreció.
  *
- * Primera etapa, decisión del dueño (DEC-CCL-008): NO hay hoja de aprobar. Con el límite pasado, «Confirmar» queda apagado para todos y solo se puede elegir otro cliente; quien tiene `aprobar_exceso` sube el límite del
- * cliente por «Condiciones» y vuelve. Quien NO la tiene ve además que no puede aprobar (lo dice el servidor: `puedeAprobarElExceso`). El pedido nunca lleva aprobación del exceso.
+ * Pasar el límite AVISA cuánto se pasa y deja confirmar (A-112 p.26, DEC-CCL-048): el aviso está a la vista antes de «Confirmar», y ese toque lleva la confirmación. Con límite CERO sigue como antes (DEC-1221):
+ * «Confirmar» queda apagado y solo se puede elegir otro cliente; quien NO tiene `aprobar_exceso` ve además que no puede aprobar (lo dice el servidor). El pedido nunca lleva aprobación del exceso.
  *
  * Idempotencia: la cuenta, el ejemplar y las líneas son los del intento de cobro y el envío se fija una vez; un doble toque en «Confirmar» es UN envío (la guarda es síncrona) y, mientras el resultado es incierto, no se
  * puede cambiar de cliente ni volver: otro pedido podría cargar la venta a dos cuentas. Elegir un cliente deja su constancia de consulta; las respuestas viejas (se eligió otro después) se descartan.
@@ -82,6 +83,7 @@ export function HojaDeVenderACuenta({
   const [clienteId, setClienteId] = useState("");
   const [vista, setVista] = useState<Vista>({ tipo: "sin_elegir" });
   const consulta = useRef(0);
+  const clienteIdActual = useRef("");
   const idDelTitulo = useId();
   const tituloRef = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
@@ -110,6 +112,7 @@ export function HojaDeVenderACuenta({
 
   const elegir = (id: string) => {
     setClienteId(id);
+    clienteIdActual.current = id;
     consulta.current += 1;
     const esta = consulta.current;
     if (id === "") {
@@ -137,10 +140,22 @@ export function HojaDeVenderACuenta({
       });
   };
 
+  // Si el servidor rechazó la venta, lo que se ve del cliente puede haber cambiado (otra venta lo acercó al límite): se vuelve a pedir.
+  const rechazo = envio.estado.tipo === "rechazado" ? envio.estado.rechazo : null;
+  const volverAVer = useRef(elegir);
+  useEffect(() => {
+    volverAVer.current = elegir;
+  });
+  useEffect(() => {
+    if (rechazo !== null && !pideConfirmarElNegativo(rechazo))
+      volverAVer.current(clienteIdActual.current);
+  }, [rechazo]);
+
   const cliente = vista.tipo === "listo" ? vista.cliente : null;
   const excede = cliente !== null && superaElLimite(cliente);
+  const pideAprobacion = excede && cliente.pideAprobacion;
   const suspendida = cliente?.estado === "SUSPENDIDA";
-  const puedeConfirmar = cliente !== null && !excede && !suspendida && clienteId !== "";
+  const puedeConfirmar = cliente !== null && !pideAprobacion && !suspendida && clienteId !== "";
 
   const alConfirmar = () => {
     if (!puedeConfirmar) return;
@@ -148,6 +163,7 @@ export function HojaDeVenderACuenta({
     const pedido = pedidoDeLaVenta(
       clienteId,
       pideConfirmarElNegativo(envio.estado.tipo === "rechazado" ? envio.estado.rechazo : null),
+      excede,
     );
     if (pedido !== null) enviar(pedido);
   };
@@ -212,7 +228,11 @@ export function HojaDeVenderACuenta({
             {excede ? (
               <Aviso tono="peligro">
                 {textos.superaElLimite}
-                {cliente.puedeAprobarElExceso ? null : ` ${textos.sinPermisoParaAprobar}`}
+                {pideAprobacion
+                  ? cliente.puedeAprobarElExceso
+                    ? null
+                    : ` ${textos.sinPermisoParaAprobar}`
+                  : ` ${textos.sePasaEn.replace("{importe}", formatearImporte(cliente.excedeEn?.monto ?? ""))}`}
               </Aviso>
             ) : null}
           </>

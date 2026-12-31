@@ -89,7 +89,7 @@ describe.skipIf(base === null)("ventas a cuenta con stock (CC-5)", () => {
     const p = pedido(c);
     expect(await m.casos.venderACuenta(e.gerente, p)).toEqual({
       ok: false,
-      error: "EXCEDE_EL_LIMITE",
+      error: "LIMITE_SIN_CONFIRMAR",
     });
     expect(await existencia()).toBe(antes);
     expect(

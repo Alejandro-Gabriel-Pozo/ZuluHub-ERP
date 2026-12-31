@@ -143,6 +143,7 @@ describe.skipIf(base === null)("cuenta corriente: consultar al vender (CC-5)", (
       "disponible",
       "estado",
       "excedido",
+      "pideAprobacion",
       "puedeAprobarElExceso",
       "saldo",
     ]);

@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CCL-057",
+  "fecha": "2026-12-30",
+  "quien": "padre",
+  "tipo": "CLIENTE",
+  "estado": "CONFIRMADA",
+  "decision": "Al pasar el límite de crédito, la venta a cuenta dice además «Se pasa en» y el importe y deja confirmar.",
+  "que_cambia": "Un texto descriptivo de la pantalla. El comportamiento lo decidió el dueño en DEC-CCL-048.",
+  "donde": "src/capacidades/vocabulario/catalogo-cuenta_corriente.ts; acta A-112 punto 26"
+}

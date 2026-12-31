@@ -56,6 +56,11 @@ export const CATALOGO_DE_CONTROLES = {
     descripcion: "Una salida de efectivo que deja la caja por debajo de cero",
     nivelDeNacimiento: "AVISAR",
   },
+  // cuenta corriente (dueño, 29/12, A-112 p.26): pasar el límite avisa cuánto se pasa, deja seguir y queda en «Para revisar». Con límite cero se sigue pidiendo aprobación (DEC-1221): no es este control.
+  "ventas.limite_de_credito": {
+    descripcion: "Una venta a cuenta corriente que pasa el límite de crédito del cliente",
+    nivelDeNacimiento: "AVISAR",
+  },
   "caja.salida_sin_identificar": {
     descripcion: "Una salida de dinero sin compra sin decir quién la recibió",
   },
