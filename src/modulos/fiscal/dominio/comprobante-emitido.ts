@@ -67,8 +67,8 @@ export const TIPOS_DE_ORIGEN = [
   "PROPINA_DE_TICKET",
   "CORRECCION_DE_TICKET",
   "SUSCRIPCION",
-  "ESTADIA",
-  "REEMISION_DE_ESTADIA",
+  "RESERVA",
+  "REEMISION_DE_RESERVA",
   "SENA_DE_ESTADIA",
   "REEMISION_DE_SENA_DE_ESTADIA",
   "RETENCION_DE_SENA",
@@ -77,7 +77,7 @@ export const TIPOS_DE_ORIGEN = [
 export type TipoDeOrigen = (typeof TIPOS_DE_ORIGEN)[number];
 
 /**
- * Los orígenes con los que se factura un documento ya armado por otro módulo (`emitirFacturaDeOrigenEnTx`): `ESTADIA` y `REEMISION_DE_ESTADIA` (el alojamiento de una estadía, un servicio con período), `SENA_DE_ESTADIA` y su reemisión (la seña cobrada de una estadía, también un servicio), `RETENCION_DE_SENA` (la penalidad retenida de una seña) y, de tickets, el primer intento
+ * Los orígenes con los que se factura un documento ya armado por otro módulo (`emitirFacturaDeOrigenEnTx`): `RESERVA` y `REEMISION_DE_RESERVA` (el alojamiento de una estadía, un servicio con período), `SENA_DE_ESTADIA` y su reemisión (la seña cobrada de una estadía, también un servicio), `RETENCION_DE_SENA` (la penalidad retenida de una seña) y, de tickets, el primer intento
  * (`EJEMPLAR_DE_TICKET`) y la reemisión tras una factura que dejó de valer (`REEMISION_DE_TICKET`, D-F-2: una factura autorizada y
  * acreditada por una nota total sigue «vigente» para la identidad `(origen, emisor, clase)`, así que reusar su origen devolvería la
  * acreditada). Lista de permitidos: los demás tipos no se aceptan por esa puerta. Viven acá, el único archivo de fiscal que nombra
@@ -86,8 +86,8 @@ export type TipoDeOrigen = (typeof TIPOS_DE_ORIGEN)[number];
 export const TIPOS_DE_ORIGEN_DE_FACTURA_DE_ORIGEN = [
   "EJEMPLAR_DE_TICKET",
   "REEMISION_DE_TICKET",
-  "ESTADIA",
-  "REEMISION_DE_ESTADIA",
+  "RESERVA",
+  "REEMISION_DE_RESERVA",
   "SENA_DE_ESTADIA",
   "REEMISION_DE_SENA_DE_ESTADIA",
   "RETENCION_DE_SENA",

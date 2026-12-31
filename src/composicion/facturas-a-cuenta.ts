@@ -108,7 +108,7 @@ export function crearManejadorDeCargarFacturaACuenta(conexiones: Conexiones): Ma
         }
         // Una factura de estadía toma la cuenta y la estadía antes de cargar, para aplicar lo cobrado en la misma transacción.
         const estadia =
-          actual.origenTipo === "ESTADIA"
+          actual.origenTipo === "RESERVA"
             ? await tomarLaEstadiaDeLaFactura(tx, contexto, actual.origenId)
             : null;
         const r = await cargarFacturaEnTx(tx, contexto, REGLAS_DE_EMPRESA, {
@@ -118,7 +118,7 @@ export function crearManejadorDeCargarFacturaACuenta(conexiones: Conexiones): Ma
           sucursalId: sucursal,
           fechaDeEmision: actual.fecha,
           // La de una estadía lleva como vencimiento impreso el día de emisión; en la cuenta corre el plazo del cliente. SUPUESTO (DEC-CCL-055), va al dueño.
-          vencimientoDePago: actual.origenTipo === "ESTADIA" ? null : actual.vencimientoDePago,
+          vencimientoDePago: actual.origenTipo === "RESERVA" ? null : actual.vencimientoDePago,
         });
         if (!r.ok) return err(r.error);
         // Con un importe a cuenta declarado lo cobrado ya está contado: no se descuenta dos veces.

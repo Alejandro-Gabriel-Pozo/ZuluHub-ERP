@@ -238,7 +238,7 @@ describe.skipIf(base === null)("cuenta corriente: la factura cargada a la cuenta
     const parte = await cliente(m);
     const factura = await facturaAutorizada(m, {
       receptor_parte_id: parte,
-      origen_tipo: "ESTADIA",
+      origen_tipo: "RESERVA",
     });
     const asiento = await cargo(m, parte, factura);
     expect(rechazadaPor(await marcar(m, { factura, asiento }))).toBe("aceptada");

@@ -61,8 +61,8 @@ import { asignarPlan, crearPlanPublicado } from "./marcas-apoyo";
 import { ahoraDeLaCorrida } from "./reloj-de-la-corrida";
 
 /**
- * Apoyo de las pruebas de integración de Reservas (PR-1: tipos de habitación y habitaciones): una empresa con el módulo `reservas` activado y dentro de su plan (el catálogo real lo
- * tiene «en desarrollo»: las pruebas usan las reglas reales con el módulo disponible), su gerente u otro rol, y las transacciones con lo que arma la composición (los repositorios
+ * Apoyo de las pruebas de integración de Reservas (PR-1: tipos de habitación y habitaciones): una empresa con el módulo `reservas` activado y dentro de su plan (las pruebas usan las reglas reales
+ * con el módulo disponible), su gerente u otro rol, y las transacciones con lo que arma la composición (los repositorios
  * del módulo, la auditoría y la autorización) sobre los roles REALES. El escenario lo arma el DUEÑO de la base.
  */
 
@@ -70,6 +70,15 @@ export const REGLAS_DE_RESERVAS: ReglasDeEmpresa = {
   catalogo: {
     ...CATALOGO_DE_MODULOS,
     reservas: { ...CATALOGO_DE_MODULOS.reservas, estado: "disponible" },
+  },
+  permisos: PERMISOS_DE_EMPRESA,
+};
+
+/** Fail closed: un módulo sin abrir no opera aunque la empresa lo tenga en su plan y activado. El catálogo real ya tiene `reservas` disponible, así que se cierra acá. */
+export const REGLAS_CON_RESERVAS_EN_DESARROLLO: ReglasDeEmpresa = {
+  catalogo: {
+    ...CATALOGO_DE_MODULOS,
+    reservas: { ...CATALOGO_DE_MODULOS.reservas, estado: "en_desarrollo" },
   },
   permisos: PERMISOS_DE_EMPRESA,
 };

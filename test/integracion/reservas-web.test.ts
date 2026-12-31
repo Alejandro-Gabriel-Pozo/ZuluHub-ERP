@@ -1,8 +1,6 @@
 import { randomUUID } from "node:crypto";
 import pg from "pg";
 import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
-import { CATALOGO_DE_MODULOS } from "../../src/capacidades/modulos/catalogo";
-import { PERMISOS_DE_EMPRESA } from "../../src/capacidades/permisos/empresa";
 import { errorDeCodigo, type Respuesta } from "../../src/capacidades/experiencia/respuesta";
 import type { ContextoOperativo } from "../../src/contexto/contexto";
 import {
@@ -29,6 +27,7 @@ import {
   crearMundoDeReservas,
   sumarPersonaDeReservas,
   type MundoDeReservas,
+  REGLAS_CON_RESERVAS_EN_DESARROLLO,
 } from "./reservas-apoyo";
 import { personaConRolPropio } from "./roles-propios-apoyo";
 import { nombreUnico } from "./unicos";
@@ -767,10 +766,9 @@ describe.skipIf(base === null)("reservas de la web: tipos de habitación y habit
     expect(await habitacionEnLaLista(habitacionId)).toEqual(vista);
   });
 
-  it("PERMISOS: con el módulo en desarrollo (el catálogo real de hoy) no sale ningún dato", async () => {
-    const reales = { catalogo: CATALOGO_DE_MODULOS, permisos: PERMISOS_DE_EMPRESA };
-    const consultas = armarConsultasDeReservas(entorno, reales);
-    const casos = armarCasosDeReservas(entorno, reales);
+  it("PERMISOS: con el módulo en desarrollo no sale ningún dato", async () => {
+    const consultas = armarConsultasDeReservas(entorno, REGLAS_CON_RESERVAS_EN_DESARROLLO);
+    const casos = armarCasosDeReservas(entorno, REGLAS_CON_RESERVAS_EN_DESARROLLO);
     const cerrado: DependenciasDeReservasWeb = {
       casosDeUso: () => casos,
       consultas: () => consultas,

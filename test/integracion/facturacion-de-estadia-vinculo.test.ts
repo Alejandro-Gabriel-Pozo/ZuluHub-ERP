@@ -230,7 +230,7 @@ describe.skipIf(base === null)("0301: noches facturadas de una estadía", () => 
     precio = "121.00",
   ): EntradaDeFacturaDeOrigen => ({
     condicionDeVenta: ["CONTADO"],
-    origen: { tipo: "ESTADIA", id: facturacion },
+    origen: { tipo: "RESERVA", id: facturacion },
     comprobanteId: randomUUID(),
     puntoDeVentaId: puntoDeVentaId(e.pv),
     sucursalEsperadaId: sucursalId(e.sucursal),
@@ -589,6 +589,12 @@ describe.skipIf(base === null)("0301: noches facturadas de una estadía", () => 
       ).rows[0];
     await dueno.query("begin");
     try {
+      // 0303 es anterior al renombre de 0364: las facturas vuelven, solo en esta transacción, al origen que tenían entonces.
+      await dueno.query(`set local session_replication_role = replica;
+        alter table comprobante drop constraint comprobante_origen_tipo_ck;
+        update comprobante set origen_tipo = 'ESTADIA' where origen_tipo = 'RESERVA';
+        alter table comprobante add constraint comprobante_origen_tipo_ck check (true);
+        set local session_replication_role = origin`);
       await dueno.query(await readFile(REVERSION_DE_0323, "utf8"));
       await dueno.query(reversionDe0303);
       const antes = await contar(
