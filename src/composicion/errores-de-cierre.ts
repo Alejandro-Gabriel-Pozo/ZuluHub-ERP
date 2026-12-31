@@ -115,8 +115,8 @@ const ERRORES_PROPIOS: Readonly<Record<ErrorPropio, CodigoDeCierre>> = {
   CUENTA_DE_COBRO_INACTIVA: GENERICO,
   CUENTA_DE_COBRO_INCOMPATIBLE: GENERICO,
   COBRO_NO_ENCONTRADO: GENERICO,
-  // Lo que la persona veía ya no es (anulado, devuelto o corregido por otra): se le dice que actualice.
-  COBRO_SIN_EFECTO: "CIERRE_DATOS_CAMBIARON",
+  // Anulado o devuelto: no hay nada que reintentar, y se dice.
+  COBRO_SIN_EFECTO: "CIERRE_COBRO_SIN_CORRECCION",
   // Con su propio aviso: dice qué hacer.
   CAJA_DEL_COBRO_EN_CIERRE: "CIERRE_CAJA_EN_CIERRE",
   MEDIO_DEL_COBRO_SIN_CAMBIOS: GENERICO,
