@@ -88,9 +88,22 @@ describe.skipIf(base === null)("recorrido de «Para revisar»: del menú a la li
     await pagina.getByText("Sin revisar: 1 · Tuyas sin revisar: 1", { exact: true }).waitFor();
     const marcar = pagina.getByRole("button", { name: "Marcar como revisado", exact: true });
     expect(await marcar.count()).toBe(1);
+    const marcas = async () =>
+      Number(
+        (
+          await c.query<{ n: string }>(
+            "select count(*) n from revision_de_excepcion where empresa_id = $1",
+            [mundo.empresa],
+          )
+        ).rows[0]?.n,
+      );
     await marcar.click();
     const desmarcar = pagina.getByRole("button", { name: "Desmarcar", exact: true });
     await desmarcar.waitFor();
+    // El segundo toque de un doble toque cae en «Desmarcar», en el mismo lugar: no deshace nada.
+    await desmarcar.click();
+    await pagina.waitForTimeout(800);
+    expect(await marcas()).toBe(1);
     await desmarcar.click();
     await marcar.waitFor();
     expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
@@ -119,5 +132,59 @@ describe.skipIf(base === null)("recorrido de «Para revisar»: del menú a la li
       }
     }
     expect(vigilante.tomar()).toEqual([]);
+
+    // En el teléfono el botón está entero en la pantalla, sin deslizar nada.
+    await pagina.setViewportSize({ width: 390, height: 740 });
+    await pagina.evaluate(`document.documentElement.style.fontSize = "16px"`);
+    await pagina.reload();
+    const boton = pagina.getByRole("button", { name: "Marcar como revisado", exact: true }).first();
+    await boton.waitFor();
+    const caja = await boton.boundingBox();
+    expect(caja?.x ?? -1).toBeGreaterThanOrEqual(0);
+    expect((caja?.x ?? 0) + (caja?.width ?? 999)).toBeLessThanOrEqual(390);
+    expect(caja?.width ?? 0).toBeGreaterThan(200);
+
+    // Si se pierde el permiso con la pantalla abierta, el toque dice cuál falta (no desaparece en silencio).
+    await c.query("begin");
+    await c.query("set local session_replication_role = replica");
+    // Un rol propio con «ver» y sin «marcar».
+    const rol = randomUUID();
+    await c.query(
+      "insert into rol_de_empresa (id, empresa_id, nombre, nombre_clave) values ($1, $2, 'Mira', 'mira')",
+      [rol, mundo.empresa],
+    );
+    await c.query(
+      "insert into version_de_rol (empresa_id, rol_id, numero, acciones, creado_por, creado_en) values ($1, $2, 1, $3::text[], $4, now())",
+      [
+        mundo.empresa,
+        rol,
+        [
+          "gerencia.aceptar_traspaso",
+          "gerencia.rechazar_traspaso",
+          "gerencia.ver_traspaso",
+          "para_revisar.ver",
+          "permisos.ver_propios",
+        ],
+        persona,
+      ],
+    );
+    await c.query(
+      "insert into asignacion_sucursal (empresa_id, persona_id, sucursal_id) values ($1, $2, $3) on conflict do nothing",
+      [mundo.empresa, persona, sucursal],
+    );
+    await c.query(
+      "update membresia set rol = 'PROPIO', rol_propio_id = $3 where empresa_id = $1 and persona_id = $2",
+      [mundo.empresa, persona, rol],
+    );
+    await c.query("commit");
+    await boton.click();
+    // Los botones se van y queda dicho qué permiso pedir.
+    await pagina
+      .getByText(
+        "No tenés permiso para hacer esto. Pedíselo a alguien con el permiso «Marcar como revisado».",
+        { exact: true },
+      )
+      .waitFor();
+    await boton.waitFor({ state: "detached" });
   });
 });

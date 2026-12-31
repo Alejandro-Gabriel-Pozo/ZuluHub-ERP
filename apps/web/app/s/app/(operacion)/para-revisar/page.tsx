@@ -34,18 +34,16 @@ export default async function PaginaDeParaRevisar({
           pagina={pagina?.ok ? pagina.dato : null}
           error={pagina?.ok === false ? <ErrorDelDetalle error={pagina.error} /> : null}
           textos={textosDeParaRevisar()}
-          marcar={
-            puedeMarcar
-              ? (id, revisada, numeroVisto) =>
-                  marcarRevisadaAccion.bind(
-                    null,
-                    filtros.sucursalId,
-                    id,
-                    revisada,
-                    numeroVisto,
-                    nuevaClaveDeRevision(),
-                  )
-              : null
+          puedeMarcar={puedeMarcar}
+          marcar={(id, revisada, numeroVisto) =>
+            marcarRevisadaAccion.bind(
+              null,
+              filtros.sucursalId,
+              id,
+              revisada,
+              numeroVisto,
+              nuevaClaveDeRevision(),
+            )
           }
         />
       );

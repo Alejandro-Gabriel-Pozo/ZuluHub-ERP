@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { fechaYHoraParaMostrar } from "../../../../../src/primitivas/tiempo/instante-para-mostrar";
 import { Aviso } from "../../componentes/Aviso";
 import { EnlaceDeAccion } from "../../componentes/EnlaceDeAccion";
+import { ROL } from "../cuenta-corriente/roles-de-tabla";
 import { formatearImporte } from "../../patrones/formato-fiscal";
 import type { AccionDeFormulario } from "../../patrones/FormularioDeAccion.cliente";
 import { BotonDeRevision } from "./BotonDeRevision.cliente";
@@ -37,8 +38,10 @@ export type PropsDePantallaDeParaRevisar = Readonly<{
   /** El rechazo del servidor, ya dibujado. */
   error?: ReactNode;
   textos: TextosDeParaRevisar;
-  /** La acción de cada botón, ya ligada por la página; `null` si la persona no puede marcar. */
-  marcar: ((id: string, revisada: boolean, numeroVisto: number) => AccionDeFormulario) | null;
+  /** La acción de cada botón, ya ligada por la página. */
+  marcar: (id: string, revisada: boolean, numeroVisto: number) => AccionDeFormulario;
+  /** Si a la persona se le ofrece el botón. El servidor vuelve a pedir el permiso al marcar. */
+  puedeMarcar: boolean;
 }>;
 
 /** Lo que hace falta para ir a mirar: el ticket o el nombre (la caja, el producto) y, si hay, el importe. */
@@ -49,6 +52,13 @@ const detalleDe = (f: PaginaParaDibujar["filas"][number], rotuloDelTicket: strin
   ]
     .filter((parte) => parte !== null && parte !== "")
     .join(" · ");
+
+/** El nombre de la columna, a la vista solo en el celular (el lector de pantalla ya lo tiene en el encabezado). */
+const rotulo = (texto: string) => (
+  <span className={estilos["soloEnCelular"]} aria-hidden="true">
+    {texto}
+  </span>
+);
 
 /** Con más de las que se cuentan, se dice con un «+». */
 const cantidadDe = (n: number, hayMas: boolean): string => (hayMas ? `${n}+` : String(n));
@@ -61,6 +71,7 @@ export function PantallaDeParaRevisar({
   error,
   textos,
   marcar,
+  puedeMarcar,
 }: PropsDePantallaDeParaRevisar) {
   return (
     <div className={estilos["cuerpo"]}>
@@ -98,32 +109,51 @@ export function PantallaDeParaRevisar({
           aria-label={textos.titulo}
           tabIndex={0}
         >
-          <table className={estilos["tabla"]}>
-            <thead>
-              <tr>
-                <th scope="col">{textos.fechaYHora}</th>
-                <th scope="col">{textos.tipo}</th>
-                <th scope="col">{textos.detalle}</th>
-                <th scope="col" className={estilos["persona"]}>
+          {/* En el celular cada fila es un bloque (CSS): el botón y el motivo de un rechazo van a todo el ancho, sin deslizar. */}
+          <table {...ROL.tabla} className={estilos["tabla"]}>
+            <thead {...ROL.grupo}>
+              <tr {...ROL.fila}>
+                <th {...ROL.columna} scope="col">
+                  {textos.fechaYHora}
+                </th>
+                <th {...ROL.columna} scope="col">
+                  {textos.tipo}
+                </th>
+                <th {...ROL.columna} scope="col">
+                  {textos.detalle}
+                </th>
+                <th {...ROL.columna} scope="col" className={estilos["persona"]}>
                   {textos.persona}
                 </th>
-                <th scope="col">{textos.revisadoPor}</th>
+                <th {...ROL.columna} scope="col">
+                  {textos.revisadoPor}
+                </th>
               </tr>
             </thead>
-            <tbody>
+            <tbody {...ROL.grupo}>
               {pagina.filas.map((f) => (
-                <tr key={f.id}>
-                  <td>{fechaYHoraParaMostrar(f.cuando)}</td>
-                  <td>{textos.tipos[f.tipo]}</td>
-                  <td>{detalleDe(f, textos.ticket)}</td>
-                  <td className={estilos["persona"]}>{f.persona}</td>
-                  <td className={estilos["persona"]}>
-                    {f.revisada ? <p>{f.revisadaPor}</p> : null}
+                <tr {...ROL.fila} key={f.id}>
+                  <td {...ROL.celda}>{fechaYHoraParaMostrar(f.cuando)}</td>
+                  <td {...ROL.celda}>{textos.tipos[f.tipo]}</td>
+                  <td {...ROL.celda}>{detalleDe(f, textos.ticket)}</td>
+                  <td {...ROL.celda} className={estilos["persona"]}>
+                    {f.persona === null ? null : rotulo(textos.persona)}
+                    {f.persona}
+                  </td>
+                  <td {...ROL.celda} className={estilos["persona"]}>
+                    {f.revisada ? (
+                      <p>
+                        {rotulo(textos.revisadoPor)}
+                        {f.revisadaPor}
+                      </p>
+                    ) : null}
                     {f.propia && !f.revisada ? <p>{textos.laRevisaOtraPersona}</p> : null}
-                    {marcar === null || f.propia ? null : (
+                    {f.propia ? null : (
                       <BotonDeRevision
                         accion={marcar(f.id, !f.revisada, f.numeroDeRevision)}
                         texto={f.revisada ? textos.desmarcar : textos.marcar}
+                        numeroDeRevision={f.numeroDeRevision}
+                        ofrecer={puedeMarcar}
                       />
                     )}
                   </td>
