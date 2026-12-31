@@ -107,6 +107,13 @@ export function pedirElPago(
   );
 }
 
+/** Lo que le pasa al pedido o a sus facturas cuando otra persona se adelantó: se dice que los datos cambiaron, no el genérico. */
+const CAMBIO_DE_OTRO: ReadonlySet<unknown> = new Set([
+  "PEDIDO_DE_PAGO_YA_ANULADO",
+  "PEDIDO_DE_PAGO_INVALIDO",
+  "PEDIDO_DE_PAGO_FACTURA_NO_PEDIBLE",
+]);
+
 const formaDeActualizar = forma.extend({ pedidoId: identificador });
 
 /** «Actualizar el importe» (DEC-COM-282): reemplaza el pedido frenado por uno con los importes que la persona confirma. */
@@ -119,10 +126,14 @@ export function actualizarElPedido(
     d.respuesta,
     crudo,
     (entrada) => leer(formaDeActualizar, entrada),
-    async (entrada) =>
-      d
+    async (entrada) => {
+      const r = await d
         .casosDeUso()
-        .actualizarPedidoDePago(contexto, { ...entrada, sinCorreo: !d.envioConfigurado() }),
+        .actualizarPedidoDePago(contexto, { ...entrada, sinCorreo: !d.envioConfigurado() });
+      return !r.ok && CAMBIO_DE_OTRO.has(r.error)
+        ? { ok: false as const, error: "FISCAL_VERSION_DESACTUALIZADA" as const }
+        : r;
+    },
     (salida) => ({ pedidoId: salida.pedidoId }),
   );
 }

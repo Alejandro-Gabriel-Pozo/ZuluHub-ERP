@@ -11,7 +11,11 @@ import { facturasParaElegir } from "../../../../../../../../ui/plantillas/compra
 import { FormularioDePedirPago } from "../../../../../../../../ui/plantillas/compras/pedidos-de-pago/FormularioDePedirPago.cliente";
 import { textosDePedirPago } from "../../../../../../../../ui/plantillas/compras/pedidos-de-pago/textos-de-pedir-pago";
 import { rutaDeLaFichaDelProveedor } from "../../../../../../../../ui/plantillas/compras/proveedor/modelo-de-ficha-de-proveedor";
-import { RUTA_DEL_DESTINATARIO_DE_PEDIDOS } from "../../../../../../../../ui/plantillas/compras/rutas-de-compras";
+import { textosDePedidos } from "../../../../../../../../ui/plantillas/compras/pedidos-de-pago/textos-de-pedidos";
+import {
+  RUTA_DEL_DESTINATARIO_DE_PEDIDOS,
+  rutaDelPedidoDePago,
+} from "../../../../../../../../ui/plantillas/compras/rutas-de-compras";
 import { Pila } from "../../../../../../../../ui/primitivas/Pila";
 import { Texto } from "../../../../../../../../ui/primitivas/Texto";
 import { actualizarPedidoAccion, pedirPagoAccion } from "../../../../../acciones-de-pedir-pago";
@@ -72,7 +76,15 @@ export default async function PaginaDePedirElPago({
               {textos.elegirDestinatario}
             </EnlaceDeAccion>
           ) : null}
-          {facturas.length === 0 ? (
+          {facturas.length === 0 && reemplaza !== undefined ? (
+            // Otra persona ya actuó sobre ese pedido o sus facturas: se dice y se vuelve a él.
+            <>
+              <Texto>{texto({}, "error.fiscal_version_desactualizada")}</Texto>
+              <EnlaceDeAccion href={rutaDelPedidoDePago(reemplaza)} variante="secundaria">
+                {textosDePedidos().titulo}
+              </EnlaceDeAccion>
+            </>
+          ) : facturas.length === 0 ? (
             <Texto variante="suave">{textos.sinResultados}</Texto>
           ) : (
             <FormularioDePedirPago

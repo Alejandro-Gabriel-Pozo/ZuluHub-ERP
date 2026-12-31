@@ -511,6 +511,22 @@ describe.skipIf(base === null)("recorrido de «Pedir el pago»", () => {
     expect(await pagina.getByRole("checkbox").count()).toBe(1);
     expect(await pagina.getByRole("checkbox").isChecked()).toBe(true);
     expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+    // En un celular (390 y 360) y con letra 28, nada se sale de la pantalla.
+    const tamano = pagina.viewportSize();
+    for (const [ancho, letra] of [
+      [390, "16px"],
+      [360, "16px"],
+      [360, "28px"],
+    ] as const) {
+      await pagina.setViewportSize({ width: ancho, height: 800 });
+      const sobra = await pagina.evaluate<number>(`(() => {
+        document.documentElement.style.fontSize = "${letra}";
+        return document.documentElement.scrollWidth - window.innerWidth;
+      })()`);
+      expect(sobra, `${String(ancho)} ${letra}`).toBeLessThanOrEqual(0);
+    }
+    await pagina.evaluate(`document.documentElement.style.fontSize = ""`);
+    if (tamano !== null) await pagina.setViewportSize(tamano);
     // La factura tiene 30 MB de archivos: el primer intento avisa y se manda sin ellos.
     await pagina.getByRole("button", { name: "Guardar", exact: true }).click();
     await pagina.getByText(/^Los archivos de Distribuidora Central pesan más/).waitFor();
@@ -524,6 +540,10 @@ describe.skipIf(base === null)("recorrido de «Pedir el pago»", () => {
         "select count(*) as n from pedido_de_pago where empresa_id = $1 and anula_a is not null",
       ),
     ).toBe(1);
+    // La pestaña que quedó vieja no ofrece nada: dice que los datos cambiaron.
+    await ir(`/compras/proveedores/${proveedor}/pedir-pago?actualiza=${viejo}`);
+    await pagina.getByText(/^Los datos cambiaron/).waitFor();
+    expect(await pagina.getByRole("checkbox").count()).toBe(0);
     expect(vigilante.tomar()).toEqual([]);
   });
 });

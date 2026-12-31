@@ -15,7 +15,7 @@ import { envioDePedidosDisponibleAhora, web } from "./composicion";
 import { conLaEmpresa } from "./con-la-empresa";
 import { textoDe } from "./formularios-de-caja";
 import { dependenciasDeSesion } from "./sesion";
-import { permisosDeLaPersona } from "./permisos-de-la-persona";
+import { errorConElPermisoQueFalta, permisosDeLaPersona } from "./permisos-de-la-persona";
 
 /**
  * «Pedir el pago de facturas a Administración»: fina (ADR-015). La empresa y quién actúa salen de la SESIÓN; el proveedor y la clave del intento se ligan con `.bind`; del formulario salen solo la nota y las facturas
@@ -93,7 +93,14 @@ export async function actualizarElPedidoDelFormulario(
       pedidoId,
     }),
   );
-  return r.ok
-    ? { estado: "HECHO", ruta: rutaDelPedidoDePago(r.dato.pedidoId) }
-    : { estado: "ERROR", error: r.error };
+  if (r.ok) return { estado: "HECHO", ruta: rutaDelPedidoDePago(r.dato.pedidoId) };
+  // Sin permiso, el mensaje nombra cuál falta (DEC-PAN-138), también si se perdió con la pantalla abierta.
+  const error = await conLaEmpresa(async (contexto) => ({
+    ok: true as const,
+    dato: await errorConElPermisoQueFalta(contexto, r.error, [
+      "pedidos_de_pago.enviar",
+      "pedidos_de_pago.anular",
+    ]),
+  }));
+  return { estado: "ERROR", error: error.ok ? error.dato : r.error };
 }

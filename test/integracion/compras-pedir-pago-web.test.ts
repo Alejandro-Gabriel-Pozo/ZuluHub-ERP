@@ -4,7 +4,11 @@ import { crearLibroDeProveedores } from "../../src/composicion/libro-de-proveedo
 import { crearCorreoFalso } from "../../src/adaptadores/correo/correo-falso";
 import { CATALOGO_DE_MODULOS } from "../../src/capacidades/modulos/catalogo";
 import { PERMISOS_DE_EMPRESA, type ReglasDeEmpresa } from "../../src/capacidades/permisos/empresa";
-import { leerLoPedible, pedirElPago } from "../../src/composicion/pedir-pago-web";
+import {
+  leerLoPedible,
+  actualizarElPedido,
+  pedirElPago,
+} from "../../src/composicion/pedir-pago-web";
 import { crearManejadorDeEnviarPedidoDePago } from "../../src/modulos/compras/publico";
 import { empresaId as comoEmpresa } from "../../src/primitivas/identificadores/marca";
 import { nuevoId, valorDe } from "./clientes-apoyo";
@@ -252,5 +256,22 @@ describe.skipIf(base === null)("pedir el pago: composición web", () => {
       expect((await pedirElPago(dependencias(), quien, crudo)).ok).toBe(false);
     }
     expect(await contar("pedido_de_pago", m)).toBe(0);
+  });
+
+  it("actualizar un pedido que ya no corresponde dice que los datos cambiaron, no el genérico, y no crea nada", async () => {
+    const { m, factura } = await armar();
+    expect((await pedirElPago(dependencias(), m.e.gerente, pedidoDe(factura))).ok).toBe(true);
+    const { id } = (
+      await c.dueno.query<{ id: string }>("select id from pedido_de_pago where empresa_id = $1", [
+        m.e.empresa,
+      ])
+    ).rows[0] as { id: string };
+    // Su correo todavía puede salir: no hay nada que actualizar.
+    const r = await actualizarElPedido(dependencias(), m.e.gerente, {
+      ...pedidoDe(factura),
+      pedidoId: id,
+    });
+    expect(r).toMatchObject({ ok: false, error: { clave: "error.fiscal_version_desactualizada" } });
+    expect(await contar("pedido_de_pago", m)).toBe(1);
   });
 });
