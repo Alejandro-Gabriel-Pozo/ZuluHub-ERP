@@ -304,6 +304,11 @@ describe.skipIf(base === null || !stockAbierto)("recorrido de depósitos de stoc
     await otra.waitForURL((url) => url.searchParams.get("cambiaron") === "1");
     await otra.getByText("Los datos cambiaron").waitFor();
     expect(await otra.getByText("Anulación", { exact: true }).count()).toBe(1);
+    // El aviso se ve UNA vez: la marca sale de la dirección y al actualizar ya no está.
+    await otra.waitForURL((url) => !url.searchParams.has("cambiaron"));
+    await otra.reload();
+    await otra.getByText("Anulación", { exact: true }).waitFor();
+    expect(await otra.getByText("Los datos cambiaron").count()).toBe(0);
     await otra.close();
   });
 
