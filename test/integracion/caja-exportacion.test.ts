@@ -73,7 +73,7 @@ describe.skipIf(base === null)("caja: exportación de la caja del día", () => {
     ).rows;
   const cajaDe = async (m: MundoDeCobro) =>
     (
-      await dueno.query(
+      await dueno.query<{ n: string; total: string | null }>(
         "select count(*)::text as n, sum(importe)::text as total from movimiento_caja where empresa_id = $1",
         [m.empresa],
       )
@@ -161,7 +161,7 @@ describe.skipIf(base === null)("caja: exportación de la caja del día", () => {
         conAhora(j.ctx(30), new Date(instanteLocal(1, "11:00").getTime())),
         entradaDeCobro(m, {
           origen: origenNuevo("otro.tipo"),
-          medioDePagoId: m.medios["EFECTIVO"] as string,
+          medioDePagoId: m.medios["EFECTIVO"],
           cuentaDeCobroId: null,
           importe: importe("200.00"),
         }),
