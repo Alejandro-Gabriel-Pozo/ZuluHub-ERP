@@ -28,7 +28,7 @@ export const TEXTOS_DE_DESHACER = {
     "Ya hubo movimientos en esta estadía. Pedile a gerencia o administración que lo deshaga.",
   ),
   "reservas.error.deshacer_ocupada": t(
-    "La habitación ya está ocupada esas noches. Elegí otra o consultá con gerencia.",
+    "La habitación ya está ocupada esas noches. Consultá con gerencia.",
   ),
   "reservas.error.deshacer_sena": t("Primero anulá lo que se hizo con la seña."),
   "reservas.error.deshacer_cuenta_cerrada": t(

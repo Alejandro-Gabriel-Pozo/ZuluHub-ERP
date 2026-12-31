@@ -743,7 +743,7 @@
     }
   },
   "reservas.error.deshacer_ocupada": {
-    "porDefecto": "La habitación ya está ocupada esas noches. Elegí otra o consultá con gerencia.",
+    "porDefecto": "La habitación ya está ocupada esas noches. Consultá con gerencia.",
     "largoMaximo": 120,
     "usos": ["DE_FICHA"],
     "fuente": {
