@@ -1,4 +1,5 @@
 import "server-only";
+import { rutaDelPedidoDePago } from "../ui/plantillas/compras/rutas-de-compras";
 import type { Respuesta } from "../../../src/capacidades/experiencia/respuesta";
 import {
   leerLoPedible,
@@ -33,11 +34,10 @@ export function cargarLoPedible(
   return leerLoPedible(dependencias, contexto, proveedorId);
 }
 
-/** Si se ofrece pedir el pago: el permiso Y el envío configurado (sin correo o sin recepción no se ofrece). Solo ayuda para mostrar: el servidor vuelve a decidir al leer y al enviar. */
+/** Si se ofrece pedir el pago: el permiso, haya o no correo (DEC-COM-276). Solo ayuda para mostrar: el servidor vuelve a decidir al leer y al enviar. */
 export async function ofrecePedirElPago(contexto: ContextoOperativo): Promise<boolean> {
   const permisos = await permisosDeLaPersona(contexto);
-  if (permisos === null || !permisos.acciones.includes("pedidos_de_pago.enviar")) return false;
-  return envioDePedidosDisponibleAhora();
+  return permisos !== null && permisos.acciones.includes("pedidos_de_pago.enviar");
 }
 
 /** Si puede elegir el destinatario (para ofrecer el enlace cuando no hay ninguno). */
@@ -69,6 +69,12 @@ export async function enviarElPedidoDelFormulario(
     }),
   );
   return r.ok
-    ? { estado: "HECHO", ruta: rutaDeLaFichaDelProveedor(proveedorId) }
+    ? {
+        estado: "HECHO",
+        ruta:
+          r.dato.pedidoSinCorreo === null
+            ? rutaDeLaFichaDelProveedor(proveedorId)
+            : rutaDelPedidoDePago(r.dato.pedidoSinCorreo),
+      }
     : { estado: "ERROR", error: r.error };
 }

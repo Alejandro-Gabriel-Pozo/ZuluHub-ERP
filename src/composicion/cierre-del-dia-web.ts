@@ -108,7 +108,11 @@ export function corregirElMedio(
     d.respuesta,
     crudo,
     entradaDeCorregirElMedio,
-    (entrada) => d.casosDeCaja().corregirMedioDeCobro(contexto, entrada),
+    ({ medioVistoId, cuentaVistaId, ...entrada }) =>
+      d.casosDeCaja().corregirMedioDeCobro(contexto, {
+        ...entrada,
+        medioVisto: { medioDePagoId: medioVistoId, cuentaDeCobroId: cuentaVistaId },
+      }),
     (salida) => ({ yaExistia: salida.yaExistia }),
   );
 }
