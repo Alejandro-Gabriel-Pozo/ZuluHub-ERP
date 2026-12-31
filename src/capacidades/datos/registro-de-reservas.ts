@@ -362,6 +362,19 @@ export const DATOS_DE_RESERVAS = {
     ponerPor: ["estadias.cancelar"],
     requiere: REQUIERE_RESERVAS,
   },
+  "motivo-de-deshacer-de-la-estadia": {
+    ficha: "src/primitivas/texto/motivo-de-cancelacion-de-estadia.ts",
+    propositos: [
+      {
+        para: "Por qué se deshace la entrada, la salida, el «no vino» o la cancelación: lo exige el servidor cuando deshace gerencia o administración; de 1 a 200 caracteres.",
+        fuente:
+          "Pedernal-docs/11-especificaciones/decisiones-del-dueno-2026-11.md (fila 173): acta A-112 punto 5, DEC-RES-164 del repositorio de código",
+      },
+    ],
+    consumidores: ["apps/web/ui/plantillas/reservas/AccionesDeLaHabitacion.cliente.tsx"],
+    ponerPor: ["estadias.deshacer"],
+    requiere: REQUIERE_RESERVAS,
+  },
   "cliente-de-la-estadia": {
     ficha: "src/modulos/reservas/casos-de-uso/estadias-cliente.ts",
     propositos: [

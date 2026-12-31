@@ -1,3 +1,4 @@
+import { armarDeshacerCambioDeEstadia } from "./estadias-deshacer";
 import { armarCrearBloqueo, armarLevantarBloqueo } from "./bloqueos";
 import {
   armarCancelarEstadia,
@@ -71,6 +72,7 @@ export function crearCasosDeUsoDeReservas(dependencias: DependenciasDeReservas) 
     reprogramarEstadia: armarReprogramarEstadia(dependencias),
     registrarEntrada: armarRegistrarEntrada(dependencias),
     registrarSalida: armarRegistrarSalida(dependencias),
+    deshacerCambioDeEstadia: armarDeshacerCambioDeEstadia(dependencias),
     noPermitirConsumos: armarNoPermitirConsumos(dependencias),
     volverAPermitirConsumos: armarVolverAPermitirConsumos(dependencias),
     cancelarEstadia: armarCancelarEstadia(dependencias),

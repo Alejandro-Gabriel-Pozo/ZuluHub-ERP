@@ -350,5 +350,36 @@ export function casosDeAnularElCobroDeEstadia(): void {
       await m.dueno.query("rollback");
       expect(await escrito()).toEqual(antes);
     });
+
+    // Va al final: deja un pago cargado, y las reversiones de arriba necesitan que no haya ninguno.
+    it("con lo cobrado al salir no se deshace la salida; anulado el cobro, sí", async () => {
+      const estadiaId = await h.estadia(e.gerente, e.sucursal);
+      valorDe(
+        await h.casos.pactarPrecio(e.gerente, {
+          id: randomUUID(),
+          estadiaId,
+          productoId: e.producto,
+          total: "200",
+        }),
+      );
+      valorDe(await h.casos.registrarSalida(e.gerente, { estadiaId }));
+      const cobroId = randomUUID();
+      valorDe(await cobrar(estadiaId, "100.00", cobroId));
+      const deshacer = async () => {
+        const { rows } = await m.dueno.query<{ version: number }>(
+          "select version from estadia where id = $1",
+          [estadiaId],
+        );
+        return h.casos.deshacerCambioDeEstadia(e.gerente, {
+          id: randomUUID(),
+          estadiaId,
+          versionEsperada: rows[0]?.version as number,
+          motivo: "Se registro antes de tiempo",
+        });
+      };
+      expect(await deshacer()).toEqual({ ok: false, error: "COBRO_AL_SALIR" });
+      valorDe(await anular({ estadiaId, cobroId }));
+      expect(valorDe(await deshacer()).estadia.estado).toBe("EN_CASA");
+    });
   });
 }

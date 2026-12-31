@@ -6,6 +6,7 @@ import {
   type DiccionarioResuelto,
 } from "../../../../../src/capacidades/vocabulario/vocabulario";
 import { fechaParaMostrar } from "../../../../../src/primitivas/tiempo/fecha-para-mostrar";
+import { botonesDe } from "./botones-de-la-habitacion";
 import { civil } from "./fechas-del-calendario";
 import {
   habitacionOfrecida,
@@ -24,7 +25,6 @@ import { consumosDe } from "./consumos-de-la-habitacion";
 import { avisoAlRegistrarLaSalida, cuantasNoches } from "./noches-sin-precio";
 import { diaDespues } from "./tarjetas-de-cargar-reserva";
 import type {
-  BotonDeLaHabitacion,
   DatoDelHuesped,
   EstadoDeLaTarjeta,
   ModificarLaHabitacion,
@@ -152,30 +152,6 @@ function documentoDelTitular(
   return `${tipo} ${h.documentoNumero}`;
 }
 
-function botonesDe(
-  e: Habitacion & Readonly<{ hoy: string }>,
-  ofertas: Partial<OfertasDeLaPantalla & OfertasDelPrecio>,
-  d: DiccionarioResuelto,
-): BotonDeLaHabitacion[] {
-  if (e.estado === "CONFIRMADA") {
-    return [
-      ...(puede(ofertas.registrarEntrada)
-        ? [{ accion: "entrada", texto: texto(d, "reservas.reserva.registrar_entrada") } as const]
-        : []),
-      ...(puede(ofertas.noSePresento) && e.entrada <= e.hoy // Antes, el servidor lo rechaza.
-        ? [{ accion: "no_show", texto: texto(d, "reservas.reserva.no_se_presento") } as const]
-        : []),
-      ...(puede(ofertas.cancelarEstadia)
-        ? [{ accion: "cancelar", texto: texto(d, "catalogo.accion.cancelar") } as const]
-        : []),
-    ];
-  }
-  if (e.estado === "EN_CASA" && puede(ofertas.registrarSalida)) {
-    return [{ accion: "salida", texto: texto(d, "reservas.reserva.registrar_salida") }];
-  }
-  return [];
-}
-
 const ABIERTA: ReadonlySet<Habitacion["estado"]> = new Set(["CONFIRMADA", "EN_CASA"]);
 
 /** Los tipos de documento que se ofrecen; el que ya tiene la estadía, si no es uno de ellos, también (con su valor guardado: nunca se pierde al guardar). */
@@ -248,7 +224,7 @@ function tarjetaDe(
   const cliente = e.parteId === null ? undefined : extras.clientes?.find((c) => c.id === e.parteId);
   const estado = ESTADOS[e.estado];
   const producto = [e.tipo, e.armado, e.cama].filter((x): x is string => x !== null);
-  const botones = botonesDe({ ...e, hoy: datos.jornada }, ofertas, d);
+  const botones = botonesDe({ ...e, hoy: datos.jornada }, ofertas, d, datos.id);
   return {
     id: e.id,
     titulo: tituloDeLaHabitacion(e.habitacion, d),
