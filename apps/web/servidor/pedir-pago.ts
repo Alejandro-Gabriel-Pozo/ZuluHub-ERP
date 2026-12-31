@@ -15,7 +15,11 @@ import { envioDePedidosDisponibleAhora, web } from "./composicion";
 import { conLaEmpresa } from "./con-la-empresa";
 import { textoDe } from "./formularios-de-caja";
 import { dependenciasDeSesion } from "./sesion";
-import { errorConElPermisoQueFalta, permisosDeLaPersona } from "./permisos-de-la-persona";
+import {
+  diciendoElPermiso,
+  errorConElPermisoQueFalta,
+  permisosDeLaPersona,
+} from "./permisos-de-la-persona";
 
 /**
  * «Pedir el pago de facturas a Administración»: fina (ADR-015). La empresa y quién actúa salen de la SESIÓN; el proveedor y la clave del intento se ligan con `.bind`; del formulario salen solo la nota y las facturas
@@ -33,13 +37,12 @@ export async function cargarLoPedible(
   proveedorId: string,
   reemplaza?: string,
 ): Promise<Respuesta<LoPedibleParaLaPantalla>> {
-  const r = await leerLoPedible(dependencias, contexto, proveedorId, reemplaza);
-  if (r.ok) return r;
   // También al releer la pantalla después de un rechazo: el mensaje nombra el permiso que falta (DEC-PAN-138).
-  return {
-    ...r,
-    error: await errorConElPermisoQueFalta(contexto, r.error, ["pedidos_de_pago.enviar"]),
-  };
+  return diciendoElPermiso(
+    contexto,
+    await leerLoPedible(dependencias, contexto, proveedorId, reemplaza),
+    "pedidos_de_pago.enviar",
+  );
 }
 
 /** Si se ofrece pedir el pago: el permiso, haya o no correo (DEC-COM-276). Solo ayuda para mostrar: el servidor vuelve a decidir al leer y al enviar. */
@@ -72,8 +75,12 @@ export async function enviarElPedidoDelFormulario(
   clave: string,
   datos: FormData,
 ): Promise<ResultadoDePedirPago> {
-  const r = await conLaEmpresa((contexto) =>
-    pedirElPago(dependencias, contexto, delFormulario(proveedorId, clave, datos)),
+  const r = await conLaEmpresa(async (contexto) =>
+    diciendoElPermiso(
+      contexto,
+      await pedirElPago(dependencias, contexto, delFormulario(proveedorId, clave, datos)),
+      "pedidos_de_pago.enviar",
+    ),
   );
   return r.ok
     ? {
