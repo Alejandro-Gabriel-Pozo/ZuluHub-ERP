@@ -1,3 +1,4 @@
+import type { RepositorioDeInterruptores } from "../../empresas/publico";
 import type { LecturaDeCuentaMostrada } from "./cuenta-mostrada";
 import type { ReglasDeEmpresa } from "../../../capacidades/permisos/empresa";
 import type { Auditoria } from "../../../puertos/auditoria";
@@ -45,6 +46,8 @@ export type TxDeVentas = LecturaDeEstados &
     documentos: RepositorioDeDocumentos;
     /** Con qué se saldó la venta cargada a la cuenta: una saldada con plata o compensación se factura. */
     saldadoDeVentas: SaldadoDeVentas;
+    /** Lo que el negocio encendió o apagó en «Configuración» (solo lectura). */
+    interruptoresDeEmpresa: Pick<RepositorioDeInterruptores, "ultimo">;
     /** El ticket con los renglones de su ejemplar vigente: lo que se factura (E1). */
     lecturasDeVentas: Pick<LecturasDeVentas, "ticketParaFacturar">;
     /** La zona de la empresa y el corte de la sucursal (`datosDeJornada`), para fechar por reloj. */

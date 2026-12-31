@@ -1,4 +1,6 @@
 import { exigirPerilla } from "../../../capacidades/planes/derechos";
+import { INTERRUPTORES_DEL_NEGOCIO } from "../../../capacidades/planes/interruptores-del-negocio";
+import type { RepositorioDeInterruptores } from "../../empresas/publico";
 import type { ContextoOperativo } from "../../../contexto/contexto";
 import type { LecturaDeDerechosDeUso } from "../../../puertos/derechos-de-uso";
 import type { EstadoDeTicket } from "../dominio/estados";
@@ -8,6 +10,12 @@ import {
   type SaldadoDelTicket,
   type SaldadoDeVentas,
 } from "./saldado-del-ticket";
+
+/** De dónde salen el tope del plan y lo que el negocio encendió o apagó. */
+export type LecturaDeLaOpcion = Readonly<{
+  derechos: Pick<LecturaDeDerechosDeUso, "deLaEmpresa">;
+  interruptoresDeEmpresa: Pick<RepositorioDeInterruptores, "ultimo">;
+}>;
 
 /**
  * Qué estados de ticket se pueden facturar (R-05, decisión del dueño del 14/11/2026): un ticket COBRADO siempre; uno EMITIDO (sin cobrar) solo si la empresa
@@ -32,17 +40,24 @@ export function ticketSeFactura(
 }
 
 /**
- * ¿La empresa puede facturar un ticket sin cobrar? (R-05): el valor de la perilla `facturar_antes_de_cobrar` del plan y los ajustes vigentes, leído en
- * la transacción en curso y sin caché (apagarla rige en la acción siguiente). Es la ÚNICA lectura de esta perilla en ventas: la emisión, la ficha del
- * ticket, `ticketParaFacturar` y los pendientes de facturar deciden con `ticketSeFactura(estado, esta respuesta)`. Falla cerrado: si la perilla no está
- * encendida, es `false`.
+ * ¿La empresa puede facturar un ticket sin cobrar? (R-05): el plan y los ajustes incluyen `facturar_antes_de_cobrar` (el tope) Y el negocio no la apagó en «Configuración» (DEC-FIS-097; sin fila
+ * vale encendida). Se lee en la transacción en curso y sin caché: apagarla rige en la acción siguiente. Es la ÚNICA lectura en ventas: la emisión, la ficha del ticket, `ticketParaFacturar`, los
+ * pendientes y el control del cierre deciden con ella. Falla cerrado: si el plan no la incluye, es `false`.
  */
 export async function facturarAntesDeCobrarEncendida(
-  tx: Readonly<{ derechos: Pick<LecturaDeDerechosDeUso, "deLaEmpresa"> }>,
+  tx: LecturaDeLaOpcion,
   contexto: ContextoOperativo,
 ): Promise<boolean> {
   const derechos = await tx.derechos.deLaEmpresa(contexto);
-  return exigirPerilla(derechos, "facturar_antes_de_cobrar", { empresaId: contexto.empresaId }).ok;
+  const incluida = exigirPerilla(derechos, "facturar_antes_de_cobrar", {
+    empresaId: contexto.empresaId,
+  }).ok;
+  if (!incluida) return false;
+  const ultimo = await tx.interruptoresDeEmpresa.ultimo(
+    contexto.empresaId,
+    "facturar_antes_de_cobrar",
+  );
+  return ultimo?.encendido ?? INTERRUPTORES_DEL_NEGOCIO.facturar_antes_de_cobrar.porDefecto;
 }
 
 /** Venta a cuenta cerrada que todavía debe algo (A-78, cita 3): tiene su cargo vigente en la cuenta del cliente y quedó pendiente. */
@@ -61,10 +76,7 @@ export type Facturabilidad = "NO" | "SI" | "CON_PERMISO_PROPIO";
  * (la emisión) el cargo de la cuenta queda tomado: anular su pago o su compensación no puede colarse entre la pregunta y el comprobante.
  */
 export async function facturabilidadAhora(
-  tx: Readonly<{
-    derechos: Pick<LecturaDeDerechosDeUso, "deLaEmpresa">;
-    saldadoDeVentas: SaldadoDeVentas;
-  }>,
+  tx: LecturaDeLaOpcion & Readonly<{ saldadoDeVentas: SaldadoDeVentas }>,
   contexto: ContextoOperativo,
   ticket: Readonly<{ id: string; estado: EstadoDeTicket; cargadoAEstadiaId: string | null }>,
   bloquear?: "bloquear",

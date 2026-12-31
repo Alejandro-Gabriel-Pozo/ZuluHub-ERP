@@ -234,6 +234,7 @@ describe("el catálogo comercial de módulos", () => {
         implementadoPor: ["modulos/ventas"],
         acciones: {
           "ventas.ver": { capacidad: null, efecto: "LECTURA" },
+          "ventas.configurar": { capacidad: null, efecto: "CREA_AMPLIA" },
           "informe_de_anulaciones.ver": { capacidad: null, efecto: "LECTURA" },
           "cortesias.dar": { capacidad: null, efecto: "CREA_AMPLIA" },
           "informe_de_cortesias.ver": { capacidad: null, efecto: "LECTURA" },
@@ -518,7 +519,7 @@ describe("el catálogo comercial de módulos", () => {
       m: "catalogo" | "vidriera" | "stock" | "caja" | "cierre" | "ventas" | "clientes" | "compras",
     ) => Object.keys(CATALOGO_DE_MODULOS[m].acciones).length;
     expect([cuantas("catalogo"), cuantas("vidriera"), cuantas("stock")]).toEqual([8, 12, 27]);
-    expect([cuantas("caja"), cuantas("cierre"), cuantas("ventas")]).toEqual([35, 4, 15]);
+    expect([cuantas("caja"), cuantas("cierre"), cuantas("ventas")]).toEqual([35, 4, 16]);
     expect([cuantas("clientes"), cuantas("compras")]).toEqual([9, 47]);
     const todas = Object.values(CATALOGO_DE_MODULOS).flatMap((m) => Object.keys(m.acciones));
     // 32 de administración (1 de motivos, DEC-IDE-014; 19 de usuarios, sucursales, gerencia y permisos, 5 de roles propios y su asignación de H4b T4, y 7 de la configuración fiscal de H7 T5),
@@ -530,7 +531,28 @@ describe("el catálogo comercial de módulos", () => {
     // Y 3 sobre lo que hizo otra persona en la caja (DEC-CAJ-173) y 1 de anular un consumo de habitación (DEC-AUD-014). Y 2 de cortesías de ventas (DEC-VEN-194) y 1 de encender el cobro de señas (DEC-RES-155).
     // Y 1 de ver «Para revisar» (DEC-AUD-020).
     expect(todas).toHaveLength(
-      32 + 11 + 47 + 44 + 56 + 17 + 5 + 11 + 10 + 50 + 8 + 2 + 1 + 3 + 1 + 2 + 1 + 1 + 1 + 1 + 1,
+      32 +
+        11 +
+        47 +
+        44 +
+        56 +
+        17 +
+        5 +
+        11 +
+        10 +
+        50 +
+        8 +
+        2 +
+        1 +
+        3 +
+        1 +
+        2 +
+        1 +
+        1 +
+        1 +
+        1 +
+        1 +
+        1,
     );
     expect(new Set(todas).size).toBe(todas.length);
   });
@@ -862,6 +884,7 @@ const EFECTOS_DE_EMPRESA = {
     "usuarios.editar_nombre",
     "usuarios.invitar",
     "variantes.editar",
+    "ventas.configurar",
     "ventas_cargadas.administrar_conceptos",
     "ventas_cargadas.administrar_puntos_de_venta",
     "ventas_cargadas.cargar",

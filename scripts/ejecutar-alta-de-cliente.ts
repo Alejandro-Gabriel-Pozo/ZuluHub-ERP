@@ -47,6 +47,15 @@ import { MENSAJES_DE_MOTIVO, textoDeProblema } from "./mensajes-de-plataforma";
 
 export const VARIABLE_DEL_PAQUETE_DE_CLIENTE = "PEDERNAL_ALTA_DE_CLIENTE";
 
+/**
+ * «Facturar antes de cobrar» viene ENCENDIDA de fábrica (dueño, D2 de A-111; DEC-FIS-155): el plan de un cliente NUEVO con Ventas la incluye. Lo que diga el archivo del cliente manda, y la base de la
+ * perilla sigue apagada: ninguna empresa ya dada de alta cambia. Chequeo: `ejecutar-alta-de-cliente.test.ts`.
+ */
+export function conLasDeFabrica(modulos: readonly string[], perillas: Objeto): Objeto {
+  if (!modulos.includes("ventas")) return perillas;
+  return { facturar_antes_de_cobrar: { tipo: "INTERRUPTOR", encendida: true }, ...perillas };
+}
+
 /** Las superficies que un dominio de un cliente puede tener hoy: la aplicación y la carta. */
 const SUPERFICIES_DEL_CLIENTE = ["APP", "CARTA"] as const;
 
@@ -301,7 +310,7 @@ export function leerPaqueteDeCliente(
       plan: {
         ...(planBase as { codigo: string; nombreComercial: string }),
         modulos,
-        perillas: planCrudo?.["perillas"] as Objeto,
+        perillas: conLasDeFabrica(modulos, planCrudo?.["perillas"] as Objeto),
       },
       dominios,
       empresa: empresa as PaqueteDeCliente["empresa"],

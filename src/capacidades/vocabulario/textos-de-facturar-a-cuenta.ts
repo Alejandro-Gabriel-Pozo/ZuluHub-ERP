@@ -48,6 +48,10 @@ export const TEXTOS_DEL_PERMISO_DE_FACTURAR_IMPAGAS = {
     undefined,
     { decision: "DEC-FIS-152" },
   ),
+  // El permiso de la opción «Facturar antes de cobrar» en «Configuración».
+  "roles.accion.ventas.configurar": nombreDeAccionDeRol("Configurar ventas", undefined, {
+    decision: "DEC-FIS-156",
+  }),
 } as const;
 
 export const TEXTOS_DE_FACTURAR_A_CUENTA = {
@@ -79,6 +83,12 @@ export const TEXTOS_DE_FACTURAR_A_CUENTA = {
     PEDILE.replace("{permiso}", NOMBRE_DEL_PERMISO_DE_FACTURAR_IMPAGAS),
     AL_FACTURAR,
     DEL_DUENO,
+    120,
+  ),
+  "ventas.error.ticket_no_facturable": de(
+    "Esta venta no se puede facturar ahora. Si todavía no está cobrada, cobrala primero.",
+    AL_FACTURAR,
+    { decision: "DEC-FIS-157" },
     120,
   ),
   "cuenta_corriente.compensar.pedile_que_la_facture": conMarcador(

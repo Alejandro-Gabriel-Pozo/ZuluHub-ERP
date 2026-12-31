@@ -14,6 +14,8 @@ export const MODULO_DE_VENTAS = {
   implementadoPor: ["modulos/ventas"],
   acciones: {
     "ventas.ver": { capacidad: null, efecto: "LECTURA" },
+    // Encender o apagar las opciones de ventas que decide el negocio (DEC-FIS-156).
+    "ventas.configurar": { capacidad: null, efecto: "CREA_AMPLIA" },
     // El informe de anulaciones (totales por persona): permiso aparte de `ventas.ver` (dueño, 25/12/2026).
     "informe_de_anulaciones.ver": { capacidad: null, efecto: "LECTURA" },
     // Cortesías (vender algo a $ 0): darlas y ver su reporte, cada cosa con su permiso (DEC-VEN-182 y 192).

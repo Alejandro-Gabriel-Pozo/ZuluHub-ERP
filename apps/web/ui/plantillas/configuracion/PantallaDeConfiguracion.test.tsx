@@ -67,4 +67,39 @@ describe("«Configuración»", () => {
     await pantalla.rerender(<PantallaDeConfiguracion funciones={conError(4)} />);
     await expect.element(page.getByText(/Los datos cambiaron/)).toBeVisible();
   });
+
+  it.each([
+    [390, ""],
+    [360, ""],
+    [360, ":root { font-size: 28px !important; }"],
+  ])(
+    "«Facturar antes de cobrar» entra en %i px sin correr la página y pasa axe %s",
+    async (ancho, css) => {
+      const hoja = new CSSStyleSheet();
+      hoja.replaceSync(css);
+      document.adoptedStyleSheets = [...document.adoptedStyleSheets, hoja];
+      try {
+        await page.viewport(ancho - 32, 844);
+        const accion = vi.fn().mockResolvedValue({ error: null });
+        await render(
+          <PantallaDeConfiguracion
+            funciones={armarLasFunciones([
+              { clave: "facturar_antes_de_cobrar", incluida: true, encendida: true, numero: 0 },
+            ]).map((f) => ({ ...f, accion }))}
+          />,
+        );
+        await expect
+          .element(page.getByRole("heading", { name: "Facturar antes de cobrar" }))
+          .toBeVisible();
+        await expect.element(page.getByText("Encendido")).toBeVisible();
+        expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(
+          document.documentElement.clientWidth,
+        );
+        expect(await violacionesDeAccesibilidad()).toEqual([]);
+      } finally {
+        document.adoptedStyleSheets = document.adoptedStyleSheets.filter((h) => h !== hoja);
+        await page.viewport(390, 844);
+      }
+    },
+  );
 });

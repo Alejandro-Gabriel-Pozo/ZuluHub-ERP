@@ -161,7 +161,11 @@ export function armarPiezasDeModulosEnTx(
     ventasDeLaCompensacion: armarVentasDeLaCompensacion(db),
     notaDeCreditoPendiente: armarNotaDeCreditoPendiente(db),
     facturasDeLosTickets: armarFacturasDeLosTickets(db),
-    facturacionSinCobrar: facturacionSinCobrarEnTx(armarDerechosEnTx(db), contexto),
+    facturacionSinCobrar: facturacionSinCobrarEnTx(
+      armarDerechosEnTx(db),
+      crearRepositorioDeInterruptores(db.withTables<EmpresasDb>()),
+      contexto,
+    ),
   };
 }
 

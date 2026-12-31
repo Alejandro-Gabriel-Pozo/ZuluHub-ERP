@@ -1664,6 +1664,20 @@
     },
     "largoMaximo": 120
   },
+  "ventas.error.ticket_no_facturable": {
+    "porDefecto": "Esta venta no se puede facturar ahora. Si todavía no está cobrada, cobrala primero.",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "src/composicion/facturar-tickets-web.ts",
+        "nombre": "ticketParaEmitir"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-FIS-157"
+    },
+    "largoMaximo": 120
+  },
   "cuenta_corriente.compensar.pedile_que_la_facture": {
     "porDefecto": "Pedile a alguien con el permiso «{permiso}» que la facture.",
     "usos": [
