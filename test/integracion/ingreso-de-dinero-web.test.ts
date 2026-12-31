@@ -151,7 +151,7 @@ describe.skipIf(base === null)("pantalla «Ingreso de dinero» de la caja", () =
     ]);
     // El rótulo no cambia ningún total: lo esperado por medio es el fondo más el ingreso.
     const resumen = await d.consultas().resumenDeSesion(ctx(m, 8), { sesionId: sesion });
-    expect(resumen.ok && resumen.valor.lineas.map((l) => l.esperado.monto)).toEqual(["1250.50"]);
+    expect(resumen.ok && resumen.valor.lineas.map((l) => l.esperado?.monto)).toEqual(["1250.50"]);
   });
 
   it("CONCURRENCIA: dos envíos a la vez con la misma clave son UN ingreso", async () => {

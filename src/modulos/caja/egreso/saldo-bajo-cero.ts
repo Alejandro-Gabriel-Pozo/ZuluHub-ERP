@@ -12,12 +12,13 @@ import { dejarConstancia } from "../casos-de-uso/comun";
 import type { TxDeCaja } from "../casos-de-uso/contrato";
 import { sumarImportes } from "../dominio/importes";
 import { decidirEgresoDeEfectivo, type ErrorDeEgresoDeEfectivo } from "../dominio/movimiento";
+import { conteoCiegoEncendido } from "../persistencia/lectura-del-conteo-ciego";
 
 export const CONTROL_DE_EFECTIVO_NEGATIVO = "caja.efectivo_negativo" as const;
 
-/** El aviso viaja con cuánto quedaría la caja: la pantalla lo muestra antes de «Registrar igual». */
+/** El aviso viaja con cuánto quedaría la caja: la pantalla lo muestra antes de «Registrar igual». Con el conteo ciego no viaja el importe: de él se deduce lo esperado (DEC-AUD-017). */
 export type AvisoDeEfectivoNegativo = ErrorDeControl<typeof CONTROL_DE_EFECTIVO_NEGATIVO> &
-  Readonly<{ parametros: Readonly<{ saldo: string }> }>;
+  Readonly<{ parametros?: Readonly<{ saldo: string }> }>;
 
 export type ExcepcionDeEfectivoNegativo = ExcepcionDeControl<typeof CONTROL_DE_EFECTIVO_NEGATIVO>;
 
@@ -55,6 +56,7 @@ export async function decidirSaldoDelEgreso(
     ),
   );
   if (decision.ok) return ok(decision.valor);
+  if (await conteoCiegoEncendido(tx, contexto.empresaId)) return err(decision.error);
   return err({
     ...decision.error,
     parametros: { saldo: importeATexto(sumar(e.esperadoAntes, e.egreso)) },

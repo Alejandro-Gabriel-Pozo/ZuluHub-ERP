@@ -19,6 +19,6 @@ export const rutaDelHistorial = (cajaFuerteId: string) =>
 export type CajaAbiertaParaTraspasar = Readonly<{
   cajaId: string;
   nombre: string;
-  /** El efectivo esperado de la sesión, tal como lo calculó el servidor. */
-  efectivo: Readonly<{ monto: string; moneda: string }>;
+  /** El efectivo esperado de la sesión, tal como lo calculó el servidor; `null` con el conteo ciego (no se muestra; el tope lo controla el servidor). */
+  efectivo: Readonly<{ monto: string; moneda: string }> | null;
 }>;

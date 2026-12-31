@@ -12,6 +12,7 @@ import { armarAbrirSesion } from "./abrir-sesion";
 import { armarAnularDevolucion } from "./anular-devolucion";
 import { armarAnularMovimientoDeCaja } from "./anular-movimiento";
 import { armarAnotarConteo } from "./anotar-conteo";
+import { armarDeclararConteo } from "./declarar-conteo";
 import { armarCancelarCierre } from "./cancelar-cierre";
 import { armarCerrarSesion } from "./cerrar-sesion";
 import { armarCrearCaja } from "./crear-caja";
@@ -62,6 +63,7 @@ export function crearCasosDeUsoDeCaja(dependencias: DependenciasDeCaja) {
     abrirSesion: armarAbrirSesion(dependencias),
     iniciarCierre: armarIniciarCierre(dependencias),
     anotarConteo: armarAnotarConteo(dependencias),
+    declararConteo: armarDeclararConteo(dependencias),
     cancelarCierre: armarCancelarCierre(dependencias),
     cerrarSesion: armarCerrarSesion(dependencias),
     registrarMovimientoManual: armarRegistrarMovimientoManual(dependencias),

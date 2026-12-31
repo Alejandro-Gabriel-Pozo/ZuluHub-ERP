@@ -10,6 +10,7 @@ import {
   type ErrorDeConsultaDeSesion,
   type SesionDeConsulta,
 } from "./comun";
+import { visibilidadDelEsperado } from "../persistencia/lectura-del-conteo-ciego";
 import type { DependenciasDeConsultasDeCaja } from "./contrato";
 import { DECLARACIONES_DE_CONSULTAS } from "./declaraciones";
 
@@ -22,13 +23,17 @@ export type LineaEsperadaDeSesion = Readonly<{
   medioNombre: string | null;
   cuentaDeCobroId: string | null;
   cuentaNombre: string | null;
-  esperado: ImporteJson;
+  /** `null`: conteo ciego sin confirmar (DEC-AUD-017): nadie lo ve antes. */
+  esperado: ImporteJson | null;
 }>;
 
 export type ResumenDeSesion = Readonly<{
   sesion: SesionDeConsulta;
   /** El esperado por medio y cuenta: la suma exacta de los movimientos de la sesión (el fondo y las anulaciones incluidos). */
   lineas: readonly LineaEsperadaDeSesion[];
+  conteoCiego: boolean;
+  /** Cuántos conteos se confirmaron en el cierre en curso (conteo ciego). */
+  declaraciones: number;
 }>;
 
 export type ErrorAlResumirSesion = ErrorDeConsultaDeSesion | ErrorDePersistencia;
@@ -55,7 +60,14 @@ export function armarResumenDeSesion({ transacciones, reglas }: DependenciasDeCo
         const sesion = await sesionParaMirar(tx, contexto, entrada.sesionId);
         if (!sesion.ok) return sesion;
         const lineas = await tx.movimientos.esperadoPorLinea(contexto.empresaId, sesion.valor.id);
+        const { conteoCiego, declaraciones, verEsperado } = await visibilidadDelEsperado(
+          tx,
+          contexto.empresaId,
+          sesion.valor,
+        );
         return ok({
+          conteoCiego,
+          declaraciones,
           sesion: sesionDeConsulta(sesion.valor),
           lineas: lineas.map((l) => ({
             medioDePagoId: l.medioDePagoId,
@@ -63,7 +75,7 @@ export function armarResumenDeSesion({ transacciones, reglas }: DependenciasDeCo
             medioNombre: l.medioNombre,
             cuentaDeCobroId: l.cuentaDeCobroId,
             cuentaNombre: l.cuentaNombre,
-            esperado: importeAJson(l.esperado),
+            esperado: verEsperado ? importeAJson(l.esperado) : null,
           })),
         });
       },
