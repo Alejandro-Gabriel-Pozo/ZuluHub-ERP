@@ -1,3 +1,4 @@
+import type { AltaDeFacturaDeRetencion } from "../persistencia/repositorio-de-facturas-de-retencion";
 import type { ContextoOperativo } from "../../../contexto/contexto";
 import { saldoDeLaEstadia } from "../dominio/precio-pactado";
 import { cargosPorFacturar } from "../dominio/cargos-por-facturar";
@@ -140,4 +141,31 @@ export function registrarFacturaDeSenaEnTx(
   alta: AltaDeFacturaDeSena,
 ): Promise<void> {
   return tx.senasFacturadas.insertar(contexto.empresaId, alta);
+}
+
+/** Las retenciones vigentes de la estadía, con si ya se facturaron. */
+export function retencionesDeLaEstadiaEnTx(
+  tx: Pick<TxDeReservas, "retencionesFacturadas">,
+  contexto: ContextoOperativo,
+  estadiaId: string,
+) {
+  return tx.retencionesFacturadas.deLaEstadia(contexto.empresaId, estadiaId);
+}
+
+/** La factura de retención ya hecha con esa clave, o `null`. */
+export function facturaDeRetencionEnTx(
+  tx: Pick<TxDeReservas, "retencionesFacturadas">,
+  contexto: ContextoOperativo,
+  id: string,
+) {
+  return tx.retencionesFacturadas.porId(contexto.empresaId, id);
+}
+
+/** Anota la factura de una retención, en la misma transacción en la que se emitió. */
+export function registrarFacturaDeRetencionEnTx(
+  tx: Pick<TxDeReservas, "retencionesFacturadas">,
+  contexto: ContextoOperativo,
+  alta: AltaDeFacturaDeRetencion,
+): Promise<void> {
+  return tx.retencionesFacturadas.insertar(contexto.empresaId, alta);
 }

@@ -31,6 +31,13 @@ export const direccionDePendientes = (): string => `${RUTA_DEL_LISTADO}/pendient
 /** Facturar una seña cobrada: se llega desde su fila de Pendientes. */
 export const direccionDeFacturarLaSena = (estadiaId: string, cobroId: string): string =>
   `${direccionDePendientes()}/sena?estadia=${encodeURIComponent(estadiaId)}&cobro=${encodeURIComponent(cobroId)}`;
+/** Facturar lo retenido de esa seña: la misma pantalla, con la retención. */
+export const direccionDeFacturarLaPenalidad = (
+  estadiaId: string,
+  cobroId: string,
+  resolucionId: string,
+): string =>
+  `${direccionDeFacturarLaSena(estadiaId, cobroId)}&retencion=${encodeURIComponent(resolucionId)}`;
 /** Emitir desde un ticket: su id es un uuid que sale de la consulta de ventas, nunca de un texto libre. */
 export const direccionDeEmitirDesdeUnTicket = (ticketId: string): string =>
   `${direccionDeEmitir()}/venta/${ticketId}`;
