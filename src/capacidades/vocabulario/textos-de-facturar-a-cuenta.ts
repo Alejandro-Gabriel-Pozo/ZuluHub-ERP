@@ -85,6 +85,12 @@ export const TEXTOS_DE_FACTURAR_A_CUENTA = {
     DEL_DUENO,
     120,
   ),
+  "ventas.error.ticket_no_facturable": de(
+    "Esta venta no se puede facturar ahora. Si todavía no está cobrada, cobrala primero.",
+    AL_FACTURAR,
+    { decision: "DEC-FIS-157" },
+    120,
+  ),
   "cuenta_corriente.compensar.pedile_que_la_facture": conMarcador(
     "permiso",
     PEDILE,

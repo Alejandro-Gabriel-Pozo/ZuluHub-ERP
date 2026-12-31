@@ -1226,6 +1226,17 @@ describe.skipIf(base === null)("ventas: facturar una venta a cuenta saldada", ()
       for (const persona of [e.gerente, e.administrador, e.operador]) {
         expect(await facturarComo(persona, ticketId)).toEqual(noSeFactura);
       }
+      // Con la hoja ya abierta, el rechazo dice cómo seguir.
+      const web: DependenciasDeFacturarTicketsWeb = {
+        casosDeUso: () => m.casos,
+        consultas: () => m.consultas,
+        respuesta: { registrar: () => undefined },
+        clientePropuesto: () => Promise.resolve(null),
+      };
+      expect(await ticketParaEmitir(web, hoy(e.gerente), { ticketId })).toMatchObject({
+        ok: false,
+        error: { clave: "ventas.error.ticket_no_facturable" },
+      });
       expect(await pendientes()).not.toContain(ticketId);
       for (const persona of [e.gerente, e.administrador]) {
         expect((await facturarComo(persona, (await venta()).ticketId)).ok).toBe(true);
