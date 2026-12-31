@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+import { ACCIONES_DE_LA_FICHA_DE_COMPRA } from "../../src/modulos/compras/publico";
 
 vi.mock("server-only", () => ({}));
 const { avisoDelPermisoQueFalta } =
@@ -17,5 +18,20 @@ describe("el aviso del permiso que falta para llevar a deshacer (DEC-COM-283)", 
     expect(sinVer).toContain("Pedíselo");
     expect(sinAnular).toContain("Pedíselo");
     expect(sinVer).not.toBe(sinAnular);
+  });
+
+  it("para «Ver el pago» pide TODO lo que exige la ficha de la compra: sin ver facturas, lo nombra", () => {
+    const destino = [
+      ...ACCIONES_DE_LA_FICHA_DE_COMPRA,
+      "comprobantes_de_proveedor.anular_pago",
+    ] as const;
+    expect(ACCIONES_DE_LA_FICHA_DE_COMPRA).toContain("comprobantes_de_proveedor.ver");
+    for (const falta of destino) {
+      const aviso = avisoDelPermisoQueFalta(
+        destino.filter((a) => a !== falta),
+        destino,
+      );
+      expect(aviso, falta).toContain("Pedíselo");
+    }
   });
 });

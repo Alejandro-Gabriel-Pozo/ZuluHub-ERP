@@ -1,4 +1,5 @@
 import "server-only";
+import { ACCIONES_DE_LAS_NOTAS_DE_UNA_FACTURA } from "../../../src/modulos/compras/publico";
 import { avisoDelPermisoQueFalta } from "./aviso-del-permiso-que-falta";
 import { errorDeCodigo, type Respuesta } from "../../../src/capacidades/experiencia/respuesta";
 import type { ClaveAccion } from "../../../src/capacidades/modulos/catalogo";
@@ -111,8 +112,7 @@ export async function accionesDeLasDevoluciones(
     anular: puede("devoluciones_a_proveedor.anular"),
     // La pantalla de notas pide las dos de ver; anular la de crédito, la suya.
     faltaParaLaNota: avisoDelPermisoQueFalta(permisos.acciones, [
-      "notas_de_credito_de_proveedor.ver",
-      "notas_de_debito_de_proveedor.ver",
+      ...ACCIONES_DE_LAS_NOTAS_DE_UNA_FACTURA,
       "notas_de_credito_de_proveedor.anular",
     ]),
   };
