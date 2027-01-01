@@ -5,6 +5,7 @@ import {
   existenciasDelDeposito,
   movimientosDelDeposito,
   type DependenciasDeExistenciasYLibroWeb,
+  entradaDeLectura,
 } from "./existencias-y-libro-web";
 
 /**
@@ -372,5 +373,21 @@ describe("movimientosDelDeposito", () => {
       ),
     ).toBe(GENERICO);
     expect(c.m.llamadas).toEqual([]);
+  });
+});
+
+describe("la lectura de la dirección", () => {
+  const ID_ANULACION = "0b9f6a1e-2c3d-4e5f-8a7b-9c0d1e2f3a4b";
+
+  it("la anulación recién hecha viaja solo si vino en el pedido", () => {
+    expect(entradaDeLectura({})).toStrictEqual({
+      ok: true,
+      valor: { depositoId: undefined, despues: undefined },
+    });
+    expect(entradaDeLectura({ anulacionId: ID_ANULACION })).toStrictEqual({
+      ok: true,
+      valor: { depositoId: undefined, despues: undefined, anulacionId: ID_ANULACION },
+    });
+    expect(entradaDeLectura({ anulacionId: "x" }).ok).toBe(false);
   });
 });

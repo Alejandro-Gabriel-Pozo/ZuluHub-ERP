@@ -6,12 +6,14 @@ import { calcularComprobante } from "./comprobante";
 import {
   conceptosDelComprobante,
   huellaDelGasto,
+  leerImputaciones,
   leerGasto,
   renglonesConSuNeto,
   periodoDelGasto,
   repartoDelCargoDelGasto,
 } from "./gasto";
-import { leerPercepciones, tributosDeLaPantalla } from "./factura";
+import { camposDeHuellaDeFactura, leerPercepciones, tributosDeLaPantalla } from "./factura";
+import { huellaDeComando } from "./huella";
 import { periodoDeLaFecha } from "./periodo";
 
 const A = "00000000-0000-4000-8000-00000000000a";
@@ -492,5 +494,128 @@ describe("repartir un gasto en rubros por porcentaje (DEC-COM-277)", () => {
         { porcentaje: "50", alicuota: "10.5" },
       ]),
     ).toBe("RENGLONES_INVALIDOS");
+  });
+});
+
+describe("leer un gasto: período para los informes, imputaciones y huella exacta", () => {
+  const leido = (cambios: Record<string, unknown> = {}) => {
+    const r = leerGasto(pedido(cambios));
+    if (!r.ok) throw new Error(r.error);
+    return r.valor;
+  };
+
+  it("el período del gasto para los informes queda solo si vino", () => {
+    expect(Object.keys(leido())).toStrictEqual(["factura", "rubros", "periodo", "imputaciones"]);
+    expect(leido({ periodoDelGasto: null })).not.toHaveProperty("periodoDeInformes");
+    expect(leido({ periodoDelGasto: "2027-03" }).periodoDeInformes).toBe("2027-03-01");
+    expect(leerGasto(pedido({ periodoDelGasto: "2027-13" }))).toStrictEqual({
+      ok: false,
+      error: "PERIODO_INVALIDO",
+    });
+  });
+
+  it("la huella es la de la factura más rubros, período, reparto ordenado y período de informes", () => {
+    const gasto = leido({
+      periodo: "2026-11",
+      periodoDelGasto: "2027-03",
+      imputaciones: [
+        { sucursalId: null, porcentaje: "10" },
+        { sucursalId: B, porcentaje: "30" },
+        { sucursalId: A, porcentaje: "60" },
+      ],
+    });
+    const campos = [
+      "prov",
+      ...camposDeHuellaDeFactura(gasto.factura),
+      JSON.stringify([RUBRO]),
+      "2026-11-01",
+      JSON.stringify([
+        [null, "10"],
+        [A, "60"],
+        [B, "30"],
+      ]),
+    ];
+    expect(huellaDelGasto("prov", gasto)).toBe(
+      huellaDeComando("registrar_gasto", [...campos, "periodo-del-gasto:2027-03-01"], []),
+    );
+    const sin = { ...gasto };
+    delete (sin as { periodoDeInformes?: string }).periodoDeInformes;
+    expect(huellaDelGasto("prov", sin)).toBe(huellaDeComando("registrar_gasto", campos, []));
+  });
+
+  it("las imputaciones: de una a cien filas, sucursal con forma de identificador o sin sucursal", () => {
+    const fila = { sucursalId: A, porcentaje: "1" };
+    expect(leerImputaciones([])).toBeNull();
+    expect(leerImputaciones("x")).toBeNull();
+    expect(leerImputaciones({ length: 1 })).toBeNull();
+    expect(leerImputaciones(Array.from({ length: 100 }, () => fila))).toStrictEqual(
+      Array.from({ length: 100 }, () => fila),
+    );
+    expect(leerImputaciones(Array.from({ length: 101 }, () => fila))).toBeNull();
+    expect(leerImputaciones([{ porcentaje: "100" }])).toStrictEqual([
+      { sucursalId: null, porcentaje: "100" },
+    ]);
+    expect(leerImputaciones([{ sucursalId: "x", porcentaje: "100" }])).toBeNull();
+    expect(leerImputaciones([{ sucursalId: 1, porcentaje: "100" }])).toBeNull();
+    expect(leerImputaciones([{ sucursalId: A, porcentaje: 100 }])).toBeNull();
+  });
+
+  it("un renglón que no es un objeto se trata como vacío", () => {
+    for (const renglon of [null, "x", 7]) {
+      expect(leerGasto(pedido({ renglones: [renglon] }))).toStrictEqual({
+        ok: false,
+        error: "RUBRO_DE_GASTO_NO_ENCONTRADO",
+      });
+    }
+    const lista = Object.assign([], { rubroId: RUBRO, neto: "10000", alicuota: "21" });
+    expect(leerGasto(pedido({ renglones: [lista] }))).toStrictEqual({
+      ok: false,
+      error: "RUBRO_DE_GASTO_NO_ENCONTRADO",
+    });
+  });
+});
+
+describe("renglonesConSuNeto: cada rechazo con su código", () => {
+  const error = (neto: unknown, renglones: unknown[]) => {
+    const r = renglonesConSuNeto(neto, renglones, "neto");
+    return r.ok ? "OK" : r.error;
+  };
+
+  it("sin neto a repartir los renglones salen como vinieron; un porcentaje suelto se rechaza", () => {
+    for (const neto of [undefined, null]) {
+      expect(renglonesConSuNeto(neto, [{ neto: "1" }, { neto: "2" }], "neto")).toStrictEqual({
+        ok: true,
+        valor: [{ neto: "1" }, { neto: "2" }],
+      });
+      expect(error(neto, [{ neto: "1" }, { porcentaje: "100" }])).toBe("RENGLONES_INVALIDOS");
+    }
+  });
+
+  it("con neto a repartir devuelve solo el neto calculado, sin el porcentaje", () => {
+    expect(
+      renglonesConSuNeto("100", [{ porcentaje: "25", a: 1 }, { porcentaje: "75" }], "precioNeto"),
+    ).toStrictEqual({
+      ok: true,
+      valor: [{ a: 1, precioNeto: "25.00" }, { precioNeto: "75.00" }],
+    });
+  });
+
+  it("rechaza", () => {
+    const entero = [{ porcentaje: "100" }];
+    expect(error(100, entero)).toBe("RENGLONES_INVALIDOS");
+    expect(error("x", entero)).toBe("RENGLONES_INVALIDOS");
+    expect(error("0", entero)).toBe("RENGLONES_INVALIDOS");
+    expect(error("100", [{ porcentaje: "50" }, { porcentaje: "50", neto: "1" }])).toBe(
+      "RENGLONES_INVALIDOS",
+    );
+    expect(error("100", [{ porcentaje: 100 }])).toBe("REPARTO_EN_RUBROS_INVALIDO");
+    expect(error("100", [{}])).toBe("REPARTO_EN_RUBROS_INVALIDO");
+    expect(error("100", [{ porcentaje: "00" }])).toBe("RUBRO_SIN_IMPORTE");
+    expect(error("100", [{ porcentaje: "0.00" }])).toBe("RUBRO_SIN_IMPORTE");
+    expect(error("100", [{ porcentaje: "0." }])).toBe("RUBRO_SIN_IMPORTE");
+    // Un porcentaje que solo empieza o termina en cero no es cero.
+    expect(error("100", [{ porcentaje: "0.5" }, { porcentaje: "99.5" }])).toBe("OK");
+    expect(error("100", [{ porcentaje: "90" }, { porcentaje: "10" }])).toBe("OK");
+    expect(error("100", [{ porcentaje: "x0" }])).toBe("REPARTO_EN_RUBROS_INVALIDO");
   });
 });

@@ -329,3 +329,17 @@ describe("el motivo interno de un rechazo va al registro y nunca a la respuesta 
     expect(registros).toHaveLength(2);
   });
 });
+
+describe("el motivo interno: solo un TEXTO con la forma exacta", () => {
+  it("no admite algo delante o detrás del nombre, ni un valor que solo se lee como uno", () => {
+    for (const error of [
+      "xCAJA_EN_CIERRE",
+      "CAJA_EN_CIERRE x",
+      { error: ["CAJA_EN_CIERRE"] },
+      { codigo: { toString: () => "CAJA_EN_CIERRE" } },
+    ]) {
+      expect(motivoInternoDe(error)).toBeNull();
+    }
+    expect(motivoInternoDe("CAJA_EN_CIERRE")).toBe("CAJA_EN_CIERRE");
+  });
+});

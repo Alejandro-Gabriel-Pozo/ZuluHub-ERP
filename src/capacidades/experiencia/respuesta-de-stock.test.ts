@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { CATALOGO_DE_TEXTOS } from "../vocabulario/catalogo";
 import { CODIGOS_PUBLICOS, errorDeCodigo } from "./respuesta";
-import { CLAVES_DE_ERRORES_DE_STOCK } from "./respuesta-de-stock";
+import { CLAVES_DE_ERRORES_DE_STOCK, PARAMETROS_DE_STOCK } from "./respuesta-de-stock";
 
 /**
  * Los códigos públicos de stock: cada uno con SU texto del catálogo (aprobado en la maqueta `stock.html`, fila «Errores y avisos», 09/11/2026, y, para los tres de gestión de depósitos, por el dueño el 25/11/2026, DEC-1018) y mostrado como un aviso.
@@ -89,4 +89,15 @@ describe("códigos públicos de stock", () => {
       }
     },
   );
+});
+
+describe("los parámetros que exige cada texto de stock", () => {
+  it("son exactamente estos: uno de más o de menos cambia qué se muestra", () => {
+    expect(PARAMETROS_DE_STOCK).toStrictEqual({
+      STOCK_LOTE_VENCIDO_AVISA: ["fecha"],
+      STOCK_CONTEO_POSTERIOR_AVISA: ["fecha"],
+      STOCK_ENTRADA_PARECIDA_AVISA: ["cantidadDeStock", "fecha"],
+      STOCK_FECHA_FUERA_DE_RANGO: ["desde", "hasta"],
+    });
+  });
 });
