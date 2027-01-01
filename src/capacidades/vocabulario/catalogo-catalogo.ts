@@ -65,7 +65,6 @@ export const TEXTOS_DE_CATALOGO = {
   "catalogo.dato.unidad": { porDefecto: "Unidad" },
   "catalogo.dato.alicuota_de_iva": { porDefecto: "Alícuota de IVA" },
   "catalogo.dato.seccion_de_la_carta": { porDefecto: "Sección de la carta" },
-  // Sin el módulo «vidriera» no hay carta: la sección sigue sirviendo para agrupar en la venta rápida (SUPUESTO, DEC-CAT-081).
   "catalogo.dato.seccion": { porDefecto: "Sección" },
   // PR-3 de Catálogo: la casilla de la ficha. Texto aprobado por el dueño el 09/11/2026 (`productos.html`, «Textos nuevos», fila «¿Qué es? · Todos · Se controla el stock · …»).
   "catalogo.dato.se_controla_el_stock": {

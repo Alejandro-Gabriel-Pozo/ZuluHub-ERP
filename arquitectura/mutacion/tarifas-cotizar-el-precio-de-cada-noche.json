@@ -1,7 +1,7 @@
 {
   "grupo": "tarifas (cotizar: el precio de cada noche)",
-  "archivos": "src/modulos/tarifas/dominio/cotizar.ts",
+  "archivos": "src/modulos/tarifas/dominio/cotizar.ts,src/modulos/tarifas/dominio/precio-con-regla.ts",
   "minutos": 2,
-  "pruebas": "src/modulos/tarifas/dominio/cotizar.test.ts",
+  "pruebas": "src/modulos/tarifas/dominio/cotizar.test.ts src/modulos/tarifas/dominio/cotizar-turno.test.ts",
   "nivel": "DINERO_EXACTO"
 }

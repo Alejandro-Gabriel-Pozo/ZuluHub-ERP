@@ -1,0 +1,7 @@
+{
+  "grupo": "abonos (qué meses cobra y cuándo vence)",
+  "archivos": "src/modulos/abonos/dominio/meses.ts",
+  "minutos": 2,
+  "pruebas": "src/modulos/abonos/dominio/meses.test.ts",
+  "nivel": "CRITICO"
+}

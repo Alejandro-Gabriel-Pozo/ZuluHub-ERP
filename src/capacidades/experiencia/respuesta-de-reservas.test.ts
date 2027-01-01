@@ -33,6 +33,7 @@ describe("códigos públicos de Reservas", () => {
       RESERVAS_DESHACER_CON_PAGOS: "reservas.error.deshacer_con_pagos",
       RESERVAS_DESHACER_BLOQUEADA: "reservas.error.deshacer_bloqueada",
       RESERVAS_HABITACION_BLOQUEADA: "reservas.error.entrada_habitacion_bloqueada",
+      RESERVAS_ENTRADA_ANTES_DE_FECHA: "reservas.error.entrada_antes_de_fecha",
       RESERVAS_DESHACER_SIN_MOTIVO: "reservas.error.deshacer_sin_motivo",
       RESERVAS_PENALIDAD_FACTURADA: "reservas.error.penalidad_facturada",
       RESERVAS_BLOQUEO_RESERVAS_CAMBIARON: "reservas.error.bloqueo_reservas_cambiaron",

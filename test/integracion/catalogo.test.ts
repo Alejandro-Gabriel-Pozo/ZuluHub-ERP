@@ -68,6 +68,8 @@ const TABLAS_DE_NEGOCIO = [
   "condiciones_de_cambio_de_plan",
   "arrepentimiento_de_plan",
   "ajuste_de_perilla",
+  "perfil_de_rubro", // 0450
+  "perfil_de_empresa", // 0450
   "modulo_de_empresa",
   "nivel_de_control",
   // Alta por solicitud (migración de captación)
@@ -343,6 +345,7 @@ const TABLAS_DE_NEGOCIO = [
   "politica_de_cancelacion", // 0313
   "tramo_de_cancelacion", // 0313
   "bloqueo", // 0172
+  "abono", // 0440
   "ocupacion_de_agenda", // 0172
   "estadia", // 0173
   "deshacer_de_estadia", // 0315
@@ -594,6 +597,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           .map((p) => `${p.table_name}:${p.privilege_type}`);
       expect(porRol("pedernal_app")).toEqual(
         [
+          "abono:SELECT", // 0440
           "acceso_arca:SELECT", // 0009
           "asignacion_sucursal:SELECT",
           "auditoria_empresa:SELECT",
@@ -928,6 +932,8 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
         [
           "admin_plataforma:SELECT",
           "ajuste_de_perilla:SELECT", // 0007
+          "perfil_de_rubro:SELECT", // 0450
+          "perfil_de_empresa:SELECT", // 0450
           "auditoria_plataforma:SELECT",
           "dominio:SELECT", // 0007
           "emisor:SELECT", // 0006
@@ -1134,6 +1140,8 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "pedernal_app:categoria_de_recurso.tipo_de_empresa_id",
           // 0237: la app solo vincula o desvincula la tarifa (la compartida no se edita)
           "pedernal_app:tarifa.compartida_id",
+          // 0440: el abono solo se da de baja (lo demás no cambia)
+          ...["hasta_mes", "baja_por", "baja_en", "version"].map((c) => `pedernal_app:abono.${c}`),
           // 0172: Reservas (bloqueos); el bloqueo solo se levanta y su ocupación solo se libera (el resto no se cambia)
           ...["levantado_desde", "levantado_por", "levantado_en"].map(
             (c) => `pedernal_app:bloqueo.${c}`,
@@ -1920,6 +1928,20 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "motivo",
           "asignado_por",
         ].map((c) => `ajuste_de_perilla.${c}`),
+        // 0450: perfil por empresa (solo la plataforma lo escribe)
+        ...[
+          "id",
+          "codigo",
+          "numero",
+          "nombre",
+          "vocabulario",
+          "modulos",
+          "motivo",
+          "creado_por",
+        ].map((c) => `perfil_de_rubro.${c}`),
+        ...["id", "empresa_id", "numero", "perfiles", "motivo", "asignado_por"].map(
+          (c) => `perfil_de_empresa.${c}`,
+        ),
         ...["empresa_id", "modulo"].map((c) => `modulo_de_empresa.${c}`),
         "tenant.marca_id",
       ];
@@ -3238,6 +3260,17 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
             "porcentaje_que_devuelve",
             "destino_de_lo_no_devuelto",
           ].map((c) => `tramo_de_cancelacion.${c}`),
+          // 0440: abonos (nacen vigentes: sin baja ni versión)
+          ...[
+            "id",
+            "empresa_id",
+            "sucursal_id",
+            "parte_id",
+            "producto_id",
+            "desde_mes",
+            "creado_por",
+            "dado_de_alta_en",
+          ].map((c) => `abono.${c}`),
           // 0172: Reservas (bloqueos y su ocupación de agenda)
           ...[
             "id",

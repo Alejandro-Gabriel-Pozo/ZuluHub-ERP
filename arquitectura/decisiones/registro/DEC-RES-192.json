@@ -1,0 +1,10 @@
+{
+  "id": "DEC-RES-192",
+  "fecha": "2027-01-01",
+  "quien": "sesión",
+  "tipo": "COMERCIAL",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "SUPUESTO: el precio de un turno depende del concepto, no del profesional ni del recurso, y no cambia según la hora del día.",
+  "que_cambia": "Si se corrige, la tarifa por turno suma precio por profesional o recurso, o franjas horarias, antes de enganchar con la agenda.",
+  "donde": "Plan de Turnos aprobado por el orquestador el 01/01/2027; src/modulos/tarifas/dominio/cotizar-turno.ts"
+}

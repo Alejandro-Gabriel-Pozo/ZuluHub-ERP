@@ -475,6 +475,95 @@ describe.skipIf(base === null)("recorrido de cargar consumos a la habitación", 
     expect(vigilante.tomar()).toEqual([]);
   });
 
+  it("salida tarde: desde la ventana de la salida se carga el recargo con el precio del catálogo; doble toque, UN cargo, y el saldo sube", async () => {
+    const c = mundo.mundo.dueno;
+    const recargo = await productoDeBase(c, mundo.empresa, { nombre: "Late Checkout" });
+    await precioDeBase(c, {
+      empresa: mundo.empresa,
+      producto: recargo,
+      precio: "5000.00",
+      desde: "2026-01-01T00:00:00.000Z",
+    });
+    // La salida es HOY y la hora ya pasó: se corre la estadía un día (datos de prueba; ninguna pantalla deja hacerlo).
+    await c.query("update recurso set hora_salida = '00:01' where empresa_id = $1", [
+      mundo.empresa,
+    ]);
+    await c.query("begin");
+    await c.query("set local session_replication_role = replica");
+    await c.query(
+      "update estadia set entrada = $2::date - 1, salida = $2::date where empresa_id = $1",
+      [mundo.empresa, hoyDeNegocio()],
+    );
+    await c.query("commit");
+    const cargado = async () =>
+      (
+        await c.query<{ v: string }>(
+          "select coalesce(sum(importe), 0)::numeric(14,2)::text as v from cargo_de_folio where empresa_id = $1",
+          [mundo.empresa],
+        )
+      ).rows[0]?.v as string;
+    const antes = Number(await cargado());
+    await pagina.goto(`${mundo.url}/reservas/reserva?id=${reservaId}`);
+    await pagina.waitForLoadState("networkidle");
+    await pagina.getByRole("button", { name: "Registrar salida" }).click();
+    const ventana = pagina.getByRole("dialog");
+    await ventana.getByText("Salida tarde: la salida era a las 00:01.").waitFor();
+    // Una prueba anterior dejó la habitación sin consumos: el enlace sale apagado y dice por qué.
+    await ventana
+      .getByText(
+        "Esta habitación no permite cargar consumos. Cobralo en el momento o avisá a Recepción.",
+      )
+      .waitFor();
+    expect(await ventana.getByRole("link", { name: "Cargar a la habitación" }).count()).toBe(0);
+    await c.query("begin");
+    await c.query("set local session_replication_role = replica");
+    await c.query("update estadia set permite_consumos = true where empresa_id = $1", [
+      mundo.empresa,
+    ]);
+    await c.query("commit");
+    await pagina.goto(`${mundo.url}/reservas/reserva?id=${reservaId}`);
+    await pagina.waitForLoadState("networkidle");
+    await pagina.getByRole("button", { name: "Registrar salida" }).click();
+    await ventana.getByRole("link", { name: "Ver cuenta", exact: true }).waitFor();
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+    await ventana.getByRole("link", { name: "Cargar a la habitación" }).click();
+    await pagina.waitForURL(/\/ventas\/venta-rapida\?estadia=/);
+    await pagina.waitForLoadState("networkidle");
+    await pagina.getByRole("button", { name: /^Late Checkout/ }).click();
+    await pagina.getByRole("button", { name: "Cobrar", exact: true }).click();
+    await pagina.getByRole("button", { name: "Cargar a la habitación" }).click();
+    await pagina.getByRole("heading", { name: "Elegí la habitación" }).waitFor();
+    // La habitación de la que se vino ya está elegida, con su titular a la vista.
+    const elegida = pagina.getByRole("button", { name: /101 · Gómez, Luz/ });
+    expect(await elegida.getAttribute("aria-pressed")).toBe("true");
+    await pagina.getByRole("button", { name: "Cargar a la habitación" }).dblclick();
+    await pagina.getByText("Cargado a la habitación 101.").waitFor();
+    expect(Number(await cargado())).toBe(antes + 5000);
+    // La venta SIGUIENTE no hereda la habitación: si no, un toque le carga a este huésped el consumo de otro.
+    await pagina.getByRole("button", { name: "Nueva venta" }).click();
+    await pagina.getByRole("button", { name: /^Medialuna/ }).click();
+    await pagina.getByRole("button", { name: "Cobrar", exact: true }).click();
+    await pagina.getByRole("button", { name: "Cargar a la habitación" }).click();
+    await pagina.getByRole("heading", { name: "Elegí la habitación" }).waitFor();
+    expect(await elegida.getAttribute("aria-pressed")).not.toBe("true");
+    expect(Number(await cargado())).toBe(antes + 5000);
+    await pagina.getByRole("link", { name: "Volver" }).first().click();
+    await pagina.waitForURL(`${mundo.url}/reservas/reserva?id=${reservaId}`);
+    await pagina.waitForLoadState("networkidle");
+    vigilante.tomar();
+    // Se devuelven las fechas para las pruebas que siguen.
+    await c.query("begin");
+    await c.query("set local session_replication_role = replica");
+    await c.query(
+      "update estadia set entrada = $2::date, salida = $2::date + 2 where empresa_id = $1",
+      [mundo.empresa, hoyDeNegocio()],
+    );
+    await c.query("commit");
+    await c.query("update recurso set hora_salida = '10:00' where empresa_id = $1", [
+      mundo.empresa,
+    ]);
+  });
+
   it("con saldo sin cobrar, «Registrar salida» avisa, lleva a «Cobrar ahora» y deja salir igual: con doble toque, UNA salida con el saldo anotado", async () => {
     await pagina.goto(`${mundo.url}/reservas/reserva?id=${reservaId}`);
     await pagina.waitForLoadState("networkidle");

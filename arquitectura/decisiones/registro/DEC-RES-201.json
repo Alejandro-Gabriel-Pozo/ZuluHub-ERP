@@ -1,0 +1,10 @@
+{
+  "id": "DEC-RES-201",
+  "fecha": "2027-01-01",
+  "quien": "padre",
+  "tipo": "CLIENTE",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "El recargo de entrada anticipada o salida tarde se carga desde la reserva con la venta a la habitación, al precio del catálogo.",
+  "que_cambia": "SUPUESTOS: se ofrece a quien entró antes (solo ese día) y a quien sale tarde; no se marca si ya se cargó (se mira en la cuenta).",
+  "donde": "Orquestador 01/01/2027."
+}

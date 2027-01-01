@@ -24,7 +24,14 @@ const GENERICO = "STOCK_ACCION_NO_PERMITIDA";
 const codigoDe = (r: { ok: boolean; error?: { codigo: string } }) =>
   r.ok ? "OK" : (r.error?.codigo ?? "?");
 
-const montar = (r: { reasignar?: () => unknown; corregir?: () => unknown } = {}) => {
+const montar = (
+  r: {
+    reasignar?: () => unknown;
+    corregir?: () => unknown;
+    articulos?: () => unknown;
+    depositos?: () => unknown;
+  } = {},
+) => {
   const llamadas: { que: string; entrada: unknown }[] = [];
   const d = {
     casosDeUso: () => ({
@@ -48,15 +55,25 @@ const montar = (r: { reasignar?: () => unknown; corregir?: () => unknown } = {})
     consultas: () => ({
       articulosControlados: () =>
         Promise.resolve(
-          ok([{ articuloId: A1, productoId: "p1", nombre: "Queso", unidadId: "KILOGRAMO" }]),
+          (
+            r.articulos ??
+            (() =>
+              ok([{ articuloId: A1, productoId: "p1", nombre: "Queso", unidadId: "KILOGRAMO" }]))
+          )(),
         ),
-      listarDepositos: () =>
-        Promise.resolve(
-          ok([
-            { id: D1, nombre: "Salón", activo: true },
-            { id: D2, nombre: "Viejo", activo: false },
-          ]),
-        ),
+      listarDepositos: (_c: unknown, entrada: unknown) => {
+        llamadas.push({ que: "depositos", entrada });
+        return Promise.resolve(
+          (
+            r.depositos ??
+            (() =>
+              ok([
+                { id: D1, nombre: "Salón", activo: true },
+                { id: D2, nombre: "Viejo", activo: false },
+              ]))
+          )(),
+        );
+      },
     }),
     respuesta: { registrar: () => undefined },
   } as unknown as DependenciasDeLotesEscrituraWeb;
@@ -165,7 +182,8 @@ describe("reasignarEntreLotes", () => {
       ok: true,
       dato: { yaExistia: false },
     });
-    expect(llamadas[0]).toEqual({
+    expect(llamadas[0]).toStrictEqual({ que: "depositos", entrada: { sucursalId: SUC } });
+    expect(llamadas[1]).toEqual({
       que: "reasignar",
       entrada: {
         clave: CLAVE,
@@ -191,7 +209,7 @@ describe("reasignarEntreLotes", () => {
     ]) {
       expect(codigoDe(await reasignarEntreLotes(d, contexto, SUC, malo))).toBe(GENERICO);
     }
-    expect(llamadas).toEqual([]);
+    expect(llamadas.filter((l) => l.que !== "depositos")).toEqual([]);
   });
 
   it("el saldo insuficiente del lote sale con su texto propio y la repetición con el mismo contenido es éxito", async () => {
@@ -214,5 +232,58 @@ describe("depositosParaReasignar", () => {
       ok: true,
       dato: [{ id: D1, nombre: "Salón" }],
     });
+  });
+});
+
+describe("lotes: lo que dice el servidor antes de escribir", () => {
+  const corregir = { loteId: L1, version: 3, vence: "2026-12-02", detalle: "se cargó mal" };
+  const reasignar = {
+    clave: CLAVE,
+    articuloId: A1,
+    depositoId: D1,
+    loteOrigenId: L1,
+    loteDestinoId: L2,
+    cantidad: "1",
+    detalle: "llegó",
+  };
+
+  it("sin permiso para ver los artículos sale con ese motivo, no como «artículo no controlado»", async () => {
+    const { d, llamadas } = montar({ articulos: () => err("SIN_PERMISO" as const) });
+    expect(codigoDe(await controlarElLoteDelArticulo(d, contexto, { articuloId: A1 }))).toBe(
+      "SIN_PERMISO",
+    );
+    expect(llamadas).toStrictEqual([]);
+  });
+
+  it("si no se pueden leer los depósitos, sale su motivo y no se reasigna", async () => {
+    const { d, llamadas } = montar({ depositos: () => err("SIN_PERMISO" as const) });
+    expect(codigoDe(await reasignarEntreLotes(d, contexto, SUC, reasignar))).toBe("SIN_PERMISO");
+    expect(llamadas.map((l) => l.que)).toStrictEqual(["depositos"]);
+  });
+
+  it("la lista de depósitos para reasignar se pide de la sucursal elegida", async () => {
+    const { d, llamadas } = montar();
+    await depositosParaReasignar(d, contexto, SUC);
+    expect(llamadas).toStrictEqual([{ que: "depositos", entrada: { sucursalId: SUC } }]);
+  });
+
+  it.each([
+    ["1", true],
+    ["", false],
+  ])(
+    "confirmar el vencido «%s» llega al caso de uso como %s",
+    async (confirmarVencido, confirma) => {
+      const { d, llamadas } = montar();
+      expect((await corregirElLote(d, contexto, { ...corregir, confirmarVencido })).ok).toBe(true);
+      expect(llamadas[0]).toMatchObject({ entrada: { confirmaVencido: confirma } });
+    },
+  );
+
+  it("otra confirmación no es válida", async () => {
+    const { d, llamadas } = montar();
+    expect(
+      codigoDe(await corregirElLote(d, contexto, { ...corregir, confirmarVencido: "si" })),
+    ).toBe(GENERICO);
+    expect(llamadas).toStrictEqual([]);
   });
 });
