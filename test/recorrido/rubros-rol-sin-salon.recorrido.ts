@@ -4,8 +4,8 @@ import { HOST_DEL_RECORRIDO, armarMundoDelRecorrido, type MundoDelRecorrido } fr
 import { vigilar, violacionesGravesDeAxe, type Vigilante } from "./apoyo/vigilante";
 
 /**
- * La ficha de un rol en un negocio que apagó «salon»: sus casillas no se dibujan y guardar otra cosa NO le
- * saca al rol los permisos de salón que ya tenía. Se corre en un teléfono.
+ * La ficha de un rol en un negocio que apagó «salon»: si el rol no tiene nada de salón, no se dibuja; si
+ * tiene, se ve para poder sacarlo (nada oculto queda concedido). Se corre en un teléfono.
  */
 const base = inject("baseDePruebas");
 
@@ -54,30 +54,43 @@ describe.skipIf(base === null)("recorrido: rol sin salón (móvil)", () => {
     await mundo?.cerrar();
   });
 
-  it("el permiso de salón sigue en el rol después de apagar salón y guardar otra casilla", async () => {
+  const prenderSalon = (activo: boolean) =>
+    mundo.mundo.dueno.query(
+      "update modulo_de_empresa set activo = $2 where empresa_id = $1 and modulo = 'salon'",
+      [mundo.empresa, activo],
+    );
+  const guardar = () => pagina.getByRole("button", { name: "Guardar" });
+
+  it("sin nada de salón no se ve; con un permiso de salón se ve, se saca y recién ahí desaparece", async () => {
     await ir("/cuenta/roles/nuevo");
     await pagina.getByLabel("Nombre").fill("Encargado");
-    await pagina.getByRole("button", { name: "Guardar" }).click();
+    await guardar().click();
     await pagina.waitForURL(/\/cuenta\/roles\/[0-9a-f-]{36}$/);
     await pagina.waitForLoadState("networkidle");
     const ruta = new URL(pagina.url()).pathname;
 
-    await casillas().and(pagina.locator(":not([disabled])")).first().check();
-    await pagina.getByRole("button", { name: "Guardar" }).click();
-    await expect.poll(async () => (await acciones()).length).toBeGreaterThan(0);
-    const deSalon = await acciones();
-
-    await mundo.mundo.dueno.query(
-      "update modulo_de_empresa set activo = false where empresa_id = $1 and modulo = 'salon'",
-      [mundo.empresa],
-    );
+    await prenderSalon(false);
     await ir(ruta);
     expect(await casillas().count()).toBe(0);
-    await pagina.getByRole("checkbox", { name: /Invitar usuarios/ }).check();
-    await pagina.getByRole("button", { name: "Guardar" }).dblclick();
-    await expect.poll(async () => (await acciones()).includes("usuarios.invitar")).toBe(true);
-    expect(await acciones()).toEqual(expect.arrayContaining(deSalon));
-    await pagina.waitForLoadState("networkidle");
+
+    await prenderSalon(true);
+    await ir(ruta);
+    const deBase = (await acciones()).length;
+    const primera = casillas().and(pagina.locator(":not([disabled])")).first();
+    await primera.check();
+    await guardar().click();
+    // Espera a que el permiso de salón quede guardado (los que todo rol tiene ya estaban).
+    await expect.poll(async () => (await acciones()).length).toBeGreaterThan(deBase);
+    const conSalon = await acciones();
+
+    await prenderSalon(false);
+    await ir(ruta);
+    expect(await primera.isChecked()).toBe(true);
+    await primera.uncheck();
+    await guardar().dblclick();
+    await expect.poll(async () => (await acciones()).length).toBe(conSalon.length - 1);
+    await ir(ruta);
+    expect(await casillas().count()).toBe(0);
 
     for (const [ancho, letra] of [
       [390, "16px"],

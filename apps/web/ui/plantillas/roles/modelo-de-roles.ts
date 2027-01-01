@@ -177,6 +177,7 @@ export function armarLaFichaDeRol(
     .filter((m) => m.acciones.length > 0)
     .map((m) => ({
       modulo: m.modulo,
+      enElPlan: m.enElPlan,
       nombre: texto(diccionario, `roles.modulo.${m.modulo}` as keyof typeof CATALOGO_DE_TEXTOS),
       opciones: m.acciones.map(({ accion, piso }): OpcionArmada => {
         if (piso === "TODOS_LOS_ROLES") marcadas.push(accion);
@@ -195,8 +196,16 @@ export function armarLaFichaDeRol(
         };
       }),
     }))
-    // Un módulo que la empresa no tiene no se dibuja. Se filtra DESPUÉS de marcar: lo que el rol ya tenía de ese módulo queda en `marcadas` y viaja igual al guardar (ocultar no borra).
-    .filter((g) => visibles === undefined || visibles.has(g.modulo));
+    // No se dibuja lo que el plan incluye y la empresa tiene apagado, SALVO que el rol tenga tildado algo que se puede sacar: nada oculto queda concedido sin que el gerente lo vea.
+    // Lo que está fuera del plan se sigue viendo apagado con su nota (DEC-IDE-002).
+    .filter(
+      (g) =>
+        visibles === undefined ||
+        visibles.has(g.modulo) ||
+        !g.enElPlan ||
+        g.opciones.some((o) => !o.deshabilitada && marcadas.includes(o.id)),
+    )
+    .map(({ modulo, nombre, opciones }) => ({ modulo, nombre, opciones }));
   return {
     nombre: texto(diccionario, "caja.campo.nombre"),
     nombreInicial: rol.nombre,
