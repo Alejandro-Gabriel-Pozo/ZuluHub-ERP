@@ -5,6 +5,14 @@ import { destinoDeVolver, ESPERAN_EL_AVISO, patronDe, VUELVE_A } from "./volver"
 const sinConsulta = () => null;
 
 describe("destinoDeVolver", () => {
+  it("la reserva vuelve al Calendario, o a la factura desde la que se llegó; un dato raro no arma la dirección", () => {
+    const con = (factura: string | null) => (nombre: string) =>
+      nombre === "factura" ? factura : null;
+    expect(destinoDeVolver("/reservas/reserva", con(null))).toBe("/reservas/calendario");
+    expect(destinoDeVolver("/reservas/reserva", con("c-1"))).toBe("/facturacion/comprobantes/c-1");
+    expect(destinoDeVolver("/reservas/reserva", con("../../x"))).toBe("/reservas/calendario");
+  });
+
   it.each([
     ["/catalogo/productos/abc-1/precios/medidas", "/catalogo/productos/abc-1/precios"],
     ["/catalogo/productos/abc-1/opciones/g2/consumo", "/catalogo/productos/abc-1/opciones/g2"],

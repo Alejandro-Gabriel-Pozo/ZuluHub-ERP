@@ -19,6 +19,12 @@ const AVISO_DE_HUESPED = {
   donde:
     "Pedernal-docs: pedido del dueño del 12/12/2026 (fila 173 del DDD) y arquitectura/decisiones/registro/DEC-RES-045.json del repositorio de código",
 } as const;
+const DE_LOS_MENSAJES_CON_SALIDA = {
+  decidio:
+    "por delegación del dueño (fila 173 de decisiones-del-dueno-2026-11.md), 31/12/2026: ningún mensaje deja sin salida (DEC-RES-171)",
+  donde:
+    "Pedernal-docs 11-especificaciones/decisiones-del-dueno-2026-11.md (fila 173) y arquitectura/decisiones/registro/DEC-RES-171.json del repositorio de código",
+} as const;
 const AVISO_DE_LO_QUE_FALTA = {
   decidio:
     "el dueño, 22/12/2026, «6. A»: decir qué falta en lugar de dejar la pantalla en blanco (DEC-RES-074)",
@@ -86,6 +92,26 @@ export const FICHA_DE_CARGAR_RESERVA = {
     "reservas.cargar_reserva.sin_armado": {
       usos: [USO_DEL_MODELO, "aviso en lugar del formulario"],
       fuente: AVISO_DE_LO_QUE_FALTA,
+    },
+    "reservas.cargar_reserva.sin_camas": {
+      usos: ["aviso de habitaciones con armado sin camas"],
+      fuente: DE_LOS_MENSAJES_CON_SALIDA,
+    },
+    "reservas.cargar_reserva.pedirlo": {
+      usos: ["a quién pedirlo, sin el permiso"],
+      fuente: DE_LOS_MENSAJES_CON_SALIDA,
+    },
+    "reservas.armados.titulo": {
+      usos: ["enlace del aviso sin camas"],
+      fuente: DE_LOS_MENSAJES_CON_SALIDA,
+    },
+    "roles.accion.armados.editar": {
+      usos: ["nombre del permiso"],
+      fuente: DE_LOS_MENSAJES_CON_SALIDA,
+    },
+    "roles.accion.habitaciones.editar": {
+      usos: ["nombre del permiso"],
+      fuente: DE_LOS_MENSAJES_CON_SALIDA,
     },
     // Los de otras pantallas que la maqueta repite y se reusan de su clave.
     "fiscal.pantalla.config_cert_titular": de(USO_DEL_MODELO, "campo del huésped"),

@@ -26,6 +26,8 @@ export type PropsDePantallaDeDetalleDeComprobante = Readonly<{
   gestion?: ReactNode;
   /** Con qué se cubrió (factura a cuenta corriente), armado por la página. */
   cobertura?: ReactNode;
+  /** El enlace a la reserva de una factura de estadía. */
+  reserva?: Readonly<{ href: string; texto: string }> | null;
 }>;
 
 /**
@@ -39,6 +41,7 @@ export function PantallaDeDetalleDeComprobante({
   imprimir = null,
   gestion = null,
   cobertura = null,
+  reserva = null,
 }: PropsDePantallaDeDetalleDeComprobante) {
   const m = armarElDetalle(detalle, diccionario);
   return (
@@ -123,6 +126,11 @@ export function PantallaDeDetalleDeComprobante({
       )}
 
       {cobertura}
+      {reserva === null ? null : (
+        <EnlaceDeAccion variante="secundaria" href={reserva.href}>
+          {reserva.texto}
+        </EnlaceDeAccion>
+      )}
 
       {gestion}
 
