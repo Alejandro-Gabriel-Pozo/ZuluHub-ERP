@@ -2,8 +2,10 @@ import type { FuenteDeTexto } from "./tipos-de-ficha-de-reservas";
 
 /** Lo que la ficha «Reserva» suma para avisar entrada anticipada y salida tarde (DEC-RES-200). */
 const AVISA_SIN_TRABAR: FuenteDeTexto = {
-  decidio: "el orquestador, 01/01/2027; el texto es SUPUESTO (DEC-RES-200)",
-  donde: "arquitectura/decisiones/registro/DEC-RES-200.json",
+  decidio:
+    "el dueño quiere que se avise la entrada anticipada y la salida tarde sin trabar (DEC-RES-200); el texto es SUPUESTO",
+  donde:
+    "Pedernal-docs; arquitectura/decisiones/registro/DEC-RES-200.json del repositorio de código",
 };
 
 const del = (...usos: string[]) => ({ usos, fuente: AVISA_SIN_TRABAR });

@@ -914,7 +914,7 @@ describe.skipIf(base === null)("reserva de la web", () => {
     const futura = await reservar(1, a, a.sucursal, dia(30));
     const [f] = futura.estadiaIds as [string];
     expect(codigo(await noSePresento(f))).toBe(GENERICO);
-    expect(codigo(await entrada(f))).toBe(GENERICO);
+    expect(codigo(await entrada(f))).toBe("RESERVAS_ENTRADA_ANTES_DE_FECHA");
     expect(await estadoDe(f)).toBe("CONFIRMADA");
   });
 
