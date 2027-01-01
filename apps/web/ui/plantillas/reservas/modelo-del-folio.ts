@@ -59,6 +59,28 @@ function armar(linea: LineaDelFolio, d: DiccionarioResuelto): Omit<LineaArmada, 
   }
 }
 
+const conClave = (l: LineaDelFolio, i: number, d: DiccionarioResuelto): LineaArmada => ({
+  clave: `${l.tipo}-${i}`,
+  ...armar(l, d),
+});
+
+/** En la ficha de la reserva, una habitación finalizada o cancelada dice por qué su cuenta sigue abierta, o «Saldada» si está cerrada. */
+export function lineasDeLaFicha(
+  folio: FolioDeLaEstadia,
+  d: DiccionarioResuelto = {},
+): readonly LineaArmada[] {
+  return folio.cerrado
+    ? [
+        {
+          clave: "saldada",
+          rotulo: texto(d, "cuenta_corriente.factura.saldada"),
+          importe: null,
+          verFactura: null,
+        },
+      ]
+    : folio.lineas.map((l, i) => conClave(l, i, d));
+}
+
 /**
  * Lo que «Cuenta de la estadía» muestra EN LUGAR del saldo: solo cuando hay algo a cuenta, porque ahí el saldo incluye lo que paga otro y se le cobraría al huésped. `null`: el saldo de siempre alcanza.
  */
@@ -72,7 +94,5 @@ export function lineasEnLugarDelSaldo(
     ? folio.lineas
     : [{ tipo: "FALTA_COBRAR", importe: "0.00" }, ...folio.lineas];
   // Las noches sin precio ya tienen su aviso en la cuenta.
-  return lineas
-    .filter((l) => l.tipo !== "SIN_PRECIO")
-    .map((l, i) => ({ clave: `${l.tipo}-${i}`, ...armar(l, d) }));
+  return lineas.filter((l) => l.tipo !== "SIN_PRECIO").map((l, i) => conClave(l, i, d));
 }

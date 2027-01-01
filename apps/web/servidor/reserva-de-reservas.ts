@@ -28,6 +28,8 @@ import {
   vincularLaHabitacionConCliente,
   type ClienteDeLaReserva,
 } from "../../../src/composicion/reserva-modificar-web";
+import { verLosFoliosDeLasEstadias } from "../../../src/composicion/folio-de-la-estadia-web";
+import type { FolioDeLaEstadia } from "../../../src/composicion/folio-de-la-estadia";
 import { RUTA_DE_CALENDARIO, RUTA_DE_RESERVA } from "../ui/plantillas/reservas/rutas-de-reservas";
 import type { ResultadoDeAccion } from "./acciones";
 import { web } from "./composicion";
@@ -56,6 +58,21 @@ export async function cargarLaReserva(
   const sucursal = await sucursalDeTrabajo(contexto);
   if (!sucursal.ok) return sucursal;
   return verLaReserva(dependencias, contexto, sucursal.dato, reservaId);
+}
+
+/** El folio de las habitaciones finalizadas o canceladas, en la sucursal de trabajo (`folios.ver` y lo que se recorta lo decide la composición). */
+export async function cargarLosFolios(
+  contexto: ContextoOperativo,
+  estadiaIds: readonly string[],
+): Promise<Readonly<Record<string, FolioDeLaEstadia>>> {
+  const sucursal = await sucursalDeTrabajo(contexto);
+  if (!sucursal.ok) return {};
+  return verLosFoliosDeLasEstadias(
+    { respuesta: dependencias.respuesta, folioDeLaEstadia: web.folioDeLaEstadia },
+    contexto,
+    sucursal.dato,
+    estadiaIds,
+  );
 }
 
 /** Las pantallas que muestran el estado de una estadía: la reserva y el Calendario. */

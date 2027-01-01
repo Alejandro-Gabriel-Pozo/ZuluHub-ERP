@@ -19,6 +19,8 @@ import {
   type OfertasDelPrecio,
   type PrecioLeido,
 } from "./modelo-del-precio";
+import { lineasDeLaFicha } from "./modelo-del-folio";
+import type { FolioDeLaEstadia } from "../../../../../src/composicion/folio-de-la-estadia";
 import { puede, type OfertasDeLaPantalla } from "./modelo-de-reservas";
 import { cobroDeLaTarjeta, enlaceALaCuenta, type OfertaDeCobro } from "./enlace-a-la-cuenta";
 import { consumosDe } from "./consumos-de-la-habitacion";
@@ -111,6 +113,8 @@ export type ExtrasDeLaReserva = Readonly<{
   saldosAlSalir?: Readonly<Record<string, Readonly<{ saldo: string | null }>>>;
   /** ¿El plan permite cobrar desde acá? */
   cobroEnElPlan?: boolean;
+  /** El folio de las habitaciones finalizadas o canceladas (por id de estadía); ausente: no se muestra. */
+  folios?: Readonly<Record<string, FolioDeLaEstadia>>;
   /** La ficha que ya tiene el documento del titular. */
   fichaDelTitular?: Readonly<{ id: string; nombre: string; activo: boolean }> | null;
 }>;
@@ -240,8 +244,10 @@ function tarjetaDe(
     extras.cobroEnElPlan === true,
     d,
   );
+  const folio = extras.folios?.[e.id];
   return {
     id: e.id,
+    folio: folio === undefined ? null : lineasDeLaFicha(folio, d),
     titulo: tituloDeLaHabitacion(e.habitacion, d),
     estado,
     textoDelEstado: texto(d, TEXTO_DEL_ESTADO[estado]),

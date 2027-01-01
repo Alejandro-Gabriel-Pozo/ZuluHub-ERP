@@ -55,6 +55,7 @@ import { listarEstadiasPendientes } from "../../src/composicion/estadias-pendien
 import { emitirDesdeSena, verSenaAFacturar } from "../../src/composicion/factura-de-sena-web";
 import { crearManejadorDeCargarFacturaACuenta } from "../../src/composicion/facturas-a-cuenta";
 import { crearVerElFolio } from "../../src/composicion/folio-de-la-estadia";
+import { verLosFoliosDeLasEstadias } from "../../src/composicion/folio-de-la-estadia-web";
 import { facturasACuentaPendientesEnTx } from "../../src/composicion/facturas-a-cuenta-de-la-estadia";
 import { armarConexiones, type Conexiones } from "../../src/composicion/conexiones";
 import { comoEmpresa } from "./entorno";
@@ -702,6 +703,36 @@ describe.skipIf(base === null)("emitir la factura de una estadía (noches y cons
       expect(valorDe(await ver(p.e.gerente))).toEqual(todo);
       expect(valorDe(await ver(p.e.operador)).lineas).toEqual([{ tipo: "RESTO_A_CUENTA" }]);
       expect((await ver(p.e.gerente, randomUUID())).ok).toBe(false);
+
+      // La ficha de la reserva pide varios juntos: lo que no se puede leer no sale, y nunca como saldada.
+      const deLaFicha = (contexto: ContextoOperativo, sucursalId: string = p.e.sucursal) =>
+        verLosFoliosDeLasEstadias(
+          {
+            respuesta: { registrar: () => undefined },
+            folioDeLaEstadia: () =>
+              crearVerElFolio({
+                transacciones: () => delApp().transaccionesDeApp(),
+                reglas: m.reglas,
+              }),
+          },
+          contexto,
+          sucursalId,
+          [p.estadiaId],
+        );
+      expect(await deLaFicha(p.e.gerente)).toEqual({ [p.estadiaId]: todo });
+      expect((await deLaFicha(p.e.operador))[p.estadiaId]?.lineas).toEqual([
+        { tipo: "RESTO_A_CUENTA" },
+      ]);
+      expect(await deLaFicha(p.e.gerente, randomUUID())).toEqual({});
+      expect(await deLaFicha(p.e.gerente, "")).toEqual({});
+      expect(await deLaFicha((await preparar()).e.gerente)).toEqual({});
+      const sinFolios = await personaConRolPropio(m.dueno, {
+        empresa: p.e.empresa,
+        sucursal: p.e.sucursal,
+        acciones: ["estadias.ver"],
+        ahora: p.e.gerente.ahora,
+      });
+      expect(await deLaFicha(sinFolios)).toEqual({});
     });
 
     it("una factura de contado no figura", async () => {
