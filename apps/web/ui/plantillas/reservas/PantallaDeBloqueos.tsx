@@ -66,6 +66,7 @@ export function PantallaDeBloqueos({
             textos={textos}
             habitaciones={lista.bloquear.habitaciones}
             hoy={lista.bloquear.hoy}
+            ayer={lista.bloquear.ayer}
             manana={lista.bloquear.manana}
             reservas={lista.bloquear.reservas}
           />

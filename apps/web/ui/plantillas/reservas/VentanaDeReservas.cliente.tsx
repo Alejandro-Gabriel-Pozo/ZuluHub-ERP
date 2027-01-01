@@ -59,7 +59,8 @@ export type PropsDeVentanaDeReservas = Readonly<{
   salidaDelRechazo?: ((codigo: string) => ReactNode) | undefined;
   /** Si al tocar el botón hay que abrir; sin dato, siempre. */
   puedeAbrir?: (() => boolean) | undefined;
-  children: ReactNode;
+  /** Como función, recibe el código del rechazo a la vista (o `null`): para no repetir lo que ese rechazo ya dice. */
+  children: ReactNode | ((rechazo: string | null) => ReactNode);
 }>;
 
 /**
@@ -159,7 +160,9 @@ export function VentanaDeReservas({
                   {salidaDelRechazo?.(resultado.error.codigo)}
                 </div>
               )}
-              {children}
+              {typeof children === "function"
+                ? children(resultado.error?.codigo ?? null)
+                : children}
               {alcance === null ? null : (
                 <p>
                   <b>{alcance}</b>

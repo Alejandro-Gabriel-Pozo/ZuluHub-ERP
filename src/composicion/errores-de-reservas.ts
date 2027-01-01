@@ -84,6 +84,13 @@ export function traducirErrorAlModificarLaEstadia(error: unknown): unknown {
     : traducirErrorDeReservas(error);
 }
 
+/** Bloquear por horas: el horario que ya terminó se dice (lo decide el servidor, no el reloj del aparato); lo demás, como `traducirErrorDeReservas`. */
+export function traducirErrorAlBloquearPorHoras(error: unknown): unknown {
+  return error === "FECHA_EN_EL_PASADO"
+    ? { codigo: "RESERVAS_BLOQUEO_HORARIO_TERMINADO" }
+    : traducirErrorDeReservas(error);
+}
+
 /** Las tarifas (DEC-RES-066): la versión vieja tiene su aviso propio; lo demás, como `traducirErrorDeReservas`. */
 export function traducirErrorDeTarifas(error: unknown): unknown {
   if (error === "VERSION_DESACTUALIZADA") return { codigo: "RESERVAS_TARIFA_CAMBIO" };

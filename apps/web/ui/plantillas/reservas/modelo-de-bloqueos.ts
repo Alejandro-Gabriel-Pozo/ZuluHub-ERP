@@ -10,6 +10,7 @@ import {
   type OfertasDeLaPantalla,
   type TextosDeLasVentanas,
 } from "./modelo-de-reservas";
+import { horarioParaMostrar, momento } from "./horario-de-bloqueo";
 import { rutaDeLaReserva } from "./rutas-de-reservas";
 
 /**
@@ -38,6 +39,12 @@ export type TextosDeBloqueos = TextosDeLasVentanas &
     afectada: string;
     afectadas: string;
     bloquearIgual: string;
+    hora: string;
+    sinFin: string;
+    faltanHoras: string;
+    finAntes: string;
+    afectadaEnHoras: string;
+    afectadasEnHoras: string;
   }>;
 
 /** Una reserva abierta, para avisar antes de bloquear sobre ella. `linea` ya viene armada. */
@@ -47,6 +54,8 @@ export type ReservaAbierta = Readonly<{
   desde: string;
   hasta: string;
   linea: string;
+  /** Cuándo está en la habitación, con sus horas; `desde` `null` si ya entró. */
+  presente: Readonly<{ desde: string | null; hasta: string }>;
 }>;
 
 /** Las reservas de esa habitación con alguna noche en `[desde, hasta)` (la noche del día `hasta` no se toca). Sin las dos fechas, ninguna. */
@@ -60,6 +69,62 @@ export function reservasEnLasNoches(
   return reservas.filter(
     (r) => r.habitacionId === habitacionId && r.desde < hasta && desde < r.hasta,
   );
+}
+
+/** Lo cargado en la ventana. Las horas, `""` sin cargar. */
+export type PedidoEnLaVentana = Readonly<{
+  desde: string;
+  hasta: string;
+  horaDesde: string;
+  horaHasta: string;
+  sinFin: boolean;
+}>;
+
+/**
+ * Qué falta para poder enviar: `incompleto` (sin texto: faltan datos), `FALTAN_HORAS` (una sola), `FIN_ANTES` (con horas, el fin no es posterior al inicio) o `listo`. El horario ya pasado lo
+ * decide el servidor.
+ */
+export function estadoDelPedido(
+  p: PedidoEnLaVentana,
+): "listo" | "incompleto" | "FALTAN_HORAS" | "FIN_ANTES" {
+  if (p.sinFin) return p.desde === "" ? "incompleto" : "listo";
+  if ((p.horaDesde === "") !== (p.horaHasta === "")) return "FALTAN_HORAS";
+  if (p.desde === "" || p.hasta === "") return "incompleto";
+  if (p.horaDesde === "") return p.hasta > p.desde ? "listo" : "incompleto";
+  return momento(p.hasta, p.horaHasta) > momento(p.desde, p.horaDesde) ? "listo" : "FIN_ANTES";
+}
+
+/**
+ * Las reservas que hay que aceptar, en dos grupos: las que tienen noches adentro (quedan en «Para resolver») y, con hora o sin fin, las que además están o llegan en esas horas sin ninguna noche
+ * adentro.
+ */
+export function reservasDelPedido(
+  reservas: readonly ReservaAbierta[],
+  habitacionId: string,
+  p: PedidoEnLaVentana,
+): Readonly<{
+  conNoches: readonly ReservaAbierta[];
+  soloEnHoras: readonly ReservaAbierta[];
+}> {
+  if (estadoDelPedido(p) !== "listo") return { conNoches: [], soloEnHoras: [] };
+  // Sin fin, todas las noches desde `desde`.
+  const conNoches = reservasEnLasNoches(
+    reservas,
+    habitacionId,
+    p.desde,
+    p.sinFin ? "9999-12-31" : p.hasta,
+  );
+  if (!p.sinFin && p.horaDesde === "") return { conNoches, soloEnHoras: [] };
+  const inicio = momento(p.desde, p.horaDesde);
+  const fin = p.sinFin ? null : momento(p.hasta, p.horaHasta);
+  const soloEnHoras = reservas.filter(
+    (r) =>
+      r.habitacionId === habitacionId &&
+      !conNoches.includes(r) &&
+      inicio < r.presente.hasta &&
+      (fin === null || (r.presente.desde ?? "") < fin),
+  );
+  return { conNoches, soloEnHoras };
 }
 
 type FilaDeBloqueo = Readonly<{
@@ -89,6 +154,7 @@ export type ListaDeBloqueosArmada = Readonly<{
     texto: string;
     habitaciones: Opciones;
     hoy: string;
+    ayer: string;
     manana: string;
     reservas: readonly ReservaAbierta[];
   }> | null;
@@ -119,11 +185,16 @@ export type ListaDeBloqueosArmada = Readonly<{
 
 export type DatosDeLaListaDeBloqueos = Readonly<{
   hoy: string;
+  ayer: string;
+  ahora: string;
   bloqueos: readonly Readonly<{
     id: string;
     habitacion: string;
     desde: string;
     hasta: string;
+    horaDesde: string | null;
+    horaHasta: string | null;
+    sinFin: boolean;
     noches: number;
     motivo: string;
     estado: "VIGENTE" | "LEVANTADO";
@@ -136,6 +207,7 @@ export type DatosDeLaListaDeBloqueos = Readonly<{
     titular: string;
     desde: string;
     hasta: string;
+    presente: Readonly<{ desde: string | null; hasta: string }>;
   }>[];
   paraResolver: readonly Readonly<{
     estadiaId: string;
@@ -164,6 +236,12 @@ function textosDeBloqueos(d: DiccionarioResuelto): TextosDeBloqueos {
     afectada: texto(d, "reservas.bloqueos.afectada"),
     afectadas: texto(d, "reservas.bloqueos.afectadas"),
     bloquearIgual: texto(d, "reservas.bloqueos.bloquear_igual"),
+    hora: texto(d, "reservas.bloqueos.hora"),
+    sinFin: texto(d, "reservas.bloqueos.sin_fin"),
+    faltanHoras: texto(d, "reservas.bloqueos.faltan_horas"),
+    finAntes: texto(d, "reservas.bloqueos.fin_antes"),
+    afectadaEnHoras: texto(d, "reservas.bloqueos.afectada_en_horas"),
+    afectadasEnHoras: texto(d, "reservas.bloqueos.afectadas_en_horas"),
   };
 }
 
@@ -218,12 +296,14 @@ export function armarLosBloqueos(
             texto: texto(d, "reservas.bloqueos.bloquear"),
             habitaciones,
             hoy: datos.hoy,
+            ayer: datos.ayer,
             manana: diaSiguiente(datos.hoy),
             reservas: datos.reservas.map((r) => ({
               id: r.id,
               habitacionId: r.habitacionId,
               desde: r.desde,
               hasta: r.hasta,
+              presente: r.presente,
               linea: `${r.titular} · ${rango(r.desde, r.hasta, nochesEntre(r.desde, r.hasta), d)}`,
             })),
           }
@@ -265,8 +345,11 @@ export function armarLosBloqueos(
       : texto(d, "reservas.bloqueos.vacio"),
     textos,
     filas: datos.bloqueos.map((b) => {
-      const fechas = rango(b.desde, b.hasta, b.noches, d);
-      const enCurso = b.estado === "VIGENTE" && b.desde <= datos.hoy;
+      const porHora = b.sinFin || b.horaDesde !== null;
+      const fechas = porHora ? horarioParaMostrar(b, d) : rango(b.desde, b.hasta, b.noches, d);
+      const enCurso =
+        b.estado === "VIGENTE" &&
+        (porHora ? momento(b.desde, b.horaDesde) <= datos.ahora : b.desde <= datos.hoy);
       return {
         id: b.id,
         habitacion: b.habitacion,

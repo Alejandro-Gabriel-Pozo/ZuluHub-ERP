@@ -76,7 +76,16 @@ export type HabitacionDeLaReserva = Readonly<{
   senaPendiente: boolean;
   /** Cancelada o no presentada con seña retenida o dejada a favor: se entra a la cuenta para anularlo. */
   senaResuelta: boolean;
-  bloqueosAlEntrar: readonly Readonly<{ desde: string; hasta: string; motivo: string }>[];
+  /** Por noches, sin `estado`; por horas o sin fin, con sus horas y el `estado` que calculó el servidor. */
+  bloqueosAlEntrar: readonly Readonly<{
+    desde: string;
+    hasta: string;
+    motivo: string;
+    horaDesde?: string | null | undefined;
+    horaHasta?: string | null | undefined;
+    sinFin?: boolean | undefined;
+    estado?: "EN_CURSO" | "TERMINADO" | "PROGRAMADO" | undefined;
+  }>[];
   /** Modificar la habitación (DEC-RES-049): la versión que se ve (viaja ligada con cada cambio), el titular y su contacto de ESTA habitación, el armado y la cama elegidos y el cliente vinculado. */
   version: number;
   habitacionId: string;

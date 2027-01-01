@@ -3,13 +3,15 @@
 import { useState } from "react";
 import { Aviso } from "../../componentes/Aviso";
 import { Campo } from "../../componentes/Campo";
+import { Casilla } from "../../componentes/Casilla";
 import { Selector } from "../../componentes/Selector";
 import type { AccionDeFormulario } from "../../patrones/FormularioDeAccion.cliente";
 import { ESPERA_ANTES_DE_CONFIRMAR_MS } from "../../patrones/useEsperaTrasElAviso";
 import { diaSiguiente } from "./modelo-de-reservas";
 import {
+  estadoDelPedido,
   lineaDeLasNoches,
-  reservasEnLasNoches,
+  reservasDelPedido,
   type ReservaAbierta,
   type TextosDeBloqueos,
 } from "./modelo-de-bloqueos";
@@ -17,20 +19,40 @@ import estilos from "./Reservas.module.css";
 import { VentanaDeReservas } from "./VentanaDeReservas.cliente";
 
 /**
- * Las ventanas de «Bloqueos» (maqueta v6/v7 del dueño, DEC-RES-032 y 034): bloquear una habitación por noches y levantar un bloqueo. Solo se piden los datos y se ofrece el botón que envía
- * cuando están todos y «Hasta» es posterior a «Desde»: la validez (noche pasada, habitación ya ocupada o dada de baja) la decide el servidor y vuelve con su texto. Al elegir las fechas, una
- * línea viva dice cuántas noches son y cuándo vuelve a estar libre la habitación (la noche del día «Hasta» no se bloquea).
+ * Las ventanas de «Bloqueos» (maqueta v6/v7 del dueño, DEC-RES-032, 034 y 175): bloquear una habitación por noches, por horas o sin fecha de fin, y levantar un bloqueo. El botón que envía sale
+ * cuando los datos cierran: la validez (ya pasado, habitación ocupada o dada de baja) la decide el servidor y vuelve con su texto. Por noches, una línea viva dice cuántas son y cuándo vuelve a
+ * estar libre la habitación (la noche del día «Hasta» no se bloquea).
  */
 
 type Opciones = readonly Readonly<{ valor: string; etiqueta: string }>[];
 
-/** «Bloquear habitación»: la habitación, desde qué noche, hasta qué día (el de salida) y el motivo. */
+/** La frase de cuántas reservas hay y cuáles son. */
+function ReservasAfectadas({
+  reservas,
+  una,
+  varias,
+}: Readonly<{ reservas: readonly ReservaAbierta[]; una: string; varias: string }>) {
+  if (reservas.length === 0) return null;
+  return (
+    <Aviso tono="aviso">
+      {reservas.length === 1 ? una : varias.replace("{n}", String(reservas.length))}
+      <ul>
+        {reservas.map((r) => (
+          <li key={r.id}>{r.linea}</li>
+        ))}
+      </ul>
+    </Aviso>
+  );
+}
+
+/** «Bloquear habitación»: la habitación, desde cuándo y hasta cuándo (noches, horas o sin fecha de fin) y el motivo. */
 export function VentanaDeBloqueo({
   abrir,
   accion,
   textos,
   habitaciones,
   hoy,
+  ayer,
   manana,
   reservas,
 }: Readonly<{
@@ -40,6 +62,8 @@ export function VentanaDeBloqueo({
   habitaciones: Opciones;
   /** La primera noche que se ofrece. */
   hoy: string;
+  /** El primer «Desde» que se ofrece cuando ya hay alguna hora (un horario que empezó antes de la medianoche). */
+  ayer: string;
   /** El primer «Hasta» que se ofrece cuando todavía no hay «Desde». */
   manana: string;
   /** Las reservas abiertas: las que caen en las noches elegidas se listan y el botón pasa a «Bloquear igual». */
@@ -49,12 +73,23 @@ export function VentanaDeBloqueo({
   const [desde, setDesde] = useState("");
   const [hasta, setHasta] = useState("");
   const [motivo, setMotivo] = useState("");
-  const linea = lineaDeLasNoches(textos, desde, hasta);
-  const afectadas = reservasEnLasNoches(reservas, habitacionId, desde, hasta);
-  const aviso =
-    afectadas.length === 1
-      ? textos.afectada
-      : textos.afectadas.replace("{n}", String(afectadas.length));
+  const [horaDesde, setHoraDesde] = useState("");
+  const [horaHasta, setHoraHasta] = useState("");
+  const [sinFin, setSinFin] = useState(false);
+  const pedido = { desde, hasta, horaDesde, horaHasta, sinFin };
+  const estado = estadoDelPedido(pedido);
+  const conHoras = !sinFin && (horaDesde !== "" || horaHasta !== "");
+  // La línea de ayuda: lo que falta corregir con horas o, por noches, cuántas son.
+  const linea =
+    estado === "FALTAN_HORAS"
+      ? textos.faltanHoras
+      : estado === "FIN_ANTES"
+        ? textos.finAntes
+        : conHoras || sinFin
+          ? ""
+          : lineaDeLasNoches(textos, desde, hasta);
+  const { conNoches, soloEnHoras } = reservasDelPedido(reservas, habitacionId, pedido);
+  const afectadas = [...conNoches, ...soloEnHoras];
   return (
     <VentanaDeReservas
       abrir={abrir}
@@ -64,7 +99,7 @@ export function VentanaDeBloqueo({
       confirmar={afectadas.length === 0 ? textos.guardar : textos.bloquearIgual}
       cancelar={textos.cancelar}
       cerrar={textos.cerrar}
-      completo={habitacionId !== "" && linea !== "" && motivo.trim() !== ""}
+      completo={habitacionId !== "" && estado === "listo" && motivo.trim() !== ""}
     >
       <Selector
         dato="habitacion-del-bloqueo"
@@ -75,24 +110,64 @@ export function VentanaDeBloqueo({
         opciones={habitaciones}
       />
       <div className={estilos["dos"]}>
-        <Campo
-          dato="fecha-desde-del-bloqueo"
-          etiqueta={textos.desde}
-          nombre="desde"
-          tipo="date"
-          minimo={hoy}
-          valor={desde}
-          alCambiar={setDesde}
-        />
-        <Campo
-          dato="fecha-hasta-del-bloqueo"
-          etiqueta={textos.hasta}
-          nombre="hasta"
-          tipo="date"
-          minimo={desde === "" ? manana : diaSiguiente(desde)}
-          valor={hasta}
-          alCambiar={setHasta}
-        />
+        <div className={estilos["par"]} role="group" aria-label={textos.desde}>
+          <Campo
+            dato="fecha-desde-del-bloqueo"
+            etiqueta={textos.desde}
+            nombre="desde"
+            tipo="date"
+            minimo={conHoras ? ayer : hoy}
+            valor={desde}
+            alCambiar={setDesde}
+          />
+          <Campo
+            dato="hora-desde-del-bloqueo"
+            etiqueta={textos.hora}
+            nombre="horaDesde"
+            tipo="time"
+            valor={horaDesde}
+            alCambiar={setHoraDesde}
+          />
+        </div>
+        {/* Entre «Desde» y «Hasta»: lo que aparece o desaparece queda justo debajo. */}
+        <div className={estilos["filaEntera"]}>
+          <Casilla
+            dato="bloqueo-sin-fecha-de-fin"
+            etiqueta={textos.sinFin}
+            nombre="sinFin"
+            marcada={sinFin}
+            alCambiar={setSinFin}
+          />
+        </div>
+        {sinFin ? null : (
+          <div className={estilos["par"]} role="group" aria-label={textos.hasta}>
+            <Campo
+              dato="fecha-hasta-del-bloqueo"
+              etiqueta={textos.hasta}
+              nombre="hasta"
+              tipo="date"
+              minimo={
+                conHoras
+                  ? desde === ""
+                    ? ayer
+                    : desde
+                  : desde === ""
+                    ? manana
+                    : diaSiguiente(desde)
+              }
+              valor={hasta}
+              alCambiar={setHasta}
+            />
+            <Campo
+              dato="hora-hasta-del-bloqueo"
+              etiqueta={textos.hora}
+              nombre="horaHasta"
+              tipo="time"
+              valor={horaHasta}
+              alCambiar={setHoraHasta}
+            />
+          </div>
+        )}
       </div>
       <p className={estilos["detalle"]} role="status">
         {linea}
@@ -105,16 +180,12 @@ export function VentanaDeBloqueo({
         alCambiar={setMotivo}
         autoComplete="off"
       />
-      {afectadas.length === 0 ? null : (
-        <Aviso tono="aviso">
-          {aviso}
-          <ul>
-            {afectadas.map((r) => (
-              <li key={r.id}>{r.linea}</li>
-            ))}
-          </ul>
-        </Aviso>
-      )}
+      <ReservasAfectadas reservas={conNoches} una={textos.afectada} varias={textos.afectadas} />
+      <ReservasAfectadas
+        reservas={soloEnHoras}
+        una={textos.afectadaEnHoras}
+        varias={textos.afectadasEnHoras}
+      />
       <input type="hidden" name="reservasAceptadas" value={afectadas.map((r) => r.id).join(",")} />
     </VentanaDeReservas>
   );

@@ -60,6 +60,12 @@ const DE_BLOQUEOS = (para: string): Proposito => ({
 });
 const PONER_BLOQUEOS = ["bloqueos.crear"] as const;
 
+const DE_HORAS = (para: string): Proposito => ({
+  para,
+  fuente:
+    "arquitectura/decisiones/autorizaciones-del-dueno.md, acta A-125 (dueño, 31/12/2026, DEC-RES-175): bloqueos con hora o sin fin; quién: quien puede bloquear",
+});
+
 const DE_ARMADOS = (para: string): Proposito => ({
   para,
   fuente:
@@ -251,6 +257,29 @@ export const DATOS_DE_RESERVAS = {
         "El día en que la habitación vuelve a estar libre (el de salida): la noche de ese día no se bloquea.",
       ),
     ],
+    consumidores: [VENTANAS_DE_BLOQUEOS],
+    ponerPor: PONER_BLOQUEOS,
+    requiere: REQUIERE_RESERVAS,
+  },
+  "hora-desde-del-bloqueo": {
+    ficha: DOMINIO_DE_BLOQUEOS,
+    propositos: [DE_HORAS("La hora en que empieza el bloqueo (de Argentina); opcional.")],
+    consumidores: [VENTANAS_DE_BLOQUEOS],
+    ponerPor: PONER_BLOQUEOS,
+    requiere: REQUIERE_RESERVAS,
+  },
+  "hora-hasta-del-bloqueo": {
+    ficha: DOMINIO_DE_BLOQUEOS,
+    propositos: [
+      DE_HORAS("La hora en que termina el bloqueo (de Argentina): va con la de inicio, o ninguna."),
+    ],
+    consumidores: [VENTANAS_DE_BLOQUEOS],
+    ponerPor: PONER_BLOQUEOS,
+    requiere: REQUIERE_RESERVAS,
+  },
+  "bloqueo-sin-fecha-de-fin": {
+    ficha: DOMINIO_DE_BLOQUEOS,
+    propositos: [DE_HORAS("Si el bloqueo dura hasta que alguien lo levante.")],
     consumidores: [VENTANAS_DE_BLOQUEOS],
     ponerPor: PONER_BLOQUEOS,
     requiere: REQUIERE_RESERVAS,

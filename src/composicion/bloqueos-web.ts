@@ -1,5 +1,7 @@
 import type { Respuesta } from "../capacidades/experiencia/respuesta";
 import type { ContextoOperativo } from "../contexto/contexto";
+import { sumarDiasCiviles, type FechaCivil } from "../primitivas/tiempo/fecha-civil";
+import { instanteIsoEnArgentina } from "../primitivas/tiempo/instante-en-argentina";
 import type { BloqueoParaLaLista } from "../modulos/reservas/publico";
 import { aRespuestaDeExcepcion } from "./a-respuesta";
 import {
@@ -10,7 +12,9 @@ import {
 import {
   accionDeReservas,
   respuestaGenericaDeReservas,
+  traducirErrorAlBloquearPorHoras,
   traducirErrorAlModificarLaEstadia,
+  traducirErrorDeReservas,
 } from "./errores-de-reservas";
 import {
   bloqueosDeLaSucursal,
@@ -60,6 +64,10 @@ export type BloqueoParaLaPantalla = Readonly<{
 /** `hoy`: el día de negocio de Argentina; `habitaciones`: las que hoy se ofrecen, para elegir al bloquear. */
 export type BloqueosParaLaPantalla = Readonly<{
   hoy: string;
+  /** Desde qué día puede empezar uno por horas (pasada la medianoche). */
+  ayer: string;
+  /** Ahora en Argentina, `aaaa-mm-ddThh:mm`: dice si un bloqueo por horas ya empezó. */
+  ahora: string;
   bloqueos: readonly BloqueoParaLaPantalla[];
   habitaciones: readonly Readonly<{ id: string; nombre: string }>[];
   /** Las reservas abiertas desde hoy, para decir cuáles caen en las noches elegidas; vacío si la persona no puede ver las estadías. */
@@ -69,6 +77,8 @@ export type BloqueosParaLaPantalla = Readonly<{
     titular: string;
     desde: string;
     hasta: string;
+    /** Cuándo está en la habitación (`aaaa-mm-ddThh:mm`, con las horas de la habitación), para los bloqueos por horas; `desde` `null` si ya entró. */
+    presente: Readonly<{ desde: string | null; hasta: string }>;
   }>[];
   /** Con noches bajo un bloqueo; vacío si no hay o si la persona no puede verlas. */
   paraResolver: readonly Readonly<{
@@ -110,6 +120,10 @@ export async function verLosBloqueos(
   if (sucursalId === "") return respuestaGenericaDeReservas();
   const hoy = hoyDe(contexto);
   if (!hoy.ok) return conError(hoy.error, d);
+  // Dos días atrás: un bloqueo por horas puede empezar ayer, y quien sale ayer u hoy todavía puede estar a esa hora.
+  const ayer = sumarDiasCiviles(hoy.valor as FechaCivil, -1);
+  const anteayer = sumarDiasCiviles(hoy.valor as FechaCivil, -2);
+  if (!ayer.ok || !anteayer.ok) return respuestaGenericaDeReservas();
   try {
     const bloqueos = await bloqueosDeLaSucursal(d, contexto, sucursalId);
     if (!bloqueos.ok) return conError(bloqueos.error, d);
@@ -121,13 +135,22 @@ export async function verLosBloqueos(
     const abiertas = await d.consultas().listarEstadias(contexto, {
       sucursalId,
       estados: ["CONFIRMADA", "EN_CASA"],
-      desde: hoy.valor,
+      desde: anteayer.valor,
     });
     const paraResolver = await d.consultas().listarParaResolver(contexto, { sucursalId });
     const abiertasVistas = abiertas.ok ? abiertas.valor.map((f) => f.estadia) : [];
     const tipoDe = new Map(
       habitaciones.valor.map((h) => [h.habitacion.id, h.tipo?.tipoId ?? null]),
     );
+    const habitacionDe = new Map(habitaciones.valor.map((h) => [h.habitacion.id, h.habitacion]));
+    /** La misma regla que `presentesEntre` (el servidor vuelve a decidir al bloquear). */
+    const presenteDe = (e: (typeof abiertasVistas)[number]) => {
+      const h = habitacionDe.get(e.habitacionId);
+      return {
+        desde: e.estado === "EN_CASA" ? null : `${e.entrada}T${h?.horaEntrada ?? "00:00"}`,
+        hasta: `${e.salida}T${h?.horaSalida ?? "23:59"}`,
+      };
+    };
     const vigentes = bloqueos.valor.map(aBloqueo).filter((b) => b.estado === "VIGENTE");
     /** Las del mismo tipo que hoy se ven libres en esas noches (el servidor vuelve a decidir al cambiar). */
     const libresPara = (e: (typeof abiertasVistas)[number]) => {
@@ -159,6 +182,7 @@ export async function verLosBloqueos(
               titular: e.titular,
               desde: e.entrada,
               hasta: e.salida,
+              presente: presenteDe(e),
             }))
           : [],
         paraResolver: (paraResolver.ok ? paraResolver.valor : []).map((r) => {
@@ -169,6 +193,8 @@ export async function verLosBloqueos(
           };
         }),
         hoy: hoy.valor,
+        ayer: ayer.valor,
+        ahora: instanteIsoEnArgentina(contexto.ahora).slice(0, 16),
         bloqueos: bloqueos.valor.map(aBloqueo),
         habitaciones: habitaciones.valor.map((h) => ({
           id: h.habitacion.id,
@@ -188,6 +214,8 @@ export function bloquearLaHabitacion(
   sucursalId: string,
   crudo: unknown,
 ): Promise<Respuesta<Readonly<{ bloqueoId: string; yaExistia: boolean }>>> {
+  const porHoras =
+    typeof crudo === "object" && crudo !== null && "horaHasta" in crudo && crudo.horaHasta !== "";
   return accionDeReservas(
     d.respuesta,
     sucursalId,
@@ -210,6 +238,7 @@ export function bloquearLaHabitacion(
           }),
       ),
     (s) => ({ bloqueoId: s.bloqueo.id, yaExistia: s.yaExistia }),
+    porHoras ? traducirErrorAlBloquearPorHoras : traducirErrorDeReservas,
   );
 }
 
