@@ -1311,6 +1311,61 @@ describe.skipIf(base === null)("recorrido de tipos de habitación y habitaciones
     expect(vigilante.tomar()).toEqual([]);
   });
 
+  it("uno que terminó solo sigue en «Bloqueos», al final, diciendo cuándo y sin «Levantar»", async () => {
+    // Ni la pantalla ni el caso de uso cargan uno ya terminado: se carga uno que termina en el próximo minuto y se espera a que pase.
+    const { dueno, propia } = mundo.mundo;
+    const una = async (sql: string) =>
+      (await dueno.query<{ v: string }>(sql, [mundo.empresa])).rows[0]?.v as string;
+    const enArgentina = (instante: number): { dia: string; hora: string } => {
+      const iso = new Date(instante - 3 * 3_600_000).toISOString();
+      return { dia: iso.slice(0, 10), hora: iso.slice(11, 16) };
+    };
+    const termina = (Math.floor((Date.now() + 10_000) / 60_000) + 1) * 60_000;
+    const inicio = enArgentina(Date.now() - 3_600_000);
+    const fin = enArgentina(termina);
+    const entorno = crearEntornoDeReservas(propia.base, 2);
+    try {
+      const persona = await una(
+        "select persona_id as v from membresia where empresa_id = $1 and rol = 'GERENTE' limit 1",
+      );
+      const creado = await armarCasosDeReservas(entorno).crearBloqueo(
+        {
+          ...comoEmpresa(empresaId(mundo.empresa), personaId(persona), mundo.mundo.marcaA),
+          ahora: new Date(),
+        },
+        {
+          id: randomUUID(),
+          habitacionId: await una(
+            "select id as v from recurso where empresa_id = $1 and nombre = '302'",
+          ),
+          desde: inicio.dia,
+          hasta: fin.dia,
+          horaDesde: inicio.hora,
+          horaHasta: fin.hora,
+          motivo: "Desinfección",
+        },
+      );
+      if (!creado.ok) throw new Error(`sembrar: ${JSON.stringify(creado.error)}`);
+    } finally {
+      await entorno.cerrar();
+    }
+    await pagina.waitForTimeout(Math.max(0, termina - Date.now()) + 1_000);
+    await pagina.goto(`${mundo.url}/reservas/calendario`);
+    await pagina.waitForLoadState("networkidle");
+    const menu = await abrirAreaDelMenu(pagina, "Ventas");
+    await menu.getByRole("link", { name: "Bloqueos", exact: true }).click();
+    await pagina.waitForURL("**/reservas/bloqueos");
+    const renglon = pagina.getByRole("listitem").filter({ hasText: "Desinfección" });
+    const dma = fin.dia.split("-").reverse().join("/");
+    await renglon.getByText(`El bloqueo terminó el ${dma} a las ${fin.hora}.`).waitFor();
+    expect(await renglon.getByRole("button").count()).toBe(0);
+    await enCelular(async (ancho) => {
+      expect(await pagina.evaluate<number>("document.documentElement.scrollWidth")).toBe(ancho);
+      expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+    });
+    expect(vigilante.tomar()).toEqual([]);
+  }, 150_000);
+
   it("«Sin precio»: desde el menú se llega a las habitaciones sin precio y de ahí a la reserva", async () => {
     await pagina.goto(`${mundo.url}/reservas/calendario`);
     await pagina.waitForLoadState("networkidle");
