@@ -38,7 +38,8 @@ export type TextosDeAnulaciones = Readonly<{
   numeroDeTicket: (numero: number) => string;
 }>;
 
-export function textosDeAnulaciones(): TextosDeAnulaciones {
+/** Sin el módulo «salon» no hay mesas: la columna del lugar es solo la del ticket. */
+export function textosDeAnulaciones(conMesas = true): TextosDeAnulaciones {
   return {
     titulo: texto({}, "cierre.control.anulaciones"),
     sucursal: texto({}, "sucursal.etiqueta"),
@@ -59,7 +60,10 @@ export function textosDeAnulaciones(): TextosDeAnulaciones {
     sinSucursal: texto({}, "ventas.anulaciones.sin_sucursal"),
     importe: texto({}, "ventas.cobro.importe"),
     motivo: texto({}, "ventas.ticket.motivo"),
-    mesaOTicket: texto({}, "ventas.anulaciones.mesa_o_ticket"),
+    mesaOTicket: texto(
+      {},
+      conMesas ? "ventas.anulaciones.mesa_o_ticket" : "ventas.anulaciones.ticket",
+    ),
     cuentaMostrada: texto({}, "ventas.anulaciones.cuenta_mostrada"),
     aCuentaCorriente: texto({}, "ventas.anulaciones.a_cuenta_corriente"),
     estado: texto({}, "fiscal.pantalla.listado_rotulo_estado"),

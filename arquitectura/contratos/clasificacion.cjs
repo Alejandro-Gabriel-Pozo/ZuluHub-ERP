@@ -80,6 +80,7 @@ const CLASES_ESPERADAS = Object.freeze([
 ]);
 
 const MODULOS_DE_NEGOCIO = [
+  "abonos",
   "caja",
   "catalogo",
   "cierre",
@@ -372,7 +373,6 @@ function revisarClasesExcluidas(
   }
   return fallas;
 }
-
 /** Las reglas con la cantidad de rutas que calzaron: evidencia de qué se ejecutó. */
 function describirReglas(compilados) {
   return compilados.flatMap((nivel) =>

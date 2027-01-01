@@ -820,6 +820,9 @@
   "catalogo.dato.seccion_de_la_carta": {
     "porDefecto": "Sección de la carta"
   },
+  "catalogo.dato.seccion": {
+    "porDefecto": "Sección"
+  },
   "catalogo.dato.se_controla_el_stock": {
     "porDefecto": "Se controla el stock",
     "usos": [

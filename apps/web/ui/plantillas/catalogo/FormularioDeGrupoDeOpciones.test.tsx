@@ -450,6 +450,20 @@ describe("FormularioDeGrupoDeOpciones", () => {
     });
   });
 
+  it("sin carta la casilla no se dibuja y guardar manda lo que estaba guardado (no lo borra)", async () => {
+    const accion = vi.fn(ok);
+    const grupo = armarElGrupo(GUARDADO);
+    await render(
+      formulario({ ...grupo, fueraDeLaCarta: { ...grupo.fueraDeLaCarta, visible: false } }, accion),
+    );
+    expect(
+      page.getByRole("checkbox", { name: grupo.fueraDeLaCarta.etiqueta }).elements(),
+    ).toHaveLength(0);
+    tocar(guardar());
+    await vi.waitFor(() => expect(accion).toHaveBeenCalledTimes(1));
+    expect(Object.fromEntries(enviado(accion))).toMatchObject({ fueraDeLaCarta: "on" });
+  });
+
   it("«Agregar opción» suma una fila nueva con su clave; las demás conservan lo escrito; y sin «Quitar», una fila con el nombre vaciado viaja vacía (el servidor no la guarda)", async () => {
     const accion = vi.fn(ok);
     await render(formulario(armarElGrupo(GUARDADO), accion));

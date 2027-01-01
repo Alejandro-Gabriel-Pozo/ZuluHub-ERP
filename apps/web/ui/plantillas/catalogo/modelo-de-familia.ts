@@ -71,7 +71,8 @@ export type FichaDeFamiliaArmada = Readonly<{
   marca: string | null;
   version: number;
   interruptores: Readonly<{
-    carta: Readonly<{ etiqueta: string; marcada: boolean }>;
+    /** `visible: false` sin la vidriera: no se dibuja, y lo guardado se manda igual al guardar. */
+    carta: Readonly<{ etiqueta: string; marcada: boolean; visible: boolean }>;
     pos: Readonly<{ etiqueta: string; marcada: boolean }>;
     mayorPrecio: Readonly<{ etiqueta: string; marcada: boolean }>;
     /** «Cómo se muestra en la carta»: las tres formas y la elegida (`null` mientras nadie eligió: ninguna marcada). */
@@ -79,6 +80,7 @@ export type FichaDeFamiliaArmada = Readonly<{
       rotulo: string;
       opciones: readonly Readonly<{ id: string; etiqueta: string }>[];
       elegida: string | null;
+      visible: boolean;
     }>;
     guardar: string;
     /** Si «Guardar» se puede tocar. */
@@ -98,6 +100,7 @@ export function armarLaFichaDeFamilia(
   familia: FamiliaParaLaPantalla,
   puedeEditar: boolean,
   d: DiccionarioResuelto = {},
+  conCarta = true,
 ): FichaDeFamiliaArmada {
   return {
     id: familia.id,
@@ -109,6 +112,7 @@ export function armarLaFichaDeFamilia(
       carta: {
         etiqueta: texto(d, "catalogo.familia.agrupar_en_carta"),
         marcada: familia.agruparEnCarta,
+        visible: conCarta,
       },
       pos: {
         etiqueta: texto(d, "catalogo.familia.agrupar_en_pos"),
@@ -126,6 +130,7 @@ export function armarLaFichaDeFamilia(
           { id: "EN_FILA", etiqueta: texto(d, "catalogo.familia.forma_en_fila") },
         ],
         elegida: familia.formaElegida,
+        visible: conCarta,
       },
       guardar: texto(d, "caja.accion.guardar"),
       puede: puedeEditar,
