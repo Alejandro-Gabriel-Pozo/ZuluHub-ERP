@@ -24,7 +24,6 @@ import { sucursalId } from "../../src/primitivas/identificadores/marca";
 import { fechaCivilDesdeTexto, sumarDiasCiviles } from "../../src/primitivas/tiempo/fecha-civil";
 import { EmisionFalsa } from "../utilidades/emision-falsa";
 import { consumidorFinal, receptorInscripto, renglon } from "../utilidades/facturacion";
-import { crearManejadorDeAplicarNotaDeCredito } from "../../src/composicion/notas-de-credito-a-cuenta";
 import { crearBaseAparte } from "./entorno";
 import { crearComprobante } from "./facturacion-apoyo";
 import {
