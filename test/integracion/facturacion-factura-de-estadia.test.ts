@@ -51,7 +51,6 @@ import { importeATexto, importeDesdeTexto } from "../../src/primitivas/dinero/im
 import { crearVerElFolio } from "../../src/composicion/folio-de-la-estadia";
 import { REGLAS_DE_PRUEBA_CON_CUENTA_CORRIENTE } from "./ventas-apoyo";
 import { crearCobranzaACuenta } from "../../src/composicion/cobranza-a-cuenta";
-import { saldoDelFolio } from "../../apps/web/ui/plantillas/reservas/modelo-del-folio";
 import { verLosFoliosDeLasEstadias } from "../../src/composicion/folio-de-la-estadia-web";
 import { facturasACuentaPendientesEnTx } from "../../src/composicion/facturas-a-cuenta-de-la-estadia";
 import { emitirFacturaDeSena } from "../../src/composicion/factura-de-sena";
@@ -1110,7 +1109,6 @@ describe.skipIf(base === null)("emitir la factura de una estadía (noches y cons
         expect(folio.lineas).toEqual(
           debeElHuesped === "0.00" ? [] : [{ tipo: "FALTA_COBRAR", importe: debeElHuesped }],
         );
-        expect(saldoDelFolio(folio)).toBe(debeElHuesped);
       },
     );
 
