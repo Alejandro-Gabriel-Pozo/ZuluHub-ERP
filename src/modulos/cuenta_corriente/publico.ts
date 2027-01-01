@@ -15,6 +15,7 @@ export {
 } from "./persistencia/repositorio-de-facturas-cargadas";
 export {
   cargarFacturaEnTx,
+  exigirQuePuedaCargarse,
   repetirSiLaFacturaYaSeCargo,
   type EntradaDeCargarFactura,
   type ErrorAlCargarFactura,
