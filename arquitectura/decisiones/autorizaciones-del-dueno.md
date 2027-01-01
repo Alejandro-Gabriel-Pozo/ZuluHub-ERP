@@ -2689,6 +2689,14 @@ Sí, me parecen bien tus 3 decisiones. Y si a las 6 horas no se terminó, yo cre
 
 - Contexto según el orquestador (no son palabras del dueño), SUPUESTO suyo: alcanza solo al cargo a la habitación, con un permiso nuevo y acotado a ese cargo (no `productos.cambiar_precio`); quién lo tiene de fábrica queda a confirmar.
 
+- Respuesta del dueño (01/01/2027, vía Padre) a quién puede cambiar ese importe y sobre qué productos:
+
+```text
+«La 1, a todo producto y operador de fábrica»
+```
+
+- Contexto según el orquestador (no son palabras del dueño): «la 1» es su opción «cualquier producto que se cargue a una habitación, con registro de precio de catálogo, importe escrito, quién y cuándo» (las otras eran «solo los marcados como importe modificable» y «ninguno»). «Operador de fábrica» contesta que «recepción» es el rol operador y que el permiso nuevo y acotado va de fábrica para gerente, administrador y operador. Reemplaza el «queda a confirmar» de arriba.
+
 ### 10. Indicador: sin y con
 
 ```text
