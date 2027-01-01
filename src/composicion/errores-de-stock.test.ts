@@ -223,3 +223,43 @@ describe("accionDeStock", () => {
     expect(registrados.some((x) => x.includes("secreto"))).toBe(true);
   });
 });
+
+describe("traducirErrorDeStock: el texto exacto de cada caso", () => {
+  it.each([
+    ["PERIODO_DE_EXPORTACION_AL_REVES", "VENTAS_PERIODO_INVERTIDO"],
+    ["PERIODO_DE_EXPORTACION_DEMASIADO_LARGO", "STOCK_EXPORTACION_PERIODO_LARGO"],
+    ["EXPORTACION_DE_STOCK_DEMASIADO_GRANDE", "STOCK_EXPORTACION_DEMASIADO_GRANDE"],
+    ["PENDIENTE_YA_RESUELTO", "STOCK_PENDIENTE_YA_RESUELTO"],
+  ])("%s sale como %s", (error, codigo) => {
+    expect(traducirErrorDeStock(error)).toStrictEqual({ codigo });
+  });
+
+  it.each([
+    ["6.5000", "6,5 sin ceros de sobra", "6.5"],
+    ["600", "un entero conserva sus ceros", "600"],
+    ["10.0000", "sin decimales", "10"],
+    [6, "un número", "6"],
+  ])("la entrada parecida muestra la cantidad %s (%s)", (cantidad, _caso, mostrada) => {
+    expect(
+      traducirErrorDeStock({ error: "ENTRADA_PARECIDA", cantidad, fecha: "2026-03-09" }),
+    ).toStrictEqual({
+      codigo: "STOCK_ENTRADA_PARECIDA_AVISA",
+      parametros: { cantidadDeStock: mostrada, fecha: "09/03/2026" },
+    });
+  });
+
+  it("el lote vencido sin confirmar avisa con la fecha escrita, y nada más", () => {
+    expect(
+      traducirErrorDeStock({ error: "LOTE_VENCIDO_SIN_CONFIRMAR", fecha: "2026-03-09", x: 1 }),
+    ).toStrictEqual({ codigo: "STOCK_LOTE_VENCIDO_AVISA", parametros: { fecha: "09/03/2026" } });
+  });
+
+  it.each([
+    ["lote vencido sin fecha", { error: "LOTE_VENCIDO_SIN_CONFIRMAR" }],
+    ["lote vencido con fecha que no es texto", { error: "LOTE_VENCIDO_SIN_CONFIRMAR", fecha: 5 }],
+    ["entrada parecida sin fecha", { error: "ENTRADA_PARECIDA", cantidad: "1" }],
+    ["otro error con fecha", { error: "OTRO", fecha: "2026-03-09", cantidad: "1" }],
+  ])("%s pasa tal cual: no se inventa un aviso", (_caso, error) => {
+    expect(traducirErrorDeStock(error)).toBe(error);
+  });
+});

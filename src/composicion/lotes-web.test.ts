@@ -217,3 +217,31 @@ describe("vencimientosDeLaSucursal", () => {
     expect((await vencimientosDeLaSucursal(d, contexto, SUC, {})).ok).toBe(false);
   });
 });
+
+describe("lotes: lo que se lee y lo que sale, campo por campo", () => {
+  it("si no se pueden leer los artículos sale ese motivo y no se piden lotes", async () => {
+    const { d, llamadas } = montar({ controlados: () => err("SIN_PERMISO") });
+    expect(codigoDe(await lotesDelArticulo(d, contexto, {}))).toBe("SIN_PERMISO");
+    expect(llamadas.map((l) => l.que)).toStrictEqual(["controlados"]);
+  });
+
+  it.each([true, false])(
+    "el control del artículo (activo=%s) sale tal cual, y cada lote con sus depósitos",
+    async (activo) => {
+      const { d } = montar({
+        lotes: () =>
+          ok({
+            articuloId: A1,
+            control: { activo, modo: "LOTE" },
+            lotes: [lote({ depositos: [{ depositoId: "d1", existencia: "3.0000", otro: "no" }] })],
+          }),
+      });
+      const r = await lotesDelArticulo(d, contexto, {});
+      if (!r.ok) throw new Error(JSON.stringify(r));
+      expect(r.dato.control).toStrictEqual({ activo });
+      expect(r.dato.lotes[0]!.depositos).toStrictEqual([
+        { depositoId: "d1", existencia: "3.0000" },
+      ]);
+    },
+  );
+});
