@@ -139,6 +139,17 @@ export function PantallaDeLaReserva({
                   {t.cobro.texto}
                 </EnlaceDeAccion>
               )}
+              {t.cargar == null ? null : t.cargar.href === null ? (
+                <BotonDePasarNoches
+                  texto={t.cargar.texto}
+                  accion={undefined}
+                  motivo={t.cargar.motivo}
+                />
+              ) : (
+                <EnlaceDeAccion variante="secundaria" href={t.cargar.href}>
+                  {t.cargar.texto}
+                </EnlaceDeAccion>
+              )}
               {t.cuenta?.aviso == null ? null : <p>{t.cuenta.aviso}</p>}
               {t.cuenta == null ? null : (
                 <EnlaceDeAccion variante="secundaria" href={t.cuenta.href}>

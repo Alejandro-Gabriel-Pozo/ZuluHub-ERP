@@ -1,5 +1,6 @@
 import { conTitulo, pantallaDeOperacion } from "../../../../../../../pantallas/operacion";
 import { cargarLaFamilia } from "../../../../../../../servidor/familia";
+import { seVeElModulo } from "../../../../../../../servidor/permisos-de-la-persona";
 import { puedeEditarProductos } from "../../../../../../../servidor/ofertas-de-catalogo";
 import { ErrorDelDetalle } from "../../../../../../../ui/patrones/ErrorDelDetalle";
 import { armarLaFichaDeFamilia } from "../../../../../../../ui/plantillas/catalogo/modelo-de-familia";
@@ -20,7 +21,12 @@ export default async function PaginaDeLaFamilia({ params }: PropsDePagina) {
   return pantallaDeOperacion({ titulo: "catalogo.familia.titulo" }, async ({ contexto }) => {
     const respuesta = await cargarLaFamilia(contexto, id);
     if (!respuesta.ok) return <ErrorDelDetalle error={respuesta.error} />;
-    const ficha = armarLaFichaDeFamilia(respuesta.dato, await puedeEditarProductos(contexto));
+    const ficha = armarLaFichaDeFamilia(
+      respuesta.dato,
+      await puedeEditarProductos(contexto),
+      {},
+      await seVeElModulo(contexto, "vidriera"),
+    );
     return conTitulo(
       ficha.nombre,
       <PantallaDeLaFamilia

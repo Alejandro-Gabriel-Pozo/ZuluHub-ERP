@@ -47,19 +47,23 @@ export function FormularioDeInterruptoresDeFamilia({
       const valor = datos.get(nombre);
       if (valor !== null) pedido.set(nombre, valor);
     }
+    // Sin carta la casilla no se dibuja, y «ausente» el servidor lo lee como destildada: se manda lo guardado.
+    if (!interruptores.carta.visible && carta) pedido.set("agruparEnCarta", "on");
     if (forma !== null) pedido.set("formaEnLaCarta", forma);
     return accion(previo, pedido);
   };
   return (
     <FormularioDeAccion accion={enviar}>
-      <Casilla
-        dato="agrupar-familia-en-carta"
-        etiqueta={interruptores.carta.etiqueta}
-        nombre="agruparEnCarta"
-        marcada={carta}
-        alCambiar={setCarta}
-        apagada={!interruptores.puede}
-      />
+      {interruptores.carta.visible ? (
+        <Casilla
+          dato="agrupar-familia-en-carta"
+          etiqueta={interruptores.carta.etiqueta}
+          nombre="agruparEnCarta"
+          marcada={carta}
+          alCambiar={setCarta}
+          apagada={!interruptores.puede}
+        />
+      ) : null}
       <Casilla
         dato="agrupar-familia-en-pos"
         etiqueta={interruptores.pos.etiqueta}
@@ -76,17 +80,19 @@ export function FormularioDeInterruptoresDeFamilia({
         alCambiar={setMayorPrecio}
         apagada={!interruptores.puede}
       />
-      <GrupoDeOpciones
-        dato="forma-de-familia-en-la-carta"
-        nombre={interruptores.forma.rotulo}
-        varias={false}
-        opciones={interruptores.forma.opciones}
-        valor={forma === null ? [] : [forma]}
-        alCambiar={(v) => {
-          setForma(v[0] ?? null);
-        }}
-        deshabilitado={!interruptores.puede}
-      />
+      {interruptores.forma.visible ? (
+        <GrupoDeOpciones
+          dato="forma-de-familia-en-la-carta"
+          nombre={interruptores.forma.rotulo}
+          varias={false}
+          opciones={interruptores.forma.opciones}
+          valor={forma === null ? [] : [forma]}
+          alCambiar={(v) => {
+            setForma(v[0] ?? null);
+          }}
+          deshabilitado={!interruptores.puede}
+        />
+      ) : null}
       {interruptores.puede ? (
         <BotonDeEnvio>{interruptores.guardar}</BotonDeEnvio>
       ) : (

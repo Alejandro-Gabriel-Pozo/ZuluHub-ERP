@@ -1,5 +1,6 @@
 import { conTitulo, pantallaDeOperacion } from "../../../../../../../../../pantallas/operacion";
 import { puedeEditarOpciones } from "../../../../../../../../../servidor/modulos";
+import { seVeElModulo } from "../../../../../../../../../servidor/permisos-de-la-persona";
 import { cargarLaVariante } from "../../../../../../../../../servidor/opciones";
 import { ErrorDelDetalle } from "../../../../../../../../../ui/patrones/ErrorDelDetalle";
 import { FormularioDeGrupoDeOpciones } from "../../../../../../../../../ui/plantillas/catalogo/FormularioDeGrupoDeOpciones.cliente";
@@ -16,7 +17,7 @@ export default async function PaginaDeLaVarianteDeUnProducto({ params }: PropsDe
   return pantallaDeOperacion({ titulo: "catalogo.lista.titulo" }, async ({ contexto }) => {
     const respuesta = await cargarLaVariante(contexto, id);
     if (!respuesta.ok) return <ErrorDelDetalle error={respuesta.error} />;
-    const variante = armarLaVariante(respuesta.dato);
+    const variante = armarLaVariante(respuesta.dato, {}, await seVeElModulo(contexto, "vidriera"));
     return conTitulo(
       variante.titulo,
       <FormularioDeGrupoDeOpciones
