@@ -52,7 +52,10 @@ export function decidirPrecioDeLaLinea(
   }>,
 ): Resultado<PrecioDeLaLinea, ErrorDePrecioAbierto> {
   if (entrada.importeCambiado !== undefined) {
-    if (entrada.precioCotizado === null) return err("PRODUCTO_SIN_PRECIO");
+    // A $ 0 es una cortesía, no un producto con precio: tampoco se cambia.
+    if (entrada.precioCotizado === null || lineaEsACero(entrada.precioCotizado)) {
+      return err("PRODUCTO_SIN_PRECIO");
+    }
     if (entrada.precioAbierto !== undefined) return err("PRECIO_ABIERTO_NO_PERMITIDO");
     const importe = importeQueReemplaza(entrada.importeCambiado);
     if (!importe.ok) return importe;

@@ -75,7 +75,15 @@ const cotizar = (pedido: unknown): Promise<Respuesta<CotizacionDeLaVenta>> => {
 type Confirmar = (pedido: unknown) => Promise<Respuesta<VentaACuenta>>;
 let contador = 0;
 
-async function hoja(o: Readonly<{ sinPermiso?: boolean; confirmar?: Confirmar }> = {}) {
+async function hoja(
+  o: Readonly<{
+    sinPermiso?: boolean;
+    confirmar?: Confirmar;
+    cotizar?: typeof cotizar;
+    cuenta?: readonly LineaDeLaVenta[];
+    productos?: readonly ProductoDeLaVenta[];
+  }> = {},
+) {
   const confirmar = vi.fn<Confirmar>(
     o.confirmar ?? (() => Promise.resolve({ ok: true, dato: CARGADA })),
   );
@@ -87,11 +95,13 @@ async function hoja(o: Readonly<{ sinPermiso?: boolean; confirmar?: Confirmar }>
         ],
         confirmar,
         textos: textosDeCargarALaHabitacion(),
-        cambioDeImporte: o.sinPermiso ? undefined : { cotizar, productos: [MEDIALUNA] },
+        cambioDeImporte: o.sinPermiso
+          ? undefined
+          : { cotizar: o.cotizar ?? cotizar, productos: o.productos ?? [MEDIALUNA] },
       }}
     >
       <PantallaDeCobro
-        cuenta={CUENTA}
+        cuenta={o.cuenta ?? CUENTA}
         total={ars("1600.00")}
         preparado={LISTO}
         textos={textosDeCobrar()}
@@ -185,4 +195,57 @@ describe("cambiar el importe al cargar a la habitación", () => {
     await expect.element(page.getByText("Cargado a la habitación 12.")).toBeVisible();
     expect(new Set(confirmar.mock.calls.map((c) => JSON.stringify(c[0]))).size).toBe(1);
   });
+
+  it("un producto a $ 0 no tiene campo ni sale en rojo, y la carga sigue disponible", async () => {
+    const agua: ProductoDeLaVenta = { ...MEDIALUNA, id: "agua", nombre: "Agua de cortesía" };
+    await hoja({
+      productos: [MEDIALUNA, agua],
+      cuenta: [...CUENTA, { ...CUENTA[0]!, clave: "c2", productoId: "agua" }],
+      cotizar: () =>
+        Promise.resolve({
+          ok: true,
+          dato: {
+            total: ars("1600.00"),
+            lineas: [
+              { precioUnitario: ars("800.000000"), importe: ars("1600.00") },
+              { precioUnitario: ars("0.000000"), importe: ars("0.00") },
+            ],
+          },
+        }),
+    });
+    await expect.element(campo()).toHaveValue("800,00");
+    await expect
+      .element(page.getByRole("textbox", { name: /Agua de cortesía/ }))
+      .not.toBeInTheDocument();
+    await expect.element(page.getByText("Importe no válido")).not.toBeInTheDocument();
+    await expect.element(cargar()).toBeEnabled();
+  });
+
+  it("un importe de más de 9 cifras enteras no vale", async () => {
+    await hoja();
+    await expect.element(campo()).toHaveValue("800,00");
+    await userEvent.fill(campo(), "1234567890");
+    await expect.element(page.getByText("Importe no válido")).toBeVisible();
+    await expect.element(cargar()).toBeDisabled();
+  });
+
+  it.each(["vuelve la conexión", "pasa la espera"])(
+    "si se corta al cotizar no dice que no está permitido, y cuando %s vuelve a pedir lo escrito",
+    async (como) => {
+      let sinRed = false;
+      await hoja({
+        cotizar: (pedido) =>
+          sinRed ? Promise.reject(new TypeError("Failed to fetch")) : cotizar(pedido),
+      });
+      await expect.element(campo()).toHaveValue("800,00");
+      sinRed = true;
+      await userEvent.fill(campo(), "555");
+      await expect.element(cargar()).toBeDisabled();
+      await expect.element(page.getByText("Esta acción no está permitida")).not.toBeInTheDocument();
+      sinRed = false;
+      if (como === "vuelve la conexión") window.dispatchEvent(new Event("online"));
+      await expect.element(page.getByText("$ 1.110,00"), { timeout: 5000 }).toBeVisible();
+      await expect.element(cargar()).toBeEnabled();
+    },
+  );
 });

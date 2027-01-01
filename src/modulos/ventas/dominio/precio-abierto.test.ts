@@ -108,4 +108,13 @@ describe("qué precio lleva la línea", () => {
       }),
     ).toEqual({ ok: false, error: "PRECIO_ABIERTO_NO_PERMITIDO" });
   });
+  it("un producto a $ 0 (cortesía) no es un producto con precio: no se le cambia el importe", () => {
+    expect(
+      decidirPrecioDeLaLinea({
+        precioCotizado: precioUnitarioDesdeTexto("0"),
+        precioAbierto: undefined,
+        importeCambiado: "5",
+      }),
+    ).toEqual({ ok: false, error: "PRODUCTO_SIN_PRECIO" });
+  });
 });

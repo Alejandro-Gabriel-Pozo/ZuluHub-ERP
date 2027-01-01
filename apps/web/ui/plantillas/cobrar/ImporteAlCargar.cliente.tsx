@@ -2,10 +2,10 @@
 
 import { useEffect, useState } from "react";
 import {
-  errorDeCodigo,
   type ErrorPublico,
   type Respuesta,
 } from "../../../../../src/capacidades/experiencia/respuesta";
+import { FORMA_DEL_IMPORTE } from "../../../../../src/primitivas/dinero/forma-del-importe";
 import { CampoImporte } from "../../componentes/CampoImporte";
 import { formatearImporte } from "../../patrones/formato-fiscal";
 import {
@@ -30,7 +30,12 @@ function aDosDecimales(importe: string): string {
   return `${enteros ?? ""}.${decimales.padEnd(2, "0")}`;
 }
 
-const valeComoImporte = (importe: string): boolean => importe !== "" && !esImporteEnCero(importe);
+/** La misma forma que exige el servidor (hasta 9 enteros y 2 decimales) y mayor que cero. */
+const valeComoImporte = (importe: string): boolean =>
+  FORMA_DEL_IMPORTE.test(importe) && !esImporteEnCero(importe);
+
+/** Cada cuánto se vuelve a pedir una cotización que no llegó (además de al volver la conexión). Es una lectura: repetirla no cambia nada. */
+export const ESPERA_PARA_VOLVER_A_COTIZAR_MS = 2000;
 
 type Cotizada = Readonly<{ para: string; respuesta: Respuesta<CotizacionDeLaVenta> }>;
 
@@ -40,21 +45,30 @@ function useCotizacion(
 ): Respuesta<CotizacionDeLaVenta> | null {
   const para = pedido === null ? null : JSON.stringify(pedido);
   const [cotizada, setCotizada] = useState<Cotizada | null>(null);
+  const [intento, setIntento] = useState(0);
   useEffect(() => {
     if (para === null || cotizar === undefined) return;
     let vigente = true;
-    const guardar = (respuesta: Respuesta<CotizacionDeLaVenta>) => {
-      if (vigente) setCotizada({ para, respuesta });
+    let espera: ReturnType<typeof setTimeout> | undefined;
+    const otraVez = () => {
+      setIntento((n) => n + 1);
     };
     cotizar(JSON.parse(para))
-      .then(guardar)
+      .then((respuesta) => {
+        if (vigente) setCotizada({ para, respuesta });
+      })
+      // Sin respuesta no hay error que mostrar (no es un rechazo): se vuelve a pedir, y mientras tanto no hay total.
       .catch(() => {
-        guardar({ ok: false, error: errorDeCodigo("VENTAS_ACCION_NO_PERMITIDA") });
+        if (!vigente) return;
+        espera = setTimeout(otraVez, ESPERA_PARA_VOLVER_A_COTIZAR_MS);
+        window.addEventListener("online", otraVez, { once: true });
       });
     return () => {
       vigente = false;
+      clearTimeout(espera);
+      window.removeEventListener("online", otraVez);
     };
-  }, [para, cotizar]);
+  }, [para, cotizar, intento]);
   // Gana la última: una respuesta de otro importe no se muestra.
   return cotizada !== null && cotizada.para === para ? cotizada.respuesta : null;
 }
@@ -142,7 +156,13 @@ export function useImporteAlCargar(
         : cuenta.flatMap((linea, i) => {
             const producto = cambio.productos.find((p) => p.id === linea.productoId);
             const lista = precios[i];
-            if (linea.promocion !== undefined || producto === undefined || lista === undefined) {
+            // Solo lo que tiene precio: a $ 0 (cortesía) no hay campo.
+            if (
+              linea.promocion !== undefined ||
+              producto === undefined ||
+              lista === undefined ||
+              esImporteEnCero(lista)
+            ) {
               return [];
             }
             const forma = formaDeCantidad(producto);
@@ -155,7 +175,7 @@ export function useImporteAlCargar(
                 etiqueta: [producto.nombre, ...detalleDeLaLinea(producto, linea)].join(" · "),
                 ayuda: `${formatearImporte(lista)}${unidad === null ? "" : ` / ${unidad}`}`,
                 valor,
-                valido: valeComoImporte(valor),
+                valido: sinCerosDeMas(valor) === sinCerosDeMas(lista) || valeComoImporte(valor),
                 alCambiar: (nuevo: string) => {
                   setEscritos((previos) => new Map(previos).set(linea.clave, nuevo));
                 },
