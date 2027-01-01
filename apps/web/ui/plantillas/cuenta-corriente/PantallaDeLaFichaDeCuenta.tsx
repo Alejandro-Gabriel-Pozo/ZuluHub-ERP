@@ -108,7 +108,7 @@ export function PantallaDeLaFichaDeCuenta({
                   {m.anular === null ? null : (
                     <>
                       {" "}
-                      <a className={estilos["enlace"]} href={m.anular.href}>
+                      <a className={estilos["referencia"]} href={m.anular.href}>
                         {m.anular.texto}
                       </a>
                     </>

@@ -152,7 +152,10 @@ describe.skipIf(base === null)("recorrido: con qué se cubrió una factura a cue
     expect(await textoDelBloque()).toContain("Falta cobrar $ 1.000,00");
     const enlace = bloque().getByRole("link", { name: /Cobranza · Efectivo/ });
     expect(await enlace.getAttribute("href")).toMatch(
-      new RegExp(`/caja/cuenta-corriente/${sembrado.clienteId}#mov-[0-9a-f-]{36}$`),
+      // Lleva la factura que se estaba mirando: «Volver», en la cuenta, regresa a ella.
+      new RegExp(
+        `/caja/cuenta-corriente/${sembrado.clienteId}\\?factura=[0-9a-f-]{36}#mov-[0-9a-f-]{36}$`,
+      ),
     );
     await pagina.setViewportSize({ width: 360, height: 740 });
     await pagina.evaluate('document.documentElement.style.fontSize = "28px"');

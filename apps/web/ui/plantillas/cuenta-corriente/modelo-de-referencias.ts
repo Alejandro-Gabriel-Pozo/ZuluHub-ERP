@@ -7,10 +7,25 @@ import { formatearImporte } from "../../patrones/formato-fiscal";
 import { nombreDe, type TipoVisible } from "../facturacion/modelo-del-detalle";
 import { nombreConNumeroImpreso } from "../ventas-cargadas/modelo-de-comprobantes-cargados";
 
+/** La clase del cargo del saldo inicial en el libro (`ver referencias-de-la-cuenta.ts`). */
+const CLASE_DEL_SALDO_INICIAL = "SALDO_INICIAL";
+
 /** Una referencia lista para dibujar: su nombre y, si la persona puede ir, adónde. */
 export type Vinculo = Readonly<{ id: string; texto: string; href: string | null }>;
 
 export function armarElVinculo(r: ReferenciaADocumento): Vinculo {
+  if (r.destino === "SIN_DOCUMENTO") {
+    return {
+      id: r.id,
+      texto: texto(
+        {},
+        r.tipo === CLASE_DEL_SALDO_INICIAL
+          ? "cuenta_corriente.saldo_inicial.titulo"
+          : "cuenta_corriente.movimiento.movimiento",
+      ),
+      href: null,
+    };
+  }
   if (r.destino === "TICKET") {
     return {
       id: r.id,

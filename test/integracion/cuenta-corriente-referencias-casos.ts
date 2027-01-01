@@ -5,6 +5,7 @@ import type { TxDeApp } from "../../src/composicion/conexiones";
 import { crearLecturaDeOrigenesDeCobros } from "../../src/composicion/origenes-de-cobros";
 import { crearApoyoDeLaExportacionDeCuentaCorriente } from "../../src/composicion/apoyo-de-exportacion-de-cuenta-corriente";
 import { crearReferenciasDeLaCuenta } from "../../src/composicion/referencias-de-la-cuenta";
+import { crearSaldoInicial } from "../../src/composicion/saldo-inicial";
 import {
   cargarFacturaEnTx,
   crearConsultasDeCuentaCorriente,
@@ -181,7 +182,20 @@ export function casosDeLasReferencias(): void {
             referencias: crearReferenciasDeLaCuenta(REGLAS_DE_PRUEBA_CON_CUENTA_CORRIENTE),
           }).verEstadoDeCuenta(e.gerente, { parteId: clienteId }),
         ).lineas;
-      return { e, clienteId, facturaId, cobranza, cobrar, ficha };
+      /** El saldo que el cliente ya debía antes de usar el sistema: un cargo sin comprobante ni ticket. */
+      const cargarSaldoInicial = async (monto: string) =>
+        valorDe(
+          await crearSaldoInicial({
+            transacciones: transacciones(),
+            reglas: REGLAS_DE_PRUEBA_CON_CUENTA_CORRIENTE,
+          }).cargarSaldoInicial(e.gerente, {
+            claveDeIdempotencia: randomUUID(),
+            clienteId,
+            sucursalId: e.sucursal,
+            importe: ars(monto),
+          }),
+        );
+      return { e, clienteId, facturaId, cobranza, cobrar, ficha, cargarSaldoInicial };
     };
 
     it("la factura se nombra, el cobro dice que la cubrió y lo que sobró queda a favor; anulado, sigue a la vista sin sumar", async () => {
@@ -231,6 +245,29 @@ export function casosDeLasReferencias(): void {
         quedaAFavor: null,
       });
       expect(de(despues, "SALDO_A_FAVOR")?.quedaAFavor).toBeNull();
+    });
+
+    it("un cobro que también paga el saldo inicial lo nombra: lo que cubrió más lo que quedó a favor cierra con la plata que entró", async () => {
+      const w = await mundo();
+      await w.cargarSaldoInicial("700.00");
+      await w.cobrar("1000.00");
+      const lineas = await w.ficha();
+      const pagos = lineas.filter((l) => l.tipo === "COBRANZA" || l.tipo === "SALDO_A_FAVOR");
+      const centavos = (t: string) => importeDesdeTexto(ARS, t).unidades;
+      for (const l of pagos) {
+        const cubierto = (l.referencias?.cubre ?? []).reduce(
+          (a, c) => a + centavos(c.importe.monto),
+          centavos(l.referencias?.quedaAFavor?.monto ?? "0.00"),
+        );
+        expect(cubierto).toBe(-centavos(l.importe.monto));
+      }
+      const cobro = lineas.find((l) => l.tipo === "COBRANZA")?.referencias;
+      expect(
+        cobro?.cubre.map((c) => [c.documento.destino, c.documento.tipo, c.importe.monto]).sort(),
+      ).toEqual([
+        ["FACTURA", "FACTURA_B", "121.00"],
+        ["SIN_DOCUMENTO", "SALDO_INICIAL", "700.00"],
+      ]);
     });
 
     it("otra empresa no ve la ficha ni, por lo tanto, sus referencias", async () => {

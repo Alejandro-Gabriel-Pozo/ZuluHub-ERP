@@ -216,7 +216,9 @@ function piezas(acciones: readonly string[], alcance: "TODAS" | readonly string[
           { id: CARGADA, tipo: "FACTURA_A", puntoDeVenta: 3, numero: 7, sucursalId: SUCURSAL },
         ]),
     },
-    lecturasDeVentas: { numerosDeTicketsDelContexto: () => Promise.resolve(new Map([["t1", 7]])) },
+    ticketsParaCuentas: {
+      paraMostrar: () => Promise.resolve([{ ticketId: "t1", numero: 7, sucursalId: SUCURSAL }]),
+    },
   } as never;
 }
 
@@ -258,8 +260,13 @@ describe("el documento de un cargo y si se puede ir a él", () => {
     expect((await referir([])).map((r) => r.enlace)).toEqual([false, false, false]);
   });
 
-  it("de una sucursal que no es suya tampoco se enlaza la factura", async () => {
-    expect((await referir(TODOS, [])).map((r) => r.enlace)).toEqual([false, false, true]);
+  it("con todos los permisos pero en otra sucursal: ni la factura, ni el comprobante cargado, ni el ticket se enlazan", async () => {
+    const vistos = await referir(TODOS, ["3e2c9d41-5f60-4182-9dae-2f3a4b5c6d7e"]);
+    expect(vistos.map((r) => [r.destino, r.numero !== null, r.enlace])).toEqual([
+      ["FACTURA", true, false],
+      ["FACTURA_CARGADA", true, false],
+      ["TICKET", true, false],
+    ]);
   });
 });
 

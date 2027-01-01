@@ -4,9 +4,10 @@ import type { ImporteJson } from "../../primitivas/dinero/importe";
  * Un documento al que apunta un movimiento o un cobro, como lo recibe la pantalla. `enlace` lo decide el SERVIDOR con el permiso (y el alcance) del destino: sin él se ve la referencia y no se enlaza.
  */
 export type ReferenciaADocumento = Readonly<{
-  destino: "FACTURA" | "FACTURA_CARGADA" | "TICKET";
+  /** `SIN_DOCUMENTO`: un cargo del libro sin comprobante ni ticket (el saldo inicial, un ajuste): se nombra igual, para que ningún importe desaparezca. */
+  destino: "FACTURA" | "FACTURA_CARGADA" | "TICKET" | "SIN_DOCUMENTO";
   id: string;
-  /** El tipo de comprobante («FACTURA_B»); `null` en un ticket. */
+  /** El tipo de comprobante («FACTURA_B») o, sin documento, la clase del cargo; `null` en un ticket. */
   tipo: string | null;
   /** El número como se imprime (comprobante) o el número del ticket; `null` si el comprobante todavía no tiene. */
   numero: string | null;

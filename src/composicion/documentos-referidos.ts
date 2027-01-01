@@ -20,7 +20,7 @@ import type {
   TxParaElAlcanceDeUnComprobante,
 } from "../modulos/fiscal/publico";
 import type { LecturaDeNumerosDeComprobantesCargados } from "../modulos/venta_sin_emision/publico";
-import type { LecturasDeVentas } from "../modulos/ventas/publico";
+import type { LecturaDeTicketsParaCuentas } from "../modulos/ventas/publico";
 import type { CargaDeAutorizacion } from "../puertos/autorizacion";
 
 /**
@@ -33,7 +33,7 @@ export type PiezasDeDocumentos = TxParaElAlcanceDeUnComprobante &
   Readonly<{
     autorizacion: CargaDeAutorizacion;
     comprobantes: Pick<RepositorioDeComprobantes, "obtener">;
-    lecturasDeVentas: Pick<LecturasDeVentas, "numerosDeTicketsDelContexto">;
+    ticketsParaCuentas: Pick<LecturaDeTicketsParaCuentas, "paraMostrar">;
     numerosDeComprobantesCargados: LecturaDeNumerosDeComprobantesCargados;
   }>;
 
@@ -92,13 +92,15 @@ export async function documentosReferidos(
   const tickets = de(ORIGEN_DEL_CARGO_DE_VENTA);
   if (tickets.length > 0) {
     const ve = await puede("ventas.ver");
-    for (const [id, numero] of await tx.lecturasDeVentas.numerosDeTicketsDelContexto(tickets)) {
+    // La misma regla que la ficha del ticket: permiso Y sucursal del alcance, o se ve sin enlace.
+    const alcance = await tx.autorizacion.sucursalesDelActor(contexto);
+    for (const t of await tx.ticketsParaCuentas.paraMostrar(empresaId, tickets)) {
       anotar(ORIGEN_DEL_CARGO_DE_VENTA, {
         destino: "TICKET",
-        id,
+        id: t.ticketId,
         tipo: null,
-        numero: String(numero),
-        enlace: ve,
+        numero: String(t.numero),
+        enlace: ve && exigirSucursal(alcance, sucursalId(t.sucursalId)).ok,
       });
     }
   }

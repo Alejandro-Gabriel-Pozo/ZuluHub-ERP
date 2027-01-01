@@ -65,6 +65,7 @@ export function crearReferenciasDeLaCuenta(reglas: ReglasDeEmpresa) {
       string,
       Readonly<{
         origen: Readonly<{ origenTipo: string; origenId: string }>;
+        clase: string;
         historial: Awaited<ReturnType<PiezasDeReferencias["historialDeCargos"]["delCargo"]>>;
       }>
     >();
@@ -73,6 +74,7 @@ export function crearReferenciasDeLaCuenta(reglas: ReglasDeEmpresa) {
       if (asiento === null) continue;
       cargos.set(cargoId, {
         origen: { origenTipo: asiento.origenTipo, origenId: asiento.origenId },
+        clase: asiento.clase,
         historial: await tx.historialDeCargos.delCargo(empresaId, cargoId),
       });
     }
@@ -100,10 +102,15 @@ export function crearReferenciasDeLaCuenta(reglas: ReglasDeEmpresa) {
           const parte = cargo?.historial.find((h) => h.asientoId === m.asientoId);
           if (cargo === undefined || parte === undefined) continue;
           if (parte.vigente) aplicado = sumar(aplicado, parte.importe);
-          const documento = documentoDe(cargo.origen);
-          if (documento !== null) {
-            cubre.push({ documento, importe: importeAJson(parte.importe), vigente: parte.vigente });
-          }
+          // Lo que no tiene documento (saldo inicial, ajuste) se lista igual: la suma tiene que cerrar con el importe de la fila.
+          const documento = documentoDe(cargo.origen) ?? {
+            destino: "SIN_DOCUMENTO" as const,
+            id: cargoId,
+            tipo: cargo.clase,
+            numero: null,
+            enlace: false,
+          };
+          cubre.push({ documento, importe: importeAJson(parte.importe), vigente: parte.vigente });
         }
         // El importe de un pago viene restando: lo pagado es su opuesto.
         const pagado = restar(importeCero(ARS), importeDesdeTexto(ARS, m.importe.monto));
