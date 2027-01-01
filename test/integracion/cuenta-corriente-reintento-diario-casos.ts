@@ -67,14 +67,13 @@ export function casosDeReintentoDiario(): void {
       (await dueno.query<Record<string, unknown>>(texto, p)).rows;
 
     async function preparar() {
-      // Los datos fiscales rigen desde ayer: el reloj de abajo es el mediodía de hoy y, corrida la prueba después de esa hora, quedaría antes de que rigieran.
-      const e = await crearEscenarioDeCasos(dueno, propia.base, {
-        vigenteDesde: new Date(Date.now() - UN_DIA * 60_000),
-      });
-      // Mediodía de Argentina de hoy: sumar un día cambia siempre el día civil y nada cruza la medianoche a mitad de la prueba.
-      const hoy = new Date();
-      hoy.setUTCHours(15, 0, 0, 0);
-      const reloj = new RelojDePrueba(hoy);
+      const e = await crearEscenarioDeCasos(dueno, propia.base);
+      // El próximo mediodía de Argentina: sumar un día cambia siempre el día civil y nada cruza la medianoche a mitad de la prueba. Nunca queda antes de la hora real, porque el plan, las perillas y
+      // los datos fiscales se guardan con la hora de la base.
+      const mediodia = new Date();
+      mediodia.setUTCHours(15, 0, 0, 0);
+      if (mediodia.getTime() <= Date.now()) mediodia.setUTCDate(mediodia.getUTCDate() + 1);
+      const reloj = new RelojDePrueba(mediodia);
       const casos = casosDeFacturacion(
         entorno,
         { HOMOLOGACION: new EmisionFalsa(), PRODUCCION: new EmisionFalsa() },
