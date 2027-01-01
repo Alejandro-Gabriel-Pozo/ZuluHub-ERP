@@ -172,7 +172,14 @@ export async function registrarComprobante(
   );
   if (!cargado.ok) return cargado;
   if (cobro.tipo === "COBROS") {
-    const vinculados = await vincularEnLaTransaccion(tx, empresaId, persona, creado, cobro.cobros);
+    const vinculados = await vincularEnLaTransaccion(
+      tx,
+      contexto,
+      empresaId,
+      persona,
+      creado,
+      cobro.cobros,
+    );
     if (!vinculados.ok) return vinculados;
   }
   await dejarConstancia(tx, contexto, persona, {
