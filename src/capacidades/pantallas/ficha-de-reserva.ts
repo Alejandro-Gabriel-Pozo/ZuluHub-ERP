@@ -5,6 +5,7 @@ import {
   VER_CUENTA,
 } from "./fuentes-de-la-ficha-de-reserva";
 import { BOTON_DE_DESHACER, TEXTOS_DE_LA_FICHA_DE_DESHACER } from "./partes-de-deshacer";
+import { ARCHIVOS_DEL_FOLIO, TEXTOS_DE_LA_FICHA_DEL_FOLIO } from "./partes-de-folio";
 import { TEXTOS_DE_LA_FICHA_DEL_SALDO_AL_SALIR } from "./partes-de-saldo-al-salir";
 import type { FichaDePantalla } from "./tipos-de-ficha-de-reservas";
 
@@ -109,6 +110,7 @@ export const FICHA_DE_RESERVA = {
     "apps/web/ui/plantillas/reservas/VincularClienteYVolver.cliente.tsx",
     "apps/web/ui/plantillas/reservas/VentanasDeModificarLaHabitacion.cliente.tsx",
     "apps/web/ui/plantillas/reservas/VentanaDeReservas.cliente.tsx",
+    ...ARCHIVOS_DEL_FOLIO,
   ],
   rutas: ["/reservas/reserva", "/reservas/vincular-cliente"],
   titulo: "reservas.reserva.titulo",
@@ -378,6 +380,7 @@ export const FICHA_DE_RESERVA = {
     "catalogo.accion.cancelar": de(USO_DEL_MODELO, "título de la ventana de cancelar"),
     ...TEXTOS_DE_LA_FICHA_DE_DESHACER,
     ...TEXTOS_DE_LA_FICHA_DEL_SALDO_AL_SALIR,
+    ...TEXTOS_DE_LA_FICHA_DEL_FOLIO,
     "reservas.reserva.cancelar_habitacion": {
       usos: [USO_DEL_MODELO, "botón de la habitación confirmada", "botón que confirma la ventana"],
       fuente: {

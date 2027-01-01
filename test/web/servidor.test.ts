@@ -111,6 +111,7 @@ describe("apps/web/servidor/composicion.ts", () => {
       "editarProductoEnTx",
       "editarSeccionDeCartaDeProductoEnTx",
       "facturaDeEstadia",
+      "folioDeLaEstadia",
       "hostPublicoDeLaCarta",
       "imagenesExternas",
       "lecturasCompartidas",

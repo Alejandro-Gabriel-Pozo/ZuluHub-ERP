@@ -810,6 +810,10 @@ const DECISIONES_DE_WEB: Record<keyof ReturnType<typeof armarWeb>, Decision> = {
     sinGuard:
       "no es un grupo de casos: la lectura exige `cajas.ver` (y pregunta `ventas.ver` para el enlace) dentro de su transacción de solo lectura",
   },
+  folioDeLaEstadia: {
+    sinGuard:
+      "no es un grupo de casos: la lectura exige `folios.ver` y la sucursal en el alcance, y el detalle de lo que está a cuenta además `cuenta_corriente.ver`, dentro de su transacción de solo lectura",
+  },
   comoSeCubrioLaFactura: {
     sinGuard:
       "no es un grupo de casos: la lectura exige `comprobantes.ver` y el alcance del comprobante, y el detalle además `cuenta_corriente.ver`, dentro de su transacción de solo lectura",

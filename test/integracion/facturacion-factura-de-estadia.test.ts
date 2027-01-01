@@ -18,7 +18,6 @@ import {
   type EntradaDeFacturaDeOrigen,
 } from "../../src/modulos/fiscal/publico";
 import { cantidadDesdeTexto } from "../../src/primitivas/cantidad/cantidad";
-import { importeDesdeTexto } from "../../src/primitivas/dinero/importe";
 import { ARS } from "../../src/primitivas/dinero/moneda";
 import { precioUnitarioDesdeTexto } from "../../src/primitivas/dinero/precio-unitario";
 import { sucursalId } from "../../src/primitivas/identificadores/marca";
@@ -48,6 +47,12 @@ import { ahoraDeLaCorrida } from "./reloj-de-la-corrida";
 import { montarSalon, type MundoDeSalon } from "./salon-apoyo";
 import { escenarioFacturable, receptorConsumidorFinal } from "./ventas-facturar-apoyo";
 import { crearCobroDeReservas } from "../../src/composicion/cobro-de-reservas";
+import { importeATexto, importeDesdeTexto } from "../../src/primitivas/dinero/importe";
+import { crearVerElFolio } from "../../src/composicion/folio-de-la-estadia";
+import { REGLAS_DE_PRUEBA_CON_CUENTA_CORRIENTE } from "./ventas-apoyo";
+import { crearCobranzaACuenta } from "../../src/composicion/cobranza-a-cuenta";
+import { verLosFoliosDeLasEstadias } from "../../src/composicion/folio-de-la-estadia-web";
+import { facturasACuentaPendientesEnTx } from "../../src/composicion/facturas-a-cuenta-de-la-estadia";
 import { emitirFacturaDeSena } from "../../src/composicion/factura-de-sena";
 import {
   emitirFacturaDeRetencion,
@@ -694,6 +699,8 @@ describe.skipIf(base === null)("emitir la factura de una estadía (noches y cons
         { clase: "CARGO_DE_FACTURA_A_CUENTA", tope: "3000.00", aplicado: "500.00" },
         { clase: "SENA", tope: "500.00", aplicado: "500.00" },
       ]);
+      // La seña ya aplicada baja lo que falta de esa factura.
+      expect(await debeLaEmpresa(p)).toEqual([[factura, parte, "2500.00"]]);
     });
 
     /** La empresa carga sola sus facturas a la cuenta (perilla y corte, como el hotel). */
@@ -1058,6 +1065,161 @@ describe.skipIf(base === null)("emitir la factura de una estadía (noches y cons
       expect(await comprobantesDe(p.e.empresa)).toBe(0);
     });
 
+    const debeLaEmpresa = async (p: Preparada, estadiaId = p.estadiaId) =>
+      valorDe(
+        await delApp()
+          .transaccionesDeApp()
+          .ejecutar({ contexto: p.e.gerente }, async (tx) => ({
+            ok: true as const,
+            valor: (await facturasACuentaPendientesEnTx(tx, p.e.gerente, estadiaId)).map((f) => [
+              f.comprobanteId,
+              f.clienteId,
+              importeATexto(f.pendiente),
+            ]),
+          })),
+      );
+
+    it("la factura a cuenta figura pendiente desde que se emite, cargada o no, y lee igual dos veces; otra empresa no la ve", async () => {
+      const p = await preparar();
+      const agencia = await empresaCliente(p);
+      await habilitar(p, agencia);
+      const factura = await emitida(p, aCuenta(p, agencia));
+      const esperado = [[factura, agencia, "3000.00"]];
+      expect(await debeLaEmpresa(p)).toEqual(esperado);
+      await cargar(p, factura);
+      expect(await debeLaEmpresa(p)).toEqual(esperado);
+      expect(await debeLaEmpresa(p)).toEqual(esperado);
+      expect(await debeLaEmpresa(await preparar(), p.estadiaId)).toEqual([]);
+    });
+
+    it("el folio: con los permisos dice quién debe y qué factura; sin verlas, solo que el resto está a cuenta; otra sucursal no lo ve", async () => {
+      const p = await preparar();
+      const agencia = await empresaCliente(p);
+      await habilitar(p, agencia);
+      const factura = await emitida(p, aCuenta(p, agencia));
+      const ver = (contexto: ContextoOperativo, sucursalId: string = p.e.sucursal) =>
+        crearVerElFolio({
+          transacciones: () => delApp().transaccionesDeApp(),
+          reglas: m.reglas,
+        })(contexto, { estadiaId: p.estadiaId, sucursalId });
+
+      const todo = valorDe(await ver(p.e.gerente));
+      expect(todo.cerrado).toBe(false);
+      const numero = todo.lineas.flatMap((l) => (l.tipo === "A_CUENTA" ? [l.numero ?? ""] : []))[0];
+      expect(numero).toMatch(/^\d+-\d+$/);
+      expect(todo.lineas).toEqual([
+        {
+          tipo: "A_CUENTA",
+          cliente: "Agencia",
+          numero,
+          importe: "3000.00",
+          comprobanteId: factura,
+        },
+      ]);
+      expect(valorDe(await ver(p.e.gerente))).toEqual(todo);
+      expect(valorDe(await ver(p.e.operador)).lineas).toEqual([{ tipo: "RESTO_A_CUENTA" }]);
+      expect((await ver(p.e.gerente, randomUUID())).ok).toBe(false);
+
+      // La ficha de la reserva pide varios juntos: lo que no se puede leer no sale, y nunca como saldada.
+      const deLaFicha = (contexto: ContextoOperativo, sucursalId: string = p.e.sucursal) =>
+        verLosFoliosDeLasEstadias(
+          {
+            respuesta: { registrar: () => undefined },
+            folioDeLaEstadia: () =>
+              crearVerElFolio({
+                transacciones: () => delApp().transaccionesDeApp(),
+                reglas: m.reglas,
+              }),
+          },
+          contexto,
+          sucursalId,
+          [p.estadiaId],
+        );
+      expect(await deLaFicha(p.e.gerente)).toEqual({ [p.estadiaId]: todo });
+      expect((await deLaFicha(p.e.operador))[p.estadiaId]?.lineas).toEqual([
+        { tipo: "RESTO_A_CUENTA" },
+      ]);
+      expect(await deLaFicha(p.e.gerente, randomUUID())).toEqual({});
+      expect(await deLaFicha(p.e.gerente, "")).toEqual({});
+      expect(await deLaFicha((await preparar()).e.gerente)).toEqual({});
+      const sinFolios = await personaConRolPropio(m.dueno, {
+        empresa: p.e.empresa,
+        sucursal: p.e.sucursal,
+        acciones: ["estadias.ver"],
+        ahora: p.e.gerente.ahora,
+      });
+      expect(await deLaFicha(sinFolios)).toEqual({});
+
+      // Una cancelada o no presentada por la que nunca pasó plata no tiene nada que dar por saldado.
+      const sinPlata = await h.estadia(p.e.gerente, p.e.sucursal, { entrar: false });
+      valorDe(
+        await h.casos.cancelarEstadia(p.e.gerente, { estadiaId: sinPlata, motivo: "No viaja" }),
+      );
+      const deLaCancelada = await crearVerElFolio({
+        transacciones: () => delApp().transaccionesDeApp(),
+        reglas: m.reglas,
+      })(p.e.gerente, { estadiaId: sinPlata, sucursalId: p.e.sucursal });
+      expect(valorDe(deLaCancelada)).toEqual({ cerrado: true, lineas: [], nuncaTuvoPlata: true });
+
+      const noVino = await h.estadia(p.e.gerente, p.e.sucursal, { entrar: false });
+      valorDe(await h.casos.marcarNoShow(p.e.gerente, { estadiaId: noVino }));
+      const deLaQueNoVino = await crearVerElFolio({
+        transacciones: () => delApp().transaccionesDeApp(),
+        reglas: m.reglas,
+      })(p.e.gerente, { estadiaId: noVino, sucursalId: p.e.sucursal });
+      expect(valorDe(deLaQueNoVino)).toEqual({ cerrado: true, lineas: [], nuncaTuvoPlata: true });
+    });
+
+    it.each([
+      ["entera", undefined, "3000.00", "0.00"],
+      ["en parte", "2000.00", "2000.00", "1000.00"],
+    ] as const)(
+      "facturada %s a la empresa y pagada por ella, la cuenta pide solo lo del huésped",
+      async (_, aCuentaDe, paga, debeElHuesped) => {
+        const p = await preparar();
+        const agencia = await empresaCliente(p);
+        await habilitar(p, agencia);
+        const factura = await emitida(p, {
+          ...aCuenta(p, agencia),
+          ...(aCuentaDe === undefined ? {} : { importeACuenta: aCuentaDe }),
+        });
+        await cargar(p, factura);
+        const caja = await m.cajaAbierta(p.e, { fondo: "0.00" });
+        valorDe(
+          await crearCobranzaACuenta({
+            transacciones: delApp().transaccionesDeApp(),
+            reglas: REGLAS_DE_PRUEBA_CON_CUENTA_CORRIENTE,
+          }).cobrarACuenta(p.alFacturar, {
+            claveDeIdempotencia: randomUUID(),
+            clienteId: agencia,
+            cajaId: caja.cajaId,
+            cobros: [
+              {
+                medioDePagoId: caja.medios.EFECTIVO as string,
+                cuentaDeCobroId: null,
+                importe: { moneda: "ARS", monto: paga },
+              },
+            ],
+          }),
+        );
+        const folio = valorDe(
+          await crearVerElFolio({
+            transacciones: () => delApp().transaccionesDeApp(),
+            reglas: m.reglas,
+          })(p.e.gerente, { estadiaId: p.estadiaId, sucursalId: p.e.sucursal }),
+        );
+        expect(folio.lineas).toEqual(
+          debeElHuesped === "0.00" ? [] : [{ tipo: "FALTA_COBRAR", importe: debeElHuesped }],
+        );
+      },
+    );
+
+    it("una factura de contado no figura", async () => {
+      const p = await preparar();
+      await emitida(p, p.entrada());
+      expect(await debeLaEmpresa(p)).toEqual([]);
+    });
+
     it("salida: lo facturado a la cuenta de una empresa no se le reclama al huésped; con una nota de crédito parcial avisa lo acreditado", async () => {
       const p = await preparar();
       const agencia = await empresaCliente(p);
@@ -1171,6 +1333,57 @@ describe.skipIf(base === null)("emitir la factura de una estadía (noches y cons
         expect(await cobrar("3000.00")).toEqual(supera("0.00"));
         await estado("HABILITADA");
         expect(await cobrar("3000.00")).toEqual(supera("0.00"));
+      });
+
+      const folio = async (p: Preparada) =>
+        valorDe(
+          await crearVerElFolio({
+            transacciones: () => delApp().transaccionesDeApp(),
+            reglas: m.reglas,
+          })(p.e.gerente, { estadiaId: p.estadiaId, sucursalId: p.e.sucursal }),
+        ).lineas;
+
+      it.each([
+        ["sin fecha de corte", "SIN_CORTE"],
+        ["sin cliente", "SIN_CLIENTE"],
+      ] as const)(
+        "el folio %s dice una sola vez la plata y, cobrada al huésped, ya no queda nada de ella",
+        async (_, caso) => {
+          const { p, agencia, cobrar } = await conEmpresa();
+          if (caso === "SIN_CLIENTE") {
+            await carga(p, 2, "0");
+            await emitida(p, p.entrada({ condicionDeVenta: ["CUENTA_CORRIENTE"] }));
+            await carga(p, 3, "1");
+          } else {
+            if (caso === "SIN_CORTE") {
+              await m.dueno.query(
+                `insert into ajuste_de_perilla (tenant_id, empresa_id, perilla, numero, valor, vigente_desde, motivo, asignado_por, creado_en)
+                 select tenant_id, id, 'corte_de_cargo_de_facturas', 2, '0', $2, 'prueba', 'prueba', $2 from empresa where id = $1`,
+                [p.e.empresa, "2020-01-02T00:00:00Z"],
+              );
+            }
+            await emitida(p, aCuenta(p, agencia));
+          }
+          const antes = [{ tipo: "FALTA_COBRAR", importe: "3000.00" }];
+          expect(await Promise.all([folio(p), folio(p)])).toEqual([antes, antes]);
+          valorDe(await cobrar("3000.00"));
+          expect(await folio(p)).toEqual([]);
+        },
+      );
+
+      it("con la cuenta de la empresa suspendida el folio la sigue dando por deuda de la empresa, sin pedírsela al huésped", async () => {
+        const { p, agencia } = await conEmpresa();
+        await emitida(p, aCuenta(p, agencia));
+        await m.dueno.query("begin");
+        await m.dueno.query("set local session_replication_role = replica");
+        await m.dueno.query(
+          "update cuenta_del_cliente set estado = 'SUSPENDIDA', motivo_de_suspension = 'Mora' where empresa_id = $1 and parte_id = $2",
+          [p.e.empresa, agencia],
+        );
+        await m.dueno.query("commit");
+        expect(await folio(p)).toEqual([
+          expect.objectContaining({ tipo: "A_CUENTA", importe: "3000.00" }),
+        ]);
       });
 
       it("sin fecha de corte la carga no la asienta: no se descuenta", async () => {

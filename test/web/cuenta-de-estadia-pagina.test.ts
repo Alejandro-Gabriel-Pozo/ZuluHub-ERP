@@ -21,6 +21,8 @@ const mundo = vi.hoisted((): { devolucion: unknown; sinPermiso: string | null } 
   sinPermiso: null,
 }));
 vi.mock("../../apps/web/servidor/cuenta-de-estadia", () => ({
+  cargarElFolioDeLaEstadia: () =>
+    Promise.resolve({ ok: true, dato: { cerrado: false, lineas: [] } }),
   cargarLaCuentaDeLaEstadia: () =>
     Promise.resolve({
       ok: true,
