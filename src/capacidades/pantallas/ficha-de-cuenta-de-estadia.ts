@@ -15,8 +15,8 @@ const YA_APROBADO = {
     "Pedernal-docs/11-especificaciones/decisiones-del-dueno-2026-12.md; src/capacidades/vocabulario",
 } as const;
 const DEL_FOLIO = {
-  decidio: "orquestador, 31/12/2026: a confirmar por el dueño (DEC-RES-175)",
-  donde: "arquitectura/decisiones/registro/DEC-RES-175.json",
+  decidio: "orquestador, 31/12/2026: a confirmar por el dueño (DEC-RES-180)",
+  donde: "arquitectura/decisiones/registro/DEC-RES-180.json",
 } as const;
 const A_CONFIRMAR = {
   decidio: "orquestador, 30/12/2026: a confirmar por el dueño (DEC-RES-154)",
@@ -122,7 +122,7 @@ export const FICHA_DE_CUENTA_DE_ESTADIA = {
         "el dueño, 29/12/2026 (DEC-CCL-047): «Esta factura no suma deuda en la cuenta del cliente.»",
       donde: "arquitectura/decisiones/autorizaciones-del-dueno.md, C10",
     }),
-    // El folio abierto: por qué sigue abierta (SUPUESTO, DEC-RES-175).
+    // El folio abierto: por qué sigue abierta (SUPUESTO, DEC-RES-180).
     "ventas.cobro.falta_cobrar": de(YA_APROBADO),
     "reservas.folio.a_favor": de(DEL_FOLIO),
     "reservas.folio.factura_pendiente": de(DEL_FOLIO),

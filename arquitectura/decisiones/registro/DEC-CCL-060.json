@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CCL-060",
+  "fecha": "2026-12-31",
+  "quien": "padre",
+  "tipo": "DINERO",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Al refacturar un ticket a cuenta se vuelve a cargar la deuda y lo cobrado se aplica a la factura nueva. La caja devuelve según las notas de la factura vigente.",
+  "que_cambia": "SUPUESTOS para la hoja: la nota no perdona la venta; sigue sin facturarse la saldada solo con nota si la opción está apagada; el saldo a favor de la nota ya usado en otra venta se vuelve a deber allí; la deuda conserva la fecha de la venta, sin pasar otra vez por el límite; sin retroactivo.",
+  "donde": "src/modulos/cuenta_corriente/casos-de-uso/reabrir-deuda-del-ticket.ts; src/composicion/facturacion-de-la-cobranza.ts; plan aprobado por el orquestador el 31/12/2026"
+}

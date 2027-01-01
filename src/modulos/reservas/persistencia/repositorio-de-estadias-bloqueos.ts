@@ -1,3 +1,4 @@
+import { ZONA_DE_ARGENTINA } from "../../../primitivas/tiempo/fecha-civil-hasta-hoy";
 import { sql, type Kysely } from "kysely";
 import type { ReservasDb } from "./esquema";
 import type { EstadiaParaResolver, RepositorioDeEstadiasBloqueos } from "./tipos-de-estadias";
@@ -23,6 +24,19 @@ export function crearRepositorioDeEstadiasBloqueos(
         .orderBy("e.id")
         .execute();
       return filas.map((f) => f.id);
+    },
+    async presentesEntre(empresa, habitacionId, inicio, fin) {
+      const r = await sql<{ id: string }>`
+        SELECT e.id
+          FROM estadia e
+          JOIN recurso h ON h.id = e.recurso_id AND h.empresa_id = e.empresa_id
+         WHERE e.empresa_id = ${empresa} AND e.recurso_id = ${habitacionId} AND e.estado IN ('CONFIRMADA', 'EN_CASA')
+           AND tstzrange(CASE WHEN e.estado = 'EN_CASA' THEN NULL ELSE timezone(${ZONA_DE_ARGENTINA}, e.entrada + h.hora_entrada) END,
+                         timezone(${ZONA_DE_ARGENTINA}, e.salida + h.hora_salida), '[)')
+               && tstzrange(${inicio}::timestamptz, ${fin}::timestamptz, '[)')
+         ORDER BY e.id
+      `.execute(db);
+      return r.rows.map((f) => f.id);
     },
     async marcadasPorElBloqueo(empresa, bloqueoId) {
       const filas = await db

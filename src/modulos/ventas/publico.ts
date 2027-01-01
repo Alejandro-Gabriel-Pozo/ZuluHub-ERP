@@ -116,6 +116,7 @@ export {
   documentoIdDeLaFactura,
   origenDeLaFactura,
 } from "./dominio/factura-de-ticket";
+export { documentosQueCuentan } from "./dominio/documentos-que-cuentan";
 export {
   REINTENTOS_AL_COBRAR,
   type EntradaDeCobrar,

@@ -39,7 +39,7 @@ export type RepositoriosDeVentas = Readonly<{
   bloquearTicketDeLaCobranza: (empresa: EmpresaId, cobranza: string) => Promise<boolean>;
   /** VFCP-9: lo único que caja mira del ticket (`TxDeCaja.ticketAnuladoDeLaCobranza`): si el de una cobranza está anulado. */
   ticketAnuladoDeLaCobranza: (empresa: EmpresaId, cobranza: string) => Promise<boolean | null>;
-  /** C2: los comprobantes con que se facturó el ticket de una cobranza (`TxDeCaja.facturacionDeLaCobranza` los pregunta a fiscal por la composición). Solo lectura. */
+  /** C2: los comprobantes del ticket de una cobranza que cuentan para devolver (`documentosQueCuentan`) (`TxDeCaja.facturacionDeLaCobranza` los pregunta a fiscal por la composición). Solo lectura. */
   comprobantesDeLaCobranza: (empresa: EmpresaId, cobranza: string) => Promise<readonly string[]>;
   /** C1: el ticket de una cobranza (para sumar lo aplicado a la cuenta del cliente por sus notas de crédito). Solo lectura. */
   ticketDeLaCobranza: (empresa: EmpresaId, cobranza: string) => Promise<string | null>;

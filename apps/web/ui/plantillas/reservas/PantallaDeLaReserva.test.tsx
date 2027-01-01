@@ -1401,7 +1401,7 @@ describe("«Registrar cobro» en la tarjeta", () => {
   });
 });
 
-/** La cuenta de las habitaciones que ya no están (DEC-RES-175). Previene: que quede plata sin saldar en una habitación que ya se fue y la ficha no lo diga. */
+/** La cuenta de las habitaciones que ya no están (DEC-RES-180). Previene: que quede plata sin saldar en una habitación que ya se fue y la ficha no lo diga. */
 describe("PantallaDeLaReserva: la cuenta de una habitación finalizada, cancelada o no presentada", () => {
   const FOLIOS = {
     e3: {

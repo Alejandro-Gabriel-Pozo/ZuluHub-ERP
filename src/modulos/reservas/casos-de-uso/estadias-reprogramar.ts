@@ -81,6 +81,14 @@ export function armarReprogramarEstadia(dependencias: DependenciasDeReservas) {
           if (h.sucursalId !== e.sucursalId) return err("HABITACION_DE_OTRA_SUCURSAL");
           const admite = await exigirQueLaHabitacionAdmita(tx, contexto, h.id, e.armadoId);
           if (!admite.ok) return admite; // con armado, la habitación nueva tiene que admitirlo
+          // Con el huésped adentro, mudarlo a una habitación bloqueada a esta hora es entrar en ella (DEC-RES-175).
+          if (
+            enCasa &&
+            h.id !== e.habitacionId &&
+            (await tx.bloqueos.vigenteAhora(contexto.empresaId, h.id, contexto.ahora))
+          ) {
+            return err("HABITACION_BLOQUEADA");
+          }
           // Desde cuándo rige la habitación nueva: con el huésped adentro, desde hoy; si no, desde la entrada.
           const desdeCuando = enCasa ? hoy.valor : pedido.entrada;
           if (desdeCuando < h.activoDesde) return err("HABITACION_AUN_NO_ACTIVA");

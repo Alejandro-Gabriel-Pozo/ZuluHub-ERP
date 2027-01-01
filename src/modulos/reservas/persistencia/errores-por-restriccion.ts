@@ -69,6 +69,8 @@ export const ERRORES_DE_RESERVAS_POR_RESTRICCION: Readonly<Record<string, string
   bloqueo_fechas_ck: "RANGO_DE_NOCHES_INVALIDO",
   bloqueo_motivo_ck: "MOTIVO_INVALIDO",
   bloqueo_levantado_ck: "NO_TRADUCIDA",
+  // Dos bloqueos con hora o sin fin que se pisan (0367).
+  bloqueo_por_hora_sin_superposicion: "RECURSO_OCUPADO",
   // Su ocupación de agenda: la exclusión es la que impide dos cosas en la misma habitación la misma noche.
   ocupacion_de_agenda_pkey: "NO_TRADUCIDA",
   ocupacion_id_empresa_uk: "NO_TRADUCIDA",

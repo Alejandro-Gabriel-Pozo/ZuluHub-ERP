@@ -389,3 +389,33 @@ describe("entradas de reservas", () => {
     }
   });
 });
+
+describe("entrada de bloqueos con hora y sin fin", () => {
+  const base = {
+    claveDeCreacion: "0199a0a0-0000-7000-8000-000000000001",
+    habitacionId: "0199a0a0-0000-7000-8000-000000000002",
+    desde: "2026-12-15",
+    motivo: "Arreglo",
+  };
+
+  it("lee las horas y «sin fin»; sin fin no pide «hasta», y sin «sin fin» es obligatorio", () => {
+    expect(
+      leerElPedidoDeCrearBloqueo({
+        ...base,
+        hasta: "2026-12-15",
+        horaDesde: "10:00",
+        horaHasta: "16:00",
+      }),
+    ).toMatchObject({ ok: true, valor: { horaDesde: "10:00", horaHasta: "16:00" } });
+    expect(leerElPedidoDeCrearBloqueo({ ...base, sinFin: true })).toMatchObject({
+      ok: true,
+      valor: { sinFin: true },
+    });
+    for (const malo of [base, { ...base, sinFin: false }, { ...base, hasta: "" }]) {
+      expect(leerElPedidoDeCrearBloqueo(malo), JSON.stringify(malo)).toEqual({
+        ok: false,
+        error: "PEDIDO_INVALIDO",
+      });
+    }
+  });
+});

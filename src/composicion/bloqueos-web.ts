@@ -45,6 +45,11 @@ export type BloqueoParaLaPantalla = Readonly<{
   desde: string;
   /** El primer día libre otra vez (`aaaa-mm-dd`). */
   hasta: string;
+  /** `HH:MM` de Argentina; `null` si es por noches. */
+  horaDesde: string | null;
+  horaHasta: string | null;
+  /** Sin fecha de fin: `hasta` y `noches` no dicen nada. */
+  sinFin: boolean;
   noches: number;
   motivo: string;
   estado: "VIGENTE" | "LEVANTADO";
@@ -87,6 +92,9 @@ const aBloqueo = (f: BloqueoParaLaLista): BloqueoParaLaPantalla => ({
   habitacion: f.bloqueo.habitacion,
   desde: f.bloqueo.desde,
   hasta: f.bloqueo.hasta,
+  horaDesde: f.bloqueo.horaDesde,
+  horaHasta: f.bloqueo.horaHasta,
+  sinFin: f.bloqueo.sinFin,
   noches: f.bloqueo.noches,
   motivo: f.bloqueo.motivo,
   estado: f.estado,
@@ -194,6 +202,9 @@ export function bloquearLaHabitacion(
             habitacionId: p.habitacionId,
             desde: p.desde,
             hasta: p.hasta,
+            horaDesde: p.horaDesde,
+            horaHasta: p.horaHasta,
+            sinFin: p.sinFin,
             motivo: p.motivo,
             reservasAceptadas: p.reservasAceptadas,
           }),
