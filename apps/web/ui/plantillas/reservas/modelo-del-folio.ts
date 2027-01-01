@@ -64,11 +64,15 @@ const conClave = (l: LineaDelFolio, i: number, d: DiccionarioResuelto): LineaArm
   ...armar(l, d),
 });
 
-/** En la ficha de la reserva, una habitación finalizada, cancelada o que no se presentó dice por qué su cuenta sigue abierta, o «Saldada» si está cerrada. */
+/**
+ * En la ficha de la reserva, una habitación finalizada, cancelada o que no se presentó dice por qué su cuenta sigue abierta, o «Saldada» si está cerrada. Las noches sin precio no se repiten (ya las
+ * dice su precio) y una cancelada que nunca tuvo plata no dice nada.
+ */
 export function lineasDeLaFicha(
   folio: FolioDeLaEstadia,
   d: DiccionarioResuelto = {},
 ): readonly LineaArmada[] {
+  if (folio.nuncaTuvoPlata === true) return [];
   return folio.cerrado
     ? [
         {
@@ -78,7 +82,7 @@ export function lineasDeLaFicha(
           verFactura: null,
         },
       ]
-    : folio.lineas.map((l, i) => conClave(l, i, d));
+    : folio.lineas.filter((l) => l.tipo !== "SIN_PRECIO").map((l, i) => conClave(l, i, d));
 }
 
 /**

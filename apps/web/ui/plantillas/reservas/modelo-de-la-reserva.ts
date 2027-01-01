@@ -245,9 +245,10 @@ function tarjetaDe(
     d,
   );
   const folio = extras.folios?.[e.id];
+  const cuentaDelFolio = folio === undefined ? [] : lineasDeLaFicha(folio, d);
   return {
     id: e.id,
-    folio: folio === undefined ? null : lineasDeLaFicha(folio, d),
+    folio: cuentaDelFolio.length === 0 ? null : cuentaDelFolio,
     titulo: tituloDeLaHabitacion(e.habitacion, d),
     estado,
     textoDelEstado: texto(d, TEXTO_DEL_ESTADO[estado]),

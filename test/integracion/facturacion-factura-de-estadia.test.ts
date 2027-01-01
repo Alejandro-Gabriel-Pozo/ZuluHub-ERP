@@ -733,6 +733,17 @@ describe.skipIf(base === null)("emitir la factura de una estadía (noches y cons
         ahora: p.e.gerente.ahora,
       });
       expect(await deLaFicha(sinFolios)).toEqual({});
+
+      // Una cancelada por la que nunca pasó plata no tiene nada que dar por saldado.
+      const sinPlata = await h.estadia(p.e.gerente, p.e.sucursal, { entrar: false });
+      valorDe(
+        await h.casos.cancelarEstadia(p.e.gerente, { estadiaId: sinPlata, motivo: "No viaja" }),
+      );
+      const deLaCancelada = await crearVerElFolio({
+        transacciones: () => delApp().transaccionesDeApp(),
+        reglas: m.reglas,
+      })(p.e.gerente, { estadiaId: sinPlata, sucursalId: p.e.sucursal });
+      expect(valorDe(deLaCancelada)).toEqual({ cerrado: true, lineas: [], nuncaTuvoPlata: true });
     });
 
     it("una factura de contado no figura", async () => {

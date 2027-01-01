@@ -1385,6 +1385,24 @@ describe("PantallaDeLaReserva: la cuenta de una habitación finalizada, cancelad
     expect(await violacionesDeAccesibilidad()).toEqual([]);
   });
 
+  it("no repite «Sin precio» en la cuenta y una cancelada que nunca tuvo plata no dice «Saldada»", () => {
+    const reserva = armarLaReserva(DATOS, TODAS, {
+      productos: null,
+      clientes: null,
+      folios: {
+        e3: { cerrado: false, lineas: [{ tipo: "SIN_PRECIO", noches: 3 }] },
+        e4: { cerrado: true, lineas: [], nuncaTuvoPlata: true },
+      },
+    });
+    expect(reserva.habitaciones.tarjetas.map((t) => t.folio)).toEqual([
+      null,
+      null,
+      null,
+      null,
+      null,
+    ]);
+  });
+
   it.each([
     [390, 28],
     [390, 34],
