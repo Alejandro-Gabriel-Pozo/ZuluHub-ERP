@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CCL-060",
+  "fecha": "2026-12-31",
+  "quien": "padre",
+  "tipo": "PERMISOS",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Deshacer lo que una seña cubrió de una factura en cuenta es un permiso propio, de fábrica solo del gerente y delegable; pide motivo y no se ofrece si la factura tiene nota de crédito.",
+  "que_cambia": "Si se corrige: dárselo también al administrador, o a nadie hasta que se lo den.",
+  "donde": "src/modulos/cuenta_corriente/casos-de-uso/deshacer-sena-aplicada.ts. Dueño 31/12/2026 (vía coordinación): «Si, no? Es decisión del negocio no nuestra: ¿se puede deshacer el descuento?»."
+}

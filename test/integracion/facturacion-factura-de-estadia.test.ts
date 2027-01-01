@@ -1,3 +1,5 @@
+import { crearManejadorDeAplicarNotaDeCredito } from "../../src/composicion/notas-de-credito-a-cuenta";
+import { armarDeshacerSenaAplicada } from "../../src/modulos/cuenta_corriente/casos-de-uso/deshacer-sena-aplicada";
 import { ticketsPorCobranzaDeLaComposicion } from "../../src/composicion/cierre-de-caja";
 import { crearConsultasDeCaja } from "../../src/modulos/caja/publico";
 import { crearDevolucionDeCobroDeReservas } from "../../src/composicion/devolucion-de-cobro-de-reservas";
@@ -643,6 +645,102 @@ describe.skipIf(base === null)("emitir la factura de una estadía (noches y cons
         { clase: "CARGO_DE_FACTURA_A_CUENTA", tope: "3000.00", aplicado: "500.00" },
         { clase: "SENA", tope: "500.00", aplicado: "500.00" },
       ]);
+    });
+
+    /** Seña de 500 aplicada a la factura de 3000 del huésped: lo que hace falta para deshacerla. */
+    async function senaAplicada() {
+      const p = await preparar();
+      await cobrarSena(p, "500.00");
+      const parte = await huesped(p);
+      await habilitar(p, parte);
+      const factura = await emitida(p, aCuenta(p, parte));
+      await cargar(p, factura);
+      const ids = await m.filas(
+        "select id, clase from asiento_de_saldo where parte_id = $1 and clase in ('SENA', 'CARGO_DE_FACTURA_A_CUENTA')",
+        [parte],
+      );
+      const de = (clase: string) => ids.find((f) => f["clase"] === clase)?.["id"] as string;
+      const pedido = {
+        claveDeIdempotencia: randomUUID(),
+        senaId: de("SENA"),
+        cargoId: de("CARGO_DE_FACTURA_A_CUENTA"),
+        importe: { moneda: "ARS", monto: "500.00" },
+        motivo: "La seña era de otra reserva",
+      };
+      return { p, parte, factura, pedido };
+    }
+    const deshacer = () =>
+      armarDeshacerSenaAplicada({
+        transacciones: delApp().transaccionesDeApp(),
+        reglas: m.reglas,
+        caja: undefined as never,
+      });
+    const deshechas = (empresa: string) =>
+      m.contar(
+        "select count(*) as n from auditoria_empresa where empresa_id = $1 and accion = 'SENA_APLICADA_DESHECHA'",
+        [empresa],
+      );
+
+    it("repetir o tocar dos veces a la vez deshace una sola vez; el mismo identificador con otros datos se rechaza", async () => {
+      const { p, parte, pedido } = await senaAplicada();
+      const dos = await Promise.all([
+        deshacer()(p.alFacturar, pedido),
+        deshacer()(p.alFacturar, pedido),
+      ]);
+      expect(dos.map((r) => r.ok)).toEqual([true, true]);
+      expect(valorDe(await deshacer()(p.alFacturar, pedido)).yaExistia).toBe(true);
+      expect(await cargoYSena(parte)).toEqual([
+        { clase: "CARGO_DE_FACTURA_A_CUENTA", tope: "3000.00", aplicado: "0.00" },
+        { clase: "SENA", tope: "500.00", aplicado: "0.00" },
+      ]);
+      expect(await deshechas(p.e.empresa)).toBe(1);
+      expect(
+        error(
+          await deshacer()(p.alFacturar, { ...pedido, importe: { moneda: "ARS", monto: "1.00" } }),
+        ),
+      ).toBe("CLAVE_REUTILIZADA");
+    });
+
+    it("dos personas a la vez (claves distintas): se deshace una sola vez", async () => {
+      const { p, parte, pedido } = await senaAplicada();
+      const dos = await Promise.all([
+        deshacer()(p.alFacturar, pedido),
+        deshacer()(p.alFacturar, { ...pedido, claveDeIdempotencia: randomUUID() }),
+      ]);
+      expect(dos.filter((r) => r.ok)).toHaveLength(1);
+      expect((await cargoYSena(parte)).map((f) => f["aplicado"])).toEqual(["0.00", "0.00"]);
+      expect(await deshechas(p.e.empresa)).toBe(1);
+    });
+
+    it("sin motivo, sin permiso, desde otra empresa o con nota de crédito en la factura no se deshace nada", async () => {
+      const { p, parte, factura, pedido } = await senaAplicada();
+      const ajena = await preparar();
+      await habilitar(ajena, await huesped(ajena));
+      expect(error(await deshacer()(p.alFacturar, { ...pedido, motivo: "  " }))).toBe(
+        "MOTIVO_INVALIDO",
+      );
+      expect(error(await deshacer()(ajena.alFacturar, pedido))).toBe("CARGO_NO_ENCONTRADO");
+      const sinPermiso = await personaConRolPropio(m.dueno, {
+        empresa: p.e.empresa,
+        sucursal: p.e.sucursal,
+        acciones: ["cuenta_corriente.deshacer_saldo_a_favor"],
+        ahora: p.alFacturar.ahora,
+      });
+      expect(
+        error(await deshacer()({ ...p.alFacturar, personaId: sinPermiso.personaId }, pedido)),
+      ).toBe("SIN_PERMISO");
+      expect(await deshechas(p.e.empresa)).toBe(0);
+
+      const nota = valorDe(await acreditar(p, factura, "3000.00"));
+      await autorizar(p, nota.comprobanteId);
+      await crearManejadorDeAplicarNotaDeCredito(delApp())(
+        { empresaId: p.e.empresa, datos: { comprobanteId: nota.comprobanteId } } as never,
+        p.alFacturar.ahora,
+      );
+      expect(error(await deshacer()(p.alFacturar, pedido))).toBe("FACTURA_CON_NOTA_DE_CREDITO");
+      expect((await cargoYSena(parte)).find((f) => f["clase"] === "SENA")?.["aplicado"]).toBe(
+        "500.00",
+      );
     });
 
     it("paga otro (una empresa): debe el total y la seña sigue siendo del huésped", async () => {

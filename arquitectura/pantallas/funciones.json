@@ -1367,6 +1367,12 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/caja/cuenta-corriente/[parteId]/saldo-a-favor"
     },
+    "cuenta_corriente.deshacerSenaAplicada": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Servidor primero; la pantalla espera el OK de Diseño (dueño, 31/12/2026: la seña aplicada se puede deshacer).",
+      "tramo": "Pantalla de saldo a favor o ficha de cuenta, según Diseño.",
+      "vence": "2027-02-28"
+    },
     "cuenta_corriente.exportarCuentaCorriente": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/caja/cuenta-corriente"
