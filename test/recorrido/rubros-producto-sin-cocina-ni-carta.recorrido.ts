@@ -63,7 +63,20 @@ describe.skipIf(base === null)("recorrido: producto sin cocina ni carta (móvil)
     await pagina.waitForURL(/\/catalogo\/productos\/[0-9a-f-]{36}/);
     await pagina.waitForLoadState("networkidle");
     await sinCocinaNiCarta();
-    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+    for (const [ancho, letra] of [
+      [390, "16px"],
+      [360, "16px"],
+      [360, "28px"],
+    ] as const) {
+      await pagina.setViewportSize({ width: ancho, height: 800 });
+      await pagina.evaluate(`document.documentElement.style.fontSize = "${letra}"`);
+      expect(
+        await pagina.evaluate<boolean>("document.documentElement.scrollWidth <= window.innerWidth"),
+      ).toBe(true);
+      expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+    }
+    await pagina.evaluate(`document.documentElement.style.fontSize = ""`);
+    await pagina.setViewportSize({ width: 390, height: 844 });
     const capturas = process.env["PEDERNAL_CAPTURAS"];
     if (capturas !== undefined && capturas !== "") {
       await pagina.screenshot({ path: `${capturas}/ficha-sin-cocina.png`, fullPage: true });
@@ -76,7 +89,8 @@ describe.skipIf(base === null)("recorrido: producto sin cocina ni carta (móvil)
     ]);
     await ir(new URL(pagina.url()).pathname);
     await pagina.getByLabel("Nombre", { exact: true }).fill("Corte clásico");
-    await pagina.getByRole("button", { name: "Guardar" }).click();
+    // Doble toque en «Guardar»: queda un solo cambio y no se pierde nada.
+    await pagina.getByRole("button", { name: "Guardar" }).dblclick();
     await pagina.waitForURL(/guardado=1/);
     const { rows } = await c.query<{ nombre: string; nombre_de_cocina: string | null }>(
       "select nombre, nombre_de_cocina from producto where empresa_id = $1",
