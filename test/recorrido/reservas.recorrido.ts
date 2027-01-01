@@ -1259,13 +1259,14 @@ describe.skipIf(base === null)("recorrido de tipos de habitación y habitaciones
     if (!manana.ok) throw new Error(manana.error);
     const dia = manana.valor;
     const entorno = crearEntornoDeReservas(propia.base, 2);
+    const casos = armarCasosDeReservas(entorno);
+    const ctx = {
+      ...comoEmpresa(empresaId(mundo.empresa), personaId(persona), mundo.mundo.marcaA),
+      ahora: new Date(),
+    };
+    const ids: string[] = [];
     try {
       // La pantalla «Bloqueos» todavía no carga horas: se siembran con los casos de uso reales.
-      const casos = armarCasosDeReservas(entorno);
-      const ctx = {
-        ...comoEmpresa(empresaId(mundo.empresa), personaId(persona), mundo.mundo.marcaA),
-        ahora: new Date(),
-      };
       for (const [nombre, motivo, horario] of [
         ["601", "Fumigación", { hasta: dia, horaDesde: "10:00", horaHasta: "16:00" }],
         ["602", "Rotura", { sinFin: true }],
@@ -1277,8 +1278,10 @@ describe.skipIf(base === null)("recorrido de tipos de habitación y habitaciones
           tipoId: tipo,
         });
         if (!habitacion.ok) throw new Error(JSON.stringify(habitacion.error));
+        const bloqueoId = randomUUID();
+        ids.push(bloqueoId);
         const bloqueo = await casos.crearBloqueo(ctx, {
-          id: randomUUID(),
+          id: bloqueoId,
           habitacionId: habitacion.valor.habitacion.id,
           desde: dia,
           motivo,
@@ -1286,8 +1289,9 @@ describe.skipIf(base === null)("recorrido de tipos de habitación y habitaciones
         });
         if (!bloqueo.ok) throw new Error(JSON.stringify(bloqueo.error));
       }
-    } finally {
+    } catch (error) {
       await entorno.cerrar();
+      throw error;
     }
 
     await pagina.goto(`${mundo.url}/reservas/habitaciones`);
@@ -1335,6 +1339,20 @@ describe.skipIf(base === null)("recorrido de tipos de habitación y habitaciones
     } finally {
       await pagina.setViewportSize({ width: 1280, height: 720 });
     }
+    // Levantados antes de empezar: ya no bloquean, así que no se dibujan ni se anuncia su hora.
+    try {
+      for (const bloqueoId of ids) {
+        const levantado = await casos.levantarBloqueo(ctx, { bloqueoId });
+        if (!levantado.ok) throw new Error(JSON.stringify(levantado.error));
+      }
+    } finally {
+      await entorno.cerrar();
+    }
+    await pagina.reload();
+    await pagina.waitForLoadState("networkidle");
+    await grilla.getByText("601", { exact: true }).waitFor();
+    expect(await delDia.count()).toBe(0);
+    expect(await sinFin.count()).toBe(0);
     expect(vigilante.tomar()).toEqual([]);
   });
 });
