@@ -12,7 +12,7 @@ import { importeATexto, importeDesdeTexto } from "../primitivas/dinero/importe";
 import { ARS } from "../primitivas/dinero/moneda";
 import { err, ok } from "../primitivas/resultado/resultado";
 import { fechaCivilDesdeTexto, type FechaCivil } from "../primitivas/tiempo/fecha-civil";
-import { corteDeFacturas } from "./corte-de-facturas";
+import { corteDeFacturas } from "../modulos/cuenta_corriente/publico";
 import type { LecturaDeDerechosDeUso } from "../puertos/derechos-de-uso";
 
 /**

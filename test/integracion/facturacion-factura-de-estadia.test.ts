@@ -578,6 +578,14 @@ describe.skipIf(base === null)("emitir la factura de una estadía (noches y cons
           [p.e.empresa, modulo],
         );
       }
+      // La carga encendida y con fecha de corte: sin eso la factura a cuenta no suma deuda y no se descuenta.
+      await m.dueno.query(
+        `insert into ajuste_de_perilla (tenant_id, empresa_id, perilla, numero, valor, vigente_desde, motivo, asignado_por, creado_en)
+         select tenant_id, id, x.perilla, 1, x.valor, $2, 'prueba', 'prueba', $2
+           from empresa, (values ('cargar_facturas_a_cuenta', '1'), ('corte_de_cargo_de_facturas', '20200101')) x(perilla, valor) where id = $1
+           on conflict do nothing`,
+        [p.e.empresa, "2020-01-01T00:00:00Z"],
+      );
       await m.dueno.query("begin");
       await m.dueno.query("set local session_replication_role = replica");
       await m.dueno.query(
@@ -716,6 +724,29 @@ describe.skipIf(base === null)("emitir la factura de una estadía (noches y cons
       const supera = (directo: string) => ({
         ok: false,
         error: { codigo: "COBRO_SUPERA_LO_DIRECTO", directo },
+      });
+
+      it("una factura «a cuenta» sin cliente no suma deuda en ninguna cuenta: no se descuenta, la salida la avisa entera y se cobra", async () => {
+        const { p, cobrar, cobrado } = await conEmpresa();
+        await emitida(p, p.entrada({ condicionDeVenta: ["CUENTA_CORRIENTE"] }));
+        expect(
+          valorDe(await h.consultas.avisoDeSalida(p.e.gerente, { estadiaId: p.estadiaId })),
+        ).toEqual({ saldo: "3000.00" });
+        const id = randomUUID();
+        const dos = await Promise.all([cobrar("3000.00", id), cobrar("3000.00", id)]);
+        expect(dos.map((r) => valorDe(r).yaEstaba).sort()).toEqual([false, true]);
+        expect(await cobrado()).toBe(1);
+      });
+
+      it("sin fecha de corte la carga no la asienta: no se descuenta", async () => {
+        const { p, agencia, cobrar } = await conEmpresa();
+        await m.dueno.query(
+          `insert into ajuste_de_perilla (tenant_id, empresa_id, perilla, numero, valor, vigente_desde, motivo, asignado_por, creado_en)
+           select tenant_id, id, 'corte_de_cargo_de_facturas', 2, '0', $2, 'prueba', 'prueba', $2 from empresa where id = $1`,
+          [p.e.empresa, "2020-01-02T00:00:00Z"],
+        );
+        await emitida(p, aCuenta(p, agencia));
+        valorDe(await cobrar("3000.00"));
       });
 
       it("facturada entera a la empresa: cobrarle al huésped se rechaza y no escribe nada; con la nota de crédito de la factura se vuelve a poder", async () => {
