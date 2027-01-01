@@ -747,9 +747,10 @@ describe.skipIf(base === null)("migración 0367: bloqueo con hora y sin fin", ()
     await expect(dueno.query(reversion)).rejects.toThrow(/0367 no está aplicada/);
 
     // Las migraciones posteriores se revierten antes de reaplicar: el migrador no acepta aplicar una con número menor.
+    await dueno.query(await archivo("reversiones/0441_revertir_cuotas_de_abono.sql"));
     await dueno.query(await archivo("reversiones/0440_revertir_abonos.sql"));
     const { aplicadas } = await aplicarMigraciones(propia.base.dueno, CARPETA_DE_MIGRACIONES);
-    expect(aplicadas).toEqual([NOMBRE_0367, "0440_abonos.sql"]);
+    expect(aplicadas).toEqual([NOMBRE_0367, "0440_abonos.sql", "0441_cuotas_de_abono.sql"]);
     expect(await esquema()).toEqual(conLaMigracion);
     expect(await filas()).toEqual(antes);
   });
