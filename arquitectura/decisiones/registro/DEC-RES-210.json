@@ -1,7 +1,7 @@
 {
-  "id": "DEC-RES-191",
+  "id": "DEC-RES-210",
   "fecha": "2027-01-01",
-  "quien": "sesión",
+  "quien": "padre",
   "tipo": "PERMISOS",
   "estado": "PENDIENTE_DE_OK",
   "decision": "Turnos: dar y cancelar es de los tres roles en la agenda propia; la de otro profesional pide además «ver todas las agendas» (gerente y administrador).",

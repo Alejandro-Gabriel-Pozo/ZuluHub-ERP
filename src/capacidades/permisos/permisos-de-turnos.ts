@@ -1,7 +1,7 @@
 import { PERMISOS_DE_RESERVAS } from "./permisos-de-reservas";
 
 /**
- * Quién tiene cada permiso de Turnos (SUPUESTO del orquestador, pendiente del dueño, DEC-RES-191). Dar y cancelar turnos es de los tres roles, cada uno en SU agenda; tocar la de otro profesional exige
+ * Quién tiene cada permiso de Turnos (SUPUESTO del orquestador, pendiente del dueño, DEC-RES-210). Dar y cancelar turnos es de los tres roles, cada uno en SU agenda; tocar la de otro profesional exige
  * además `agenda.ver_todas` (gerente y administrador; delegable). El módulo nace `en_desarrollo`: mientras no se abra, estos permisos no dan nada a nadie.
  */
 export const PERMISOS_DE_TURNOS = {

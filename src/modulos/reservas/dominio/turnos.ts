@@ -6,7 +6,7 @@ import { fechaDelModulo, horaDelModulo } from "./habitaciones";
 
 /** Las reglas puras de un turno. Sin reloj, sin azar y sin I/O: el «ahora» entra como dato. La base repite la duración máxima y los minutos enteros (`turno_tramo_ck`, 0421). */
 
-/** SUPUESTO (DEC-RES-192): un turno no dura más de un día. */
+/** SUPUESTO (DEC-RES-211): un turno no dura más de un día. */
 export const MAXIMO_DE_HORAS_DE_UN_TURNO = 24;
 
 export type TramoDelTurno = Readonly<{ inicio: Date; fin: Date }>;

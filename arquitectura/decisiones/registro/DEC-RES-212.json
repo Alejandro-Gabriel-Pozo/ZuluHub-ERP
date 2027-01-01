@@ -1,7 +1,7 @@
 {
-  "id": "DEC-RES-193",
+  "id": "DEC-RES-212",
   "fecha": "2027-01-01",
-  "quien": "sesión",
+  "quien": "padre",
   "tipo": "CLIENTE",
   "estado": "PENDIENTE_DE_OK",
   "decision": "Nombres en la ficha de un rol: el grupo «Turnos» y los permisos «Ver todas las agendas», «Dar turnos» y «Cancelar turnos».",
