@@ -690,11 +690,13 @@ describe.skipIf(base === null)("emitir la factura de una estadía (noches y cons
 
       const todo = valorDe(await ver(p.e.gerente));
       expect(todo.cerrado).toBe(false);
+      const numero = todo.lineas.flatMap((l) => (l.tipo === "A_CUENTA" ? [l.numero ?? ""] : []))[0];
+      expect(numero).toMatch(/^\d+-\d+$/);
       expect(todo.lineas).toEqual([
         {
           tipo: "A_CUENTA",
           cliente: "Agencia",
-          numero: expect.stringMatching(/^\d+-\d+$/),
+          numero,
           importe: "3000.00",
           comprobanteId: factura,
         },

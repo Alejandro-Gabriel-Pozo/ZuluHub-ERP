@@ -5,7 +5,7 @@ import {
 import type {
   FolioDeLaEstadia,
   LineaDelFolio,
-} from "../../../../../src/composicion/folio-de-la-estadia";
+} from "../../../../../src/capacidades/experiencia/vista-del-folio";
 import { formatearImporte } from "../../patrones/formato-fiscal";
 
 /** El modelo de vista de los motivos del folio abierto: solo da formato a lo que entrega el servidor (que ya recortó lo que la persona no puede ver). */
