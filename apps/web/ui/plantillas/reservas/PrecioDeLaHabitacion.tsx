@@ -1,3 +1,4 @@
+import { EnlaceDeAccion } from "../../componentes/EnlaceDeAccion";
 import { ROL } from "../cuenta-corriente/roles-de-tabla";
 import { BotonesDeLaNoche, type AccionesDeLaNoche } from "./VentanasDelPrecio.cliente";
 import { VentanaDePonerPrecio } from "./VentanaDePonerPrecio.cliente";
@@ -64,6 +65,11 @@ export function PrecioDeLaHabitacion({
     <>
       {tabla}
       {poner?.tipo === "AVISO" ? <p className={estilos["suave"]}>{poner.aviso}</p> : null}
+      {poner?.tipo === "AVISO" && poner.enlace !== undefined ? (
+        <EnlaceDeAccion variante="secundaria" href={poner.enlace.href}>
+          {poner.enlace.texto}
+        </EnlaceDeAccion>
+      ) : null}
       {poner?.tipo !== "VENTANA" || alPoner === undefined || verElReparto === undefined ? null : (
         <div className={estilos["acciones"]}>
           <VentanaDePonerPrecio
