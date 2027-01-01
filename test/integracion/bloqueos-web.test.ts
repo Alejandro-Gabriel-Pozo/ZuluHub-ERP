@@ -301,6 +301,55 @@ describe.skipIf(base === null)("bloqueos de la web", () => {
     expect(codigo(porNoches)).toBe("RESERVAS_BLOQUEO_HORARIO_TERMINADO");
   });
 
+  it("TERMINADOS: figuran 24 horas sin confundirse con el renovado, levantar uno lo dice y uno levantado antes no es «terminado»", async () => {
+    const mundo = await crearMundoDeReservas(entornoBase, dueno);
+    const hab = await habitacion(mundo);
+    const horas = async (horaDesde: string, horaHasta: string) =>
+      dato(
+        await bloquear(
+          hab,
+          { desde: dia(1), hasta: dia(1), horaDesde, horaHasta },
+          mundo.ctx,
+          mundo.sucursal,
+        ),
+      ).bloqueoId;
+    const primero = await horas("10:00", "16:00");
+    const renovado = await horas("16:00", "18:00");
+    const levantado = await horas("20:00", "22:00");
+    dato(await levantarElBloqueo(d, mundo.ctx(), mundo.sucursal, { bloqueoId: levantado }));
+    /** El contexto de una hora de Argentina del día del bloqueo. */
+    const a_las =
+      (hora: string, masHoras = 0) =>
+      () => ({
+        ...mundo.ctx(),
+        ahora: new Date(Date.parse(`${dia(1)}T${hora}:00-03:00`) + masHoras * 3_600_000),
+      });
+    const estados = async (ctx: () => ContextoOperativo) =>
+      new Map(
+        dato(await verLosBloqueos(d, ctx(), mundo.sucursal)).bloqueos.map((b) => [b.id, b.estado]),
+      );
+    const justo = await estados(a_las("16:00"));
+    expect([justo.get(primero), justo.get(renovado), justo.get(levantado)]).toEqual([
+      "TERMINADO",
+      "VIGENTE",
+      "LEVANTADO",
+    ]);
+    expect((await estados(a_las("16:00", 23))).get(primero)).toBe("TERMINADO");
+    expect((await estados(a_las("16:00", 25))).get(primero)).toBeUndefined();
+    const intento = () =>
+      levantarElBloqueo(d, a_las("16:30")(), mundo.sucursal, { bloqueoId: primero });
+    const [uno, dos] = await Promise.all([intento(), intento()]);
+    expect([codigo(uno), codigo(dos)]).toEqual([
+      "RESERVAS_BLOQUEO_TERMINADO",
+      "RESERVAS_BLOQUEO_TERMINADO",
+    ]);
+    expect(await auditadas(primero, "BLOQUEO_LEVANTADO")).toBe(0);
+    // Otra sucursal u otra empresa siguen sin verlo.
+    expect(codigo(await levantarElBloqueo(d, a.ctx(), a.sucursal, { bloqueoId: primero }))).toBe(
+      GENERICO,
+    );
+  });
+
   it("LISTA: solo lo declarado, con el día de negocio, los bloqueos con su habitación y las habitaciones que se ofrecen", async () => {
     const mundo = await crearMundoDeReservas(entornoBase, dueno);
     const hab = await habitacion(mundo);

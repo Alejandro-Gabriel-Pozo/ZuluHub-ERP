@@ -766,3 +766,32 @@ describe("al registrar la entrada: bloqueos por horas o sin fin", () => {
     ]);
   });
 });
+
+describe("lo facturado a cuenta al registrar la salida", () => {
+  const salidaDe = (extras: Partial<Parameters<typeof armarLaReserva>[2]>) =>
+    armarLaReserva(DATOS, TODAS, { productos: null, clientes: null, ...extras })
+      .habitaciones.tarjetas.find((t) => t.id === "e2")
+      ?.botones.find((b) => b.accion === "salida");
+  const saldo = { saldosAlSalir: { e2: { saldo: "200.00" } } };
+
+  it("con importe, el texto del folio y la suma al lado; sin nada a cuenta, no hay línea", () => {
+    const conLinea = salidaDe({ ...saldo, aCuentaAlSalir: { e2: { importe: "3000.00" } } });
+    expect(conLinea?.aCuenta).toEqual({
+      texto: "Facturado a cuenta: pendiente",
+      importe: "$ 3.000,00",
+    });
+    // No cambia lo que se confirma.
+    expect(conLinea?.saldo).toEqual(salidaDe(saldo)?.saldo);
+    expect(salidaDe(saldo)?.aCuenta).toBeUndefined();
+  });
+  it("sin ver cuentas corrientes: «El resto está a cuenta» solo si arriba hay saldo; si no, el mismo texto sin importe", () => {
+    const aCuentaAlSalir = { e2: { importe: null } };
+    expect(salidaDe({ ...saldo, aCuentaAlSalir })?.aCuenta).toEqual({
+      texto: "El resto está a cuenta",
+      importe: null,
+    });
+    const solo = salidaDe({ aCuentaAlSalir });
+    expect(solo?.aCuenta).toEqual({ texto: "Facturado a cuenta: pendiente", importe: null });
+    expect(solo?.saldo).toBeUndefined();
+  });
+});

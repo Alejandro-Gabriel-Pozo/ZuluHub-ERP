@@ -55,7 +55,8 @@ export type BloqueoParaLaPantalla = Readonly<{
   sinFin: boolean;
   noches: number;
   motivo: string;
-  estado: "VIGENTE" | "LEVANTADO";
+  /** `TERMINADO`: uno de hora que llegó solo a su fin en las últimas 24 horas. Uno levantado antes es `LEVANTADO`. */
+  estado: "VIGENTE" | "LEVANTADO" | "TERMINADO";
   /** Desde cuándo quedó libre (`aaaa-mm-dd`); `null` si no se levantó. */
   levantadoDesde: string | null;
 }>;
@@ -106,8 +107,7 @@ const aBloqueo = (f: BloqueoParaLaLista): BloqueoParaLaPantalla => ({
   sinFin: f.bloqueo.sinFin,
   noches: f.bloqueo.noches,
   motivo: f.bloqueo.motivo,
-  // Esta lista no pide los terminados; cuando la pantalla los muestre, se suma el estado acá.
-  estado: f.estado === "LEVANTADO" ? "LEVANTADO" : "VIGENTE",
+  estado: f.estado,
   levantadoDesde: f.bloqueo.levantadoDesde,
 });
 
