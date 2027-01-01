@@ -6,7 +6,10 @@ import {
   cargarLosClientesDeLaReserva,
   cargarLosFolios,
 } from "../../../../../../servidor/reserva-de-reservas";
-import { cargarLosSaldosAlSalir } from "../../../../../../servidor/salida-de-la-reserva";
+import {
+  cargarLoACuentaAlSalir,
+  cargarLosSaldosAlSalir,
+} from "../../../../../../servidor/salida-de-la-reserva";
 import { cargarLaCargaDeReserva, nuevaClaveDeReservas } from "../../../../../../servidor/reservas";
 import { ErrorDelDetalle } from "../../../../../../ui/patrones/ErrorDelDetalle";
 import type { AccionDeFormulario } from "../../../../../../ui/patrones/FormularioDeAccion.cliente";
@@ -127,12 +130,12 @@ export default async function PaginaDeLaReserva({
     const faltaVincular =
       ofertas.editarEstadia && respuesta.dato.habitaciones.some((h) => !h.conCliente);
     // Lo que queda sin cobrar en las habitaciones en la casa: se avisa al registrar la salida.
-    const saldosAlSalir = ofertas.registrarSalida
-      ? await cargarLosSaldosAlSalir(
-          contexto,
-          respuesta.dato.habitaciones.filter((h) => h.estado === "EN_CASA").map((h) => h.id),
-        )
-      : {};
+    const enLaCasa = ofertas.registrarSalida
+      ? respuesta.dato.habitaciones.filter((h) => h.estado === "EN_CASA").map((h) => h.id)
+      : [];
+    const saldosAlSalir = await cargarLosSaldosAlSalir(contexto, enLaCasa);
+    // Lo que debe quien recibió una factura a cuenta: solo se dice, no cambia lo que se confirma.
+    const aCuentaAlSalir = await cargarLoACuentaAlSalir(contexto, enLaCasa);
     // Por qué sigue abierta la cuenta de las habitaciones que ya no están.
     const folios = ofertas.verCuenta
       ? await cargarLosFolios(
@@ -157,6 +160,7 @@ export default async function PaginaDeLaReserva({
     const reserva = armarLaReserva(respuesta.dato, ofertas, {
       cobro,
       saldosAlSalir,
+      aCuentaAlSalir,
       folios,
       cobroEnElPlan: enElPlan,
       productos: productos?.ok === true ? productos.dato.habitaciones : null,

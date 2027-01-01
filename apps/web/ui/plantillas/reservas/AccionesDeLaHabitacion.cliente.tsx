@@ -105,6 +105,14 @@ export function AccionesDeLaHabitacion({
                     )}
                   </>
                 )}
+                {boton.aCuenta === undefined ? null : (
+                  <p className={estilos["aCuenta"]}>
+                    <span>{boton.aCuenta.texto}</span>
+                    {boton.aCuenta.importe === null ? null : (
+                      <span className={estilos["importe"]}>{boton.aCuenta.importe}</span>
+                    )}
+                  </p>
+                )}
               </>
             )}
           </VentanaDeReservas>

@@ -40,6 +40,7 @@ export {
 export { ERRORES_DEL_LIBRO, type ErrorDelLibro } from "./dominio/errores";
 export {
   repartirLoMasAntiguo,
+  compararPorAntiguedad,
   type CargoAbierto,
   type ErrorDeReparto,
   type ImputacionRepartida,

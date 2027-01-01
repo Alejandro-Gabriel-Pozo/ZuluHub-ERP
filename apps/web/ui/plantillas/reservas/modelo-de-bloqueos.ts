@@ -137,8 +137,10 @@ type FilaDeBloqueo = Readonly<{
   motivo: string;
   /** «Levantado desde el 15/12/2026»; `null` si está vigente. */
   marca: string | null;
-  estado: "VIGENTE" | "LEVANTADO";
-  /** «Levantar» con su ventana; `null` sin la oferta o si ya está levantado. */
+  estado: "VIGENTE" | "LEVANTADO" | "TERMINADO";
+  /** «El bloqueo terminó el 31/12/2026 a las 16:00.»; solo en uno terminado. */
+  terminado: string | null;
+  /** «Levantar» con su ventana; `null` sin la oferta o si ya no está vigente. */
   levantar: Readonly<{
     texto: string;
     titulo: string;
@@ -198,7 +200,7 @@ export type DatosDeLaListaDeBloqueos = Readonly<{
     sinFin: boolean;
     noches: number;
     motivo: string;
-    estado: "VIGENTE" | "LEVANTADO";
+    estado: "VIGENTE" | "LEVANTADO" | "TERMINADO";
     levantadoDesde: string | null;
   }>[];
   habitaciones: readonly Readonly<{ id: string; nombre: string }>[];
@@ -345,7 +347,11 @@ export function armarLosBloqueos(
       ? null
       : texto(d, "reservas.bloqueos.vacio"),
     textos,
-    filas: datos.bloqueos.map((b) => {
+    // Los terminados al final: arriba queda lo que se puede atender.
+    filas: [
+      ...datos.bloqueos.filter((b) => b.estado !== "TERMINADO"),
+      ...datos.bloqueos.filter((b) => b.estado === "TERMINADO"),
+    ].map((b) => {
       const horario = cuandoBloquea(b, d);
       const porHora = horario !== null;
       const fechas = horario ?? rango(b.desde, b.hasta, b.noches, d);
@@ -364,6 +370,13 @@ export function armarLosBloqueos(
                 fecha: fechaDeReservas(b.levantadoDesde),
               }),
         estado: b.estado,
+        terminado:
+          b.estado === "TERMINADO"
+            ? texto(d, "reservas.reserva.bloqueo_terminado_sin_motivo", {
+                fecha: fechaDeReservas(b.hasta),
+                hora: b.horaHasta ?? "",
+              })
+            : null,
         levantar:
           b.estado === "VIGENTE" && puede(ofertas.levantarBloqueo)
             ? {
