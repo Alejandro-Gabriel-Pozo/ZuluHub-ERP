@@ -33,6 +33,11 @@ export const TEXTOS_DE_BLOQUEO_POR_HORAS = {
     usos: ["DE_FICHA"],
     fuente: DE_ALTA_POR_HORAS,
   },
+  "reservas.error.bloqueo_terminado": {
+    porDefecto: "El bloqueo ya terminó: no hace falta levantarlo.",
+    usos: ["DE_FICHA"],
+    fuente: DE_ALTA_POR_HORAS,
+  },
   "reservas.reserva.bloqueo_termina": {
     porDefecto: "Termina el {fecha} a las {hora}.",
     marcadores: ["fecha", "hora"],

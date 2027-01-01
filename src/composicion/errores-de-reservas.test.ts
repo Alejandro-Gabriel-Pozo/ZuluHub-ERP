@@ -42,6 +42,12 @@ describe("traducirErrorDeReservas", () => {
     expect(traducirErrorDeReservas("FECHA_EN_EL_PASADO")).toEqual(GENERICO);
   });
 
+  it("levantar un bloqueo que ya terminó lo dice", () => {
+    expect(traducirErrorDeReservas("BLOQUEO_TERMINADO")).toEqual({
+      codigo: "RESERVAS_BLOQUEO_TERMINADO",
+    });
+  });
+
   it("lo demás es el genérico; los motivos del guard y el defecto de la base pasan sin cambios", () => {
     for (const e of [
       "VERSION_DESACTUALIZADA",

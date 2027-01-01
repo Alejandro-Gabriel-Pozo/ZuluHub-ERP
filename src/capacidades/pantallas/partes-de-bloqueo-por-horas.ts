@@ -34,6 +34,10 @@ export const TEXTOS_DE_LA_FICHA_DE_BLOQUEO_POR_HORAS = {
     usos: ["aviso de la ventana con varias reservas en esas horas"],
     fuente: DE_ALTA,
   },
+  "reservas.error.bloqueo_terminado": {
+    usos: ["error del servidor al levantar uno que ya terminó"],
+    fuente: DE_ALTA,
+  },
   "reservas.error.bloqueo_horario_terminado": {
     usos: ["error del servidor al cargar un horario que ya terminó"],
     fuente: DE_ALTA,

@@ -114,6 +114,7 @@ export function VentanaDeReservas({
       "RESERVAS_TARIFA_CAMBIO",
       "RESERVAS_HABITACION_OCUPADA",
       "RESERVAS_BLOQUEO_RESERVAS_CAMBIARON",
+      "RESERVAS_BLOQUEO_TERMINADO",
       "FISCAL_VERSION_DESACTUALIZADA",
     ];
     if (!abrirla && vieja.includes(resultado.error?.codigo ?? "")) router.refresh();

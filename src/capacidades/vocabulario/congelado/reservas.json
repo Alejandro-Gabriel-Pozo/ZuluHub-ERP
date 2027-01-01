@@ -750,6 +750,13 @@
       "decision": "DEC-RES-179"
     }
   },
+  "reservas.error.bloqueo_terminado": {
+    "porDefecto": "El bloqueo ya terminó: no hace falta levantarlo.",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-179"
+    }
+  },
   "reservas.reserva.bloqueo_termina": {
     "porDefecto": "Termina el {fecha} a las {hora}.",
     "marcadores": ["fecha", "hora"],
@@ -1126,14 +1133,6 @@
     "fuente": {
       "decision": "DEC-RES-041"
     }
-  },
-  "reservas.calendario.hasta_hora": {
-    "porDefecto": "hasta {hora}",
-    "usos": ["DE_FICHA"],
-    "fuente": {
-      "decision": "DEC-RES-177"
-    },
-    "marcadores": ["hora"]
   },
   "reservas.calendario.sin_fin": {
     "porDefecto": "Sin fecha de fin",

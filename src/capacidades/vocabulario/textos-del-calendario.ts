@@ -36,10 +36,6 @@ export const TEXTOS_DEL_CALENDARIO = {
   "reservas.calendario.finalizada": de("Finalizada"),
   "reservas.calendario.bloqueo": de("Bloqueo"),
   "reservas.calendario.grupo": de("Grupo"),
-  "reservas.calendario.hasta_hora": {
-    ...deLosBloqueosConHora("hasta {hora}"),
-    marcadores: ["hora"],
-  },
   "reservas.calendario.sin_fin": deLosBloqueosConHora("Sin fecha de fin"),
   "reservas.calendario.referencias": de("Referencias"),
   "reservas.calendario.resumen_del_dia": de("Resumen del día"),
