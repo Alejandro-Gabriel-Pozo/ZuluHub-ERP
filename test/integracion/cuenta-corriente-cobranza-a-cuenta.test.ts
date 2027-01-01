@@ -20,6 +20,7 @@ import type { ContextoOperativo } from "../../src/contexto/contexto";
 import type { ReglasDeEmpresa } from "../../src/capacidades/permisos/empresa";
 import { HUELLA, claveNueva } from "./caja-apoyo";
 import { casosDelCobroDeFactura } from "./cuenta-corriente-cobro-de-factura-casos";
+import { casosDeLasReferencias } from "./cuenta-corriente-referencias-casos";
 import { cuitUnico, sufijoUnico } from "./unicos";
 import {
   REGLAS_DE_PRUEBA_CON_CUENTA_CORRIENTE,
@@ -280,7 +281,11 @@ describe.skipIf(base === null)("cuenta corriente: cobranza a cuenta y saldo a fa
       .reverse();
     expect(leido.porOrigen.get(aDos.ingresoId)?.aCuenta).toBe(true);
     expect(leido.porOrigen.get(aDos.ingresoId)?.tickets.map((t) => t.numero)).toEqual(numeros);
-    expect(leido.porOrigen.get(aNada.ingresoId)).toEqual({ aCuenta: true, tickets: [] });
+    expect(leido.porOrigen.get(aNada.ingresoId)).toEqual({
+      aCuenta: true,
+      tickets: [],
+      facturas: [],
+    });
     // Un ingreso cualquiera (sin asiento) no es un cobro a cuenta: no figura.
     const suelto = [{ tipo: "caja.movimiento_de_dinero", id: nuevoId() }];
     expect(valorDe(await leer(e.gerente, suelto)).porOrigen.size).toBe(0);
@@ -1104,3 +1109,4 @@ describe.skipIf(base === null)("cuenta corriente: cobranza a cuenta y saldo a fa
 });
 
 casosDelCobroDeFactura();
+casosDeLasReferencias();

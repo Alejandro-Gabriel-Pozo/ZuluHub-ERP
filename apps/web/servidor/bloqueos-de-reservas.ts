@@ -58,7 +58,16 @@ export function bloquearLaHabitacionDeReservas(
     (contexto, sucursalId) =>
       bloquearLaHabitacion(dependencias, contexto, sucursalId, {
         claveDeCreacion,
-        ...campos(datos, ["habitacionId", "desde", "hasta", "motivo", "reservasAceptadas"]),
+        ...campos(datos, [
+          "habitacionId",
+          "desde",
+          "hasta",
+          "horaDesde",
+          "horaHasta",
+          "motivo",
+          "reservasAceptadas",
+        ]),
+        sinFin: datos.get("sinFin") === "on",
       }),
     [RUTA_DE_BLOQUEOS],
   );

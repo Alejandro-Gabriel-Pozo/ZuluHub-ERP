@@ -713,6 +713,60 @@ describe("registrar la salida con saldo sin cobrar (DEC-RES-174)", () => {
   });
 });
 
+describe("al registrar la entrada: bloqueos por horas o sin fin", () => {
+  const boton = (
+    bloqueosAlEntrar: NonNullable<ReturnType<typeof habitacion>["bloqueosAlEntrar"]>,
+  ) =>
+    armarLaReserva(
+      { ...DATOS, habitaciones: [habitacion({ bloqueosAlEntrar })] },
+      TODAS,
+    ).habitaciones.tarjetas[0]?.botones.find((b) => b.accion === "entrada");
+  const de = (
+    estado: "EN_CURSO" | "TERMINADO" | "PROGRAMADO",
+    extra: Readonly<{ motivo?: string; sinFin?: boolean }> = {},
+  ) => ({
+    desde: "2026-12-13",
+    hasta: extra.sinFin === true ? "2200-12-31" : "2026-12-13",
+    horaDesde: "10:00",
+    horaHasta: extra.sinFin === true ? null : "16:00",
+    sinFin: extra.sinFin === true,
+    motivo: extra.motivo ?? "Limpieza.",
+    estado,
+  });
+
+  it("en curso: la frase del rechazo aparte de cuándo termina y el motivo; el botón sigue", () => {
+    const b = boton([de("EN_CURSO")]);
+    expect(b?.avisos).toEqual([]);
+    expect(b?.avisosEnCurso).toEqual([
+      {
+        frase:
+          "La habitación está bloqueada. Cambiá de habitación, o pedile a un gerente que levante el bloqueo.",
+        resto: "Termina el 13/12/2026 a las 16:00. Limpieza.",
+      },
+    ]);
+    expect(boton([de("EN_CURSO", { sinFin: true, motivo: "" })])?.avisosEnCurso?.[0]?.resto).toBe(
+      "Sin fecha de fin.",
+    );
+  });
+
+  it("terminado nombra el bloqueo; programado dice desde y hasta; sin motivo no van los dos puntos", () => {
+    const avisos = boton([
+      de("TERMINADO"),
+      de("TERMINADO", { motivo: "" }),
+      de("PROGRAMADO"),
+      de("PROGRAMADO", { sinFin: true }),
+      de("PROGRAMADO", { sinFin: true, motivo: "" }),
+    ])?.avisos;
+    expect(avisos).toEqual([
+      "El bloqueo terminó el 13/12/2026 a las 16:00: Limpieza.",
+      "El bloqueo terminó el 13/12/2026 a las 16:00.",
+      "La habitación está bloqueada del 13/12/2026 10:00 al 13/12/2026 16:00: Limpieza.",
+      "La habitación está bloqueada desde el 13/12/2026 10:00, sin fecha de fin: Limpieza.",
+      "La habitación está bloqueada desde el 13/12/2026 10:00, sin fecha de fin.",
+    ]);
+  });
+});
+
 describe("lo facturado a cuenta al registrar la salida", () => {
   const salidaDe = (extras: Partial<Parameters<typeof armarLaReserva>[2]>) =>
     armarLaReserva(DATOS, TODAS, { productos: null, clientes: null, ...extras })

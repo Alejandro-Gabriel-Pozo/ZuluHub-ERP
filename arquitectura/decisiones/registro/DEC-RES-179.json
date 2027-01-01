@@ -1,0 +1,10 @@
+{
+  "id": "DEC-RES-179",
+  "fecha": "2027-01-01",
+  "quien": "padre",
+  "tipo": "CLIENTE",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Textos de bloquear por horas o sin fin: la hora, las dos horas o ninguna, el fin posterior al inicio, el horario o el bloqueo que ya terminó y las reservas en esas horas.",
+  "que_cambia": "SUPUESTOS: los textos y el formato de la lista. Que se pueda bloquear así es del dueño (DEC-RES-175).",
+  "donde": "src/capacidades/vocabulario/textos-de-bloqueo-por-horas.ts; orquestador 01/01/2027."
+}

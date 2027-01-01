@@ -45,6 +45,8 @@ function concepto(d: DiccionarioResuelto, m: Movimiento): string {
 
 export function armarLaCobertura(
   c: CoberturaParaLaPantalla,
+  /** La factura que se está viendo: viaja en el enlace a la cuenta para que «Volver» regrese a ella. */
+  facturaId: string,
   d: DiccionarioResuelto = {},
 ): CoberturaArmada {
   const { detalle } = c;
@@ -69,7 +71,7 @@ export function armarLaCobertura(
             href:
               m.nota !== null
                 ? `/facturacion/comprobantes/${m.nota.id}`
-                : `${rutaDeLaFichaDeCuenta(detalle.clienteId)}#mov-${m.asientoId}`,
+                : `${rutaDeLaFichaDeCuenta(detalle.clienteId)}?factura=${facturaId}#mov-${m.asientoId}`,
             anulado: m.vigente ? null : texto(d, "caja.estado.anulado"),
           })),
     vacio:

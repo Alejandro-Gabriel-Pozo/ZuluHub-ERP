@@ -77,32 +77,43 @@ export function AccionesDeLaHabitacion({
             proposito="confirmar"
             esperarAntesDeConfirmar
           >
-            <p>{boton.pregunta}</p>
-            {boton.avisos?.map((aviso, i) => (
-              <Aviso key={i} tono="aviso">
-                {aviso}
-              </Aviso>
-            ))}
-            {boton.saldo === undefined ? null : (
+            {(rechazo) => (
               <>
-                <Aviso tono="aviso">{boton.saldo.aviso}</Aviso>
-                {boton.saldo.cobrar === null ? null : (
-                  <EnlaceDeAccion variante="secundaria" href={boton.saldo.cobrar.href}>
-                    {boton.saldo.cobrar.texto}
-                  </EnlaceDeAccion>
+                <p>{boton.pregunta}</p>
+                {boton.avisosEnCurso?.map((aviso, i) => (
+                  <Aviso key={`en-curso-${String(i)}`} tono="aviso">
+                    {rechazo === "RESERVAS_HABITACION_BLOQUEADA"
+                      ? aviso.resto
+                      : `${aviso.frase} ${aviso.resto}`}
+                  </Aviso>
+                ))}
+                {boton.avisos?.map((aviso, i) => (
+                  <Aviso key={i} tono="aviso">
+                    {aviso}
+                  </Aviso>
+                ))}
+                {boton.saldo === undefined ? null : (
+                  <>
+                    <Aviso tono="aviso">{boton.saldo.aviso}</Aviso>
+                    {boton.saldo.cobrar === null ? null : (
+                      <EnlaceDeAccion variante="secundaria" href={boton.saldo.cobrar.href}>
+                        {boton.saldo.cobrar.texto}
+                      </EnlaceDeAccion>
+                    )}
+                    {boton.saldo.motivo === null ? null : (
+                      <p className={estilos["suave"]}>{boton.saldo.motivo}</p>
+                    )}
+                  </>
                 )}
-                {boton.saldo.motivo === null ? null : (
-                  <p className={estilos["suave"]}>{boton.saldo.motivo}</p>
+                {boton.aCuenta === undefined ? null : (
+                  <p className={estilos["aCuenta"]}>
+                    <span>{boton.aCuenta.texto}</span>
+                    {boton.aCuenta.importe === null ? null : (
+                      <span className={estilos["importe"]}>{boton.aCuenta.importe}</span>
+                    )}
+                  </p>
                 )}
               </>
-            )}
-            {boton.aCuenta === undefined ? null : (
-              <p className={estilos["aCuenta"]}>
-                <span>{boton.aCuenta.texto}</span>
-                {boton.aCuenta.importe === null ? null : (
-                  <span className={estilos["importe"]}>{boton.aCuenta.importe}</span>
-                )}
-              </p>
             )}
           </VentanaDeReservas>
         );
