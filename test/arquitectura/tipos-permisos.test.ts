@@ -246,6 +246,7 @@ describe("tipos cerrados derivados del catálogo", () => {
       | "cuenta_corriente.aplicar_saldo_a_favor"
       | "cuenta_corriente.deshacer_saldo_a_favor"
       | "cuenta_corriente.anular_cobranza_a_cuenta"
+      | "cuenta_corriente.deshacer_sena_aplicada"
       | "cuenta_corriente.compensar"
       | "cuenta_corriente.cargar_saldo_inicial"
       | "partes.ver"

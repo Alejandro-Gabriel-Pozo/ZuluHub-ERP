@@ -42,6 +42,10 @@
       "capacidad": null,
       "efecto": "CREA_AMPLIA"
     },
+    "cuenta_corriente.deshacer_sena_aplicada": {
+      "capacidad": null,
+      "efecto": "CREA_AMPLIA"
+    },
     "cuenta_corriente.compensar": {
       "capacidad": null,
       "efecto": "CREA_AMPLIA"

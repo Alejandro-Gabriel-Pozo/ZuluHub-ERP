@@ -102,6 +102,18 @@ export function lineasDeLosMotivos(
 }
 
 /**
+ * El número final de «Cuenta de la estadía»: SIEMPRE lo del folio (lo que falta cobrarle al huésped; negativo, a favor; o cero), nunca cargos menos cobros: con algo a cuenta ya pagado, eso seguiría
+ * reclamándole al huésped lo que pagó la empresa. Sin nada a cuenta da lo mismo.
+ */
+export function saldoDelFolio(folio: FolioDeLaEstadia): string {
+  for (const l of folio.lineas) {
+    if (l.tipo === "FALTA_COBRAR") return l.importe;
+    if (l.tipo === "A_FAVOR") return `-${l.importe}`;
+  }
+  return "0.00";
+}
+
+/**
  * Lo que «Cuenta de la estadía» muestra EN LUGAR del saldo: solo cuando hay algo a cuenta, porque ahí el saldo incluye lo que paga otro y se le cobraría al huésped. `null`: el saldo de siempre alcanza.
  */
 export function lineasEnLugarDelSaldo(

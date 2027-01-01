@@ -314,6 +314,8 @@ const DEL_ADMINISTRADOR_DE_CLIENTES_Y_COMPRAS = [
 const SOLO_DEL_GERENTE_DE_COMPRAS = ["compras.configurar"] as const;
 /** Anonimizar una parte (derecho de supresión del titular): solo el gerente (clientes.md §C, decidido; dueño, 25/11/2026). */
 const SOLO_DEL_GERENTE_DE_CLIENTES = ["partes.anonimizar"] as const;
+/** Deshacer una seña aplicada (DEC-CCL-070): de fábrica solo el gerente, delegable. */
+const SOLO_DEL_GERENTE_DE_CUENTA_CORRIENTE = ["cuenta_corriente.deshacer_sena_aplicada"] as const;
 
 /** E6-T7 (P-2): lotes y calidad. Mirar lo ven los tres roles; el resto, gerente y administrador. */
 const DEL_OPERADOR_DE_LOTES = ["lotes.ver"] as const;
@@ -434,6 +436,7 @@ const SOLO_DEL_GERENTE = [
   ...SOLO_DEL_GERENTE_DE_CAJA,
   ...SOLO_DEL_GERENTE_DE_COMPRAS,
   ...SOLO_DEL_GERENTE_DE_CLIENTES,
+  ...SOLO_DEL_GERENTE_DE_CUENTA_CORRIENTE,
   // La plantilla del presupuesto lleva el CBU que se imprime (piso SOLO_GERENTE de 0223; DEC-VEN-126).
   "presupuestos.configurar_documento",
   "presupuestos.cambiar_datos_de_cobro",
@@ -501,9 +504,9 @@ describe("la matriz rol → acciones (roles fijos, decisión 18)", () => {
     });
   });
 
-  it("hay 306 acciones (1 de configurar ventas, 1 de facturar ventas a cuenta impagas, 2 de «Para revisar», 1 de deshacer lo ajeno, 1 de configurar la caja, 1 de «Para revisar», 1 de bajar la caja del día a Excel, 1 de bajar el stock a Excel, 1 de cuenta ya mostrada, 2 de cortesías de ventas, 1 de quitar la factura T, 8 de presupuestos, 3 de la caja fuerte, 52 de reservas (1 de encender el cobro de señas, 1 de anular un consumo de habitación, 1 de cambiar el destino de la seña, 1 del cobro de la seña, 1 de «no se presentó» antes de hora): 10 del PR-1 de Reservas, 1 de la lista de tipos de la empresa, 3 de bloqueos, 8 de estadías, 3 del precio pactado, 3 de la cuenta de la estadía, 2 de consumos a la habitación, 10 de armados y camas y 5 de tarifas): 41 de empresa (5 de roles propios y su asignación, 1 de motivos), configuración fiscal y facturación, 47 de catálogo, carta y stock (34 de T0, 1 de CE0, 6 de lotes de E6 y 1 de los avisos de cobertura de consumo), 45 de caja, cierre y ventas (una de PR-S2, una de PR-E1, tres del servicio, una de C2 y tres sobre lo de otra persona), 50 de clientes y compras (una de tolerancias de las diferencias, una de rubros de gasto de GS-1, una de ver los rubros de GS-CAJA, tres de gastos de GS-2 una de GS-3 y una de la cuenta del proveedor de CP-5 y una de la cuenta bancaria del proveedor de 0281) y 17 de salón y comandas (una de cerrar una cuenta sin consumo) y 11 de cuenta corriente (una del saldo inicial) (2 de CC-1, 2 de CC-2, 1 de CC-5, 4 de T1b y 1 de compensar de C)", () => {
+  it("hay 307 acciones (1 de deshacer una seña aplicada, 1 de configurar ventas, 1 de facturar ventas a cuenta impagas, 2 de «Para revisar», 1 de deshacer lo ajeno, 1 de configurar la caja, 1 de «Para revisar», 1 de bajar la caja del día a Excel, 1 de bajar el stock a Excel, 1 de cuenta ya mostrada, 2 de cortesías de ventas, 1 de quitar la factura T, 8 de presupuestos, 3 de la caja fuerte, 52 de reservas (1 de encender el cobro de señas, 1 de anular un consumo de habitación, 1 de cambiar el destino de la seña, 1 del cobro de la seña, 1 de «no se presentó» antes de hora): 10 del PR-1 de Reservas, 1 de la lista de tipos de la empresa, 3 de bloqueos, 8 de estadías, 3 del precio pactado, 3 de la cuenta de la estadía, 2 de consumos a la habitación, 10 de armados y camas y 5 de tarifas): 41 de empresa (5 de roles propios y su asignación, 1 de motivos), configuración fiscal y facturación, 47 de catálogo, carta y stock (34 de T0, 1 de CE0, 6 de lotes de E6 y 1 de los avisos de cobertura de consumo), 45 de caja, cierre y ventas (una de PR-S2, una de PR-E1, tres del servicio, una de C2 y tres sobre lo de otra persona), 50 de clientes y compras (una de tolerancias de las diferencias, una de rubros de gasto de GS-1, una de ver los rubros de GS-CAJA, tres de gastos de GS-2 una de GS-3 y una de la cuenta del proveedor de CP-5 y una de la cuenta bancaria del proveedor de 0281) y 17 de salón y comandas (una de cerrar una cuenta sin consumo) y 12 de cuenta corriente (una del saldo inicial) (2 de CC-1, 2 de CC-2, 1 de CC-5, 4 de T1b y 1 de compensar de C)", () => {
     const todas = Object.keys(PERMISOS_DE_EMPRESA);
-    expect(todas).toHaveLength(306);
+    expect(todas).toHaveLength(307);
     const porPrefijo = (prefijo: string) => todas.filter((a) => a.startsWith(`${prefijo}.`)).length;
     expect(porPrefijo("presupuestos")).toBe(8);
     expect([
@@ -930,7 +933,7 @@ describe("el guard con las reglas reales", () => {
 
   it("un módulo en desarrollo (cuenta_corriente en una copia del catálogo) da MODULO_EN_DESARROLLO a todos los roles, también sin rol, con el módulo activado", () => {
     const todosActivos = new Set<ClaveModulo>(Object.keys(CATALOGO_DE_MODULOS) as ClaveModulo[]);
-    expect(ACCIONES_DE_CUENTA_CORRIENTE).toHaveLength(11);
+    expect(ACCIONES_DE_CUENTA_CORRIENTE).toHaveLength(12);
     for (const rol of [...ROLES_DE_EMPRESA, null]) {
       for (const accion of ACCIONES_DE_CUENTA_CORRIENTE) {
         expect(
@@ -980,6 +983,7 @@ describe("el guard con las reglas reales", () => {
       "cuenta_corriente.aplicar_saldo_a_favor": ["GERENTE", "ADMINISTRADOR", "OPERADOR"],
       "cuenta_corriente.deshacer_saldo_a_favor": ["GERENTE", "ADMINISTRADOR"],
       "cuenta_corriente.anular_cobranza_a_cuenta": ["GERENTE", "ADMINISTRADOR"],
+      "cuenta_corriente.deshacer_sena_aplicada": ["GERENTE"],
       "cuenta_corriente.compensar": ["GERENTE", "ADMINISTRADOR"],
       "cuenta_corriente.cargar_saldo_inicial": ["GERENTE", "ADMINISTRADOR"],
     };

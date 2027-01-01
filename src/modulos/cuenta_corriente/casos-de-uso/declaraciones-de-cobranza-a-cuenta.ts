@@ -58,6 +58,17 @@ export const DECLARACIONES_DE_COBRANZA_A_CUENTA = {
       },
     },
   },
+  // Dueño, 31/12/2026: se puede deshacer lo que una seña cubrió de una factura; quién lo hace lo decide el negocio (cerrado y delegable).
+  deshacerSenaAplicada: {
+    accion: "cuenta_corriente.deshacer_sena_aplicada",
+    repeticion: {
+      regla: "CLAVE_DE_IDEMPOTENCIA",
+      prueba: {
+        archivo: "test/integracion/facturacion-factura-de-estadia.test.ts",
+        it: "repetir o tocar dos veces a la vez deshace una sola vez; el mismo identificador con otros datos se rechaza",
+      },
+    },
+  },
 } as const satisfies Record<string, DeclaracionDeCasoDeUso>;
 
 /** T1b-2a: la vista previa del reparto (solo lectura) la ve quien puede cobrar a cuenta; el saldo a favor, quien ve la cuenta. */

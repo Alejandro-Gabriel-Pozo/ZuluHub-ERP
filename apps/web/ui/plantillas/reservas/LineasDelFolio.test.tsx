@@ -4,7 +4,7 @@ import { page } from "vitest/browser";
 import { violacionesDeAccesibilidad } from "../../pruebas/ayudas";
 import "../../tokens.css";
 import { LineasDelFolio } from "./LineasDelFolio";
-import { lineasEnLugarDelSaldo } from "./modelo-del-folio";
+import { lineasEnLugarDelSaldo, saldoDelFolio } from "./modelo-del-folio";
 
 /** Los motivos del folio abierto (DEC-RES-190). Previene: cobrarle al huésped lo que paga la empresa, o mostrar la empresa a quien no ve cuentas corrientes. */
 const FACTURA = {
@@ -14,6 +14,17 @@ const FACTURA = {
   importe: "98765432.10",
   comprobanteId: "c1",
 } as const;
+
+describe("el saldo de la cuenta sale del folio", () => {
+  it.each([
+    ["la empresa pagó todo y el huésped está al día", [], "0.00"],
+    ["el huésped debe", [{ tipo: "FALTA_COBRAR", importe: "2000.00" }], "2000.00"],
+    ["tiene plata a favor", [{ tipo: "A_FAVOR", importe: "500.00" }], "-500.00"],
+    ["solo hay noches sin precio", [{ tipo: "SIN_PRECIO", noches: 1 }], "0.00"],
+  ] as const)("%s", (_, lineas, saldo) => {
+    expect(saldoDelFolio({ cerrado: false, lineas })).toBe(saldo);
+  });
+});
 
 describe("las líneas del folio en lugar del saldo", () => {
   it("sin nada a cuenta, queda el saldo de siempre", () => {
