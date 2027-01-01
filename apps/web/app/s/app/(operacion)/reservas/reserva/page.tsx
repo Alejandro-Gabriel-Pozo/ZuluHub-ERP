@@ -157,7 +157,17 @@ export default async function PaginaDeLaReserva({
         cobro = await ofertaConNombreDelPermiso(contexto, "ingresos_de_dinero.registrar");
       }
     }
+    // Solo si alguna habitación es de una fecha que todavía no llegó y no se la puede cambiar (DEC-PAN-138).
+    const faltaReprogramar =
+      !ofertas.reprogramarEstadia &&
+      respuesta.dato.habitaciones.some(
+        (h) => h.estado === "CONFIRMADA" && h.entrada > respuesta.dato.hoy,
+      );
+    const motivoDeReprogramar = faltaReprogramar
+      ? (await ofertaConNombreDelPermiso(contexto, "estadias.reprogramar")).motivo
+      : null;
     const reserva = armarLaReserva(respuesta.dato, ofertas, {
+      motivoDeReprogramar,
       cobro,
       saldosAlSalir,
       aCuentaAlSalir,

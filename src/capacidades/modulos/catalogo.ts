@@ -7,6 +7,7 @@
  * IMPORTA: src/capacidades/modulos/catalogo-*.
  * PARTE DEDICADA: src/capacidades/modulos/catalogo-<módulo>.ts (lo de cada módulo va ahí).
  */
+import { MODULO_DE_ABONOS } from "./catalogo-abonos";
 import { MODULO_DE_ADMINISTRACION } from "./catalogo-administracion";
 import { MODULO_DE_CAJA } from "./catalogo-caja";
 import { MODULO_DE_CATALOGO } from "./catalogo-catalogo";
@@ -86,15 +87,14 @@ export const CATALOGO_DE_MODULOS = {
   venta_sin_emision: MODULO_DE_VENTA_SIN_EMISION,
   ...MODULOS_DE_RESERVAS_Y_TURNOS,
   presupuestos: MODULO_DE_PRESUPUESTOS,
+  abonos: MODULO_DE_ABONOS,
 } as const satisfies CatalogoComercial;
 
 type Catalogo = typeof CATALOGO_DE_MODULOS;
 
 export type ClaveModulo = keyof Catalogo;
 export type ClaveAccion = { [M in ClaveModulo]: keyof Catalogo[M]["acciones"] }[ClaveModulo];
-
 type CapacidadDe<D> = D extends { capacidad: infer C } ? C : never;
-
 /** Las capacidades de sucursal que exige alguna acción. Hoy ninguna: es `never`. */
 export type ClaveCapacidad = Exclude<
   {

@@ -1,3 +1,4 @@
+import { TEXTOS_DE_LA_FICHA_DEL_HORARIO } from "./partes-de-horario";
 import type { FuenteDeTexto } from "./tipos-de-ficha-de-reservas";
 
 /** Lo que la ficha «Reserva» suma para avisar el saldo sin cobrar al registrar la salida (DEC-RES-174). */
@@ -12,6 +13,7 @@ const AVISA_Y_DEJA_SEGUIR: FuenteDeTexto = {
 const del = (...usos: string[]) => ({ usos, fuente: AVISA_Y_DEJA_SEGUIR });
 
 export const TEXTOS_DE_LA_FICHA_DEL_SALDO_AL_SALIR = {
+  ...TEXTOS_DE_LA_FICHA_DEL_HORARIO,
   "reservas.salida.queda_saldo": del("aviso al registrar la salida con saldo sin cobrar"),
   "reservas.salida.queda_saldo_sin_importe": del("el mismo aviso, para quien no puede ver cuentas"),
   "reservas.salida.cobrar_ahora": del("enlace al cobro desde la ventana de la salida"),

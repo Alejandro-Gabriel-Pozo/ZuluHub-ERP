@@ -618,6 +618,7 @@ describe.skipIf(base === null)("soporte de plataforma: consultas de nivel 1", ()
     it("muestra el catálogo de módulos del código", async () => {
       const { modulos } = esperar(await consultas.verConfiguracion(soporte));
       expect(modulos.map((m) => m.clave)).toEqual([
+        "abonos",
         "administracion",
         "caja",
         "catalogo",
@@ -637,9 +638,9 @@ describe.skipIf(base === null)("soporte de plataforma: consultas de nivel 1", ()
         "ventas",
         "vidriera",
       ]);
-      expect(modulos[0]).toMatchObject({ estado: "disponible", obligatorio: true });
+      expect(modulos[1]).toMatchObject({ estado: "disponible", obligatorio: true });
       // `facturacion` es disponible desde 2026-11-04 (no obligatoria: cada empresa la activa); stock desde E5; el resto sigue en desarrollo.
-      expect(modulos[8]).toMatchObject({
+      expect(modulos[9]).toMatchObject({
         clave: "facturacion",
         estado: "disponible",
         obligatorio: false,
@@ -654,7 +655,7 @@ describe.skipIf(base === null)("soporte de plataforma: consultas de nivel 1", ()
         obligatorio: false,
       });
       // `cierre` es disponible desde E3b (no obligatorio: cada empresa lo activa).
-      expect(modulos[3]).toMatchObject({
+      expect(modulos[4]).toMatchObject({
         clave: "cierre",
         estado: "disponible",
         obligatorio: false,

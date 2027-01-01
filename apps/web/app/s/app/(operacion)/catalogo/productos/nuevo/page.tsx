@@ -5,6 +5,7 @@ import {
 } from "../../../../../../../servidor/alta-de-producto";
 import { puedeCrearProductos } from "../../../../../../../servidor/modulos";
 import { puedeControlarElStock } from "../../../../../../../servidor/ofertas-de-catalogo";
+import { camposDeProductoPorModulo } from "../../../../../../../servidor/permisos-de-la-persona";
 import { FormularioDeAltaDeProducto } from "../../../../../../../ui/plantillas/catalogo/FormularioDeAltaDeProducto.cliente";
 import { armarElAlta } from "../../../../../../../ui/plantillas/catalogo/modelo-de-alta-de-producto";
 import { ErrorDelDetalle } from "../../../../../../../ui/patrones/ErrorDelDetalle";
@@ -19,7 +20,12 @@ export default async function PaginaDeAltaDeProducto() {
     if (!respuesta.ok) return <ErrorDelDetalle error={respuesta.error} />;
     return (
       <FormularioDeAltaDeProducto
-        alta={armarElAlta(respuesta.dato, {}, await puedeControlarElStock(contexto))}
+        alta={armarElAlta(
+          respuesta.dato,
+          {},
+          await puedeControlarElStock(contexto),
+          await camposDeProductoPorModulo(contexto),
+        )}
         accion={crearProductoAccion.bind(null, nuevaClaveDeAlta())}
         puedeCrear={await puedeCrearProductos(contexto)}
       />

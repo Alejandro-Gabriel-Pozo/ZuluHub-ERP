@@ -211,6 +211,15 @@ export const FICHA_DE_FICHA_DE_PRODUCTO = {
     "catalogo.dato.codigo_de_barras": { usos: ["rótulo del campo"], fuente: DEL_DUENO },
     "catalogo.dato.alicuota_de_iva": { usos: ["rótulo del campo"], fuente: DEL_DUENO },
     "catalogo.dato.seccion_de_la_carta": { usos: ["rótulo del campo"], fuente: DEL_DUENO },
+    "catalogo.dato.seccion": {
+      usos: ["rótulo del campo, sin el módulo de vidriera"],
+      fuente: {
+        decidio:
+          "el dueño, por delegación (filas 173 y 174): el orquestador aceptó el texto como SUPUESTO para su hoja (DEC-CAT-081)",
+        donde:
+          "Pedernal-docs 11-especificaciones/decisiones-del-dueno-2026-11.md filas 173 y 174; arquitectura/decisiones/registro/DEC-CAT-081.json",
+      },
+    },
     "catalogo.dato.se_controla_el_stock": {
       usos: [
         "rótulo de la casilla, antes de «Guardar», solo si el producto admite control de stock",

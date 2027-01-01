@@ -36,6 +36,8 @@ const CON_TEXTO_PROPIO: Readonly<Record<string, CodigoDeReservas>> = {
   RESERVAS_CAMBIARON: "RESERVAS_BLOQUEO_RESERVAS_CAMBIARON",
   // Uno por horas llega a su fin con la pantalla abierta: se dice, y al cerrar la ventana se pide la lista de nuevo.
   BLOQUEO_TERMINADO: "RESERVAS_BLOQUEO_TERMINADO",
+  // Llega antes: se dice por dónde se cambia la fecha.
+  ENTRADA_ANTES_DE_FECHA: "RESERVAS_ENTRADA_ANTES_DE_FECHA",
   // Al registrar la entrada o mudar a un huésped (al deshacer tiene su propio texto, abajo).
   HABITACION_BLOQUEADA: "RESERVAS_HABITACION_BLOQUEADA",
   DOCUMENTO_DE_OTRA_FICHA: "RESERVAS_FICHA_CON_ESE_DOCUMENTO",

@@ -187,3 +187,4 @@ export {
   type DestinoDeLoNoDevuelto,
   type TramoDeCancelacion,
 } from "./dominio/cancelacion";
+export type { AvisoDeHorario } from "./dominio/aviso-de-horario";

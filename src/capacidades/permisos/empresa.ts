@@ -20,6 +20,7 @@ import { PERMISOS_DE_CATALOGO } from "./permisos-de-catalogo";
 import { PERMISOS_DE_CIERRE } from "./permisos-de-cierre";
 import { PERMISOS_DE_CLIENTES } from "./permisos-de-clientes";
 import { PERMISOS_DE_COMANDAS } from "./permisos-de-comandas";
+import { PERMISOS_DE_ABONOS } from "./permisos-de-abonos";
 import { PERMISOS_DE_COMPRAS } from "./permisos-de-compras";
 import { PERMISOS_DE_CUENTA_CORRIENTE } from "./permisos-de-cuenta_corriente";
 import { PERMISOS_DE_VENTA_SIN_EMISION } from "./permisos-de-venta_sin_emision";
@@ -32,7 +33,6 @@ import { PERMISOS_DE_STOCK } from "./permisos-de-stock";
 import { PERMISOS_DE_VENTAS } from "./permisos-de-ventas";
 import { PERMISOS_DE_VIDRIERA } from "./permisos-de-vidriera";
 import type { RolDeEmpresa, RolDeLaMembresia as Rol } from "./roles";
-
 /**
  * Qué puede hacer cada rol dentro de una empresa. Es una TABLA DE DATOS en el código (roles fijos
  * para todas las empresas, decisión 18), no lógica: el guard la recibe como parámetro. Si falta una
@@ -66,6 +66,7 @@ export const PERMISOS_DE_EMPRESA = {
   ...PERMISOS_DE_PRODUCCION,
   ...PERMISOS_DE_RESERVAS_Y_TURNOS,
   ...PERMISOS_DE_PRESUPUESTOS,
+  ...PERMISOS_DE_ABONOS,
 } as const satisfies Record<ClaveAccion, readonly RolDeEmpresa[]>;
 export type ReglasDeEmpresa = ReglasDelGuard<ClaveModulo, ClaveAccion, ClaveCapacidad, Rol>;
 /** El catálogo y la matriz reales, tal como la composición se los pasa a los casos de uso. */
@@ -73,7 +74,6 @@ export const REGLAS_DE_EMPRESA: ReglasDeEmpresa = {
   catalogo: CATALOGO_DE_MODULOS,
   permisos: PERMISOS_DE_EMPRESA,
 };
-
 /** La matriz leída por rol: qué acciones (ordenadas) puede cada uno. Sirve para verla y compararla. */
 export function tablaDePermisos<A extends string>(
   permisos: Readonly<Record<A, readonly RolDeEmpresa[]>>,

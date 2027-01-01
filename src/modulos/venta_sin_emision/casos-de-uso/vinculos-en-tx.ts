@@ -1,3 +1,4 @@
+import type { ContextoOperativo } from "../../../contexto/contexto";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import type { EmpresaId, PersonaId } from "../../../primitivas/identificadores/marca";
 import type { ErrorDePersistencia } from "../../../puertos/transacciones";
@@ -50,6 +51,7 @@ export type ResultadoDeVincular = Readonly<{
  */
 export async function vincularEnLaTransaccion(
   tx: TxDeVentaSinEmision,
+  contexto: ContextoOperativo,
   empresaId: EmpresaId,
   persona: PersonaId,
   comprobante: Readonly<{ id: string; clase: string }>,
@@ -58,6 +60,11 @@ export async function vincularEnLaTransaccion(
   if (comprobante.clase === "NOTA_DE_CREDITO") return err("COBRO_EN_NOTA_DE_CREDITO");
   const comprobanteId = comprobante.id;
   const nuevos: string[] = [];
+  // Ticket y ficha del cliente antes de escribir (el orden de facturar): después, la deuda.
+  const ventas = await tx.deudaDeLasVentas.tomar(
+    contexto,
+    cobros.map((c) => c.cobroId),
+  );
   for (const cobro of cobros) {
     const creado = await tx.vinculosDeCobros.insertar(empresaId, {
       comprobanteId,
@@ -76,6 +83,7 @@ export async function vincularEnLaTransaccion(
       vigente.importeCubierto === cobro.importeCubierto;
     if (!repeticion) return err("COBRO_YA_VINCULADO");
   }
+  if (nuevos.length > 0) await tx.deudaDeLasVentas.reabrir(contexto, ventas);
   return ok({
     vinculos: await tx.vinculosDeCobros.vigentesDelComprobante(empresaId, comprobanteId),
     nuevos,

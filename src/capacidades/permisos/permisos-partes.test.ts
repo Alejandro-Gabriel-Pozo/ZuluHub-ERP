@@ -9,6 +9,7 @@ import { PERMISOS_DE_CIERRE } from "./permisos-de-cierre";
 import { PERMISOS_DE_CLIENTES } from "./permisos-de-clientes";
 import { PERMISOS_DE_COMANDAS } from "./permisos-de-comandas";
 import { PERMISOS_DE_COMPRAS } from "./permisos-de-compras";
+import { PERMISOS_DE_ABONOS } from "./permisos-de-abonos";
 import { PERMISOS_DE_CUENTA_CORRIENTE } from "./permisos-de-cuenta_corriente";
 import { PERMISOS_DE_FACTURACION } from "./permisos-de-facturacion";
 import { PERMISOS_DE_PRODUCCION } from "./permisos-de-produccion";
@@ -49,6 +50,7 @@ const PARTES = {
   reservas: PERMISOS_DE_RESERVAS,
   turnos: PERMISOS_DE_TURNOS,
   presupuestos: PERMISOS_DE_PRESUPUESTOS,
+  abonos: PERMISOS_DE_ABONOS,
 } as const satisfies Record<ClaveModulo, Partes[string]>;
 
 /** El mismo objeto sin una clave. */

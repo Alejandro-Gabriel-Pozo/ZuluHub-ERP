@@ -2462,6 +2462,38 @@
       "decision": "DEC-RES-190"
     }
   },
+  "reservas.horario.entrada_anticipada": {
+    "porDefecto": "Entrada anticipada: la habitación se entrega a las {hora}.",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-200"
+    },
+    "marcadores": ["hora"]
+  },
+  "reservas.horario.salida_tarde": {
+    "porDefecto": "Salida tarde: la salida era a las {hora}.",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-200"
+    },
+    "marcadores": ["hora"]
+  },
+  "reservas.horario.salida_tarde_de_otro_dia": {
+    "porDefecto": "Salida tarde: la salida era el {fecha} a las {hora}.",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-200"
+    },
+    "marcadores": ["fecha", "hora"]
+  },
+  "reservas.error.entrada_antes_de_fecha": {
+    "porDefecto": "Todavía no es el día de entrada: primero cambiá la fecha con «Reprogramar».",
+    "largoMaximo": 120,
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-200"
+    }
+  },
   "reservas.cuentas_abiertas.titulo": {
     "porDefecto": "Cuentas abiertas",
     "usos": ["DE_FICHA"],
