@@ -858,6 +858,52 @@ describe.skipIf(base === null)("emitir la factura de una estadía (noches y cons
         expect(await cobrar("3000.00")).toEqual(supera("0.00"));
       });
 
+      const folio = async (p: Preparada) =>
+        valorDe(
+          await crearVerElFolio({
+            transacciones: () => delApp().transaccionesDeApp(),
+            reglas: m.reglas,
+          })(p.e.gerente, { estadiaId: p.estadiaId, sucursalId: p.e.sucursal }),
+        ).lineas;
+
+      it.each([
+        ["con la cuenta de la empresa suspendida", "SUSPENDIDA"],
+        ["sin fecha de corte", "SIN_CORTE"],
+        ["sin cliente", "SIN_CLIENTE"],
+      ] as const)(
+        "el folio %s dice una sola vez la plata y, cobrada al huésped, ya no queda nada de ella",
+        async (_, caso) => {
+          const { p, agencia, cobrar } = await conEmpresa();
+          if (caso === "SIN_CLIENTE") {
+            await carga(p, 2, "0");
+            await emitida(p, p.entrada({ condicionDeVenta: ["CUENTA_CORRIENTE"] }));
+            await carga(p, 3, "1");
+          } else {
+            if (caso === "SIN_CORTE") {
+              await m.dueno.query(
+                `insert into ajuste_de_perilla (tenant_id, empresa_id, perilla, numero, valor, vigente_desde, motivo, asignado_por, creado_en)
+                 select tenant_id, id, 'corte_de_cargo_de_facturas', 2, '0', $2, 'prueba', 'prueba', $2 from empresa where id = $1`,
+                [p.e.empresa, "2020-01-02T00:00:00Z"],
+              );
+            }
+            await emitida(p, aCuenta(p, agencia));
+            if (caso === "SUSPENDIDA") {
+              await m.dueno.query("begin");
+              await m.dueno.query("set local session_replication_role = replica");
+              await m.dueno.query(
+                "update cuenta_del_cliente set estado = 'SUSPENDIDA', motivo_de_suspension = 'Mora' where empresa_id = $1 and parte_id = $2",
+                [p.e.empresa, agencia],
+              );
+              await m.dueno.query("commit");
+            }
+          }
+          const antes = [{ tipo: "FALTA_COBRAR", importe: "3000.00" }];
+          expect(await Promise.all([folio(p), folio(p)])).toEqual([antes, antes]);
+          valorDe(await cobrar("3000.00"));
+          expect(await folio(p)).toEqual([]);
+        },
+      );
+
       it("sin fecha de corte la carga no la asienta: no se descuenta", async () => {
         const { p, agencia, cobrar } = await conEmpresa();
         await m.dueno.query(
