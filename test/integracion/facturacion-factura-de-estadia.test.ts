@@ -787,6 +787,7 @@ describe.skipIf(base === null)("emitir la factura de una estadía (noches y cons
         expect.objectContaining({
           importe: "3000.00",
           actorPersonaId: null,
+          detalle: "CUENTA_SUSPENDIDA",
         }),
       ]);
       expect((await paraRevisar(p))[0]?.comprobante?.tipo).toMatch(/^FACTURA_/);
@@ -1031,7 +1032,7 @@ describe.skipIf(base === null)("emitir la factura de una estadía (noches y cons
         expect(await cobrado()).toBe(1);
       });
 
-      it("con la cuenta de la empresa suspendida no suma deuda: no se descuenta; habilitada otra vez, sí", async () => {
+      it("con la cuenta de la empresa suspendida la deuda sigue siendo suya (la carga la va a asentar): no se le cobra al huésped", async () => {
         const { p, agencia, cobrar } = await conEmpresa();
         await emitida(p, aCuenta(p, agencia));
         const estado = async (valor: string) => {
@@ -1047,7 +1048,8 @@ describe.skipIf(base === null)("emitir la factura de una estadía (noches y cons
           valorDe(await h.consultas.avisoDeSalida(p.e.gerente, { estadiaId: p.estadiaId }));
         expect(await aviso()).toBeNull();
         await estado("SUSPENDIDA");
-        expect(await aviso()).toEqual({ saldo: "3000.00" });
+        expect(await aviso()).toBeNull();
+        expect(await cobrar("3000.00")).toEqual(supera("0.00"));
         await estado("HABILITADA");
         expect(await cobrar("3000.00")).toEqual(supera("0.00"));
       });

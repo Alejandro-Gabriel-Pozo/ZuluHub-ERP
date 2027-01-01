@@ -22,6 +22,13 @@ export function textosDeParaRevisar() {
     sinRevisar: (cantidad: string) => texto({}, "para_revisar.sin_revisar", { cantidad }),
     sinRevisarPropias: (cantidad: string) =>
       texto({}, "para_revisar.sin_revisar_propias", { cantidad }),
+    /** Por qué no se cargó una factura a cuenta, por el código del último intento. */
+    motivosDeLaCarga: {
+      CLIENTE_SIN_CUENTA_HABILITADA: texto({}, "caja.sin_cuenta"),
+      CUENTA_SUSPENDIDA: texto({}, "cuenta_corriente.estado.suspendida"),
+      SIN_PERMISO: texto({}, "para_revisar.motivo.sin_permiso"),
+      ACTOR_SIN_ACCESO: texto({}, "para_revisar.motivo.sin_acceso"),
+    },
     tipos: {
       STOCK_NEGATIVO: texto({}, "para_revisar.tipo.stock_negativo"),
       LOTE_VENCIDO: texto({}, "para_revisar.tipo.lote_vencido"),

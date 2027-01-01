@@ -51,6 +51,16 @@ export const TEXTOS_DE_PARA_REVISAR = {
     usos: USOS,
     fuente: { decision: "DEC-CCL-064" },
   },
+  "para_revisar.motivo.sin_permiso": {
+    porDefecto: "Falta el permiso para cargar a la cuenta",
+    usos: USOS,
+    fuente: { decision: "DEC-CCL-064" },
+  },
+  "para_revisar.motivo.sin_acceso": {
+    porDefecto: "Quien la emitió ya no tiene acceso",
+    usos: USOS,
+    fuente: { decision: "DEC-CCL-064" },
+  },
   "para_revisar.vacio": {
     porDefecto: "No hay nada para revisar.",
     usos: USOS,

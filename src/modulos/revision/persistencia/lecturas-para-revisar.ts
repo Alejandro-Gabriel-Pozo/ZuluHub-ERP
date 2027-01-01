@@ -156,7 +156,14 @@ export function crearLecturasParaRevisar<DB>(db: Kysely<DB>): LecturasParaRevisa
            select ${controles}::jsonb ->> (a.despues ->> 'control'), null, null, (a.despues ->> 'sucursalId')::uuid, a.despues ->> 'exceso'
             where a.accion = 'CONTROL_EXCEPCION' and a.entidad = 'comprobante_cargado_a_cuenta'
            union all
-           select 'FACTURA_SIN_CARGAR', null, null, f.sucursal_id, coalesce(f.importe_a_cuenta, f.total)::text
+           -- El detalle es POR QUÉ no se cargó (el último error de la carga, solo los códigos que la pantalla sabe nombrar).
+           select 'FACTURA_SIN_CARGAR',
+                  (select case when t.ultimo_error in ('CLIENTE_SIN_CUENTA_HABILITADA', 'CUENTA_SUSPENDIDA', 'SIN_PERMISO', 'ACTOR_SIN_ACCESO') then t.ultimo_error end
+                     from trabajo t
+                    where t.empresa_id = f.empresa_id and t.tipo = 'cuenta_corriente.cargar_factura' and t.ultimo_error is not null
+                      and t.datos ->> 'comprobanteId' = f.id::text
+                    order by t.actualizado_en desc limit 1),
+                  null, f.sucursal_id, coalesce(f.importe_a_cuenta, f.total)::text
              from comprobante f
             where a.accion = 'CONTROL_EXCEPCION' and a.entidad = 'comprobante'
               and f.empresa_id = a.empresa_id and f.id = a.entidad_id::uuid
