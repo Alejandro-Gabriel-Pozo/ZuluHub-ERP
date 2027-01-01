@@ -165,7 +165,7 @@ describe.skipIf(base === null)("reservas: limpieza de habitaciones", () => {
     const cancha = await habitacion(m);
     const ajena = await habitacion(otra);
     // Turnos (0420) amplía `recurso` con FRANJA: acá se simula saltando la lista cerrada de hoy.
-    await dueno.query("alter table recurso drop constraint recurso_modelo_ck");
+    await dueno.query("alter table recurso drop constraint if exists recurso_modelo_ck");
     await dueno.query("set session_replication_role = replica");
     await dueno.query("update recurso set modelo = 'FRANJA' where id = $1", [cancha]);
     await dueno.query("set session_replication_role = origin");
