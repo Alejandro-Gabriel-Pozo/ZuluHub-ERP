@@ -168,6 +168,8 @@ export function armarLaFichaDeRol(
   modulos: readonly ModuloParaElegir[],
   diccionario: DiccionarioResuelto,
   ofertas: Readonly<{ editar: boolean }>,
+  /** Los módulos que la empresa tiene (activos o en solo lectura); sin pasar, se muestran todos. */
+  visibles?: ReadonlySet<string>,
 ): FichaDeRolArmada {
   const tiene = new Set(rol.acciones);
   const marcadas: string[] = [];
@@ -192,7 +194,9 @@ export function armarLaFichaDeRol(
           deshabilitada: piso !== null || !m.enElPlan,
         };
       }),
-    }));
+    }))
+    // Un módulo que la empresa no tiene no se dibuja. Se filtra DESPUÉS de marcar: lo que el rol ya tenía de ese módulo queda en `marcadas` y viaja igual al guardar (ocultar no borra).
+    .filter((g) => visibles === undefined || visibles.has(g.modulo));
   return {
     nombre: texto(diccionario, "caja.campo.nombre"),
     nombreInicial: rol.nombre,
