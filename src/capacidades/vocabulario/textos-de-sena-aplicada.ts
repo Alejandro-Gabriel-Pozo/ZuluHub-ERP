@@ -21,7 +21,7 @@ export const TEXTOS_DE_SENA_APLICADA = {
     DE,
   ),
   "cuenta_corriente.sena_aplicada.con_nota": propuesto(
-    "Esta factura ya tiene una nota de crédito: la seña no se puede deshacer.",
+    "Esta acción no está permitida: la factura tiene una nota de crédito.",
     DE,
   ),
   "cuenta_corriente.sena_aplicada.ya_cambio": propuesto(

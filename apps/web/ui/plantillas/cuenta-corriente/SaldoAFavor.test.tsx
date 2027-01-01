@@ -373,7 +373,7 @@ describe("Deshacer una seña aplicada", () => {
     await expect.element(boton("Deshacer")).toBeDisabled();
     await expect
       .element(
-        page.getByText("Esta factura ya tiene una nota de crédito: la seña no se puede deshacer."),
+        page.getByText("Esta acción no está permitida: la factura tiene una nota de crédito."),
       )
       .toBeInTheDocument();
   });
