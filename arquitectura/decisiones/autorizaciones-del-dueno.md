@@ -2614,3 +2614,63 @@ Sí, me parecen bien tus 3 decisiones. Y si a las 6 horas no se terminó, yo cre
 ```
 
 - Lectura de Padre (no son palabras del dueño): las tres quedan confirmadas; el bloqueo termina solo y el aviso se diseña con la pantalla, sin procesos ni tablas.
+
+## A-126. Turnos, dirección por empresa, eventos y horarios de entrada y salida
+
+- Fecha: 01/01/2027 (hora de Argentina)
+- Mensajes del dueño (quien: dueño), como los copió el orquestador, cada uno literal.
+
+### 1. Turnos, antes de migrar
+
+```text
+«Bueno dale todo manda todo a hacer turnos también»
+«Antes de migrar»
+```
+
+### 2. Lo pendiente de turnos, aunque reabra el ensayo
+
+```text
+«Ya se que se reabre el ensayo, pero todo eso que quedó pendiente. El profesional, barbero todo lo quiero YA»
+```
+
+### 3. Dirección para los distintos rubros
+
+```text
+«Perfil por empresa»
+```
+
+- Contexto según el orquestador (no son palabras del dueño): Contesta la pregunta: misma dirección para todos con perfil por empresa, o dirección propia por rubro.
+
+### 4. Mínimo de comensales de un evento
+
+```text
+«La sesion de referencias. , ¿se cobra igual el mínimo o lo que realmente fue con un aviso? Que se permita al cerrar, no? Eso es de negoció no nos metemos ahí»
+«Tu propuesta, con la ventana»
+```
+
+- Contexto según el orquestador (no son palabras del dueño): La propuesta que el segundo mensaje acepta: al cerrar, una ventana con el mayor entre el mínimo y lo real propuesto; quien cierra lo confirma o lo baja; se cobra con el cargo manual que ya existe.
+
+### 5. Turnos como módulo
+
+```text
+«Y si si turnos tiene q ser modulo por separado esta bien»
+```
+
+### 6. Entrada antes y salida después de hora
+
+```text
+«No. Porque el importe no debería de ser manual, o sí podría dejar sobreescribir como se hace siempre y venir del catálogo de producto, ¿no? Sin embargo, nosotras habíamos charlado más cosas y como que lo mío era más fino, eso de tener el horario de check-in y check-out y que las reservas se tomen en base a esos datos, conocer cuándo ingresó antes, cuándo ingresó después, la franja de tiempo de limpieza y demás.»
+«Sí, eso mismo / Por eso es franjas de horas. Horario de check-in y checkout. También hablamos de franjas de mantenimiento. Buscalo y que te ayude referencias debe tener menos contexto que vos»
+```
+
+### 7. Permiso de cambiar el importe al cerrar el evento
+
+```text
+«Sí sigue así si estas de acuerdo con referencias...»
+```
+
+- Contexto según el orquestador (no son palabras del dueño): El orquestador también lo citó sin el «Sí» inicial: «Sigue así si estas de acuerdo con referencias...».
+
+- Las frases del punto 1 ya están citadas en DEC-RES-191.
+- Estas respuestas no autorizan migrar ni desplegar.
+- Origen: el dueño respondió en el chat del orquestador, que lo transmitió.
