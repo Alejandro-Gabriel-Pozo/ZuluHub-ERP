@@ -56,9 +56,7 @@ export function crearRepositorioDeAbonos(db: Kysely<AbonosDb>): RepositorioDeAbo
       ])
       .where("empresa_id", "=", empresa)
       .where("id", "=", id);
-  const leer = async (
-    fila: Awaited<ReturnType<ReturnType<typeof consulta>["executeTakeFirst"]>>,
-  ) =>
+  const leer = (fila: Awaited<ReturnType<ReturnType<typeof consulta>["executeTakeFirst"]>>) =>
     fila === undefined
       ? null
       : {
