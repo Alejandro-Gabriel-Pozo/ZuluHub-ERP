@@ -17,6 +17,12 @@ import {
 } from "../../src/adaptadores/postgres/transacciones";
 import { CATALOGO_DE_MODULOS } from "../../src/capacidades/modulos/catalogo";
 import { PERMISOS_DE_EMPRESA, type ReglasDeEmpresa } from "../../src/capacidades/permisos/empresa";
+import { armarDeudaDeLasVentasVinculadas } from "../../src/composicion/deuda-de-las-ventas-vinculadas";
+import {
+  crearRepositorioDeDocumentos,
+  crearRepositorioDeTickets,
+  type VentasDb,
+} from "../../src/modulos/ventas/publico";
 import { armarCuentaDelComprobante } from "../../src/composicion/cuenta-del-comprobante-cargado";
 import { armarTxDeSaldos } from "../../src/composicion/libro-de-saldos";
 import { crearRepositoriosDeCuentaCorriente } from "../../src/modulos/cuenta_corriente/publico";
@@ -97,13 +103,24 @@ export function crearEntornoDeVentaSinEmision(
       },
       REGLAS_DE_VENTA_SIN_EMISION,
     );
+    const repositorios = crearRepositoriosDeVentaSinEmision(db);
+    // La deuda de las ventas cuyo cobro se vincula, con las mismas piezas que arma la composición.
+    const deudaDeLasVentas = armarDeudaDeLasVentasVinculadas({
+      ...repositorios,
+      ...crearRepositoriosDeCuentaCorriente(db),
+      ...armarTxDeSaldos(db),
+      documentos: crearRepositorioDeDocumentos(db.withTables<VentasDb>()),
+      tickets: crearRepositorioDeTickets(db.withTables<VentasDb>()),
+      auditoria,
+    });
     return ajustar({
       cuentaDelComprobante,
+      deudaDeLasVentas,
       db,
       tenants: crearRepositorioDeTenants(db.withTables<TenantsDb>()),
       empresas: crearRepositorioDeEmpresas(db.withTables<EmpresasDb>()),
       sucursales: crearRepositorioDeSucursales(db.withTables<EmpresasDb>()),
-      ...crearRepositoriosDeVentaSinEmision(db),
+      ...repositorios,
       ...armarPiezasDeFiscalParaVentaSinEmision(db),
       auditoria,
       autorizacion,

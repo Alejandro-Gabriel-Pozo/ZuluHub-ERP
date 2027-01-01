@@ -240,9 +240,14 @@ export function crearManejadorDeAplicarNotaDeCredito(conexiones: Conexiones): Ma
           // 1) El ticket primero (el orden de bloqueo de devolver); recién después se lee lo acreditado y lo devuelto.
           await tx.documentos.bloquearTicket(empresaDelTrabajo, documento.ticketId);
           const documentos = await tx.documentos.delTicket(empresaDelTrabajo, documento.ticketId);
-          // Ya se facturó de nuevo el ticket: esta nota solo corrige su factura, no la deuda de la nueva.
+          // Ya se facturó de nuevo el ticket: esta nota solo corrige su factura, no la deuda.
           facturaReemplazada = documentos.some(
             (d) => d.comprobanteId === actual.asociadoId && !d.vigente,
+          );
+          // O ya figura en una factura cargada a mano: tampoco toca la deuda.
+          facturaReemplazada ||= await tx.cobrosEnFacturaCargada.tieneCobroVinculado(
+            empresaDelTrabajo,
+            documento.ticketId,
           );
           acreditadoFirme = (
             await facturacionDeComprobantes(
