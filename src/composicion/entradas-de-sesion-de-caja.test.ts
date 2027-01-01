@@ -4,7 +4,9 @@ import {
   entradaDeAjusteDeCaja,
   entradaDeAnulacionDeMovimiento,
   entradaDeApertura,
+  entradaDeCancelacionDeCierre,
   entradaDeCierreDeCaja,
+  entradaDeDeclaracionDeConteo,
   entradaDeMovimientoDeCaja,
   entradaDeSalidaDeDinero,
   entradaDeSesionDeCaja,
@@ -238,5 +240,134 @@ describe("la salida de dinero completa", () => {
     expect(v.tercero).toBeNull();
     expect(v.referencia).toBeUndefined();
     rechaza(entradaDeSalidaDeDinero, BASE, [{ importe: "-10" }, { cajaId: undefined }]);
+  });
+});
+
+describe("cancelar el cierre y confirmar el conteo", () => {
+  const billete = { denominacion: 1000, cantidad: 2 };
+  const otro = { medioDePagoId: ID, cuentaDeCobroId: ID, contado: "1500.50" };
+  const contado = { conteo: { billetes: [billete], monedas: "" }, otros: [otro] };
+  const declaracion = {
+    sesionId: ID,
+    intento: CLAVE,
+    declaracionesVistas: 1,
+    conteo: { billetes: [billete], monedas: "35.50" },
+    otros: [otro],
+  };
+  const mal = (campo: string) => ({
+    ok: false,
+    error: { codigo: "FISCAL_DATOS_INVALIDOS", campo },
+  });
+
+  it("cancelar lleva la sesión y, si había algo escrito, lo contado; nada más", () => {
+    expect(valor(entradaDeCancelacionDeCierre({ sesionId: ID, empresaId: "otra" }))).toStrictEqual({
+      sesionId: ID,
+    });
+  });
+
+  it("lo contado al cancelar sale con las monedas en blanco como cero y sin «conforme»", () => {
+    expect(
+      valor(
+        entradaDeCancelacionDeCierre({
+          sesionId: ID,
+          contado: { ...contado, conformeGeneral: true, observacion: "x" },
+        }),
+      ),
+    ).toStrictEqual({
+      sesionId: ID,
+      contado: { conteo: { billetes: [billete], monedas: "0.00" }, otros: [otro] },
+    });
+    expect(
+      valor(entradaDeCancelacionDeCierre({ sesionId: ID, contado: { conteo: null, otros: [] } })),
+    ).toStrictEqual({ sesionId: ID, contado: { conteo: null, otros: [] } });
+  });
+
+  it("rechaza una cancelación sin sesión o con lo contado mal formado", () => {
+    expect(entradaDeCancelacionDeCierre({})).toStrictEqual(mal("sesionId"));
+    expect(entradaDeCancelacionDeCierre({ sesionId: ID, contado: { otros: [] } })).toStrictEqual(
+      mal("contado.conteo"),
+    );
+    expect(entradaDeCancelacionDeCierre({ sesionId: ID, contado: { conteo: null } })).toStrictEqual(
+      mal("contado.otros"),
+    );
+  });
+
+  it("confirmar el conteo sale en pesos, con la clave y cuántos había, y sin nada más", () => {
+    expect(
+      valor(
+        entradaDeDeclaracionDeConteo({
+          ...declaracion,
+          conformeGeneral: true,
+          observacion: "x",
+          empresaId: "otra",
+        }),
+      ),
+    ).toStrictEqual({
+      sesionId: ID,
+      intento: CLAVE,
+      declaracionesVistas: 1,
+      conteo: { billetes: [billete], monedas: pesos("35.50") },
+      otros: [{ medioDePagoId: ID, cuentaDeCobroId: ID, contado: pesos("1500.50") }],
+    });
+    expect(
+      valor(entradaDeDeclaracionDeConteo({ ...declaracion, conteo: null, otros: [] })),
+    ).toStrictEqual({
+      sesionId: ID,
+      intento: CLAVE,
+      declaracionesVistas: 1,
+      conteo: null,
+      otros: [],
+    });
+  });
+
+  it.each([
+    ["sesionId", { sesionId: undefined }],
+    ["sesionId", { sesionId: "no-es-un-id" }],
+    ["intento", { intento: undefined }],
+    ["intento", { intento: "corta" }],
+    ["declaracionesVistas", { declaracionesVistas: undefined }],
+    ["declaracionesVistas", { declaracionesVistas: -1 }],
+    ["conteo", { conteo: undefined }],
+    ["conteo.billetes", { conteo: { monedas: "" } }],
+    ["conteo.monedas", { conteo: { billetes: [] } }],
+    ["conteo.billetes.denominacion", { conteo: { billetes: [{ cantidad: 1 }], monedas: "" } }],
+    ["conteo.billetes.cantidad", { conteo: { billetes: [{ denominacion: 100 }], monedas: "" } }],
+    ["otros", { otros: undefined }],
+    ["otros.medioDePagoId", { otros: [{ ...otro, medioDePagoId: "x" }] }],
+    ["otros.cuentaDeCobroId", { otros: [{ ...otro, cuentaDeCobroId: undefined }] }],
+    ["otros.contado", { otros: [{ ...otro, contado: "1,5" }] }],
+  ])("rechaza el pedido mal formado en «%s»", (campo, cambio) => {
+    expect(entradaDeDeclaracionDeConteo({ ...declaracion, ...cambio })).toStrictEqual(mal(campo));
+  });
+
+  it("acota los billetes y las líneas que acepta", () => {
+    const billetes = (cuantos: number) => ({
+      ...declaracion,
+      conteo: { billetes: Array.from({ length: cuantos }, () => billete), monedas: "" },
+    });
+    const lineas = (cuantas: number) => ({
+      ...declaracion,
+      otros: Array.from({ length: cuantas }, () => otro),
+    });
+    expect(entradaDeDeclaracionDeConteo(billetes(DENOMINACIONES_DE_BILLETES.length)).ok).toBe(true);
+    expect(
+      entradaDeDeclaracionDeConteo(billetes(DENOMINACIONES_DE_BILLETES.length + 1)),
+    ).toStrictEqual(mal("conteo.billetes"));
+    expect(entradaDeDeclaracionDeConteo(lineas(100)).ok).toBe(true);
+    expect(entradaDeDeclaracionDeConteo(lineas(101))).toStrictEqual(mal("otros"));
+  });
+
+  it("el cierre exige cada campo, y lo dice", () => {
+    const cierre = {
+      sesionId: ID,
+      conteo: null,
+      otros: [],
+      conformeGeneral: false,
+      observacion: null,
+    };
+    expect(entradaDeCierreDeCaja(cierre).ok).toBe(true);
+    for (const campo of ["sesionId", "conteo", "otros", "conformeGeneral"]) {
+      expect(entradaDeCierreDeCaja({ ...cierre, [campo]: undefined })).toStrictEqual(mal(campo));
+    }
   });
 });
