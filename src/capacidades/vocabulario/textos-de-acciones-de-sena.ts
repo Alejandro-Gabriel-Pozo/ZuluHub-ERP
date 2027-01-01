@@ -1,10 +1,10 @@
 import { nombreDeAccionDeRol } from "./nombre-de-accion-de-rol";
 
-/** El nombre del permiso de deshacer una seña aplicada a una factura: texto SUPUESTO hasta la hoja del dueño (DEC-CCL-060). */
+/** El nombre del permiso de deshacer una seña aplicada a una factura: texto SUPUESTO hasta la hoja del dueño (DEC-CCL-061). */
 export const TEXTOS_DE_ACCIONES_DE_SENA = {
   "roles.accion.cuenta_corriente.deshacer_sena_aplicada": nombreDeAccionDeRol(
     "Deshacer una seña aplicada",
     undefined,
-    { decision: "DEC-CCL-060" },
+    { decision: "DEC-CCL-061" },
   ),
 } as const;

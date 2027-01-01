@@ -530,7 +530,7 @@ describe("el catálogo comercial de módulos", () => {
     // Las 2 de consumos: cargar consumos a la habitación y volver a permitirlos (DEC-RES-101 y 110). Y 1 del cobro de la seña de una estadía (DEC-RES-129).
     // Y 4 de presupuestos (P2) 1 del precio de sus renglones (DEC-VEN-124) 1 de su plantilla (DEC-VEN-126) 1 de firmarlo (DEC-VEN-127) y 1 de cambiar el CBU y el alias (DEC-VEN-135).
     // Y 3 sobre lo que hizo otra persona en la caja (DEC-CAJ-173) y 1 de anular un consumo de habitación (DEC-AUD-014). Y 2 de cortesías de ventas (DEC-VEN-194) y 1 de encender el cobro de señas (DEC-RES-155).
-    // Y 1 de ver «Para revisar» (DEC-AUD-020) y 1 de deshacer una seña aplicada (DEC-CCL-060).
+    // Y 1 de ver «Para revisar» (DEC-AUD-020) y 1 de deshacer una seña aplicada (DEC-CCL-061).
     expect(todas).toHaveLength(
       32 +
         11 +

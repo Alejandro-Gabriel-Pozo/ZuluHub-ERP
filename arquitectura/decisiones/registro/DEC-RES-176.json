@@ -1,0 +1,10 @@
+{
+  "id": "DEC-RES-176",
+  "fecha": "2026-12-31",
+  "quien": "padre",
+  "tipo": "CLIENTE",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Aviso al rechazar la entrada o la mudanza: «La habitación está bloqueada. Cambiá de habitación, o pedile a un gerente que levante el bloqueo.»",
+  "que_cambia": "Un texto nuevo en Reservas (reservas.error.entrada_habitacion_bloqueada). SUPUESTO de la sesión: se cambia sin tocar la base.",
+  "donde": "src/capacidades/vocabulario/textos-de-bloqueo-con-reservas.ts; sesión de Mantenimiento sobre DEC-RES-175."
+}

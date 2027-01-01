@@ -2,6 +2,7 @@ import { sql, type Kysely } from "kysely";
 import type { EmpresaId, PersonaId } from "../../../primitivas/identificadores/marca";
 import { esUuid, ticketId, type EjemplarId, type TicketId } from "../dominio/identificadores";
 import type { VentasDb } from "./esquema";
+import { documentosQueCuentan } from "../dominio/documentos-que-cuentan";
 
 export type AltaDeCobranza = Readonly<{
   id: string;
@@ -133,12 +134,12 @@ export function crearRepositorioDeCobranzas(db: Kysely<VentasDb>): RepositorioDe
 
     async comprobantesDeLaCobranza(empresa, cobranza) {
       if (!esUuid(cobranza)) return [];
-      const filas = await sql<{ comprobante_id: string }>`
-        select d.comprobante_id from documento_de_ticket d
+      const filas = await sql<{ comprobante_id: string; vigente: boolean }>`
+        select d.comprobante_id, d.vigente from documento_de_ticket d
           join cobranza_de_ticket c on c.empresa_id = d.empresa_id and c.ticket_id = d.ticket_id
          where c.empresa_id = ${empresa} and c.id = ${cobranza}
          order by d.intento`.execute(db);
-      return filas.rows.map((f) => f.comprobante_id);
+      return documentosQueCuentan(filas.rows).map((f) => f.comprobante_id);
     },
 
     async ticketAnuladoDeLaCobranza(empresa, cobranza) {

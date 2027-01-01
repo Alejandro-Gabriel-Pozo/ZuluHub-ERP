@@ -17,6 +17,7 @@ import { DIGITOS, FECHA } from "./entradas-de-reservas";
 type Pedido<T> = Resultado<T, "PEDIDO_INVALIDO">;
 
 const FORMA_DE_UNA_ESTADIA = z.object({ estadiaId: identificador });
+const FORMA_DE_SALIDA = z.object({ estadiaId: identificador, saldoVisto: texto.optional() });
 const FORMA_DE_VINCULAR = z.object({ reservaId: identificador, parteId: identificador });
 const FORMA_DE_CANCELAR = z.object({ estadiaId: identificador, motivo: texto });
 
@@ -136,6 +137,15 @@ export function leerElPedidoDeVincularLaReserva(crudo: unknown): Pedido<PedidoDe
 export function leerElPedidoDeUnaEstadia(crudo: unknown): Pedido<PedidoDeUnaEstadia> {
   const forma = leer(FORMA_DE_UNA_ESTADIA, crudo);
   return forma.ok ? ok({ estadiaId: forma.valor.estadiaId }) : err("PEDIDO_INVALIDO");
+}
+
+export function leerElPedidoDeRegistrarSalida(
+  crudo: unknown,
+): Pedido<Readonly<{ estadiaId: string; saldoVisto: string | undefined }>> {
+  const r = leer(FORMA_DE_SALIDA, crudo);
+  return r.ok
+    ? ok({ estadiaId: r.valor.estadiaId, saldoVisto: r.valor.saldoVisto })
+    : err("PEDIDO_INVALIDO");
 }
 
 export function leerElPedidoDeCancelarUnaEstadia(

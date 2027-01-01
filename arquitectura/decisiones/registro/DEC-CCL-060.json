@@ -2,9 +2,9 @@
   "id": "DEC-CCL-060",
   "fecha": "2026-12-31",
   "quien": "padre",
-  "tipo": "PERMISOS",
+  "tipo": "DINERO",
   "estado": "PENDIENTE_DE_OK",
-  "decision": "Deshacer lo que una seña cubrió de una factura en cuenta es un permiso propio, de fábrica solo del gerente y delegable; pide motivo y no se ofrece si la factura tiene nota de crédito.",
-  "que_cambia": "Si se corrige: dárselo también al administrador, o a nadie hasta que se lo den.",
-  "donde": "src/modulos/cuenta_corriente/casos-de-uso/deshacer-sena-aplicada.ts. Dueño 31/12/2026 (vía coordinación): «Si, no? Es decisión del negocio no nuestra: ¿se puede deshacer el descuento?»."
+  "decision": "Al refacturar un ticket a cuenta se vuelve a cargar la deuda y lo cobrado se aplica a la factura nueva. La caja devuelve según las notas de la factura vigente.",
+  "que_cambia": "SUPUESTOS para la hoja: la nota no perdona la venta; sigue sin facturarse la saldada solo con nota si la opción está apagada; el saldo a favor de la nota ya usado en otra venta se vuelve a deber allí; la deuda conserva la fecha de la venta, sin pasar otra vez por el límite; sin retroactivo.",
+  "donde": "src/modulos/cuenta_corriente/casos-de-uso/reabrir-deuda-del-ticket.ts; src/composicion/facturacion-de-la-cobranza.ts; plan aprobado por el orquestador el 31/12/2026"
 }

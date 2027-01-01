@@ -5,7 +5,6 @@ import {
   cancelarLaHabitacion,
   marcarQueNoSePresento,
   registrarLaEntrada,
-  registrarLaSalida,
   noPermitirLosConsumos,
   volverAPermitirLosConsumos,
   verLaReserva,
@@ -60,18 +59,11 @@ export async function cargarLaReserva(
 }
 
 /** Las pantallas que muestran el estado de una estadía: la reserva y el Calendario. */
-const POR_UNA_ESTADIA = [RUTA_DE_RESERVA, RUTA_DE_CALENDARIO] as const;
+export const POR_UNA_ESTADIA = [RUTA_DE_RESERVA, RUTA_DE_CALENDARIO] as const;
 
 export function registrarLaEntradaDeLaEstadia(estadiaId: string): Promise<ResultadoDeAccion> {
   return enLaSucursal(
     (contexto, sucursalId) => registrarLaEntrada(dependencias, contexto, sucursalId, { estadiaId }),
-    POR_UNA_ESTADIA,
-  );
-}
-
-export function registrarLaSalidaDeLaEstadia(estadiaId: string): Promise<ResultadoDeAccion> {
-  return enLaSucursal(
-    (contexto, sucursalId) => registrarLaSalida(dependencias, contexto, sucursalId, { estadiaId }),
     POR_UNA_ESTADIA,
   );
 }

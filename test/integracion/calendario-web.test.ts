@@ -377,6 +377,9 @@ describe.skipIf(base === null)("calendario de la web", () => {
         habitacionId: h4,
         desde: mas(lun, 2),
         hasta: mas(lun, 4),
+        horaDesde: null,
+        horaHasta: null,
+        sinFin: false,
         motivo: "Pintura",
       },
     ]);

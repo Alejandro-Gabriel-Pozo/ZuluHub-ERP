@@ -109,11 +109,17 @@ describe.skipIf(base === null)("migración 0365: de «carta» a «vidriera»", (
   const revertir = async () => {
     await dueno.query(await readFile(join(CARPETA_DE_MIGRACIONES, REVERSION), "utf8"));
   };
-  const migrar = async () => aplicarMigraciones(aparte.url, CARPETA_DE_MIGRACIONES);
+  /** Las migraciones hasta 0365 inclusive: las posteriores no son de esta prueba y, ya aplicadas, no dejarían volver a aplicar 0365. */
+  let carpetaHasta: string;
+  const migrar = async () => aplicarMigraciones(aparte.url, carpetaHasta);
 
   beforeAll(async () => {
     aparte = await baseVacia(base as BaseDePruebas);
-    await aplicarMigraciones(aparte.url, CARPETA_DE_MIGRACIONES);
+    carpetaHasta = await mkdtemp(join(tmpdir(), "pedernal-mig-hasta-0365-"));
+    for (const archivo of await readdir(CARPETA_DE_MIGRACIONES))
+      if (/^\d{4}_.*\.sql$/.test(archivo) ? archivo <= NOMBRE : archivo.endsWith(".json"))
+        await copyFile(join(CARPETA_DE_MIGRACIONES, archivo), join(carpetaHasta, archivo));
+    await aplicarMigraciones(aparte.url, carpetaHasta);
     dueno = new pg.Client({ connectionString: aparte.url });
     await dueno.connect();
     // Una fila en cada tabla y columna que cambia de nombre, con SQL directo y sin disparadores ni claves foráneas: acá interesa que el valor viaje, no cómo se creó.
@@ -186,6 +192,7 @@ describe.skipIf(base === null)("migración 0365: de «carta» a «vidriera»", (
     await aparte?.destruir();
     await sinMigrar?.destruir();
     if (carpetaPrevia !== undefined) await rm(carpetaPrevia, { recursive: true, force: true });
+    if (carpetaHasta !== undefined) await rm(carpetaHasta, { recursive: true, force: true });
   });
 
   it("ida y vuelta: ningún valor cambia, la reversión deja el esquema de antes y se puede volver a aplicar", async () => {
