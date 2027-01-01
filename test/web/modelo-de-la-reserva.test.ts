@@ -88,6 +88,47 @@ const botonesDe = (ofertas: Partial<OfertasDeLaPantalla>, id: string) =>
     ?.botones.map((b) => b.accion);
 
 describe("armarLaReserva", () => {
+  describe("entrada anticipada y salida tarde: avisa en la ventana de su acción y no cambia botones", () => {
+    const tarjeta = (
+      h: Partial<DatosDeLaReserva["habitaciones"][number]>,
+      motivoDeReprogramar: string | null = null,
+    ) =>
+      armarLaReserva({ ...DATOS, habitaciones: [habitacion(h)] }, TODAS, {
+        productos: null,
+        clientes: null,
+        motivoDeReprogramar,
+      }).habitaciones.tarjetas[0];
+    const avisos = (t: ReturnType<typeof tarjeta>, accion: string) =>
+      t?.botones.find((b) => b.accion === accion)?.avisos ?? [];
+
+    it("la anticipada va en la entrada y la tarde en la salida, con la fecha si era otro día", () => {
+      const anticipada = { tipo: "ENTRADA_ANTICIPADA", hora: "14:00", dia: null } as const;
+      expect(avisos(tarjeta({ horario: anticipada }), "entrada")).toEqual([
+        "Entrada anticipada: la habitación se entrega a las 14:00.",
+      ]);
+      const tarde = (dia: string | null) =>
+        tarjeta({ estado: "EN_CASA", horario: { tipo: "SALIDA_TARDE", hora: "10:00", dia } });
+      expect(avisos(tarde(null), "salida")).toEqual(["Salida tarde: la salida era a las 10:00."]);
+      expect(avisos(tarde("2026-12-12"), "salida")).toEqual([
+        "Salida tarde: la salida era el 12/12/2026 a las 10:00.",
+      ]);
+      expect(tarde(null)?.botones.map((b) => b.accion)).toEqual(
+        tarjeta({ estado: "EN_CASA" })?.botones.map((b) => b.accion),
+      );
+    });
+
+    it("antes de su fecha la ventana dice primero que no es el día y después, a quien no puede, a quién pedirlo", () => {
+      const motivo = "Pedíselo a alguien con el permiso «Reprogramar».";
+      const frase = "Todavía no es el día de entrada: primero cambiá la fecha con «Reprogramar».";
+      const enCurso = (entrada: string, m: string | null) =>
+        tarjeta({ entrada }, m)?.botones.find((b) => b.accion === "entrada")?.avisosEnCurso ?? [];
+      const rechazo = "RESERVAS_ENTRADA_ANTES_DE_FECHA";
+      expect(enCurso("2026-12-14", motivo)).toEqual([{ frase, resto: motivo, rechazo }]);
+      expect(enCurso("2026-12-14", null)).toEqual([{ frase, resto: "", rechazo }]);
+      expect(enCurso("2026-12-13", motivo)).toEqual([]);
+    });
+  });
+
   it("el aviso del documento sale junto a «Ver cuenta» solo en la habitación que lo trae y solo a quien ve cuentas (DEC-RES-118)", () => {
     const datos = {
       ...DATOS,
