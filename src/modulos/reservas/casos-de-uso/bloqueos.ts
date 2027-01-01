@@ -5,9 +5,9 @@ import { motivoDeBloqueoDesdeTexto } from "../../../primitivas/texto/motivo-de-b
 import type { FechaCivil } from "../../../primitivas/tiempo/fecha-civil";
 import type { ErrorDePersistencia } from "../../../puertos/transacciones";
 import {
-  levantadoDesdeDe,
+  desdeCuandoSeLevanta,
+  horarioDelBloqueo,
   marcarNoches,
-  nochesDelBloqueo,
   nochesEfectivas,
   type TramoDeNoches,
 } from "../dominio/bloqueos";
@@ -27,8 +27,13 @@ export type EntradaDeCrearBloqueo = Readonly<{
   habitacionId: string;
   /** La primera noche bloqueada (`AAAA-MM-DD`). */
   desde: string;
-  /** El primer día libre otra vez (`AAAA-MM-DD`): la noche de ese día NO se bloquea. */
-  hasta: string;
+  /** El primer día libre otra vez (`AAAA-MM-DD`): la noche de ese día NO se bloquea. Con hora, el día en que termina. Sin fin no se manda. */
+  hasta?: string | undefined;
+  /** `HH:MM` de Argentina. Van las dos, o ninguna; sin fin, la de inicio es opcional. */
+  horaDesde?: string | undefined;
+  horaHasta?: string | undefined;
+  /** Bloqueada hasta que alguien la levante. */
+  sinFin?: boolean | undefined;
   motivo: string;
   /**
    * Las reservas que la persona vio en esas noches y sobre las que bloquea igual. Sin esto, con reservas es `RECURSO_OCUPADO`; si hay alguna que no vio (entró mientras tanto),
@@ -45,6 +50,9 @@ function mismoPedido(
     habitacionId: string;
     desde: string;
     hasta: string;
+    horaDesde: string | null;
+    horaHasta: string | null;
+    sinFin: boolean;
     motivo: string;
   }>,
 ): boolean {
@@ -52,6 +60,9 @@ function mismoPedido(
     existente.habitacionId === entrada.habitacionId &&
     existente.desde === entrada.desde &&
     existente.hasta === entrada.hasta &&
+    existente.horaDesde === entrada.horaDesde &&
+    existente.horaHasta === entrada.horaHasta &&
+    existente.sinFin === entrada.sinFin &&
     existente.motivo === entrada.motivo
   );
 }
@@ -77,12 +88,15 @@ export function armarCrearBloqueo(dependencias: DependenciasDeReservas) {
     if (!motivo.ok) return err("MOTIVO_INVALIDO");
     const hoy = hoyDelPedido(contexto);
     if (!hoy.ok) return hoy;
-    const noches = nochesDelBloqueo(entrada.desde, entrada.hasta, hoy.valor);
-    if (!noches.ok) return noches;
+    const horario = horarioDelBloqueo(entrada, hoy.valor, contexto.ahora);
+    if (!horario.ok) return horario;
     const pedido = {
       habitacionId: entrada.habitacionId,
-      desde: noches.valor.desde,
-      hasta: noches.valor.hasta,
+      desde: horario.valor.desde,
+      hasta: horario.valor.hasta,
+      horaDesde: horario.valor.horaDesde,
+      horaHasta: horario.valor.horaHasta,
+      sinFin: horario.valor.sinFin,
       motivo: motivo.valor,
     };
     return traducirErrores(
@@ -91,12 +105,16 @@ export function armarCrearBloqueo(dependencias: DependenciasDeReservas) {
         async (tx): Promise<R<SalidaDeCrearBloqueo>> => {
           const previo = await prepararCaso(tx, contexto, dependencias.reglas, "bloqueos.crear");
           if (!previo.ok) return previo;
-          const enEsasNoches = await tx.estadias.abiertasConNochesEn(
-            empresaId,
-            pedido.habitacionId,
-            pedido.desde,
-            pedido.hasta,
-          );
+          // Uno de horas dentro del mismo día no saca ninguna noche: no toca reservas ni ocupación.
+          const sacaNoches = pedido.desde < pedido.hasta;
+          const enEsasNoches = sacaNoches
+            ? await tx.estadias.abiertasConNochesEn(
+                empresaId,
+                pedido.habitacionId,
+                pedido.desde,
+                pedido.hasta,
+              )
+            : [];
           // Con la estadía tomada se vuelve a mirar: cancelarla o mudarla a la vez pudo sacarla de estas noches.
           const afectadas = await conNochesEn(
             tx,
@@ -136,6 +154,9 @@ export function armarCrearBloqueo(dependencias: DependenciasDeReservas) {
             habitacionId: pedido.habitacionId,
             desde: pedido.desde,
             hasta: pedido.hasta,
+            horaDesde: pedido.horaDesde,
+            horaHasta: pedido.horaHasta,
+            sinFin: pedido.sinFin,
             motivo: pedido.motivo,
             creadoPor: previo.valor.persona,
             dadoDeAltaEn: contexto.ahora,
@@ -157,14 +178,16 @@ export function armarCrearBloqueo(dependencias: DependenciasDeReservas) {
             });
           }
           // Si la habitación ya está ocupada esas noches, la base rechaza acá (exclusión) y no queda nada a medias: la transacción se revierte entera.
-          await tx.bloqueos.ocupar(empresaId, {
-            sucursalId: creado.sucursalId,
-            habitacionId: creado.habitacionId,
-            bloqueoId: creado.id,
-            desde: creado.desde,
-            hasta: creado.hasta,
-            creadaEn: contexto.ahora,
-          });
+          if (sacaNoches) {
+            await tx.bloqueos.ocupar(empresaId, {
+              sucursalId: creado.sucursalId,
+              habitacionId: creado.habitacionId,
+              bloqueoId: creado.id,
+              desde: creado.desde,
+              hasta: creado.hasta,
+              creadaEn: contexto.ahora,
+            });
+          }
           await dejarConstancia(tx, contexto, previo.valor.persona, {
             accion: "BLOQUEO_CREADO",
             entidad: "bloqueo",
@@ -174,6 +197,9 @@ export function armarCrearBloqueo(dependencias: DependenciasDeReservas) {
               habitacionId: creado.habitacionId,
               desde: creado.desde,
               hasta: creado.hasta,
+              ...(creado.horaDesde === null ? {} : { horaDesde: creado.horaDesde }),
+              ...(creado.horaHasta === null ? {} : { horaHasta: creado.horaHasta }),
+              ...(creado.sinFin ? { sinFin: true } : {}),
               motivo: creado.motivo,
             },
           });
@@ -182,6 +208,7 @@ export function armarCrearBloqueo(dependencias: DependenciasDeReservas) {
       ),
       [
         "RECURSO_OCUPADO",
+        "HORA_INVALIDA",
         "HABITACION_NO_ENCONTRADA",
         "MOTIVO_INVALIDO",
         "RANGO_DE_NOCHES_INVALIDO",
@@ -289,11 +316,7 @@ export function armarLevantarBloqueo(dependencias: DependenciasDeReservas) {
           if (!actual.ok) return actual;
           const b = actual.valor;
           if (b.levantadoDesde !== null) return ok({ bloqueo: b, yaEstaba: true });
-          const desdeCuando = levantadoDesdeDe(
-            hoy.valor,
-            b.desde as FechaCivil,
-            b.hasta as FechaCivil,
-          );
+          const desdeCuando = desdeCuandoSeLevanta(b, hoy.valor, contexto.ahora);
           if (desdeCuando === null) return err("BLOQUEO_TERMINADO");
           const levantado = await tx.bloqueos.levantar(contexto.empresaId, b.id, {
             desde: desdeCuando,

@@ -281,6 +281,7 @@ describe.skipIf(base === null)("migraciones", () => {
         "0362_claves_de_interruptor_de_caja_y_facturacion.sql",
         "0364_renombrar_estadia_a_reserva.sql",
         "0365_renombrar_carta_a_vidriera.sql",
+        "0367_bloqueo_con_hora_y_sin_fin.sql",
       ]);
       const segunda = await aplicarMigraciones(aparte.base.dueno, CARPETA_REAL);
       expect(segunda).toEqual({
@@ -543,6 +544,7 @@ describe.skipIf(base === null)("migraciones", () => {
           "0362_claves_de_interruptor_de_caja_y_facturacion.sql",
           "0364_renombrar_estadia_a_reserva.sql",
           "0365_renombrar_carta_a_vidriera.sql",
+          "0367_bloqueo_con_hora_y_sin_fin.sql",
         ],
       });
     } finally {
@@ -912,6 +914,7 @@ describe.skipIf(base === null)("migraciones", () => {
         "0362_claves_de_interruptor_de_caja_y_facturacion.sql",
         "0364_renombrar_estadia_a_reserva.sql",
         "0365_renombrar_carta_a_vidriera.sql",
+        "0367_bloqueo_con_hora_y_sin_fin.sql",
       ]);
     } finally {
       await aparte.destruir();

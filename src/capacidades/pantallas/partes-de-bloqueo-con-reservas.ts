@@ -29,4 +29,14 @@ export const TEXTOS_DE_LA_FICHA_DE_BLOQUEO_CON_RESERVAS = {
     usos: ["error del servidor (entró una reserva mientras la ventana estaba abierta)"],
     fuente: DELEGADO,
   },
+  "reservas.error.entrada_habitacion_bloqueada": {
+    usos: [
+      "error del servidor (registrar la entrada o mudar a una habitación bloqueada a esa hora)",
+    ],
+    fuente: {
+      decidio:
+        "el dueño, 31/12/2026, que una habitación bloqueada por horas o sin fin no se pueda ocupar (DEC-RES-175); la redacción es SUPUESTO",
+      donde: "arquitectura/decisiones/registro/DEC-RES-175.json del repositorio de código",
+    },
+  },
 } as const;

@@ -2593,3 +2593,16 @@ Lo que armaste si es mas seguro, lo tomo
 
 - Lectura de Padre (no son palabras del dueño): confirma la regla tal como está construida.
 - Origen: lo transmitió el orquestador a la sesión de Reservas.
+
+## A-125. Bloqueo de habitación por horas o sin fecha de fin
+
+- Fecha: 31/12/2026 (hora de Argentina)
+- Pregunta del orquestador (no son palabras del dueño): si un bloqueo de habitación puede tener hora o no tener fecha de fin, para arreglos y mantenimiento.
+- Respuesta del dueño (quien: dueño):
+
+```text
+Lo de la franja ya está decidido, se toma, porque nos sirve para eso. También el tema del mantenimiento. Por ejemplo, si tengo un arreglo que ya está diagnosticado que me toma 6 horas. Que el sistema, el mantenimiento, pueda bloquearlas durante 6 horas, que no se permita y después se habilite. Como que todas esas cosas salgan en automático. O si es un mantenimiento por varios días hasta que esté habilitada y demás, etcétera, etcétera.
+```
+
+- Lectura de Padre (no son palabras del dueño): se construye el bloqueo con hora y sin fin, con la migración que necesita (DEC-RES-175).
+- Origen: lo transmitió el orquestador a la sesión de Mantenimiento.
