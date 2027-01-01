@@ -103,7 +103,7 @@ export default async function PaginaDeDetalleDeComprobante({
       cubierta === null ? null : !cubierta.ok ? (
         <ErrorDelDetalle error={cubierta.error} />
       ) : cubierta.dato === null ? null : (
-        <BloqueDeCobertura cobertura={armarLaCobertura(cubierta.dato)} />
+        <BloqueDeCobertura cobertura={armarLaCobertura(cubierta.dato, id)} />
       );
     // La factura de una estadía lleva de vuelta a su reserva, a quien puede verla; «Volver» desde allá regresa acá.
     const reservaId =

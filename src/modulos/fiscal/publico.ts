@@ -20,4 +20,6 @@ export {
 /** El alcance por sucursal de UN comprobante y su número como se imprime: los usa la composición que muestra con qué se cubrió una factura a cuenta. */
 export { exigirComprobanteEnAlcance } from "./consultas/comprobante-en-alcance";
 export { numeroImpreso } from "./dominio/modelo-de-impresion";
+export type { TxParaElAlcanceDeUnComprobante } from "./consultas/comprobante-en-alcance";
+export type { RepositorioDeComprobantes } from "./persistencia/repositorio-de-comprobantes";
 export type { ErrorDeFacturaACuenta, ReglaDeFacturaACuenta } from "./casos-de-uso/factura-a-cuenta";

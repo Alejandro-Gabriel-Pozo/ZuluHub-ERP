@@ -10,6 +10,8 @@ import { textosDeCuentaCorriente } from "../../apps/web/ui/plantillas/cuenta-cor
 const pesos = (monto: string) => ({ moneda: "ARS", monto });
 type Movimiento = FichaDeCuentaParaLaPantalla["movimientos"][number];
 const movimiento = (tipo: Movimiento["tipo"]): Movimiento => ({
+  asientoId: "00000000-0000-7000-8000-000000000001",
+  referencias: null,
   fecha: "2026-12-01",
   tipo,
   vence: null,

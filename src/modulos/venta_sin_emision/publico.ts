@@ -103,3 +103,7 @@ export {
   type FacturaCargadaDeUnOrigen,
   type LecturaDeFacturasCargadas,
 } from "./persistencia/lectura-de-facturas-para-planilla";
+export {
+  crearLecturaDeNumerosDeComprobantesCargados,
+  type LecturaDeNumerosDeComprobantesCargados,
+} from "./persistencia/numeros-de-comprobantes";

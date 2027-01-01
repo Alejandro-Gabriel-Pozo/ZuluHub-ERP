@@ -186,6 +186,18 @@ export const TEXTOS_DE_CUENTA_CORRIENTE = {
     usos: [DE_LOS_TEXTOS],
     fuente: { decision: "DEC-CCL-027" },
   },
+  // En la ficha de la cuenta, lo que cubrió un cobro o un saldo a favor (SUPUESTO: DEC-CCL-061).
+  "cuenta_corriente.movimiento.cubre": {
+    porDefecto: "Cubre:",
+    usos: ["DE_FICHA"],
+    fuente: { decision: "DEC-CCL-061" },
+  },
+  "cuenta_corriente.movimiento.quedo_a_favor": {
+    porDefecto: "Quedó a favor {importe}",
+    marcadores: ["importe"],
+    usos: ["DE_FICHA"],
+    fuente: { decision: "DEC-CCL-061" },
+  },
   // Con qué se cubrió una factura a cuenta, en el detalle del comprobante (SUPUESTO: DEC-CCL-059).
   "cuenta_corriente.factura.titulo": {
     porDefecto: "Cuenta corriente",

@@ -1,9 +1,12 @@
+import type { ReferenciasDeUnMovimiento } from "../../../../../src/capacidades/experiencia/vista-de-referencias";
 import { texto } from "../../../../../src/capacidades/vocabulario/vocabulario";
 import {
   formatearFecha,
   formatearImporte,
   formatearNumeroDeDocumento,
 } from "../../patrones/formato-fiscal";
+import { anclaDelMovimiento } from "./ancla-del-movimiento";
+import { armarLasReferencias, type ReferenciasArmadas } from "./modelo-de-referencias";
 import {
   direccionDelListadoDeCuentas,
   rutaDeAnularLaCobranza,
@@ -49,6 +52,8 @@ export type FichaDeCuentaParaLaPantalla = Readonly<{
   saldo: Importe;
   disponible: Importe;
   movimientos: readonly Readonly<{
+    asientoId: string;
+    referencias: ReferenciasDeUnMovimiento | null;
     fecha: string;
     tipo:
       | "VENTA_A_CUENTA"
@@ -246,6 +251,9 @@ export type FichaArmada = Readonly<{
   }>;
   movimientos: readonly Readonly<{
     clave: string;
+    /** El `id` de la fila, al que llegan los enlaces desde una factura. */
+    ancla: string;
+    referencias: ReferenciasArmadas;
     fecha: string;
     movimiento: string;
     origen: string;
@@ -333,6 +341,8 @@ export function armarLaFichaDeLaCuenta(
     },
     movimientos: conElRenglonQueAnula(ficha.movimientos).map((m, i) => ({
       clave: `${i}-${m.fecha}`,
+      ancla: anclaDelMovimiento(m.asientoId),
+      referencias: armarLasReferencias(m.referencias),
       fecha: formatearFecha(m.fecha),
       movimiento: nombreDelMovimiento(m.tipo, m.medioDePago, m.mediosDePago),
       origen: origenDelMovimiento(m),

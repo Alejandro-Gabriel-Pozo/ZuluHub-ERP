@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CCL-061",
+  "fecha": "2026-12-31",
+  "quien": "padre",
+  "tipo": "CLIENTE",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "En la ficha de la cuenta cada cobro dice «Cubre:» con sus facturas y tickets y el importe, y «Quedó a favor $»; la referencia enlaza solo con el permiso del destino.",
+  "que_cambia": "SUPUESTOS para la hoja: los dos textos nuevos y que la referencia no nombra la empresa emisora (tipo, número e importe). Solo lectura.",
+  "donde": "src/capacidades/vocabulario/catalogo-cuenta_corriente.ts; plan aprobado por Diseño"
+}
