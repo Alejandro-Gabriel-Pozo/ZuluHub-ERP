@@ -42,7 +42,7 @@ export const TEXTOS_DE_BLOQUEO_POR_HORAS = {
   "reservas.reserva.bloqueo_terminado": {
     porDefecto: "El bloqueo terminó el {fecha} a las {hora}: {motivo}.",
     marcadores: ["fecha", "hora", "motivo"],
-    largoMaximo: 300,
+    largoMaximo: 200,
     usos: ["DE_FICHA"],
     fuente: DE_AVISO_AL_ENTRAR,
   },
@@ -55,7 +55,7 @@ export const TEXTOS_DE_BLOQUEO_POR_HORAS = {
   "reservas.reserva.aviso_de_bloqueo_sin_fin": {
     porDefecto: "La habitación está bloqueada desde el {desde}, sin fecha de fin: {motivo}.",
     marcadores: ["desde", "motivo"],
-    largoMaximo: 300,
+    largoMaximo: 200,
     usos: ["DE_FICHA"],
     fuente: DE_AVISO_AL_ENTRAR,
   },

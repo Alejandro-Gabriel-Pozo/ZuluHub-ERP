@@ -707,6 +707,91 @@
       "decision": "DEC-RES-176"
     }
   },
+  "reservas.bloqueos.hora": {
+    "porDefecto": "Hora",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-179"
+    }
+  },
+  "reservas.bloqueos.faltan_horas": {
+    "porDefecto": "Cargá las dos horas, o ninguna.",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-179"
+    }
+  },
+  "reservas.bloqueos.fin_antes": {
+    "porDefecto": "El fin tiene que ser posterior al inicio.",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-179"
+    }
+  },
+  "reservas.bloqueos.afectada_en_horas": {
+    "porDefecto": "Hay 1 reserva en esas horas.",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-179"
+    }
+  },
+  "reservas.bloqueos.afectadas_en_horas": {
+    "porDefecto": "Hay {n} reservas en esas horas.",
+    "marcadores": ["n"],
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-179"
+    }
+  },
+  "reservas.error.bloqueo_horario_terminado": {
+    "porDefecto": "Ese horario ya terminó.",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-179"
+    }
+  },
+  "reservas.reserva.bloqueo_termina": {
+    "porDefecto": "Termina el {fecha} a las {hora}.",
+    "marcadores": ["fecha", "hora"],
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-180"
+    }
+  },
+  "reservas.reserva.bloqueo_terminado": {
+    "porDefecto": "El bloqueo terminó el {fecha} a las {hora}: {motivo}.",
+    "marcadores": ["fecha", "hora", "motivo"],
+    "largoMaximo": 200,
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-180"
+    }
+  },
+  "reservas.reserva.bloqueo_terminado_sin_motivo": {
+    "porDefecto": "El bloqueo terminó el {fecha} a las {hora}.",
+    "marcadores": ["fecha", "hora"],
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-180"
+    }
+  },
+  "reservas.reserva.aviso_de_bloqueo_sin_fin": {
+    "porDefecto": "La habitación está bloqueada desde el {desde}, sin fecha de fin: {motivo}.",
+    "marcadores": ["desde", "motivo"],
+    "largoMaximo": 200,
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-180"
+    }
+  },
+  "reservas.reserva.aviso_de_bloqueo_sin_fin_ni_motivo": {
+    "porDefecto": "La habitación está bloqueada desde el {desde}, sin fecha de fin.",
+    "marcadores": ["desde"],
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-180"
+    }
+  },
   "reservas.reserva.aviso_de_bloqueo": {
     "porDefecto": "La habitación está bloqueada del {desde} al {hasta}: {motivo}.",
     "largoMaximo": 200,
@@ -1040,6 +1125,21 @@
     "usos": ["DE_FICHA"],
     "fuente": {
       "decision": "DEC-RES-041"
+    }
+  },
+  "reservas.calendario.hasta_hora": {
+    "porDefecto": "hasta {hora}",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-177"
+    },
+    "marcadores": ["hora"]
+  },
+  "reservas.calendario.sin_fin": {
+    "porDefecto": "Sin fecha de fin",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-177"
     }
   },
   "reservas.calendario.referencias": {
