@@ -362,6 +362,22 @@ describe("Deshacer una seña aplicada", () => {
     expect(segundo).toEqual(primero);
   });
 
+  it("si se corta la red, la ventana queda con lo escrito y el reintento repite la clave", async () => {
+    const { deshacerSena } = await conSena({
+      deshacerSena: () => Promise.reject(new Error("sin red")),
+    });
+    tocar(boton("Deshacer"));
+    const ventana = page.getByRole("dialog");
+    const motivo = ventana.getByRole("textbox");
+    await userEvent.fill(motivo, "Era de otra reserva");
+    tocar(ventana.getByRole("button", { name: "Deshacer" }));
+    await expect.element(ventana.getByRole("alert")).toBeVisible();
+    await expect.element(motivo).toHaveValue("Era de otra reserva");
+    tocar(ventana.getByRole("button", { name: "Deshacer" }));
+    await vi.waitFor(() => expect(deshacerSena).toHaveBeenCalledTimes(2));
+    expect(deshacerSena.mock.calls[1]?.[0]).toEqual(deshacerSena.mock.calls[0]?.[0]);
+  });
+
   it("sin permiso o con nota de crédito el botón sale apagado diciendo por qué", async () => {
     await conSena({ puede: false });
     await expect.element(boton("Deshacer")).toBeDisabled();

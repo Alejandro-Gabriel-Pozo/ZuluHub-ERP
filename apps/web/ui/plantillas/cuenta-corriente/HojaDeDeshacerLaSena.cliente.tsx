@@ -1,7 +1,11 @@
 "use client";
 
 import { useRef } from "react";
-import type { ErrorPublico, Respuesta } from "../../../../../src/capacidades/experiencia/respuesta";
+import {
+  errorDeCodigo,
+  type ErrorPublico,
+  type Respuesta,
+} from "../../../../../src/capacidades/experiencia/respuesta";
 import { Aviso } from "../../componentes/Aviso";
 import { Boton } from "../../componentes/Boton.cliente";
 import { Campo } from "../../componentes/Campo";
@@ -55,10 +59,16 @@ export function HojaDeDeshacerLaSena({
   async function accion(_previo: ResultadoDeHoja, datos: FormData): Promise<ResultadoDeHoja> {
     clave.current ??= crypto.randomUUID();
     const motivo = datos.get("motivo");
-    const r = await deshacer({
-      claveIdempotencia: clave.current,
-      ...pedidoDeDeshacerSena(sena, typeof motivo === "string" ? motivo : ""),
-    });
+    let r: Respuesta<Hecho>;
+    try {
+      r = await deshacer({
+        claveIdempotencia: clave.current,
+        ...pedidoDeDeshacerSena(sena, typeof motivo === "string" ? motivo : ""),
+      });
+    } catch {
+      // Sin respuesta (se cortó la red) no se sabe si entró: la ventana queda con lo escrito y el reintento lleva la misma clave, que no deshace dos veces.
+      return { estado: "ERROR", error: errorDeCodigo("NO_DISPONIBLE") };
+    }
     if (r.ok) return { estado: "HECHO", ruta: window.location.href };
     if (r.error.codigo === "RESERVAS_SENA_APLICADA_CAMBIO") alCambiarPorOtro(r.error);
     return { estado: "ERROR", error: r.error };
