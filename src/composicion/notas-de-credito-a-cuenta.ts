@@ -2,6 +2,7 @@ import {
   aplicarNotaDeCreditoEnTx,
   repetirSiLaNotaYaSeAplico,
 } from "../modulos/cuenta_corriente/publico";
+import type { ContextoOperativo } from "../contexto/contexto";
 import { devueltoDeLaCobranza } from "../modulos/caja/publico";
 import { contextoDeSistema, facturacionDeComprobantes } from "../modulos/fiscal/publico";
 import { importeCero } from "../primitivas/dinero/importe";
@@ -47,7 +48,7 @@ export type TxDelBarridoDeNotas = Pick<
 >;
 
 /**
- * La nota que esperó a que su factura llegara a la cuenta y quedó FALLIDA se vuelve a intentar cuando la factura ya está cargada: si no, la factura anulada quedaría debiéndose.
+ * Respaldo de la aplicación junto con la carga: una nota sin marca cuya factura ya está cargada (autorizada justo mientras se cargaba) se vuelve a intentar; si no, quedaría debiéndose lo acreditado.
  */
 async function suFacturaYaSeCargo(
   tx: TxDelBarridoDeNotas,
@@ -108,6 +109,30 @@ export async function barrerLasNotasDeUnaEmpresa(
     if (notas.length < NOTAS_POR_PAGINA) break;
   }
   return nuevas;
+}
+
+/**
+ * En la MISMA transacción que carga una factura a la cuenta: aplica sus notas de crédito ya autorizadas, con la función de siempre (marca única por nota: ninguna baja la deuda dos veces). Así una factura anulada o
+ * acreditada antes de cargarse nunca queda debiéndose por el total.
+ */
+export async function aplicarNotasDeLaFacturaEnTx(
+  tx: TxDeApp,
+  contexto: ContextoOperativo,
+  empresa: EmpresaId,
+  facturaId: string,
+) {
+  for (const nota of await tx.lecturasDeNotasDeCredito.autorizadasDeLaFactura(empresa, facturaId)) {
+    const r = await aplicarNotaDeCreditoEnTx(tx, contexto, {
+      comprobanteId: nota.id,
+      ticketId: null,
+      facturaId,
+      nota: nota.total,
+      acreditadoFirme: importeCero(ARS),
+      devueltoEnCaja: importeCero(ARS),
+    });
+    if (!r.ok) return r;
+  }
+  return ok(null);
 }
 
 /** Encola la aplicación de las notas AUTORIZADAS sin marca de esas empresas. Falla (al final) si alguna empresa falló, sin datos de ninguna. */
@@ -201,6 +226,8 @@ export function crearManejadorDeAplicarNotaDeCredito(conexiones: Conexiones): Ma
             actual.asociadoId,
           );
           if (ruta === "PENDIENTE") return err("FACTURA_TODAVIA_NO_CARGADA" as const);
+          // No se marca nada: si la factura se carga, la nota se aplica ahí.
+          if (ruta === "TODAVIA_NO") return err("SIN_CARGO_TODAVIA" as const);
           if (ruta === "CARGADA") facturaId = actual.asociadoId;
         }
         let acreditadoFirme = importeCero(ARS);
@@ -245,6 +272,7 @@ export function crearManejadorDeAplicarNotaDeCredito(conexiones: Conexiones): Ma
       };
     }
     const motivo = typeof aplicada.error === "string" ? aplicada.error : aplicada.error.tipo;
+    if (motivo === "SIN_CARGO_TODAVIA") return { tipo: "HECHO", nota: motivo };
     // Sin acceso o con datos rotos no se arregla reintentando: queda FALLIDO para que alguien lo revise.
     return {
       tipo: "ERROR",

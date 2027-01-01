@@ -1,10 +1,11 @@
 {
   "id": "DEC-CCL-063",
   "fecha": "2026-12-31",
-  "quien": "padre",
-  "tipo": "DINERO",
+  "quien": "sesión",
+  "tipo": "SIN_DECISION",
   "estado": "PENDIENTE_DE_OK",
-  "decision": "Una factura a cuenta que no se pudo cargar sale en «Para revisar» y se reintenta una vez por día, con los mismos controles, hasta que se carga.",
-  "que_cambia": "Rótulo SUPUESTO «Factura a cuenta sin cargar». La fila deja de verse al cargarse. La nota de crédito que esperaba esa carga también se reintenta.",
-  "donde": "src/composicion/barrido-de-facturas-a-cuenta.ts; src/modulos/revision/persistencia/lecturas-para-revisar.ts"
+  "decision": "El reintento diario de una carga a cuenta fallida vale para cualquier causa de falla; el primero puede ser el mismo día de la falla.",
+  "que_cambia": "La factura se carga sola cuando desaparece la causa. Los controles de la carga no cambian.",
+  "donde": "src/composicion/barrido-de-facturas-a-cuenta.ts",
+  "motivo": "Detalle técnico del encargo de reintentar una vez por día: no cambia importes, permisos ni textos."
 }

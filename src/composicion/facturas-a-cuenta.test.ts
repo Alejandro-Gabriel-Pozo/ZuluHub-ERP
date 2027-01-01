@@ -21,7 +21,8 @@ function armar(
     corte?: number | "ILIMITADO";
     facturas?: readonly string[];
     marcadas?: readonly string[];
-    previos?: readonly Readonly<{ estado: string }>[];
+    /** Estados de los trabajos ya encolados de cada factura. */
+    previos?: readonly string[];
     constancias?: readonly Readonly<Record<string, string>>[];
   }>,
 ) {
@@ -53,7 +54,16 @@ function armar(
       yaMarcadas: () =>
         Promise.resolve(new Set((opciones.marcadas ?? []).map((m) => m.toLowerCase()))),
     },
-    trabajos: { encolar, conPrefijo: () => Promise.resolve(opciones.previos ?? []) },
+    trabajos: { encolar, conPrefijo: () =>
+        Promise.resolve(
+          (opciones.facturas ?? []).flatMap((id) =>
+            (opciones.previos ?? []).map((estado) => ({
+              claveDeIdempotencia: claveDelTrabajoDeFactura(id),
+              estado,
+            })),
+          ),
+        ),
+    },
     constancias: { deLaEntidad: () => Promise.resolve(opciones.constancias ?? []) },
     auditoria: { registrar },
   } as unknown as TxDelBarridoDeFacturas;
@@ -138,9 +148,9 @@ describe("barrerLasFacturasDeUnaEmpresa", () => {
   });
 
   it.each([
-    ["sin terminar", [{ estado: "FALLIDO" }, { estado: "PENDIENTE" }], 0, 0],
-    ["terminado bien", [{ estado: "HECHO" }], 0, 0],
-    ["fallido", [{ estado: "FALLIDO" }], 1, 1],
+    ["sin terminar", ["FALLIDO", "PENDIENTE"], 0, 0],
+    ["terminado bien", ["HECHO"], 0, 0],
+    ["fallido", ["FALLIDO"], 1, 1],
   ] as const)("trabajo anterior %s", async (_caso, previos, encoladas, excepciones) => {
     const { tx, encolar, registrar } = armar({ facturas: ids(1), previos });
     encolar.mockImplementation((nuevo) =>
@@ -157,7 +167,7 @@ describe("barrerLasFacturasDeUnaEmpresa", () => {
   it("la excepción ya asentada no se repite en el reintento de otro día", async () => {
     const { tx, encolar, registrar } = armar({
       facturas: ids(1),
-      previos: [{ estado: "FALLIDO" }],
+      previos: ["FALLIDO"],
       constancias: [{ control: "cuenta_corriente.factura_sin_cargar" }],
     });
     encolar.mockResolvedValueOnce("YA_ENCOLADO");

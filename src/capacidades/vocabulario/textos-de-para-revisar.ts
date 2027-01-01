@@ -49,7 +49,7 @@ export const TEXTOS_DE_PARA_REVISAR = {
   "para_revisar.tipo.factura_sin_cargar": {
     porDefecto: "Factura a cuenta sin cargar",
     usos: USOS,
-    fuente: { decision: "DEC-CCL-063" },
+    fuente: { decision: "DEC-CCL-064" },
   },
   "para_revisar.vacio": {
     porDefecto: "No hay nada para revisar.",
