@@ -1,0 +1,10 @@
+{
+  "id": "DEC-RES-190",
+  "fecha": "2027-01-01",
+  "quien": "padre",
+  "tipo": "CLIENTE",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "La cuenta de una estadía sigue abierta mientras haya plata sin saldar o noches sin precio y dice por qué. Lo que está a cuenta se detalla solo a quien ve cuentas corrientes.",
+  "que_cambia": "SUPUESTO: los textos y que no tener factura no la mantenga abierta. Dueño: «El folio no esga cerrado hasta q saldo es 0 si». SUPUESTO: la ficha de la reserva lo muestra en las finalizadas, canceladas y no presentadas; una cancelada o no presentada que nunca tuvo plata no dice «Saldada».",
+  "donde": "Orquestador 31/12/2026."
+}

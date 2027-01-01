@@ -2,7 +2,7 @@ import { confirmacionDeEfectivoNegativo } from "./errores-de-caja";
 import { z } from "zod";
 import { MEDIOS_DE_PAGO } from "../modulos/compras/publico";
 import type { Resultado } from "../primitivas/resultado/resultado";
-import { identificador, leer, texto, type ErrorDeEntrada } from "./entradas-de-facturacion";
+import { identificador, leer, texto, type ErrorDeEntrada } from "./entradas-de-facturacion-lectura";
 
 /**
  * La frontera de «Declarar pago» y de anular un pago (Compras PR 8): de lo que manda el navegador a lo que reciben `declararPago` y `anularPago`. Lista de permitidos: solo se toman los campos declarados;

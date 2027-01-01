@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { err, type Resultado } from "../primitivas/resultado/resultado";
-import { entero, identificador, leer } from "./entradas-de-facturacion";
+import { entero, identificador, leer } from "./entradas-de-facturacion-lectura";
 
 /**
  * La entrada de «Desactivar» / «Reactivar» una familia de productos: de lo que arma la página a lo que acepta `editarFamilia`. Pura: sin base ni servidor.

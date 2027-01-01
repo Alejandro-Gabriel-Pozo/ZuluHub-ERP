@@ -1,7 +1,13 @@
 import { z } from "zod";
 import { DATOS_DEL_COBRO, type DatoDelCobro } from "../modulos/caja/publico";
 import { ok, type Resultado } from "../primitivas/resultado/resultado";
-import { identificador, entero, texto, leer, type ErrorDeEntrada } from "./entradas-de-facturacion";
+import {
+  identificador,
+  entero,
+  texto,
+  leer,
+  type ErrorDeEntrada,
+} from "./entradas-de-facturacion-lectura";
 
 /**
  * La frontera de las acciones de la configuración de caja (medios de pago): de lo que manda el navegador a lo que reciben los casos de uso. Solo se

@@ -1,7 +1,7 @@
 import type { Respuesta } from "../capacidades/experiencia/respuesta";
 import type { Resultado } from "../primitivas/resultado/resultado";
 import { aRespuestaDeExcepcion, errorAPublico, type DependenciasDeRespuesta } from "./a-respuesta";
-import type { ErrorDeEntrada } from "./entradas-de-facturacion";
+import type { ErrorDeEntrada } from "./entradas-de-facturacion-lectura";
 import { aRespuestaFiscal } from "./errores-fiscales";
 
 /**

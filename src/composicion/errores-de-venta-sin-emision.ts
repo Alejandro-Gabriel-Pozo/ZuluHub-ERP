@@ -10,7 +10,7 @@ import {
   errDelRechazo,
   type DependenciasDeRespuesta,
 } from "./a-respuesta";
-import type { ErrorDeEntrada } from "./entradas-de-facturacion";
+import type { ErrorDeEntrada } from "./entradas-de-facturacion-lectura";
 
 /**
  * De un error de «Comprobantes de venta cargados» al código público que sale a la pantalla (ADR-016; CVC-3a). Dos respuestas con texto propio, las que la maqueta aprobada (v14, DEC-CVC-012) redacta:

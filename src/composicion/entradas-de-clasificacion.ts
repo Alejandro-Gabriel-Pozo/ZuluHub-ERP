@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { err, type Resultado } from "../primitivas/resultado/resultado";
-import { entero, identificador, leer, texto } from "./entradas-de-facturacion";
+import { entero, identificador, leer, texto } from "./entradas-de-facturacion-lectura";
 
 /**
  * Las entradas de la clasificación comercial (A14; maqueta aprobada `clasificacion.html`): de lo que manda la pantalla a lo que aceptan los casos de uso del árbol y `clasificarProducto`.

@@ -3,6 +3,7 @@ import {
   type DiccionarioResuelto,
 } from "../../../../../src/capacidades/vocabulario/vocabulario";
 import { fechaParaMostrar } from "../../../../../src/primitivas/tiempo/fecha-para-mostrar";
+import { bloqueosDeLaHabitacion, type BloqueoLeido } from "./bloqueos-del-calendario";
 import {
   anioDe,
   civil,
@@ -33,7 +34,6 @@ import {
 import {
   paraBuscar,
   type BarraDelCalendario,
-  type BloqueoDelCalendarioArmado,
   type CalendarioArmado,
   type CuadroDelCalendario,
   type EnlaceDelCalendario,
@@ -97,19 +97,10 @@ export type DatosDelCalendario = Readonly<{
         cama: string | null;
       }>[]
     | null;
-  bloqueos:
-    | readonly Readonly<{
-        id: string;
-        habitacionId: string;
-        desde: string;
-        hasta: string;
-        motivo: string;
-      }>[]
-    | null;
+  bloqueos: readonly BloqueoLeido[] | null;
 }>;
 
 type Estadia = NonNullable<DatosDelCalendario["estadias"]>[number];
-type Bloqueo = NonNullable<DatosDelCalendario["bloqueos"]>[number];
 
 const ESTADOS: Readonly<Record<Estadia["estado"], EstadoDeLaBarra>> = {
   CONFIRMADA: "confirmada",
@@ -180,26 +171,6 @@ function barraDeEstadia(
   };
 }
 
-function barraDeBloqueo(
-  b: Bloqueo,
-  nombreDeLaHabitacion: string,
-  datos: DatosDelCalendario,
-  d: DiccionarioResuelto,
-): BloqueoDelCalendarioArmado | null {
-  const posicion = posicionDeLaBarra(datos.desde, b.desde, b.hasta, datos.noches.length);
-  if (posicion === null) return null;
-  const nombre = texto(d, "reservas.calendario.bloqueo");
-  return {
-    id: b.id,
-    descripcion: nombreDeLaHabitacion,
-    ...posicion,
-    mini: esMini(posicion.largo),
-    motivo: b.motivo,
-    titulo: `${nombre} · ${nombreDeLaHabitacion}`,
-    enlace: { href: RUTA_DE_BLOQUEOS, texto: texto(d, "reservas.bloqueos.titulo") },
-  };
-}
-
 function tiposArmados(
   datos: DatosDelCalendario,
   d: DiccionarioResuelto,
@@ -221,11 +192,8 @@ function tiposArmados(
       sinLibres: c.libres === 0,
       etiqueta: `${t.nombre}, ${diaYMesNumericos(datos.noches[i] ?? datos.desde)}, ${String(c.libres)} ${libres}`,
     })),
-    filas: t.habitaciones.map((h): FilaDeHabitacion => ({
-      id: h.id,
-      nombre: h.nombre,
-      subtitulo: h.armados === null || h.armados.length === 0 ? null : h.armados.join(" · "),
-      barras: (datos.estadias ?? [])
+    filas: t.habitaciones.map((h): FilaDeHabitacion => {
+      const barras = (datos.estadias ?? [])
         .filter((e) => e.habitacionId === h.id)
         .flatMap((e) => {
           const barra = barraDeEstadia(
@@ -236,14 +204,20 @@ function tiposArmados(
             d,
           );
           return barra === null ? [] : [barra];
-        }),
-      bloqueos: (datos.bloqueos ?? [])
-        .filter((b) => b.habitacionId === h.id)
-        .flatMap((b) => {
-          const barra = barraDeBloqueo(b, h.nombre, datos, d);
-          return barra === null ? [] : [barra];
-        }),
-    })),
+        });
+      return {
+        id: h.id,
+        nombre: h.nombre,
+        subtitulo: h.armados === null || h.armados.length === 0 ? null : h.armados.join(" · "),
+        barras,
+        ...bloqueosDeLaHabitacion(
+          (datos.bloqueos ?? []).filter((b) => b.habitacionId === h.id),
+          { nombre: h.nombre, barras },
+          { desde: datos.desde, noches: datos.noches.length },
+          d,
+        ),
+      };
+    }),
   }));
 }
 
@@ -362,7 +336,6 @@ export function armarElCalendario(
       fecha: texto(d, "fiscal.pantalla.rotulo_fecha"),
       referencias: texto(d, "reservas.calendario.referencias"),
       cerrar: texto(d, "salon.texto.escritorio_cerrar"),
-      bloqueo: texto(d, "reservas.calendario.bloqueo"),
       grupo: texto(d, "reservas.calendario.grupo"),
     },
   };

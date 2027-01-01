@@ -59,6 +59,7 @@ export function CuerpoDeLaReserva({ barra }: Readonly<{ barra: BarraDelCalendari
 export function CuerpoDelBloqueo({ bloqueo }: Readonly<{ bloqueo: BloqueoDelCalendarioArmado }>) {
   return (
     <div className={estilos["ventana"]}>
+      {bloqueo.cuando === null ? null : <p>{bloqueo.cuando}</p>}
       <p>{bloqueo.motivo}</p>
       {bloqueo.enlace === null ? null : (
         <p>

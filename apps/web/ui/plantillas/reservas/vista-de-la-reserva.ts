@@ -4,6 +4,7 @@
  * `test/web/modelo-de-la-reserva.test.ts`.
  */
 import type { ErrorPublico } from "../../../../../src/capacidades/experiencia/respuesta";
+import type { LineaArmada } from "./modelo-del-folio";
 
 export type EstadoDeLaTarjeta = "confirmada" | "en_casa" | "finalizada" | "cancelada" | "no_show";
 
@@ -188,6 +189,8 @@ export type TarjetaDeLaReserva = Readonly<{
   cobro?:
     Readonly<{ texto: string; href: string | null; motivo: string | null }> | null | undefined;
   precio: PrecioDeLaTarjeta | null;
+  /** Solo en una finalizada, cancelada o no presentada cuyo folio se pudo leer: por qué sigue abierto, o «Saldada». */
+  folio?: readonly LineaArmada[] | null | undefined;
   /** El id de la estadía. */
   id: string;
   /** «Habitación 101». */

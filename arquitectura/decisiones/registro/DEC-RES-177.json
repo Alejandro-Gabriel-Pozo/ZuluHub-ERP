@@ -1,0 +1,10 @@
+{
+  "id": "DEC-RES-177",
+  "fecha": "2026-12-31",
+  "quien": "padre",
+  "tipo": "CLIENTE",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Calendario: la barra de un bloqueo con hora dice «hasta» y la hora de fin y la de uno sin fin, «Sin fecha de fin».",
+  "que_cambia": "Dos textos nuevos en Reservas (reservas.calendario.hasta_hora y reservas.calendario.sin_fin). SUPUESTO de la sesión: se cambia sin tocar la base.",
+  "donde": "src/capacidades/vocabulario/textos-del-calendario.ts; DEC-RES-175."
+}

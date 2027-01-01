@@ -4,13 +4,8 @@ import type { ContextoOperativo } from "../contexto/contexto";
 import { err, ok, type Resultado } from "../primitivas/resultado/resultado";
 import type { DependenciasDeRespuesta } from "./a-respuesta";
 import { accionDeWeb } from "./accion-de-web";
-import {
-  condicionDeVenta,
-  identificador,
-  leer,
-  receptorDeEntrada,
-  type ErrorDeEntrada,
-} from "./entradas-de-facturacion";
+import { condicionDeVenta, receptorDeEntrada } from "./entradas-de-facturacion";
+import { identificador, leer, type ErrorDeEntrada } from "./entradas-de-facturacion-lectura";
 import { traducirErrorFiscal } from "./errores-fiscales";
 import { emitirFacturaDeEstadia, type DependenciasDeFacturaDeEstadia } from "./factura-de-estadia";
 import {

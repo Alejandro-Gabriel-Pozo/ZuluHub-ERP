@@ -22,8 +22,8 @@ import {
   entradaDeReintentar,
   entradaDeResincronizar,
   entradaDeVerComprobante,
-  type ErrorDeEntrada,
 } from "./entradas-de-facturacion";
+import { type ErrorDeEntrada } from "./entradas-de-facturacion-lectura";
 import { conAcreditacion, type LoAcreditado } from "./facturacion-web-acreditacion";
 import { traducirMensajeDeArca, type MensajeDeArcaParaLaPantalla } from "./errores-fiscales";
 import type { Web } from "./web";

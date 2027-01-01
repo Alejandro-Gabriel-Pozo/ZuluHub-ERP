@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { err, type Resultado } from "../primitivas/resultado/resultado";
-import { entero, identificador, leer, texto } from "./entradas-de-facturacion";
+import { entero, identificador, leer, texto } from "./entradas-de-facturacion-lectura";
 
 /**
  * La entrada de la pantalla «Conectá tu cuenta de fotos»: de lo que mandan los formularios a lo que aceptan los casos de uso de las cuentas de imagen declaradas (0102). Pura: sin base ni servidor.

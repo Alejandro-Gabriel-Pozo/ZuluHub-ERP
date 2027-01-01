@@ -4,15 +4,12 @@ import type { LetraDeComprobante } from "./comprobante-emitido";
 /**
  * Condición frente al IVA del RECEPTOR (spec H7 facturación §B.3.2). Los once valores y su guarda
  * viven en `primitivas/identificacion-fiscal/condicion-iva` (los usa también el directorio de clientes,
- * que no puede importar fiscal); acá se reexportan con los nombres de fiscal. Es distinta de
+ * que no puede importar fiscal) y de ahí se importan; acá solo se reexporta el TIPO con el nombre de fiscal:
+ * reexportar los valores cargaba la primitiva en todo lo que solo pide `condicionAdmiteLetra`. Es distinta de
  * `CondicionIva` de `emisor.ts` (la del EMISOR, tres valores): un emisor es responsable inscripto,
  * monotributo o exento; un receptor puede ser cualquiera de las once.
  */
-export {
-  CONDICIONES_DE_IVA as CONDICIONES_DE_IVA_DEL_RECEPTOR,
-  esCondicionIva as esCondicionIvaReceptor,
-  type CondicionIva as CondicionIvaReceptor,
-} from "../../../primitivas/identificacion-fiscal/condicion-iva";
+export type { CondicionIvaReceptor };
 
 /**
  * Qué clases de comprobante admite cada condición, columna por columna de la tabla de WSFE v4.8

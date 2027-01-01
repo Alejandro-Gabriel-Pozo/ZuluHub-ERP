@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { err, ok, type Resultado } from "../primitivas/resultado/resultado";
-import { entero, identificador, leer } from "./entradas-de-facturacion";
+import { entero, identificador, leer } from "./entradas-de-facturacion-lectura";
 
 /**
  * La entrada de la pantalla «Mesas» (S-1; maqueta aprobada `mesas.html`): de lo que mandan los formularios a lo que aceptan `crearMesa`, `editarMesa`, `desactivarMesa` y

@@ -7,7 +7,7 @@ import {
 } from "../modulos/stock/publico";
 import { err, ok } from "../primitivas/resultado/resultado";
 import type { DependenciasDeRespuesta } from "./a-respuesta";
-import { leer } from "./entradas-de-facturacion";
+import { leer } from "./entradas-de-facturacion-lectura";
 import {
   comoAplicar,
   comoLectura,

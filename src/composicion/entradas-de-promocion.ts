@@ -1,7 +1,7 @@
 import { z } from "zod";
 import type { EntradaDeCrearConjunto, EntradaDeGuardarConjunto } from "../modulos/catalogo/publico";
 import { err, ok, type Resultado } from "../primitivas/resultado/resultado";
-import { entero, identificador, leer, texto } from "./entradas-de-facturacion";
+import { entero, identificador, leer, texto } from "./entradas-de-facturacion-lectura";
 
 /**
  * La entrada de «Nueva promoción» (E8-T10): de lo que manda la pantalla a lo que acepta `crearConjunto`. Pura: sin base ni servidor.

@@ -1,6 +1,12 @@
 import { z } from "zod";
 import type { Resultado } from "../primitivas/resultado/resultado";
-import { entero, identificador, leer, texto, type ErrorDeEntrada } from "./entradas-de-facturacion";
+import {
+  entero,
+  identificador,
+  leer,
+  texto,
+  type ErrorDeEntrada,
+} from "./entradas-de-facturacion-lectura";
 
 /**
  * La frontera de la pantalla «Rubros de gasto» (Compras GS-1): de lo que manda el navegador a lo que reciben `crearRubroDeGasto` y `desactivarRubroDeGasto`. Lista de permitidos: solo se toman las claves

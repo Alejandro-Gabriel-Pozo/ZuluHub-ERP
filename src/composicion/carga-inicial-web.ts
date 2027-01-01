@@ -12,7 +12,7 @@ import {
   leer,
   texto,
   type ErrorDeEntrada,
-} from "./entradas-de-facturacion";
+} from "./entradas-de-facturacion-lectura";
 import { accionDeStock } from "./errores-de-stock";
 import type { Web } from "./web";
 

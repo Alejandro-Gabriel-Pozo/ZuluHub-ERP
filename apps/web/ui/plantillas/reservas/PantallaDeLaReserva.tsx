@@ -8,6 +8,7 @@ import {
   ConsumosDeLaHabitacion,
   type AccionesLigadas,
 } from "./AccionesDeLaHabitacion.cliente";
+import { LineasDelFolio } from "./LineasDelFolio";
 import { PrecioDeLaHabitacion } from "./PrecioDeLaHabitacion";
 import type { AccionesDeLaNoche } from "./VentanasDelPrecio.cliente";
 import type { ReservaArmada, VerElReparto } from "./vista-de-la-reserva";
@@ -117,6 +118,7 @@ export function PantallaDeLaReserva({
                   verElReparto={repartos[t.id]}
                 />
               )}
+              {t.folio == null ? null : <LineasDelFolio lineas={t.folio} />}
               {t.avisoDeSalida == null ? null : <p>{t.avisoDeSalida}</p>}
               {t.botones.length === 0 ? null : (
                 <AccionesDeLaHabitacion

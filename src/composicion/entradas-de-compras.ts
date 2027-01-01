@@ -2,7 +2,7 @@ import { z } from "zod";
 import { FORMA_DEL_CURSOR_DE_COMPRAS } from "../modulos/compras/publico";
 import { fechaCivilDesdeTexto } from "../primitivas/tiempo/fecha-civil";
 import { err, ok, type Resultado } from "../primitivas/resultado/resultado";
-import { identificador, leer, type ErrorDeEntrada } from "./entradas-de-facturacion";
+import { identificador, leer, type ErrorDeEntrada } from "./entradas-de-facturacion-lectura";
 
 /**
  * La frontera de la lista y la ficha de compras (Compras PR 3): de lo que trae la dirección del navegador a lo que reciben las consultas. Son LECTURAS: no escriben ni auditan.

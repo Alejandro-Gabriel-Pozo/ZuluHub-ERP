@@ -1,7 +1,7 @@
 import { z } from "zod";
 import type { Capacidad } from "../modulos/reservas/publico";
 import { err, ok, type Resultado } from "../primitivas/resultado/resultado";
-import { entero, identificador, leer, texto } from "./entradas-de-facturacion";
+import { entero, identificador, leer, texto } from "./entradas-de-facturacion-lectura";
 
 /**
  * La entrada de las pantallas «Habitaciones», «Tipos de habitación», «Bloqueos», «Armados» y «Camas» (Reservas): de lo que mandan los formularios a lo que aceptan los casos de uso de Reservas. Pura: sin base ni servidor.

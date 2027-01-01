@@ -12,7 +12,7 @@ import {
   errDelRechazo,
   type DependenciasDeRespuesta,
 } from "./a-respuesta";
-import type { ErrorDeEntrada } from "./entradas-de-facturacion";
+import type { ErrorDeEntrada } from "./entradas-de-facturacion-lectura";
 
 /**
  * De un error de stock al código público que sale a la pantalla (ADR-016). Solo diez errores del dominio tienen un texto propio: siete que la maqueta aprobada `stock.html` (fila

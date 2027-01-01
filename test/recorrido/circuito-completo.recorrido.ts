@@ -464,8 +464,13 @@ describe.skipIf(base === null)("recorrido del circuito completo de una estadía"
     await pagina.waitForTimeout(700);
     await pagina.getByRole("button", { name: /^Cobrar \$\s?3\.000,00$/ }).dblclick();
     await pagina.waitForURL(/\/reservas\/cuenta\?/);
+    // Lo del huésped y lo de la empresa van separados.
     await pagina
-      .getByText(/12\.800,00/)
+      .getByText(/2\.000,00/)
+      .first()
+      .waitFor();
+    await pagina
+      .getByText(/10\.800,00/)
       .first()
       .waitFor();
     expect(await cobros()).toBe(2);

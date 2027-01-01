@@ -3,11 +3,10 @@ import { describe, expect, it } from "vitest";
 import "../../../../test/propiedades/configuracion";
 import type { LetraDeComprobante } from "./comprobante-emitido";
 import {
-  CONDICIONES_DE_IVA_DEL_RECEPTOR,
-  condicionAdmiteLetra,
-  esCondicionIvaReceptor,
-  type CondicionIvaReceptor,
-} from "./condicion-iva-receptor";
+  CONDICIONES_DE_IVA as CONDICIONES_DE_IVA_DEL_RECEPTOR,
+  esCondicionIva as esCondicionIvaReceptor,
+} from "../../../primitivas/identificacion-fiscal/condicion-iva";
+import { condicionAdmiteLetra, type CondicionIvaReceptor } from "./condicion-iva-receptor";
 
 /**
  * Oráculo independiente del código: la tabla «Condición Frente al IVA del receptor» de WSFE v4.8

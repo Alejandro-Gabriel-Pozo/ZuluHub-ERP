@@ -1,7 +1,7 @@
 import { z } from "zod";
 import type { Resultado } from "../primitivas/resultado/resultado";
 import { datosDelCobro } from "./entradas-de-cobrar";
-import { identificador, leer, texto, type ErrorDeEntrada } from "./entradas-de-facturacion";
+import { identificador, leer, texto, type ErrorDeEntrada } from "./entradas-de-facturacion-lectura";
 
 /**
  * La frontera de «Cobrar un ticket a cuenta» (CC-5 B2a): de lo que manda el navegador a la entrada del caso de uso de ventas. Misma regla que `entradas-de-cobrar.ts`: la empresa y la persona salen del

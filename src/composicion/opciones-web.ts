@@ -16,7 +16,7 @@ import {
 import { armarElConjunto } from "./conjunto-de-opciones";
 import { guardarConLaAccionAtomica } from "./guardar-grupo-web";
 import { leerElPedidoDeCopia, leerElPedidoDeGrupo } from "./entradas-de-opciones";
-import { identificador } from "./entradas-de-facturacion";
+import { identificador } from "./entradas-de-facturacion-lectura";
 import { traducirErrorDeCatalogo } from "./errores-de-catalogo";
 import type { Web } from "./web";
 

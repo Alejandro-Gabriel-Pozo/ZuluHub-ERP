@@ -5,7 +5,7 @@ import { ARS } from "../primitivas/dinero/moneda";
 import { ok, type Resultado } from "../primitivas/resultado/resultado";
 import { aRespuesta, aRespuestaDeExcepcion, errDelRechazo } from "./a-respuesta";
 import { montoDeLaPantalla } from "./entradas-de-devolver";
-import { identificador, leer, texto } from "./entradas-de-facturacion";
+import { identificador, leer, texto } from "./entradas-de-facturacion-lectura";
 import { respuestaGenericaDeReservas, traducirErrorDeReservas } from "./errores-de-reservas";
 import type { crearResolucionDeSenaDeReservas } from "./resolucion-de-sena-de-reservas";
 import type { DependenciasDeReservasWeb } from "./reservas-web-listas";
