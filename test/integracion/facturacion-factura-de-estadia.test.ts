@@ -345,27 +345,29 @@ describe.skipIf(base === null)("emitir la factura de una estadía (noches y cons
     condicionIva?: "MONOTRIBUTO",
     alicuotaDelConsumo?: "10.5",
     nochesALaCuenta = 2,
+    conReserva = false,
   ) {
     const e = await escenarioFacturable(m, condicionIva);
     const habitacionId = await h.habitacion(e.gerente, e.sucursal);
     const estadiaId = randomUUID();
-    valorDe(
-      await h.casos.crearEstadia(e.gerente, {
-        id: estadiaId,
-        habitacionId,
-        entrada: FECHA_DE_NEGOCIO,
-        salida: dia(2),
-        titular: "Ana Pérez",
-        adultos: 2,
-        menores: 0,
-        precio: {
-          id: randomUUID(),
-          productoId: e.producto,
-          total: precioDeLasDosNoches,
-          ...(precioDeLasDosNoches === "0" ? { motivoDeCortesia: "Atención" } : {}),
-        },
-      }),
-    );
+    const alta = {
+      id: estadiaId,
+      habitacionId,
+      entrada: FECHA_DE_NEGOCIO,
+      salida: dia(2),
+      titular: "Ana Pérez",
+      adultos: 2,
+      menores: 0,
+      precio: {
+        id: randomUUID(),
+        productoId: e.producto,
+        total: precioDeLasDosNoches,
+        ...(precioDeLasDosNoches === "0" ? { motivoDeCortesia: "Atención" } : {}),
+      },
+    };
+    const reservaId = conReserva ? randomUUID() : null;
+    if (reservaId === null) valorDe(await h.casos.crearEstadia(e.gerente, alta));
+    else valorDe(await h.casos.crearReserva(e.gerente, { id: reservaId, habitaciones: [alta] }));
     const parte = await m.dueno.query<{ id: string }>(
       `insert into parte (id, empresa_id, idempotencia_alta, naturaleza, nombre, creado_por, documento_tipo, documento_numero)
        values (gen_random_uuid(), $1, gen_random_uuid(), 'HUMANA', 'Huésped', $2, 'DNI', $3) returning id`,
@@ -439,7 +441,7 @@ describe.skipIf(base === null)("emitir la factura de una estadía (noches y cons
       ...e.gerente,
       ahora: new Date(ahoraDeLaCorrida().getTime() + 60_000),
     };
-    return { e, estadiaId, consumo, venta, entrada, alFacturar };
+    return { e, estadiaId, reservaId, consumo, venta, entrada, alFacturar };
   }
 
   const emitir = (contexto: ContextoOperativo, entrada: EntradaDeFacturaDeEstadia) =>
@@ -545,6 +547,28 @@ describe.skipIf(base === null)("emitir la factura de una estadía (noches y cons
       )
     )[0]?.["t"];
 
+  it("de la factura se vuelve a la reserva solo quien puede verla y en su empresa; otro comprobante no la tiene", async () => {
+    const p = await preparar("2000", undefined, undefined, 2, true);
+    const emitida = valorDe(await emitir(p.alFacturar, p.entrada()));
+    const comprobanteId = emitida.comprobanteId as string;
+    const ver = (contexto: ContextoOperativo, id = comprobanteId) =>
+      h.consultas.reservaDeUnaFactura(contexto, { comprobanteId: id });
+    expect(valorDe(await ver(p.e.gerente))).toMatchObject({
+      reservaId: p.reservaId,
+      sucursalId: p.e.sucursal,
+    });
+    expect(valorDe(await ver(p.e.gerente, randomUUID()))).toBeNull();
+    const otra = await escenarioFacturable(m);
+    expect(valorDe(await ver(otra.gerente))).toBeNull();
+    const sinVerReservas = await personaConRolPropio(m.dueno, {
+      empresa: p.e.empresa,
+      sucursal: p.e.sucursal,
+      acciones: ["comprobantes.ver"],
+      ahora: p.alFacturar.ahora,
+    });
+    expect(await ver(sinVerReservas)).toEqual({ ok: false, error: "SIN_PERMISO" });
+  });
+
   it("la seña aparece en la lista de ingresos de Caja marcada como de reserva: desde ahí no se anula ni se devuelve", async () => {
     const p = await preparar();
     await cobrarSena(p, "500.00");
@@ -580,6 +604,14 @@ describe.skipIf(base === null)("emitir la factura de una estadía (noches y cons
           [p.e.empresa, modulo],
         );
       }
+      // La carga encendida y con fecha de corte: sin eso la factura a cuenta no suma deuda y no se descuenta.
+      await m.dueno.query(
+        `insert into ajuste_de_perilla (tenant_id, empresa_id, perilla, numero, valor, vigente_desde, motivo, asignado_por, creado_en)
+         select tenant_id, id, x.perilla, 1, x.valor, $2, 'prueba', 'prueba', $2
+           from empresa, (values ('cargar_facturas_a_cuenta', '1'), ('corte_de_cargo_de_facturas', '20200101')) x(perilla, valor) where id = $1
+           on conflict do nothing`,
+        [p.e.empresa, "2020-01-01T00:00:00Z"],
+      );
       await m.dueno.query("begin");
       await m.dueno.query("set local session_replication_role = replica");
       await m.dueno.query(
@@ -779,9 +811,62 @@ describe.skipIf(base === null)("emitir la factura de una estadía (noches y cons
           ]);
         return { p, agencia, cobrar, cobrado };
       };
+      const carga = (p: Preparada, numero: number, valor: string) =>
+        m.dueno.query(
+          `insert into ajuste_de_perilla (tenant_id, empresa_id, perilla, numero, valor, vigente_desde, motivo, asignado_por, creado_en)
+           select tenant_id, id, 'cargar_facturas_a_cuenta', $2::int, $3, $4, 'prueba', 'prueba', $4 from empresa where id = $1`,
+          [p.e.empresa, numero, valor, `2020-01-0${String(numero)}T00:00:00Z`],
+        );
       const supera = (directo: string) => ({
         ok: false,
         error: { codigo: "COBRO_SUPERA_LO_DIRECTO", directo },
+      });
+
+      it("una factura «a cuenta» sin cliente no suma deuda en ninguna cuenta: no se descuenta, la salida la avisa entera y se cobra", async () => {
+        const { p, cobrar, cobrado } = await conEmpresa();
+        // Emitida con la carga apagada (así se puede sin cliente) y encendida después.
+        await carga(p, 2, "0");
+        await emitida(p, p.entrada({ condicionDeVenta: ["CUENTA_CORRIENTE"] }));
+        await carga(p, 3, "1");
+        expect(
+          valorDe(await h.consultas.avisoDeSalida(p.e.gerente, { estadiaId: p.estadiaId })),
+        ).toEqual({ saldo: "3000.00" });
+        const id = randomUUID();
+        const dos = await Promise.all([cobrar("3000.00", id), cobrar("3000.00", id)]);
+        expect(dos.map((r) => valorDe(r).yaEstaba).sort()).toEqual([false, true]);
+        expect(await cobrado()).toBe(1);
+      });
+
+      it("con la cuenta de la empresa suspendida no suma deuda: no se descuenta; habilitada otra vez, sí", async () => {
+        const { p, agencia, cobrar } = await conEmpresa();
+        await emitida(p, aCuenta(p, agencia));
+        const estado = async (valor: string) => {
+          await m.dueno.query("begin");
+          await m.dueno.query("set local session_replication_role = replica");
+          await m.dueno.query(
+            "update cuenta_del_cliente set estado = $3, motivo_de_suspension = case when $3 = 'SUSPENDIDA' then 'Mora' end where empresa_id = $1 and parte_id = $2",
+            [p.e.empresa, agencia, valor],
+          );
+          await m.dueno.query("commit");
+        };
+        const aviso = async () =>
+          valorDe(await h.consultas.avisoDeSalida(p.e.gerente, { estadiaId: p.estadiaId }));
+        expect(await aviso()).toBeNull();
+        await estado("SUSPENDIDA");
+        expect(await aviso()).toEqual({ saldo: "3000.00" });
+        await estado("HABILITADA");
+        expect(await cobrar("3000.00")).toEqual(supera("0.00"));
+      });
+
+      it("sin fecha de corte la carga no la asienta: no se descuenta", async () => {
+        const { p, agencia, cobrar } = await conEmpresa();
+        await m.dueno.query(
+          `insert into ajuste_de_perilla (tenant_id, empresa_id, perilla, numero, valor, vigente_desde, motivo, asignado_por, creado_en)
+           select tenant_id, id, 'corte_de_cargo_de_facturas', 2, '0', $2, 'prueba', 'prueba', $2 from empresa where id = $1`,
+          [p.e.empresa, "2020-01-02T00:00:00Z"],
+        );
+        await emitida(p, aCuenta(p, agencia));
+        valorDe(await cobrar("3000.00"));
       });
 
       it("facturada entera a la empresa: cobrarle al huésped se rechaza y no escribe nada; con la nota de crédito de la factura se vuelve a poder", async () => {

@@ -370,6 +370,42 @@ describe("PantallaDeLaReserva", () => {
     await vi.waitFor(() => expect(a.salida).toHaveBeenCalledTimes(1));
   });
 
+  it("si el saldo cambió, dice el importe nuevo con formato y seguir tocando no registra: hay que esperar y tocar aparte", async () => {
+    const a = acciones({
+      error: {
+        codigo: "RESERVAS_SALIDA_SALDO_CAMBIO",
+        clave: "reservas.error.salida_saldo_cambio",
+        presentacion: "AVISO",
+        parametros: { saldo: "14800.00" },
+      },
+    });
+    const reserva = armarLaReserva(DATOS, TODAS, {
+      productos: null,
+      clientes: null,
+      cobro: { permitida: true, motivo: null },
+      cobroEnElPlan: true,
+      saldosAlSalir: { e2: { saldo: "200.00" } },
+    });
+    const ligadas: Record<string, AccionesLigadas> = {};
+    for (const t of reserva.habitaciones.tarjetas) ligadas[t.id] = a;
+    await render(<PantallaDeLaReserva reserva={reserva} acciones={ligadas} />);
+    await userEvent.click(tarjeta("102").getByRole("button", { name: "Registrar salida" }));
+    const ventana = page.getByRole("dialog");
+    const boton = ventana.getByRole("button", { name: "Registrar la salida igual" });
+    const pausa = (ms: number) => new Promise((listo) => setTimeout(listo, ms));
+    await pausa(ESPERA_ANTES_DE_CONFIRMAR_MS + 100);
+    await userEvent.click(boton);
+    await expect.element(ventana.getByText(/ahora es \$\s14\.800,00/)).toBeVisible();
+    for (let toque = 0; toque < 4; toque += 1) {
+      await userEvent.click(boton);
+      await pausa(350);
+    }
+    expect(a.salida).toHaveBeenCalledTimes(1);
+    await pausa(ESPERA_ANTES_DE_CONFIRMAR_MS + 100);
+    await userEvent.click(boton);
+    await vi.waitFor(() => expect(a.salida).toHaveBeenCalledTimes(2));
+  });
+
   it("un rechazo del servidor sale con el mensaje general y deja la tarjeta como estaba", async () => {
     const a = acciones({ error: GENERICO });
     await render(pantalla(TODAS, a));

@@ -32,14 +32,14 @@ export const TEXTOS_DE_CUENTA_DE_ESTADIA = {
     largoMaximo: 140,
   },
   "reservas.error.salida_saldo_cambio": {
-    ...texto("El saldo cambió: ahora es $ {saldo}. Elegí de nuevo.", DE_LA_SALIDA),
+    ...texto("El saldo cambió: ahora es {saldo}. Elegí de nuevo.", DE_LA_SALIDA),
     marcadores: ["saldo"],
     largoMaximo: 120,
   },
   // El tope del cobro con algo ya facturado a la empresa (SUPUESTO, DEC-RES-173).
   "reservas.error.cobro_facturado_a_cuenta": {
     ...texto(
-      "Al huésped se le puede cobrar hasta $ {saldo}: el resto está facturado a la cuenta de la empresa.",
+      "Al huésped se le puede cobrar hasta {saldo}: el resto está facturado a la cuenta de la empresa.",
       {
         decision: "DEC-RES-173",
       },
