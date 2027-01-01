@@ -5,6 +5,7 @@ import type {
 import type { ReglasDeEmpresa } from "../capacidades/permisos/empresa";
 import type { ContextoOperativo } from "../contexto/contexto";
 import type { MovimientoAReferir } from "../modulos/cuenta_corriente/publico";
+import { compararPorAntiguedad } from "../modulos/saldos_de_partes/publico";
 import {
   importeAJson,
   importeCero,
@@ -66,6 +67,7 @@ export function crearReferenciasDeLaCuenta(reglas: ReglasDeEmpresa) {
       Readonly<{
         origen: Readonly<{ origenTipo: string; origenId: string }>;
         clase: string;
+        antiguedad: Parameters<typeof compararPorAntiguedad>[0];
         historial: Awaited<ReturnType<PiezasDeReferencias["historialDeCargos"]["delCargo"]>>;
       }>
     >();
@@ -75,6 +77,7 @@ export function crearReferenciasDeLaCuenta(reglas: ReglasDeEmpresa) {
       cargos.set(cargoId, {
         origen: { origenTipo: asiento.origenTipo, origenId: asiento.origenId },
         clase: asiento.clase,
+        antiguedad: asiento,
         historial: await tx.historialDeCargos.delCargo(empresaId, cargoId),
       });
     }
@@ -97,10 +100,16 @@ export function crearReferenciasDeLaCuenta(reglas: ReglasDeEmpresa) {
       const esPago = pagos.includes(m);
       if (esPago) {
         let aplicado = importeCero(ARS);
-        for (const cargoId of cargosPorPago.get(m.asientoId) ?? []) {
-          const cargo = cargos.get(cargoId);
-          const parte = cargo?.historial.find((h) => h.asientoId === m.asientoId);
-          if (cargo === undefined || parte === undefined) continue;
+        // Del más antiguo al más nuevo, como se reparte un pago: la lista sale siempre igual.
+        const pagados = (cargosPorPago.get(m.asientoId) ?? [])
+          .flatMap((cargoId) => {
+            const cargo = cargos.get(cargoId);
+            return cargo === undefined ? [] : [[cargoId, cargo] as const];
+          })
+          .sort(([, a], [, b]) => compararPorAntiguedad(a.antiguedad, b.antiguedad));
+        for (const [cargoId, cargo] of pagados) {
+          const parte = cargo.historial.find((h) => h.asientoId === m.asientoId);
+          if (parte === undefined) continue;
           if (parte.vigente) aplicado = sumar(aplicado, parte.importe);
           // Lo que no tiene documento (saldo inicial, ajuste) se lista igual: la suma tiene que cerrar con el importe de la fila.
           const documento = documentoDe(cargo.origen) ?? {

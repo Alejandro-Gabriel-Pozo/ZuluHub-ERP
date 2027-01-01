@@ -3,6 +3,7 @@ import {
   cobroDescuentaLaFactura,
   faltaCobrarDirecto,
   type CobroDeLaSalida,
+  type CubiertoEnElLibro,
   type FacturaPasadaACuenta,
 } from "./falta-cobrar-directo";
 
@@ -11,6 +12,7 @@ import {
 const AYER = new Date("2026-12-30T12:00:00Z");
 const HOY = new Date("2026-12-31T12:00:00Z");
 const factura = (extra: Partial<FacturaPasadaACuenta> = {}): FacturaPasadaACuenta => ({
+  comprobanteId: "f1",
   clienteId: "empresa",
   creadoEn: HOY,
   aCuenta: "3000.00",
@@ -33,7 +35,8 @@ const falta = (
   facturas: readonly FacturaPasadaACuenta[],
   cobros: readonly CobroDeLaSalida[] = [],
   senas: ReadonlySet<string> = SIN_SENAS,
-) => faltaCobrarDirecto(saldo, facturas, cobros, senas);
+  enElLibro: CubiertoEnElLibro = new Map(),
+) => faltaCobrarDirecto(saldo, facturas, cobros, senas, enElLibro);
 
 describe("lo que falta cobrar al salir", () => {
   it("sin facturas a cuenta es el saldo; a favor o en cero, nada", () => {
@@ -58,7 +61,11 @@ describe("lo que falta cobrar al salir", () => {
   });
   it("un cobro descuenta una sola factura, la más vieja", () => {
     const vieja = factura({ aCuenta: "300.00", creadoEn: HOY });
-    const nueva = factura({ aCuenta: "1000.00", creadoEn: new Date("2026-12-31T13:00:00Z") });
+    const nueva = factura({
+      comprobanteId: "f2",
+      aCuenta: "1000.00",
+      creadoEn: new Date("2026-12-31T13:00:00Z"),
+    });
     // 1300 facturados, 500 cobrados: quedan 800 en la cuenta.
     expect(falta("800.00", [nueva, vieja], [cobro()])).toBe("0.00");
     expect(falta("900.00", [nueva, vieja], [cobro()])).toBe("100.00");
@@ -66,6 +73,23 @@ describe("lo que falta cobrar al salir", () => {
   it("una nota de crédito achica lo que quedó a cuenta", () => {
     expect(falta("3000.00", [factura({ acreditado: "200.00" })])).toBe("200.00");
     expect(falta("3000.00", [factura({ acreditado: "5000.00" })])).toBe("3000.00");
+  });
+  it("con la factura cargada vale lo que el libro dice que cubre hoy, no la fecha ni el cliente", () => {
+    const libro = (importe: string): CubiertoEnElLibro =>
+      new Map([["f1", new Map(importe === "0.00" ? [] : [["c1", importe]])]]);
+    const con = (saldo: string, l: CubiertoEnElLibro) =>
+      falta(saldo, [factura()], [cobro()], SIN_SENAS, l);
+    // Aplicada: la empresa debe 2500. Deshecha: vuelve a deber 3000 y al huésped le falta menos.
+    expect(con("2900.00", libro("500.00"))).toBe("400.00");
+    expect(con("2900.00", libro("0.00"))).toBe("0.00");
+    expect(con("3400.00", libro("0.00"))).toBe("400.00");
+  });
+  it("lo que un cobro ya cubre de una cargada no se vuelve a contar en una sin cargar", () => {
+    const cargada = factura({ aCuenta: "1000.00" });
+    const sinCargar = factura({ comprobanteId: "f2", aCuenta: "1000.00" });
+    const libro: CubiertoEnElLibro = new Map([["f1", new Map([["c1", "500.00"]])]]);
+    // 2000 facturados y 500 usados UNA vez: quedan 1500 en cuenta.
+    expect(falta("1600.00", [cargada, sinCargar], [cobro()], SIN_SENAS, libro)).toBe("100.00");
   });
   it("qué cobro descuenta una factura", () => {
     const f = factura();
