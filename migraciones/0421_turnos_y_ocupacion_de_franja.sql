@@ -47,7 +47,7 @@ CREATE TABLE public.turno (
   CONSTRAINT turno_cancelado_por_fkey FOREIGN KEY (cancelado_por) REFERENCES public.persona (id),
   CONSTRAINT turno_tramo_ck CHECK (
     inicio >= timestamptz '2000-01-01 00:00+00' AND fin < timestamptz '2201-01-01 00:00+00'
-    AND fin > inicio AND fin - inicio <= interval '24 hours'
+    AND fin > inicio
     AND date_trunc('minute', inicio) = inicio AND date_trunc('minute', fin) = fin
   ),
   CONSTRAINT turno_cliente_ck CHECK (texto_de_catalogo_valido(cliente, 120)),
