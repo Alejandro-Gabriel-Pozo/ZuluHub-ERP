@@ -50,7 +50,7 @@ export function armarFacturasEnCuentaEnTx(
           aCuenta: true,
           creadoEn: factura.creadoEn,
           corte,
-          cuentaHabilitada: ficha?.estado === "HABILITADA",
+          conCuenta: ficha !== null,
         });
         if (!suma) continue;
         const { acreditadoFirme } = await facturacionDeComprobantes(
