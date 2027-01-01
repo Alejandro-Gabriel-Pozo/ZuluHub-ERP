@@ -36,7 +36,10 @@ import {
   facturarAntesDeCobrarEncendida,
   facturabilidadAhora,
 } from "../casos-de-uso/facturar-antes-de-cobrar";
-import { exigirQueSePuedaFacturar } from "../casos-de-uso/permiso-de-facturar-sin-cobrar";
+import {
+  exigirQueSePuedaFacturar,
+  type RechazoParaFacturar,
+} from "../casos-de-uso/permiso-de-facturar-sin-cobrar";
 import { reunirPendientes } from "./pendientes-de-facturar";
 import {
   fichaDelTicketDelDia,
@@ -69,10 +72,8 @@ export type ErrorDeConsultaDeVentas =
   | "IMPORTE_INVALIDO"
   | "CUENTA_NO_ENCONTRADA"
   | "TICKET_NO_ENCONTRADO"
-  | "TICKET_NO_FACTURABLE"
-  | "SIN_PERMISO_PARA_FACTURAR_SIN_COBRAR"
-  | "LIMITE_INVALIDO"
-  | "FACTURACION_NO_DISPONIBLE";
+  | RechazoParaFacturar
+  | "LIMITE_INVALIDO";
 
 type R<S> = Resultado<S, ErrorDeConsultaDeVentas>;
 
@@ -379,7 +380,7 @@ export function crearConsultasDeVentas(dependencias: DependenciasDeConsultasDeVe
         if (t === null) return err("TICKET_NO_ENCONTRADO");
         const alcance = exigirSucursal(p.alcance, t.ticket.sucursalId);
         if (!alcance.ok) return alcance;
-        const puede = await exigirQueSePuedaFacturar(tx, contexto, dependencias.reglas, t.ticket);
+        const puede = await exigirQueSePuedaFacturar(tx, contexto, dependencias, t.ticket);
         if (!puede.ok) return puede;
         return ok({
           ticketId: t.ticket.id,

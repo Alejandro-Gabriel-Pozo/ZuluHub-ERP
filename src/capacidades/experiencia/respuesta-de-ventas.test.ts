@@ -37,6 +37,8 @@ describe("códigos públicos de ventas", () => {
       VENTAS_COMPENSAR_FACTURA_ANULADA: "ventas.error.compensar_factura_anulada",
       VENTAS_FACTURAR_SIN_COBRAR_SIN_PERMISO: "ventas.error.facturar_sin_cobrar_sin_permiso",
       VENTAS_TICKET_NO_FACTURABLE: "ventas.error.ticket_no_facturable",
+      VENTAS_TICKET_CON_DEVOLUCION: "ventas.error.ticket_con_devolucion",
+      VENTAS_TICKET_CON_DEVOLUCION_SIN_PERMISO: "ventas.error.ticket_con_devolucion_sin_permiso",
       VENTAS_REVISION_SIN_MAS_CAMBIOS: "para_revisar.sin_mas_cambios",
       VENTAS_COBRO_EN_FACTURA_CARGADA: "ventas.error.cobro_en_factura_cargada",
       VENTAS_SIN_PERMISO_DE_CORTESIA: "error.sin_permiso_con_nombre",

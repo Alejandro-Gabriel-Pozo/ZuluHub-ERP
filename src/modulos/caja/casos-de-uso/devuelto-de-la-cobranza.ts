@@ -1,6 +1,9 @@
 import { importeCero, sumar, type Importe } from "../../../primitivas/dinero/importe";
 import { ARS } from "../../../primitivas/dinero/moneda";
 import type { EmpresaId } from "../../../primitivas/identificadores/marca";
+import type { LecturaDeDevolucionesPorOrigen } from "../persistencia/lectura-de-devoluciones-por-origen";
+
+export * from "../persistencia/lectura-de-devoluciones-por-origen";
 import type { RepositorioDeMovimientosDeDinero } from "../persistencia/repositorio-de-movimientos-de-dinero";
 import { ORIGEN_DE_LA_COBRANZA } from "./devolucion-en-tx";
 
@@ -25,4 +28,13 @@ export async function devueltoDeLaCobranza(
     a.devuelveOrigen === null ? [] : [a.devuelveOrigen.devolucionId],
   );
   return { total, devolucionIds: [...new Set(devolucionIds)] };
+}
+
+/** Lo mismo, por lote: de esas cobranzas, cuáles tienen alguna devolución vigente (para listar sin preguntar de a una). */
+export function cobranzasConDevolucion(
+  tx: Readonly<{ devolucionesPorOrigen: LecturaDeDevolucionesPorOrigen }>,
+  empresa: EmpresaId,
+  cobranzaIds: readonly string[],
+): Promise<ReadonlySet<string>> {
+  return tx.devolucionesPorOrigen.conDevolucionVigente(empresa, ORIGEN_DE_LA_COBRANZA, cobranzaIds);
 }
