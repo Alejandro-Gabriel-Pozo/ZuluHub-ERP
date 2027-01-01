@@ -20,6 +20,7 @@ import {
 import {
   crearFiscalDePrueba,
   escenarioFacturable,
+  nuevaClaveDeFactura,
   type EscenarioDeFacturacionDeTickets,
 } from "./ventas-facturar-apoyo";
 
@@ -81,6 +82,7 @@ describe.skipIf(base === null)("ventas: tope de devolución de un ticket vuelto 
     await m.cerrar();
   });
 
+  const ctx = () => ({ ...e.gerente, ahora: fiscal.reloj.ahora() });
   /** Una venta de mostrador (sin cliente), emitida. */
   const mostrador = async () => {
     const { cuenta } = await cuentaConLinea(m, e, e.gerente);
@@ -165,6 +167,190 @@ describe.skipIf(base === null)("ventas: tope de devolución de un ticket vuelto 
       expect(await egresos(c.cobranzaId)).toBe(1);
       await aplicar(unica);
       expect(await devolver("1.00")).toMatchObject(superaElTope);
+    });
+  });
+
+  describe("no se factura de nuevo una venta a cuenta con devolución", () => {
+    const CON_DEVOLUCION = { ok: false, error: "TICKET_CON_DEVOLUCION" };
+    /** Cobrada en la caja, facturada, y con la nota total autorizada (y en la cuenta). */
+    const anulada = async () => {
+      await facturarAntesDeCobrar(true);
+      const v = await venta();
+      const c = await cobrarEnCaja(v);
+      const id = await autorizada(v.ticketId);
+      const hecha = await nota(id);
+      return { v, c, devolver: devolvedor(c), nota: hecha };
+    };
+    const documentos = (ticketId: string) =>
+      m.contar("select count(*) as n from documento_de_ticket where ticket_id = $1", [ticketId]);
+    const asientos = (clienteId: string) =>
+      m.contar("select count(*) as n from asiento_de_saldo where parte_id = $1", [clienteId]);
+
+    it.each([
+      ["total", "1000.00"],
+      ["parcial", "0.01"],
+    ])(
+      "devolución %s: se rechaza sin escribir nada, también al abrir «Facturar»",
+      async (_, monto) => {
+        const { v, devolver } = await anulada();
+        valorDe(await devolver(monto));
+        const antes = [await documentos(v.ticketId), await asientos(v.clienteId)];
+        expect(await facturar(v.ticketId)).toEqual(CON_DEVOLUCION);
+        // Dos facturadores a la vez: ninguno emite. Quien no puede anular devoluciones lee a quién pedírselo.
+        const dos = await Promise.all([
+          facturar(v.ticketId),
+          facturar(v.ticketId, nuevaClaveDeFactura(), e.administrador),
+        ]);
+        expect(dos).toEqual([CON_DEVOLUCION, CON_DEVOLUCION]);
+        expect(await facturar(v.ticketId, nuevaClaveDeFactura(), e.operador)).toEqual({
+          ok: false,
+          error: "TICKET_CON_DEVOLUCION_SIN_PERMISO",
+        });
+        expect(await m.consultas.ticketParaFacturar(ctx(), { ticketId: v.ticketId })).toEqual(
+          CON_DEVOLUCION,
+        );
+        expect([await documentos(v.ticketId), await asientos(v.clienteId)]).toEqual(antes);
+      },
+    );
+
+    it("sin devolución, o con la devolución anulada, se factura de nuevo", async () => {
+      const sin = await anulada();
+      valorDe(await facturar(sin.v.ticketId));
+
+      const conError = await anulada();
+      const hecha = valorDe(await conError.devolver("1000.00"));
+      valorDe(
+        await m.caja.anularDevolucion(e.gerente, {
+          claveDeIdempotencia: claveNueva(),
+          devolucionId: hecha.devolucionId,
+          motivo: "Se devolvió por error",
+        }),
+      );
+      valorDe(await facturar(conError.v.ticketId));
+    });
+
+    it("una factura que ARCA rechazó no cuenta: con devolución se puede volver a intentar", async () => {
+      await facturarAntesDeCobrar(true);
+      const v = await venta();
+      const c = await cobrarEnCaja(v);
+      const primera = valorDe(await facturar(v.ticketId));
+      fiscal.falsa.programar("RECHAZA");
+      await fiscal.autorizar(e, primera.comprobanteId);
+      valorDe(await devolvedor(c)("10.00"));
+      valorDe(await facturar(v.ticketId));
+    });
+
+    it("devolver y facturar de nuevo a la vez: gana una sola", async () => {
+      for (let ronda = 0; ronda < 5; ronda++) {
+        const { v, c, devolver } = await anulada();
+        m.armarBarrera(2);
+        const [devolucion, emision] = await Promise.all([devolver(), facturar(v.ticketId)]).finally(
+          m.soltarBarrera,
+        );
+        expect([devolucion.ok, emision.ok].filter(Boolean), `ronda ${String(ronda)}`).toHaveLength(
+          1,
+        );
+        expect(await egresos(c.cobranzaId)).toBe(devolucion.ok ? 1 : 0);
+        expect(await documentos(v.ticketId)).toBe(emision.ok ? 2 : 1);
+      }
+    });
+
+    it("sin permiso de facturar o desde otra empresa no se informa ni se escribe", async () => {
+      const otra = await escenarioFacturable(m);
+      const { v, devolver } = await anulada();
+      valorDe(await devolver());
+      const ajeno = { ...e.gerente, personaId: otra.gerente.personaId };
+      // Quien no es de la empresa se queda en el guard: ni se entera de la devolución.
+      const rechazo = await facturar(v.ticketId, nuevaClaveDeFactura(), ajeno);
+      expect([rechazo.ok, JSON.stringify(rechazo).includes("DEVOLUCION")]).toEqual([false, false]);
+      expect(
+        await m.consultas.ticketParaFacturar(
+          { ...otra.gerente, ahora: fiscal.reloj.ahora() },
+          { ticketId: v.ticketId },
+        ),
+      ).toEqual({ ok: false, error: "TICKET_NO_ENCONTRADO" });
+      expect(await documentos(v.ticketId)).toBe(1);
+    });
+
+    /** Lo que «Pendientes de facturar» trae, como lo ve esa persona: id de ticket → motivo. */
+    const pendientes = async (persona = e.gerente, sucursalId?: string) => {
+      const r = await m.consultas.ticketsPendientesDeFacturar(
+        { ...persona, ahora: fiscal.reloj.ahora() },
+        { limite: 100, ...(sucursalId === undefined ? {} : { sucursalId }) },
+      );
+      return new Map(valorDe(r).tickets.map((t) => [t.ticketId, t.motivo]));
+    };
+
+    it("«Pendientes» no trae la venta con devolución, total o parcial; anulada la devolución vuelve, y el resto no cambia", async () => {
+      const total = await anulada();
+      const parcial = await anulada();
+      const sin = await anulada();
+      const mostradorConDevolucion = await mostrador();
+      const cobrado = await cobrarEnCaja(mostradorConDevolucion);
+      await nota(await autorizada(mostradorConDevolucion.ticketId));
+      const antes = await pendientes();
+      const todos = [total.v, parcial.v, sin.v, mostradorConDevolucion].map((v) => v.ticketId);
+      expect(todos.map((t) => antes.get(t))).toEqual(todos.map(() => "COMPROBANTE_ANULADO"));
+
+      valorDe(await total.devolver("1000.00"));
+      const hecha = valorDe(await parcial.devolver("0.01"));
+      valorDe(await devolvedor(cobrado)("1000.00"));
+      const despues = await pendientes();
+      expect(
+        new Map([...antes].filter(([t]) => t !== total.v.ticketId && t !== parcial.v.ticketId)),
+      ).toEqual(despues);
+      expect(despues.has(sin.v.ticketId)).toBe(true);
+      expect(despues.has(mostradorConDevolucion.ticketId)).toBe(true);
+
+      // Otra empresa no ve ninguna; la sucursal pedida filtra como siempre.
+      const otra = await escenarioFacturable(m);
+      expect(
+        [...(await pendientes(otra.gerente)).keys()].filter((t) =>
+          (todos as readonly string[]).includes(t),
+        ),
+      ).toEqual([]);
+      expect((await pendientes(e.gerente, e.otraSucursal)).size).toBe(0);
+      expect((await pendientes(e.gerente, e.sucursal)).has(parcial.v.ticketId)).toBe(false);
+
+      valorDe(
+        await m.caja.anularDevolucion(e.gerente, {
+          claveDeIdempotencia: claveNueva(),
+          devolucionId: hecha.devolucionId,
+          motivo: "Se devolvió por error",
+        }),
+      );
+      expect((await pendientes()).get(parcial.v.ticketId)).toBe("COMPROBANTE_ANULADO");
+    });
+
+    it("una página no queda vacía habiendo más: las impedidas se saltean y se sigue leyendo", async () => {
+      const visible = await anulada();
+      const oculta = await anulada();
+      valorDe(await oculta.devolver("1.00"));
+      let despuesDe: unknown;
+      const vistos: string[] = [];
+      for (let vuelta = 0; vuelta < 100; vuelta++) {
+        const pagina = valorDe(
+          await m.consultas.ticketsPendientesDeFacturar(ctx(), {
+            limite: 1,
+            ...(despuesDe === undefined ? {} : { despuesDe: despuesDe as never }),
+          }),
+        );
+        if (pagina.siguiente !== null) expect(pagina.tickets).toHaveLength(1);
+        vistos.push(...pagina.tickets.map((t) => t.ticketId));
+        if (pagina.siguiente === null) break;
+        despuesDe = pagina.siguiente;
+      }
+      expect(vistos).toContain(visible.v.ticketId);
+      expect(vistos).not.toContain(oculta.v.ticketId);
+    });
+
+    it("el mostrador queda como estaba", async () => {
+      await facturarAntesDeCobrar(true);
+      const v = await mostrador();
+      const c = await cobrarEnCaja(v);
+      await nota(await autorizada(v.ticketId));
+      valorDe(await devolvedor(c)());
+      valorDe(await facturar(v.ticketId));
     });
   });
 });

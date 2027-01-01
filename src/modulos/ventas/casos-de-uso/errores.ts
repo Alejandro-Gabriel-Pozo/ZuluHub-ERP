@@ -150,6 +150,9 @@ export type ErrorDeVentas =
   | "TICKET_MIXTO_CON_PERIODO"
   /** 0165, hasta el PR-2 del brief de servicios con período: fiscal todavía no emite servicios con período, así que un ticket con período NO se factura (jamás cae a «productos»). No se escribió nada. */
   | "PERIODO_NO_SOPORTADO"
+  /** Ya tuvo una factura anulada con nota de crédito y tiene una devolución: no se factura de nuevo. */
+  | "TICKET_CON_DEVOLUCION"
+  | "TICKET_CON_DEVOLUCION_SIN_PERMISO"
   | "LINEA_NO_ENCONTRADA"
   | "EJEMPLAR_ID_EN_USO"
   | "PRODUCTO_SIN_PRECIO"

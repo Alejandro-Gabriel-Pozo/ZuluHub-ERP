@@ -1,5 +1,6 @@
 import type { ContextoOperativo } from "../../../contexto/contexto";
 import type { SucursalId } from "../../../primitivas/identificadores/marca";
+import { ticketsConDevolucionQueImpide } from "../casos-de-uso/devolucion-que-impide-refacturar";
 import { ticketSeFactura, ventaACuentaImpaga } from "../casos-de-uso/facturar-antes-de-cobrar";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import type { CursorDePendientes } from "../persistencia/repositorio-de-lecturas";
@@ -75,6 +76,14 @@ export async function reunirPendientes(
       if (!respuesta.ok) return err("FACTURACION_NO_DISPONIBLE");
       vigencia = new Map(respuesta.valor.map((v) => [v.comprobanteId, v.vigente]));
     }
+    // Con factura que ya no vale y devolución sin anular no se puede facturar: no se lista (la misma regla que la emisión, por lote).
+    const conDevolucion = await ticketsConDevolucionQueImpide(
+      tx,
+      dependencias.facturador,
+      contexto,
+      documentos.filter((d) => vigencia.get(d.comprobanteId) === false).map((d) => d.ticketId),
+    );
+    if (!conDevolucion.ok) return err("FACTURACION_NO_DISPONIBLE");
     // Con la perilla apagada, de los EMITIDO solo entran las ventas a cuenta saldadas con plata o compensación.
     const emitidos = base.conEmitidos ? [] : filas.filter((f) => f.estado === "EMITIDO");
     const saldados =
@@ -85,7 +94,7 @@ export async function reunirPendientes(
             emitidos.map((f) => f.ticketId),
           );
     for (const f of filas) {
-      if (facturadosAfuera.has(f.ticketId)) continue;
+      if (facturadosAfuera.has(f.ticketId) || conDevolucion.valor.has(f.ticketId)) continue;
       const documento = documentoDe.get(f.ticketId);
       // Una venta a cuenta impaga que ya se intentó facturar y no quedó (rechazada, descartada) sigue en la lista (A-78, cita 3, punto 6); sin intento, no.
       const saldado = saldados?.get(f.ticketId);

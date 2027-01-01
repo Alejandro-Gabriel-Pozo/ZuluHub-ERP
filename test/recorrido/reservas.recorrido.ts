@@ -1536,6 +1536,8 @@ describe.skipIf(base === null)("recorrido de tipos de habitación y habitaciones
     await menu.getByRole("link", { name: "Calendario", exact: true }).click();
     await pagina.waitForURL("**/reservas/calendario");
     const principal = pagina.getByRole("main");
+    // El menú carga la página entera: antes de escribir la fecha, la pantalla tiene que estar hidratada (las medidas de la grilla las pone el navegador recién ahí). Lo escrito antes no navega.
+    await principal.locator("[role=region] > [style]").waitFor({ state: "attached" });
     await principal.getByLabel("Fecha", { exact: true }).fill(dia);
     await pagina.waitForURL(new RegExp(`desde=${dia}$`));
     await pagina.waitForLoadState("networkidle");
