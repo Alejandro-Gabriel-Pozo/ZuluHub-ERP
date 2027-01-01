@@ -6,6 +6,7 @@ import {
   accionDeReservasDeLaEmpresa,
   respuestaGenericaDeReservas,
   traducirErrorAlModificarLaEstadia,
+  traducirErrorAlBloquearPorHoras,
   traducirErrorDeReservas,
 } from "./errores-de-reservas";
 
@@ -29,6 +30,16 @@ describe("traducirErrorDeReservas", () => {
     expect(traducirErrorDeReservas("RECURSO_OCUPADO")).toEqual({
       codigo: "RESERVAS_HABITACION_OCUPADA",
     });
+  });
+
+  it("el horario que ya terminó se dice solo al bloquear por horas; en los demás lugares sigue el genérico", () => {
+    expect(traducirErrorAlBloquearPorHoras("FECHA_EN_EL_PASADO")).toEqual({
+      codigo: "RESERVAS_BLOQUEO_HORARIO_TERMINADO",
+    });
+    expect(traducirErrorAlBloquearPorHoras("RECURSO_OCUPADO")).toEqual({
+      codigo: "RESERVAS_HABITACION_OCUPADA",
+    });
+    expect(traducirErrorDeReservas("FECHA_EN_EL_PASADO")).toEqual(GENERICO);
   });
 
   it("lo demás es el genérico; los motivos del guard y el defecto de la base pasan sin cambios", () => {

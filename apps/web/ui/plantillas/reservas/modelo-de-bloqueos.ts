@@ -10,7 +10,8 @@ import {
   type OfertasDeLaPantalla,
   type TextosDeLasVentanas,
 } from "./modelo-de-reservas";
-import { horarioParaMostrar, momento } from "./horario-de-bloqueo";
+import { cuandoBloquea } from "./cuando-bloquea";
+import { momento } from "./horario-de-bloqueo";
 import { rutaDeLaReserva } from "./rutas-de-reservas";
 
 /**
@@ -237,7 +238,7 @@ function textosDeBloqueos(d: DiccionarioResuelto): TextosDeBloqueos {
     afectadas: texto(d, "reservas.bloqueos.afectadas"),
     bloquearIgual: texto(d, "reservas.bloqueos.bloquear_igual"),
     hora: texto(d, "reservas.bloqueos.hora"),
-    sinFin: texto(d, "reservas.bloqueos.sin_fin"),
+    sinFin: texto(d, "reservas.calendario.sin_fin"),
     faltanHoras: texto(d, "reservas.bloqueos.faltan_horas"),
     finAntes: texto(d, "reservas.bloqueos.fin_antes"),
     afectadaEnHoras: texto(d, "reservas.bloqueos.afectada_en_horas"),
@@ -345,8 +346,9 @@ export function armarLosBloqueos(
       : texto(d, "reservas.bloqueos.vacio"),
     textos,
     filas: datos.bloqueos.map((b) => {
-      const porHora = b.sinFin || b.horaDesde !== null;
-      const fechas = porHora ? horarioParaMostrar(b, d) : rango(b.desde, b.hasta, b.noches, d);
+      const horario = cuandoBloquea(b, d);
+      const porHora = horario !== null;
+      const fechas = horario ?? rango(b.desde, b.hasta, b.noches, d);
       const enCurso =
         b.estado === "VIGENTE" &&
         (porHora ? momento(b.desde, b.horaDesde) <= datos.ahora : b.desde <= datos.hoy);

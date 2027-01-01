@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { LARGO_MAXIMO_DEL_MOTIVO_DE_BLOQUEO } from "../../../../../src/primitivas/texto/motivo-de-bloqueo";
 import { Aviso } from "../../componentes/Aviso";
 import { Campo } from "../../componentes/Campo";
 import { Casilla } from "../../componentes/Casilla";
@@ -178,6 +179,7 @@ export function VentanaDeBloqueo({
         nombre="motivo"
         valor={motivo}
         alCambiar={setMotivo}
+        largoMaximo={LARGO_MAXIMO_DEL_MOTIVO_DE_BLOQUEO}
         autoComplete="off"
       />
       <ReservasAfectadas reservas={conNoches} una={textos.afectada} varias={textos.afectadas} />

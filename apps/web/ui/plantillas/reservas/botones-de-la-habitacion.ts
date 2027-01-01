@@ -49,7 +49,7 @@ function avisoEnCurso(
 ): NonNullable<BotonDeLaHabitacion["avisosEnCurso"]>[number] {
   const fin =
     b.sinFin === true
-      ? `${texto(d, "reservas.bloqueos.sin_fin")}.`
+      ? `${texto(d, "reservas.calendario.sin_fin")}.`
       : texto(d, "reservas.reserva.bloqueo_termina", {
           fecha: fechaDeReservas(b.hasta),
           hora: b.horaHasta ?? "",

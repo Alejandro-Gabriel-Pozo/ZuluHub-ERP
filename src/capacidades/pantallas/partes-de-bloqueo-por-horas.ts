@@ -14,7 +14,7 @@ export const TEXTOS_DE_LA_FICHA_DE_BLOQUEO_POR_HORAS = {
     usos: ["rótulo de las dos horas de la ventana de alta"],
     fuente: DE_ALTA,
   },
-  "reservas.bloqueos.sin_fin": {
+  "reservas.calendario.sin_fin": {
     usos: ["casilla de la ventana de alta y renglón de la lista"],
     fuente: DE_ALTA,
   },
@@ -41,6 +41,10 @@ export const TEXTOS_DE_LA_FICHA_DE_BLOQUEO_POR_HORAS = {
 } as const;
 
 export const TEXTOS_DE_LA_FICHA_DE_RESERVA_CON_BLOQUEO_POR_HORAS = {
+  "reservas.calendario.sin_fin": {
+    usos: ["aviso de un bloqueo en curso sin fin"],
+    fuente: DE_ENTRADA,
+  },
   "reservas.reserva.bloqueo_termina": {
     usos: ["aviso de un bloqueo en curso"],
     fuente: DE_ENTRADA,

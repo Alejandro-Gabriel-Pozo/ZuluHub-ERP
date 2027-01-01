@@ -1,17 +1,12 @@
 import type { FuenteDeTexto } from "./uso-y-fuente-de-texto";
 
-/** Bloquear por horas o sin fecha de fin (DEC-RES-175): la ventana y la lista. */
+/** Bloquear por horas o sin fecha de fin (DEC-RES-175): la ventana y la lista. «Sin fecha de fin» es `reservas.calendario.sin_fin`. */
 const DE_ALTA_POR_HORAS: FuenteDeTexto = { decision: "DEC-RES-179" };
 /** Lo que se avisa al registrar la entrada de un bloqueo por horas o sin fin. */
 const DE_AVISO_AL_ENTRAR: FuenteDeTexto = { decision: "DEC-RES-180" };
 
 export const TEXTOS_DE_BLOQUEO_POR_HORAS = {
   "reservas.bloqueos.hora": { porDefecto: "Hora", usos: ["DE_FICHA"], fuente: DE_ALTA_POR_HORAS },
-  "reservas.bloqueos.sin_fin": {
-    porDefecto: "Sin fecha de fin",
-    usos: ["DE_FICHA"],
-    fuente: DE_ALTA_POR_HORAS,
-  },
   "reservas.bloqueos.faltan_horas": {
     porDefecto: "Cargá las dos horas, o ninguna.",
     usos: ["DE_FICHA"],
