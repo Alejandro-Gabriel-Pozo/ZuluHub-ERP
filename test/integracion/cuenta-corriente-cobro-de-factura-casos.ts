@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, inject, it } from "vitest";
 import { crearCobranzaACuenta } from "../../src/composicion/cobranza-a-cuenta";
+import { crearCompensacion } from "../../src/composicion/compensacion";
 import { crearVerComoSeCubrioLaFactura } from "../../src/composicion/cobertura-de-la-factura";
 import type { TxDeApp } from "../../src/composicion/conexiones";
 import {
@@ -13,6 +14,7 @@ import {
 import {
   crearLecturaDeSaldado,
   crearLecturaDelHistorialDeUnCargo,
+  registrarAsientoEnTx,
   type SaldosDb,
 } from "../../src/modulos/saldos_de_partes/publico";
 import { importeCero, importeDesdeTexto } from "../../src/primitivas/dinero/importe";
@@ -291,6 +293,54 @@ export function casosDelCobroDeFactura(): void {
           });
         };
 
+        /** La empresa le debe al mismo cliente (que además es proveedor) y compensa esa parte de la factura. Devuelve cómo anularlo. */
+        const compensar = async (cargo: string, importe: string) => {
+          await m.dueno.query(
+            "insert into parte_rol (empresa_id, parte_id, rol, activo) values ($1, $2, 'PROVEEDOR', true)",
+            [e.empresa, clienteId],
+          );
+          const nuestro = valorDe(
+            await (m.entorno as unknown as Transacciones<TxDeApp>).ejecutar(
+              { contexto: e.gerente },
+              (tx) =>
+                registrarAsientoEnTx(tx, e.gerente, {
+                  parteId: clienteId,
+                  sentido: "A_PAGAR",
+                  clase: "CARGO_DE_FACTURA_DE_COMPRA",
+                  importe: ars(importe),
+                  origen: { tipo: "pruebas.cargo", id: randomUUID(), orden: 1 },
+                  venceEl: null,
+                  clave: randomUUID(),
+                  hechoEn: e.gerente.ahora,
+                  distribucion: [{ centroDeCosto: e.sucursal, importe: ars(importe) }],
+                }),
+            ),
+          ).asientoId;
+          const casosDeCompensacion = crearCompensacion({
+            transacciones: m.entorno as unknown as Transacciones<TxDeApp>,
+            reglas: REGLAS_DE_PRUEBA_CON_CUENTA_CORRIENTE,
+          });
+          const clave = randomUUID();
+          valorDe(
+            await casosDeCompensacion.compensarCuentas(e.gerente, {
+              claveDeIdempotencia: clave,
+              parteId: clienteId,
+              importe: pesos(importe),
+              referencia: null,
+              aCobrar: [{ cargoId: cargo, importe: pesos(importe) }],
+              aPagar: [{ cargoId: nuestro, importe: pesos(importe) }],
+            }),
+          );
+          return async () =>
+            valorDe(
+              await casosDeCompensacion.anularCompensacion(e.gerente, {
+                claveDeIdempotencia: randomUUID(),
+                compensacionId: clave,
+                motivo: "Se cargó mal",
+              }),
+            );
+        };
+
         const abrirCaja = () => m.cajaAbierta(e, { fondo: "0.00" });
         const cobrar = (
           caja: Awaited<ReturnType<typeof abrirCaja>>,
@@ -372,6 +422,7 @@ export function casosDelCobroDeFactura(): void {
           comoSeCubrio,
           creditoAFavor,
           facturaACuenta,
+          compensar,
           ticketFacturado,
           facturarElTicket,
           notaDelTicket,
@@ -619,6 +670,15 @@ export function casosDelCobroDeFactura(): void {
         expect(await lista(w, t.facturaId)).toEqual([0n, ["COBRANZA", 100000n, true]]);
         const c = valorDe(await w.comoSeCubrio(t.facturaId));
         expect(c?.detalle?.movimientos[0]?.medios).toEqual(["EFECTIVO"]);
+      });
+
+      it("COMPENSACIÓN: aparece en la lista, baja lo que falta y, anulada, sigue a la vista sin sumar", async () => {
+        const w = await mundo();
+        const f = await w.facturaACuenta();
+        const anular = await w.compensar(f.cargo, "21.00");
+        expect(await lista(w, f.facturaId)).toEqual([10000n, ["COMPENSACION", 2100n, true]]);
+        await anular();
+        expect(await lista(w, f.facturaId)).toEqual([12100n, ["COMPENSACION", 2100n, false]]);
       });
 
       it("PERMISOS Y AISLAMIENTO: el operador ve solo lo que falta (DEC-CCL-058); otra empresa no encuentra la factura", async () => {
