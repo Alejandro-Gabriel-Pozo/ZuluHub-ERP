@@ -2671,6 +2671,14 @@ Sí, me parecen bien tus 3 decisiones. Y si a las 6 horas no se terminó, yo cre
 
 - Contexto según el orquestador (no son palabras del dueño): Respuesta a la propuesta de quién puede bajar o editar el importe propuesto al cerrar el evento.
 
+### 8. Limpieza de habitaciones y pregunta sobre el ingreso de los indicadores
+
+```text
+«Sí, construí la limpieza de habitaciones. Porque iria sin IVA el ingreso?»
+```
+
+- Contexto según el orquestador (no son palabras del dueño): la primera frase responde a si se construye la función de limpieza con el candado de no dar entrada a una habitación que no pasó por limpieza; la segunda es una pregunta, no una decisión (el orquestador le respondió que la propuesta de ingreso sin IVA es suya y no hay decisión registrada).
+
 - Las frases del punto 1 ya están citadas en DEC-RES-191.
 - Estas respuestas no autorizan migrar ni desplegar.
 - Origen: el dueño respondió en el chat del orquestador, que lo transmitió.
