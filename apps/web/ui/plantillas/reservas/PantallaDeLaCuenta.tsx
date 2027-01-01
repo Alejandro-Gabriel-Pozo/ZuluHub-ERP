@@ -4,6 +4,8 @@ import type { AccionDeFormulario } from "../../patrones/FormularioDeAccion.clien
 import { BotonDePasarNoches } from "./BotonDePasarNoches.cliente";
 import { VolverALaReserva } from "./VolverALaReserva.cliente";
 import type { CuentaArmada, RenglonArmado } from "./modelo-de-la-cuenta";
+import { LineasDelFolio } from "./LineasDelFolio";
+import type { LineaArmada } from "./modelo-del-folio";
 import estilos from "./Reserva.module.css";
 
 function Filas({
@@ -48,6 +50,7 @@ export function PantallaDeLaCuenta({
   anular,
   devolver,
   resolver,
+  folio = null,
 }: Readonly<{
   cuenta: CuentaArmada;
   pasar?: Readonly<{ accion: AccionDeFormulario | undefined; motivo: string | null }> | undefined;
@@ -57,6 +60,8 @@ export function PantallaDeLaCuenta({
   devolver?: ((cobroId: string, junto: ReactNode) => ReactNode) | undefined;
   /** «Retener», «Dejar a favor del cliente» y anular lo resuelto, de la seña de una cancelada; ausente: no se ofrece. */
   resolver?: ((cobroId: string) => ReactNode) | undefined;
+  /** Con algo a cuenta, los motivos del folio van en lugar del saldo. */
+  folio?: readonly LineaArmada[] | null | undefined;
 }>) {
   const { ahora, despues } = cuenta.noches;
   const conNoches = ahora.length + despues.length > 0;
@@ -146,10 +151,14 @@ export function PantallaDeLaCuenta({
           {cuenta.facturar.texto}
         </EnlaceDeAccion>
       )}
-      <p className={estilos["saldo"]}>
-        <strong>{cuenta.saldo.rotulo}</strong>
-        <strong className={estilos["importe"]}>{cuenta.saldo.importe}</strong>
-      </p>
+      {folio === null ? (
+        <p className={estilos["saldo"]}>
+          <strong>{cuenta.saldo.rotulo}</strong>
+          <strong className={estilos["importe"]}>{cuenta.saldo.importe}</strong>
+        </p>
+      ) : (
+        <LineasDelFolio lineas={folio} />
+      )}
     </div>
   );
 }

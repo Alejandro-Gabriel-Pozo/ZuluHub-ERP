@@ -694,7 +694,7 @@ describe.skipIf(base === null)("emitir la factura de una estadía (noches y cons
         {
           tipo: "A_CUENTA",
           cliente: "Agencia",
-          numero: expect.stringMatching(/^\d+-\d+$/) as unknown as string,
+          numero: expect.stringMatching(/^\d+-\d+$/),
           importe: "3000.00",
           comprobanteId: factura,
         },

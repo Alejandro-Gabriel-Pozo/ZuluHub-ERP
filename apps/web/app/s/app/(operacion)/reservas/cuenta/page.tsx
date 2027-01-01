@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { texto } from "../../../../../../../../src/capacidades/vocabulario/vocabulario";
 import { conTitulo, pantallaDeOperacion } from "../../../../../../pantallas/operacion";
 import {
+  cargarElFolioDeLaEstadia,
   cargarLaCuentaDeLaEstadia,
   cargarLaDevolucionDeSena,
 } from "../../../../../../servidor/cuenta-de-estadia";
@@ -16,6 +17,7 @@ import {
 } from "../../../../../../ui/plantillas/reservas/DevolverLaSena.cliente";
 import { armarLaCuenta } from "../../../../../../ui/plantillas/reservas/modelo-de-la-cuenta";
 import { PantallaDeLaCuenta } from "../../../../../../ui/plantillas/reservas/PantallaDeLaCuenta";
+import { lineasEnLugarDelSaldo } from "../../../../../../ui/plantillas/reservas/modelo-del-folio";
 import { HojaDeAnularLaSena } from "../../../../../../ui/plantillas/reservas/HojaDeAnularLaSena.cliente";
 import { rutaDeLaCuenta } from "../../../../../../ui/plantillas/reservas/rutas-de-reservas";
 import { anularSenaAccion } from "../../../acciones-de-anular-sena";
@@ -37,6 +39,9 @@ export default async function PaginaDeLaCuenta({
     const respuesta = await cargarLaCuentaDeLaEstadia(contexto, estadiaId);
     if (!respuesta.ok) return <ErrorDelDetalle error={respuesta.error} />;
     const leida = respuesta.dato;
+    // Sin el folio no se sabe cuánto es del huésped: antes que mostrar un saldo que puede incluir lo de otro, se dice el error.
+    const folio = await cargarElFolioDeLaEstadia(contexto, estadiaId);
+    if (!folio.ok) return <ErrorDelDetalle error={folio.error} />;
     let facturar = await ofertaConNombreDelPermiso(contexto, "comprobantes.emitir");
     if (facturar.permitida && !(await quedaAlgoPorFacturar(contexto, estadiaId))) {
       facturar = { ...facturar, permitida: false };
@@ -167,6 +172,7 @@ export default async function PaginaDeLaCuenta({
         anular={anular}
         devolver={devolver}
         resolver={resolver}
+        folio={lineasEnLugarDelSaldo(folio.dato)}
       />,
     );
   });
