@@ -314,7 +314,7 @@ const DEL_ADMINISTRADOR_DE_CLIENTES_Y_COMPRAS = [
 const SOLO_DEL_GERENTE_DE_COMPRAS = ["compras.configurar"] as const;
 /** Anonimizar una parte (derecho de supresión del titular): solo el gerente (clientes.md §C, decidido; dueño, 25/11/2026). */
 const SOLO_DEL_GERENTE_DE_CLIENTES = ["partes.anonimizar"] as const;
-/** Deshacer una seña aplicada (DEC-CCL-061): de fábrica solo el gerente, delegable. */
+/** Deshacer una seña aplicada (DEC-CCL-070): de fábrica solo el gerente, delegable. */
 const SOLO_DEL_GERENTE_DE_CUENTA_CORRIENTE = ["cuenta_corriente.deshacer_sena_aplicada"] as const;
 
 /** E6-T7 (P-2): lotes y calidad. Mirar lo ven los tres roles; el resto, gerente y administrador. */

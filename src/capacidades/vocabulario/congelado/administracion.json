@@ -750,7 +750,7 @@
       }
     ],
     "fuente": {
-      "decision": "DEC-CCL-061"
+      "decision": "DEC-CCL-070"
     }
   },
   "roles.accion.usuarios.invitar": {
