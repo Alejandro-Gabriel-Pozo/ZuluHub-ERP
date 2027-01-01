@@ -20,13 +20,7 @@ import {
   nombreDeLaUnidad,
   type ProductoDeLaVenta,
 } from "../venta/modelo-de-venta-rapida";
-
-/** Lo que hace falta para cambiar un importe al cargar (DEC-VEN-196). La página lo pasa SOLO a quien tiene el permiso; el servidor lo vuelve a exigir al escribir. */
-export type CambioDeImporte = Readonly<{
-  /** La cotización del servidor (una lectura): da el precio de lista de cada línea y el total con lo escrito. */
-  cotizar: (pedido: unknown) => Promise<Respuesta<CotizacionDeLaVenta>>;
-  productos: readonly ProductoDeLaVenta[];
-}>;
+import type { CambioDeImporte } from "./modelo-de-cargar-a-la-habitacion";
 
 type Importe = Readonly<{ moneda: string; monto: string }>;
 
