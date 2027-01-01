@@ -74,6 +74,8 @@ export const ROTULO_DE_MODULO: Readonly<Record<string, string>> = {
   reservas: "Reservas",
   // El nombre del módulo de presupuestos (DEC-VEN-117), el mismo que en la pantalla de roles.
   presupuestos: "Presupuestos",
+  // SUPUESTO (DEC-RES-193): «Abonos», la palabra del brief para el módulo.
+  abonos: "Abonos",
 };
 
 const buscar = (tabla: Readonly<Record<string, string>>, clave: string): string =>
