@@ -277,7 +277,7 @@ describe.skipIf(base === null)("migración 0441: cuotas de un abono (SQL directo
       });
       return fin;
     };
-    expect(await alConfirmar([anularTicket])).toBe("ticket_anulado_con_cuota_cobrada");
+    expect(await alConfirmar([anularTicket])).toBe("ticket_cuota_al_anular");
     expect(await alConfirmar([anularCobro])).toBe("cobro_de_cuota_sin_anular_el_ticket");
     expect(await alConfirmar([anularTicket, anularCobro])).toBeNull();
     await dueno.query("alter table ticket enable trigger user");
