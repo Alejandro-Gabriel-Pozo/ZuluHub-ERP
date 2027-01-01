@@ -18,7 +18,7 @@ import { precioDeLaUnidad, type OrigenDelPrecio, type ReglaAplicable } from "./p
  * Cotizar UN turno o salida (pieza 3 de Turnos; DEC-RES-191): mismas temporadas, reglas y feriados que la noche, sin escribir nada. Puro. La fecha es la civil de Argentina en la que EMPIEZA el
  * turno (la convierte quien llama). Nunca inventa un precio (D-13): si algo falta, dice por qué.
  *  - Cada concepto se cobra `POR_TURNO` (un total) o `POR_PERSONA` (precio × personas). Se piden todos; el incluido figura en cero. Sin ningún BASE: `SIN_CONCEPTO_BASE`.
- *  - SUPUESTOS (hoja del dueño): el precio depende del concepto, no del profesional ni del recurso; sin precio distinto por hora del día.
+ *  - SUPUESTOS (DEC-RES-192, hoja del dueño): el precio depende del concepto, no del profesional ni del recurso; sin precio distinto por hora del día.
  * Chequeo: `cotizar-turno.test.ts` (grupo de mutación DINERO_EXACTO).
  */
 export type CobroDeTurno = "POR_TURNO" | "POR_PERSONA";
