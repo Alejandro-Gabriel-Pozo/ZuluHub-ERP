@@ -214,24 +214,33 @@ describe("VentaRapida con cobro", () => {
     expect(await violacionesDeAccesibilidad()).toEqual([]);
   });
 
-  it("en un hotel, sin caja la venta rápida no carga a la habitación y lo dice: se hace desde una mesa", async () => {
-    await pantalla({
-      preparado: { estado: "ABRIR_LA_CAJA" },
-      rutaParaAbrirLaCaja: "/caja",
-      conHabitaciones: true,
-    });
-    await agregarUna();
-    await expect
-      .element(
-        page.getByText(
-          "Para cobrar, primero abrí la caja. Si es para una habitación, cargalo desde una mesa.",
-        ),
-      )
-      .toBeVisible();
-    await expect.element(page.getByText("Abrí la caja para cobrar")).not.toBeInTheDocument();
-    await expect.element(cobrarBoton()).toBeDisabled();
-    expect(await violacionesDeAccesibilidad()).toEqual([]);
-  });
+  it.each(["ABRIR_LA_CAJA", "SIN_CAJA_CREADA"] as const)(
+    "%s: en un hotel se puede cargar a la habitación y cobrar sigue pidiendo la caja",
+    async (estado) => {
+      await pantalla({
+        preparado: { estado },
+        rutaParaAbrirLaCaja: "/caja",
+        conHabitaciones: true,
+      });
+      await agregarUna();
+      await userEvent.click(cobrarBoton());
+      await expect
+        .element(page.getByRole("button", { name: "Cargar a la habitación" }))
+        .toBeEnabled();
+      // En la vista de cobro, «Cobrar» sigue apagado y se dice por qué.
+      await expect.element(page.getByRole("button", { name: /^Cobrar/ })).toBeDisabled();
+      await expect
+        .element(
+          page.getByText(
+            estado === "ABRIR_LA_CAJA"
+              ? "Abrí la caja para cobrar"
+              : "Todavía no hay una caja en esta sucursal.",
+          ),
+        )
+        .toBeVisible();
+      expect(await violacionesDeAccesibilidad()).toEqual([]);
+    },
+  );
 
   it("sin caja abierta y sin permiso para abrirla: el aviso va sin botón", async () => {
     await pantalla({ preparado: { estado: "ABRIR_LA_CAJA" }, rutaParaAbrirLaCaja: null });

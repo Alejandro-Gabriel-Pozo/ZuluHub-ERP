@@ -1,6 +1,9 @@
 "use client";
 
-import { useOlvidarLaHabitacionElegida } from "../cobrar/useVentaSinCobro.cliente";
+import {
+  useHayCargaALaHabitacion,
+  useOlvidarLaHabitacionElegida,
+} from "../cobrar/useVentaSinCobro.cliente";
 import { useEffect, useMemo, useState } from "react";
 import { type Respuesta } from "../../../../../src/capacidades/experiencia/respuesta";
 import { FORMA_DEL_IMPORTE } from "../../../../../src/primitivas/dinero/forma-del-importe";
@@ -90,6 +93,7 @@ export function PantallaDeVentaRapida({
   const [seccionId, setSeccionId] = useState<string | null>(null);
   const [cuentaAbierta, setCuentaAbierta] = useState(false);
   const olvidarLaHabitacion = useOlvidarLaHabitacionElegida();
+  const hayHabitaciones = useHayCargaALaHabitacion();
   const [cobrando, setCobrando] = useState(false);
   const [cuenta, setCuenta] = useState<readonly LineaDeLaVenta[]>([]);
   const [aviso, setAviso] = useState("");
@@ -158,6 +162,12 @@ export function PantallaDeVentaRapida({
   };
   const cajaAlDia = useCajaAlDia(cobro?.preparado, cobro?.releer, cobrarAhora);
 
+  const preparado = cajaAlDia.preparado;
+  // Sin caja abierta no entra plata, pero cargar a la habitación no la mueve: se puede igual, como desde la mesa (dueño, 01/01/2027, DEC-RES-203).
+  const soloACargar =
+    hayHabitaciones &&
+    (preparado?.estado === "ABRIR_LA_CAJA" || preparado?.estado === "SIN_CAJA_CREADA");
+
   // El cobro es una vista de la pantalla (maqueta `vCobro`, DDD:294): mientras está abierto no se dibuja la venta; al volver, la cuenta sigue como estaba.
   if (cobro !== undefined && (cobrando || cero.venta !== null) && cotizacion !== null) {
     return (
@@ -170,7 +180,9 @@ export function PantallaDeVentaRapida({
           cobrar={cobro.cobrar}
           anular={cobro.anular}
           imprimir={cobro.imprimir}
-          aCuenta={cobro.aCuenta}
+          // Sin caja, a la vista de cobro se entra SOLO a cargar a la habitación: la cuenta corriente sigue como antes.
+          aCuenta={soloACargar ? undefined : cobro.aCuenta}
+          aviso={soloACargar ? <FranjaDeCaja preparado={preparado} cobro={cobro} /> : undefined}
           registro={cobro.registro}
           esperaAlAbrir={esperaAlAbrirElCobro}
           ventaCobrada={cero.venta ?? undefined}
@@ -193,7 +205,6 @@ export function PantallaDeVentaRapida({
   }
 
   // Sin caja abierta, o sin permiso, se avisa en la barra y «Cobrar» queda apagado; con el día en cierre la cuenta se arma (DEC-VEN-190) y con el día cerrado tampoco (maqueta `franjaCaja` y `bloqueaAgregar`).
-  const preparado = cajaAlDia.preparado;
   const sinJornada = preparado?.estado === "NO_PERMITIDO" && preparado.motivo === "DIA_CERRADO";
   /** La tarjeta de un producto; `etiqueta` es lo que se lee (el nombre en la familia dentro del desplegable). Lo que se agrega a la cuenta es siempre el producto, con su nombre completo. */
   const tarjeta = (p: ProductoDeLaVenta, etiqueta: string, enFamilia: boolean) => {
@@ -303,7 +314,7 @@ export function PantallaDeVentaRapida({
 
       <div className={estilos["barra"]}>
         {cobro === undefined || preparado === undefined ? null : (
-          <FranjaDeCaja preparado={preparado} cobro={cobro} ventaRapida />
+          <FranjaDeCaja preparado={preparado} cobro={cobro} />
         )}
         <button
           type="button"
@@ -323,7 +334,8 @@ export function PantallaDeVentaRapida({
               deshabilitado={
                 (preparado?.estado !== "LISTO" &&
                   preparado?.estado !== "ELEGIR_CAJA" &&
-                  !cajaAlDia.enCierre) ||
+                  !cajaAlDia.enCierre &&
+                  !soloACargar) ||
                 cotizacion === null ||
                 !FORMA_DEL_IMPORTE.test(cotizacion.total.monto)
               }
