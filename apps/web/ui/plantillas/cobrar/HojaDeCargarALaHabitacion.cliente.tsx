@@ -126,6 +126,10 @@ export function HojaDeCargarALaHabitacion({
           noValido={textosDelCobro.importeNoValido}
         />
         {importe.error === null ? null : <ErrorDeRespuesta error={importe.error} />}
+        {/* Sin red lo dice la franja de arriba; acá, cuando el teléfono cree tenerla y el servidor no contesta (DEC-PAN-138). */}
+        {importe.sinRespuesta && navigator.onLine ? (
+          <Aviso tono="aviso">{textosDelCobro.sinConexion}</Aviso>
+        ) : null}
         {carga.habitaciones.length === 0 ? (
           <Aviso tono="info">{carga.textos.sinHuespedes}</Aviso>
         ) : (
