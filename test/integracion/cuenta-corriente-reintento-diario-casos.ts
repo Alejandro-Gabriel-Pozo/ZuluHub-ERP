@@ -3,6 +3,7 @@ import pg from "pg";
 import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
 import { TRABAJO_CARGAR_FACTURA_A_CUENTA } from "../../src/composicion/barrido-de-facturas-a-cuenta";
 import { armarConexiones, type Conexiones } from "../../src/composicion/conexiones";
+import { armarTrabajos } from "../../src/composicion/trabajos";
 import {
   crearManejadorDeCargarFacturaACuenta,
   encolarFacturasACuenta,
@@ -67,10 +68,12 @@ export function casosDeReintentoDiario(): void {
 
     async function preparar() {
       const e = await crearEscenarioDeCasos(dueno, propia.base);
-      // Mediodía de Argentina de hoy: sumar un día cambia siempre el día civil y nada cruza la medianoche a mitad de la prueba.
-      const hoy = new Date();
-      hoy.setUTCHours(15, 0, 0, 0);
-      const reloj = new RelojDePrueba(hoy);
+      // Mediodía de Argentina de MAÑANA: sumar un día cambia siempre el día civil y nada cruza la medianoche a mitad de la prueba. Queda siempre después de lo que la base fecha con la hora real
+      // (plan, perillas, datos fiscales), se corra a la hora que se corra.
+      const mediodia = new Date();
+      mediodia.setUTCDate(mediodia.getUTCDate() + 1);
+      mediodia.setUTCHours(15, 0, 0, 0);
+      const reloj = new RelojDePrueba(mediodia);
       const casos = casosDeFacturacion(
         entorno,
         { HOMOLOGACION: new EmisionFalsa(), PRODUCCION: new EmisionFalsa() },
@@ -192,7 +195,14 @@ export function casosDeReintentoDiario(): void {
         return () =>
           membresiaComo(antes?.["rol"] as string, antes?.["rol_propio_id"] as string | null);
       };
+      /** Deja los trabajos de esos tipos fechados hace 40 días (fuera de la ventana del cron). */
+      const envejecer = (...tipos: string[]) =>
+        dueno.query(
+          "update trabajo set creado_en = now() - interval '40 days' where empresa_id = $1 and tipo = any($2::text[])",
+          [e.empresa, tipos],
+        );
       return {
+        envejecer,
         factura,
         reloj,
         encender,
@@ -287,6 +297,47 @@ export function casosDeReintentoDiario(): void {
       p.reloj.avanzar(UN_DIA);
       expect(await p.barrer()).toBe(0);
       expect(await p.trabajos()).toHaveLength(1);
+    });
+
+    describe("el cron, con una empresa que dejó de facturar", () => {
+      const FISCAL = "fiscal.validar_comprobante";
+      const cron = (ahora: Date) => armarTrabajos(conexiones).encolarReconciliaciones(ahora);
+      const conCargaFallida = async () => {
+        const p = await preparar();
+        await p.encender();
+        await p.suspender();
+        await p.barrer();
+        await p.correr();
+        await p.envejecer(FISCAL);
+        await p.reactivar();
+        p.reloj.avanzar(UN_DIA);
+        return p;
+      };
+
+      it("la carga fallida se reintenta igual, dos pasadas a la vez no duplican y otra sin pendientes no se toca", async () => {
+        const p = await conCargaFallida();
+        const otra = await preparar();
+        await otra.encender();
+        await otra.envejecer(FISCAL);
+        await Promise.all([cron(p.reloj.ahora()), cron(p.reloj.ahora())]);
+        expect(await p.trabajos()).toHaveLength(2);
+        await p.correr();
+        expect(await p.cargos()).toBe(1);
+        await cron(p.reloj.ahora());
+        await p.correr();
+        expect(await p.cargos()).toBe(1);
+        expect(await otra.trabajos()).toEqual([]);
+        expect(await otra.cargos()).toBe(0);
+      });
+
+      it("sin trabajos de carga en los últimos 30 días la empresa deja de barrerse", async () => {
+        const p = await conCargaFallida();
+        await p.envejecer(TRABAJO_CARGAR_FACTURA_A_CUENTA);
+        const antes = await p.trabajos();
+        await cron(p.reloj.ahora());
+        expect(await p.trabajos()).toEqual(antes);
+        expect(await p.cargos()).toBe(0);
+      });
     });
 
     it("el reintento de una empresa no toca a otra", async () => {
