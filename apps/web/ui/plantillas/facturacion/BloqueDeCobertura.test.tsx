@@ -22,14 +22,17 @@ const movimiento = (asientoId: string, importe: string, vigente: boolean): Movim
   nota: null,
 });
 
-const CON_DETALLE = armarLaCobertura({
-  falta: pesos("999999.00"),
-  detalle: {
-    clienteId: "c",
-    cargado: pesos("1999998.00"),
-    movimientos: [movimiento("a", "999999.00", true), movimiento("b", "500000.00", false)],
+const CON_DETALLE = armarLaCobertura(
+  {
+    falta: pesos("999999.00"),
+    detalle: {
+      clienteId: "c",
+      cargado: pesos("1999998.00"),
+      movimientos: [movimiento("a", "999999.00", true), movimiento("b", "500000.00", false)],
+    },
   },
-});
+  "f",
+);
 
 afterEach(async () => {
   document.documentElement.style.fontSize = "";
@@ -51,8 +54,8 @@ describe("BloqueDeCobertura", () => {
       await expect.element(page.getByText("A cuenta corriente")).toBeVisible();
       const enlaces = page.getByRole("link").elements();
       expect(enlaces.map((e) => e.getAttribute("href"))).toEqual([
-        "/caja/cuenta-corriente/c#mov-a",
-        "/caja/cuenta-corriente/c#mov-b",
+        "/caja/cuenta-corriente/c?factura=f#mov-a",
+        "/caja/cuenta-corriente/c?factura=f#mov-b",
       ]);
       expect(enlaces[1]?.textContent).toContain("Anulado");
       expect(await violacionesDeAccesibilidad()).toEqual([]);
@@ -62,7 +65,9 @@ describe("BloqueDeCobertura", () => {
 
   it("sin permiso de ver la cuenta: solo lo que falta, sin lista ni enlaces", async () => {
     await render(
-      <BloqueDeCobertura cobertura={armarLaCobertura({ falta: pesos("100.00"), detalle: null })} />,
+      <BloqueDeCobertura
+        cobertura={armarLaCobertura({ falta: pesos("100.00"), detalle: null }, "f")}
+      />,
     );
     await expect.element(page.getByText("Falta cobrar")).toBeVisible();
     expect(page.getByRole("link").elements()).toEqual([]);
@@ -70,15 +75,20 @@ describe("BloqueDeCobertura", () => {
 
   it("sin nada por cobrar dice «Saldada», y sin cobros lo dice", async () => {
     await render(
-      <BloqueDeCobertura cobertura={armarLaCobertura({ falta: pesos("0.00"), detalle: null })} />,
+      <BloqueDeCobertura
+        cobertura={armarLaCobertura({ falta: pesos("0.00"), detalle: null }, "f")}
+      />,
     );
     await expect.element(page.getByText("Saldada")).toBeVisible();
     await render(
       <BloqueDeCobertura
-        cobertura={armarLaCobertura({
-          falta: pesos("100.00"),
-          detalle: { clienteId: "c", cargado: pesos("100.00"), movimientos: [] },
-        })}
+        cobertura={armarLaCobertura(
+          {
+            falta: pesos("100.00"),
+            detalle: { clienteId: "c", cargado: pesos("100.00"), movimientos: [] },
+          },
+          "f",
+        )}
       />,
     );
     await expect.element(page.getByText("Todavía no se cobró nada de esta factura.")).toBeVisible();

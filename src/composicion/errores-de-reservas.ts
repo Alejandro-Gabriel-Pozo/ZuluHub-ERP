@@ -34,6 +34,8 @@ const CON_TEXTO_PROPIO: Readonly<Record<string, CodigoDeReservas>> = {
   TIPO_YA_ASIGNADO: "RESERVAS_YA_CARGADO",
   RECURSO_OCUPADO: "RESERVAS_HABITACION_OCUPADA",
   RESERVAS_CAMBIARON: "RESERVAS_BLOQUEO_RESERVAS_CAMBIARON",
+  // Uno por horas llega a su fin con la pantalla abierta: se dice, y al cerrar la ventana se pide la lista de nuevo.
+  BLOQUEO_TERMINADO: "RESERVAS_BLOQUEO_TERMINADO",
   // Al registrar la entrada o mudar a un huésped (al deshacer tiene su propio texto, abajo).
   HABITACION_BLOQUEADA: "RESERVAS_HABITACION_BLOQUEADA",
   DOCUMENTO_DE_OTRA_FICHA: "RESERVAS_FICHA_CON_ESE_DOCUMENTO",
@@ -81,6 +83,13 @@ export function traducirErrorDeReservas(error: unknown): unknown {
 export function traducirErrorAlModificarLaEstadia(error: unknown): unknown {
   return error === "VERSION_DESACTUALIZADA"
     ? { codigo: "FISCAL_VERSION_DESACTUALIZADA" }
+    : traducirErrorDeReservas(error);
+}
+
+/** Al bloquear (por horas o por noches): lo que quedó en el pasado se dice (lo decide el servidor, no el reloj del aparato); lo demás, como `traducirErrorDeReservas`. */
+export function traducirErrorAlBloquear(error: unknown): unknown {
+  return error === "FECHA_EN_EL_PASADO"
+    ? { codigo: "RESERVAS_BLOQUEO_HORARIO_TERMINADO" }
     : traducirErrorDeReservas(error);
 }
 

@@ -716,6 +716,7 @@ describe("lo que la pantalla recibe", () => {
       cobros: [
         {
           tickets: [],
+          facturas: [],
           aCuenta: false,
           cobroId: "cobro-1",
           importe: "18400.00",
@@ -732,6 +733,7 @@ describe("lo que la pantalla recibe", () => {
         },
         {
           tickets: [],
+          facturas: [],
           aCuenta: false,
           cobroId: "cobro-2",
           importe: "18400.00",
@@ -758,7 +760,9 @@ describe("lo que la pantalla recibe", () => {
         cobros: ok({ cobros: [cobro()], siguiente: null }),
         origenes: ok({
           puedeVerTickets,
-          porOrigen: new Map([["o1", { aCuenta: true, tickets: [{ id: "t1", numero: 7 }] }]]),
+          porOrigen: new Map([
+            ["o1", { aCuenta: true, tickets: [{ id: "t1", numero: 7 }], facturas: [] }],
+          ]),
         }),
       });
       const c = await dato(cargar(d));

@@ -179,7 +179,11 @@ export const numeroImpreso = (puntoNumero: number, numero: number): string =>
 
 /** «Factura A 00003-00000430»: el nombre que arma Facturación para los nueve tipos de siempre; el de los tres que solo conoce el importador sale del catálogo (DEC-CVC-039). */
 export function nombreDelComprobante(tipo: string, puntoNumero: number, numero: number): string {
-  const impreso = numeroImpreso(puntoNumero, numero);
+  return nombreConNumeroImpreso(tipo, numeroImpreso(puntoNumero, numero));
+}
+
+/** Lo mismo cuando el número ya viene impreso del servidor. */
+export function nombreConNumeroImpreso(tipo: string, impreso: string): string {
   if (NUEVE_TIPOS.has(tipo)) return nombreDe({}, tipo as TipoVisible, impreso);
   if (Object.hasOwn(NOMBRE_DE_LOS_TRES_NUEVOS, tipo)) {
     return `${texto({}, NOMBRE_DE_LOS_TRES_NUEVOS[tipo as keyof typeof NOMBRE_DE_LOS_TRES_NUEVOS])} ${impreso}`;

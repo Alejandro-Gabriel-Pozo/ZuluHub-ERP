@@ -2,6 +2,7 @@ import { exigirAccion } from "../../../capacidades/permisos/exigir";
 import type { MotivoDeRechazo } from "../../../capacidades/permisos/guard";
 import type { ReglasDeEmpresa } from "../../../capacidades/permisos/empresa";
 import type { ContextoOperativo } from "../../../contexto/contexto";
+import type { ReferenciasDeUnMovimiento } from "../../../capacidades/experiencia/vista-de-referencias";
 import { importeAJson, type ImporteJson } from "../../../primitivas/dinero/importe";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import { hoyEnArgentina } from "../../../primitivas/tiempo/fecha-civil-hasta-hoy";
@@ -46,6 +47,25 @@ export type DependenciasDeEstadoDeCuenta = Readonly<{
   reglas: ReglasDeEmpresa;
   /** Lo que la ficha lee de ventas, caja y empresas (el ticket de cada movimiento, el medio de cada cobro, el nombre de las sucursales): lo arma la composición. Sin él, los movimientos salen sin origen. */
   apoyo?: ApoyoDeLaExportacion<TxDeEstadoDeCuenta> | undefined;
+  /** De qué documento es cada movimiento y qué cubrió (lo arma la composición, en esta misma transacción). Sin él, no salen referencias. */
+  referencias?:
+    | ((
+        tx: TxDeEstadoDeCuenta,
+        contexto: ContextoOperativo,
+        movimientos: readonly MovimientoAReferir[],
+      ) => Promise<ReadonlyMap<string, ReferenciasDeUnMovimiento>>)
+    | undefined;
+}>;
+
+/** Lo que se le dice a quien arma las referencias de cada movimiento. */
+export type MovimientoAReferir = Readonly<{
+  asientoId: string;
+  tipo: TipoDeMovimiento;
+  naturaleza: "ORIGINAL" | "ANULACION";
+  origenTipo: string;
+  origenId: string;
+  anulaA: string | null;
+  importe: ImporteJson;
 }>;
 
 export type EntradaDeVerEstadoDeCuenta = Readonly<{
@@ -85,6 +105,8 @@ export type LineaDelEstadoDeCuenta = Readonly<{
   cobroACuenta: boolean;
   /** T1b-2b: el ingreso de dinero de Caja de un cobro a cuenta (lo que pide anularlo); `null` en el resto. */
   ingresoId: string | null;
+  /** De qué documento es, qué cubrió y qué quedó a favor; `null` si la composición no lo ofrece. */
+  referencias: ReferenciasDeUnMovimiento | null;
 }>;
 
 export type CargoPendienteDelEstadoDeCuenta = Readonly<{
@@ -234,6 +256,22 @@ export function armarVerEstadoDeCuenta(dependencias: DependenciasDeEstadoDeCuent
                   ),
                 ),
               ]);
+        const referencias =
+          dependencias.referencias === undefined
+            ? new Map<string, ReferenciasDeUnMovimiento>()
+            : await dependencias.referencias(
+                tx,
+                contexto,
+                lineas.map((l) => ({
+                  asientoId: l.asientoId,
+                  tipo: tipoDeMovimiento(l.clase, l.naturaleza),
+                  naturaleza: l.naturaleza,
+                  origenTipo: l.origenTipo,
+                  origenId: l.origenId,
+                  anulaA: l.anulaA,
+                  importe: importeAJson(l.importe),
+                })),
+              );
         const vencidas = new Set(pendientes.filter((c) => c.vencida).map((c) => c.asientoId));
         return ok({
           cuenta: aCuentaPublica(cuenta),
@@ -277,6 +315,7 @@ export function armarVerEstadoDeCuenta(dependencias: DependenciasDeEstadoDeCuent
             ).map((x) => x.tipoDeMedio),
             cobroACuenta: esOrigenDeUnCobroACuenta(l.origenTipo),
             ingresoId: esOrigenDeUnCobroACuenta(l.origenTipo) ? l.origenId : null,
+            referencias: referencias.get(l.asientoId) ?? null,
           })),
           cargosPendientes: pendientes.map((c) => ({
             asientoId: c.asientoId,

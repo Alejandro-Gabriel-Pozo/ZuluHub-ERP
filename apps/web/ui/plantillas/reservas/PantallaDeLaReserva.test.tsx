@@ -253,6 +253,43 @@ describe("PantallaDeLaReserva", () => {
     await vi.waitFor(() => expect(a.entrada).toHaveBeenCalledTimes(1));
   });
 
+  it("con un bloqueo en curso «Registrar entrada» sigue encendido y, al rechazar el servidor, la frase queda una sola vez", async () => {
+    const a = acciones();
+    const frase =
+      "La habitación está bloqueada. Cambiá de habitación, o pedile a un gerente que levante el bloqueo.";
+    a.entrada.mockResolvedValue({ error: errorDeCodigo("RESERVAS_HABITACION_BLOQUEADA") });
+    await render(
+      pantalla(TODAS, a, {
+        ...DATOS,
+        habitaciones: [
+          habitacion({
+            bloqueosAlEntrar: [
+              {
+                desde: "2026-12-12",
+                hasta: "2026-12-12",
+                horaDesde: "10:00",
+                horaHasta: "16:00",
+                sinFin: false,
+                motivo: "Limpieza",
+                estado: "EN_CURSO",
+              },
+            ],
+          }),
+        ],
+      }),
+    );
+    await userEvent.click(tarjeta("101").getByRole("button", { name: "Registrar entrada" }));
+    const ventana = page.getByRole("dialog");
+    const resto = "Termina el 12/12/2026 a las 16:00. Limpieza.";
+    await expect.element(ventana.getByText(`${frase} ${resto}`)).toBeVisible();
+    await new Promise((listo) => setTimeout(listo, ESPERA_ANTES_DE_CONFIRMAR_MS + 100));
+    await userEvent.click(ventana.getByRole("button", { name: "Registrar entrada" }));
+    await expect.element(ventana.getByText(frase, { exact: true })).toBeVisible();
+    await expect.element(ventana.getByText(resto, { exact: true })).toBeVisible();
+    expect(ventana.element().textContent.split(frase)).toHaveLength(2);
+    expect(await violacionesDeAccesibilidad()).toEqual([]);
+  });
+
   it("«Deshacer» abre su ventana con el motivo, que se puede dejar vacío, y manda lo escrito", async () => {
     const a = acciones();
     await render(pantalla(TODAS, a));

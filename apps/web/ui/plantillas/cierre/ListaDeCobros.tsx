@@ -1,6 +1,7 @@
 import { useId } from "react";
 import { texto } from "../../../../../src/capacidades/vocabulario/vocabulario";
 import { Boton } from "../../componentes/Boton.cliente";
+import { VinculoADocumento } from "../cuenta-corriente/ReferenciasDeLaFila";
 import type { CobroVisto } from "./modelo-del-cierre";
 import estilos from "./PantallaDelCierre.module.css";
 
@@ -60,8 +61,11 @@ function TarjetaDeCobro({
         </div>
         <span>{cobro.medio}</span>
         {cobro.ingreso === null ? null : <span>{cobro.ingreso}</span>}
-        {cobro.tickets.length === 0 ? null : (
+        {cobro.tickets.length === 0 && cobro.facturas.length === 0 ? null : (
           <div className={estilos["tickets"]}>
+            {cobro.facturas.map((f) => (
+              <VinculoADocumento key={f.id} vinculo={f} />
+            ))}
             {cobro.tickets.map((t) =>
               t.href === null ? (
                 <span key={t.id}>{t.rotulo}</span>

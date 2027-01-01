@@ -11,6 +11,13 @@ describe("destinoDeVolver", () => {
     expect(destinoDeVolver("/reservas/reserva", con(null))).toBe("/reservas/calendario");
     expect(destinoDeVolver("/reservas/reserva", con("c-1"))).toBe("/facturacion/comprobantes/c-1");
     expect(destinoDeVolver("/reservas/reserva", con("../../x"))).toBe("/reservas/calendario");
+    expect(destinoDeVolver("/caja/cuenta-corriente/p1", con("c-1"))).toBe(
+      "/facturacion/comprobantes/c-1",
+    );
+    expect(destinoDeVolver("/caja/cuenta-corriente/p1", con(null))).toBe("/caja/cuenta-corriente");
+    expect(destinoDeVolver("/caja/cuenta-corriente/p1", con("../../x"))).toBe(
+      "/caja/cuenta-corriente",
+    );
   });
 
   it.each([

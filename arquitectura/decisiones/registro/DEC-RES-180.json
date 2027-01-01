@@ -1,0 +1,10 @@
+{
+  "id": "DEC-RES-180",
+  "fecha": "2027-01-01",
+  "quien": "padre",
+  "tipo": "CLIENTE",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Al registrar la entrada: el bloqueo en curso muestra el aviso del rechazo con su fin; el terminado y el programado solo avisan.",
+  "que_cambia": "SUPUESTOS: Termina el día a la hora, El bloqueo terminó el día a la hora y La habitación está bloqueada desde el día, sin fecha de fin; hora de 24 horas.",
+  "donde": "src/capacidades/vocabulario/textos-de-bloqueo-por-horas.ts; orquestador 01/01/2027."
+}
