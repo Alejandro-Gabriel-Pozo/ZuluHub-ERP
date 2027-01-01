@@ -1,7 +1,11 @@
 import type { ContextoOperativo } from "../../../contexto/contexto";
 import type { SucursalId } from "../../../primitivas/identificadores/marca";
 import { ok, type Resultado } from "../../../primitivas/resultado/resultado";
-import type { OrigenDeComprobante } from "../dominio/comprobante-emitido";
+import {
+  claseDeComprobante,
+  type OrigenDeComprobante,
+  type TipoDeComprobante,
+} from "../dominio/comprobante-emitido";
 import { ORIGENES_QUE_SE_CARGAN } from "../dominio/importe-a-cuenta";
 
 /** Por qué no se puede emitir a cuenta corriente: la deuda no se podría cargar. */
@@ -23,12 +27,14 @@ export type ReglaDeFacturaACuenta = Readonly<{
 }>;
 
 /**
- * Una factura a cuenta solo se emite si su deuda se puede cargar. Rige para las que dejan su propio cargo (a mano o de estadía; en las demás la deuda ya nace con la venta) con la condición de venta «cuenta corriente».
+ * Una factura a cuenta solo se emite si su deuda se puede cargar. Rige para las FACTURAS que dejan su propio cargo (a mano o de estadía; en las demás la deuda ya nace con la venta) con la condición de venta «cuenta corriente».
+ * Las notas de crédito y de débito heredan esa condición pero no cargan nada ni llevan cliente elegido: no pasan por acá.
  */
 export function exigirQueSeVayaADeber(
   tx: Readonly<{ facturaACuenta: ReglaDeFacturaACuenta }>,
   contexto: ContextoOperativo,
   comprobante: Readonly<{
+    tipo: TipoDeComprobante;
     origen: OrigenDeComprobante;
     condicionDeVenta: readonly string[] | null;
   }>,
@@ -36,6 +42,7 @@ export function exigirQueSeVayaADeber(
   sucursalId: SucursalId,
 ): ReturnType<ReglaDeFacturaACuenta["exigir"]> {
   const dejaDeuda =
+    claseDeComprobante(comprobante.tipo) === "FACTURA" &&
     ORIGENES_QUE_SE_CARGAN.includes(comprobante.origen.tipo) &&
     comprobante.condicionDeVenta?.includes("CUENTA_CORRIENTE") === true;
   if (!dejaDeuda) return Promise.resolve(ok(null));
