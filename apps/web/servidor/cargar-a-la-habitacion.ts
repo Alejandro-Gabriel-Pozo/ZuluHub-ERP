@@ -13,6 +13,7 @@ import { textosDeCargarALaHabitacion } from "../ui/plantillas/cobrar/textos-de-c
 import { web } from "./composicion";
 import { conLaEmpresa } from "./con-la-empresa";
 import { dependenciasDeSesion } from "./sesion";
+import { errorConElPermisoQueFalta } from "./permisos-de-la-persona";
 import { sucursalDelPedido } from "./sucursal-elegida";
 
 /**
@@ -59,12 +60,21 @@ export function venderALaHabitacionDelMostrador(
   return conLaEmpresa(async (contexto) => {
     const sucursal = await laSucursal(contexto);
     if (!sucursal.ok) return sucursal;
-    return venderLaVentaALaHabitacion(
+    const respuesta = await venderLaVentaALaHabitacion(
       { casosDeUso: web.casosDeUsoDeVentas, respuesta: dependenciasDeSesion.respuesta },
       contexto,
       sucursal.dato,
       pedido,
     );
+    if (respuesta.ok) return respuesta;
+    // Sin permiso, se dice cuál falta (DEC-PAN-138): cargar consumos o, con un importe cambiado, el de cambiarlo.
+    return {
+      ...respuesta,
+      error: await errorConElPermisoQueFalta(contexto, respuesta.error, [
+        "estadias.cargar_consumo",
+        "estadias.cambiar_importe_al_cargar",
+      ]),
+    };
   });
 }
 
