@@ -68,10 +68,13 @@ export function casosDeReintentoDiario(): void {
 
     async function preparar() {
       const e = await crearEscenarioDeCasos(dueno, propia.base);
-      // Mediodía de Argentina de hoy: sumar un día cambia siempre el día civil y nada cruza la medianoche a mitad de la prueba.
-      const hoy = new Date();
-      hoy.setUTCHours(15, 0, 0, 0);
-      const reloj = new RelojDePrueba(hoy);
+      // Mediodía de Argentina de MAÑANA: siempre después de todo lo que la base fecha con la hora real (datos fiscales, plan, perillas, trabajos), se corra a la hora que se corra; sumar un día cambia siempre el día
+      // civil y el reloj, que no avanza solo, no cruza la medianoche a mitad de la prueba.
+      const manana = new Date();
+      manana.setUTCDate(manana.getUTCDate() + 1);
+      manana.setUTCHours(15, 0, 0, 0);
+      expect(manana.getTime()).toBeGreaterThan(Date.now() + 3_600_000);
+      const reloj = new RelojDePrueba(manana);
       const casos = casosDeFacturacion(
         entorno,
         { HOMOLOGACION: new EmisionFalsa(), PRODUCCION: new EmisionFalsa() },
