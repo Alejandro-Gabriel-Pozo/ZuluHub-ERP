@@ -701,6 +701,19 @@
       "decision": "DEC-VEN-137"
     }
   },
+  "roles.accion.abonos.gestionar": {
+    "porDefecto": "Cargar y dar de baja abonos",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-RES-194"
+    }
+  },
   "roles.accion.motivos.administrar": {
     "porDefecto": "Administrar los motivos",
     "usos": [

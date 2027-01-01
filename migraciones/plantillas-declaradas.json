@@ -1,6 +1,7 @@
 {
   "formato": 1,
   "acciones": {
+    "abonos.gestionar": ["GERENTE"],
     "armados.crear": ["ADMINISTRADOR", "GERENTE"],
     "armados.desactivar": ["ADMINISTRADOR", "GERENTE"],
     "armados.editar": ["ADMINISTRADOR", "GERENTE"],
