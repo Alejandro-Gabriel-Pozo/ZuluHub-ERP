@@ -374,16 +374,16 @@ describe.skipIf(base === null)("recorrido de cargar consumos a la habitación", 
     await pagina.getByRole("textbox", { name: /^Medialuna/ }).fill("650,50");
     await pagina.getByText("$ 650,50", { exact: true }).waitFor();
     await pagina.setViewportSize({ width: 360, height: 740 });
-    await pagina.evaluate(() => (document.documentElement.style.fontSize = "28px"));
+    await pagina.evaluate(`document.documentElement.style.fontSize = "28px"`);
     expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
-    expect(
-      await pagina.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
-    ).toBe(true);
+    expect(await pagina.evaluate("document.documentElement.scrollWidth <= window.innerWidth")).toBe(
+      true,
+    );
     await pagina.getByRole("textbox", { name: /^Medialuna/ }).scrollIntoViewIfNeeded();
     if (process.env["CAPTURA_DEL_IMPORTE"]) {
       await pagina.screenshot({ path: process.env["CAPTURA_DEL_IMPORTE"] });
     }
-    await pagina.evaluate(() => (document.documentElement.style.fontSize = ""));
+    await pagina.evaluate(`document.documentElement.style.fontSize = ""`);
     await pagina.setViewportSize(CELULAR);
     await pagina.getByRole("button", { name: "Cargar a la habitación" }).dblclick();
     await pagina.getByText("Cargado a la habitación 101.").waitFor();

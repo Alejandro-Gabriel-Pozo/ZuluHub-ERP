@@ -100,7 +100,7 @@ export const DATOS_DE_VENTAS = {
       {
         para: "El importe por unidad con el que se carga a la habitación un producto que tiene precio, en la hoja «Elegí la habitación».",
         fuente:
-          "arquitectura/decisiones/registro/DEC-VEN-196.json (dueño, 01/01/2027, acta A-126 punto 9)",
+          "arquitectura/decisiones/autorizaciones-del-dueno.md, A-126 punto 9 (dueño, 01/01/2027; DEC-VEN-196)",
       },
     ],
     consumidores: ["apps/web/ui/plantillas/cobrar/ImporteAlCargar.cliente.tsx"],

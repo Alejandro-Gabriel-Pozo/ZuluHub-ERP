@@ -182,6 +182,8 @@ const ACCIONES_PEDIDAS_DENTRO_DEL_CASO: Readonly<Record<string, string>> = {
   "vidrieras.crear": "src/modulos/vidriera/casos-de-uso/guardar-carta-publica.ts",
   "vidrieras.publicar_en_linea": "src/modulos/vidriera/casos-de-uso/guardar-carta-publica.ts",
   "vidrieras.retirar_de_linea": "src/modulos/vidriera/casos-de-uso/guardar-carta-publica.ts",
+  // Cambiar el importe al cargar a la habitación: se pide además de cargar, solo cuando una línea lo trae (DEC-VEN-196).
+  "estadias.cambiar_importe_al_cargar": "src/modulos/ventas/casos-de-uso/vender-a-cuenta.ts",
   // Cargar un presupuesto es escribir precios a mano: la exige además de «preparar» (`tambien`, DEC-VEN-124).
   "presupuestos.ajustar_precio": "src/modulos/presupuestos/casos-de-uso/declaraciones.ts",
   // La declara `modulos/portal`, carpeta que `vidriera` todavía no lista en `implementadoPor` (lo mira el PR del portal).
