@@ -182,9 +182,9 @@ describe.skipIf(base === null)("abonos: alta y baja", () => {
   it("la baja pide la versión vista y no se ve desde otra empresa", async () => {
     const p = await pedido();
     valor(await casos.darDeAltaAbono(m.ctx(), p));
-    expect(
-      error(await casos.darDeBajaAbono(m.ctx(), { abonoId: p.id, versionEsperada: 9 })),
-    ).toBe("VERSION_DESACTUALIZADA");
+    expect(error(await casos.darDeBajaAbono(m.ctx(), { abonoId: p.id, versionEsperada: 9 }))).toBe(
+      "VERSION_DESACTUALIZADA",
+    );
     expect(
       error(await casos.darDeBajaAbono(otra.ctx(), { abonoId: p.id, versionEsperada: 1 })),
     ).toBe("ABONO_NO_ENCONTRADO");
@@ -208,9 +208,9 @@ describe.skipIf(base === null)("abonos: alta y baja", () => {
       [m.empresa, cuota, randomUUID(), m.persona],
     );
     await dueno.query("reset session_replication_role");
-    expect(
-      error(await casos.darDeBajaAbono(m.ctx(), { abonoId: p.id, versionEsperada: 1 })),
-    ).toBe("ABONO_CON_MES_COBRADO");
+    expect(error(await casos.darDeBajaAbono(m.ctx(), { abonoId: p.id, versionEsperada: 1 }))).toBe(
+      "ABONO_CON_MES_COBRADO",
+    );
     expect(await auditorias("ABONO_DADO_DE_BAJA", p.id)).toBe(0);
   });
 });
