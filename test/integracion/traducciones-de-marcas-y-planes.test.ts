@@ -29,6 +29,7 @@ import {
   crearVersionDeMarcaConfirmada,
   marcaPrincipal,
 } from "./marcas-apoyo";
+import { sufijoUnico } from "./unicos";
 
 /**
  * Traducción de las restricciones de marcas y de planes contra la base REAL (M4): cada restricción y cada
@@ -670,10 +671,7 @@ describe.skipIf(base === null)("traducciones de marcas y de planes", () => {
       },
     ];
 
-    const perfil = (
-      codigo = "r_" + randomUUID().slice(0, 8),
-      extra: Record<string, unknown> = {},
-    ) => ({
+    const perfil = (codigo = `r_${sufijoUnico()}`, extra: Record<string, unknown> = {}) => ({
       texto: `insert into perfil_de_rubro (codigo, numero, nombre, motivo, creado_por) values ($1, $2, $3, $4, $5)`,
       parametros: [
         codigo,
