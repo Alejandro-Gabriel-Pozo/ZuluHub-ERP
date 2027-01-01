@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
+import { Boton } from "../../componentes/Boton.cliente";
 import { Aviso } from "../../componentes/Aviso";
 import { Campo } from "../../componentes/Campo";
 import { Casilla } from "../../componentes/Casilla";
@@ -80,18 +81,45 @@ export function AccionesDeLaHabitacion({
             {(rechazo) => (
               <>
                 <p>{boton.pregunta}</p>
-                {boton.avisosEnCurso?.map((aviso, i) => (
-                  <Aviso key={`en-curso-${String(i)}`} tono="aviso">
-                    {rechazo === "RESERVAS_HABITACION_BLOQUEADA"
-                      ? aviso.resto
-                      : `${aviso.frase} ${aviso.resto}`}
-                  </Aviso>
-                ))}
+                {boton.avisosEnCurso?.map((aviso, i) => {
+                  // Con el rechazo a la vista, que ya dice la frase, queda solo lo demás.
+                  const yaDicho = rechazo === (aviso.rechazo ?? "RESERVAS_HABITACION_BLOQUEADA");
+                  const lectura = yaDicho ? aviso.resto : `${aviso.frase} ${aviso.resto}`.trim();
+                  return lectura === "" ? null : (
+                    <Aviso key={`en-curso-${String(i)}`} tono="aviso">
+                      {lectura}
+                    </Aviso>
+                  );
+                })}
                 {boton.avisos?.map((aviso, i) => (
                   <Aviso key={i} tono="aviso">
                     {aviso}
                   </Aviso>
                 ))}
+                {boton.cargar === undefined ? null : (
+                  <>
+                    {boton.cargar.href === null ? (
+                      <>
+                        <Boton
+                          variante="secundaria"
+                          deshabilitado
+                          motivo={boton.cargar.motivo ?? undefined}
+                        >
+                          {boton.cargar.texto}
+                        </Boton>
+                      </>
+                    ) : (
+                      <EnlaceDeAccion variante="secundaria" href={boton.cargar.href}>
+                        {boton.cargar.texto}
+                      </EnlaceDeAccion>
+                    )}
+                    {boton.cargar.cuenta === null ? null : (
+                      <EnlaceDeAccion variante="secundaria" href={boton.cargar.cuenta.href}>
+                        {boton.cargar.cuenta.texto}
+                      </EnlaceDeAccion>
+                    )}
+                  </>
+                )}
                 {boton.saldo === undefined ? null : (
                   <>
                     <Aviso tono="aviso">{boton.saldo.aviso}</Aviso>

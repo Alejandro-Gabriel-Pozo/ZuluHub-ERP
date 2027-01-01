@@ -188,7 +188,7 @@ CREATE FUNCTION ticket_sin_cuota_cobrada_al_anular() RETURNS trigger LANGUAGE pl
 $$
 BEGIN
   IF EXISTS (SELECT 1 FROM public.cobro_de_cuota c WHERE c.empresa_id = NEW.empresa_id AND c.ticket_id = NEW.id AND c.anulado_en IS NULL) THEN
-    RAISE EXCEPTION 'el ticket cobra una cuota: hay que anular también ese cobro' USING ERRCODE = '23514', CONSTRAINT = 'ticket_anulado_con_cuota_cobrada';
+    RAISE EXCEPTION 'el ticket cobra una cuota: hay que anular también ese cobro' USING ERRCODE = '23514', CONSTRAINT = 'ticket_cuota_al_anular';
   END IF;
   RETURN NULL;
 END

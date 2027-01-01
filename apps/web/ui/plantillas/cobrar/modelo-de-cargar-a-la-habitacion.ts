@@ -23,6 +23,8 @@ export type CargaALaHabitacionDelCobro = Readonly<{
   habitaciones: readonly HabitacionParaElegir[];
   confirmar: (pedido: unknown) => Promise<Respuesta<VentaACuenta>>;
   textos: TextosDeCargarALaHabitacion;
+  /** La estadía desde cuya reserva se vino; queda elegida si está en la lista y permite cargar (se puede cambiar). */
+  elegidaDeEntrada?: string | undefined;
 }>;
 
 /**

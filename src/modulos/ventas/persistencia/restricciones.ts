@@ -257,6 +257,8 @@ export const ERRORES_DE_VENTAS_POR_RESTRICCION: Readonly<Record<string, string>>
   ticket_cuenta_fkey: "NO_TRADUCIDA",
   ticket_cuenta_invalida: "INVARIANTE_DE_VENTAS",
   ticket_cuenta_uk: "NO_TRADUCIDA",
+  // 0441: ningún camino crea cobros de cuota todavía; el código con salida llega con el puerto de abonos (el mismo PR que el cobro).
+  ticket_cuota_al_anular: "NO_TRADUCIDA",
   ticket_ejemplar_creado_por_fkey: "NO_TRADUCIDA",
   ticket_ejemplar_empresa_id_fkey: "NO_TRADUCIDA",
   ticket_ejemplar_pkey: "NO_TRADUCIDA",

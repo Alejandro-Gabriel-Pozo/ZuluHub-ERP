@@ -50,7 +50,11 @@ export function HojaDeCargarALaHabitacion({
   alVolver,
   esperaEntreVerificacionesMs,
 }: PropsDeHojaDeCargarALaHabitacion) {
-  const [elegida, setElegida] = useState<HabitacionParaElegir | null>(null);
+  const [elegida, setElegida] = useState<HabitacionParaElegir | null>(
+    () =>
+      carga.habitaciones.find((h) => h.estadiaId === carga.elegidaDeEntrada && h.puedeCargar) ??
+      null,
+  );
   const idDelTitulo = useId();
   const tituloRef = useRef<HTMLHeadingElement>(null);
   useEffect(() => {

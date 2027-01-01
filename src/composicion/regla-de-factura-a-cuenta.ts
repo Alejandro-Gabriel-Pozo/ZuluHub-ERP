@@ -6,6 +6,11 @@ import {
 import type { ContextoOperativo } from "../contexto/contexto";
 import type { ReglaDeFacturaACuenta } from "../modulos/fiscal/publico";
 import { err, ok } from "../primitivas/resultado/resultado";
+import type { DeudaDeLasVentasVinculadas } from "../modulos/venta_sin_emision/publico";
+import {
+  armarDeudaDeLasVentasVinculadas,
+  type PiezasDeLaDeudaVinculada,
+} from "./deuda-de-las-ventas-vinculadas";
 import { corteDeLaCarga } from "./corte-de-la-carga";
 import { sumarCuentaDelComprobante, type ConCuenta } from "./cuenta-del-comprobante-cargado";
 
@@ -18,13 +23,18 @@ type TxDeLaRegla = TxDeFacturaACuenta &
   }>;
 
 /** Lo que se le suma a la transacción de la aplicación a partir de sus propias piezas: el cargo de los comprobantes cargados y la regla de «factura a cuenta». */
-export type ConPiezasDerivadas = ConCuenta & Readonly<{ facturaACuenta: ReglaDeFacturaACuenta }>;
+export type ConPiezasDerivadas = ConCuenta &
+  Readonly<{
+    facturaACuenta: ReglaDeFacturaACuenta;
+    deudaDeLasVentas: DeudaDeLasVentasVinculadas;
+  }>;
 
-export function sumarPiezasDerivadas<P extends Parameters<typeof sumarCuentaDelComprobante>[0]>(
-  piezas: P,
-): P & ConPiezasDerivadas {
+export function sumarPiezasDerivadas<
+  P extends Parameters<typeof sumarCuentaDelComprobante>[0] & PiezasDeLaDeudaVinculada,
+>(piezas: P): P & ConPiezasDerivadas {
   const tx: P & ConPiezasDerivadas = {
     ...sumarCuentaDelComprobante(piezas),
+    deudaDeLasVentas: armarDeudaDeLasVentasVinculadas(piezas),
     facturaACuenta: armarReglaDeFacturaACuenta(() => tx as unknown as TxDeLaRegla),
   };
   return tx;

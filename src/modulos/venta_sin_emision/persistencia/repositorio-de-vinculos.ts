@@ -58,6 +58,10 @@ export interface RepositorioDeVinculos {
     empresa: EmpresaId,
     cobroIds: readonly string[],
   ): Promise<ReadonlySet<string>>;
+  /** Los tickets de esos cobros (los de un ingreso de dinero no tienen). */
+  ticketsDeLosCobros(empresa: EmpresaId, cobroIds: readonly string[]): Promise<readonly string[]>;
+  /** ¿Algún cobro del ticket está en un vínculo vigente? (con uno alcanza para que la venta ya figure en una factura cargada). */
+  tieneCobroVinculado(empresa: EmpresaId, ticketId: string): Promise<boolean>;
   /** De esos tickets, los que tienen al menos un cobro vinculado a un comprobante cargado vigente Y todos sus cobros sin anular vinculados (salen de «Pendientes de facturar»; S6: si falta uno, el ticket se sigue viendo). */
   ticketsConVinculoVigente(
     empresa: EmpresaId,
@@ -194,6 +198,44 @@ export function crearRepositorioDeVinculos(db: Kysely<VentaSinEmisionDb>): Repos
         .where("cobro_id", "in", validos)
         .execute();
       return new Set(filas.map((f) => f.cobro_id));
+    },
+
+    async ticketsDeLosCobros(empresa, cobroIds) {
+      const validos = cobroIds.filter((id) => ES_UUID.test(id));
+      if (validos.length === 0) return [];
+      const filas = await db
+        .selectFrom("cobro as co")
+        .innerJoin("cobranza_de_ticket as ct", (join) =>
+          join.onRef("ct.empresa_id", "=", "co.empresa_id").onRef("ct.id", "=", "co.origen_id"),
+        )
+        .select("ct.ticket_id")
+        .distinct()
+        .where("co.empresa_id", "=", empresa)
+        .where("co.movimiento_id", "in", validos)
+        .where("co.origen_tipo", "=", ORIGEN_DEL_COBRO_DE_TICKET)
+        .execute();
+      return filas.map((f) => f.ticket_id);
+    },
+
+    async tieneCobroVinculado(empresa, ticketId) {
+      if (!ES_UUID.test(ticketId)) return false;
+      const fila = await db
+        .selectFrom("cobranza_de_ticket as ct")
+        .innerJoin("cobro as co", (join) =>
+          join.onRef("co.empresa_id", "=", "ct.empresa_id").onRef("co.origen_id", "=", "ct.id"),
+        )
+        .innerJoin("vinculo_de_cobro_de_venta_cargada as v", (join) =>
+          join
+            .onRef("v.empresa_id", "=", "co.empresa_id")
+            .onRef("v.cobro_id", "=", "co.movimiento_id"),
+        )
+        .select("ct.ticket_id")
+        .where("ct.empresa_id", "=", empresa)
+        .where("ct.ticket_id", "=", ticketId)
+        .where("co.origen_tipo", "=", ORIGEN_DEL_COBRO_DE_TICKET)
+        .where("v.vigente", "=", true)
+        .executeTakeFirst();
+      return fila !== undefined;
     },
 
     async ticketsConVinculoVigente(empresa, ticketIds) {
