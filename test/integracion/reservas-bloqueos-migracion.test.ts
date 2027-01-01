@@ -713,7 +713,7 @@ describe.skipIf(base === null)("migración 0367: bloqueo con hora y sin fin", ()
     const porNoches = await cargar(null);
     const filas = async () =>
       (
-        await dueno.query(
+        await dueno.query<Record<string, unknown>>(
           "select id, desde::text, hasta::text, motivo, version from bloqueo where id = $1",
           [porNoches],
         )
