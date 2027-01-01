@@ -12,6 +12,7 @@ import { crearLecturaDeSaldado, type SaldosDb } from "../../src/modulos/saldos_d
 import { SALDO_SIN_IMPORTE } from "../../src/modulos/reservas/publico";
 import type { Transacciones } from "../../src/puertos/transacciones";
 import { ayudantesDeHabitaciones } from "./consumos-apoyo";
+import { folioDeLasDosManeras } from "./folio-en-lote-apoyo";
 import { personaConRolPropio } from "./roles-propios-apoyo";
 import { montarVentas, valorDe, type EscenarioDeVentas, type MundoDeVentas } from "./ventas-apoyo";
 
@@ -364,6 +365,45 @@ describe.skipIf(base === null)("reservas: salida con saldo sin cobrar", () => {
         }),
       );
       expect(resto.cuentas.map((c) => c.estadiaId)).toEqual([molde]);
+    });
+
+    it("cada caso, en lote y de a uno: debe, a favor, sin precio, cancelada con y sin plata, cobrada", async () => {
+      const debe = await deDoscientos(e);
+      const cobrada = await deDoscientos(e);
+      valorDe(await cobrar(cobrada, "200.00"));
+      const sinPrecio = await h.estadia(e.gerente, e.sucursal, { conReserva: true });
+      valorDe(await h.casos.registrarSalida(e.gerente, { estadiaId: sinPrecio }));
+      const cancelar = async (estadiaId: string) =>
+        valorDe(await h.casos.cancelarEstadia(e.gerente, { estadiaId, motivo: "No viaja" }));
+      // Cancelada con una seña sin resolver: el saldo queda a favor del cliente.
+      const aFavor = await h.estadia(e.gerente, e.sucursal, { entrar: false });
+      valorDe(
+        await h.casos.pactarPrecio(e.gerente, {
+          id: randomUUID(),
+          estadiaId: aFavor,
+          productoId: e.producto,
+          total: "200",
+        }),
+      );
+      valorDe(await cobrar(aFavor, "50.00"));
+      await cancelar(aFavor);
+      const cancelada = await h.estadia(e.gerente, e.sucursal, { entrar: false });
+      await cancelar(cancelada);
+
+      const { deAUna, enLote } = await folioDeLasDosManeras(
+        m.entorno as unknown as Transacciones<TxDeApp>,
+        e.gerente,
+        e.sucursal,
+        [debe, cobrada, sinPrecio, aFavor, cancelada],
+      );
+      expect(enLote).toEqual(deAUna);
+      expect(deAUna.map((estado) => estado?.motivos.map((motivo) => motivo.tipo))).toEqual([
+        ["FALTA_COBRAR"],
+        [],
+        ["SIN_PRECIO"],
+        ["A_FAVOR"],
+        [],
+      ]);
     });
   });
 });

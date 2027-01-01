@@ -58,6 +58,7 @@ import { listarEstadiasPendientes } from "../../src/composicion/estadias-pendien
 import { emitirDesdeSena, verSenaAFacturar } from "../../src/composicion/factura-de-sena-web";
 import { crearManejadorDeCargarFacturaACuenta } from "../../src/composicion/facturas-a-cuenta";
 import { crearVerLasCuentasAbiertas } from "../../src/composicion/cuentas-abiertas";
+import { folioDeLasDosManeras } from "./folio-en-lote-apoyo";
 import { crearVerElFolio } from "../../src/composicion/folio-de-la-estadia";
 import { verLosFoliosDeLasEstadias } from "../../src/composicion/folio-de-la-estadia-web";
 import { facturasACuentaPendientesEnTx } from "../../src/composicion/facturas-a-cuenta-de-la-estadia";
@@ -963,6 +964,61 @@ describe.skipIf(base === null)("emitir la factura de una estadía (noches y cons
         valorDe(await cobrar("3000.00"));
         expect(await motivos()).toBeUndefined();
       });
+
+      it.each(["DEBE", "A_CUENTA", "SUSPENDIDA", "SIN_CLIENTE"] as const)(
+        "en lote y de a uno dicen lo mismo, y sin ver cuentas corrientes sigue recortado: %s",
+        async (caso) => {
+          const { p, agencia } = await conEmpresa();
+          if (caso === "SIN_CLIENTE") {
+            await carga(p, 2, "0");
+            await emitida(p, p.entrada({ condicionDeVenta: ["CUENTA_CORRIENTE"] }));
+            await carga(p, 3, "1");
+          } else if (caso !== "DEBE") {
+            await emitida(p, aCuenta(p, agencia));
+            if (caso === "SUSPENDIDA") {
+              await m.dueno.query("begin");
+              await m.dueno.query("set local session_replication_role = replica");
+              await m.dueno.query(
+                "update cuenta_del_cliente set estado = 'SUSPENDIDA', motivo_de_suspension = 'Mora' where empresa_id = $1 and parte_id = $2",
+                [p.e.empresa, agencia],
+              );
+              await m.dueno.query("commit");
+            }
+          }
+          const { deAUna, enLote } = await folioDeLasDosManeras(
+            delApp().transaccionesDeApp(),
+            p.e.gerente,
+            p.e.sucursal,
+            [p.estadiaId],
+          );
+          expect(enLote).toEqual(deAUna);
+          expect(deAUna[0]?.motivos.map((motivo) => motivo.tipo)).toEqual([
+            caso === "A_CUENTA" ? "A_CUENTA" : "FALTA_COBRAR",
+          ]);
+
+          valorDe(
+            await h.casos.registrarSalida(p.e.gerente, {
+              estadiaId: p.estadiaId,
+              ...(caso === "A_CUENTA" ? {} : { saldoVisto: "3000.00" }),
+            }),
+          );
+          const delOperador = async (deAUnaPorVez: boolean) =>
+            valorDe(
+              await crearVerLasCuentasAbiertas({
+                transacciones: () => delApp().transaccionesDeApp(),
+                reglas: m.reglas,
+                ...(deAUnaPorVez ? { precargar: (tx: TxDeApp) => Promise.resolve(tx) } : {}),
+              })(p.e.operador, { sucursalId: p.e.sucursal, limite: 50 }),
+            ).cuentas.find((c) => c.estadiaId === p.estadiaId)?.motivos;
+          const enLoteRecortado = await delOperador(false);
+          expect(enLoteRecortado).toEqual(await delOperador(true));
+          expect(enLoteRecortado).toEqual(
+            caso === "A_CUENTA"
+              ? [{ tipo: "RESTO_A_CUENTA" }]
+              : [{ tipo: "FALTA_COBRAR", importe: "3000.00" }],
+          );
+        },
+      );
 
       const folio = async (p: Preparada) =>
         valorDe(

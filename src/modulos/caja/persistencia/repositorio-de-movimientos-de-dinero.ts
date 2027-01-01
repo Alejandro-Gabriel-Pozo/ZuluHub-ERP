@@ -16,6 +16,7 @@ import type {
 } from "../dominio/movimiento-de-dinero";
 import type { OrigenDevoluble } from "../dominio/devolucion";
 import type { CajaDb } from "./esquema";
+import type { Fila } from "./fila-de-movimiento-de-dinero";
 import {
   crearLecturasDeSalidasConRubro,
   type LecturasDeSalidasConRubro,
@@ -127,31 +128,6 @@ export interface RepositorioDeMovimientosDeDinero
   /** Lo que queda por devolver de un origen (una entrada de dinero o una cobranza de ticket): la función de la base, la regla única del tope. */
   devolvibleDeOrigen(empresa: EmpresaId, tipo: string, id: string): Promise<Importe>;
 }
-
-type Fila = Readonly<{
-  id: string;
-  sucursal_id: string;
-  sesion_id: string;
-  sentido: SentidoDeMovimientoDeDinero;
-  importe: string;
-  categoria: CategoriaDeSalida | null;
-  concepto: string | null;
-  motivo: string | null;
-  tercero_nombre: string | null;
-  tercero_persona_id: string | null;
-  referencia: string | null;
-  devuelve_a: string | null;
-  devuelve_origen_tipo: OrigenDevoluble | null;
-  devuelve_origen_id: string | null;
-  devolucion_id: string | null;
-  movimiento_id: string | null;
-  rubro_id: string | null;
-  sucursal_imputada_id: string | null;
-  clave: string;
-  huella: string;
-  registrado_en: Date;
-  registrado_por: string;
-}>;
 
 const aGuardado = (f: Fila): MovimientoDeDineroGuardado => ({
   id: f.id,
@@ -269,14 +245,7 @@ export function crearRepositorioDeMovimientosDeDinero(
     },
 
     async obtener(empresa, id) {
-      if (!esUuid(id)) return null;
-      const fila = await db
-        .selectFrom("movimiento_de_dinero as d")
-        .select(columnas)
-        .where("d.empresa_id", "=", empresa)
-        .where("d.id", "=", id)
-        .executeTakeFirst();
-      return fila === undefined ? null : aGuardado(fila);
+      return (await this.obtenerVarios(empresa, [id]))[0] ?? null;
     },
 
     async deLaJornada(empresa, sucursal, fecha) {
