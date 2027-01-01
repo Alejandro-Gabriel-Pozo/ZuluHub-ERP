@@ -36,7 +36,7 @@ describe("armarElAlta", () => {
     expect([
       a.clase.etiqueta,
       a.nombre.etiqueta,
-      a.nombreDeCocina.etiqueta,
+      a.nombreDeCocina?.etiqueta,
       a.codigo.etiqueta,
       a.codigoDeBarras.etiqueta,
       a.unidad.etiqueta,
