@@ -52,6 +52,7 @@ import {
   contarFallidosDeCuenta,
   type ResumenDeFallidosDeCuenta,
 } from "./trabajos-fallidos-de-cuenta";
+import { empresasDeLosBarridosDeCuenta } from "./empresas-de-los-barridos-de-cuenta";
 import { tipoDeFalla } from "./tipo-de-falla";
 
 /**
@@ -173,15 +174,26 @@ export function armarTrabajos(conexiones: Conexiones, opciones: OpcionesDeTrabaj
           fallas.push(tipoDeFalla(error));
         }
       }
+      // Los barridos de cuenta miran además a las empresas con cargas recientes, aunque ya no facturen. Si esa lectura falla, siguen con las que facturan.
+      let deCuenta: readonly EmpresaId[] = leidas.valor;
+      try {
+        deCuenta = await empresasDeLosBarridosDeCuenta(conexiones, leidas.valor, {
+          ahora,
+          desde,
+          maximoPorTipo: EMPRESAS_POR_PASADA_DE_RECONCILIACION,
+        });
+      } catch (error) {
+        fallas.push(`empresas_con_cargas:${tipoDeFalla(error)}`);
+      }
       // C1: el mismo pasaje del cron barre las notas de crédito autorizadas sin aplicar a la cuenta del cliente; si falla, no impide lo de arriba y avisa al final.
       try {
-        await encolarNotasDeCredito(conexiones, leidas.valor, ahora);
+        await encolarNotasDeCredito(conexiones, deCuenta, ahora);
       } catch (error) {
         fallas.push(`notas_de_credito:${tipoDeFalla(error)}`);
       }
       // A: y las facturas manuales autorizadas sin cargo a la cuenta del cliente (solo las empresas que encendieron la perilla); lo mismo: si falla, avisa al final.
       try {
-        await encolarFacturasACuenta(conexiones, leidas.valor, ahora);
+        await encolarFacturasACuenta(conexiones, deCuenta, ahora);
       } catch (error) {
         fallas.push(`facturas_a_cuenta:${tipoDeFalla(error)}`);
       }
@@ -198,7 +210,7 @@ export function armarTrabajos(conexiones: Conexiones, opciones: OpcionesDeTrabaj
         fallas.push(`avisos_de_cambio:${tipoDeFalla(error)}`);
       }
       // Los trabajos de cuenta corriente que ya no se pueden hacer se cuentan aparte (no frenan al cron).
-      const fallidosDeCuenta = await contarFallidosDeCuenta(conexiones, leidas.valor, ahora);
+      const fallidosDeCuenta = await contarFallidosDeCuenta(conexiones, deCuenta, ahora);
       if (fallas.length > 0) {
         throw new Error(
           `no se pudo encolar la reconciliación de ${fallas.length} de ${leidas.valor.length} empresas (${[...new Set(fallas)].sort().join(", ")})`,
