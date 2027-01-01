@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CAT-081",
+  "fecha": "2027-01-01",
+  "quien": "padre",
+  "tipo": "CLIENTE",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "SUPUESTO: sin vidriera, el producto dice «Sección» y no muestra foto ni «Mostrar en la carta»; sin comandas no muestra «Nombre de cocina».",
+  "que_cambia": "La sección se sigue pidiendo porque agrupa en la venta rápida. Ocultar un campo no borra lo guardado. Con los módulos del hotel no cambia nada.",
+  "donde": "apps/web/ui/plantillas/catalogo/modelo-de-ficha-de-producto.ts; plan de rubros aprobado por el orquestador (Padre) el 01/01/2027 ante el pedido del dueño de tener la barbería ya."
+}

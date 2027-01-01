@@ -70,6 +70,7 @@ export function crearRepositorioDeDisponibilidad(
           sql<string | null>`inactivo_desde::text`.as("inactivo_desde"),
         ])
         .where("empresa_id", "=", empresa)
+        .where("modelo", "=", "NOCHE")
         .where("sucursal_id", "=", sucursalId)
         .where("activo_desde", "<", sql<string>`${hasta}::date`)
         .where((eb) =>

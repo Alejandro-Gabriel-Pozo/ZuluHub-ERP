@@ -1,0 +1,10 @@
+{
+  "id": "DEC-RES-191",
+  "fecha": "2027-01-01",
+  "quien": "dueño",
+  "tipo": "COMERCIAL",
+  "estado": "CONFIRMADA",
+  "decision": "Turnos entra antes de migrar el hotel, con sus tarifas y el abono. Palabras del dueño: «Bueno dale todo manda todo a hacer turnos también» y «Antes de migrar».",
+  "que_cambia": "Reemplaza a DEC-RES-144 en lo que dejaba para después (precios por persona, salida, turno y mes) y es excepción a no sumar migraciones hasta migrar.",
+  "donde": "Dueño 01/01/2027, transmitido por el orquestador (Padre) a la sesión de tarifas."
+}

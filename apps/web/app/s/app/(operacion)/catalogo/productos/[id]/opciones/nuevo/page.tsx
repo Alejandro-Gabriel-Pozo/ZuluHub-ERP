@@ -1,5 +1,6 @@
 import { conTitulo, pantallaDeOperacion } from "../../../../../../../../../pantallas/operacion";
 import { puedeEditarOpciones } from "../../../../../../../../../servidor/modulos";
+import { seVeElModulo } from "../../../../../../../../../servidor/permisos-de-la-persona";
 import { cargarUnGrupo } from "../../../../../../../../../servidor/opciones";
 import { ErrorDelDetalle } from "../../../../../../../../../ui/patrones/ErrorDelDetalle";
 import { FormularioDeGrupoDeOpciones } from "../../../../../../../../../ui/plantillas/catalogo/FormularioDeGrupoDeOpciones.cliente";
@@ -15,7 +16,7 @@ export default async function PaginaDeUnGrupoNuevoDeOpciones({ params }: PropsDe
   return pantallaDeOperacion({ titulo: "catalogo.lista.titulo" }, async ({ contexto }) => {
     const respuesta = await cargarUnGrupo(contexto, id, null);
     if (!respuesta.ok) return <ErrorDelDetalle error={respuesta.error} />;
-    const grupo = armarElGrupo(respuesta.dato);
+    const grupo = armarElGrupo(respuesta.dato, {}, false, await seVeElModulo(contexto, "vidriera"));
     return conTitulo(
       grupo.titulo,
       <FormularioDeGrupoDeOpciones

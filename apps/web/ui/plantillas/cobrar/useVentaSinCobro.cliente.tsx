@@ -17,12 +17,40 @@ import { useVenderACuenta, type EntradaDeVentaSinCobro } from "./useVenderACuent
 
 const CargaALaHabitacion = createContext<CargaALaHabitacionDelCobro | undefined>(undefined);
 
+const OlvidarLaElegida = createContext<() => void>(() => {});
+
+/** Saca la habitación de la dirección sin recargar: al actualizar la página tampoco vuelve a elegirse. El «Volver» a la reserva queda. */
+function sacarLaElegidaDeLaDireccion(): void {
+  const direccion = new URL(window.location.href);
+  if (!direccion.searchParams.has("estadia")) return;
+  direccion.searchParams.delete("estadia");
+  window.history.replaceState(window.history.state, "", direccion);
+}
+
+/** La habitación con la que se vino vale SOLO para la primera venta: terminada (cargada, cobrada o anulada), en la siguiente hay que elegirla, o se le cargaría a ese huésped el consumo de otro. */
+export function useOlvidarLaHabitacionElegida(): () => void {
+  return useContext(OlvidarLaElegida);
+}
+
 /** La página declara acá las habitaciones (como el permiso de devolver): el cobro las toma sin que cada pantalla del medio las pase. */
 export function ProveedorDeCargaALaHabitacion({
   carga,
   children,
 }: Readonly<{ carga: CargaALaHabitacionDelCobro | undefined; children: ReactNode }>) {
-  return <CargaALaHabitacion value={carga}>{children}</CargaALaHabitacion>;
+  const [olvidada, setOlvidada] = useState(false);
+  const olvidar = useCallback(() => {
+    setOlvidada(true);
+    sacarLaElegidaDeLaDireccion();
+  }, []);
+  return (
+    <OlvidarLaElegida value={olvidar}>
+      <CargaALaHabitacion
+        value={carga && olvidada ? { ...carga, elegidaDeEntrada: undefined } : carga}
+      >
+        {children}
+      </CargaALaHabitacion>
+    </OlvidarLaElegida>
+  );
 }
 
 /** ¿Hay habitaciones a las que cargar en esta pantalla? (la página lo declaró). */
@@ -46,9 +74,14 @@ export function useVentaSinCobro(entrada: EntradaDeVentaSinCobro) {
     venta: VentaACuenta;
     habitacion: string;
   }> | null>(null);
-  const alCargada = useCallback((venta: VentaACuenta, habitacion: string) => {
-    setCargada({ venta, habitacion });
-  }, []);
+  const olvidar = useOlvidarLaHabitacionElegida();
+  const alCargada = useCallback(
+    (venta: VentaACuenta, habitacion: string) => {
+      setCargada({ venta, habitacion });
+      olvidar();
+    },
+    [olvidar],
+  );
   const { total, cuenta, cuentaExistente, confirmoCero, idsDeLaVenta } = entrada;
 
   // Al volver de la hoja, el foco regresa al botón que la abrió (el botón se desmonta mientras está abierta).

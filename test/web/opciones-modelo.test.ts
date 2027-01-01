@@ -196,8 +196,13 @@ describe("armarElGrupo", () => {
       clase: { valor: "ADICIONAL", opciones: OPCIONES_DE_CLASE, apagado: true },
       obligatorio: { etiqueta: "Obligatorio", valor: false },
       varias: { etiqueta: "Se puede elegir más de una", valor: true },
-      fueraDeLaCarta: { etiqueta: "No figura en la carta", valor: false },
-      apareceEnLaGuia: { etiqueta: "Aparece en la guía", valor: false, apagada: false },
+      fueraDeLaCarta: { etiqueta: "No figura en la carta", valor: false, visible: true },
+      apareceEnLaGuia: {
+        etiqueta: "Aparece en la guía",
+        valor: false,
+        apagada: false,
+        visible: true,
+      },
       consumo: {
         texto: "Qué consume",
         href: `/catalogo/productos/${ID}/opciones/${GRUPO}/consumo`,
@@ -318,12 +323,20 @@ describe("la guía, la descripción y el rótulo de la receta (DEC-CAT-021, 022 
     ]);
   });
 
+  it("sin carta no se dibuja la casilla de la guía ni la marca de la lista (la guía es de la carta)", () => {
+    expect(armarElGrupo(EDITAR(CON_FICHA), {}, false, false).apareceEnLaGuia).toMatchObject({
+      valor: true,
+      visible: false,
+    });
+  });
+
   it("la casilla «Aparece en la guía» sale marcada si el grupo aparece, y «Qué consume» lleva a su pantalla", () => {
     const armado = armarElGrupo(EDITAR(CON_FICHA));
     expect(armado.apareceEnLaGuia).toEqual({
       etiqueta: "Aparece en la guía",
       valor: true,
       apagada: false,
+      visible: true,
     });
     expect(armado.consumo).toEqual({
       texto: "Qué consume",

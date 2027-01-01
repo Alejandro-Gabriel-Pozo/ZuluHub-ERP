@@ -59,6 +59,7 @@ describe("tipos cerrados derivados del catálogo", () => {
       | "venta_sin_emision"
       | "reservas"
       | "presupuestos"
+      | "abonos"
     >();
     expectTypeOf<ClaveAccion>().toEqualTypeOf<
       | "sesiones_caja.cerrar_de_otros"
@@ -439,6 +440,7 @@ describe("tipos cerrados derivados del catálogo", () => {
       "venta_sin_emision",
       "reservas",
       "presupuestos",
+      "abonos",
     ]);
   });
 });

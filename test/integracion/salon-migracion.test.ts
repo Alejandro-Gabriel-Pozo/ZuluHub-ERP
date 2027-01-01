@@ -7,6 +7,7 @@ import { crearBaseAparte } from "./entorno";
 import { acepta, check, clave, conAppDe, crearMundo, denegado, type Mundo } from "./fiscal-apoyo";
 import type { BaseDePruebas } from "./global";
 import type { SesionDePrueba } from "./sesiones";
+import { revertirLosRecursosDeAgenda } from "./turnos-apoyo";
 
 /**
  * 0038 (E7): lo que promete la migración del salón, las comandas y la impresión, con el rol REAL de la aplicación (privilegios por columna y RLS)
@@ -618,6 +619,8 @@ describe.skipIf(base === null)("migración 0038: salón, comandas e impresión",
         await expect(c.query(sql)).rejects.toMatchObject({ code: "55000" });
         await c.query("rollback");
         expect((await c.query("select 1 from mesa")).rowCount).toBe(1);
+        // 0420 apunta a la mesa: se revierte antes.
+        await c.query(await revertirLosRecursosDeAgenda());
         await c.query("begin");
         await c.query("set local pedernal.confirmar_reversion = 'SI'");
         await c.query(await readFile(REVERSION_DE_ANULACIONES, "utf8"));

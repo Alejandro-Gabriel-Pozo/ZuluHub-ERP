@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
+import { Boton } from "../../componentes/Boton.cliente";
 import { Aviso } from "../../componentes/Aviso";
 import { Campo } from "../../componentes/Campo";
 import { Casilla } from "../../componentes/Casilla";
@@ -95,6 +96,30 @@ export function AccionesDeLaHabitacion({
                     {aviso}
                   </Aviso>
                 ))}
+                {boton.cargar === undefined ? null : (
+                  <>
+                    {boton.cargar.href === null ? (
+                      <>
+                        <Boton
+                          variante="secundaria"
+                          deshabilitado
+                          motivo={boton.cargar.motivo ?? undefined}
+                        >
+                          {boton.cargar.texto}
+                        </Boton>
+                      </>
+                    ) : (
+                      <EnlaceDeAccion variante="secundaria" href={boton.cargar.href}>
+                        {boton.cargar.texto}
+                      </EnlaceDeAccion>
+                    )}
+                    {boton.cargar.cuenta === null ? null : (
+                      <EnlaceDeAccion variante="secundaria" href={boton.cargar.cuenta.href}>
+                        {boton.cargar.cuenta.texto}
+                      </EnlaceDeAccion>
+                    )}
+                  </>
+                )}
                 {boton.saldo === undefined ? null : (
                   <>
                     <Aviso tono="aviso">{boton.saldo.aviso}</Aviso>

@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CAT-082",
+  "fecha": "2027-01-01",
+  "quien": "dueño",
+  "tipo": "COMERCIAL",
+  "estado": "CONFIRMADA",
+  "decision": "El catálogo compartido entre sucursales no se generaliza todavía; se hace cuando un cliente con varias sucursales lo pida.",
+  "que_cambia": "Las tarifas ya vinculan hasta 10 sucursales y siguen así. Para después de migrar, sin construir.",
+  "donde": "Dueño 01/01/2027, acta A-127 punto 2: «Sí, me parecen bien», a tres recomendaciones del orquestador (vía Padre)."
+}

@@ -23,6 +23,8 @@ import {
 // `/cuenta/roles/[rolId]`: la ficha de un rol propio. El id es lo único que viene de la dirección: la empresa y quien mira salen de la sesión, y el servidor lo busca entre los roles de ESA empresa. Un id mal escrito, de
 // otra empresa o inexistente sale igual (el genérico). Guardar lleva el rol y la versión que se vio ligados con `.bind` (Next los cifra): si otra persona lo cambió antes, el servidor rechaza y la ficha vuelve a leer.
 // «Archivar» y «Reactivar» se ofrecen solo a quien puede editar; el servidor lo vuelve a exigir. Al pie, el historial del rol (solo el gerente: `roles.ver`, el mismo permiso de la ficha).
+import { modulosQueTieneLaEmpresa } from "../../../../../../../servidor/permisos-de-la-persona";
+
 export default async function PaginaDeFichaDeRol({
   params,
 }: {
@@ -37,7 +39,13 @@ export default async function PaginaDeFichaDeRol({
     const historial = await cargarElHistorialDelRol(contexto, rolId);
     if (!historial.ok) return <ErrorDelDetalle error={historial.error} />;
     const ofertas = await ofertasDeRoles(contexto);
-    const ficha = armarLaFichaDeRol(rol.dato, modulos.dato, {}, { editar: ofertas.editar });
+    const ficha = armarLaFichaDeRol(
+      rol.dato,
+      modulos.dato,
+      {},
+      { editar: ofertas.editar },
+      await modulosQueTieneLaEmpresa(contexto),
+    );
     return conTitulo(
       rol.dato.nombre,
       <>

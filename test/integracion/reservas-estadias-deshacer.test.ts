@@ -284,6 +284,58 @@ describe.skipIf(base === null)("reservas: deshacer", () => {
     });
   });
 
+  describe("la salida, con la habitación bloqueada a esta hora", () => {
+    const conSalida = async () => {
+      const e = await reservar();
+      valor(await casos.registrarEntrada(operador(), { estadiaId: e.id }));
+      valor(await salirIgual(casos, operador(), e.id));
+      return e;
+    };
+    /** Todo el día de hoy: en curso ahora, y sin ninguna noche. */
+    const bloquearHoy = (habitacionId: string) =>
+      casos.crearBloqueo(m.ctx(), {
+        id: id(),
+        habitacionId,
+        desde: dia(0),
+        hasta: dia(0),
+        horaDesde: "00:00",
+        horaHasta: "23:59",
+        motivo: "Arreglo",
+      });
+
+    it("no se deshace: el huésped no vuelve a quedar «en casa»; levantado el bloqueo, sí", async () => {
+      const e = await conSalida();
+      const bloqueo = valor(await bloquearHoy(e.habitacionId)).bloqueo;
+      expect(error(await deshacer(operador(), e.id))).toBe("HABITACION_BLOQUEADA");
+      expect((await estadoDe(e.id)).estado).toBe("FINALIZADA");
+      expect(await anotados(e.id)).toBe(0);
+      valor(await casos.levantarBloqueo(m.ctx(), { bloqueoId: bloqueo.id }));
+      valor(await deshacer(operador(), e.id));
+      expect((await estadoDe(e.id)).estado).toBe("EN_CASA");
+    });
+
+    it("deshacer y bloquear a la vez: nunca quedan las dos cosas sin que alguien lo haya aceptado", async () => {
+      for (let i = 0; i < 12; i++) {
+        const e = await conSalida();
+        const vista = await version(e.id);
+        const desfase = (i % 6) * 5 - 12;
+        const tras = async <T>(ms: number, f: () => Promise<T>) => {
+          await new Promise((listo) => setTimeout(listo, ms));
+          return f();
+        };
+        const [vuelta, bloqueo] = await Promise.all([
+          tras(Math.max(0, desfase), () => deshacer(operador(), e.id, "", id(), vista)),
+          tras(Math.max(0, -desfase), () => bloquearHoy(e.habitacionId)),
+        ]);
+        expect([vuelta.ok, bloqueo.ok].filter(Boolean)).toHaveLength(1);
+        expect(vuelta.ok ? bloqueo.ok : vuelta.error).toBe(
+          vuelta.ok ? false : "HABITACION_BLOQUEADA",
+        );
+        expect((await estadoDe(e.id)).estado).toBe(vuelta.ok ? "EN_CASA" : "FINALIZADA");
+      }
+    });
+  });
+
   describe("cancelación y «no vino»", () => {
     it("deshacer la cancelación retoma las noches y el precio", async () => {
       const e = await reservar();

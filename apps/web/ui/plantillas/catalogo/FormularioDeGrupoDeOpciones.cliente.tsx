@@ -72,7 +72,15 @@ export function FormularioDeGrupoDeOpciones({
     !filas.some((f) => campoDelError === campoDeLaDescripcion(f.clave));
 
   return (
-    <form action={enviar} onReset={sinReiniciar}>
+    <form
+      action={(datos) => {
+        // Sin carta las casillas de la carta y de su guía no se dibujan, y «ausente» el servidor lo lee como destildada: se manda lo guardado.
+        if (!grupo.fueraDeLaCarta.visible && fuera) datos.set("fueraDeLaCarta", "on");
+        if (!grupo.apareceEnLaGuia.visible && enLaGuia) datos.set("apareceEnLaGuia", "on");
+        enviar(datos);
+      }}
+      onReset={sinReiniciar}
+    >
       <ProveedorDeEnvioDeFormulario value={enviando}>
         <Pila separacion={3}>
           <Campo
@@ -93,13 +101,15 @@ export function FormularioDeGrupoDeOpciones({
                 marcada={esMedida}
                 alCambiar={setEsMedida}
               />
-              <Casilla
-                dato="aparicion-en-la-guia-de-grupo-de-opciones"
-                etiqueta={grupo.apareceEnLaGuia.etiqueta}
-                marcada={false}
-                alCambiar={() => undefined}
-                apagada
-              />
+              {grupo.apareceEnLaGuia.visible ? (
+                <Casilla
+                  dato="aparicion-en-la-guia-de-grupo-de-opciones"
+                  etiqueta={grupo.apareceEnLaGuia.etiqueta}
+                  marcada={false}
+                  alCambiar={() => undefined}
+                  apagada
+                />
+              ) : null}
             </>
           ) : (
             <>
@@ -125,20 +135,24 @@ export function FormularioDeGrupoDeOpciones({
                 marcada={varias}
                 alCambiar={setVarias}
               />
-              <Casilla
-                dato="visibilidad-en-la-carta-de-grupo-de-opciones"
-                etiqueta={grupo.fueraDeLaCarta.etiqueta}
-                nombre="fueraDeLaCarta"
-                marcada={fuera}
-                alCambiar={setFuera}
-              />
-              <Casilla
-                dato="aparicion-en-la-guia-de-grupo-de-opciones"
-                etiqueta={grupo.apareceEnLaGuia.etiqueta}
-                nombre="apareceEnLaGuia"
-                marcada={enLaGuia}
-                alCambiar={setEnLaGuia}
-              />
+              {grupo.fueraDeLaCarta.visible ? (
+                <Casilla
+                  dato="visibilidad-en-la-carta-de-grupo-de-opciones"
+                  etiqueta={grupo.fueraDeLaCarta.etiqueta}
+                  nombre="fueraDeLaCarta"
+                  marcada={fuera}
+                  alCambiar={setFuera}
+                />
+              ) : null}
+              {grupo.apareceEnLaGuia.visible ? (
+                <Casilla
+                  dato="aparicion-en-la-guia-de-grupo-de-opciones"
+                  etiqueta={grupo.apareceEnLaGuia.etiqueta}
+                  nombre="apareceEnLaGuia"
+                  marcada={enLaGuia}
+                  alCambiar={setEnLaGuia}
+                />
+              ) : null}
             </>
           )}
           <ul className={estilos["filas"]}>

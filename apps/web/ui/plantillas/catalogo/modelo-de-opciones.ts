@@ -15,6 +15,11 @@ import {
   type TextosDeLaFicha,
 } from "./modelo-de-ficha-de-opcion";
 import { valorInicialDelCampo } from "./modelo-de-precios-de-producto";
+import {
+  bloquesDeLaVistaPrevia,
+  type BloqueDeVistaPrevia,
+  type GrupoDeVistaPreviaDeLaPantalla,
+} from "./vista-previa-de-la-copia";
 
 /**
  * El modelo de vista de las opciones de un producto (A13, tramo Opciones; maqueta aprobada `productos.html`, funciones `vOpciones`, `vGrupo` y `vCopia`): de lo que entrega la
@@ -75,13 +80,6 @@ export type GrupoParaEditarDeLaPantalla = Readonly<{
   versionDeOpciones: number;
   grupo: GrupoDeLaPantalla | null;
   claveDelCambio: string;
-}>;
-
-/** Lo que la hoja de copia muestra de lo que se traería: un grupo con sus opciones (el recargo, en texto decimal, o `null` si no lleva). */
-type GrupoDeVistaPreviaDeLaPantalla = Readonly<{
-  nombre: string;
-  clase: "VARIANTE" | "INCLUIDA" | "ADICIONAL";
-  opciones: readonly Readonly<{ nombre: string; recargo: string | null }>[];
 }>;
 
 export type CopiaDeLaPantalla = Readonly<{
@@ -146,6 +144,7 @@ export function armarLasOpciones(
   o: OpcionesDeLaPantalla,
   puedeEditar: boolean,
   d: DiccionarioResuelto = {},
+  conCarta = true,
 ): OpcionesArmadas {
   const boton = (href: string, clave: Parameters<typeof texto>[1]): BotonDeNavegacion => ({
     href,
@@ -171,7 +170,9 @@ export function armarLasOpciones(
         nombre: g.nombre,
         clase: claseDe(g.clase, d),
         reglas: `${texto(d, g.esObligatorio ? "catalogo.campo.obligatorio" : "catalogo.campo.opcional")}${
-          g.seMuestraEnCarta ? "" : ` ${texto(d, "catalogo.lista.no_figura_en_la_carta")}`
+          g.seMuestraEnCarta || !conCarta
+            ? ""
+            : ` ${texto(d, "catalogo.lista.no_figura_en_la_carta")}`
         }`,
         opciones: g.opciones.map(
           (op) =>
@@ -179,7 +180,8 @@ export function armarLasOpciones(
         ),
         editar: boton(rutaDeUnGrupo(o.id, g.id), "catalogo.accion.editar"),
         consumo: boton(rutaDelConsumo(o.id, g.id), "catalogo.consumo.que_consume"),
-        enLaGuia: g.apareceEnLaGuia === true ? texto(d, "catalogo.opciones.en_la_guia") : null,
+        enLaGuia:
+          conCarta && g.apareceEnLaGuia === true ? texto(d, "catalogo.opciones.en_la_guia") : null,
       })),
     },
     agregar: boton(rutaDeUnGrupoNuevo(o.id), "catalogo.opciones.agregar_grupo"),
@@ -218,10 +220,14 @@ export type GrupoArmado = Readonly<{
   }>;
   obligatorio: Readonly<{ etiqueta: string; valor: boolean }>;
   varias: Readonly<{ etiqueta: string; valor: boolean }>;
-  /** La casilla «No figura en la carta»: marcada si el grupo NO se muestra en la carta. */
-  fueraDeLaCarta: Readonly<{ etiqueta: string; valor: boolean }>;
+  fueraDeLaCarta: Readonly<{ etiqueta: string; valor: boolean; visible: boolean }>; // marcada: NO figura en la carta
   /** «Aparece en la guía» (DEC-CAT-023): en la variante, apagada y desmarcada. */
-  apareceEnLaGuia: Readonly<{ etiqueta: string; valor: boolean; apagada: boolean }>;
+  apareceEnLaGuia: Readonly<{
+    etiqueta: string;
+    valor: boolean;
+    apagada: boolean;
+    visible: boolean;
+  }>;
   /** «Qué consume» del grupo; `null` en un grupo nuevo. */
   consumo: Readonly<{ texto: string; href: string }> | null;
   opciones: Readonly<{
@@ -241,6 +247,7 @@ export function armarElGrupo(
   g: GrupoParaEditarDeLaPantalla,
   d: DiccionarioResuelto = {},
   esVariante = false,
+  conCarta = true,
 ): GrupoArmado {
   const guardado = g.grupo;
   const nuevo = esVariante
@@ -276,11 +283,13 @@ export function armarElGrupo(
     fueraDeLaCarta: {
       etiqueta: texto(d, "catalogo.opciones.no_figura"),
       valor: guardado === null ? false : !guardado.seMuestraEnCarta,
+      visible: conCarta,
     },
     apareceEnLaGuia: {
       etiqueta: texto(d, "catalogo.opciones.aparece_en_la_guia"),
       valor: esVariante ? false : (guardado?.apareceEnLaGuia ?? false),
       apagada: esVariante,
+      visible: conCarta,
     },
     consumo:
       guardado === null || esVariante
@@ -315,14 +324,12 @@ export function armarElGrupo(
   };
 }
 
-/** Un bloque de la vista previa de la hoja de copia: su título («Variantes» o «Grupos de opciones») y una línea por grupo («Guarnición: Papas fritas · Ensalada + $ 500,00»). */
-type BloqueDeVistaPrevia = Readonly<{ titulo: string; lineas: readonly string[] }>;
-
 /** La variante (la medida) de un producto para editar, con los textos de la maqueta. */
 export const armarLaVariante = (
   g: GrupoParaEditarDeLaPantalla,
   d: DiccionarioResuelto = {},
-): GrupoArmado => armarElGrupo(g, d, true);
+  conCarta = true,
+): GrupoArmado => armarElGrupo(g, d, true, conCarta);
 
 export type CopiaArmada = Readonly<{
   id: string;
@@ -344,28 +351,6 @@ export type CopiaArmada = Readonly<{
   hrefDeCierre: string;
   cerrar: string;
 }>;
-
-const opcionDeVistaPrevia = (op: Readonly<{ nombre: string; recargo: string | null }>): string =>
-  `${op.nombre}${op.recargo === null ? "" : ` + ${formatearImporte(op.recargo)}`}`;
-
-/** La vista previa en el formato de la maqueta (`loQueSeCopia`): `nombre: opción · opción`; en los grupos, con ` + $ recargo` cuando lo llevan. */
-function bloquesDeLaVistaPrevia(
-  grupos: readonly GrupoDeVistaPreviaDeLaPantalla[],
-  d: DiccionarioResuelto,
-): readonly BloqueDeVistaPrevia[] {
-  const variantes = grupos.filter((g) => g.clase === "VARIANTE");
-  const comunes = grupos.filter((g) => g.clase !== "VARIANTE");
-  return [
-    {
-      titulo: texto(d, "catalogo.opciones.variantes"),
-      lineas: variantes.map((g) => `${g.nombre}: ${g.opciones.map((o) => o.nombre).join(" · ")}`),
-    },
-    {
-      titulo: texto(d, "catalogo.opciones.grupos"),
-      lineas: comunes.map((g) => `${g.nombre}: ${g.opciones.map(opcionDeVistaPrevia).join(" · ")}`),
-    },
-  ].filter((b) => b.lineas.length > 0);
-}
 
 export function armarLaCopia(
   c: CopiaDeLaPantalla,

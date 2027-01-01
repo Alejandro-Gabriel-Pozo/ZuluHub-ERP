@@ -283,6 +283,8 @@ describe.skipIf(base === null)("migraciones", () => {
         "0365_renombrar_carta_a_vidriera.sql",
         "0366_nota_total_de_sena_que_cubre_todo.sql",
         "0367_bloqueo_con_hora_y_sin_fin.sql",
+        "0420_recursos_de_agenda.sql",
+        "0440_abonos.sql",
         "0450_perfil_por_empresa.sql",
       ]);
       const segunda = await aplicarMigraciones(aparte.base.dueno, CARPETA_REAL);
@@ -548,6 +550,8 @@ describe.skipIf(base === null)("migraciones", () => {
           "0365_renombrar_carta_a_vidriera.sql",
           "0366_nota_total_de_sena_que_cubre_todo.sql",
           "0367_bloqueo_con_hora_y_sin_fin.sql",
+          "0420_recursos_de_agenda.sql",
+          "0440_abonos.sql",
           "0450_perfil_por_empresa.sql",
         ],
       });
@@ -920,6 +924,8 @@ describe.skipIf(base === null)("migraciones", () => {
         "0365_renombrar_carta_a_vidriera.sql",
         "0366_nota_total_de_sena_que_cubre_todo.sql",
         "0367_bloqueo_con_hora_y_sin_fin.sql",
+        "0420_recursos_de_agenda.sql",
+        "0440_abonos.sql",
         "0450_perfil_por_empresa.sql",
       ]);
     } finally {
