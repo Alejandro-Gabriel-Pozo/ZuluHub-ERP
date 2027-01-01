@@ -99,6 +99,8 @@ export function crearEntornoDeFacturacion(
         certificados: crearRepositorioDeCertificados(fiscal),
         datosFiscales: crearRepositorioDeDatosFiscales(fiscal),
         domicilios: crearRepositorioDeDomicilios(fiscal),
+        // Este entorno no arma la cuenta corriente: la regla de «factura a cuenta» se prueba con la composición (`facturacion-factura-de-estadia.test.ts`).
+        facturaACuenta: { exigir: () => Promise.resolve({ ok: true, valor: null }) },
         topeDeConsumidorFinal: crearLecturaDelTope(db.withTables<TopesDb>()),
         // Solo lo que emitir lee del cliente: traer el repositorio entero del directorio colgaría sus piezas de casi todas las pruebas.
         partes: {
