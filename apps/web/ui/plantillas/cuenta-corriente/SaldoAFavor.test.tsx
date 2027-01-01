@@ -280,3 +280,117 @@ describe("FormularioDeAnularCobranzaACuenta", () => {
     await expect.element(boton("Anular cobranza")).toBeDisabled();
   });
 });
+
+const SENA = {
+  senaId: "sena-1",
+  cargoId: "cargo-7",
+  importe: { moneda: "ARS", monto: "500.00" },
+  fecha: "2026-12-31",
+  factura: {
+    tipo: "FACTURA_DE_VENTA" as const,
+    comprobante: "FACTURA_B",
+    puntoDeVenta: 1,
+    numero: 2,
+  },
+  conNotaDeCredito: false,
+};
+const NOMBRE_DE_LA_SENA = "Seña · Factura B 0001-00000002 · 31/12/2026";
+
+async function conSena(
+  o: Partial<{ puede: boolean; conNota: boolean; deshacerSena: Accion }> = {},
+) {
+  const deshacerSena = vi.fn<Accion>(o.deshacerSena ?? (() => Promise.resolve(HECHO)));
+  await render(
+    <PantallaDeSaldoAFavor
+      hoja={{
+        ...HOJA,
+        aplicaciones: [],
+        senas: [{ ...SENA, conNotaDeCredito: o.conNota ?? false }],
+      }}
+      textos={textosDeSaldoAFavor()}
+      conexion={CONEXION}
+      puedeAplicar
+      puedeDeshacer
+      aplicar={() => Promise.resolve(HECHO)}
+      deshacer={() => Promise.resolve(HECHO)}
+      ofertaDeDeshacerSena={{ puede: o.puede ?? true, motivo: "Pedíselo al gerente" }}
+      deshacerSena={deshacerSena}
+      hrefDeLaFicha={null}
+      esperaEntreVerificacionesMs={10}
+    />,
+  );
+  return { deshacerSena };
+}
+
+describe("Deshacer una seña aplicada", () => {
+  it("la ventana dice cuál y cuánto, avisa que no tiene vuelta y no confirma sin motivo", async () => {
+    await conSena();
+    await expect.element(page.getByText(NOMBRE_DE_LA_SENA)).toBeVisible();
+    tocar(boton("Deshacer"));
+    const ventana = page.getByRole("dialog");
+    await expect.element(ventana.getByText(`${NOMBRE_DE_LA_SENA} · $ 500,00`)).toBeVisible();
+    await expect
+      .element(ventana.getByText("Después no vas a poder descontar esta seña de la misma factura."))
+      .toBeVisible();
+    await expect.element(ventana.getByRole("button", { name: "Deshacer" })).toBeDisabled();
+    expect(await violacionesDeAccesibilidad()).toEqual([]);
+  });
+
+  it("manda lo que se vio y el motivo; un rechazo queda en la ventana sin borrar lo escrito y el reintento repite la clave", async () => {
+    const { deshacerSena } = await conSena({
+      deshacerSena: () =>
+        Promise.resolve({ ok: false, error: errorDeCodigo("RESERVAS_SENA_APLICADA_MOTIVO") }),
+    });
+    tocar(boton("Deshacer"));
+    const ventana = page.getByRole("dialog");
+    const motivo = ventana.getByRole("textbox");
+    await userEvent.fill(motivo, "123");
+    tocar(ventana.getByRole("button", { name: "Deshacer" }));
+    await expect
+      .element(ventana.getByText("El motivo tiene que decir por qué, con palabras."))
+      .toBeVisible();
+    await expect.element(motivo).toHaveValue("123");
+    tocar(ventana.getByRole("button", { name: "Deshacer" }));
+    await vi.waitFor(() => expect(deshacerSena).toHaveBeenCalledTimes(2));
+    const [primero, segundo] = deshacerSena.mock.calls.map((c) => c[0]);
+    expect(primero).toMatchObject({
+      senaId: "sena-1",
+      cargoId: "cargo-7",
+      monto: "500.00",
+      motivo: "123",
+    });
+    expect(segundo).toEqual(primero);
+  });
+
+  it("si se corta la red, la ventana queda con lo escrito y el reintento repite la clave", async () => {
+    const { deshacerSena } = await conSena({
+      deshacerSena: () => Promise.reject(new Error("sin red")),
+    });
+    tocar(boton("Deshacer"));
+    const ventana = page.getByRole("dialog");
+    const motivo = ventana.getByRole("textbox");
+    await userEvent.fill(motivo, "Era de otra reserva");
+    tocar(ventana.getByRole("button", { name: "Deshacer" }));
+    await expect.element(ventana.getByRole("alert")).toBeVisible();
+    await expect.element(motivo).toHaveValue("Era de otra reserva");
+    tocar(ventana.getByRole("button", { name: "Deshacer" }));
+    await vi.waitFor(() => expect(deshacerSena).toHaveBeenCalledTimes(2));
+    expect(deshacerSena.mock.calls[1]?.[0]).toEqual(deshacerSena.mock.calls[0]?.[0]);
+  });
+
+  it("sin permiso o con nota de crédito el botón sale apagado diciendo por qué", async () => {
+    await conSena({ puede: false });
+    await expect.element(boton("Deshacer")).toBeDisabled();
+    await expect.element(page.getByText("Pedíselo al gerente")).toBeInTheDocument();
+  });
+
+  it("con nota de crédito en la factura", async () => {
+    await conSena({ conNota: true });
+    await expect.element(boton("Deshacer")).toBeDisabled();
+    await expect
+      .element(
+        page.getByText("Esta acción no está permitida: la factura tiene una nota de crédito."),
+      )
+      .toBeInTheDocument();
+  });
+});

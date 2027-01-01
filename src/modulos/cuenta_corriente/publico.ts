@@ -160,6 +160,7 @@ export type {
 export {
   crearCasosDeCobranzaACuenta,
   crearConsultasDeCobranzaACuenta,
+  crearConsultasDeSenasAplicadas,
   crearConsultasDeCobrarDeuda,
 } from "./casos-de-uso/casos-de-cobranza-a-cuenta";
 export {
@@ -176,6 +177,7 @@ export {
   DECLARACIONES_DE_COBRANZA_A_CUENTA,
   DECLARACIONES_DE_CONSULTAS_DE_COBRANZA_A_CUENTA,
   DECLARACIONES_DE_LECTURAS_DE_COBRAR_DEUDA,
+  DECLARACIONES_DE_SENAS_APLICADAS,
 } from "./casos-de-uso/declaraciones-de-cobranza-a-cuenta";
 export type {
   EntradaDePrevisualizarCobranzaACuenta,
@@ -272,3 +274,4 @@ export type { CobroReciente } from "./casos-de-uso/cobro-reciente";
 
 export { repetirSiOtroGano } from "./casos-de-uso/comun";
 export type { QuienPuedeCobrarse } from "./casos-de-uso/cliente-del-cobro";
+export type { SenaAplicadaDelCliente } from "./casos-de-uso/senas-aplicadas-del-cliente";

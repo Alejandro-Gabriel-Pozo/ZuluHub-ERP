@@ -4,6 +4,7 @@ import {
   anularLaCobranzaACuenta,
   aplicarElSaldoAFavor,
   deshacerLaAplicacion,
+  deshacerLaSena,
   hojaDelSaldoAFavor,
   type DependenciasDeSaldoAFavorWeb,
   type HojaDeSaldoAFavorParaLaPantalla,
@@ -27,6 +28,7 @@ type Hecho = Readonly<{ yaExistia: boolean }>;
 const dependencias: DependenciasDeSaldoAFavorWeb = {
   cobranza: () => web.cobranzaACuenta(),
   consultasDeLaCobranza: () => web.consultasDeLaCobranzaACuenta(),
+  lecturasDeSenas: () => web.lecturasDeSenasAplicadas(),
   respuesta: dependenciasDeSesion.respuesta,
 };
 
@@ -43,6 +45,21 @@ export function aplicarSaldoAFavorDelCliente(pedido: unknown): Promise<Respuesta
 
 export function deshacerAplicacionDelCliente(pedido: unknown): Promise<Respuesta<Hecho>> {
   return conLaEmpresa((contexto) => deshacerLaAplicacion(dependencias, contexto, pedido));
+}
+
+export function deshacerSenaDelCliente(pedido: unknown): Promise<Respuesta<Hecho>> {
+  return conLaEmpresa((contexto) => deshacerLaSena(dependencias, contexto, pedido));
+}
+
+/** Solo apaga el botón: el caso de uso vuelve a exigir el permiso. */
+export async function ofertaDeDeshacerSena(
+  contexto: ContextoOperativo,
+): Promise<Readonly<{ puede: boolean; motivo: string | null }>> {
+  const accion = "cuenta_corriente.deshacer_sena_aplicada";
+  return {
+    puede: await puedeLaAccion(contexto, accion),
+    motivo: (await ofertaConNombreDelPermiso(contexto, accion)).motivo ?? null,
+  };
 }
 
 export function anularCobranzaACuentaDelCliente(pedido: unknown): Promise<Respuesta<Hecho>> {

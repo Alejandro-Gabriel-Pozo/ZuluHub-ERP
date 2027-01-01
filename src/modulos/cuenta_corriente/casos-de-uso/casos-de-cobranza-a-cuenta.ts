@@ -17,9 +17,14 @@ import type {
   DECLARACIONES_DE_COBRANZA_A_CUENTA,
   DECLARACIONES_DE_CONSULTAS_DE_COBRANZA_A_CUENTA,
   DECLARACIONES_DE_LECTURAS_DE_COBRAR_DEUDA,
+  DECLARACIONES_DE_SENAS_APLICADAS,
 } from "./declaraciones-de-cobranza-a-cuenta";
 import { armarDeshacerSenaAplicada, type TxDeDeshacerSena } from "./deshacer-sena-aplicada";
 import { armarPrevisualizarCobranzaACuenta } from "./previsualizar-cobranza-a-cuenta";
+import {
+  armarSenasAplicadasDelCliente,
+  type DependenciasDeSenasAplicadas,
+} from "./senas-aplicadas-del-cliente";
 import { armarAplicarSaldoAFavor } from "./saldo-a-favor";
 import { armarSaldoAFavorDelCliente } from "./saldo-a-favor-del-cliente";
 import {
@@ -66,4 +71,13 @@ export function crearConsultasDeCobranzaACuenta<Tx extends TxDeCobranzaACuenta>(
     saldoAFavorDelCliente: armarSaldoAFavorDelCliente(dependencias),
     hojaParaAplicarSaldo: armarHojaParaAplicarSaldo(dependencias),
   } satisfies Record<keyof typeof DECLARACIONES_DE_CONSULTAS_DE_COBRANZA_A_CUENTA, unknown>;
+}
+
+/** Las señas aplicadas a facturas en cuenta de un cliente: la otra mitad de «deshacer una seña aplicada». Nombra cada factura con el mismo apoyo que «Compensar cuentas». */
+export function crearConsultasDeSenasAplicadas<Tx extends TxDeDeshacerSena>(
+  dependencias: DependenciasDeSenasAplicadas<Tx>,
+) {
+  return {
+    senasAplicadasDelCliente: armarSenasAplicadasDelCliente(dependencias),
+  } satisfies Record<keyof typeof DECLARACIONES_DE_SENAS_APLICADAS, unknown>;
 }

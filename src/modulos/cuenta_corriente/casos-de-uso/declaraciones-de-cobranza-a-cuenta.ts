@@ -79,6 +79,11 @@ export const DECLARACIONES_DE_CONSULTAS_DE_COBRANZA_A_CUENTA = {
   hojaParaAplicarSaldo: { accion: "cuenta_corriente.aplicar_saldo_a_favor" },
 } as const satisfies Record<string, DeclaracionDeCaso>;
 
+/** Las señas aplicadas a facturas, para deshacerlas: las ve quien ve la cuenta (DEC-CCL-058). */
+export const DECLARACIONES_DE_SENAS_APLICADAS = {
+  senasAplicadasDelCliente: { accion: "cuenta_corriente.ver" },
+} as const satisfies Record<string, DeclaracionDeCaso>;
+
 /** «Cobrar deuda» (DEC-CCL-030): buscar quién debe y ver su hoja piden la acción de cobrar a cuenta, no la de ver la cuenta. */
 export const DECLARACIONES_DE_LECTURAS_DE_COBRAR_DEUDA = {
   buscarClientesConDeuda: { accion: "cuenta_corriente.cobrar_a_cuenta" },

@@ -1,3 +1,9 @@
+import {
+  crearCobranzaACuenta,
+  crearConsultasDeLaCobranzaACuenta,
+  crearLecturasDeSenasAplicadas,
+} from "../../src/composicion/cobranza-a-cuenta";
+import { deshacerLaSena, hojaDelSaldoAFavor } from "../../src/composicion/saldo-a-favor-web";
 import { armarDeshacerSenaAplicada } from "../../src/modulos/cuenta_corriente/casos-de-uso/deshacer-sena-aplicada";
 import { crearCasosDeUsoDeFacturacion } from "../../src/modulos/fiscal/publico";
 import { facturaManual } from "./facturacion-casos-apoyo";
@@ -50,7 +56,6 @@ import { crearCobroDeReservas } from "../../src/composicion/cobro-de-reservas";
 import { importeATexto, importeDesdeTexto } from "../../src/primitivas/dinero/importe";
 import { crearVerElFolio } from "../../src/composicion/folio-de-la-estadia";
 import { REGLAS_DE_PRUEBA_CON_CUENTA_CORRIENTE } from "./ventas-apoyo";
-import { crearCobranzaACuenta } from "../../src/composicion/cobranza-a-cuenta";
 import { verLosFoliosDeLasEstadias } from "../../src/composicion/folio-de-la-estadia-web";
 import { verLoACuentaAlSalir } from "../../src/composicion/salida-de-la-reserva-web";
 import { facturasACuentaPendientesEnTx } from "../../src/composicion/facturas-a-cuenta-de-la-estadia";
@@ -1480,7 +1485,7 @@ describe.skipIf(base === null)("emitir la factura de una estadía (noches y cons
     /** Seña de 500 aplicada a la factura de 3000 del huésped: lo que hace falta para deshacerla. */
     async function senaAplicada() {
       const p = await preparar();
-      await cobrarSena(p, "500.00");
+      const cobroId = await cobrarSena(p, "500.00");
       const parte = await huesped(p);
       await habilitar(p, parte);
       const factura = await emitida(p, aCuenta(p, parte));
@@ -1497,7 +1502,7 @@ describe.skipIf(base === null)("emitir la factura de una estadía (noches y cons
         importe: { moneda: "ARS", monto: "500.00" },
         motivo: "La seña era de otra reserva",
       };
-      return { p, parte, factura, pedido };
+      return { p, parte, factura, pedido, cobroId };
     }
     const deshacer = () =>
       armarDeshacerSenaAplicada({
@@ -1540,6 +1545,141 @@ describe.skipIf(base === null)("emitir la factura de una estadía (noches y cons
       expect(dos.filter((r) => r.ok)).toHaveLength(1);
       expect((await cargoYSena(parte)).map((f) => f["aplicado"])).toEqual(["0.00", "0.00"]);
       expect(await deshechas(p.e.empresa)).toBe(1);
+    });
+
+    it("desde la pantalla: la hoja trae la seña con su factura, solo a quien ve la cuenta, y cada rechazo sale con su texto", async () => {
+      const { p, parte, factura, pedido } = await senaAplicada();
+      const transacciones = delApp().transaccionesDeApp();
+      const reglas = m.reglas;
+      const web = {
+        cobranza: () => crearCobranzaACuenta({ transacciones, reglas }),
+        consultasDeLaCobranza: () => crearConsultasDeLaCobranzaACuenta({ transacciones, reglas }),
+        lecturasDeSenas: () => crearLecturasDeSenasAplicadas({ transacciones, reglas }),
+        respuesta: { registrar: () => undefined },
+      };
+      const hoja = async (quien = p.alFacturar) => {
+        const r = await hojaDelSaldoAFavor(web, quien, { parteId: parte });
+        if (!r.ok) throw new Error(r.error.codigo);
+        return r.dato.senas;
+      };
+      expect(await hoja()).toEqual([
+        expect.objectContaining({
+          senaId: pedido.senaId,
+          cargoId: pedido.cargoId,
+          importe: pedido.importe,
+          factura: expect.objectContaining({ tipo: "FACTURA_DE_VENTA" }) as unknown,
+          conNotaDeCredito: false,
+        }),
+      ]);
+      const soloAplica = await personaConRolPropio(m.dueno, {
+        empresa: p.e.empresa,
+        sucursal: p.e.sucursal,
+        acciones: ["cuenta_corriente.aplicar_saldo_a_favor"],
+        ahora: p.alFacturar.ahora,
+      });
+      expect(await hoja({ ...p.alFacturar, personaId: soloAplica.personaId })).toEqual([]);
+
+      const mandar = async (cambios: Record<string, unknown>) => {
+        const r = await deshacerLaSena(web, p.alFacturar, {
+          claveIdempotencia: randomUUID(),
+          senaId: pedido.senaId,
+          cargoId: pedido.cargoId,
+          monto: "500.00",
+          motivo: pedido.motivo,
+          ...cambios,
+        });
+        return r.ok ? "HECHO" : r.error.codigo;
+      };
+      expect(await mandar({ motivo: "123" })).toBe("RESERVAS_SENA_APLICADA_MOTIVO");
+      expect(await mandar({ monto: "499.00" })).toBe("RESERVAS_SENA_APLICADA_CAMBIO");
+      expect(await mandar({})).toBe("HECHO");
+      expect(await mandar({})).toBe("RESERVAS_SENA_APLICADA_CAMBIO");
+      expect(await hoja()).toEqual([]);
+
+      const nota = valorDe(await acreditar(p, factura, "3000.00"));
+      await autorizar(p, nota.comprobanteId);
+      await crearManejadorDeAplicarNotaDeCredito(delApp())(
+        { empresaId: p.e.empresa, datos: { comprobanteId: nota.comprobanteId } } as never,
+        p.alFacturar.ahora,
+      );
+      expect(await mandar({})).toBe("RESERVAS_SENA_APLICADA_CON_NOTA");
+    });
+
+    it("deshecha, la seña se puede devolver (una sola vez) y la factura anular; no vuelve a descontarse de esa factura", async () => {
+      const { p, parte, factura, pedido, cobroId } = await senaAplicada();
+      valorDe(await deshacer()(p.alFacturar, pedido));
+      const sinDescontar = async () => {
+        await cargar(p, factura);
+        expect((await cargoYSena(parte))[0]?.["aplicado"]).toBe("0.00");
+      };
+      await sinDescontar();
+
+      // Devolver la seña: el mismo pedido dos veces a la vez, y una tercera, es UNA devolución.
+      const caja = await m.cajaAbierta(p.e, { fondo: "500.00" });
+      const casos = crearDevolucionDeCobroDeReservas({
+        transacciones: m.entorno as unknown as Transacciones<TxDeApp>,
+        reglas: m.reglas,
+      });
+      const devolucion = {
+        id: randomUUID(),
+        estadiaId: p.estadiaId,
+        cobroId,
+        cajaId: caja.cajaId,
+        medioDePagoId: caja.medios.EFECTIVO as string,
+        cuentaDeCobroId: null,
+        importe: { moneda: "ARS", monto: "500.00" },
+        motivo: "Se devuelve",
+      };
+      const dos = await Promise.all([
+        casos.devolverCobroDeEstadia(p.alFacturar, devolucion),
+        casos.devolverCobroDeEstadia(p.alFacturar, devolucion),
+      ]);
+      expect(dos.some((r) => r.ok)).toBe(true);
+      valorDe(await casos.devolverCobroDeEstadia(p.alFacturar, devolucion));
+
+      // La caja: UNA salida de $500 por ese cobro. El libro: UN cargo de devolución, contra la seña; la factura sigue debiendo entera.
+      expect(
+        await m.filas(
+          "select count(*)::int as n, coalesce(sum(mv.importe), 0)::text as total from devolucion_de_cobro_de_reserva d join movimiento_de_dinero mv on mv.id = d.movimiento_de_dinero_id and mv.empresa_id = d.empresa_id where d.cobro_id = $1 and mv.sentido = 'SALIDA'",
+          [cobroId],
+        ),
+      ).toEqual([{ n: 1, total: "500.00" }]);
+      expect(
+        await m.filas(
+          "select count(*)::int as n, coalesce(sum(importe), 0)::text as total from asiento_de_saldo where parte_id = $1 and clase = 'DEVOLUCION_DE_SENA'",
+          [parte],
+        ),
+      ).toEqual([{ n: 1, total: "500.00" }]);
+      expect(await cargoYSena(parte)).toEqual([
+        { clase: "CARGO_DE_FACTURA_A_CUENTA", tope: "3000.00", aplicado: "0.00" },
+        { clase: "SENA", tope: "500.00", aplicado: "500.00" },
+      ]);
+
+      // Anular la factura (nota de crédito por el total) funciona y salda el cargo entero.
+      const nota = valorDe(await acreditar(p, factura, "3000.00"));
+      await autorizar(p, nota.comprobanteId);
+      await crearManejadorDeAplicarNotaDeCredito(delApp())(
+        { empresaId: p.e.empresa, datos: { comprobanteId: nota.comprobanteId } } as never,
+        p.alFacturar.ahora,
+      );
+      await cargar(p, factura);
+      expect((await cargoYSena(parte))[0]?.["aplicado"]).toBe("3000.00");
+    });
+
+    it("deshecha, la factura se puede anular sin devolver la seña: la seña queda libre", async () => {
+      const { p, parte, factura, pedido } = await senaAplicada();
+      valorDe(await deshacer()(p.alFacturar, pedido));
+      const nota = valorDe(await acreditar(p, factura, "3000.00"));
+      await autorizar(p, nota.comprobanteId);
+      await crearManejadorDeAplicarNotaDeCredito(delApp())(
+        { empresaId: p.e.empresa, datos: { comprobanteId: nota.comprobanteId } } as never,
+        p.alFacturar.ahora,
+      );
+      await cargar(p, factura);
+      expect(await cargoYSena(parte)).toEqual([
+        { clase: "CARGO_DE_FACTURA_A_CUENTA", tope: "3000.00", aplicado: "3000.00" },
+        { clase: "SENA", tope: "500.00", aplicado: "0.00" },
+      ]);
     });
 
     describe("el tope del cobro usa lo que la seña cubre HOY de la factura", () => {

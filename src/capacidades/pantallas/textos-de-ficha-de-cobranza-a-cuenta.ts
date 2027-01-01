@@ -14,6 +14,11 @@ const DEL_DUENO: FuenteDeTexto = {
     "el dueño, 16/12/2026, canal: Padre: «Los textos los dejamos como los propuso la sesión»",
   donde: "inventario T1b-2 de «Cobrar a cuenta»; arquitectura/decisiones/registro/DEC-CCL-019.json",
 };
+const SENA: FuenteDeTexto = {
+  decidio:
+    "SUPUESTO (DEC-CCL-071): propuesto por la sesión para «Deshacer una seña aplicada»; el dueño todavía no aprobó el texto (la regla de que no se vuelve a descontar sí la confirmó, 01/01/2027, canal: Padre)",
+  donde: "plan de la pantalla (Diseño); arquitectura/decisiones/registro/DEC-CCL-071.json",
+};
 const COBRANZA = "modelo-de-cobranza-a-cuenta.ts";
 
 /** Lo que cada cobro cubrió y lo que quedó a favor, en la ficha de la cuenta (pantalla 2 de cobros y facturas). */
@@ -26,6 +31,26 @@ const LO_CUBIERTO = {
 };
 
 export const TEXTOS_DE_LA_FICHA_DE_COBRANZA_A_CUENTA = {
+  "cuenta_corriente.sena_aplicada.nombre": {
+    usos: ["nombre del renglón de una seña aplicada en «Aplicar saldo a favor»"],
+    fuente: SENA,
+  },
+  "cuenta_corriente.sena_aplicada.sin_vuelta": {
+    usos: ["aviso de la ventana de «Deshacer» una seña, antes de confirmar"],
+    fuente: SENA,
+  },
+  "cuenta_corriente.sena_aplicada.con_nota": {
+    usos: ["motivo del botón apagado y rechazo cuando la factura tiene nota de crédito"],
+    fuente: SENA,
+  },
+  "cuenta_corriente.sena_aplicada.ya_cambio": {
+    usos: ["aviso cuando otra persona ya cambió la seña"],
+    fuente: SENA,
+  },
+  "cuenta_corriente.sena_aplicada.motivo_invalido": {
+    usos: ["rechazo de un motivo sin palabras"],
+    fuente: SENA,
+  },
   "cuenta_corriente.movimiento.cubre": LO_CUBIERTO,
   "cuenta_corriente.movimiento.quedo_a_favor": LO_CUBIERTO,
   "cuenta_corriente.cobro_a_cuenta.titulo": {
