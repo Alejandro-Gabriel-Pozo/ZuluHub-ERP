@@ -6,6 +6,7 @@ import {
   cargarVentaEnTx,
   cobrarVentaEnTx,
   notasEnLaCuentaDelTicketEnTx,
+  reabrirDeudaDelTicketEnTx,
   type ErrorDelCargoDeVenta,
   type TxDeCargoDeVenta,
 } from "../modulos/cuenta_corriente/publico";
@@ -76,6 +77,20 @@ export function crearCuentaCorrienteDeVentas(
         contexto,
         entrada,
       );
+    },
+    async tomarCuentaEnTx(tx, contexto, clienteId) {
+      await comoTxDeCargo(tx).cuentasDeClientes.obtenerPorParteParaActualizar(
+        contexto.empresaId,
+        clienteId,
+      );
+    },
+    async reabrirDeudaEnTx(tx, contexto, entrada) {
+      const r = await reabrirDeudaDelTicketEnTx(
+        comoTxDeCargo(tx) as TxDeCargoDeVenta & Parameters<typeof reabrirDeudaDelTicketEnTx>[0],
+        contexto,
+        entrada,
+      );
+      return r.ok ? ok(undefined) : err(codigoDelCargo(r.error));
     },
     async anularEnTx(tx, contexto, entrada) {
       const r = await anularCargoDeVentaEnTx(comoTxDeCargo(tx), contexto, entrada);

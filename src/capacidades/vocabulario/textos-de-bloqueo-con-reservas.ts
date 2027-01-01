@@ -46,4 +46,11 @@ export const TEXTOS_DE_BLOQUEO_CON_RESERVAS = {
     usos: ["DE_FICHA"],
     fuente: DE_BLOQUEO_CON_RESERVAS,
   },
+  "reservas.error.entrada_habitacion_bloqueada": {
+    porDefecto:
+      "La habitación está bloqueada. Cambiá de habitación, o pedile a un gerente que levante el bloqueo.",
+    largoMaximo: 120,
+    usos: ["DE_FICHA"],
+    fuente: { decision: "DEC-RES-176" },
+  },
 } as const;

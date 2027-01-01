@@ -13,10 +13,9 @@ import type { TxDeApp } from "./conexiones";
 import {
   estadoDelFolioEnTx,
   faltaCobrarDeReservas,
-  motivosVisibles,
   type FaltaCobrarDirecto,
-  type MotivoVisible,
 } from "./estado-del-folio";
+import { motivosVisibles, type MotivoVisible } from "./motivos-del-folio";
 
 /**
  * El folio de una estadía listo para mostrar (`folios.ver`, en una sucursal del alcance). Sin `cuenta_corriente.ver` no sale del servidor ni el cliente, ni la factura, ni el importe de lo que está a

@@ -1,6 +1,6 @@
 import type { Contexto } from "../contexto/contexto";
 import { crearAutenticacionDeBetterAuth } from "../adaptadores/autenticacion/autenticacion-de-better-auth";
-import { sumarCuentaDelComprobante, type ConCuenta } from "./cuenta-del-comprobante-cargado";
+import { sumarPiezasDerivadas, type ConPiezasDerivadas } from "./regla-de-factura-a-cuenta";
 import {
   leerClienteDeGoogle,
   leerSecretoDeAutenticacion,
@@ -154,7 +154,7 @@ import { armarPiezasDeModulosEnTx, type PiezasDeModulosEnTx } from "./tx-de-modu
  */
 export type TxDeApp = PiezasDeModulosEnTx &
   PiezasDeNotasEnTx &
-  ConCuenta &
+  ConPiezasDerivadas &
   Readonly<{
     tenants: RepositorioDeTenants;
     empresas: RepositorioDeEmpresas;
@@ -256,7 +256,7 @@ const armarTxDeLectura = (db: ConexionDeTx, c: Contexto, a: CargaDeAutorizacionD
 
 function armarTx(db: ConexionDeTx, c: Contexto, autorizacion: CargaDeAutorizacion): TxDeApp {
   const piezasDeModulos = armarPiezasDeModulosEnTx(db, c);
-  return sumarCuentaDelComprobante({
+  return sumarPiezasDerivadas({
     tenants: crearRepositorioDeTenants(db.withTables<TenantsDb>()),
     empresas: crearRepositorioDeEmpresas(db.withTables<EmpresasDb>()),
     sucursales: crearRepositorioDeSucursales(db.withTables<EmpresasDb>()),

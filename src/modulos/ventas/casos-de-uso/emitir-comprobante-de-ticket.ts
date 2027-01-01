@@ -51,6 +51,7 @@ export type SalidaDeEmitirComprobanteDeTicket = Readonly<{
  *  4. Si ya tiene un documento vigente se le pregunta a FISCAL (`consultarComprobanteDelTicket`, la misma pregunta que hace `anularTicket`) si el
  *     comprobante sigue valiendo: si vale (también «Confirmando»), el ticket ya está facturado (`TICKET_YA_FACTURADO`) y no se emite otro; si dejó de valer (rechazado, descartado o acreditado por completo) se marca
  *     ese documento no vigente y sigue, en la misma transacción.
+ *     Si es venta a cuenta y la factura anterior dejó de valer, primero se vuelve a deber lo que sus notas habían bajado (`reabrirDeudaEnTx`), y el permiso se decide con esa deuda.
  *  5. El origen del intento sale de (ticket, intento) de manera determinística (`origenDeLaFactura`); fiscal repite por origen.
  *  6. Los renglones son los del ejemplar vigente; fiscal valida que su total sea el del ejemplar vigente y emite (nada va a ARCA dentro de la transacción).
  *  7. Se guarda el puntero `documento_de_ticket` y se audita. Todo o nada: si algo falla después de fiscal, no queda ni la factura.
@@ -95,7 +96,15 @@ async function emitir(
   // COBRADO siempre; EMITIDO con la perilla encendida (leída con la fila tomada: apagarla en medio de la emisión se ve acá), o venta a cuenta saldada con plata o compensación, o impaga (con su permiso). ANULADO y CORTESIA, nunca.
   // Cargado a una habitación (DEC-RES-101): no se factura por separado. El cargo de la cuenta se toma después del ticket (el orden de siempre).
   if (actual === null) return err("TICKET_NO_FACTURABLE");
-  const facturable = await facturabilidadAhora(tx, contexto, actual, "bloquear");
+  // Venta a cuenta que ya tuvo factura: la ficha se toma antes que el cargo (el orden de cobrar a cuenta).
+  const deCuenta =
+    actual.cargadoAParteId !== null &&
+    (await tx.documentos.delTicket(empresaId, actual.id)).length > 0;
+  if (deCuenta) {
+    if (dependencias.cuentaCorriente === undefined) return err("CUENTA_CORRIENTE_NO_DISPONIBLE");
+    await dependencias.cuentaCorriente.tomarCuentaEnTx(tx, contexto, actual.cargadoAParteId);
+  }
+  let facturable = await facturabilidadAhora(tx, contexto, actual, "bloquear");
   if (facturable === "NO") return err("TICKET_NO_FACTURABLE");
 
   const comprobante = await consultarComprobanteDelTicket(tx, dependencias, contexto, ticket.id);
@@ -104,7 +113,17 @@ async function emitir(
   if (vigente !== null) {
     return err({ error: "TICKET_YA_FACTURADO", comprobanteId: vigente.comprobanteId });
   }
-  // Después de «ya facturado»: a quien no puede, se le pide que la haga otro solo si todavía falta hacerla. Antes de cualquier escritura.
+  // La factura anterior dejó de valer: lo que sus notas bajaron de la cuenta se vuelve a deber, y con esa deuda se decide el permiso. Cualquier rechazo de acá en adelante revierte todo.
+  if (deCuenta && caido !== null) {
+    const reabierta = await dependencias.cuentaCorriente?.reabrirDeudaEnTx(tx, contexto, {
+      ticketId: actual.id,
+    });
+    if (reabierta === undefined) return err("CUENTA_CORRIENTE_NO_DISPONIBLE");
+    if (!reabierta.ok) return err(reabierta.error);
+    facturable = await facturabilidadAhora(tx, contexto, actual, "bloquear");
+    if (facturable === "NO") return err("TICKET_NO_FACTURABLE");
+  }
+  // Después de «ya facturado»: a quien no puede, se le pide que la haga otro solo si todavía falta hacerla.
   if (facturable === "CON_PERMISO_PROPIO") {
     const puede = await exigirPermisoDeFacturarSinCobrar(tx, contexto, dependencias.reglas);
     if (!puede.ok) return puede;

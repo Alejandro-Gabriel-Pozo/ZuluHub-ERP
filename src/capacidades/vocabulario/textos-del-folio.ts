@@ -1,9 +1,9 @@
 import type { FuenteDeTexto } from "./uso-y-fuente-de-texto";
 
 /**
- * Los textos del folio abierto (prefijo `reservas.folio.`): por qué la cuenta de una estadía sigue abierta. SUPUESTO (DEC-RES-175): van a la hoja del dueño. Quién los consume lo declara su ficha.
+ * Los textos del folio abierto (prefijo `reservas.folio.`): por qué la cuenta de una estadía sigue abierta. SUPUESTO (DEC-RES-190): van a la hoja del dueño. Quién los consume lo declara su ficha.
  */
-const DEL_FOLIO: FuenteDeTexto = { decision: "DEC-RES-175" };
+const DEL_FOLIO: FuenteDeTexto = { decision: "DEC-RES-190" };
 const texto = (porDefecto: string) =>
   ({ porDefecto, usos: ["DE_FICHA"], fuente: DEL_FOLIO }) as const;
 

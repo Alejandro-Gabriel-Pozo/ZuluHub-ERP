@@ -3249,6 +3249,9 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
             "motivo",
             "creado_por",
             "dado_de_alta_en",
+            "hora_desde", // 0367
+            "hora_hasta",
+            "sin_fin",
           ].map((c) => `bloqueo.${c}`),
           ...[
             "id",
