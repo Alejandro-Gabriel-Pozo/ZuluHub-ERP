@@ -25,6 +25,13 @@ export const INTERRUPTORES_DEL_NEGOCIO = {
   },
   // Arqueo ciego de la caja (DEC-AUD-015): apagado hasta que el negocio lo encienda.
   conteo_ciego: { modulo: "caja", accion: "caja.configurar", porDefecto: false, perilla: null },
+  // Limpieza de habitaciones (dueño, 01/01/2027): apagada hasta que el plan la incluya Y el gerente la encienda. Sin el plan y apagada no se ofrece ni se muestra: el hotel no ve nada.
+  limpieza_de_habitaciones: {
+    modulo: "reservas",
+    accion: "reservas.configurar_limpieza",
+    porDefecto: false,
+    perilla: "limpieza_de_habitaciones",
+  },
 } as const satisfies Record<
   string,
   Readonly<{
@@ -34,6 +41,21 @@ export const INTERRUPTORES_DEL_NEGOCIO = {
     perilla: ClavePerilla | null;
   }>
 >;
+
+/**
+ * Las funciones que, sin estar en el plan (y apagadas), NO se muestran en ningún lado: ni su fila de Configuración ni sus permisos en el editor de Roles. Las demás se muestran cerradas.
+ */
+export const OCULTAS_SIN_PLAN: Readonly<
+  Partial<Record<keyof typeof INTERRUPTORES_DEL_NEGOCIO, readonly ClaveAccion[]>>
+> = {
+  limpieza_de_habitaciones: ["habitaciones.marcar_limpieza", "reservas.configurar_limpieza"],
+};
+
+/**
+ * Funciones que todavía no están completas: nadie las puede encender, configurar ni dar su permiso, aunque el plan las incluya. La limpieza sale de acá cuando estén el ensuciado al
+ * registrar la salida y la pantalla para marcar habitaciones listas: encenderla antes dejaría el candado de entrada sin forma de destrabarlo.
+ */
+export const EN_CONSTRUCCION: ReadonlySet<string> = new Set(["limpieza_de_habitaciones"]);
 
 export type ClaveDeInterruptor = keyof typeof INTERRUPTORES_DEL_NEGOCIO;
 

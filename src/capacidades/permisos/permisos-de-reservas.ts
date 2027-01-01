@@ -73,6 +73,9 @@ export const PERMISOS_DE_RESERVAS = {
   "reservas.registrar_cobro": ["GERENTE", "ADMINISTRADOR", "OPERADOR"],
   // Encender el cobro de señas de la empresa: el gerente (DEC-RES-137), delegable.
   "reservas.configurar_cobro_de_senas": ["GERENTE"],
+  // Limpieza (D-2: cualquier empleado marca, con quién y cuándo). Encenderla: gerente y administrador. Habilitar tras un bloqueo es `bloqueos.levantar`.
+  "habitaciones.marcar_limpieza": ["GERENTE", "ADMINISTRADOR", "OPERADOR"],
+  "reservas.configurar_limpieza": ["GERENTE", "ADMINISTRADOR"],
 } as const satisfies Record<
   keyof (typeof CATALOGO_DE_MODULOS)["reservas"]["acciones"],
   readonly RolDeEmpresa[]

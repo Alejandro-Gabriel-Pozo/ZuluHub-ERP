@@ -112,6 +112,7 @@ export const TEXTOS_DE_SESION_Y_EMPRESA = {
   "configuracion.facturar_antes_de_cobrar": { porDefecto: "Facturar antes de cobrar" },
   // Aprobado (DEC-CAJ-152).
   "configuracion.conteo_ciego": { porDefecto: "Arqueo ciego" },
+  "configuracion.limpieza_de_habitaciones": { porDefecto: "Limpieza de habitaciones" },
   "configuracion.encendido": { porDefecto: "Encendido" },
   "configuracion.apagado": { porDefecto: "Apagado" },
   "configuracion.encender": { porDefecto: "Encender" },

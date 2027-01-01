@@ -7,6 +7,7 @@ const TITULO: Readonly<Record<ClaveDeInterruptor, ClaveDeTexto>> = {
   cobro_de_senas: "configuracion.cobro_de_senas",
   facturar_antes_de_cobrar: "configuracion.facturar_antes_de_cobrar",
   conteo_ciego: "configuracion.conteo_ciego",
+  limpieza_de_habitaciones: "configuracion.limpieza_de_habitaciones",
 };
 
 export type FuncionArmada = Readonly<{

@@ -184,6 +184,12 @@ describe("el catálogo de perillas real", () => {
         base: { limite: 0 },
         modulo: "cuenta_corriente",
       },
+      limpieza_de_habitaciones: {
+        ambito: "EMPRESA",
+        tipo: "INTERRUPTOR",
+        base: { encendida: false },
+        modulo: "reservas",
+      },
       cobro_de_senas: {
         ambito: "EMPRESA",
         tipo: "INTERRUPTOR",
@@ -216,6 +222,7 @@ describe("el catálogo de perillas real", () => {
       | "cargar_facturas_cargadas_a_cuenta"
       | "corte_de_cargo_de_facturas"
       | "cobro_de_senas"
+      | "limpieza_de_habitaciones"
     >();
     // @ts-expect-error esa perilla no está declarada (la registra el módulo que la verifica)
     const inventada: ClavePerilla = "terminal_compartida";
@@ -271,6 +278,7 @@ describe("el catálogo de perillas real", () => {
       cargar_facturas_cargadas_a_cuenta: "cuenta_corriente",
       corte_de_cargo_de_facturas: "cuenta_corriente",
       cobro_de_senas: "reservas",
+      limpieza_de_habitaciones: "reservas",
     });
   });
 

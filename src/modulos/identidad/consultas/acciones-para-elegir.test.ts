@@ -17,6 +17,7 @@ function dependencias(
   rol: "GERENTE" | "OPERADOR",
   pisos: Record<string, "SOLO_GERENTE" | "TODOS_LOS_ROLES">,
   modulos: string[],
+  conLimpieza = false,
 ): DependenciasDeConsultasDeIdentidad {
   const tx = {
     autorizacion: {
@@ -29,7 +30,15 @@ function dependencias(
         }),
     },
     roles: { pisos: () => Promise.resolve(pisos) },
-    derechos: { deLaEmpresa: () => Promise.resolve({ modulosHabilitados: new Set(modulos) }) },
+    derechos: {
+      deLaEmpresa: () =>
+        Promise.resolve({
+          modulosHabilitados: new Set(modulos),
+          perillas: new Map([
+            ["limpieza_de_habitaciones", { tipo: "INTERRUPTOR", encendida: conLimpieza }],
+          ]),
+        }),
+    },
   } as unknown as TxDeConsultasDeIdentidad;
   return {
     reglas: REGLAS_DE_EMPRESA,
@@ -62,5 +71,17 @@ describe("accionesParaElegir", () => {
   it("quien no es el gerente no ve las casillas: SIN_PERMISO y no lee nada más", async () => {
     const consulta = armarAccionesParaElegir(dependencias("OPERADOR", {}, ["administracion"]));
     expect(await consulta(contexto)).toEqual({ ok: false, error: "SIN_PERMISO" });
+  });
+
+  it("los permisos de la limpieza no aparecen, ni con el plan que la incluye: todavía no se puede encender", async () => {
+    for (const conLimpieza of [false, true]) {
+      const r = await armarAccionesParaElegir(
+        dependencias("GERENTE", {}, ["administracion", "reservas"], conLimpieza),
+      )(contexto);
+      if (!r.ok) throw new Error(JSON.stringify(r.error));
+      const acciones = r.valor.flatMap((m) => m.acciones.map((a) => a.accion));
+      expect(acciones).toContain("habitaciones.crear");
+      expect(acciones.filter((a) => a.endsWith("_limpieza"))).toEqual([]);
+    }
   });
 });

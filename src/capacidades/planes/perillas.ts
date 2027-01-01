@@ -208,6 +208,13 @@ export const CATALOGO_DE_PERILLAS = {
     modulo: "administracion",
   },
   // Cobrar la seña de una estadía. Base apagada: la plataforma la enciende por empresa cuando el negocio quiera. La verifica `registrarCobroDeEstadia` con `exigirPerilla`.
+  // Limpieza de habitaciones (dueño, 01/01/2027): nace apagada; Pedernal la incluye en el plan y el gerente la enciende (`INTERRUPTORES_DEL_NEGOCIO`).
+  limpieza_de_habitaciones: {
+    ambito: "EMPRESA",
+    tipo: "INTERRUPTOR",
+    base: { encendida: false },
+    modulo: "reservas",
+  },
   cobro_de_senas: {
     ambito: "EMPRESA",
     tipo: "INTERRUPTOR",

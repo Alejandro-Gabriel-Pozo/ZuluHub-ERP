@@ -158,6 +158,8 @@ export const ERRORES_DE_RESERVAS_POR_RESTRICCION: Readonly<Record<string, string
   estadia_email_ck: "CONTACTO_INVALIDO",
   estadia_nota_ck: "NOTA_INVALIDA",
   estadia_documento_ck: "DOCUMENTO_INVALIDO",
+  // 0471: el candado de limpieza de la entrada (D-1).
+  estadia_habitacion_lista: "HABITACION_NO_LISTA",
   estadia_personas_ck: "PERSONAS_INVALIDAS",
   estadia_importe_ck: "IMPORTE_INVALIDO",
   estadia_moneda_ck: "NO_TRADUCIDA",

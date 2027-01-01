@@ -6,6 +6,10 @@ import { crearRepositorioDeSenas, type RepositorioDeSenasFacturadas } from "./re
 import type { Kysely } from "kysely";
 import type { ReservasDb } from "./esquema";
 import { crearRepositorioDeBloqueos, type RepositorioDeBloqueos } from "./repositorio-de-bloqueos";
+import {
+  crearRepositorioDePreparacion,
+  type RepositorioDePreparacion,
+} from "./repositorio-de-preparacion";
 import { crearRepositorioDeArmados, type RepositorioDeArmados } from "./repositorio-de-armados";
 import { crearRepositorioDeReservas, type RepositorioDeReservas } from "./repositorio-de-reservas";
 import { crearRepositorioDeEstadias, type RepositorioDeEstadias } from "./repositorio-de-estadias";
@@ -51,6 +55,7 @@ export type RepositoriosDeReservas = Readonly<{
   tiposDeEmpresa: RepositorioDeTiposDeEmpresa;
   habitaciones: RepositorioDeHabitaciones;
   bloqueos: RepositorioDeBloqueos;
+  preparacion: RepositorioDePreparacion;
   estadias: RepositorioDeEstadias;
   armados: RepositorioDeArmados;
   reservas: RepositorioDeReservas;
@@ -77,6 +82,7 @@ export function crearRepositoriosDeReservas(db: {
     tiposDeEmpresa: crearRepositorioDeTiposDeEmpresa(tablas),
     habitaciones: crearRepositorioDeHabitaciones(tablas),
     bloqueos: crearRepositorioDeBloqueos(tablas),
+    preparacion: crearRepositorioDePreparacion(tablas),
     estadias: crearRepositorioDeEstadias(tablas),
     armados: crearRepositorioDeArmados(tablas),
     reservas: crearRepositorioDeReservas(tablas),

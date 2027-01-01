@@ -481,6 +481,8 @@ describe("el catálogo comercial de módulos", () => {
           "estadias.habilitar_consumos": { capacidad: null, efecto: "CREA_AMPLIA" },
           "reservas.registrar_cobro": { capacidad: null, efecto: "CREA_AMPLIA" },
           "reservas.configurar_cobro_de_senas": { capacidad: null, efecto: "CREA_AMPLIA" },
+          "habitaciones.marcar_limpieza": { capacidad: null, efecto: "CREA_AMPLIA" },
+          "reservas.configurar_limpieza": { capacidad: null, efecto: "CREA_AMPLIA" },
         },
       },
       presupuestos: {
@@ -554,7 +556,8 @@ describe("el catálogo comercial de módulos", () => {
         1 +
         1 +
         1 +
-        1,
+        1 +
+        2, // limpieza de habitaciones
     );
     expect(new Set(todas).size).toBe(todas.length);
   });
@@ -813,6 +816,7 @@ const EFECTOS_DE_EMPRESA = {
     "gerencia.proponer_traspaso",
     "habitaciones.crear",
     "habitaciones.editar",
+    "habitaciones.marcar_limpieza",
     "habitaciones.reactivar",
     "impresiones.imprimir",
     "impresiones.reimprimir",
@@ -860,6 +864,7 @@ const EFECTOS_DE_EMPRESA = {
     "puntos_de_venta.editar",
     "recepciones.registrar",
     "reservas.configurar_cobro_de_senas",
+    "reservas.configurar_limpieza",
     "reservas.registrar_cobro",
     "roles.crear",
     "roles.editar",

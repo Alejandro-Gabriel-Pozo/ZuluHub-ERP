@@ -9,8 +9,10 @@ import {
 } from "../../../capacidades/planes/derechos";
 import {
   CLAVES_DE_INTERRUPTOR,
+  EN_CONSTRUCCION,
   esInterruptorDelNegocio,
   INTERRUPTORES_DEL_NEGOCIO,
+  OCULTAS_SIN_PLAN,
   type ClaveDeInterruptor,
 } from "../../../capacidades/planes/interruptores-del-negocio";
 import type { ClavePerilla } from "../../../capacidades/planes/perillas";
@@ -94,7 +96,9 @@ function armarCambiarInterruptor({ transacciones, reglas }: DependenciasDeConfig
     entrada: EntradaDeCambiarInterruptor,
   ): Promise<Resultado<SalidaDeCambiarInterruptor, Fallo | ErrorDePersistencia>> {
     const clave = entrada.clave;
-    if (!esInterruptorDelNegocio(clave)) return err("INTERRUPTOR_DESCONOCIDO");
+    if (!esInterruptorDelNegocio(clave) || EN_CONSTRUCCION.has(clave)) {
+      return err("INTERRUPTOR_DESCONOCIDO");
+    }
     const correr = () =>
       transacciones.ejecutar(
         { contexto },
@@ -170,6 +174,7 @@ export function crearConfiguracionDeLaEmpresa(d: DependenciasDeConfiguracion) {
         const derechos = await tx.derechos.deLaEmpresa(contexto);
         const lista: InterruptorParaConfigurar[] = [];
         for (const clave of CLAVES_DE_INTERRUPTOR) {
+          if (EN_CONSTRUCCION.has(clave)) continue;
           const puede = await exigirAccion(
             d.reglas,
             PERMISOS_DE_LAS_FUNCIONES[clave].accion,
@@ -178,10 +183,14 @@ export function crearConfiguracionDeLaEmpresa(d: DependenciasDeConfiguracion) {
           if (!puede.ok) continue;
           const ultimo = await tx.interruptoresDeEmpresa.ultimo(contexto.empresaId, clave);
           const { perilla } = INTERRUPTORES_DEL_NEGOCIO[clave];
+          const incluida = perilla === null || estaEncendida(valorDePerilla(derechos, perilla));
+          const encendida = ultimo?.encendido ?? INTERRUPTORES_DEL_NEGOCIO[clave].porDefecto;
+          // Sin plan y apagada ni se muestra; encendida se muestra igual, para poder apagarla.
+          if (OCULTAS_SIN_PLAN[clave] !== undefined && !incluida && !encendida) continue;
           lista.push({
             clave,
-            incluida: perilla === null || estaEncendida(valorDePerilla(derechos, perilla)),
-            encendida: ultimo?.encendido ?? INTERRUPTORES_DEL_NEGOCIO[clave].porDefecto,
+            incluida,
+            encendida,
             numero: ultimo?.numero ?? 0,
           });
         }

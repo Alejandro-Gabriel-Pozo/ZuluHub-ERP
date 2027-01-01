@@ -1,4 +1,11 @@
 import { exigirAccion } from "../../../capacidades/permisos/exigir";
+import { valorDePerilla } from "../../../capacidades/planes/derechos";
+import {
+  EN_CONSTRUCCION,
+  OCULTAS_SIN_PLAN,
+} from "../../../capacidades/planes/interruptores-del-negocio";
+import type { ClavePerilla } from "../../../capacidades/planes/perillas";
+import { estaEncendida } from "../../../capacidades/planes/valores";
 import type { MotivoDeRechazo } from "../../../capacidades/permisos/guard";
 import type { TipoDePiso } from "../../../capacidades/roles/pisos";
 import type { ContextoOperativo } from "../../../contexto/contexto";
@@ -43,6 +50,16 @@ export function armarAccionesParaElegir({
         const pisos = await tx.roles.pisos();
         const derechos = await tx.derechos.deLaEmpresa(contexto);
         const habilitados: ReadonlySet<string> = derechos.modulosHabilitados;
+        // Las funciones que no se muestran sin plan (la limpieza): sus acciones tampoco aparecen para armar un rol.
+        const ocultas = new Set<string>(
+          Object.entries(OCULTAS_SIN_PLAN)
+            .filter(
+              ([perilla]) =>
+                EN_CONSTRUCCION.has(perilla) ||
+                !estaEncendida(valorDePerilla(derechos, perilla as ClavePerilla)),
+            )
+            .flatMap(([, acciones]) => acciones),
+        );
         return ok(
           Object.entries(reglas.catalogo)
             .sort(([a], [b]) => (a < b ? -1 : 1))
@@ -50,6 +67,7 @@ export function armarAccionesParaElegir({
               modulo,
               enElPlan: habilitados.has(modulo),
               acciones: Object.keys(definicion.acciones)
+                .filter((accion) => !ocultas.has(accion))
                 .sort()
                 .map((accion) => ({ accion, piso: pisos[accion] ?? null })),
             })),

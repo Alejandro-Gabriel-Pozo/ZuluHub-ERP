@@ -1,0 +1,10 @@
+{
+  "id": "DEC-RES-220",
+  "fecha": "2027-01-01",
+  "quien": "padre",
+  "tipo": "PERMISOS",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Limpieza de habitaciones: la habilita el plan y la enciende gerente o administrador; marcan la limpieza los tres roles; sin plan no se muestran ni la función ni sus permisos.",
+  "que_cambia": "SUPUESTOS (orquestador, 01/01/2027): atada al plan; al encender, las habitaciones que ya existen quedan listas; nombres «Limpieza de habitaciones», «Marcar la limpieza» y «Encender la limpieza de habitaciones».",
+  "donde": "src/capacidades/planes/interruptores-del-negocio.ts; migración 0470. La función la pidió el dueño el 01/01/2027; marca cualquier empleado: D-2 (18/11/2026)."
+}
