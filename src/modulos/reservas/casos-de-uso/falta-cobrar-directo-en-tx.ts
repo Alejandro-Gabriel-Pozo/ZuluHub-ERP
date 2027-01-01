@@ -45,6 +45,11 @@ export async function faltaCobrarDirectoEnTx(
       creadoEn: c.creadoEn,
     })),
     conFacturaDeSena,
+    await tx.facturasEnCuenta.cubiertoPorLosCobros(
+      contexto,
+      facturas.map((f) => f.comprobanteId),
+      cobros ?? [],
+    ),
   );
   return { saldo, directo };
 }
