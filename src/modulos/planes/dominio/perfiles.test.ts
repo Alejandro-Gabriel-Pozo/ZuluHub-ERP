@@ -42,7 +42,7 @@ describe("publicar una versión de un perfil", () => {
     ["código largo", { codigo: "a".repeat(41) }, "CODIGO_DE_PERFIL_INVALIDO"],
     ["código con texto adelante", { codigo: "1barberia" }, "CODIGO_DE_PERFIL_INVALIDO"],
     ["código con texto atrás", { codigo: "barberia!" }, "CODIGO_DE_PERFIL_INVALIDO"],
-    ["nombre fuera de la lista", { nombre: "<b>" }, "NOMBRE_INVALIDO"],
+    ["nombre fuera de la lista", { nombre: "<b>" }, "NOMBRE_DE_PERFIL_INVALIDO"],
     ["motivo vacío", { motivo: "   " }, "MOTIVO_OBLIGATORIO"],
     ["módulo que no existe", { modulos: ["ventas", "cocheras"] }, "MODULO_DESCONOCIDO"],
     ["número que no había", { numeroEsperado: 1 }, "VERSION_DESACTUALIZADA"],

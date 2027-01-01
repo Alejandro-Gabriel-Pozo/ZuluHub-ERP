@@ -41,7 +41,7 @@ export type SalidaDePublicarPerfilDeRubro = Readonly<{ numero: number }>;
 
 const MOTIVOS_QUE_ADMITE = [
   "CODIGO_DE_PERFIL_INVALIDO",
-  "NOMBRE_INVALIDO",
+  "NOMBRE_DE_PERFIL_INVALIDO",
   "MOTIVO_OBLIGATORIO",
   "VERSION_DESACTUALIZADA",
 ] as const;

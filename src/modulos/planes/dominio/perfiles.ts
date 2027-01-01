@@ -14,7 +14,7 @@ const CODIGO = /^[a-z][a-z0-9_]{1,39}$/;
 
 export type ErrorAlDecidirPublicacion =
   | "CODIGO_DE_PERFIL_INVALIDO"
-  | "NOMBRE_INVALIDO"
+  | "NOMBRE_DE_PERFIL_INVALIDO"
   | "MOTIVO_OBLIGATORIO"
   | "MODULO_DESCONOCIDO"
   | "VERSION_DESACTUALIZADA";
@@ -38,7 +38,7 @@ export function decidirPublicacionDePerfil(
 > {
   if (!CODIGO.test(pedido.codigo)) return err("CODIGO_DE_PERFIL_INVALIDO");
   const nombre = nombreDePerfilDesdeTexto(pedido.nombre);
-  if (!nombre.ok) return nombre;
+  if (!nombre.ok) return err("NOMBRE_DE_PERFIL_INVALIDO");
   const motivo = pedido.motivo.trim();
   if (motivo === "") return err("MOTIVO_OBLIGATORIO");
   if (pedido.modulos.some((modulo) => !modulosDelSistema.has(modulo))) {

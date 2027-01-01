@@ -162,7 +162,7 @@ export const ERRORES_DE_PLANES_POR_RESTRICCION = {
   perfil_de_rubro_pkey: "NO_TRADUCIDA",
   perfil_de_rubro_codigo_ck: "CODIGO_DE_PERFIL_INVALIDO",
   perfil_de_rubro_numero_ck: "NO_TRADUCIDA",
-  perfil_de_rubro_nombre_ck: "NOMBRE_INVALIDO",
+  perfil_de_rubro_nombre_ck: "NOMBRE_DE_PERFIL_INVALIDO",
   perfil_de_rubro_vocabulario_ck: "NO_TRADUCIDA",
   perfil_de_rubro_modulos_ck: "NO_TRADUCIDA",
   perfil_de_rubro_motivo_ck: "MOTIVO_OBLIGATORIO",

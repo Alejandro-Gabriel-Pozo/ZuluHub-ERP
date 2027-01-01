@@ -705,7 +705,7 @@ describe.skipIf(base === null)("traducciones de marcas y de planes", () => {
       {
         restriccion: "perfil_de_rubro_nombre_ck",
         tipo: "Check",
-        motivo: "NOMBRE_INVALIDO",
+        motivo: "NOMBRE_DE_PERFIL_INVALIDO",
         provocar: () => conSql(perfil(undefined, { nombre: "<b>" })),
       },
       {

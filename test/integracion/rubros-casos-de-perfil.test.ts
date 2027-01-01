@@ -91,7 +91,7 @@ describe.skipIf(base === null)("perfiles de rubro: casos de uso contra Postgres"
     expect(exito(await publicar("uno", 1))).toEqual({ numero: 2 });
     expect(falla(await publicar("uno", 1))).toBe("VERSION_DESACTUALIZADA");
     expect(falla(await publicar("uno", 2, { modulos: ["cocheras"] }))).toBe("MODULO_DESCONOCIDO");
-    expect(falla(await publicar("uno", 2, { nombre: "<b>" }))).toBe("NOMBRE_INVALIDO");
+    expect(falla(await publicar("uno", 2, { nombre: "<b>" }))).toBe("NOMBRE_DE_PERFIL_INVALIDO");
     expect(falla(await publicar("uno", 2, { vocabulario: { "no.existe": "x" } }))).toMatchObject({
       codigo: "CLAVE_DE_TEXTO_DESCONOCIDA",
     });
