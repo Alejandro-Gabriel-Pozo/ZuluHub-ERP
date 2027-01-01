@@ -48,6 +48,9 @@ import { escenarioFacturable, receptorConsumidorFinal } from "./ventas-facturar-
 import { crearCobroDeReservas } from "../../src/composicion/cobro-de-reservas";
 import { importeATexto, importeDesdeTexto } from "../../src/primitivas/dinero/importe";
 import { crearVerElFolio } from "../../src/composicion/folio-de-la-estadia";
+import { REGLAS_DE_PRUEBA_CON_CUENTA_CORRIENTE } from "./ventas-apoyo";
+import { crearCobranzaACuenta } from "../../src/composicion/cobranza-a-cuenta";
+import { saldoDelFolio } from "../../apps/web/ui/plantillas/reservas/modelo-del-folio";
 import { verLosFoliosDeLasEstadias } from "../../src/composicion/folio-de-la-estadia-web";
 import { facturasACuentaPendientesEnTx } from "../../src/composicion/facturas-a-cuenta-de-la-estadia";
 import { emitirFacturaDeSena } from "../../src/composicion/factura-de-sena";
@@ -1064,6 +1067,51 @@ describe.skipIf(base === null)("emitir la factura de una estadía (noches y cons
       })(p.e.gerente, { estadiaId: noVino, sucursalId: p.e.sucursal });
       expect(valorDe(deLaQueNoVino)).toEqual({ cerrado: true, lineas: [], nuncaTuvoPlata: true });
     });
+
+    it.each([
+      ["entera", undefined, "3000.00", "0.00"],
+      ["en parte", "2000.00", "2000.00", "1000.00"],
+    ] as const)(
+      "facturada %s a la empresa y pagada por ella, la cuenta pide solo lo del huésped",
+      async (_, aCuentaDe, paga, debeElHuesped) => {
+        const p = await preparar();
+        const agencia = await empresaCliente(p);
+        await habilitar(p, agencia);
+        const factura = await emitida(p, {
+          ...aCuenta(p, agencia),
+          ...(aCuentaDe === undefined ? {} : { importeACuenta: aCuentaDe }),
+        });
+        await cargar(p, factura);
+        const caja = await m.cajaAbierta(p.e, { fondo: "0.00" });
+        valorDe(
+          await crearCobranzaACuenta({
+            transacciones: delApp().transaccionesDeApp(),
+            reglas: REGLAS_DE_PRUEBA_CON_CUENTA_CORRIENTE,
+          }).cobrarACuenta(p.alFacturar, {
+            claveDeIdempotencia: randomUUID(),
+            clienteId: agencia,
+            cajaId: caja.cajaId,
+            cobros: [
+              {
+                medioDePagoId: caja.medios.EFECTIVO as string,
+                cuentaDeCobroId: null,
+                importe: { moneda: "ARS", monto: paga },
+              },
+            ],
+          }),
+        );
+        const folio = valorDe(
+          await crearVerElFolio({
+            transacciones: () => delApp().transaccionesDeApp(),
+            reglas: m.reglas,
+          })(p.e.gerente, { estadiaId: p.estadiaId, sucursalId: p.e.sucursal }),
+        );
+        expect(folio.lineas).toEqual(
+          debeElHuesped === "0.00" ? [] : [{ tipo: "FALTA_COBRAR", importe: debeElHuesped }],
+        );
+        expect(saldoDelFolio(folio)).toBe(debeElHuesped);
+      },
+    );
 
     it("una factura de contado no figura", async () => {
       const p = await preparar();

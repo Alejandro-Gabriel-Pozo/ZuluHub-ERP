@@ -20,7 +20,10 @@ import {
 } from "../../../../../../ui/plantillas/reservas/DevolverLaSena.cliente";
 import { armarLaCuenta } from "../../../../../../ui/plantillas/reservas/modelo-de-la-cuenta";
 import { PantallaDeLaCuenta } from "../../../../../../ui/plantillas/reservas/PantallaDeLaCuenta";
-import { lineasEnLugarDelSaldo } from "../../../../../../ui/plantillas/reservas/modelo-del-folio";
+import {
+  lineasEnLugarDelSaldo,
+  saldoDelFolio,
+} from "../../../../../../ui/plantillas/reservas/modelo-del-folio";
 import { HojaDeAnularLaSena } from "../../../../../../ui/plantillas/reservas/HojaDeAnularLaSena.cliente";
 import { rutaDeLaCuenta } from "../../../../../../ui/plantillas/reservas/rutas-de-reservas";
 import { anularSenaAccion } from "../../../acciones-de-anular-sena";
@@ -49,7 +52,8 @@ export default async function PaginaDeLaCuenta({
     if (facturar.permitida && !(await quedaAlgoPorFacturar(contexto, estadiaId))) {
       facturar = { ...facturar, permitida: false };
     }
-    const cuenta = armarLaCuenta(leida, unico(consulta["reserva"]), {
+    const conSaldoDelFolio = { ...leida, saldo: saldoDelFolio(folio.dato) };
+    const cuenta = armarLaCuenta(conSaldoDelFolio, unico(consulta["reserva"]), {
       vincular: await ofertaConNombreDelPermiso(contexto, "estadias.editar"),
       entrada: await ofertaConNombreDelPermiso(contexto, "estadias.registrar_entrada"),
       ajustarPrecio: await ofertaConNombreDelPermiso(contexto, "estadias.ajustar_precio"),
