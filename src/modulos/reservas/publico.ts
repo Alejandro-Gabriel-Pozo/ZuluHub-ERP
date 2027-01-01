@@ -41,6 +41,12 @@ export {
   type CobroDeSena,
 } from "./consultas/cobros-en-tx";
 export { bloquearCuentaYEstadia } from "./casos-de-uso/cuenta-en-tx";
+export { cobroDescuentaLaFactura } from "./dominio/falta-cobrar-directo";
+export { SALDO_SIN_IMPORTE, type SalidaConSaldo } from "./casos-de-uso/estadias-ciclo";
+export type { AvisoDeSalida } from "./consultas/aviso-de-salida";
+export type { CobroSuperaLoDirecto } from "./casos-de-uso/cobro-de-la-estadia";
+export type { LecturaDeFacturasEnCuenta } from "./casos-de-uso/contrato";
+export type { FacturaPasadaACuenta } from "./dominio/falta-cobrar-directo";
 export {
   cargosAFacturarEnTx,
   clienteDeLaEstadiaEnTx,

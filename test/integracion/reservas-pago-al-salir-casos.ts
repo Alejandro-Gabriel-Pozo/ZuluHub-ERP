@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { salirIgual } from "./reservas-apoyo";
 import { readFile } from "node:fs/promises";
 import { afterAll, beforeAll, describe, expect, inject, it } from "vitest";
 import { crearAnulacionDeCobroDeReservas } from "../../src/composicion/anulacion-de-cobro-de-reservas";
@@ -75,7 +76,7 @@ export function casosDelPagoAlSalir(): void {
       return estadiaId;
     };
     const salir = async (estadiaId: string) =>
-      valorDe(await h.casos.registrarSalida(e.gerente, { estadiaId }));
+      valorDe(await salirIgual(h.casos, e.gerente, estadiaId));
     const tipos = async (estadiaId: string) =>
       (
         await m.dueno.query<{ tipo: string }>(

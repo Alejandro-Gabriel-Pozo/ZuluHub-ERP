@@ -3,7 +3,8 @@ import type { PersonaId } from "../../../primitivas/identificadores/marca";
 import { huellaDeComando } from "../../../primitivas/libro/publico";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import type { ErrorDePersistencia } from "../../../puertos/transacciones";
-import { importeInverso, laNocheSePuedePasar } from "../dominio/precio-pactado";
+import { importeInverso, laNocheSePuedePasar, saldoDeLaEstadia } from "../dominio/precio-pactado";
+import { cobrosVigentesDeLaEstadiaEnTx } from "../consultas/cobros-en-tx";
 import type { Cuenta } from "../persistencia/repositorio-de-cuenta";
 import type { Estadia } from "../persistencia/repositorio-de-estadias";
 import type { Renglon } from "../persistencia/repositorio-de-precio";
@@ -16,6 +17,34 @@ import { estadiaBloqueada } from "./estadias";
  */
 
 type R<S> = Resultado<S, ErrorDeReservas | ErrorDePersistencia>;
+
+/**
+ * El saldo de la estadía leído DENTRO de la transacción, con la cuenta y la estadía ya tomadas: la cuenta más las noches pactadas sin pasar, menos lo que sigue cobrado (señas y pagos). Lo comparten
+ * el cobro y la salida.
+ */
+export async function saldoDeLaEstadiaEnTx(
+  tx: TxDeReservas,
+  contexto: ContextoOperativo,
+  estadia: Estadia,
+  cuenta: Cuenta | null,
+): Promise<string> {
+  const enLaCuenta =
+    cuenta === null
+      ? "0.00"
+      : await tx.cuentasDeEstadia.sumaDeLosCargos(contexto.empresaId, cuenta.id);
+  const sinPasar = (await tx.renglonesPactados.vigentes(contexto.empresaId, estadia.id)).filter(
+    (r) => r.liquidacionId === null,
+  );
+  const vigentes = await cobrosVigentesDeLaEstadiaEnTx(tx, contexto, {
+    estadiaId: estadia.id,
+    sucursalId: estadia.sucursalId,
+  });
+  return saldoDeLaEstadia(
+    enLaCuenta,
+    sinPasar,
+    (vigentes ?? []).map((c) => c.total.monto),
+  );
+}
 
 /** Toma la cuenta principal (si la hay) y después la estadía, con su sucursal en el alcance. */
 export async function bloquearCuentaYEstadia(

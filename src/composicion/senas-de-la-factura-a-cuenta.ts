@@ -1,5 +1,6 @@
 import {
   bloquearCuentaYEstadia,
+  cobroDescuentaLaFactura,
   facturacionDeEstadiaEnTx,
   senasDeLaEstadiaEnTx,
   todosLosCobrosDeLaEstadiaEnTx,
@@ -62,13 +63,19 @@ export async function aplicarLoCobradoEnTx(
       .map((s) => s.cobroId),
   );
   const corresponden = (cobros ?? [])
-    .filter(
-      (c) =>
-        !c.anulado &&
-        c.devuelto.monto === "0.00" &&
-        c.clienteId === factura.clienteId &&
-        c.creadoEn <= factura.creadoEn &&
-        !facturadas.has(c.cobroId),
+    .filter((c) =>
+      cobroDescuentaLaFactura(
+        {
+          cobroId: c.cobroId,
+          clienteId: c.clienteId,
+          total: c.total.monto,
+          devuelto: c.devuelto.monto,
+          anulado: c.anulado,
+          creadoEn: c.creadoEn,
+        },
+        factura,
+        facturadas,
+      ),
     )
     .sort((a, b) => a.creadoEn.getTime() - b.creadoEn.getTime());
   for (const cobro of corresponden) {
