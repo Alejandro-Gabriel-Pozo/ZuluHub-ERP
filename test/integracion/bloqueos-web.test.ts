@@ -282,7 +282,7 @@ describe.skipIf(base === null)("bloqueos de la web", () => {
     ).toBe(1);
   });
 
-  it("POR HORAS: un horario que ya terminó lo dice el servidor; por noches en el pasado sigue el genérico", async () => {
+  it("lo que quedó en el pasado lo dice el servidor, por horas y por noches", async () => {
     const mundo = await crearMundoDeReservas(entornoBase, dueno);
     const hab = await habitacion(mundo);
     const porHoras = await bloquear(
@@ -298,7 +298,7 @@ describe.skipIf(base === null)("bloqueos de la web", () => {
       mundo.ctx,
       mundo.sucursal,
     );
-    expect(codigo(porNoches)).toBe(GENERICO);
+    expect(codigo(porNoches)).toBe("RESERVAS_BLOQUEO_HORARIO_TERMINADO");
   });
 
   it("LISTA: solo lo declarado, con el día de negocio, los bloqueos con su habitación y las habitaciones que se ofrecen", async () => {
@@ -392,7 +392,6 @@ describe.skipIf(base === null)("bloqueos de la web", () => {
       { motivo: "" },
       { habitacionId: "x" },
       { motivo: "<b>" },
-      { desde: dia(-2), hasta: dia(1) },
       { desde: dia(9), hasta: dia(9) },
     ]) {
       expect(codigo(await bloquear(hab, malo)), JSON.stringify(malo)).toBe(GENERICO);

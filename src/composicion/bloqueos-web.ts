@@ -12,9 +12,8 @@ import {
 import {
   accionDeReservas,
   respuestaGenericaDeReservas,
-  traducirErrorAlBloquearPorHoras,
+  traducirErrorAlBloquear,
   traducirErrorAlModificarLaEstadia,
-  traducirErrorDeReservas,
 } from "./errores-de-reservas";
 import {
   bloqueosDeLaSucursal,
@@ -215,8 +214,6 @@ export function bloquearLaHabitacion(
   sucursalId: string,
   crudo: unknown,
 ): Promise<Respuesta<Readonly<{ bloqueoId: string; yaExistia: boolean }>>> {
-  const porHoras =
-    typeof crudo === "object" && crudo !== null && "horaHasta" in crudo && crudo.horaHasta !== "";
   return accionDeReservas(
     d.respuesta,
     sucursalId,
@@ -239,7 +236,7 @@ export function bloquearLaHabitacion(
           }),
       ),
     (s) => ({ bloqueoId: s.bloqueo.id, yaExistia: s.yaExistia }),
-    porHoras ? traducirErrorAlBloquearPorHoras : traducirErrorDeReservas,
+    traducirErrorAlBloquear,
   );
 }
 
