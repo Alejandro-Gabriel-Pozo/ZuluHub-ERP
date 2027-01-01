@@ -182,7 +182,7 @@ export const TEXTOS_DE_ROLES = {
   "roles.modulo.turnos": {
     porDefecto: "Turnos",
     usos: usoDe("armarElFormularioDeRol"),
-    fuente: { decision: "DEC-RES-212" },
+    fuente: { decision: "DEC-IDE-022" },
   },
   "roles.historial.titulo": {
     porDefecto: "Historial",
