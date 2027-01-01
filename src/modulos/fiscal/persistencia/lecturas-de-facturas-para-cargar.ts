@@ -68,6 +68,8 @@ export type FacturaAutorizada = Readonly<{ id: string; cursor: string }>;
 export interface LecturasDeFacturasParaCargar {
   /** La factura con ese id (`null`: no existe en la empresa, o el comprobante no es una factura). */
   deLaFactura(empresa: EmpresaId, id: string): Promise<FacturaParaCargar | null>;
+  /** `deLaFactura` de varias en una lectura; las que no son facturas de la empresa no figuran. */
+  deLasFacturas(empresa: EmpresaId, ids: readonly string[]): Promise<readonly FacturaParaCargar[]>;
   /**
    * Las facturas AUTORIZADAS que dejan deuda (a mano o de estadía, a cuenta corriente y con cliente del directorio), creadas desde `desde`, de la más vieja a la más nueva, hasta `limite`, y SIGUIENDO a `despuesDe` (paginación por cursor:
    * el `cursor` de la última de la página anterior; `null` para el principio). El cursor es el `(creado_en, id)` exacto de la base, como texto: no pierde microsegundos.
@@ -94,9 +96,10 @@ export function crearLecturasDeFacturasParaCargar(
   db: Kysely<FiscalDb>,
 ): LecturasDeFacturasParaCargar {
   return {
-    async deLaFactura(empresa, id) {
-      if (!esUuid(id)) return null;
-      const f = await db
+    async deLasFacturas(empresa, ids) {
+      const validos = ids.filter(esUuid);
+      if (validos.length === 0) return [];
+      const filas = await db
         .selectFrom("comprobante")
         .select([
           "id",
@@ -119,30 +122,37 @@ export function crearLecturasDeFacturasParaCargar(
           sql<string | null>`to_char(vencimiento_pago, 'YYYY-MM-DD')`.as("vencimiento"),
         ])
         .where("empresa_id", "=", empresa)
-        .where("id", "=", id)
-        .executeTakeFirst();
-      if (f === undefined) return null;
-      if (claseDeComprobante(tipoDeComprobanteDeLaBase(f.tipo_comprobante)) !== "FACTURA") {
-        return null;
-      }
-      return {
-        id: comprobanteId(f.id),
-        estado: deLaLista(ESTADOS_DE_COMPROBANTE_ARCA, f.estado, "estado de comprobante"),
-        origenTipo: f.origen_tipo,
-        origenId: f.origen_id,
-        aCuenta:
-          ORIGENES_QUE_SE_CARGAN.includes(f.origen_tipo) &&
-          f.condicion_de_venta?.includes("CUENTA_CORRIENTE") === true
-            ? importeDesdeTexto(moneda(f.moneda), f.importe_a_cuenta ?? f.total)
-            : null,
-        aCuentaEsElTotal: f.importe_a_cuenta === null,
-        clienteId: f.receptor_parte_id,
-        emitidaPor: personaId(f.creado_por),
-        sucursalId: f.sucursal_id === null ? null : sucursalId(f.sucursal_id),
-        fecha: fechaDeLaBase(f.fecha),
-        vencimientoDePago: f.vencimiento === null ? null : fechaDeLaBase(f.vencimiento),
-        creadoEn: f.creado_en,
-      };
+        .where("id", "in", validos)
+        .execute();
+      return filas.flatMap((f): FacturaParaCargar[] => {
+        if (claseDeComprobante(tipoDeComprobanteDeLaBase(f.tipo_comprobante)) !== "FACTURA") {
+          return [];
+        }
+        return [
+          {
+            id: comprobanteId(f.id),
+            estado: deLaLista(ESTADOS_DE_COMPROBANTE_ARCA, f.estado, "estado de comprobante"),
+            origenTipo: f.origen_tipo,
+            origenId: f.origen_id,
+            aCuenta:
+              ORIGENES_QUE_SE_CARGAN.includes(f.origen_tipo) &&
+              f.condicion_de_venta?.includes("CUENTA_CORRIENTE") === true
+                ? importeDesdeTexto(moneda(f.moneda), f.importe_a_cuenta ?? f.total)
+                : null,
+            aCuentaEsElTotal: f.importe_a_cuenta === null,
+            clienteId: f.receptor_parte_id,
+            emitidaPor: personaId(f.creado_por),
+            sucursalId: f.sucursal_id === null ? null : sucursalId(f.sucursal_id),
+            fecha: fechaDeLaBase(f.fecha),
+            vencimientoDePago: f.vencimiento === null ? null : fechaDeLaBase(f.vencimiento),
+            creadoEn: f.creado_en,
+          },
+        ];
+      });
+    },
+
+    async deLaFactura(empresa, id) {
+      return (await this.deLasFacturas(empresa, [id]))[0] ?? null;
     },
 
     async numerosDe(empresa, ids) {

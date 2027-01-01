@@ -40,6 +40,11 @@ export interface RepositorioDeResoluciones {
     empresa: EmpresaId,
     estadiaId: string,
   ): Promise<readonly ResolucionDeSenaLeida[]>;
+  /** `resolucionesDeLaEstadia` de varias estadías en una lectura, en el mismo orden. */
+  resolucionesDeLasEstadias(
+    empresa: EmpresaId,
+    estadiaIds: readonly string[],
+  ): Promise<readonly ResolucionDeSenaLeida[]>;
   insertarResolucion(empresa: EmpresaId, resolucion: ResolucionDeSena): Promise<void>;
   anulacionDeResolucionPorId(empresa: EmpresaId, id: string): Promise<AnulacionDeResolucion | null>;
   insertarAnulacionDeResolucion(
@@ -101,6 +106,15 @@ export function crearRepositorioDeResoluciones(db: Kysely<ReservasDb>): Reposito
     async resolucionesDeLaEstadia(empresa, estadiaId) {
       const filas = await resoluciones(empresa)
         .where("estadia_id", "=", estadiaId)
+        .orderBy("resuelto_en")
+        .orderBy("id")
+        .execute();
+      return filas.map(aResolucion);
+    },
+    async resolucionesDeLasEstadias(empresa, estadiaIds) {
+      if (estadiaIds.length === 0) return [];
+      const filas = await resoluciones(empresa)
+        .where("estadia_id", "in", [...estadiaIds])
         .orderBy("resuelto_en")
         .orderBy("id")
         .execute();

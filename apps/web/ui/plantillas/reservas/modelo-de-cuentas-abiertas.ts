@@ -2,7 +2,7 @@ import {
   texto,
   type DiccionarioResuelto,
 } from "../../../../../src/capacidades/vocabulario/vocabulario";
-import type { CuentasAbiertas } from "../../../../../src/composicion/cuentas-abiertas";
+import type { CuentasAbiertas } from "../../../../../src/capacidades/experiencia/vista-de-cuentas-abiertas";
 import { fechaParaMostrar } from "../../../../../src/primitivas/tiempo/fecha-para-mostrar";
 import { civil } from "./fechas-del-calendario";
 import { lineasDeLosMotivos, type LineaArmada } from "./modelo-del-folio";

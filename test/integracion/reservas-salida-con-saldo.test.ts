@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
+import { txConElFolioPrecargado } from "../../src/composicion/precarga-del-folio";
 import { crearCobroDeReservas } from "../../src/composicion/cobro-de-reservas";
 import type { TxDeApp } from "../../src/composicion/conexiones";
 import {
@@ -282,6 +283,87 @@ describe.skipIf(base === null)("reservas: salida con saldo sin cobrar", () => {
         ok: false,
         error: "LIMITE_INVALIDO",
       });
+    });
+
+    it("la lectura en lote dice lo mismo que la de a una", async () => {
+      const propia = await m.escenario();
+      await deDoscientos(propia);
+      await deDoscientos(propia, false);
+      const sinPrecio = await h.estadia(propia.gerente, propia.sucursal, { conReserva: true });
+      valorDe(await h.casos.registrarSalida(propia.gerente, { estadiaId: sinPrecio }));
+      const deAUna = crearVerLasCuentasAbiertas({
+        transacciones: () => m.entorno as unknown as Transacciones<TxDeApp>,
+        reglas: m.reglas,
+        precargar: (tx) => Promise.resolve(tx),
+      });
+      for (const escenario of [e, propia]) {
+        const pedido = { sucursalId: escenario.sucursal, limite: 50 };
+        const enLote = valorDe(await ver(escenario.gerente, pedido));
+        expect(enLote).toEqual(valorDe(await deAUna(escenario.gerente, pedido)));
+        expect(enLote.cuentas.length).toBeGreaterThan(0);
+      }
+    });
+
+    it("con 500 ya cerradas, una página mira sus tandas en menos de 5 segundos y sigue donde quedó", async () => {
+      const propia = await m.escenario();
+      const molde = await deDoscientos(propia);
+      // 500 copias CERRADAS (sus noches ya pasadas a una cuenta: no deben nada). Se copian en la base porque armarlas una por una tarda minutos.
+      await m.dueno.query("begin");
+      await m.dueno.query("set local session_replication_role = replica");
+      await m.dueno.query(
+        `with copias as (select gen_random_uuid() as id from generate_series(1, 500)),
+         estadias as (
+           insert into estadia select (jsonb_populate_record(e, jsonb_build_object('id', c.id, 'reserva_id', null, 'entrada', e.entrada - 30, 'salida', e.salida - 30))).*
+             from estadia e, copias c where e.id = $1)
+         insert into renglon_pactado select (jsonb_populate_record(r, jsonb_build_object('id', gen_random_uuid(), 'estadia_id', c.id, 'noche', r.noche - 30, 'liquidacion_id', gen_random_uuid()))).*
+           from renglon_pactado r, copias c where r.estadia_id = $1`,
+        [molde],
+      );
+      await m.dueno.query("commit");
+
+      // Lo que se lea de a UNA estadía durante la página (en lote no tiene que quedar ninguna de estas).
+      let sueltas = 0;
+      const contada =
+        <A extends unknown[], R>(leer: (...a: A) => R) =>
+        (...a: A): R => {
+          sueltas += 1;
+          return leer(...a);
+        };
+      const contando = crearVerLasCuentasAbiertas({
+        transacciones: () => m.entorno as unknown as Transacciones<TxDeApp>,
+        reglas: m.reglas,
+        precargar: (tx, empresa, ids) =>
+          txConElFolioPrecargado(
+            {
+              ...tx,
+              estadias: { ...tx.estadias, porId: contada(tx.estadias.porId.bind(tx.estadias)) },
+              cuentasDeEstadia: {
+                ...tx.cuentasDeEstadia,
+                principalDe: contada(tx.cuentasDeEstadia.principalDe.bind(tx.cuentasDeEstadia)),
+              },
+              renglonesPactados: {
+                ...tx.renglonesPactados,
+                vigentes: contada(tx.renglonesPactados.vigentes.bind(tx.renglonesPactados)),
+              },
+            },
+            empresa,
+            ids,
+          ),
+      });
+      const empezo = performance.now();
+      const pagina = valorDe(await contando(propia.gerente, { sucursalId: propia.sucursal }));
+      expect(performance.now() - empezo).toBeLessThan(5_000);
+      expect(sueltas).toBe(0);
+      // Las 500 son más viejas que la abierta: se agotan las tandas sin encontrarla y NO se afirma que no hay nada.
+      expect(pagina.cuentas).toEqual([]);
+      expect(pagina.siguiente).not.toBeNull();
+      const resto = valorDe(
+        await ver(propia.gerente, {
+          sucursalId: propia.sucursal,
+          despuesDe: pagina.siguiente ?? undefined,
+        }),
+      );
+      expect(resto.cuentas.map((c) => c.estadiaId)).toEqual([molde]);
     });
   });
 });

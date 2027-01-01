@@ -1,7 +1,7 @@
 import "server-only";
 import type { Respuesta } from "../../../src/capacidades/experiencia/respuesta";
 import type { ContextoOperativo } from "../../../src/contexto/contexto";
-import type { CuentasAbiertas } from "../../../src/composicion/cuentas-abiertas";
+import type { CuentasAbiertas } from "../../../src/capacidades/experiencia/vista-de-cuentas-abiertas";
 import { verLasCuentasAbiertas } from "../../../src/composicion/cuentas-abiertas-web";
 import { diciendoElPermiso } from "./permisos-de-la-persona";
 import { sucursalDeTrabajo } from "./reservas";

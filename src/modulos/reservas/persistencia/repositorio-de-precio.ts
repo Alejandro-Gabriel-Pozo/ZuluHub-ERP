@@ -124,6 +124,27 @@ export function crearRepositorioDePrecio(db: Kysely<ReservasDb>): RepositorioDeP
         .execute();
       return filas.map(aRenglon);
     },
+    async vigentesDe(empresa, estadiaIds) {
+      const validos = estadiaIds.filter((id) => ES_UUID.test(id));
+      const porEstadia = new Map<string, Renglon[]>();
+      if (validos.length === 0) return porEstadia;
+      const filas = await db
+        .selectFrom("renglon_pactado")
+        .select([...COLUMNAS, "estadia_id"])
+        .where("empresa_id", "=", empresa)
+        .where("estadia_id", "in", validos)
+        .where("estado", "=", "VIGENTE")
+        .orderBy("noche")
+        .orderBy("producto_id")
+        .orderBy("clave_de_ocupacion")
+        .execute();
+      for (const f of filas) {
+        const lista = porEstadia.get(f.estadia_id) ?? [];
+        lista.push(aRenglon(f));
+        porEstadia.set(f.estadia_id, lista);
+      }
+      return porEstadia;
+    },
     async vigentes(empresa, estadiaId) {
       if (!ES_UUID.test(estadiaId)) return [];
       const filas = await db

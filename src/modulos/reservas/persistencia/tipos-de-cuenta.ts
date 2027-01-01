@@ -70,6 +70,11 @@ export interface RepositorioDeCuenta {
   /** La cuenta principal de la estadía, o `null`. */
   principalDe(empresa: EmpresaId, estadiaId: string): Promise<Cuenta | null>;
   porId(empresa: EmpresaId, id: string): Promise<Cuenta | null>;
+  /** `principalDe` de varias estadías, por estadía; la que no tiene cuenta no figura. */
+  principalesDe(
+    empresa: EmpresaId,
+    estadiaIds: readonly string[],
+  ): Promise<ReadonlyMap<string, Cuenta>>;
   /** La cuenta tomada `FOR UPDATE`: cargar y cerrar se serializan sobre ella. */
   bloquear(empresa: EmpresaId, id: string): Promise<Cuenta | null>;
   /** Abre la cuenta y la vincula como principal de la estadía. `undefined` si ya había una cuenta con ese id (de esta empresa o de otra). */
@@ -105,4 +110,9 @@ export interface RepositorioDeCuenta {
   cargos(empresa: EmpresaId, cuentaId: string): Promise<readonly Cargo[]>;
   /** La suma de los cargos (texto decimal, la hace la base). */
   sumaDeLosCargos(empresa: EmpresaId, cuentaId: string): Promise<string>;
+  /** `sumaDeLosCargos` de varias cuentas, por cuenta; la que no tiene cargos no figura. */
+  sumasDeLosCargos(
+    empresa: EmpresaId,
+    cuentaIds: readonly string[],
+  ): Promise<ReadonlyMap<string, string>>;
 }

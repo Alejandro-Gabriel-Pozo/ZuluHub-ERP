@@ -88,6 +88,11 @@ export interface RepositorioDeMovimientosDeDinero
   /** El acto hecho con esa clave de idempotencia, si hay. */
   porClave(empresa: EmpresaId, clave: string): Promise<MovimientoDeDineroGuardado | null>;
   obtener(empresa: EmpresaId, id: string): Promise<MovimientoDeDineroGuardado | null>;
+  /** `obtener` de varios en una lectura; los que no son de la empresa no figuran. */
+  obtenerVarios(
+    empresa: EmpresaId,
+    ids: readonly string[],
+  ): Promise<readonly MovimientoDeDineroGuardado[]>;
   /** Los actos de la jornada de una sucursal (la fecha de negocio de su sesión), por orden de registro. Solo lectura. */
   deLaJornada(
     empresa: EmpresaId,
@@ -249,6 +254,18 @@ export function crearRepositorioDeMovimientosDeDinero(
         .where("d.clave", "=", clave)
         .executeTakeFirst();
       return fila === undefined ? null : aGuardado(fila);
+    },
+
+    async obtenerVarios(empresa, ids) {
+      const validos = ids.filter(esUuid);
+      if (validos.length === 0) return [];
+      const filas = await db
+        .selectFrom("movimiento_de_dinero as d")
+        .select(columnas)
+        .where("d.empresa_id", "=", empresa)
+        .where("d.id", "in", validos)
+        .execute();
+      return filas.map(aGuardado);
     },
 
     async obtener(empresa, id) {

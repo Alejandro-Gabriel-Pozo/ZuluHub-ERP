@@ -1,7 +1,8 @@
 import type { Respuesta } from "../capacidades/experiencia/respuesta";
 import type { ContextoOperativo } from "../contexto/contexto";
 import { aRespuestaDeExcepcion } from "./a-respuesta";
-import type { crearVerLasCuentasAbiertas, CuentasAbiertas } from "./cuentas-abiertas";
+import type { CuentasAbiertas } from "../capacidades/experiencia/vista-de-cuentas-abiertas";
+import type { crearVerLasCuentasAbiertas } from "./cuentas-abiertas";
 import { respuestaGenericaDeReservas } from "./errores-de-reservas";
 import { conError, type DependenciasDeReservasWeb } from "./reservas-web-listas";
 

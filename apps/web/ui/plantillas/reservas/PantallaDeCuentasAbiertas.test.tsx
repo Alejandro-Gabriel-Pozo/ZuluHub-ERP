@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-react";
 import { page } from "vitest/browser";
-import type { CuentasAbiertas } from "../../../../../src/composicion/cuentas-abiertas";
+import type { CuentasAbiertas } from "../../../../../src/capacidades/experiencia/vista-de-cuentas-abiertas";
 import { violacionesDeAccesibilidad } from "../../pruebas/ayudas";
 import "../../tokens.css";
 import { armarLasCuentasAbiertas, cursorDeLaDireccion } from "./modelo-de-cuentas-abiertas";

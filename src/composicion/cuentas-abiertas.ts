@@ -1,3 +1,8 @@
+import type {
+  CuentaAbierta,
+  CuentasAbiertas,
+  CursorDeCuentas,
+} from "../capacidades/experiencia/vista-de-cuentas-abiertas";
 import type { LineaDelFolio } from "../capacidades/experiencia/vista-del-folio";
 import type { DeclaracionDeCaso } from "../capacidades/permisos/declaracion";
 import type { ReglasDeEmpresa } from "../capacidades/permisos/empresa";
@@ -17,6 +22,7 @@ import {
   type FaltaCobrarDirecto,
 } from "./estado-del-folio";
 import { lineaDe } from "./folio-de-la-estadia";
+import { txConElFolioPrecargado } from "./precarga-del-folio";
 
 /**
  * «Cuentas abiertas»: las estadías con la salida registrada cuya cuenta sigue abierta, con el porqué, lo más viejo primero (`folios.ver`, en una sucursal del alcance). Qué está abierto lo decide
@@ -25,25 +31,6 @@ import { lineaDe } from "./folio-de-la-estadia";
 export const DECLARACIONES_DE_CUENTAS_ABIERTAS = {
   cuentasAbiertas: { accion: "folios.ver" },
 } as const satisfies Record<string, DeclaracionDeCaso>;
-
-export type CuentaAbierta = Readonly<{
-  estadiaId: string;
-  /** `null` en una estadía cargada sin reserva: igual figura. */
-  reservaId: string | null;
-  habitacion: string;
-  titular: string;
-  entrada: string;
-  salida: string;
-  motivos: readonly LineaDelFolio[];
-}>;
-
-export type CursorDeCuentas = Readonly<{ entrada: string; estadiaId: string }>;
-
-/** Una página puede venir corta o vacía y traer `siguiente`: quedan estadías por mirar. */
-export type CuentasAbiertas = Readonly<{
-  cuentas: readonly CuentaAbierta[];
-  siguiente: CursorDeCuentas | null;
-}>;
 
 export type ErrorAlVerLasCuentasAbiertas =
   | MotivoDeRechazo
@@ -56,6 +43,8 @@ export type DependenciasDeCuentasAbiertas = Readonly<{
   transacciones: () => Transacciones<TxDeApp>;
   reglas: ReglasDeEmpresa;
   faltaCobrarDirecto?: FaltaCobrarDirecto;
+  /** Cómo se lee la tanda; por omisión, en lote. Se inyecta para comparar contra la lectura de a una. */
+  precargar?: typeof txConElFolioPrecargado;
 }>;
 
 export type EntradaDeCuentasAbiertas = Readonly<{
@@ -65,10 +54,11 @@ export type EntradaDeCuentasAbiertas = Readonly<{
 }>;
 
 const ES_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+/** Cuántas cuentas abiertas trae una página. La tanda de candidatas es de una más. */
 const POR_DEFECTO = 25;
 const MAXIMO = 50;
 /** Como en «Pendientes de facturar»: si las candidatas ya están cerradas se sigue leyendo, con un tope; `siguiente` retoma desde lo último mirado. */
-const MAXIMO_DE_VUELTAS = 10;
+const MAXIMO_DE_TANDAS = 10;
 
 type Rechazo = Exclude<ErrorAlVerLasCuentasAbiertas, ErrorDePersistencia>;
 
@@ -88,16 +78,21 @@ async function juntar(
   const juntadas: { cuenta: CuentaAbierta; cursor: CursorDeCuentas }[] = [];
   let cursor = dato.despuesDe;
   let quedan = false;
-  for (let vuelta = 0; vuelta < MAXIMO_DE_VUELTAS; vuelta++) {
+  for (let tanda = 0; tanda < MAXIMO_DE_TANDAS; tanda++) {
     const candidatas = await tx.cuentasAbiertas.finalizadas(contexto.empresaId, {
       sucursalId,
       despuesDe: cursor,
       limite: limite + 1,
     });
+    const deLaTanda = await (d.precargar ?? txConElFolioPrecargado)(
+      tx,
+      contexto.empresaId,
+      candidatas.map((c) => c.estadiaId),
+    );
     // De a una: la transacción no admite consultas a la vez.
     for (const candidata of candidatas) {
       cursor = candidata;
-      const cuenta = await cuentaDe(tx, contexto, d, dato, candidata.estadiaId);
+      const cuenta = await cuentaDe(deLaTanda, contexto, d, dato, candidata.estadiaId);
       if (cuenta !== null) juntadas.push({ cuenta, cursor: candidata });
       if (juntadas.length > limite) break;
     }
