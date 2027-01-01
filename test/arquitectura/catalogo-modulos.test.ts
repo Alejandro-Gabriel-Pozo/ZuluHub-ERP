@@ -139,7 +139,7 @@ const SIN_CONSTRUIR: readonly string[] = [];
  * `cuenta_corriente` (CC-1, 25/11/2026) se abrió el 26/11/2026 con CC-5 y ya cumple X1 y X4 como cualquier módulo disponible. `reservas` se abrió con DEC-RES-167. Sigue cerrado `presupuestos` (P1 de Organismos: dominio y tablas, sin pantalla). Un módulo construido y cerrado nuevo se agrega acá.
  * Previene: dejar un módulo abierto por error, o perdonarle a un módulo construido lo que solo se le perdona a uno sin construir.
  */
-const CERRADOS_HASTA_LA_PANTALLA: readonly string[] = ["presupuestos"];
+const CERRADOS_HASTA_LA_PANTALLA: readonly string[] = ["abonos", "presupuestos"];
 
 /**
  * Acciones de un módulo YA disponible que ninguna declaración de caso de uso nombra (X1 inverso), con lista exacta. Nació con DEC-0463
