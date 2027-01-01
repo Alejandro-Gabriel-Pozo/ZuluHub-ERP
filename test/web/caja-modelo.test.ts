@@ -627,7 +627,7 @@ describe("la línea de un ingreso de dinero", () => {
 });
 
 describe("conteo ciego: lo esperado sin confirmar y los pedidos de salir y de confirmar", () => {
-  const ciego = (linea: ReturnType<typeof efectivo>, contarConBilletes: boolean) => ({
+  const ciego = <T>(linea: T, contarConBilletes: boolean) => ({
     ...linea,
     esperado: null,
     contarConBilletes,
@@ -665,7 +665,7 @@ describe("conteo ciego: lo esperado sin confirmar y los pedidos de salir y de co
   });
 
   it("en la caja abierta no se muestra el efectivo ni los totales por medio", () => {
-    const sinVer = (l: ReturnType<typeof efectivo>) => ({ ...l, esperado: null });
+    const sinVer = <T>(l: T) => ({ ...l, esperado: null });
     const lineas = [sinVer(efectivo("1.00")), sinVer(debito("1.00"))];
     expect(efectivoEsperado(lineas)).toBeNull();
     expect(textoDelEfectivo(lineas)).toBeNull();
