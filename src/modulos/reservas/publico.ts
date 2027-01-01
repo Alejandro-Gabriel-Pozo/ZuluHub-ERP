@@ -46,6 +46,8 @@ export { SALDO_SIN_IMPORTE, type SalidaConSaldo } from "./casos-de-uso/estadias-
 export type { AvisoDeSalida } from "./consultas/aviso-de-salida";
 export { faltaCobrarDirectoEnTx } from "./casos-de-uso/falta-cobrar-directo-en-tx";
 export type { CobroSuperaLoDirecto } from "./casos-de-uso/cobro-de-la-estadia";
+export type { LecturaDeFacturasEnCuenta } from "./casos-de-uso/contrato";
+export type { FacturaPasadaACuenta } from "./dominio/falta-cobrar-directo";
 export {
   cargosAFacturarEnTx,
   clienteDeLaEstadiaEnTx,

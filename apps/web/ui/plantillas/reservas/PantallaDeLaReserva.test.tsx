@@ -327,7 +327,7 @@ describe("PantallaDeLaReserva", () => {
     await vi.waitFor(() => expect(a.salida).toHaveBeenCalledTimes(1));
   });
 
-  it("con saldo sin cobrar la ventana de la salida avisa, ofrece cobrar y «Registrar la salida igual» (un doble toque manda una); entra en 360 px y pasa axe", async () => {
+  it("con saldo sin cobrar la ventana de la salida avisa, ofrece cobrar y «Registrar la salida igual» (un doble toque manda una); entra en 360 y 390 px con letra grande y pasa axe", async () => {
     const a = acciones();
     const reserva = armarLaReserva(DATOS, TODAS, {
       productos: null,
@@ -338,16 +338,72 @@ describe("PantallaDeLaReserva", () => {
     });
     const ligadas: Record<string, AccionesLigadas> = {};
     for (const t of reserva.habitaciones.tarjetas) ligadas[t.id] = a;
-    await page.viewport(360, 800);
+    await page.viewport(390, 844);
     await render(<PantallaDeLaReserva reserva={reserva} acciones={ligadas} />);
     await userEvent.click(tarjeta("102").getByRole("button", { name: "Registrar salida" }));
     const ventana = page.getByRole("dialog");
     await expect.element(ventana.getByText("Queda un saldo de $ 1.234,50.")).toBeVisible();
     await expect.element(ventana.getByRole("link", { name: "Cobrar ahora" })).toBeVisible();
-    expect(await violacionesDeAccesibilidad()).toEqual([]);
+    const antes = document.documentElement.style.fontSize;
+    try {
+      for (const letra of ["28px", "34px"]) {
+        document.documentElement.style.fontSize = letra;
+        for (const ancho of [360, 390]) {
+          await page.viewport(ancho, 1800);
+          const caja = ventana.element() as HTMLElement;
+          expect(caja.scrollWidth, `${letra} ${String(ancho)}`).toBeLessThanOrEqual(
+            caja.clientWidth,
+          );
+          await expect.element(ventana.getByRole("link", { name: "Cobrar ahora" })).toBeVisible();
+          await expect
+            .element(ventana.getByRole("button", { name: "Registrar la salida igual" }))
+            .toBeVisible();
+        }
+      }
+      expect(await violacionesDeAccesibilidad()).toEqual([]);
+    } finally {
+      document.documentElement.style.fontSize = antes;
+      await page.viewport(360, 800);
+    }
     await new Promise((listo) => setTimeout(listo, ESPERA_ANTES_DE_CONFIRMAR_MS + 100));
     await userEvent.dblClick(ventana.getByRole("button", { name: "Registrar la salida igual" }));
     await vi.waitFor(() => expect(a.salida).toHaveBeenCalledTimes(1));
+  });
+
+  it("si el saldo cambió, dice el importe nuevo con formato y seguir tocando no registra: hay que esperar y tocar aparte", async () => {
+    const a = acciones({
+      error: {
+        codigo: "RESERVAS_SALIDA_SALDO_CAMBIO",
+        clave: "reservas.error.salida_saldo_cambio",
+        presentacion: "AVISO",
+        parametros: { saldo: "14800.00" },
+      },
+    });
+    const reserva = armarLaReserva(DATOS, TODAS, {
+      productos: null,
+      clientes: null,
+      cobro: { permitida: true, motivo: null },
+      cobroEnElPlan: true,
+      saldosAlSalir: { e2: { saldo: "200.00" } },
+    });
+    const ligadas: Record<string, AccionesLigadas> = {};
+    for (const t of reserva.habitaciones.tarjetas) ligadas[t.id] = a;
+    await render(<PantallaDeLaReserva reserva={reserva} acciones={ligadas} />);
+    await userEvent.click(tarjeta("102").getByRole("button", { name: "Registrar salida" }));
+    const ventana = page.getByRole("dialog");
+    const boton = ventana.getByRole("button", { name: "Registrar la salida igual" });
+    const pausa = (ms: number) => new Promise((listo) => setTimeout(listo, ms));
+    await pausa(ESPERA_ANTES_DE_CONFIRMAR_MS + 100);
+    await userEvent.click(boton);
+    await expect.element(ventana.getByText(/ahora es \$\s14\.800,00/)).toBeVisible();
+    for (let toque = 0; toque < 4; toque += 1) {
+      await userEvent.click(boton);
+      await pausa(350);
+    }
+    expect(a.salida).toHaveBeenCalledTimes(1);
+    await pausa(ESPERA_ANTES_DE_CONFIRMAR_MS + 100);
+    await userEvent.click(boton);
+    await vi.waitFor(() => expect(a.salida).toHaveBeenCalledTimes(2));
   });
 
   it("un rechazo del servidor sale con el mensaje general y deja la tarjeta como estaba", async () => {
@@ -1342,5 +1398,82 @@ describe("«Registrar cobro» en la tarjeta", () => {
       .element(tarjeta("101").getByRole("button", { name: "Registrar cobro" }))
       .toBeDisabled();
     await expect.element(page.getByText("Pedí el permiso (Registrar cobros).")).toBeVisible();
+  });
+});
+
+/** La cuenta de las habitaciones que ya no están (DEC-RES-175). Previene: que quede plata sin saldar en una habitación que ya se fue y la ficha no lo diga. */
+describe("PantallaDeLaReserva: la cuenta de una habitación finalizada, cancelada o no presentada", () => {
+  const FOLIOS = {
+    e3: {
+      cerrado: false,
+      lineas: [
+        { tipo: "FALTA_COBRAR", importe: "98765432.10" },
+        {
+          tipo: "A_CUENTA",
+          cliente: "Agencia de Viajes del Sur Sociedad de Responsabilidad Limitada",
+          numero: "0001-00000123",
+          importe: "98765432.10",
+          comprobanteId: "c1",
+        },
+      ],
+    },
+    e4: { cerrado: true, lineas: [] },
+    e5: { cerrado: false, lineas: [{ tipo: "A_FAVOR", importe: "1500.00" }] },
+  } as const;
+  const conFolios = () => (
+    <PantallaDeLaReserva
+      reserva={armarLaReserva(DATOS, TODAS, { productos: null, clientes: null, folios: FOLIOS })}
+      acciones={{}}
+    />
+  );
+
+  it("dice los motivos en la que sigue abierta y «Saldada» en la cerrada; en las demás, nada", async () => {
+    await render(conFolios());
+    await expect.element(page.getByRole("link", { name: "Ver factura" })).toBeVisible();
+    const dice = (habitacion: string) =>
+      tarjeta(habitacion).element().textContent.replace(/\s/g, " ");
+    expect(dice("103")).toContain("Falta cobrar$ 98.765.432,10");
+    expect(dice("103")).toContain("factura 0001-00000123: pendiente");
+    expect(dice("103")).not.toContain("Saldada");
+    expect(dice("201")).toContain("Saldada");
+    expect(dice("202")).toContain("A favor del cliente$ 1.500,00");
+    expect(dice("101")).not.toMatch(/Saldada|Falta cobrar/);
+    expect(await violacionesDeAccesibilidad()).toEqual([]);
+  });
+
+  it("no repite «Sin precio» en la cuenta y una cancelada que nunca tuvo plata no dice «Saldada»", () => {
+    const reserva = armarLaReserva(DATOS, TODAS, {
+      productos: null,
+      clientes: null,
+      folios: {
+        e3: { cerrado: false, lineas: [{ tipo: "SIN_PRECIO", noches: 3 }] },
+        e4: { cerrado: true, lineas: [], nuncaTuvoPlata: true },
+      },
+    });
+    expect(reserva.habitaciones.tarjetas.map((t) => t.folio)).toEqual([
+      null,
+      null,
+      null,
+      null,
+      null,
+    ]);
+  });
+
+  it.each([
+    [390, 28],
+    [390, 34],
+    [360, 28],
+    [360, 34],
+  ])("a %i px con letra de %i no se sale de la pantalla", async (ancho, letra) => {
+    await page.viewport(ancho, 740);
+    document.documentElement.style.fontSize = `${String(letra)}px`;
+    try {
+      await render(conFolios());
+      await expect.element(page.getByRole("link", { name: "Ver factura" })).toBeVisible();
+      expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(ancho);
+      expect(await violacionesDeAccesibilidad()).toEqual([]);
+    } finally {
+      document.documentElement.style.fontSize = "";
+    }
   });
 });

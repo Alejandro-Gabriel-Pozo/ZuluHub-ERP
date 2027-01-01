@@ -1,3 +1,4 @@
+import type { LineaDelFolio } from "../capacidades/experiencia/vista-del-folio";
 import type { DeclaracionDeCaso } from "../capacidades/permisos/declaracion";
 import type { ReglasDeEmpresa } from "../capacidades/permisos/empresa";
 import { exigirSucursal } from "../capacidades/permisos/alcance";
@@ -15,7 +16,7 @@ import {
   motivosVisibles,
   type FaltaCobrarDirecto,
 } from "./estado-del-folio";
-import { lineaDe, type LineaDelFolio } from "./folio-de-la-estadia";
+import { lineaDe } from "./folio-de-la-estadia";
 
 /**
  * «Cuentas abiertas»: las estadías con la salida registrada cuya cuenta sigue abierta, con el porqué, lo más viejo primero (`folios.ver`, en una sucursal del alcance). Qué está abierto lo decide

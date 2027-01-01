@@ -1,3 +1,4 @@
+import type { FolioDeLaEstadia, LineaDelFolio } from "../capacidades/experiencia/vista-del-folio";
 import type { ReglasDeEmpresa } from "../capacidades/permisos/empresa";
 import { exigirSucursal } from "../capacidades/permisos/alcance";
 import { exigirAccion, exigirAcciones } from "../capacidades/permisos/exigir";
@@ -21,22 +22,6 @@ import {
  * El folio de una estadía listo para mostrar (`folios.ver`, en una sucursal del alcance). Sin `cuenta_corriente.ver` no sale del servidor ni el cliente, ni la factura, ni el importe de lo que está a
  * cuenta; sin `comprobantes.ver` la factura va sin enlace. Una sola foto `serializable`; no escribe.
  */
-export type LineaDelFolio =
-  | Readonly<{ tipo: "FALTA_COBRAR" | "A_FAVOR"; importe: string }>
-  | Readonly<{
-      tipo: "A_CUENTA";
-      cliente: string | null;
-      /** El número impreso de la factura; `null` mientras no lo tiene. */
-      numero: string | null;
-      importe: string;
-      /** Para abrirla; `null` sin `comprobantes.ver`. */
-      comprobanteId: string | null;
-    }>
-  | Readonly<{ tipo: "RESTO_A_CUENTA" }>
-  | Readonly<{ tipo: "SIN_PRECIO"; noches: number }>;
-
-export type FolioDeLaEstadia = Readonly<{ cerrado: boolean; lineas: readonly LineaDelFolio[] }>;
-
 export type ErrorAlVerElFolio =
   MotivoDeRechazo | "SUCURSAL_FUERA_DE_ALCANCE" | "ESTADIA_NO_ENCONTRADA" | ErrorDePersistencia;
 
@@ -47,6 +32,23 @@ export type DependenciasDelFolio = Readonly<{
   reglas: ReglasDeEmpresa;
   faltaCobrarDirecto?: FaltaCobrarDirecto;
 }>;
+
+async function nuncaHuboPlata(
+  tx: TxDeApp,
+  contexto: ContextoOperativo,
+  estadiaId: string,
+): Promise<boolean> {
+  const { empresaId } = contexto;
+  const estadia = await tx.estadias.porId(empresaId, estadiaId);
+  if (estadia?.estado !== "CANCELADA" && estadia?.estado !== "NO_SHOW") return false;
+  const cuenta = await tx.cuentasDeEstadia.principalDe(empresaId, estadiaId);
+  if (cuenta !== null && (await tx.cuentasDeEstadia.cargos(empresaId, cuenta.id)).length > 0) {
+    return false;
+  }
+  // Un cobro anulado o devuelto también cuenta: por esa habitación pasó plata.
+  if ((await tx.cobrosDeEstadia.deLaEstadia(empresaId, estadiaId)).length > 0) return false;
+  return (await tx.facturacionDeEstadia.comprobantesVigentes(empresaId, estadiaId)).length === 0;
+}
 
 /** El motivo ya recortado, con los nombres para mostrar. La usa también «Cuentas abiertas». */
 export async function lineaDe(
@@ -113,7 +115,13 @@ export function crearVerElFolio(d: DependenciasDelFolio) {
           for (const motivo of motivosVisibles(estado.motivos, veCuenta)) {
             lineas.push(await lineaDe(tx, contexto, motivo, veComprobantes));
           }
-          return ok({ cerrado: estado.cerrado, lineas });
+          const sinPlata =
+            estado.cerrado && (await nuncaHuboPlata(tx, contexto, entrada.estadiaId));
+          return ok({
+            cerrado: estado.cerrado,
+            lineas,
+            ...(sinPlata ? { nuncaTuvoPlata: true as const } : {}),
+          });
         },
       );
   };

@@ -670,7 +670,7 @@ describe("«Permite cargar consumos a la habitación» (DEC-RES-110)", () => {
   });
 });
 
-describe("registrar la salida con saldo sin cobrar (DEC-RES-171)", () => {
+describe("registrar la salida con saldo sin cobrar (DEC-RES-174)", () => {
   const salidaDe = (extras: Partial<Parameters<typeof armarLaReserva>[2]> = {}) =>
     armarLaReserva(DATOS, TODAS, {
       productos: null,

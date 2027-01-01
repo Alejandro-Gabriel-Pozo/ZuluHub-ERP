@@ -15,6 +15,9 @@ const DEL_AVISO_DE_HUESPED: FuenteDeTexto = { decision: "DEC-RES-045" };
 /** Lo que falta para cargar una reserva: respuesta del dueño del 22/12/2026, «6. A» (DEC-RES-074). */
 const DE_LO_QUE_FALTA: FuenteDeTexto = { decision: "DEC-RES-074" };
 
+/** Ningún mensaje deja sin salida (DEC-PAN-138): los textos nuevos son SUPUESTO (DEC-RES-171). */
+const DE_LOS_MENSAJES_CON_SALIDA: FuenteDeTexto = { decision: "DEC-RES-171" };
+
 export const TEXTOS_DE_CARGAR_RESERVA = {
   "reservas.cargar_reserva.titulo": de("Cargar reserva"),
   "reservas.cargar_reserva.huesped": de("Huésped"),
@@ -29,6 +32,18 @@ export const TEXTOS_DE_CARGAR_RESERVA = {
     porDefecto: "Este huésped ya se alojó antes",
     usos: ["DE_FICHA"],
     fuente: DEL_AVISO_DE_HUESPED,
+  },
+  "reservas.cargar_reserva.sin_camas": {
+    porDefecto: "No se pueden elegir: {habitaciones}. Su armado no tiene camas.",
+    usos: ["DE_FICHA"],
+    fuente: DE_LOS_MENSAJES_CON_SALIDA,
+    marcadores: ["habitaciones"],
+  },
+  "reservas.cargar_reserva.pedirlo": {
+    porDefecto: "Pedíselo a alguien con el permiso «{permiso}».",
+    usos: ["DE_FICHA"],
+    fuente: DE_LOS_MENSAJES_CON_SALIDA,
+    marcadores: ["permiso"],
   },
   "reservas.cargar_reserva.sin_armado": {
     porDefecto: "Ninguna habitación tiene un armado asignado.",

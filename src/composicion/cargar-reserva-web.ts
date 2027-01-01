@@ -56,6 +56,8 @@ export type CargaDeReservaParaLaPantalla = Readonly<{
   habitaciones: readonly HabitacionParaLaReserva[];
   /** Hay habitaciones y ninguna tiene un armado activo asignado. */
   faltaAsignarArmado: boolean;
+  /** Habitaciones con armado asignado en las que ningún armado tiene camas: no se pueden elegir y se dice (DEC-RES-171). */
+  sinCamas: readonly string[];
 }>;
 
 /** Lo que se ofrece para cargar una reserva en la sucursal de trabajo. Es una LECTURA: no escribe ni audita. Sin sucursal, el genérico. */
@@ -95,6 +97,7 @@ export async function verLaCargaDeReserva(
     const ofrecidas: HabitacionParaLaReserva[] = [];
     let conTipo = 0;
     let conArmado = 0;
+    const sinCamas: string[] = [];
     for (const h of habitaciones.valor) {
       const tipo = h.tipo === null ? undefined : nombresDeTipo.get(h.tipo.tipoId);
       if (tipo === undefined) continue;
@@ -105,7 +108,10 @@ export async function verLaCargaDeReserva(
         .filter((p): p is ProductoParaLaReserva => p !== undefined);
       if (asignados.length > 0) conArmado += 1;
       const admitidas = asignados.filter((p) => p.camas.length > 0);
-      if (admitidas.length === 0) continue;
+      if (admitidas.length === 0) {
+        if (asignados.length > 0) sinCamas.push(h.habitacion.nombre);
+        continue;
+      }
       ofrecidas.push({
         id: h.habitacion.id,
         nombre: h.habitacion.nombre,
@@ -120,6 +126,7 @@ export async function verLaCargaDeReserva(
         maximoDeHabitaciones: HABITACIONES_DE_UNA_RESERVA.maximo,
         habitaciones: ofrecidas,
         faltaAsignarArmado: conTipo > 0 && conArmado === 0,
+        sinCamas: sinCamas.sort((a, b) => a.localeCompare(b, "es", { numeric: true })),
       },
     };
   } catch (excepcion) {

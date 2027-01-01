@@ -4,7 +4,7 @@
   "quien": "padre",
   "tipo": "CLIENTE",
   "estado": "PENDIENTE_DE_OK",
-  "decision": "Ventana de la salida con saldo: «Cobrar ahora» o «Registrar la salida igual»; puede quien registra la salida; la constancia guarda el saldo.",
-  "que_cambia": "SUPUESTOS: textos y permiso. No cuenta como saldo lo que quedó a cuenta corriente de una empresa. Que avise y deje salir es del dueño (DEC-RES-172).",
-  "donde": "Orquestador 31/12/2026."
+  "decision": "Los avisos de armado, camas, tarifa y cuenta corriente llevan su salida: el enlace para quien puede resolverlo, o a quién pedírselo.",
+  "que_cambia": "SUPUESTOS los textos nuevos. Una habitación con armado sin camas deja de desaparecer sin aviso. Habilitar la cuenta se abre aparte.",
+  "donde": "Orquestador 31/12/2026; revisión de Diseño; DEC-PAN-138."
 }

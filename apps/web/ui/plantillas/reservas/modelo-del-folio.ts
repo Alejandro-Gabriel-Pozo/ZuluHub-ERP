@@ -5,7 +5,7 @@ import {
 import type {
   FolioDeLaEstadia,
   LineaDelFolio,
-} from "../../../../../src/composicion/folio-de-la-estadia";
+} from "../../../../../src/capacidades/experiencia/vista-del-folio";
 import { formatearImporte } from "../../patrones/formato-fiscal";
 
 /** El modelo de vista de los motivos del folio abierto: solo da formato a lo que entrega el servidor (que ya recortó lo que la persona no puede ver). */
@@ -59,8 +59,31 @@ function armar(linea: LineaDelFolio, d: DiccionarioResuelto): Omit<LineaArmada, 
   }
 }
 
-const conClave = (lineas: readonly LineaDelFolio[], d: DiccionarioResuelto) =>
-  lineas.map((l, i) => ({ clave: `${l.tipo}-${i}`, ...armar(l, d) }));
+const conClave = (l: LineaDelFolio, i: number, d: DiccionarioResuelto): LineaArmada => ({
+  clave: `${l.tipo}-${i}`,
+  ...armar(l, d),
+});
+
+/**
+ * En la ficha de la reserva, una habitación finalizada, cancelada o que no se presentó dice por qué su cuenta sigue abierta, o «Saldada» si está cerrada. Las noches sin precio no se repiten (ya las
+ * dice su precio) y una cancelada o no presentada que nunca tuvo plata no dice nada.
+ */
+export function lineasDeLaFicha(
+  folio: FolioDeLaEstadia,
+  d: DiccionarioResuelto = {},
+): readonly LineaArmada[] {
+  if (folio.nuncaTuvoPlata === true) return [];
+  return folio.cerrado
+    ? [
+        {
+          clave: "saldada",
+          rotulo: texto(d, "cuenta_corriente.factura.saldada"),
+          importe: null,
+          verFactura: null,
+        },
+      ]
+    : folio.lineas.filter((l) => l.tipo !== "SIN_PRECIO").map((l, i) => conClave(l, i, d));
+}
 
 /**
  * Los motivos de una cuenta de la lista «Cuentas abiertas». Quien no ve cuentas corrientes lee primero lo que debe el huésped, aunque sea cero, para que «El resto está a cuenta» se entienda (como en «Cuenta de la estadía»).
@@ -72,10 +95,10 @@ export function lineasDeLosMotivos(
   const faltaElDirecto =
     motivos.some((l) => l.tipo === "RESTO_A_CUENTA") &&
     !motivos.some((l) => l.tipo === "FALTA_COBRAR");
-  return conClave(
-    faltaElDirecto ? [{ tipo: "FALTA_COBRAR", importe: "0.00" }, ...motivos] : motivos,
-    d,
-  );
+  const lineas: readonly LineaDelFolio[] = faltaElDirecto
+    ? [{ tipo: "FALTA_COBRAR", importe: "0.00" }, ...motivos]
+    : motivos;
+  return lineas.map((l, i) => conClave(l, i, d));
 }
 
 /**
@@ -91,8 +114,5 @@ export function lineasEnLugarDelSaldo(
     ? folio.lineas
     : [{ tipo: "FALTA_COBRAR", importe: "0.00" }, ...folio.lineas];
   // Las noches sin precio ya tienen su aviso en la cuenta.
-  return conClave(
-    lineas.filter((l) => l.tipo !== "SIN_PRECIO"),
-    d,
-  );
+  return lineas.filter((l) => l.tipo !== "SIN_PRECIO").map((l, i) => conClave(l, i, d));
 }

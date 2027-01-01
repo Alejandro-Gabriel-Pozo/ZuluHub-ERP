@@ -1,5 +1,7 @@
 import type { ClaveAccion } from "../../../../../../../../../src/capacidades/modulos/catalogo";
 import { errorDeCodigo } from "../../../../../../../../../src/capacidades/experiencia/respuesta";
+import { texto } from "../../../../../../../../../src/capacidades/vocabulario/vocabulario";
+import { reservaDeEstaFactura } from "../../../../../../../servidor/reserva-de-la-factura";
 import { FORMA_DE_ID } from "../../../../../../../pantallas/comprobante-por-id";
 import { conTitulo, pantallaDeOperacion } from "../../../../../../../pantallas/operacion";
 import { cargarComoSeCubrio } from "../../../../../../../servidor/cobertura-de-factura";
@@ -103,6 +105,9 @@ export default async function PaginaDeDetalleDeComprobante({
       ) : cubierta.dato === null ? null : (
         <BloqueDeCobertura cobertura={armarLaCobertura(cubierta.dato)} />
       );
+    // La factura de una estadía lleva de vuelta a su reserva, a quien puede verla; «Volver» desde allá regresa acá.
+    const reservaId =
+      dato.origenTipo === "RESERVA" ? await reservaDeEstaFactura(contexto, dato.id) : null;
     // El título real es el único h1 (el de un error sigue siendo el genérico del catálogo).
     return conTitulo(
       armarElDetalle(dato, {}).titulo,
@@ -112,6 +117,14 @@ export default async function PaginaDeDetalleDeComprobante({
         imprimir={accionDeImprimirDelDetalle({}, dato)}
         gestion={gestion}
         cobertura={cobertura}
+        reserva={
+          reservaId === null
+            ? null
+            : {
+                href: `/reservas/reserva?id=${reservaId}&factura=${dato.id}`,
+                texto: texto({}, "reservas.reserva.ver_reserva"),
+              }
+        }
       />,
     );
   });

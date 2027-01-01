@@ -1,6 +1,7 @@
 import type { Contexto } from "../contexto/contexto";
 import { facturacionSinCobrarEnTx } from "./facturacion-sin-cobrar";
 import { armarDerechosEnTx } from "./tx-de-caja";
+import { armarFacturasEnCuentaEnTx } from "./facturas-en-cuenta";
 import type { ConfiguracionDeTransacciones } from "../adaptadores/postgres/transacciones";
 import { armarAnonimizacionDePartesEnTx } from "./anonimizacion-de-partes";
 import { crearRepositoriosDeCatalogo } from "../modulos/catalogo/publico";
@@ -66,7 +67,9 @@ import { armarNotaDeCreditoPendiente } from "./facturacion-de-la-cobranza";
 import { armarVentasDeLaCompensacion } from "./ventas-de-la-compensacion";
 import type { VentasDeLaCompensacion } from "../modulos/cuenta_corriente/publico";
 import {
+  crearLecturaDeSaldado,
   crearLecturaDelHistorialDeUnCargo,
+  type LecturaDeSaldado,
   type LecturaDelHistorialDeUnCargo,
   type SaldosDb,
 } from "../modulos/saldos_de_partes/publico";
@@ -93,6 +96,7 @@ export type PiezasDeModulosEnTx = ReturnType<typeof crearRepositoriosDeCatalogo>
   ReturnType<typeof crearRepositoriosDeVentaSinEmision> &
   /** Reservas (PR-RES-1): los tipos de habitación y las habitaciones. */
   ReturnType<typeof crearRepositoriosDeReservas> &
+  Readonly<{ facturasEnCuenta: ReturnType<typeof armarFacturasEnCuentaEnTx> }> &
   /** Las tarifas (T2 de Reservas, 0191): la lista de precios y sus partes. */
   ReturnType<typeof crearRepositoriosDeTarifas> &
   ReturnType<typeof crearRepositoriosDePresupuestos> &
@@ -120,6 +124,8 @@ export type PiezasDeModulosEnTx = ReturnType<typeof crearRepositoriosDeCatalogo>
   Readonly<{ saldadoDeVentas: SaldadoDeVentas }> &
   /** Qué cubrió un cargo (con lo deshecho): el detalle de una factura a cuenta. */
   Readonly<{ historialDeCargos: LecturaDelHistorialDeUnCargo }> &
+  /** Cuánto queda de cada cargo: el folio de una estadía. */
+  Readonly<{ saldadoDeCargos: LecturaDeSaldado }> &
   /** Qué ventas a cuenta todavía no tienen factura autorizada: compensar las frena. */
   Readonly<{ ventasDeLaCompensacion: VentasDeLaCompensacion }> &
   Readonly<{ notaDeCreditoPendiente: ReturnType<typeof armarNotaDeCreditoPendiente> }> &
@@ -149,6 +155,7 @@ export function armarPiezasDeModulosEnTx(
     ...crearRepositoriosDeProduccion(db),
     ...crearRepositoriosDeVentaSinEmision(db),
     ...crearRepositoriosDeReservas(db),
+    facturasEnCuenta: armarFacturasEnCuentaEnTx(db),
     ...crearRepositoriosDeTarifas(db),
     // Puerto de `tarifas` implementado por `reservas` (solo al vincular sucursales).
     tiposPorSucursal: crearRepositoriosDeReservas(db).tiposDeHabitacion,
@@ -166,6 +173,7 @@ export function armarPiezasDeModulosEnTx(
     ticketsConComprobanteCargado: armarTicketsConComprobanteCargado(db),
     saldadoDeVentas: armarSaldadoDeVentas(db),
     historialDeCargos: crearLecturaDelHistorialDeUnCargo(db.withTables<SaldosDb>()),
+    saldadoDeCargos: crearLecturaDeSaldado(db.withTables<SaldosDb>()),
     ventasDeLaCompensacion: armarVentasDeLaCompensacion(db),
     notaDeCreditoPendiente: armarNotaDeCreditoPendiente(db),
     facturasDeLosTickets: armarFacturasDeLosTickets(db),

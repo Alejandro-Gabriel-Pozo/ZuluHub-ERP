@@ -4,6 +4,7 @@
  * `test/web/modelo-de-la-reserva.test.ts`.
  */
 import type { ErrorPublico } from "../../../../../src/capacidades/experiencia/respuesta";
+import type { LineaArmada } from "./modelo-del-folio";
 
 export type EstadoDeLaTarjeta = "confirmada" | "en_casa" | "finalizada" | "cancelada" | "no_show";
 
@@ -111,7 +112,12 @@ export type VerElReparto = (total: string) => Promise<RepartoParaLaVentana>;
 
 /** «Poner precio» a las noches sin precio: el botón con su ventana, o el motivo por el que no se puede y quién lo resuelve. */
 export type PonerPrecioDeLaTarjeta =
-  | Readonly<{ tipo: "AVISO"; aviso: string }>
+  | Readonly<{
+      tipo: "AVISO";
+      aviso: string;
+      /** Para quien puede resolverlo. */
+      enlace?: Readonly<{ texto: string; href: string }> | undefined;
+    }>
   | Readonly<{
       tipo: "VENTANA";
       abrir: string;
@@ -183,6 +189,8 @@ export type TarjetaDeLaReserva = Readonly<{
   cobro?:
     Readonly<{ texto: string; href: string | null; motivo: string | null }> | null | undefined;
   precio: PrecioDeLaTarjeta | null;
+  /** Solo en una finalizada, cancelada o no presentada cuyo folio se pudo leer: por qué sigue abierto, o «Saldada». */
+  folio?: readonly LineaArmada[] | null | undefined;
   /** El id de la estadía. */
   id: string;
   /** «Habitación 101». */
