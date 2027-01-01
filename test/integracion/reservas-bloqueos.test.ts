@@ -15,6 +15,7 @@ import {
   type MundoDeReservas,
   type TxDeReservasDePrueba,
 } from "./reservas-apoyo";
+import { personaConRolPropio } from "./roles-propios-apoyo";
 import { nombreUnico } from "./unicos";
 
 /**
@@ -852,6 +853,156 @@ describe.skipIf(base === null)("reservas: bloqueos", () => {
       valor(await casos.levantarBloqueo(alas(4, "09:00")(), { bloqueoId: b.id }));
       expect(await ocupaciones(b.id)).toEqual([{ noches: `[${dia(2)},${dia(4)})`, vigente: true }]);
       valor(await reservar(hab, 4, 6));
+    });
+
+    it("los que terminaron solos se piden aparte y figuran 24 horas: no los levantados, ni los sin fin, ni los de otra empresa o sucursal", async () => {
+      const hab = await habitacion();
+      const norte = await habitacion(m, sucursalNorte);
+      const terminadoSolo = valor(await porHora(hab, 2, "10:00", 2, "16:00")).bloqueo;
+      const levantado = valor(await porHora(hab, 2, "16:00", 2, "18:00")).bloqueo;
+      const deNorte = valor(await porHora(norte, 2, "10:00", 2, "16:00")).bloqueo;
+      const sinFinal = valor(await sinFin(await habitacion(), 2)).bloqueo;
+      valor(await casos.levantarBloqueo(alas(2, "17:00")(), { bloqueoId: levantado.id }));
+      const estados = async (ctx: () => ReturnType<MundoDeReservas["ctx"]>, sucursalId?: string) =>
+        new Map(
+          valor(await consultas.listarBloqueos(ctx(), { incluirTerminados: true, sucursalId })).map(
+            (f) => [f.bloqueo.id, f.estado],
+          ),
+        );
+      const antes = await estados(alas(2, "15:59"));
+      expect(antes.get(terminadoSolo.id)).toBe("VIGENTE");
+      const alTerminar = await estados(alas(2, "17:30"));
+      expect(alTerminar.get(terminadoSolo.id)).toBe("TERMINADO");
+      expect(alTerminar.has(levantado.id)).toBe(false);
+      expect(alTerminar.get(sinFinal.id)).toBe("VIGENTE");
+      expect((await estados(alas(3, "15:59"))).has(terminadoSolo.id)).toBe(true);
+      expect((await estados(alas(3, "16:00"))).has(terminadoSolo.id)).toBe(false);
+      // Sin pedirlos, la lista es la de siempre.
+      expect(await enLaLista(terminadoSolo.id, alas(2, "17:30"))).toBe(false);
+      expect((await estados(alas(2, "17:30"), m.sucursal)).has(deNorte.id)).toBe(false);
+      expect((await estados(alas(2, "17:30"), sucursalNorte)).get(deNorte.id)).toBe("TERMINADO");
+      expect(
+        valor(await consultas.listarBloqueos(otra.ctx(), { incluirTerminados: true })).map(
+          (f) => f.bloqueo.id,
+        ),
+      ).not.toContain(terminadoSolo.id);
+      expect(
+        error(
+          await consultas.listarBloqueos(m.ctx(), {
+            incluirTerminados: "si" as unknown as boolean,
+          }),
+        ),
+      ).toBe("FILTRO_INVALIDO");
+    });
+
+    describe("lo que se avisa al registrar la entrada", () => {
+      const conReserva = async (entrada = 1, salida = 4) => {
+        const hab = await habitacion();
+        const creada = valor(
+          await casos.crearReserva(m.ctx(), {
+            id: id(),
+            habitaciones: [
+              {
+                id: id(),
+                habitacionId: hab,
+                entrada: dia(entrada),
+                salida: dia(salida),
+                titular: "Ana Pérez",
+                adultos: 2,
+                menores: 0,
+              },
+            ],
+          }),
+        );
+        const e = (
+          await filas<{ id: string; reserva_id: string }>(
+            "select id, reserva_id from estadia where recurso_id = $1",
+            [hab],
+          )
+        )[0] as { id: string; reserva_id: string };
+        expect(creada).toBeDefined();
+        return { hab, e, reserva: e.reserva_id };
+      };
+      const avisos = async (reservaId: string, ctx: () => ReturnType<MundoDeReservas["ctx"]>) =>
+        valor(await consultas.verReserva(ctx(), { reservaId })).habitaciones[0]?.bloqueosAlEntrar;
+      const franja = async (
+        hab: string,
+        e: string,
+        n: number,
+        de: string,
+        a: string,
+        motivo = "Arreglo",
+      ) => valor(await porHora(hab, n, de, n, a, { reservasAceptadas: [e], motivo })).bloqueo;
+
+      it("programado, en curso y terminado (24 horas desde su hora de fin), calculado con la hora", async () => {
+        const { hab, e, reserva } = await conReserva();
+        await franja(hab, e.id, 1, "14:00", "16:00");
+        const como = async (n: number, hora: string) =>
+          (await avisos(reserva, alas(n, hora)))?.map((b) => b.estado);
+        expect(await como(1, "09:00")).toEqual(["PROGRAMADO"]);
+        expect(await como(1, "15:59")).toEqual(["EN_CURSO"]);
+        expect(await como(1, "16:00")).toEqual(["TERMINADO"]);
+        expect(await como(2, "15:59")).toEqual(["TERMINADO"]);
+        expect(await como(2, "16:00")).toEqual([]);
+        expect(await avisos(reserva, alas(1, "15:00"))).toEqual([
+          {
+            desde: dia(1),
+            hasta: dia(1),
+            motivo: "Arreglo",
+            horaDesde: "14:00",
+            horaHasta: "16:00",
+            sinFin: false,
+            estado: "EN_CURSO",
+          },
+        ]);
+      });
+
+      it("renovado: con uno en curso no se manda el que terminó", async () => {
+        const { hab, e, reserva } = await conReserva();
+        await franja(hab, e.id, 1, "14:00", "16:00");
+        await franja(hab, e.id, 1, "16:00", "18:00", "Sigue el arreglo");
+        const lista = await avisos(reserva, alas(1, "16:30"));
+        expect(lista?.map((b) => [b.estado, b.motivo])).toEqual([["EN_CURSO", "Sigue el arreglo"]]);
+      });
+
+      it("el levantado antes de su hora no se avisa; el sin fin sigue en curso", async () => {
+        const { hab, e, reserva } = await conReserva();
+        const b = await franja(hab, e.id, 1, "14:00", "16:00");
+        valor(await casos.levantarBloqueo(alas(1, "14:30")(), { bloqueoId: b.id }));
+        expect(await avisos(reserva, alas(1, "15:00"))).toEqual([]);
+        valor(
+          await casos.crearBloqueo(m.ctx(), {
+            id: id(),
+            habitacionId: hab,
+            desde: dia(1),
+            horaDesde: "15:00",
+            sinFin: true,
+            motivo: "Obra",
+            reservasAceptadas: [e.id],
+          }),
+        );
+        expect((await avisos(reserva, alas(3, "12:00")))?.map((x) => x.estado)).toEqual([
+          "EN_CURSO",
+        ]);
+      });
+
+      it("sin «bloqueos.ver» el motivo va vacío, y el de otra habitación no se mezcla", async () => {
+        const { hab, e, reserva } = await conReserva();
+        await franja(hab, e.id, 1, "14:00", "16:00");
+        valor(await porHora(await habitacion(), 1, "14:00", 1, "16:00"));
+        const sinMotivo = await personaConRolPropio(dueno, {
+          empresa: m.empresa,
+          sucursal: m.sucursal,
+          acciones: ["estadias.ver"],
+          ahora: ahoraDeLaCorrida(),
+        });
+        const ctx = () => ({ ...sinMotivo, ahora: alas(1, "15:00")().ahora });
+        const lista = await avisos(reserva, ctx);
+        expect(lista?.map((b) => [b.estado, b.motivo])).toEqual([["EN_CURSO", ""]]);
+        expect(error(await consultas.verReserva(otra.ctx(), { reservaId: reserva }))).toBe(
+          "RESERVA_NO_ENCONTRADA",
+        );
+      });
     });
 
     it("otra empresa no lo ve ni lo levanta", async () => {
