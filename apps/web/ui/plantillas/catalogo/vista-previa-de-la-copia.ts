@@ -3,7 +3,13 @@ import {
   type DiccionarioResuelto,
 } from "../../../../../src/capacidades/vocabulario/vocabulario";
 import { formatearImporte } from "../../patrones/formato-fiscal";
-import type { GrupoDeVistaPreviaDeLaPantalla } from "./modelo-de-opciones";
+
+/** Lo que la hoja de copia muestra de lo que se traería: un grupo con sus opciones (el recargo, en texto decimal, o `null` si no lleva). */
+export type GrupoDeVistaPreviaDeLaPantalla = Readonly<{
+  nombre: string;
+  clase: "VARIANTE" | "INCLUIDA" | "ADICIONAL";
+  opciones: readonly Readonly<{ nombre: string; recargo: string | null }>[];
+}>;
 
 /** Un bloque de la vista previa de la hoja de copia: su título («Variantes» o «Grupos de opciones») y una línea por grupo («Guarnición: Papas fritas · Ensalada + $ 500,00»). */
 export type BloqueDeVistaPrevia = Readonly<{ titulo: string; lineas: readonly string[] }>;

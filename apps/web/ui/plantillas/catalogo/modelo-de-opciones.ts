@@ -15,7 +15,11 @@ import {
   type TextosDeLaFicha,
 } from "./modelo-de-ficha-de-opcion";
 import { valorInicialDelCampo } from "./modelo-de-precios-de-producto";
-import { bloquesDeLaVistaPrevia, type BloqueDeVistaPrevia } from "./vista-previa-de-la-copia";
+import {
+  bloquesDeLaVistaPrevia,
+  type BloqueDeVistaPrevia,
+  type GrupoDeVistaPreviaDeLaPantalla,
+} from "./vista-previa-de-la-copia";
 
 /**
  * El modelo de vista de las opciones de un producto (A13, tramo Opciones; maqueta aprobada `productos.html`, funciones `vOpciones`, `vGrupo` y `vCopia`): de lo que entrega la
@@ -76,13 +80,6 @@ export type GrupoParaEditarDeLaPantalla = Readonly<{
   versionDeOpciones: number;
   grupo: GrupoDeLaPantalla | null;
   claveDelCambio: string;
-}>;
-
-/** Lo que la hoja de copia muestra de lo que se traería: un grupo con sus opciones (el recargo, en texto decimal, o `null` si no lleva). */
-export type GrupoDeVistaPreviaDeLaPantalla = Readonly<{
-  nombre: string;
-  clase: "VARIANTE" | "INCLUIDA" | "ADICIONAL";
-  opciones: readonly Readonly<{ nombre: string; recargo: string | null }>[];
 }>;
 
 export type CopiaDeLaPantalla = Readonly<{
