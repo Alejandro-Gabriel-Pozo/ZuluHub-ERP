@@ -483,9 +483,10 @@ describe("PantallaDeLaReserva", () => {
     await pausa(ESPERA_ANTES_DE_CONFIRMAR_MS + 100);
     await userEvent.click(boton);
     await expect.element(ventana.getByText(/ahora es \$\s14\.800,00/)).toBeVisible();
-    for (let toque = 0; toque < 4; toque += 1) {
+    // Juntos duran más que la espera; cada uno queda lejos de ella, para que una máquina lenta no lo deje pasar.
+    for (let toque = 0; toque < 6; toque += 1) {
       await userEvent.click(boton);
-      await pausa(350);
+      await pausa(100);
     }
     expect(a.salida).toHaveBeenCalledTimes(1);
     await pausa(ESPERA_ANTES_DE_CONFIRMAR_MS + 100);
