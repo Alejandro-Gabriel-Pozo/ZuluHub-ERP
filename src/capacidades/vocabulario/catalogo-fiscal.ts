@@ -1,3 +1,4 @@
+import { TEXTOS_DE_FACTURA_A_CUENTA } from "./textos-de-factura-a-cuenta";
 import type { UsosDeTexto } from "./uso-y-fuente-de-texto";
 
 /** Quién consume los textos de errores de ARCA del 18/11/2026 (DEC-0741): el traductor de errores fiscales. */
@@ -83,6 +84,7 @@ export const TEXTOS_DE_FISCAL = {
     porDefecto: "Revisá los datos del cliente.",
     largoMaximo: 160,
   },
+  ...TEXTOS_DE_FACTURA_A_CUENTA,
   // El tope de consumidor final sin identificar (RG 5700/2025, control 10015): texto APROBADO tal cual por el dueño el 07/12/2026 (maqueta v2 y brief PR-VFCP-TOPE-CF, §6).
   "error.fiscal_consumidor_final_sobre_el_tope": {
     porDefecto:
