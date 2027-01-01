@@ -14,7 +14,7 @@ import type { ErrorDeReservas } from "../casos-de-uso/errores";
 import type { EstadiaDeLaLista } from "../persistencia/repositorio-de-estadias";
 import type { Reserva } from "../persistencia/repositorio-de-reservas";
 import { inicioDelDiaEnArgentina } from "../../../primitivas/tiempo/instante-en-argentina";
-import { estadoAlEntrar, type EstadoAlEntrar } from "../dominio/bloqueos";
+import { estadoAlEntrar, type EstadoAlEntrar } from "../casos-de-uso/estado-de-bloqueo";
 import type { NochesBloqueadas } from "../persistencia/repositorio-de-bloqueos";
 import { haySenaResuelta, haySenaSinResolver } from "./cobros-en-tx";
 import { DECLARACIONES_DE_CONSULTAS_DE_RESERVAS as D } from "./declaraciones";

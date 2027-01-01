@@ -9,18 +9,13 @@ import { cargarEstadosDeLaEmpresa } from "../../empresas/publico";
 import { ES_UUID, hoyDelPedido } from "../casos-de-uso/comun";
 import type { DependenciasDeReservas } from "../casos-de-uso/contrato";
 import type { ErrorDeReservas } from "../casos-de-uso/errores";
-import { esPorHora, terminado } from "../dominio/bloqueos";
+import { estadoEnLaLista } from "../casos-de-uso/estado-de-bloqueo";
 import type { BloqueoDeLaLista } from "../persistencia/repositorio-de-bloqueos";
 import { DECLARACIONES_DE_CONSULTAS_DE_RESERVAS as D } from "./declaraciones";
 
 type R<S> = Resultado<S, ErrorDeReservas | ErrorDePersistencia>;
 
 const UN_DIA_EN_MS = 86_400_000;
-
-function estadoDe(b: BloqueoDeLaLista, hoy: string, ahora: Date): BloqueoParaLaLista["estado"] {
-  if (b.levantadoDesde !== null) return "LEVANTADO";
-  return esPorHora(b) && terminado(b, hoy, ahora) ? "TERMINADO" : "VIGENTE";
-}
 
 const LECTURA = { aislamiento: "read committed", soloLectura: true } as const;
 
@@ -106,7 +101,7 @@ export function crearConsultasDeBloqueos(dependencias: DependenciasDeReservas) {
           return ok(
             filas.map((bloqueo) => ({
               bloqueo,
-              estado: estadoDe(bloqueo, hoy.valor, contexto.ahora),
+              estado: estadoEnLaLista(bloqueo, hoy.valor, contexto.ahora),
               noches: bloqueo.noches,
             })),
           );
