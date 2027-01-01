@@ -67,7 +67,10 @@ export function casosDeReintentoDiario(): void {
       (await dueno.query<Record<string, unknown>>(texto, p)).rows;
 
     async function preparar() {
-      const e = await crearEscenarioDeCasos(dueno, propia.base);
+      // Los datos fiscales rigen desde ayer: el reloj de abajo es el mediodía de hoy y, corrida la prueba después de esa hora, quedaría antes de que rigieran.
+      const e = await crearEscenarioDeCasos(dueno, propia.base, {
+        vigenteDesde: new Date(Date.now() - UN_DIA * 60_000),
+      });
       // Mediodía de Argentina de hoy: sumar un día cambia siempre el día civil y nada cruza la medianoche a mitad de la prueba.
       const hoy = new Date();
       hoy.setUTCHours(15, 0, 0, 0);
