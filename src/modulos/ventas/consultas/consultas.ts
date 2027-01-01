@@ -70,6 +70,7 @@ export type ErrorDeConsultaDeVentas =
   | "CUENTA_NO_ENCONTRADA"
   | "TICKET_NO_ENCONTRADO"
   | "TICKET_NO_FACTURABLE"
+  | "TICKET_CON_DEVOLUCION"
   | "SIN_PERMISO_PARA_FACTURAR_SIN_COBRAR"
   | "LIMITE_INVALIDO"
   | "FACTURACION_NO_DISPONIBLE";
@@ -379,7 +380,7 @@ export function crearConsultasDeVentas(dependencias: DependenciasDeConsultasDeVe
         if (t === null) return err("TICKET_NO_ENCONTRADO");
         const alcance = exigirSucursal(p.alcance, t.ticket.sucursalId);
         if (!alcance.ok) return alcance;
-        const puede = await exigirQueSePuedaFacturar(tx, contexto, dependencias.reglas, t.ticket);
+        const puede = await exigirQueSePuedaFacturar(tx, contexto, dependencias, t.ticket);
         if (!puede.ok) return puede;
         return ok({
           ticketId: t.ticket.id,

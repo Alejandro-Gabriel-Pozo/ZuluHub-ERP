@@ -3,7 +3,12 @@ import { exigirAccion } from "../../../capacidades/permisos/exigir";
 import type { ContextoOperativo } from "../../../contexto/contexto";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import type { TxDeVentas } from "./contrato";
+import {
+  exigirSinDevolucionParaRefacturar,
+  type TxDeLaDevolucionQueImpide,
+} from "./devolucion-que-impide-refacturar";
 import { facturabilidadAhora } from "./facturar-antes-de-cobrar";
+import type { FacturadorDeTickets } from "./puertos-de-facturacion";
 
 /**
  * El permiso de facturar una venta a cuenta impaga (A-78, cita 3; A-111 C16), aparte de `comprobantes.emitir`. Error propio y no el rechazo del guard:
@@ -20,15 +25,35 @@ export async function exigirPermisoDeFacturarSinCobrar(
   return permiso.ok ? ok(null) : err("SIN_PERMISO_PARA_FACTURAR_SIN_COBRAR");
 }
 
-/** Lo que pide `ticketParaFacturar`: que el ticket se facture ahora y, si es una venta a cuenta impaga, que la persona pueda. Falla cerrado: de cortesía o anulado, nunca. */
-export async function exigirQueSePuedaFacturar(
-  tx: Parameters<typeof facturabilidadAhora>[0] &
-    Parameters<typeof exigirPermisoDeFacturarSinCobrar>[0],
+/** Lo que pide `ticketParaFacturar`: que el ticket se facture ahora, si es una venta a cuenta impaga que la persona pueda, y que no haya una devolución que lo impida. Falla cerrado: de cortesía o anulado, nunca. */
+export async function exigirQueSePuedaFacturar<
+  Tx extends Parameters<typeof facturabilidadAhora>[0] &
+    Parameters<typeof exigirPermisoDeFacturarSinCobrar>[0] &
+    TxDeLaDevolucionQueImpide,
+>(
+  tx: Tx,
   contexto: ContextoOperativo,
-  reglas: ReglasDeEmpresa,
-  ticket: Parameters<typeof facturabilidadAhora>[2],
-): Promise<Resultado<null, "TICKET_NO_FACTURABLE" | "SIN_PERMISO_PARA_FACTURAR_SIN_COBRAR">> {
+  dependencias: Readonly<{
+    reglas: ReglasDeEmpresa;
+    facturador?: Pick<FacturadorDeTickets<never, Tx>, "vigenciaEnTx"> | undefined;
+  }>,
+  ticket: Parameters<typeof facturabilidadAhora>[2] &
+    Parameters<typeof exigirSinDevolucionParaRefacturar>[3],
+): Promise<
+  Resultado<
+    null,
+    | "TICKET_NO_FACTURABLE"
+    | "SIN_PERMISO_PARA_FACTURAR_SIN_COBRAR"
+    | "TICKET_CON_DEVOLUCION"
+    | "FACTURACION_NO_DISPONIBLE"
+    | "SIN_PERMISO"
+  >
+> {
   const facturable = await facturabilidadAhora(tx, contexto, ticket);
   if (facturable === "NO") return err("TICKET_NO_FACTURABLE");
-  return facturable === "SI" ? ok(null) : exigirPermisoDeFacturarSinCobrar(tx, contexto, reglas);
+  if (facturable === "CON_PERMISO_PROPIO") {
+    const puede = await exigirPermisoDeFacturarSinCobrar(tx, contexto, dependencias.reglas);
+    if (!puede.ok) return puede;
+  }
+  return exigirSinDevolucionParaRefacturar(tx, dependencias.facturador, contexto, ticket);
 }

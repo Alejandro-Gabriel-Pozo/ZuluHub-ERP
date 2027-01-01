@@ -1,3 +1,5 @@
+import type { devueltoDeLaCobranza } from "../../caja/publico";
+import type { RepositorioDeTickets } from "../persistencia/repositorio-de-tickets";
 import type { RepositorioDeInterruptores } from "../../empresas/publico";
 import type { HabitacionDelTicket } from "../casos-de-uso/puertos-de-habitacion";
 import type { MesaDelTicket } from "../casos-de-uso/puertos-de-mesa";
@@ -30,7 +32,10 @@ export type TxDeConsultasDeVentas = LecturasDeCatalogo &
       "abiertoDeLaSucursal" | "obtener" | "listar" | "ticketsDelServicio" | "totalCobrado"
     >;
     /** El puntero ticket → comprobante (E1, 0029): qué tickets ya tienen documento. */
-    documentos: Pick<RepositorioDeDocumentos, "vigentesDe">;
+    documentos: Pick<RepositorioDeDocumentos, "vigentesDe" | "delTicket">;
+    /** La cobranza de un ticket y sus devoluciones: con una, no se factura de nuevo. */
+    tickets: Pick<RepositorioDeTickets, "cobranzaDeTicket">;
+    movimientosDeDinero: Parameters<typeof devueltoDeLaCobranza>[0]["movimientosDeDinero"];
     /** Con qué se saldó la venta cargada a la cuenta (solo lectura). */
     saldadoDeVentas: SaldadoDeVentas;
     /** Lo que el negocio encendió o apagó en «Configuración» (solo lectura). */
