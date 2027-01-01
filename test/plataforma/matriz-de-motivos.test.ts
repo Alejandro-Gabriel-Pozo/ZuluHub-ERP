@@ -27,8 +27,8 @@ const actores: Actor[] = [
 ];
 
 describe("plataforma: acción × actor → permitido o SIN_PERMISO", () => {
-  it("hay 41 acciones y 5 actores: 205 combinaciones", () => {
-    expect(acciones.length * actores.length).toBe(205);
+  it("hay 43 acciones y 5 actores: 215 combinaciones", () => {
+    expect(acciones.length * actores.length).toBe(215);
   });
 
   it("solo un administrador ACTIVO con un rol que la matriz incluye puede; todo el resto es SIN_PERMISO", async () => {

@@ -1,0 +1,10 @@
+{
+  "id": "DEC-IDE-020",
+  "fecha": "2027-01-01",
+  "quien": "padre",
+  "tipo": "PERMISOS",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "SUPUESTO: publicar un perfil de rubro y asignarlo a una empresa lo hace solo un administrador de plataforma, con motivo y segundo factor reciente.",
+  "que_cambia": "Acciones perfiles.publicar y perfiles.asignar; soporte no las tiene. Abrirlas a soporte o quitar el segundo factor es una fila del catálogo de permisos.",
+  "donde": "src/capacidades/permisos/plataforma.ts; condiciones del orquestador (Padre) del 01/01/2027 para la hoja del dueño."
+}

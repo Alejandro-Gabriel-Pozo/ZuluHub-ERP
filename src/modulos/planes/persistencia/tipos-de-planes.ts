@@ -169,6 +169,37 @@ export type TenantConLaVersionVigente = Readonly<{
 }>;
 
 export interface RepositorioDePlanes {
+  // --- perfiles de rubro (0450) ---------------------------------------------------------------------
+  ultimaVersionDePerfil(codigo: string): Promise<Readonly<{
+    numero: number;
+    nombre: string;
+    modulos: readonly string[];
+    vocabulario: unknown;
+  }> | null>;
+  publicarPerfil(
+    nuevo: Readonly<{
+      codigo: string;
+      numero: number;
+      nombre: string;
+      vocabulario: Readonly<Record<string, string>>;
+      modulos: readonly string[];
+      motivo: string;
+    }>,
+  ): Promise<Readonly<{ id: string; numero: number }>>;
+  /** De esos códigos, los que tienen al menos una versión publicada. */
+  codigosDePerfilPublicados(codigos: readonly string[]): Promise<ReadonlySet<string>>;
+  ultimaAsignacionDePerfiles(
+    empresa: EmpresaId,
+  ): Promise<Readonly<{ numero: number; perfiles: readonly string[] }> | null>;
+  asignarPerfiles(
+    nueva: Readonly<{
+      empresaId: EmpresaId;
+      numero: number;
+      perfiles: readonly string[];
+      motivo: string;
+    }>,
+  ): Promise<Readonly<{ id: string; numero: number }>>;
+
   // --- planes ---------------------------------------------------------------------------------------
   obtenerPlan(id: PlanId): Promise<PlanGuardado | null>;
   obtenerPlanPorCodigo(codigo: string): Promise<PlanGuardado | null>;

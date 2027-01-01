@@ -143,6 +143,24 @@ const LLAMADAS: Record<
       numeroEsperado: null,
       reemplazaProgramada: false,
     }),
+  publicarPerfilDeRubro: (c) =>
+    c.publicarPerfilDeRubro(comoAdministrador, {
+      claveDeIdempotencia: CLAVE,
+      codigo: "barberia",
+      nombre: "Barbería",
+      vocabulario: {},
+      modulos: ["caja"],
+      motivo: "alta",
+      numeroEsperado: null,
+    }),
+  asignarPerfilesDeEmpresa: (c) =>
+    c.asignarPerfilesDeEmpresa(comoAdministrador, {
+      claveDeIdempotencia: CLAVE,
+      empresaId: uuid(1),
+      perfiles: ["barberia"],
+      motivo: "alta",
+      numeroEsperado: null,
+    }),
   activarModuloDeEmpresa: (c) =>
     c.activarModuloDeEmpresa(comoAdministrador, {
       claveDeIdempotencia: CLAVE,
@@ -324,8 +342,9 @@ describe("las acciones que exigen son las del catálogo de plataforma", () => {
     ]);
     const deMarcasYPlanes = delCatalogo.filter(
       (a) =>
-        /^(marcas|planes|dominios|perillas|modulos_de_empresa|politica_de_plan)\./.test(a) &&
-        !deH5.has(a as never),
+        /^(marcas|planes|dominios|perfiles|perillas|modulos_de_empresa|politica_de_plan)\./.test(
+          a,
+        ) && !deH5.has(a as never),
     );
     expect([...usadas].sort()).toEqual([...deMarcasYPlanes].sort());
   });

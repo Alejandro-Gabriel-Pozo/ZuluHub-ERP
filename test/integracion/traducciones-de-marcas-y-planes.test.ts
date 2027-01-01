@@ -134,6 +134,8 @@ describe.skipIf(base === null)("traducciones de marcas y de planes", () => {
         "politica_de_cambio_de_plan",
         "condiciones_de_cambio_de_plan",
         "arrepentimiento_de_plan",
+        "perfil_de_rubro",
+        "perfil_de_empresa",
       ],
       mapa: ERRORES_DE_PLANES_POR_RESTRICCION,
       disparadores: RESTRICCIONES_DE_DISPARADORES_DE_PLANES,
@@ -145,6 +147,8 @@ describe.skipIf(base === null)("traducciones de marcas y de planes", () => {
         "ajuste_de_perilla_validar_alta",
         "politica_de_cambio_de_plan_validar_alta",
         "cambio_de_plan_validar_origen",
+        "perfil_de_rubro_validar_alta",
+        "perfil_de_empresa_validar_alta",
       ],
     },
   ];
@@ -665,6 +669,96 @@ describe.skipIf(base === null)("traducciones de marcas y de planes", () => {
           ]),
       },
     ];
+
+    const perfil = (
+      codigo = "r_" + randomUUID().slice(0, 8),
+      extra: Record<string, unknown> = {},
+    ) => ({
+      texto: `insert into perfil_de_rubro (codigo, numero, nombre, motivo, creado_por) values ($1, $2, $3, $4, $5)`,
+      parametros: [
+        codigo,
+        extra["numero"] ?? 1,
+        extra["nombre"] ?? "Rubro",
+        extra["motivo"] ?? "prueba",
+        ACTOR_DE_PRUEBA,
+      ],
+    });
+    const deEmpresa = (empresa: string, extra: Record<string, unknown> = {}) => ({
+      texto: `insert into perfil_de_empresa (empresa_id, numero, perfiles, motivo, asignado_por) values ($1, $2, $3, $4, $5)`,
+      parametros: [
+        empresa,
+        extra["numero"] ?? 1,
+        extra["perfiles"] ?? [],
+        extra["motivo"] ?? "prueba",
+        ACTOR_DE_PRUEBA,
+      ],
+    });
+    const conSql = (armado: { texto: string; parametros: unknown[] }) =>
+      provocar(armado.texto, armado.parametros);
+    const deUnaEmpresa = async (extra: Record<string, unknown>) =>
+      conSql(deEmpresa((await crearMundoDeMarca(dueno)).empresa, extra));
+    casos.push(
+      {
+        restriccion: "perfil_de_rubro_codigo_ck",
+        tipo: "Check",
+        motivo: "CODIGO_DE_PERFIL_INVALIDO",
+        provocar: () => conSql(perfil("Con Espacios")),
+      },
+      {
+        restriccion: "perfil_de_rubro_nombre_ck",
+        tipo: "Check",
+        motivo: "NOMBRE_INVALIDO",
+        provocar: () => conSql(perfil(undefined, { nombre: "<b>" })),
+      },
+      {
+        restriccion: "perfil_de_rubro_motivo_ck",
+        tipo: "Check",
+        motivo: "MOTIVO_OBLIGATORIO",
+        provocar: () => conSql(perfil(undefined, { motivo: " " })),
+      },
+      {
+        restriccion: "perfil_de_rubro_numero_invalido",
+        tipo: "Check",
+        motivo: "VERSION_DESACTUALIZADA",
+        provocar: () => conSql(perfil(undefined, { numero: 3 })),
+      },
+      {
+        restriccion: "perfil_de_rubro_numero_uk",
+        tipo: "Unicidad",
+        motivo: "VERSION_DESACTUALIZADA",
+        provocar: () => carrera(() => Promise.resolve(perfil())),
+      },
+      {
+        restriccion: "perfil_de_empresa_empresa_id_fkey",
+        tipo: "Referencia",
+        motivo: "EMPRESA_NO_ENCONTRADA",
+        provocar: () => conSql(deEmpresa(randomUUID())),
+      },
+      {
+        restriccion: "perfil_de_empresa_motivo_ck",
+        tipo: "Check",
+        motivo: "MOTIVO_OBLIGATORIO",
+        provocar: () => deUnaEmpresa({ motivo: " " }),
+      },
+      {
+        restriccion: "perfil_de_empresa_numero_invalido",
+        tipo: "Check",
+        motivo: "VERSION_DESACTUALIZADA",
+        provocar: () => deUnaEmpresa({ numero: 3 }),
+      },
+      {
+        restriccion: "perfil_de_empresa_perfil_inexistente",
+        tipo: "Check",
+        motivo: "PERFIL_NO_ENCONTRADO",
+        provocar: () => deUnaEmpresa({ perfiles: ["no_existe"] }),
+      },
+      {
+        restriccion: "perfil_de_empresa_numero_uk",
+        tipo: "Unicidad",
+        motivo: "VERSION_DESACTUALIZADA",
+        provocar: () => carrera(async () => deEmpresa((await crearMundoDeMarca(dueno)).empresa)),
+      },
+    );
 
     it("los casos cubren exactamente las restricciones de planes que se traducen a un motivo, una vez cada una", () => {
       const traducidas = Object.entries(ERRORES_DE_PLANES_POR_RESTRICCION)

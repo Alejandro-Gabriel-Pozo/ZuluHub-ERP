@@ -547,6 +547,8 @@ describe("H5 P1: los tipos de plataforma salen de su catálogo y no se mezclan c
       | "politica_de_plan.definir"
       | "planes.arrepentir"
       | "perillas.ajustar"
+      | "perfiles.publicar"
+      | "perfiles.asignar"
       | "modulos_de_empresa.activar"
       | "modulos_de_empresa.desactivar"
       | "listas.ver"
