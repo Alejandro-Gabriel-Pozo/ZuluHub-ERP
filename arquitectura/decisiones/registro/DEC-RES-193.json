@@ -1,0 +1,10 @@
+{
+  "id": "DEC-RES-193",
+  "fecha": "2027-01-01",
+  "quien": "sesión",
+  "tipo": "COMERCIAL",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "SUPUESTO: abono por mes calendario; el mes del alta se paga entero; la baja corta desde el mes siguiente; vence el día 10; un solo abono vigente por cliente y plan.",
+  "que_cambia": "Si se corrige, cambian los meses que se generan, el vencimiento o si se prorratea el primer mes.",
+  "donde": "Plan de Turnos aprobado por el orquestador el 01/01/2027; src/modulos/abonos/dominio/meses.ts y migración 0440"
+}
