@@ -1196,6 +1196,13 @@ describe.skipIf(base === null)("recorrido de tipos de habitación y habitaciones
     expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
     await pagina.getByRole("main").getByRole("link", { name: "Ver cuenta" }).first().click();
     await pagina.waitForURL(/\/reservas\/cuenta\?estadia=/);
+    // Una dirección de página que no sirve: se dice, y la pestaña sigue ahí para volver a empezar.
+    await pagina.goto(
+      `${mundo.url}/reservas/cuentas-abiertas?despuesEntrada=ayer&despuesEstadia=1`,
+    );
+    await pagina.getByText("Esta acción no está permitida").waitFor();
+    await pagina.getByRole("main").getByRole("link", { name: "Cuentas abiertas" }).click();
+    await pagina.getByRole("main").getByRole("link", { name: "Ver cuenta" }).first().waitFor();
     expect(vigilante.tomar()).toEqual([]);
   });
 
