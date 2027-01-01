@@ -1717,6 +1717,34 @@
     },
     "largoMaximo": 120
   },
+  "ventas.error.ticket_con_devolucion": {
+    "porDefecto": "Esta venta tiene una devolución y no se puede facturar de nuevo. Si la devolución fue un error, anulala desde el ticket.",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "src/composicion/facturar-tickets-web.ts",
+        "nombre": "ticketParaEmitir"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CCL-072"
+    },
+    "largoMaximo": 160
+  },
+  "ventas.error.ticket_con_devolucion_sin_permiso": {
+    "porDefecto": "Esta venta tiene una devolución y no se puede facturar de nuevo. Si fue un error, pedile a alguien con el permiso «Devolver dinero de un cobro» que la anule.",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "src/composicion/facturar-tickets-web.ts",
+        "nombre": "ticketParaEmitir"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CCL-072"
+    },
+    "largoMaximo": 160
+  },
   "cuenta_corriente.compensar.pedile_que_la_facture": {
     "porDefecto": "Pedile a alguien con el permiso «{permiso}» que la facture.",
     "usos": [

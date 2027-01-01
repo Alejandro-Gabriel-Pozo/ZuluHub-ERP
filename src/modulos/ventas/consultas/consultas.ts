@@ -36,7 +36,10 @@ import {
   facturarAntesDeCobrarEncendida,
   facturabilidadAhora,
 } from "../casos-de-uso/facturar-antes-de-cobrar";
-import { exigirQueSePuedaFacturar } from "../casos-de-uso/permiso-de-facturar-sin-cobrar";
+import {
+  exigirQueSePuedaFacturar,
+  type RechazoParaFacturar,
+} from "../casos-de-uso/permiso-de-facturar-sin-cobrar";
 import { reunirPendientes } from "./pendientes-de-facturar";
 import {
   fichaDelTicketDelDia,
@@ -69,11 +72,8 @@ export type ErrorDeConsultaDeVentas =
   | "IMPORTE_INVALIDO"
   | "CUENTA_NO_ENCONTRADA"
   | "TICKET_NO_ENCONTRADO"
-  | "TICKET_NO_FACTURABLE"
-  | "TICKET_CON_DEVOLUCION"
-  | "SIN_PERMISO_PARA_FACTURAR_SIN_COBRAR"
-  | "LIMITE_INVALIDO"
-  | "FACTURACION_NO_DISPONIBLE";
+  | RechazoParaFacturar
+  | "LIMITE_INVALIDO";
 
 type R<S> = Resultado<S, ErrorDeConsultaDeVentas>;
 

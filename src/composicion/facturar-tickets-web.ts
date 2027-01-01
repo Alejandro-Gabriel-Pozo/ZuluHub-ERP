@@ -60,6 +60,9 @@ function aErrorDeFacturar(error: unknown): unknown {
   if ((error as { error?: unknown } | string) === "TICKET_CON_DEVOLUCION") {
     return { codigo: "VENTAS_TICKET_CON_DEVOLUCION" };
   }
+  if ((error as { error?: unknown } | string) === "TICKET_CON_DEVOLUCION_SIN_PERMISO") {
+    return { codigo: "VENTAS_TICKET_CON_DEVOLUCION_SIN_PERMISO" };
+  }
   if ((error as { error?: unknown } | string) === "TICKET_NO_FACTURABLE") {
     return { codigo: "VENTAS_TICKET_NO_FACTURABLE" };
   }

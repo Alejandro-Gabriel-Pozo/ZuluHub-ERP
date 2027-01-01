@@ -196,7 +196,16 @@ describe.skipIf(base === null)("ventas: tope de devolución de un ticket vuelto 
         valorDe(await devolver(monto));
         const antes = [await documentos(v.ticketId), await asientos(v.clienteId)];
         expect(await facturar(v.ticketId)).toEqual(CON_DEVOLUCION);
-        expect(await facturar(v.ticketId)).toEqual(CON_DEVOLUCION);
+        // Dos facturadores a la vez: ninguno emite. Quien no puede anular devoluciones lee a quién pedírselo.
+        const dos = await Promise.all([
+          facturar(v.ticketId),
+          facturar(v.ticketId, nuevaClaveDeFactura(), e.administrador),
+        ]);
+        expect(dos).toEqual([CON_DEVOLUCION, CON_DEVOLUCION]);
+        expect(await facturar(v.ticketId, nuevaClaveDeFactura(), e.operador)).toEqual({
+          ok: false,
+          error: "TICKET_CON_DEVOLUCION_SIN_PERMISO",
+        });
         expect(await m.consultas.ticketParaFacturar(ctx(), { ticketId: v.ticketId })).toEqual(
           CON_DEVOLUCION,
         );
