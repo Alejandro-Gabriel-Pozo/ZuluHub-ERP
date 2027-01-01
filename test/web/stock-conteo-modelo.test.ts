@@ -285,8 +285,8 @@ describe("contra mutantes: la revisión arma cada campo", () => {
 
 describe("la revisión sin diferencia calculada", () => {
   it("una fila sin diferencia (conteo a ciegas) no pide motivo", () => {
-    const base = revision().filas[0]!;
-    const { diferencia: _sin, ...fila } = base;
+    const fila = { ...revision().filas[0]! };
+    delete (fila as { diferencia?: string }).diferencia;
     const vista = armarLaRevision(revision({ filas: [fila] }), textoDe);
     expect(vista.filas[0]!.diferencia).toBeNull();
     expect(vista.filas[0]!.conDiferencia).toBe(false);
