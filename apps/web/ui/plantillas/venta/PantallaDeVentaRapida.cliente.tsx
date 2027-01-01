@@ -1,9 +1,6 @@
 "use client";
 
-import {
-  useHayCargaALaHabitacion,
-  useOlvidarLaHabitacionElegida,
-} from "../cobrar/useVentaSinCobro.cliente";
+import { useOlvidarLaHabitacionElegida } from "../cobrar/useVentaSinCobro.cliente";
 import { useEffect, useMemo, useState } from "react";
 import { type Respuesta } from "../../../../../src/capacidades/experiencia/respuesta";
 import { FORMA_DEL_IMPORTE } from "../../../../../src/primitivas/dinero/forma-del-importe";
@@ -178,7 +175,11 @@ export function PantallaDeVentaRapida({
           imprimir={cobro.imprimir}
           // Sin caja, a la vista de cobro se entra SOLO a cargar a la habitación: la cuenta corriente sigue como antes.
           aCuenta={soloACargar ? undefined : cobro.aCuenta}
-          aviso={soloACargar ? <FranjaDeCaja preparado={preparado} cobro={cobro} /> : undefined}
+          aviso={
+            soloACargar && preparado !== undefined ? (
+              <FranjaDeCaja preparado={preparado} cobro={cobro} />
+            ) : undefined
+          }
           registro={cobro.registro}
           esperaAlAbrir={esperaAlAbrirElCobro}
           ventaCobrada={cero.venta ?? undefined}
