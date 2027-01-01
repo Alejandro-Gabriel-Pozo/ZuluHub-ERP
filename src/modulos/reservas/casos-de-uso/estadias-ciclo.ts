@@ -100,7 +100,7 @@ export function armarRegistrarEntrada(dependencias: DependenciasDeReservas) {
           return ok({ estadia: vigente.valor, yaEstaba: false, ficha });
         },
       ),
-      ["TRANSICION_NO_PERMITIDA"],
+      ["TRANSICION_NO_PERMITIDA", "HABITACION_NO_LISTA"],
     );
   };
 }

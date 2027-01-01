@@ -7,11 +7,13 @@ import { CLAVES_DE_INTERRUPTOR } from "../../src/capacidades/planes/interruptore
 import type { ContextoOperativo } from "../../src/contexto/contexto";
 import type { Capacidad } from "../../src/modulos/reservas/publico";
 import type { Resultado } from "../../src/primitivas/resultado/resultado";
+import { crearConfiguracionDeLaEmpresa } from "../../src/modulos/empresas/publico";
 import { crearBaseAparte, crearEntornoDePrueba } from "./entorno";
 import {
   armarCasosDeReservas,
   crearEntornoDeReservas,
   crearMundoDeReservas,
+  REGLAS_DE_RESERVAS,
   sumarPersonaDeReservas,
   type MundoDeReservas,
 } from "./reservas-apoyo";
@@ -130,6 +132,25 @@ describe.skipIf(base === null)("reservas: limpieza de habitaciones", () => {
       armadoId: null,
       numeroVisto,
     });
+
+  const dia = (m: MundoDeReservas, despues: number) =>
+    new Date(m.ctx().ahora.getTime() + despues * 24 * HORA_EN_MS).toLocaleDateString("en-CA", {
+      timeZone: "America/Argentina/Buenos_Aires",
+    });
+  const estadiaDeHoy = async (m: MundoDeReservas, habitacionId: string) => {
+    const { estadia } = valor(
+      await casos.crearEstadia(m.ctx(), {
+        id: id(),
+        habitacionId,
+        entrada: dia(m, 0),
+        salida: dia(m, 1),
+        titular: "Ana Pérez",
+        adultos: 2,
+        menores: 0,
+      }),
+    );
+    return { estadia: estadia.id, version: estadia.version };
+  };
 
   const encendida = async () => {
     const m = await mundo();
@@ -260,28 +281,126 @@ describe.skipIf(base === null)("reservas: limpieza de habitaciones", () => {
     expect(await estado(m, hab, m.ctx().ahora)).toBe("LISTA");
   });
 
+  it("encender dos veces, seguidas o a la vez, deja listas las habitaciones una sola vez: las sucias siguen sucias", async () => {
+    const { m, hab } = await encendida();
+    valor(await marcar(m.ctx(), hab, "SUCIA", 1));
+    await interruptor(m.ctx(), true, 2);
+    expect(await estado(m, hab, m.ctx().ahora)).toBe("SUCIA");
+    const dos = await Promise.allSettled([
+      interruptor(m.ctx(), true, 3),
+      interruptor(m.ctx(), true, 3),
+    ]);
+    expect(dos.map((r) => r.status).sort()).toEqual(["fulfilled", "rejected"]);
+    expect((await eventos(hab)).filter((x) => x.origen === "ENCENDIDO")).toHaveLength(1);
+    expect(await estado(m, hab, m.ctx().ahora)).toBe("SUCIA");
+  });
+
+  it("nadie la puede encender todavía desde la configuración, ni con el plan que la incluye", async () => {
+    const m = await mundo();
+    await dueno.query(
+      `insert into ajuste_de_perilla (tenant_id, empresa_id, perilla, numero, valor, vigente_desde, motivo, asignado_por, creado_en)
+       select tenant_id, id, 'limpieza_de_habitaciones', 1, '1', $2, 'prueba', 'prueba', $2 from empresa where id = $1`,
+      [m.empresa, "2020-01-01T00:00:00Z"],
+    );
+    const config = crearConfiguracionDeLaEmpresa({
+      transacciones: entorno as never,
+      reglas: REGLAS_DE_RESERVAS,
+    });
+    const r = await config.cambiarInterruptor(m.ctx(), {
+      clave: "limpieza_de_habitaciones",
+      encendido: true,
+      numeroVisto: 0,
+    });
+    expect(error(r)).toBe("INTERRUPTOR_DESCONOCIDO");
+    expect(
+      await contar("select count(*) as n from interruptor_de_empresa where empresa_id = $1", [
+        m.empresa,
+      ]),
+    ).toBe(0);
+  });
+
+  it("con la habitación ya sucia, la salida y su deshacer se completan y no escriben eventos; tampoco un bloqueo que termina", async () => {
+    const { m } = await encendida();
+    const hab = await habitacion(m);
+    const { estadia } = await estadiaDeHoy(m, hab);
+    valor(await marcar(m.ctx(), hab, "LISTA", 1));
+    valor(await casos.registrarEntrada(m.ctx(), { estadiaId: estadia }));
+    valor(await marcar(m.ctx(), hab, "SUCIA", 2));
+    const antes = await eventos(hab);
+    const salio = valor(await casos.registrarSalida(m.ctx(), { estadiaId: estadia }));
+    valor(
+      await casos.deshacerCambioDeEstadia(m.ctx(), {
+        id: id(),
+        estadiaId: estadia,
+        versionEsperada: salio.estadia.version,
+        motivo: "",
+      }),
+    );
+    expect(await eventos(hab)).toEqual(antes);
+    await dueno.query("select anotar_preparacion($1, $2, $3, 'SUCIA', 'BLOQUEO', now())", [
+      m.empresa,
+      m.sucursal,
+      hab,
+    ]);
+    expect(await eventos(hab)).toEqual(antes);
+  });
+
+  it("registrar la entrada a la vez que cancelar, reprogramar o bloquear no se traba: gana uno y el estado queda coherente", async () => {
+    const { m } = await encendida();
+    const contrarios = ["cancelar", "reprogramar", "bloquear"] as const;
+    for (const contrario of [...contrarios, ...contrarios, ...contrarios]) {
+      const hab = await habitacion(m);
+      const otraHab = await habitacion(m);
+      const { estadia, version } = await estadiaDeHoy(m, hab);
+      valor(await marcar(m.ctx(), hab, "LISTA", 1));
+      const otro = {
+        cancelar: () => casos.cancelarEstadia(m.ctx(), { estadiaId: estadia, motivo: "No viene" }),
+        reprogramar: () =>
+          casos.reprogramarEstadia(m.ctx(), {
+            estadiaId: estadia,
+            versionEsperada: version,
+            habitacionId: otraHab,
+            entrada: dia(m, 0),
+            salida: dia(m, 1),
+          }),
+        bloquear: () =>
+          casos.crearBloqueo(m.ctx(), {
+            id: id(),
+            habitacionId: hab,
+            desde: dia(m, 0),
+            hasta: dia(m, 1),
+            motivo: "Pintura",
+          }),
+      }[contrario];
+      const [entrada, segundo] = await Promise.all([
+        casos.registrarEntrada(m.ctx(), { estadiaId: estadia }),
+        otro(),
+      ]);
+      // Ningún resultado es un error de la base (interbloqueo o restricción sin traducir): son errores de negocio con nombre.
+      for (const r of [entrada, segundo]) if (!r.ok) expect(typeof r.error).toBe("string");
+      const quedo = (
+        await dueno.query<{ estado: string; recurso_id: string }>(
+          "select estado, recurso_id from estadia where id = $1",
+          [estadia],
+        )
+      ).rows[0];
+      if (contrario === "cancelar") {
+        expect([entrada.ok, segundo.ok].filter(Boolean)).toHaveLength(1);
+        expect(quedo?.estado).toBe(entrada.ok ? "EN_CASA" : "CANCELADA");
+      } else {
+        expect(entrada.ok || segundo.ok).toBe(true);
+        // Si se entró, fue en una habitación lista: la nueva (recién creada, sucia) no se puede haber ocupado por la entrada.
+        if (entrada.ok) expect(quedo?.estado).toBe("EN_CASA");
+      }
+    }
+  });
+
   it("la base no deja registrar la entrada en una habitación sin limpiar; lista, entra; apagada, no mira", async () => {
     const { m } = await encendida();
     const hab = await habitacion(m);
-    const hoy = m.ctx().ahora.toLocaleDateString("en-CA", {
-      timeZone: "America/Argentina/Buenos_Aires",
-    });
-    const manana = new Date(m.ctx().ahora.getTime() + 24 * HORA_EN_MS).toLocaleDateString("en-CA", {
-      timeZone: "America/Argentina/Buenos_Aires",
-    });
-    const estadia = valor(
-      await casos.crearEstadia(m.ctx(), {
-        id: id(),
-        habitacionId: hab,
-        entrada: hoy,
-        salida: manana,
-        titular: "Ana Pérez",
-        adultos: 2,
-        menores: 0,
-      }),
-    ).estadia.id;
+    const { estadia } = await estadiaDeHoy(m, hab);
     const entrar = () => casos.registrarEntrada(m.ctx(), { estadiaId: estadia });
-    expect((await entrar()).ok).toBe(false);
+    expect(error(await entrar())).toBe("HABITACION_NO_LISTA");
     const sigue = await dueno.query<{ estado: string }>(
       "select estado from estadia where id = $1",
       [estadia],

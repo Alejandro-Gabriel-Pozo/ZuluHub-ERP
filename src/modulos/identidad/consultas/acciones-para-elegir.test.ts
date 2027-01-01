@@ -73,19 +73,15 @@ describe("accionesParaElegir", () => {
     expect(await consulta(contexto)).toEqual({ ok: false, error: "SIN_PERMISO" });
   });
 
-  it("los permisos de la limpieza solo aparecen si el plan la incluye (el hotel no ve nada nuevo)", async () => {
-    const acciones = async (conLimpieza: boolean) => {
+  it("los permisos de la limpieza no aparecen, ni con el plan que la incluye: todavía no se puede encender", async () => {
+    for (const conLimpieza of [false, true]) {
       const r = await armarAccionesParaElegir(
         dependencias("GERENTE", {}, ["administracion", "reservas"], conLimpieza),
       )(contexto);
       if (!r.ok) throw new Error(JSON.stringify(r.error));
-      return r.valor.flatMap((m) => m.acciones.map((a) => a.accion));
-    };
-    const deLimpieza = ["habitaciones.marcar_limpieza", "reservas.configurar_limpieza"];
-    const sin = await acciones(false);
-    const con = await acciones(true);
-    expect(sin.filter((a) => deLimpieza.includes(a))).toEqual([]);
-    expect(con.filter((a) => deLimpieza.includes(a)).sort()).toEqual(deLimpieza);
-    expect(con.filter((a) => !deLimpieza.includes(a))).toEqual(sin);
+      const acciones = r.valor.flatMap((m) => m.acciones.map((a) => a.accion));
+      expect(acciones).toContain("habitaciones.crear");
+      expect(acciones.filter((a) => a.endsWith("_limpieza"))).toEqual([]);
+    }
   });
 });

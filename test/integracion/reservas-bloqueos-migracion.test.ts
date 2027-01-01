@@ -10,11 +10,7 @@ import { CARPETA_DE_MIGRACIONES } from "./marcas-apoyo";
 import { aplicarLosRenglones, revertirLosRenglones } from "./reservas-renglones-apoyo";
 import { esperarBloqueo, type Intento, type SesionDePrueba } from "./sesiones";
 import { nombreUnico } from "./unicos";
-import {
-  aplicarLaLimpieza,
-  MIGRACIONES_DE_LIMPIEZA,
-  revertirLaLimpieza,
-} from "./reservas-limpieza-reversion";
+import { MIGRACIONES_DE_LIMPIEZA, revertirLaLimpieza } from "./reservas-limpieza-reversion";
 
 /**
  * Migración 0172 (Reservas): bloqueos de habitación y ocupación de agenda. SQL directo con el rol de la aplicación sobre una base propia; cada caso corre en una transacción que se deshace

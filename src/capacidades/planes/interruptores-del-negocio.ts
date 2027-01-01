@@ -51,6 +51,12 @@ export const OCULTAS_SIN_PLAN: Readonly<
   limpieza_de_habitaciones: ["habitaciones.marcar_limpieza", "reservas.configurar_limpieza"],
 };
 
+/**
+ * Funciones que todavía no están completas: nadie las puede encender, configurar ni dar su permiso, aunque el plan las incluya. La limpieza sale de acá cuando estén el ensuciado al
+ * registrar la salida y la pantalla para marcar habitaciones listas: encenderla antes dejaría el candado de entrada sin forma de destrabarlo.
+ */
+export const EN_CONSTRUCCION: ReadonlySet<string> = new Set(["limpieza_de_habitaciones"]);
+
 export type ClaveDeInterruptor = keyof typeof INTERRUPTORES_DEL_NEGOCIO;
 
 export const CLAVES_DE_INTERRUPTOR = Object.keys(INTERRUPTORES_DEL_NEGOCIO) as ClaveDeInterruptor[];

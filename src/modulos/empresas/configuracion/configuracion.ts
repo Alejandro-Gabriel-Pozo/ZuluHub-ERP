@@ -9,6 +9,7 @@ import {
 } from "../../../capacidades/planes/derechos";
 import {
   CLAVES_DE_INTERRUPTOR,
+  EN_CONSTRUCCION,
   esInterruptorDelNegocio,
   INTERRUPTORES_DEL_NEGOCIO,
   OCULTAS_SIN_PLAN,
@@ -95,7 +96,9 @@ function armarCambiarInterruptor({ transacciones, reglas }: DependenciasDeConfig
     entrada: EntradaDeCambiarInterruptor,
   ): Promise<Resultado<SalidaDeCambiarInterruptor, Fallo | ErrorDePersistencia>> {
     const clave = entrada.clave;
-    if (!esInterruptorDelNegocio(clave)) return err("INTERRUPTOR_DESCONOCIDO");
+    if (!esInterruptorDelNegocio(clave) || EN_CONSTRUCCION.has(clave)) {
+      return err("INTERRUPTOR_DESCONOCIDO");
+    }
     const correr = () =>
       transacciones.ejecutar(
         { contexto },
@@ -171,6 +174,7 @@ export function crearConfiguracionDeLaEmpresa(d: DependenciasDeConfiguracion) {
         const derechos = await tx.derechos.deLaEmpresa(contexto);
         const lista: InterruptorParaConfigurar[] = [];
         for (const clave of CLAVES_DE_INTERRUPTOR) {
+          if (EN_CONSTRUCCION.has(clave)) continue;
           const puede = await exigirAccion(
             d.reglas,
             PERMISOS_DE_LAS_FUNCIONES[clave].accion,

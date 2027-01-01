@@ -1,6 +1,9 @@
 import { exigirAccion } from "../../../capacidades/permisos/exigir";
 import { valorDePerilla } from "../../../capacidades/planes/derechos";
-import { OCULTAS_SIN_PLAN } from "../../../capacidades/planes/interruptores-del-negocio";
+import {
+  EN_CONSTRUCCION,
+  OCULTAS_SIN_PLAN,
+} from "../../../capacidades/planes/interruptores-del-negocio";
 import type { ClavePerilla } from "../../../capacidades/planes/perillas";
 import { estaEncendida } from "../../../capacidades/planes/valores";
 import type { MotivoDeRechazo } from "../../../capacidades/permisos/guard";
@@ -51,7 +54,9 @@ export function armarAccionesParaElegir({
         const ocultas = new Set<string>(
           Object.entries(OCULTAS_SIN_PLAN)
             .filter(
-              ([perilla]) => !estaEncendida(valorDePerilla(derechos, perilla as ClavePerilla)),
+              ([perilla]) =>
+                EN_CONSTRUCCION.has(perilla) ||
+                !estaEncendida(valorDePerilla(derechos, perilla as ClavePerilla)),
             )
             .flatMap(([, acciones]) => acciones),
         );

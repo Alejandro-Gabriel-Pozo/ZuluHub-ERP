@@ -149,6 +149,10 @@ BEGIN
   PERFORM 1 FROM public.recurso r WHERE r.id = p_recurso AND r.empresa_id = p_empresa FOR NO KEY UPDATE;
   SELECT e.numero, e.estado INTO v_numero, v_estado FROM public.evento_de_preparacion e
    WHERE e.empresa_id = p_empresa AND e.recurso_id = p_recurso ORDER BY e.numero DESC LIMIT 1;
+  -- Ensuciar lo que ya está sucio no es un cambio: no se escribe (nunca frena a quien lo pidió).
+  IF p_estado = 'SUCIA' AND v_estado = 'SUCIA' THEN
+    RETURN;
+  END IF;
   INSERT INTO public.evento_de_preparacion (empresa_id, sucursal_id, recurso_id, numero, estado_anterior, estado, origen, hecho_por, hecho_en)
   VALUES (p_empresa, p_sucursal, p_recurso, coalesce(v_numero, 0) + 1, v_estado, p_estado, p_origen, public.app_persona_id(), p_en);
 END
@@ -161,6 +165,11 @@ $$
 DECLARE
   h record;
 BEGIN
+  -- Solo al pasar de apagada a encendida: repetir «encender» no vuelve a dejar listas las sucias.
+  IF coalesce((SELECT i.encendido FROM public.interruptor_de_empresa i
+                WHERE i.empresa_id = NEW.empresa_id AND i.clave = NEW.clave AND i.numero = NEW.numero - 1), false) THEN
+    RETURN NULL;
+  END IF;
   FOR h IN SELECT r.id, r.sucursal_id FROM public.recurso r WHERE r.empresa_id = NEW.empresa_id AND r.modelo = 'NOCHE' ORDER BY r.id LOOP
     PERFORM public.anotar_preparacion(NEW.empresa_id, h.sucursal_id, h.id, 'LISTA', 'ENCENDIDO', NEW.cambiado_en);
   END LOOP;
