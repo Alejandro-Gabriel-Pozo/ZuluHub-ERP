@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CCL-064",
+  "fecha": "2026-12-31",
+  "quien": "padre",
+  "tipo": "DINERO",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Una factura a cuenta que no se pudo cargar sale en «Para revisar» y se reintenta una vez por día, con los mismos controles, hasta que se carga.",
+  "que_cambia": "Rótulo SUPUESTO «Factura a cuenta sin cargar»; la fila se va al cargarse. Las notas de crédito ya autorizadas se aplican en la misma operación que carga la factura.",
+  "donde": "src/composicion/barrido-de-facturas-a-cuenta.ts; src/modulos/revision/persistencia/lecturas-para-revisar.ts"
+}

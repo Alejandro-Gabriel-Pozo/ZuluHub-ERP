@@ -33,6 +33,11 @@ export type NotaAutorizada = Readonly<{ id: string; cursor: string }>;
 export interface LecturasDeNotasDeCredito {
   /** La nota de crédito con ese id (`null`: no existe en la empresa, o el comprobante no es una nota de crédito). */
   deLaNota(empresa: EmpresaId, id: string): Promise<NotaDeCreditoParaAplicar | null>;
+  /** Las notas de crédito AUTORIZADAS de esa factura, de la más vieja a la más nueva (vacío: no tiene). */
+  autorizadasDeLaFactura(
+    empresa: EmpresaId,
+    facturaId: string,
+  ): Promise<readonly Readonly<{ id: string; total: Importe }>[]>;
   /**
    * Las notas de crédito AUTORIZADAS creadas desde `desde`, de la más vieja a la más nueva, hasta `limite`, y SIGUIENDO a `despuesDe` (paginación por cursor: `cursor` de la última nota de la página anterior; `null` = desde el
    * principio). El cursor es el `(creado_en, id)` exacto de la base, como texto: no pierde microsegundos. Sin él, las páginas viejas taparían a las nuevas.
@@ -76,6 +81,21 @@ export function crearLecturasDeNotasDeCredito(db: Kysely<FiscalDb>): LecturasDeN
           f.comprobante_asociado_id === null ? null : comprobanteId(f.comprobante_asociado_id),
         emitidaPor: personaId(f.creado_por),
       };
+    },
+
+    async autorizadasDeLaFactura(empresa, facturaId) {
+      if (!esUuid(facturaId)) return [];
+      const filas = await db
+        .selectFrom("comprobante")
+        .select(["id", "moneda", "total"])
+        .where("empresa_id", "=", empresa)
+        .where("comprobante_asociado_id", "=", facturaId)
+        .where("estado", "=", "AUTORIZADO")
+        .where("tipo_comprobante", "in", [...TIPOS_DE_NOTA_DE_CREDITO])
+        .orderBy("creado_en")
+        .orderBy("id")
+        .execute();
+      return filas.map((f) => ({ id: f.id, total: importeDesdeTexto(moneda(f.moneda), f.total) }));
     },
 
     async autorizadasDesde(empresa, desde, limite, despuesDe) {

@@ -4,6 +4,8 @@ import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
 import { armarConexiones, type Conexiones } from "../../src/composicion/conexiones";
 import { crearManejadorDeCargarFacturaACuenta } from "../../src/composicion/facturas-a-cuenta";
 import { crearManejadorDeAplicarNotaDeCredito } from "../../src/composicion/notas-de-credito-a-cuenta";
+import { casosDeNotaSinCargo } from "./cuenta-corriente-nota-sin-cargo-casos";
+import { casosDeReintentoDiario } from "./cuenta-corriente-reintento-diario-casos";
 import type { ComprobanteId } from "../../src/modulos/fiscal/publico";
 import { EmisionFalsa } from "../utilidades/emision-falsa";
 import { renglon } from "../utilidades/facturacion";
@@ -199,3 +201,6 @@ describe.skipIf(base === null)("trabajos de cuenta corriente con la composición
     expect(await p.cargos()).toEqual([]);
   });
 });
+
+casosDeNotaSinCargo();
+casosDeReintentoDiario();
