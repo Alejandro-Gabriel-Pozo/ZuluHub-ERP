@@ -5,6 +5,6 @@
   "tipo": "PERMISOS",
   "estado": "CONFIRMADA",
   "decision": "Recepción puede cambiar el importe de un producto con precio al cargarlo a la habitación: «Que la recepción pueda cambiar el importe».",
-  "que_cambia": "Todo producto con precio cargado a habitación. Permiso nuevo y acotado, de fábrica gerente, administrador y operador; productos.cambiar_precio y DEC-VEN-187 no cambian. Registra precio de catálogo, importe escrito, quién y cuándo. Sin construir.",
+  "que_cambia": "Permiso propio, de fábrica gerente, administrador y operador; sin tope (DEC-VEN-187 no cambia). Registra catálogo, importe, cantidad, quién y cuándo; hoy ninguna pantalla lo muestra (pendiente del dueño). «Sí, construí P2b ya sin pantalla de control».",
   "donde": "Dueño 01/01/2027, acta A-126 punto 9 (dos respuestas a preguntas del orquestador, vía Padre)."
 }

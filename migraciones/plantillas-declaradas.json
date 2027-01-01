@@ -100,6 +100,7 @@
     "emisores.confirmar_regla": ["GERENTE"],
     "estadias.ajustar_precio": ["ADMINISTRADOR", "GERENTE"],
     "estadias.cambiar_destino_de_sena": ["ADMINISTRADOR", "GERENTE"],
+    "estadias.cambiar_importe_al_cargar": ["ADMINISTRADOR", "GERENTE", "OPERADOR"],
     "estadias.cancelar": ["ADMINISTRADOR", "GERENTE", "OPERADOR"],
     "estadias.cargar_consumo": ["ADMINISTRADOR", "GERENTE", "OPERADOR"],
     "estadias.configurar_cancelacion": ["ADMINISTRADOR", "GERENTE"],

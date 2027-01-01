@@ -44,6 +44,8 @@ const lineaDeProducto = z.object({
   cantidad: decimal,
   /** Solo para un producto en precio abierto (decisión 179): el servidor rechaza uno si el catálogo trae precio. */
   precioAbierto: decimal.optional(),
+  /** Para ver el total con otro importe antes de cargar a la habitación (DEC-VEN-196): es una lectura; quién puede cargarlo lo decide la escritura. */
+  importeCambiado: decimal.optional(),
 });
 
 /** Una línea del carrito: un producto suelto o una promoción (E8-T10, PR-E2a). */

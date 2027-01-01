@@ -99,6 +99,7 @@ export function useVentaSinCobro(entrada: EntradaDeVentaSinCobro) {
       <HojaDeCargarALaHabitacion
         total={total}
         carga={carga}
+        cuenta={cuentaExistente === undefined ? cuenta : []}
         textosDelCobro={entrada.textosDelCobro}
         esperaEntreVerificacionesMs={entrada.esperaEntreVerificacionesMs}
         pedidoDeLaVenta={(estadiaId, confirmaElNegativo) =>

@@ -1,3 +1,4 @@
+import type { CambioDeImporte } from "./ImporteAlCargar.cliente";
 import type { Respuesta } from "../../../../../src/capacidades/experiencia/respuesta";
 import { lineasDelPedido, type LineaDeLaVenta } from "../venta/modelo-de-la-cuenta";
 import type { IdsDeLaVenta } from "./modelo-de-cobro";
@@ -25,6 +26,8 @@ export type CargaALaHabitacionDelCobro = Readonly<{
   textos: TextosDeCargarALaHabitacion;
   /** La estadía desde cuya reserva se vino; queda elegida si está en la lista y permite cargar (se puede cambiar). */
   elegidaDeEntrada?: string | undefined;
+  /** Solo para quien puede cambiar el importe al cargar; sin esto, la hoja no muestra ningún campo. */
+  cambioDeImporte?: CambioDeImporte | undefined;
 }>;
 
 /**

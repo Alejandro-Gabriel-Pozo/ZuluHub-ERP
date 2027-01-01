@@ -349,7 +349,7 @@ describe.skipIf(base === null)("recorrido de cargar consumos a la habitación", 
     expect(vigilante.tomar()).toEqual([]);
   });
 
-  it("sin caja, Venta rápida igual carga a la habitación con doble toque; «Cobrar» sigue pidiendo la caja", async () => {
+  it("sin caja, Venta rápida igual carga a la habitación con doble toque y con el importe cambiado; «Cobrar» sigue pidiendo la caja", async () => {
     const c = mundo.mundo.dueno;
     // La prueba de la ficha dejó la habitación sin consumos.
     await c.query("update estadia set permite_consumos = true where empresa_id = $1", [
@@ -370,10 +370,35 @@ describe.skipIf(base === null)("recorrido de cargar consumos a la habitación", 
     expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
     await pagina.getByRole("button", { name: "Cargar a la habitación" }).click();
     await pagina.getByRole("button", { name: /101 · Gómez, Luz/ }).click();
+    // El importe cambiado (DEC-VEN-196): con letra grande en 360 px entra y no tiene faltas de accesibilidad.
+    await pagina.getByRole("textbox", { name: /^Medialuna/ }).fill("650,50");
+    await pagina.getByText("$ 650,50", { exact: true }).waitFor();
+    await pagina.setViewportSize({ width: 360, height: 740 });
+    await pagina.evaluate(() => (document.documentElement.style.fontSize = "28px"));
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+    expect(
+      await pagina.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+    ).toBe(true);
+    await pagina.getByRole("textbox", { name: /^Medialuna/ }).scrollIntoViewIfNeeded();
+    if (process.env["CAPTURA_DEL_IMPORTE"]) {
+      await pagina.screenshot({ path: process.env["CAPTURA_DEL_IMPORTE"] });
+    }
+    await pagina.evaluate(() => (document.documentElement.style.fontSize = ""));
+    await pagina.setViewportSize(CELULAR);
     await pagina.getByRole("button", { name: "Cargar a la habitación" }).dblclick();
     await pagina.getByText("Cargado a la habitación 101.").waitFor();
     expect(await cuantos("cargo_de_folio")).toBe(antes + 1);
     expect(await cuantos("cobranza_de_ticket")).toBe(cobranzas);
+    expect(
+      await contar(
+        "select count(*)::text as n from cargo_de_folio f join ticket t on t.empresa_id = f.empresa_id and t.id = f.ticket_id where f.empresa_id = $1 and t.total = 650.50",
+      ),
+    ).toBe(1);
+    expect(
+      await contar(
+        "select count(*)::text as n from auditoria_empresa where empresa_id = $1 and accion = 'IMPORTE_CAMBIADO_AL_CARGAR'",
+      ),
+    ).toBe(1);
     vigilante.tomar();
   });
 
