@@ -1,9 +1,11 @@
 import { describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-react";
 import { cdp, page } from "vitest/browser";
-import { violacionesDeAccesibilidad } from "../../../pruebas/ayudas";
+import { violacionesDeAccesibilidad, tocar } from "../../../pruebas/ayudas";
 import { HojaDeAnularCompra } from "./HojaDeAnularCompra.cliente";
 import type { ResultadoDeAnular } from "./resultado-de-correccion";
+import { ESPERA_ANTES_DE_CONFIRMAR_MS } from "../../../patrones/useEsperaTrasElAviso";
+import { frenarElReloj, hasta, pasar } from "../../../pruebas/reloj-falso";
 
 /** «Anular» una compra cuya mercadería ya se usó: primero avisa que el stock queda en negativo y recién el segundo «Anular» confirma (DEC-COM-286). */
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
@@ -34,17 +36,25 @@ describe("anular una compra ya consumida", () => {
     await page.getByRole("button", { name: "Anular" }).click();
     const hoja = page.getByRole("dialog");
     await hoja.getByRole("textbox", { name: "Motivo" }).fill("Se cargó mal");
-    await hoja.getByRole("button", { name: "Anular" }).click();
-    await expect.element(page.getByText("Va a quedar en negativo. ¿Confirmás?")).toBeVisible();
+    const confirmar = () => hoja.getByRole("button", { name: "Anular" });
+    frenarElReloj();
+    tocar(confirmar());
+    await hasta(
+      () =>
+        page.getByText("Va a quedar en negativo. ¿Confirmás?").query() !== null &&
+        !(confirmar().element() as HTMLButtonElement).disabled,
+    );
     expect((accion.mock.calls[0]?.[1] as FormData).get("confirmaStockNegativo")).toBeNull();
-    expect(await violacionesDeAccesibilidad(document.body)).toEqual([]);
     // Dentro del medio segundo no cuenta nada: ni «Anular» ni «Cancelar» (la hoja sigue abierta con el aviso).
-    await new Promise((r) => setTimeout(r, 300));
-    (hoja.getByRole("button", { name: "Anular" }).element() as HTMLButtonElement).click();
-    (hoja.getByRole("button", { name: "Cancelar" }).element() as HTMLButtonElement).click();
-    await expect.element(page.getByText("Va a quedar en negativo. ¿Confirmás?")).toBeVisible();
+    await pasar(ESPERA_ANTES_DE_CONFIRMAR_MS - 1);
+    tocar(confirmar());
+    tocar(hoja.getByRole("button", { name: "Cancelar" }));
+    await hasta();
+    expect(page.getByText("Va a quedar en negativo. ¿Confirmás?").query()).not.toBeNull();
     expect(accion).toHaveBeenCalledTimes(1);
-    await new Promise((r) => setTimeout(r, 300));
+    await pasar(1);
+    vi.useRealTimers();
+    expect(await violacionesDeAccesibilidad(document.body)).toEqual([]);
     await hoja.getByRole("button", { name: "Anular" }).click();
     await vi.waitFor(() => expect(accion).toHaveBeenCalledTimes(2));
     expect((accion.mock.calls[1]?.[1] as FormData).get("confirmaStockNegativo")).toBe("si");

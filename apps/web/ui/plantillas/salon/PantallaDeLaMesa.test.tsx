@@ -25,6 +25,7 @@ import {
   type FichaDeLaMesaDeLaPantalla,
   type LineaDeLaFichaDeLaPantalla,
 } from "./modelo-de-la-mesa";
+import { frenarElReloj, hasta, pasar } from "../../pruebas/reloj-falso";
 
 const router = vi.hoisted(() => ({ push: vi.fn(), refresh: vi.fn() }));
 vi.mock("next/navigation", () => ({ useRouter: () => router }));
@@ -748,12 +749,22 @@ describe("PantallaDeLaMesa", () => {
       it("el segundo toque sobre el MISMO producto recién agregado sigue ignorado durante medio segundo; pasado ese tiempo, la hoja abre", async () => {
         const acciones = accionesFalsas();
         await render(pantalla(fichaSinPlatos, acciones, { catalogo: conDosProductos }));
-        await agregarMedialuna();
-        await userEvent.click(page.getByRole("button", { name: /Medialuna/ }));
-        await new Promise((r) => setTimeout(r, 200));
-        await expect.element(hojaAbierta()).not.toBeInTheDocument();
-        expect(acciones.agregar).toHaveBeenCalledTimes(1);
+        const medialuna = () =>
+          page.getByRole("button", { name: /Medialuna/ }).element() as HTMLButtonElement;
         await new Promise((r) => setTimeout(r, 650));
+        await userEvent.click(page.getByRole("button", { name: /Medialuna/ }));
+        await expect.element(hojaAbierta()).toBeVisible();
+        frenarElReloj();
+        tocar(hojaAbierta());
+        await hasta(() => hojaAbierta().query() === null && !medialuna().disabled);
+        // La espera de `CatalogoDeLaMesa` tras cerrar la hoja es de 500 ms: a los 499 el toque todavía se ignora.
+        await pasar(499);
+        medialuna().click();
+        await hasta();
+        expect(hojaAbierta().query()).toBeNull();
+        expect(acciones.agregar).toHaveBeenCalledTimes(1);
+        await pasar(1);
+        vi.useRealTimers();
         await userEvent.click(page.getByRole("button", { name: /Medialuna/ }));
         await expect.element(hojaAbierta()).toBeVisible();
       });

@@ -14,6 +14,8 @@ import {
   PantallaDeFacturarEstadia,
   type PropsDePantallaDeFacturarEstadia,
 } from "./PantallaDeFacturarEstadia.cliente";
+import { ESPERA_ANTES_DE_CONFIRMAR_MS } from "../../patrones/useEsperaTrasElAviso";
+import { frenarElReloj, hasta, pasar } from "../../pruebas/reloj-falso";
 
 /** Facturar una estadía en Chromium: todo marcado, se revisa lo que armó el servidor, el pedido no lleva importes y un triple toque es una emisión. */
 
@@ -227,12 +229,20 @@ describe("facturar una estadía", () => {
     );
     await tildarLaCondicionSiHaceFalta();
     await userEvent.click(boton("Siguiente"));
+    const confirmar = () =>
+      page.getByRole("dialog").getByRole("button", { name: "Emitir factura" });
+    frenarElReloj();
     tocar(boton("Emitir factura"));
-    await new Promise((r) => setTimeout(r, 150));
-    tocar(page.getByRole("dialog").getByRole("button", { name: "Emitir factura" }));
-    await new Promise((r) => setTimeout(r, 200));
-    await expect.element(page.getByRole("dialog")).toBeVisible();
+    await hasta(() => confirmar().query() !== null);
+    await pasar(ESPERA_ANTES_DE_CONFIRMAR_MS - 1);
+    tocar(confirmar());
+    await hasta();
+    expect(page.getByRole("dialog").query()).not.toBeNull();
     expect(servidor.pedidos).toHaveLength(0);
+    await pasar(1);
+    vi.useRealTimers();
+    tocar(confirmar());
+    await vi.waitFor(() => expect(servidor.pedidos).toHaveLength(1));
   });
 
   it("si el servidor no deja sacar a un exento, vuelve el cliente y marca el documento, no la condición", async () => {
