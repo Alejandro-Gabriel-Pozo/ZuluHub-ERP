@@ -108,8 +108,6 @@ export function casosDeLasReferencias(): void {
        values ($1, $2, 30, '100000.00', $3, $4, $5)`,
         [e.empresa, clienteId, claveNueva(), HUELLA, persona],
       );
-      let numero = 0;
-
       /** Un comprobante AUTORIZADO al cliente: por omisión, una factura B de 121,00. */
       const comprobante = async (
         n: number,
@@ -134,33 +132,7 @@ export function casosDeLasReferencias(): void {
         return id;
       };
 
-      /** Una factura de 121,00 cargada a la cuenta: el comprobante y el asiento de su cargo. */
-      const facturaACuenta = async () => {
-        const facturaId = await comprobante((numero += 1));
-        const fecha = fechaCivilDesdeTexto("2026-12-18");
-        if (!fecha.ok) throw new Error("fecha");
-        const r = await (m.entorno as unknown as Transacciones<TxDeApp>).ejecutar(
-          { contexto: e.gerente },
-          (tx) =>
-            cargarFacturaEnTx(
-              tx as unknown as TxDeFacturaACuenta,
-              e.gerente,
-              REGLAS_DE_PRUEBA_CON_CUENTA_CORRIENTE,
-              {
-                comprobanteId: facturaId,
-                clienteId,
-                total: ars("121.00"),
-                sucursalId: e.sucursal,
-                fechaDeEmision: fecha.valor,
-                vencimientoDePago: null,
-              },
-            ),
-        );
-        const cargo = valorDe(r).asientoId;
-        return { facturaId, cargo };
-      };
-
-      const facturaId = await comprobante((numero += 1));
+      const facturaId = await comprobante(1);
       const fecha = fechaCivilDesdeTexto("2026-12-18");
       if (!fecha.ok) throw new Error("fecha");
       valorDe(
@@ -203,7 +175,7 @@ export function casosDeLasReferencias(): void {
       const ficha = async () =>
         valorDe(
           await crearConsultasDeCuentaCorriente({
-            transacciones: transacciones() as never,
+            transacciones: transacciones(),
             reglas: REGLAS_DE_PRUEBA_CON_CUENTA_CORRIENTE,
             apoyo: crearApoyoDeLaExportacionDeCuentaCorriente(),
             referencias: crearReferenciasDeLaCuenta(REGLAS_DE_PRUEBA_CON_CUENTA_CORRIENTE),
@@ -265,7 +237,7 @@ export function casosDeLasReferencias(): void {
       const w = await mundo();
       const ajena = await mundo();
       const r = await crearConsultasDeCuentaCorriente({
-        transacciones: transacciones() as never,
+        transacciones: transacciones(),
         reglas: REGLAS_DE_PRUEBA_CON_CUENTA_CORRIENTE,
         referencias: crearReferenciasDeLaCuenta(REGLAS_DE_PRUEBA_CON_CUENTA_CORRIENTE),
       }).verEstadoDeCuenta(ajena.e.gerente, { parteId: w.clienteId });
