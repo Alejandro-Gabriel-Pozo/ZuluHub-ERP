@@ -1,6 +1,7 @@
 import { sql, type Kysely } from "kysely";
 import type { EmpresaId, SucursalId } from "../../../primitivas/identificadores/marca";
 import { MOTIVOS_QUE_NO_SON_ANULACION } from "../../ventas/publico";
+import { CONTROL_DE_FACTURA_SIN_CARGAR } from "../../../capacidades/controles/excepcion-de-factura-sin-cargar";
 
 /**
  * «Para revisar» (dueño 29/12/2026, acta A-94 puntos 15, 19 y 20): las excepciones que ya quedan en la auditoría, de una sucursal. SOLO LEE:
@@ -16,6 +17,7 @@ export const TIPOS_PARA_REVISAR = [
   "A_CUENTA_CORRIENTE",
   "CUENTA_MOSTRADA",
   "MEDIO_CORREGIDO",
+  "FACTURA_SIN_CARGAR",
 ] as const;
 export type TipoParaRevisar = (typeof TIPOS_PARA_REVISAR)[number];
 
@@ -111,7 +113,8 @@ export function crearLecturasParaRevisar<DB>(db: Kysely<DB>): LecturasParaRevisa
     // Las acciones van escritas literales: así puede usarlas un índice parcial.
     const filas = await sql<Fila>`
         select a.id::text as id, x.tipo, a.actor_persona_id as actor, a.creado_en as cuando, x.detalle, x.ticket, x.importe,
-               cv.tipo as comprobante_tipo, pv.numero as comprobante_punto, cv.numero as comprobante_numero,
+               coalesce(cv.tipo, fe.tipo_comprobante) as comprobante_tipo, coalesce(pv.numero, fe.punto_de_venta_numero) as comprobante_punto,
+               coalesce(cv.numero, fe.numero) as comprobante_numero,
                v.numero, case when v.revisada then v.hecha_por end as revisada_por
           from auditoria_empresa a
          cross join lateral (
@@ -153,6 +156,13 @@ export function crearLecturasParaRevisar<DB>(db: Kysely<DB>): LecturasParaRevisa
            select ${controles}::jsonb ->> (a.despues ->> 'control'), null, null, (a.despues ->> 'sucursalId')::uuid, a.despues ->> 'exceso'
             where a.accion = 'CONTROL_EXCEPCION' and a.entidad = 'comprobante_cargado_a_cuenta'
            union all
+           select 'FACTURA_SIN_CARGAR', null, null, f.sucursal_id, coalesce(f.importe_a_cuenta, f.total)::text
+             from comprobante f
+            where a.accion = 'CONTROL_EXCEPCION' and a.entidad = 'comprobante'
+              and f.empresa_id = a.empresa_id and f.id = a.entidad_id::uuid
+              and a.despues ->> 'control' = ${CONTROL_DE_FACTURA_SIN_CARGAR}
+              and not exists (select 1 from factura_cargada_a_cuenta m where m.empresa_id = f.empresa_id and m.comprobante_id = f.id)
+           union all
            select 'LIMITE_SUPERADO', null, t.numero, t.sucursal_id, a.despues ->> 'exceso'
              from ticket t
             where a.accion = 'cuenta_corriente.aprobar_exceso'
@@ -190,6 +200,9 @@ export function crearLecturasParaRevisar<DB>(db: Kysely<DB>): LecturasParaRevisa
             on cv.empresa_id = a.empresa_id
            and cv.id = case when a.entidad = 'comprobante_cargado_a_cuenta' then a.entidad_id::uuid end
           left join punto_de_venta_externo pv on pv.empresa_id = cv.empresa_id and pv.id = cv.punto_de_venta_externo_id
+          left join comprobante fe
+            on fe.empresa_id = a.empresa_id
+           and fe.id = case when a.entidad = 'comprobante' then a.entidad_id::uuid end
           left join lateral (
             select r.numero, r.revisada, r.hecha_por from revision_de_excepcion r
              where r.empresa_id = a.empresa_id and r.auditoria_id = a.id

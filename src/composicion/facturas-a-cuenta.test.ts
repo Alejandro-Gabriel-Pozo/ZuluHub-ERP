@@ -21,8 +21,11 @@ function armar(
     corte?: number | "ILIMITADO";
     facturas?: readonly string[];
     marcadas?: readonly string[];
+    previos?: readonly Readonly<{ estado: string }>[];
+    constancias?: readonly Readonly<Record<string, string>>[];
   }>,
 ) {
+  const registrar = vi.fn<(registro: unknown) => Promise<void>>(() => Promise.resolve());
   const encolar = vi.fn<(nuevo: unknown) => Promise<"ENCOLADO" | "YA_ENCOLADO">>(() =>
     Promise.resolve("ENCOLADO"),
   );
@@ -50,9 +53,11 @@ function armar(
       yaMarcadas: () =>
         Promise.resolve(new Set((opciones.marcadas ?? []).map((m) => m.toLowerCase()))),
     },
-    trabajos: { encolar },
+    trabajos: { encolar, conPrefijo: () => Promise.resolve(opciones.previos ?? []) },
+    constancias: { deLaEntidad: () => Promise.resolve(opciones.constancias ?? []) },
+    auditoria: { registrar },
   } as unknown as TxDelBarridoDeFacturas;
-  return { tx, encolar, pedir };
+  return { tx, encolar, pedir, registrar };
 }
 
 describe("corteDeFacturas", () => {
@@ -130,5 +135,33 @@ describe("barrerLasFacturasDeUnaEmpresa", () => {
     const { tx, encolar } = armar({ facturas: ids(2) });
     encolar.mockResolvedValue("YA_ENCOLADO");
     expect((await barrerLasFacturasDeUnaEmpresa(tx, contexto, EMPRESA)).encoladas).toBe(0);
+  });
+
+  it.each([
+    ["sin terminar", [{ estado: "FALLIDO" }, { estado: "PENDIENTE" }], 0, 0],
+    ["terminado bien", [{ estado: "HECHO" }], 0, 0],
+    ["fallido", [{ estado: "FALLIDO" }], 1, 1],
+  ] as const)("trabajo anterior %s", async (_caso, previos, encoladas, excepciones) => {
+    const { tx, encolar, registrar } = armar({ facturas: ids(1), previos });
+    encolar.mockImplementation((nuevo) =>
+      Promise.resolve(
+        (nuevo as { claveDeIdempotencia: string }).claveDeIdempotencia.endsWith(":2026-12-18")
+          ? "ENCOLADO"
+          : "YA_ENCOLADO",
+      ),
+    );
+    expect((await barrerLasFacturasDeUnaEmpresa(tx, contexto, EMPRESA)).encoladas).toBe(encoladas);
+    expect(registrar).toHaveBeenCalledTimes(excepciones);
+  });
+
+  it("la excepción ya asentada no se repite en el reintento de otro día", async () => {
+    const { tx, encolar, registrar } = armar({
+      facturas: ids(1),
+      previos: [{ estado: "FALLIDO" }],
+      constancias: [{ control: "cuenta_corriente.factura_sin_cargar" }],
+    });
+    encolar.mockResolvedValueOnce("YA_ENCOLADO");
+    expect((await barrerLasFacturasDeUnaEmpresa(tx, contexto, EMPRESA)).encoladas).toBe(1);
+    expect(registrar).not.toHaveBeenCalled();
   });
 });

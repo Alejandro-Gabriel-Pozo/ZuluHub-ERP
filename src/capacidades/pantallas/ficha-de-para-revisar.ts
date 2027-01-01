@@ -115,6 +115,7 @@ export const FICHA_DE_PARA_REVISAR = {
     "para_revisar.tipo.sin_identificar": de(DESCRIPTIVO, "tipo"),
     "para_revisar.tipo.limite_superado": de(DESCRIPTIVO, "tipo"),
     "para_revisar.tipo.medio_corregido": de(DEL_PADRE, "tipo"),
+    "para_revisar.tipo.factura_sin_cargar": de(DEL_PADRE, "tipo"),
     "para_revisar.marcar": de(DESCRIPTIVO, "botón de la fila"),
     "para_revisar.desmarcar": de(DESCRIPTIVO, "botón de la fila ya revisada"),
     "para_revisar.revisado_por": de(DESCRIPTIVO, "columna"),

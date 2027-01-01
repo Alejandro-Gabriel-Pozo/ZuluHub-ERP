@@ -31,6 +31,7 @@ export function textosDeParaRevisar() {
       A_CUENTA_CORRIENTE: texto({}, "ventas.anulaciones.a_cuenta_corriente"),
       CUENTA_MOSTRADA: texto({}, "ventas.anulaciones.cuenta_mostrada"),
       MEDIO_CORREGIDO: texto({}, "para_revisar.tipo.medio_corregido"),
+      FACTURA_SIN_CARGAR: texto({}, "para_revisar.tipo.factura_sin_cargar"),
     },
   } as const;
 }

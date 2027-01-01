@@ -57,6 +57,15 @@ import { listarEstadiasPendientes } from "../../src/composicion/estadias-pendien
 import { emitirDesdeSena, verSenaAFacturar } from "../../src/composicion/factura-de-sena-web";
 import { crearManejadorDeCargarFacturaACuenta } from "../../src/composicion/facturas-a-cuenta";
 import { armarConexiones, type Conexiones } from "../../src/composicion/conexiones";
+import { encolarFacturasACuenta } from "../../src/composicion/facturas-a-cuenta";
+import { TRABAJO_CARGAR_FACTURA_A_CUENTA } from "../../src/composicion/barrido-de-facturas-a-cuenta";
+import {
+  TRABAJO_APLICAR_NOTA_DE_CREDITO,
+  crearManejadorDeAplicarNotaDeCredito,
+  encolarNotasDeCredito,
+} from "../../src/composicion/notas-de-credito-a-cuenta";
+import { crearConsultasDeRevision } from "../../src/modulos/revision/publico";
+import type { EmpresaId } from "../../src/primitivas/identificadores/marca";
 import { comoEmpresa } from "./entorno";
 import { asignarPlan, crearPlanPublicado } from "./marcas-apoyo";
 import { FECHA_DE_NEGOCIO, nuevoId, valorDe } from "./ventas-apoyo";
@@ -707,6 +716,112 @@ describe.skipIf(base === null)("emitir la factura de una estadía (noches y cons
       );
       await m.dueno.query("commit");
     };
+
+    const trabajosDe = async (p: Preparada, tipo: string) =>
+      await m.filas(
+        "select clave_idempotencia as clave, estado from trabajo where empresa_id = $1 and tipo = $2 order by clave_idempotencia",
+        [p.e.empresa, tipo],
+      );
+    /** La base solo deja fallar un trabajo tomado: PENDIENTE pasa por EN_CURSO. */
+    const fallarTrabajos = async (p: Preparada) => {
+      for (const [de, a] of [
+        ["PENDIENTE", "EN_CURSO"],
+        ["EN_CURSO", "FALLIDO"],
+      ]) {
+        await m.dueno.query(
+          "update trabajo set estado = $3 where empresa_id = $1 and estado = $2",
+          [p.e.empresa, de, a],
+        );
+      }
+    };
+    const ponerCuenta = async (p: Preparada, parteId: string, estado: string) => {
+      await m.dueno.query("begin");
+      await m.dueno.query("set local session_replication_role = replica");
+      await m.dueno.query(
+        `update cuenta_del_cliente set estado = $3, motivo_de_suspension = case when $3 = 'HABILITADA' then null else 'prueba' end
+          where empresa_id = $1 and parte_id = $2`,
+        [p.e.empresa, parteId, estado],
+      );
+      await m.dueno.query("commit");
+    };
+    const barrer = (p: Preparada) =>
+      encolarFacturasACuenta(delApp(), [p.e.empresa as EmpresaId], p.alFacturar.ahora);
+    const paraRevisar = async (p: Preparada) =>
+      valorDe(
+        await crearConsultasDeRevision({
+          transacciones: m.entorno,
+          reglas: m.reglas,
+        }).paraRevisar(p.e.gerente, { sucursalId: p.e.sucursal }),
+      ).filas.filter((f) => f.tipo === "FACTURA_SIN_CARGAR");
+
+    it("la carga que quedó fallida se reintenta una vez por día y sale UNA vez en «Para revisar», solo en su empresa, hasta que se carga", async () => {
+      const { p, agencia } = await conCarga();
+      const otra = await conCarga();
+      await habilitarCuentaDe(p, agencia);
+      const factura = await emitida(p, aCuenta(p, agencia));
+      await ponerCuenta(p, agencia, "SUSPENDIDA");
+      await barrer(p);
+      expect((await cargar(p, factura)).tipo).toBe("ERROR");
+      // Mientras el trabajo sigue vivo no se reintenta ni se avisa.
+      await barrer(p);
+      expect(await trabajosDe(p, TRABAJO_CARGAR_FACTURA_A_CUENTA)).toHaveLength(1);
+      expect(await paraRevisar(p)).toEqual([]);
+      await fallarTrabajos(p);
+      await Promise.all([barrer(p), barrer(p)]);
+      await barrer(p);
+      expect(await trabajosDe(p, TRABAJO_CARGAR_FACTURA_A_CUENTA)).toHaveLength(2);
+      // El reintento de hoy también falla: no hay otro en el mismo día ni otra fila.
+      await fallarTrabajos(p);
+      await barrer(p);
+      expect(await trabajosDe(p, TRABAJO_CARGAR_FACTURA_A_CUENTA)).toHaveLength(2);
+      expect(await paraRevisar(p)).toEqual([
+        expect.objectContaining({
+          importe: "3000.00",
+          actorPersonaId: null,
+        }),
+      ]);
+      expect((await paraRevisar(p))[0]?.comprobante?.tipo).toMatch(/^FACTURA_/);
+      expect(await paraRevisar(otra.p)).toEqual([]);
+      await ponerCuenta(p, agencia, "HABILITADA");
+      await cargar(p, factura);
+      expect(await paraRevisar(p)).toEqual([]);
+      expect(await cargoYSena(agencia)).toHaveLength(1);
+    });
+
+    it("nota de crédito sobre una factura que nunca se cargó: cuando la factura entra, la nota se reintenta y la cuenta no queda debiendo", async () => {
+      const { p, agencia } = await conCarga();
+      await habilitarCuentaDe(p, agencia);
+      const factura = await emitida(p, aCuenta(p, agencia));
+      await ponerCuenta(p, agencia, "SUSPENDIDA");
+      const nota = valorDe(await acreditar(p, factura, "3000.00")).comprobanteId as string;
+      await autorizar(p, nota);
+      const barrerNotas = () =>
+        encolarNotasDeCredito(delApp(), [p.e.empresa as EmpresaId], p.alFacturar.ahora);
+      const aplicar = () =>
+        crearManejadorDeAplicarNotaDeCredito(delApp())(
+          { empresaId: p.e.empresa, datos: { comprobanteId: nota } } as unknown as Parameters<
+            ReturnType<typeof crearManejadorDeAplicarNotaDeCredito>
+          >[0],
+          p.alFacturar.ahora,
+        );
+      await barrerNotas();
+      expect(await aplicar()).toMatchObject({ error: "FACTURA_TODAVIA_NO_CARGADA" });
+      await fallarTrabajos(p);
+      // Sin la factura cargada, la nota no se reintenta.
+      await barrerNotas();
+      expect(await trabajosDe(p, TRABAJO_APLICAR_NOTA_DE_CREDITO)).toHaveLength(1);
+      await ponerCuenta(p, agencia, "HABILITADA");
+      expect(await cargar(p, factura)).toMatchObject({ tipo: "HECHO", nota: "CARGADA" });
+      await Promise.all([barrerNotas(), barrerNotas()]);
+      expect(await trabajosDe(p, TRABAJO_APLICAR_NOTA_DE_CREDITO)).toHaveLength(2);
+      await Promise.all([aplicar(), aplicar()]);
+      await aplicar();
+      expect(
+        await m.filas("select clase from asiento_de_saldo where parte_id = $1 order by clase", [
+          agencia,
+        ]),
+      ).toEqual([{ clase: "CARGO_DE_FACTURA_A_CUENTA" }, { clase: "NOTA_DE_CREDITO_DE_VENTA" }]);
+    });
 
     it("sin cliente o con un cliente sin cuenta no se emite: cada motivo, y nada queda escrito", async () => {
       const { p, agencia } = await conCarga();

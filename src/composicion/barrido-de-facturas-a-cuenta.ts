@@ -3,6 +3,8 @@ import type { EmpresaId } from "../primitivas/identificadores/marca";
 import { corteDeFacturas } from "./corte-de-facturas";
 import { corteDeLaCarga } from "./corte-de-la-carga";
 import type { TxDeApp } from "./conexiones";
+import { reintentarPorDia } from "./reintento-diario";
+import { CONTROL_DE_FACTURA_SIN_CARGAR } from "../capacidades/controles/excepcion-de-factura-sin-cargar";
 
 /**
  * A (dueño, 18/12/2026, «Un cargo en cuenta corriente»; DEC-CCL-021): una factura AUTORIZADA, hecha a mano o de una estadía (0276), a cuenta corriente y a un cliente del directorio con cuenta habilitada deja un cargo en su cuenta. Mismo diseño que las notas de
@@ -22,11 +24,40 @@ export const claveDelTrabajoDeFactura = (comprobante: string): string =>
 /** Lo que el barrido necesita de la transacción de una empresa. */
 export type TxDelBarridoDeFacturas = Pick<
   TxDeApp,
-  "lecturasDeFacturasParaCargar" | "facturasCargadas" | "trabajos" | "derechos"
+  | "lecturasDeFacturasParaCargar"
+  | "facturasCargadas"
+  | "trabajos"
+  | "derechos"
+  | "constancias"
+  | "auditoria"
 >;
 
 /** El resultado del barrido de una empresa: lo encolado y, aparte y sin datos personales, lo que hoy no se puede cargar. */
 export type ResultadoDelBarridoDeFacturas = Readonly<{ encoladas: number; apagada: boolean }>;
+
+/** Deja UNA excepción por factura para «Para revisar». Dos barridos a la vez no la duplican: solo llega quien encoló el reintento. */
+async function asentarSinCargar(
+  tx: TxDelBarridoDeFacturas,
+  empresa: EmpresaId,
+  comprobante: string,
+): Promise<void> {
+  const previas = await tx.constancias.deLaEntidad(
+    empresa,
+    "CONTROL_EXCEPCION",
+    "comprobante",
+    comprobante,
+    new Date(0),
+  );
+  if (previas.some((d) => d["control"] === CONTROL_DE_FACTURA_SIN_CARGAR)) return;
+  await tx.auditoria.registrar({
+    empresaId: empresa,
+    actorPersonaId: null,
+    accion: "CONTROL_EXCEPCION",
+    entidad: "comprobante",
+    entidadId: comprobante,
+    despues: { control: CONTROL_DE_FACTURA_SIN_CARGAR },
+  });
+}
 
 /** El barrido de UNA empresa (ver arriba). Con la perilla apagada o sin corte no marca ni encola nada. */
 export async function barrerLasFacturasDeUnaEmpresa(
@@ -57,13 +88,17 @@ export async function barrerLasFacturasDeUnaEmpresa(
     for (const factura of facturas) {
       if (nuevas >= FACTURAS_POR_EMPRESA_Y_PASADA) break;
       if (marcadas.has(factura.id.toLowerCase())) continue;
-      const encolado = await tx.trabajos.encolar({
+      const trabajo = {
         empresaId: empresa,
         tipo: TRABAJO_CARGAR_FACTURA_A_CUENTA,
         datos: { comprobanteId: factura.id },
         claveDeIdempotencia: claveDelTrabajoDeFactura(factura.id),
-      });
-      if (encolado === "ENCOLADO") nuevas += 1;
+      };
+      if ((await tx.trabajos.encolar(trabajo)) === "ENCOLADO") nuevas += 1;
+      else if (await reintentarPorDia(tx.trabajos, contexto.ahora, trabajo)) {
+        nuevas += 1;
+        await asentarSinCargar(tx, empresa, factura.id);
+      }
     }
     cursor = facturas[facturas.length - 1]?.cursor ?? null;
     if (facturas.length < FACTURAS_POR_PAGINA) break;

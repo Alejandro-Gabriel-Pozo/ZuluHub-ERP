@@ -4560,6 +4560,19 @@
       "decision": "DEC-AUD-016"
     }
   },
+  "para_revisar.tipo.factura_sin_cargar": {
+    "porDefecto": "Factura a cuenta sin cargar",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/para-revisar/textos-de-para-revisar.ts",
+        "nombre": "textosDeParaRevisar"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CCL-063"
+    }
+  },
   "para_revisar.vacio": {
     "porDefecto": "No hay nada para revisar.",
     "usos": [

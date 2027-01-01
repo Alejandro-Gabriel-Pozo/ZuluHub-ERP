@@ -12,6 +12,7 @@ import type { ManejadorDeTrabajo } from "../puertos/cola-de-trabajos";
 import type { Conexiones, TxDeApp } from "./conexiones";
 import { contextoDeTrabajoDeUnaPersona } from "./contextos";
 import { marcaDeLaEmpresaEnTx } from "./marca-de-la-empresa";
+import { reintentarPorDia } from "./reintento-diario";
 import { rutaDeLaNotaSobreFactura } from "./ruta-de-nota-sobre-factura";
 import { tipoDeFalla } from "./tipo-de-falla";
 
@@ -42,8 +43,21 @@ export const PAGINAS_MAXIMAS_POR_PASADA = 20;
 /** Lo que el barrido necesita de la transacción de una empresa. */
 export type TxDelBarridoDeNotas = Pick<
   TxDeApp,
-  "lecturasDeNotasDeCredito" | "notasAplicadas" | "trabajos"
+  "lecturasDeNotasDeCredito" | "notasAplicadas" | "trabajos" | "facturasCargadas"
 >;
+
+/**
+ * La nota que esperó a que su factura llegara a la cuenta y quedó FALLIDA se vuelve a intentar cuando la factura ya está cargada: si no, la factura anulada quedaría debiéndose.
+ */
+async function suFacturaYaSeCargo(
+  tx: TxDelBarridoDeNotas,
+  empresa: EmpresaId,
+  comprobante: string,
+): Promise<boolean> {
+  const asociada = (await tx.lecturasDeNotasDeCredito.deLaNota(empresa, comprobante))?.asociadoId;
+  if (asociada === undefined || asociada === null) return false;
+  return (await tx.facturasCargadas.deLaFactura(empresa, asociada))?.resultado === "CARGADA";
+}
 
 /**
  * El barrido de UNA empresa: recorre las notas AUTORIZADAS desde el corte, de a páginas con cursor `(creado_en, id)`, y encola una por cada nota SIN marca (hasta `NOTAS_POR_EMPRESA_Y_PASADA` nuevas). Pagina en vez de
@@ -53,6 +67,7 @@ export type TxDelBarridoDeNotas = Pick<
 export async function barrerLasNotasDeUnaEmpresa(
   tx: TxDelBarridoDeNotas,
   empresa: EmpresaId,
+  ahora: Date,
 ): Promise<number> {
   let nuevas = 0;
   let cursor: string | null = null;
@@ -75,13 +90,19 @@ export async function barrerLasNotasDeUnaEmpresa(
     for (const nota of notas) {
       if (nuevas >= NOTAS_POR_EMPRESA_Y_PASADA) break;
       if (marcadas.has(nota.id.toLowerCase())) continue;
-      const encolado = await tx.trabajos.encolar({
+      const trabajo = {
         empresaId: empresa,
         tipo: TRABAJO_APLICAR_NOTA_DE_CREDITO,
         datos: { comprobanteId: nota.id },
         claveDeIdempotencia: claveDelTrabajoDeNota(nota.id),
-      });
-      if (encolado === "ENCOLADO") nuevas += 1;
+      };
+      if ((await tx.trabajos.encolar(trabajo)) === "ENCOLADO") nuevas += 1;
+      else if (
+        (await suFacturaYaSeCargo(tx, empresa, nota.id)) &&
+        (await reintentarPorDia(tx.trabajos, ahora, trabajo))
+      ) {
+        nuevas += 1;
+      }
     }
     cursor = notas[notas.length - 1]?.cursor ?? null;
     if (notas.length < NOTAS_POR_PAGINA) break;
@@ -102,7 +123,7 @@ export async function encolarNotasDeCredito(
       const r = await conexiones
         .transaccionesDeApp()
         .ejecutar({ contexto: contextoDeSistema(empresa, ahora) }, async (tx) =>
-          ok(await barrerLasNotasDeUnaEmpresa(tx, empresa)),
+          ok(await barrerLasNotasDeUnaEmpresa(tx, empresa, ahora)),
         );
       if (r.ok) encoladas += r.valor;
       else fallas.push(r.error.tipo);
