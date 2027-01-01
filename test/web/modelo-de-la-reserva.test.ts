@@ -88,6 +88,40 @@ const botonesDe = (ofertas: Partial<OfertasDeLaPantalla>, id: string) =>
     ?.botones.map((b) => b.accion);
 
 describe("armarLaReserva", () => {
+  describe("entrada anticipada y salida tarde: avisa en un solo lugar y no cambia botones", () => {
+    const conHorario = (
+      estado: "CONFIRMADA" | "EN_CASA",
+      tipo: "ENTRADA_ANTICIPADA" | "SALIDA_TARDE",
+    ) =>
+      armarLaReserva(
+        { ...DATOS, habitaciones: [habitacion({ estado, horario: { tipo, hora: "14:00" } })] },
+        TODAS,
+      ).habitaciones.tarjetas[0];
+    const avisos = (t: ReturnType<typeof conHorario>, accion: string) =>
+      t?.botones.find((b) => b.accion === accion)?.avisos ?? [];
+    const ANTICIPADA = "Entrada anticipada: la habitación se entrega a las 14:00.";
+
+    it("quien no entró lo lee al registrar la entrada; quien ya entró, en la tarjeta", () => {
+      const antes = conHorario("CONFIRMADA", "ENTRADA_ANTICIPADA");
+      expect(avisos(antes, "entrada")).toEqual([ANTICIPADA]);
+      expect(antes?.horario).toBeNull();
+      const adentro = conHorario("EN_CASA", "ENTRADA_ANTICIPADA");
+      expect(adentro?.horario).toBe(ANTICIPADA);
+      expect(avisos(adentro, "salida")).toEqual([]);
+    });
+
+    it("la salida tarde va en la ventana de la salida, con los mismos botones que sin aviso", () => {
+      const tarde = conHorario("EN_CASA", "SALIDA_TARDE");
+      expect(avisos(tarde, "salida")).toEqual(["Salida tarde: la salida era a las 14:00."]);
+      expect(tarde?.horario).toBeNull();
+      const sin = armarLaReserva(
+        { ...DATOS, habitaciones: [habitacion({ estado: "EN_CASA" })] },
+        TODAS,
+      ).habitaciones.tarjetas[0];
+      expect(tarde?.botones.map((b) => b.accion)).toEqual(sin?.botones.map((b) => b.accion));
+    });
+  });
+
   it("el aviso del documento sale junto a «Ver cuenta» solo en la habitación que lo trae y solo a quien ve cuentas (DEC-RES-118)", () => {
     const datos = {
       ...DATOS,

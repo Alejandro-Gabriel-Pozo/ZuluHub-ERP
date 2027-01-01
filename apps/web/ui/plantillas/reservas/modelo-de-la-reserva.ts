@@ -1,3 +1,4 @@
+import { conElHorario, type HorarioDeLaEstadia } from "./horario-de-la-tarjeta";
 import type { ClaveDeTexto } from "../../../../../src/capacidades/vocabulario/catalogo";
 import { avisoDelHuesped } from "./modelo-del-aviso-del-huesped";
 import { fichaDelTitular, tituloDeLaHabitacion } from "./modelo-de-la-ficha-del-titular";
@@ -73,6 +74,7 @@ export type DatosDeLaReserva = Readonly<{
     cama: string | null;
     entrada: string;
     salida: string;
+    horario?: HorarioDeLaEstadia | null | undefined;
     noches: number;
     adultos: number;
     menores: number;
@@ -250,6 +252,7 @@ function tarjetaDe(
     extras.aCuentaAlSalir?.[e.id],
     d,
   );
+  const horario = conElHorario(botones, e.estado, e.horario, d);
   const folio = extras.folios?.[e.id];
   const cuentaDelFolio = folio === undefined ? [] : lineasDeLaFicha(folio, d);
   return {
@@ -270,8 +273,9 @@ function tarjetaDe(
       e.estado === "CANCELADA" && e.motivoDeCancelacion !== null
         ? `${texto(d, "stock.accion.motivo")}: ${e.motivoDeCancelacion}`
         : null,
-    botones,
+    botones: horario.botones,
     avisoDeSalida: avisoAlRegistrarLaSalida(e, botones, d),
+    horario: horario.linea,
     titular:
       e.titular === datos.huesped.titular
         ? null

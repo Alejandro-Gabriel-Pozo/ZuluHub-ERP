@@ -1,0 +1,10 @@
+{
+  "id": "DEC-RES-200",
+  "fecha": "2027-01-01",
+  "quien": "padre",
+  "tipo": "CLIENTE",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Entrada antes de la hora y salida después se avisan y no traban; quien llega antes de su fecha se cambia con «Reprogramar».",
+  "que_cambia": "SUPUESTOS: los textos; se compara con la hora en que se registra; pasada la fecha de salida no se avisa «tarde» (es reprogramar).",
+  "donde": "Orquestador 01/01/2027."
+}
