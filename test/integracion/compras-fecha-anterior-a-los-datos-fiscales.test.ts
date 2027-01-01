@@ -1,3 +1,4 @@
+import { hoyDeNegocio } from "./reloj-de-la-corrida";
 import { randomUUID } from "node:crypto";
 import { confirmarLosDatosFiscales } from "../../src/composicion/datos-fiscales-web";
 import { readFile } from "node:fs/promises";
@@ -13,7 +14,7 @@ import {
   type MontajeDeCompras,
 } from "./compras-casos-apoyo";
 import { codigoDe } from "./concurrencia-apoyo";
-import { crearBaseAparte, cuitUnico } from "./entorno";
+import { AHORA_DE_PRUEBA, crearBaseAparte, cuitUnico } from "./entorno";
 import { crearDomicilio } from "./fiscal-apoyo";
 import { numeroUnico } from "./unicos";
 import { CARPETA_DE_MIGRACIONES } from "./marcas-apoyo";
@@ -406,24 +407,29 @@ describe.skipIf(base === null)("compras: facturas sin datos fiscales confirmados
     expect(repetida).toMatchObject({ creditoFiscal: "210.00", yaExistia: true });
     expect(await filas()).toBe(1);
     expect(await fila(m, id)).toEqual({ ...MARCADA, iva: "210.00" });
-    // En el libro el crédito entra en el mes de la confirmación y la anulación lo saca.
-    const credito = async () => {
+    // En el libro el crédito entra en el mes de la confirmación y la anulación lo saca. La confirmación la fecha la base (hoy) y la anulación, el reloj fijo de
+    // los casos de uso: cada mes se pide aparte, así la prueba no depende de en qué año se corra (el libro no admite más de 12 meses de una vez).
+    const credito = async (mes: string) => {
       const libro = valorDe(
         await c.consultas.libroIvaCompras(m.e.gerente, {
-          desde: "2026-01-01",
-          hasta: "2026-12-31",
+          desde: `${mes}-01`,
+          hasta: `${mes}-01`,
         }),
       );
       return [libro.filas.map((f) => f.tipoDeFila).sort(), libro.totales.creditoFiscalComputable];
     };
-    expect(await credito()).toEqual([["COMPROBANTE", "CONFIRMACION"], "210.00"]);
+    const mesDelReloj = AHORA_DE_PRUEBA.toISOString().slice(0, 7);
+    const mesDeHoy = hoyDeNegocio().slice(0, 7);
+    expect(await credito(mesDelReloj)).toEqual([["COMPROBANTE"], "0.00"]);
+    expect(await credito(mesDeHoy)).toEqual([["CONFIRMACION"], "210.00"]);
     valorDe(
       await c.casos.anularFactura(m.e.gerente, {
         comprobanteId: id,
         motivo: "cargada dos veces",
       }),
     );
-    expect(await credito()).toEqual([["ANULACION", "COMPROBANTE", "CONFIRMACION"], "0.00"]);
+    expect(await credito(mesDelReloj)).toEqual([["ANULACION", "COMPROBANTE"], "-210.00"]);
+    expect(await credito(mesDeHoy)).toEqual([["CONFIRMACION"], "210.00"]);
     expect((await c.auditoria(m.e.empresa, "COMPRA_CORREGIDA")).at(-1)).toMatchObject({
       entidad_id: id,
       despues: { tipo: "DATOS_FISCALES_CONFIRMADOS", creditoFiscal: "210.00" },
