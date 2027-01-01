@@ -9,6 +9,8 @@ import {
 import type { FechaCivil } from "../primitivas/tiempo/fecha-civil";
 import { aRespuestaDeExcepcion } from "./a-respuesta";
 import type { BloqueoAlEntrarDeLaReserva } from "./bloqueo-al-entrar";
+import type { AvisoDeHorario } from "../modulos/reservas/publico";
+import { yaSeAlojoElTitular } from "./huesped-recurrente-de-la-reserva";
 import { parte } from "./calendario-web";
 import {
   leerElPedidoDeCancelarUnaEstadia,
@@ -78,6 +80,7 @@ export type HabitacionDeLaReserva = Readonly<{
   /** Cancelada o no presentada con seña retenida o dejada a favor: se entra a la cuenta para anularlo. */
   senaResuelta: boolean;
   bloqueosAlEntrar: readonly BloqueoAlEntrarDeLaReserva[];
+  horario: AvisoDeHorario | null;
   /** Modificar la habitación (DEC-RES-049): la versión que se ve (viaja ligada con cada cambio), el titular y su contacto de ESTA habitación, el armado y la cama elegidos y el cliente vinculado. */
   version: number;
   habitacionId: string;
@@ -135,34 +138,6 @@ export type ReservaParaLaPantalla = Readonly<{
   }>;
   habitaciones: readonly HabitacionDeLaReserva[];
 }>;
-
-/** El aviso «ya se alojó antes» con los datos del titular de la primera habitación: una ayuda, nunca bloquea ni muestra error (sin permiso o ante cualquier fallo, `false`). */
-async function yaSeAlojoElTitular(
-  d: DependenciasDeReservasWeb,
-  contexto: ContextoOperativo,
-  sucursalId: string,
-  reservaId: string,
-  titular: Readonly<{
-    documentoTipo: string | null;
-    documentoNumero: string | null;
-    telefono: string | null;
-    email: string | null;
-  }>,
-): Promise<boolean> {
-  try {
-    const hecho = await d.consultas().huespedYaSeAlojo(contexto, {
-      ...(titular.documentoTipo === null ? {} : { documentoTipo: titular.documentoTipo }),
-      ...(titular.documentoNumero === null ? {} : { documentoNumero: titular.documentoNumero }),
-      ...(titular.telefono === null ? {} : { telefono: titular.telefono }),
-      ...(titular.email === null ? {} : { email: titular.email }),
-      sucursalId,
-      excluirReservaId: reservaId,
-    });
-    return hecho.ok && hecho.valor.yaSeAlojo;
-  } catch {
-    return false;
-  }
-}
 
 const porNombre = (a: HabitacionDeLaReserva, b: HabitacionDeLaReserva): number =>
   a.habitacion.localeCompare(b.habitacion, "es", { numeric: true });
@@ -304,6 +279,7 @@ export async function verLaReserva(
             senaPendiente: e.senaPendiente,
             senaResuelta: e.senaResuelta,
             bloqueosAlEntrar: e.bloqueosAlEntrar,
+            horario: e.horario,
             precio: precios.get(e.id) ?? null,
           }))
           .sort(porNombre),

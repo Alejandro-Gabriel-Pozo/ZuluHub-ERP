@@ -95,6 +95,8 @@ const TABLAS_LEGIBLES = [
   "arrepentimiento_de_plan",
   "tope_de_consumidor_final", // 0153: la plataforma lee y agrega versiones del tope de consumidor final sin identificar (solo inserción)
   "ajuste_de_perilla",
+  "perfil_de_rubro", // 0450
+  "perfil_de_empresa", // 0450
   "modulo_de_empresa",
   "motivo_tipo", // 0290: el catálogo de listas y tipos (lo necesita el disparador que siembra «Otro»)
   "plantilla_de_rol", // 0094 (permisos configurables): la plataforma lee las plantillas, los pisos y las acciones introducidas
@@ -560,6 +562,14 @@ describe.skipIf(base === null)("plataforma: la migración 0004 contra una base r
           "arrepentimiento_de_plan.arrepentimiento_de_plan_plataforma_leer:SELECT:PERMISSIVE",
           "arrepentimiento_de_plan.arrepentimiento_de_plan_plataforma_admin_alta:INSERT:RESTRICTIVE",
           "arrepentimiento_de_plan.arrepentimiento_de_plan_plataforma_con_actor:SELECT:RESTRICTIVE",
+          "perfil_de_rubro.perfil_de_rubro_plataforma_alta:INSERT:PERMISSIVE",
+          "perfil_de_rubro.perfil_de_rubro_plataforma_leer:SELECT:PERMISSIVE",
+          "perfil_de_rubro.perfil_de_rubro_plataforma_admin_alta:INSERT:RESTRICTIVE",
+          "perfil_de_rubro.perfil_de_rubro_plataforma_con_actor:SELECT:RESTRICTIVE",
+          "perfil_de_empresa.perfil_de_empresa_plataforma_alta:INSERT:PERMISSIVE",
+          "perfil_de_empresa.perfil_de_empresa_plataforma_leer:SELECT:PERMISSIVE",
+          "perfil_de_empresa.perfil_de_empresa_plataforma_admin_alta:INSERT:RESTRICTIVE",
+          "perfil_de_empresa.perfil_de_empresa_plataforma_con_actor:SELECT:RESTRICTIVE",
           "ajuste_de_perilla.ajuste_de_perilla_plataforma_alta:INSERT:PERMISSIVE",
           "ajuste_de_perilla.ajuste_de_perilla_plataforma_leer:SELECT:PERMISSIVE",
           "ajuste_de_perilla.ajuste_de_perilla_plataforma_admin_alta:INSERT:RESTRICTIVE",

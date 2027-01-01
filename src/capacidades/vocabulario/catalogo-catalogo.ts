@@ -65,6 +65,7 @@ export const TEXTOS_DE_CATALOGO = {
   "catalogo.dato.unidad": { porDefecto: "Unidad" },
   "catalogo.dato.alicuota_de_iva": { porDefecto: "Alícuota de IVA" },
   "catalogo.dato.seccion_de_la_carta": { porDefecto: "Sección de la carta" },
+  "catalogo.dato.seccion": { porDefecto: "Sección" },
   // PR-3 de Catálogo: la casilla de la ficha. Texto aprobado por el dueño el 09/11/2026 (`productos.html`, «Textos nuevos», fila «¿Qué es? · Todos · Se controla el stock · …»).
   "catalogo.dato.se_controla_el_stock": {
     porDefecto: "Se controla el stock",

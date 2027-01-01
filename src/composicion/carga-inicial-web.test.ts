@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { ContextoOperativo } from "../contexto/contexto";
+import { CONTROL_DE_LOTE_VENCIDO } from "../modulos/stock/publico";
 import { err, ok } from "../primitivas/resultado/resultado";
 import {
   entradaDeCargaInicial,
@@ -41,7 +42,14 @@ const base = (cambios: Record<string, unknown> = {}) => ({
   ...cambios,
 });
 
-const montar = (r: { entrada?: () => unknown; depositos?: unknown[] } = {}) => {
+const montar = (
+  r: {
+    entrada?: () => unknown;
+    depositos?: unknown[];
+    fallaDepositos?: () => unknown;
+    fallaArticulos?: () => unknown;
+  } = {},
+) => {
   const llamadas: { que: string; entrada: unknown }[] = [];
   const registrados: string[] = [];
   const d = {
@@ -54,8 +62,10 @@ const montar = (r: { entrada?: () => unknown; depositos?: unknown[] } = {}) => {
       },
     }),
     consultas: () => ({
-      listarDepositos: () =>
-        Promise.resolve(
+      listarDepositos: (_c: unknown, entrada: unknown) => {
+        llamadas.push({ que: "depositos", entrada });
+        if (r.fallaDepositos !== undefined) return Promise.resolve(r.fallaDepositos());
+        return Promise.resolve(
           ok(
             r.depositos ?? [
               { id: D1, nombre: "Salón", uso: "NORMAL", activo: true },
@@ -63,9 +73,13 @@ const montar = (r: { entrada?: () => unknown; depositos?: unknown[] } = {}) => {
               { id: "inactivo", nombre: "Viejo", uso: "NORMAL", activo: false },
             ],
           ),
-        ),
+        );
+      },
       articulosControlados: () =>
-        Promise.resolve(ok([articulo(A1, "p1", "KILOGRAMO"), articulo(A2, "p2", "UNIDAD")])),
+        Promise.resolve(
+          r.fallaArticulos?.() ??
+            ok([articulo(A1, "p1", "KILOGRAMO"), articulo(A2, "p2", "UNIDAD")]),
+        ),
     }),
     respuesta: { registrar: (detalle: string) => registrados.push(detalle) },
   } as unknown as DependenciasDeCargaInicialWeb;
@@ -185,7 +199,7 @@ describe("registrarLaCargaInicial", () => {
       }),
     );
     expect(codigoDe(r)).toBe(GENERICO);
-    expect(llamadas).toEqual([]);
+    expect(llamadas.filter((x) => x.que !== "depositos")).toEqual([]);
   });
 
   it("sin confirmar pide al caso de uso SIN confirmación; el aviso del caso de uso sale como STOCK_YA_HAY_EXISTENCIA y no se esconde", async () => {
@@ -193,7 +207,9 @@ describe("registrarLaCargaInicial", () => {
     expect(codigoDe(await registrarLaCargaInicial(d, contexto, SUC, base()))).toBe(
       "STOCK_YA_HAY_EXISTENCIA",
     );
-    expect(llamadas.map((x) => x.entrada)).toMatchObject([{ confirmaExistenciaPrevia: false }]);
+    expect(llamadas.filter((x) => x.que === "entrada").map((x) => x.entrada)).toMatchObject([
+      { confirmaExistenciaPrevia: false },
+    ]);
   });
 
   it("confirmar reenvía con la MISMA clave y la confirmación; solo «1» confirma", async () => {
@@ -201,10 +217,10 @@ describe("registrarLaCargaInicial", () => {
     expect((await registrarLaCargaInicial(d, contexto, SUC, base({ confirmar: "1" }))).ok).toBe(
       true,
     );
-    expect(llamadas[0]?.entrada).toMatchObject({ clave: CLAVE, confirmaExistenciaPrevia: true });
+    expect(llamadas[1]?.entrada).toMatchObject({ clave: CLAVE, confirmaExistenciaPrevia: true });
     const vacio = montar();
     await registrarLaCargaInicial(vacio.d, contexto, SUC, base({ confirmar: "" }));
-    expect(vacio.llamadas[0]?.entrada).toMatchObject({ confirmaExistenciaPrevia: false });
+    expect(vacio.llamadas[1]?.entrada).toMatchObject({ confirmaExistenciaPrevia: false });
   });
 
   it("un rechazo del caso de uso (permiso, renglón repetido…) no se esconde y una excepción sale sin detalle", async () => {
@@ -278,5 +294,47 @@ describe("registrarLaCargaInicial con lotes (STK-E2b)", () => {
     const { d } = montar();
     const r = await opcionesParaLaCargaInicial(d, contexto, SUC);
     expect(r.ok && r.dato.articulos.map((a) => a.controlDeLote)).toEqual([null, null]);
+  });
+});
+
+describe("carga inicial: la sucursal, los rechazos de lectura y el lote vencido", () => {
+  const entradas = (llamadas: { que: string; entrada: unknown }[]) =>
+    llamadas.filter((x) => x.que === "entrada").map((x) => x.entrada as object);
+
+  it("los depósitos se piden de la sucursal elegida, en las opciones y al registrar", async () => {
+    const { d, llamadas } = montar();
+    await opcionesParaLaCargaInicial(d, contexto, SUC);
+    await registrarLaCargaInicial(d, contexto, SUC, base());
+    expect(llamadas.filter((x) => x.que === "depositos").map((x) => x.entrada)).toStrictEqual([
+      { sucursalId: SUC },
+      { sucursalId: SUC },
+    ]);
+  });
+
+  it.each(["fallaDepositos", "fallaArticulos"] as const)(
+    "sin permiso al leer (%s) sale ese motivo, en las opciones y al registrar, sin escribir",
+    async (que) => {
+      const { d, llamadas } = montar({ [que]: () => err("SIN_PERMISO") });
+      expect(codigoDe(await opcionesParaLaCargaInicial(d, contexto, SUC))).toBe("SIN_PERMISO");
+      expect(codigoDe(await registrarLaCargaInicial(d, contexto, SUC, base()))).toBe("SIN_PERMISO");
+      expect(entradas(llamadas)).toStrictEqual([]);
+    },
+  );
+
+  it("«Cargar igual» del lote vencido manda la confirmación del control; vacío o ausente no manda ninguna; otro valor es inválido", async () => {
+    const con = montar();
+    await registrarLaCargaInicial(con.d, contexto, SUC, base({ confirmarVencido: "1" }));
+    expect(entradas(con.llamadas)[0]).toMatchObject({
+      confirmaciones: [CONTROL_DE_LOTE_VENCIDO],
+      confirmaExistenciaPrevia: false,
+    });
+    for (const cambios of [{}, { confirmarVencido: "" }]) {
+      const sin = montar();
+      expect((await registrarLaCargaInicial(sin.d, contexto, SUC, base(cambios))).ok).toBe(true);
+      expect(Object.keys(entradas(sin.llamadas)[0]!)).not.toContain("confirmaciones");
+    }
+    for (const confirmarVencido of ["0", "true", 1]) {
+      expect(entradaDeCargaInicial(base({ confirmarVencido })).ok).toBe(false);
+    }
   });
 });

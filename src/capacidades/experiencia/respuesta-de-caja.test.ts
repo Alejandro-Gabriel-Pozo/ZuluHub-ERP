@@ -79,3 +79,12 @@ describe("códigos públicos de la configuración de caja", () => {
     },
   );
 });
+
+describe("los parámetros que exige cada texto de caja", () => {
+  it("son exactamente estos: uno de más o de menos cambia qué se muestra", () => {
+    expect(PARAMETROS_DE_CAJA).toStrictEqual({
+      CAJA_DEVOLUCION_SUPERA_EL_TOPE: ["importe", "cobrado", "devuelto", "afavor"],
+      CAJA_EFECTIVO_NEGATIVO_AVISA: ["saldo"],
+    });
+  });
+});

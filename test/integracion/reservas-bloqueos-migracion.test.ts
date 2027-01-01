@@ -7,6 +7,7 @@ import { aplicarMigraciones } from "../../src/adaptadores/postgres/migraciones";
 import { crearBaseAparte } from "./entorno";
 import { acepta, conAppDe, crearMundo, type Mundo } from "./fiscal-apoyo";
 import { CARPETA_DE_MIGRACIONES } from "./marcas-apoyo";
+import { revertirPosteriores } from "./reaplicar-migraciones";
 import { aplicarLosRenglones, revertirLosRenglones } from "./reservas-renglones-apoyo";
 import { esperarBloqueo, type Intento, type SesionDePrueba } from "./sesiones";
 import { nombreUnico } from "./unicos";
@@ -719,6 +720,9 @@ describe.skipIf(base === null)("migración 0367: bloqueo con hora y sin fin", ()
         )
       ).rows;
     const antes = await filas();
+    const conTodas = await esquema();
+    // El migrador no aplica un número menor que el último aplicado: las posteriores a 0367 se revierten antes y vuelven a aplicarse juntas.
+    const posteriores = await revertirPosteriores(dueno, CARPETA_DE_MIGRACIONES, NOMBRE_0367);
     const conLaMigracion = await esquema();
     const reversion = await archivo("reversiones/0367_revertir_bloqueo_con_hora_y_sin_fin.sql");
 
@@ -746,12 +750,9 @@ describe.skipIf(base === null)("migración 0367: bloqueo con hora y sin fin", ()
     expect(await filas()).toEqual(antes);
     await expect(dueno.query(reversion)).rejects.toThrow(/0367 no está aplicada/);
 
-    // Las migraciones posteriores se revierten antes de reaplicar: el migrador no acepta aplicar una con número menor.
-    await dueno.query(await archivo("reversiones/0441_revertir_cuotas_de_abono.sql"));
-    await dueno.query(await archivo("reversiones/0440_revertir_abonos.sql"));
     const { aplicadas } = await aplicarMigraciones(propia.base.dueno, CARPETA_DE_MIGRACIONES);
-    expect(aplicadas).toEqual([NOMBRE_0367, "0440_abonos.sql", "0441_cuotas_de_abono.sql"]);
-    expect(await esquema()).toEqual(conLaMigracion);
+    expect(aplicadas).toEqual([NOMBRE_0367, ...posteriores]);
+    expect(await esquema()).toEqual(conTodas);
     expect(await filas()).toEqual(antes);
   });
 

@@ -12,6 +12,7 @@ import {
   type LecturasDeFacturasParaCargar,
   type LecturasDeNotasDeCredito,
 } from "../modulos/fiscal/publico";
+import { crearRepositoriosDeVentaSinEmision } from "../modulos/venta_sin_emision/publico";
 import type { EmpresaId } from "../primitivas/identificadores/marca";
 import { armarFacturacionDeLaCobranza } from "./facturacion-de-la-cobranza";
 
@@ -28,6 +29,11 @@ export type PiezasDeNotasEnTx = Readonly<{
   lecturasDeNotasDeCredito: LecturasDeNotasDeCredito;
   /** A (0209): las facturas emitidas a mano para cargarlas a la cuenta del cliente (solo `select`). */
   lecturasDeFacturasParaCargar: LecturasDeFacturasParaCargar;
+  /** Si la venta de un ticket ya figura en una factura cargada a mano (un cobro suyo vinculado). */
+  cobrosEnFacturaCargada: Pick<
+    ReturnType<typeof crearRepositoriosDeVentaSinEmision>["vinculosDeCobros"],
+    "tieneCobroVinculado"
+  >;
 }>;
 
 export function armarPiezasDeNotasEnTx(
@@ -38,5 +44,6 @@ export function armarPiezasDeNotasEnTx(
     facturacionDeLaCobranza: armarFacturacionDeLaCobranza(db),
     lecturasDeNotasDeCredito: crearLecturasDeNotasDeCredito(db.withTables<FiscalDb>()),
     lecturasDeFacturasParaCargar: crearLecturasDeFacturasParaCargar(db.withTables<FiscalDb>()),
+    cobrosEnFacturaCargada: crearRepositoriosDeVentaSinEmision(db).vinculosDeCobros,
   };
 }

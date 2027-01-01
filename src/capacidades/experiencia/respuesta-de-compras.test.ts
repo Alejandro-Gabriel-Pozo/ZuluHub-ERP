@@ -147,3 +147,13 @@ describe("códigos públicos de compras", () => {
     );
   });
 });
+
+describe("los parámetros que exige cada texto de compras", () => {
+  it("son exactamente estos: uno de más o de menos cambia qué se muestra", () => {
+    expect(PARAMETROS_DE_COMPRAS).toStrictEqual({
+      COMPRAS_FECHA_ANTERIOR_A_LOS_DATOS_FISCALES: ["fecha"],
+      COMPRAS_DIFERENCIA_SIN_CONFIRMAR: ["importe"],
+      COMPRAS_OTRO_PAGO_REGISTRADO: ["importe"],
+    });
+  });
+});

@@ -166,7 +166,10 @@ const responde = (r: Respuesta<unknown>) => {
 const puede = (acciones: string[]) => {
   mundo.permisos = {
     ok: true,
-    valor: { acciones, modulos: { activos: ["catalogo"], enSoloLectura: [] } },
+    valor: {
+      acciones,
+      modulos: { activos: ["catalogo", "comandas", "vidriera"], enSoloLectura: [] },
+    },
   };
 };
 
@@ -187,7 +190,10 @@ describe("la página de la ficha de datos de un producto", () => {
     const conVidriera = (acciones: string[]) => {
       mundo.permisos = {
         ok: true,
-        valor: { acciones, modulos: { activos: ["catalogo", "vidriera"], enSoloLectura: [] } },
+        valor: {
+          acciones,
+          modulos: { activos: ["catalogo", "comandas", "vidriera"], enSoloLectura: [] },
+        },
       };
     };
     /** El texto de un marcado sin sus etiquetas: se recorre carácter por carácter (nada se «limpia» con una expresión regular). */
@@ -769,7 +775,7 @@ describe("«Cómo se vende» (solo fracciones) en la página de la ficha", () =>
       ok: true,
       valor: {
         acciones: ["productos.ver", "productos.editar"],
-        modulos: { activos: ["catalogo"], enSoloLectura: [] },
+        modulos: { activos: ["catalogo", "comandas", "vidriera"], enSoloLectura: [] },
         funcionesEncendidas: funciones,
       },
     };
@@ -820,7 +826,7 @@ describe("«Cómo se vende» (solo fracciones) en la página de la ficha", () =>
       ok: true,
       valor: {
         acciones: ["productos.ver"],
-        modulos: { activos: ["catalogo"], enSoloLectura: [] },
+        modulos: { activos: ["catalogo", "comandas", "vidriera"], enSoloLectura: [] },
         funcionesEncendidas: ["venta_por_fracciones_y_peso"],
       },
     };
