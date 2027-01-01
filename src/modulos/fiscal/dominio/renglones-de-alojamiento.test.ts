@@ -523,7 +523,7 @@ describe("renglones del alojamiento: nombres con espacios de más y datos que no
   });
 
   it("un importe en otra moneda no se factura", () => {
-    const enDolares = { ...pesos("100.00"), moneda: "USD" } as unknown as Importe;
+    const enDolares = Object.assign({}, pesos("100.00"), { moneda: "USD" });
     expect(codigo([noche(0, { importe: enDolares })])).toStrictEqual({
       codigo: "IMPORTE_INVALIDO",
     });

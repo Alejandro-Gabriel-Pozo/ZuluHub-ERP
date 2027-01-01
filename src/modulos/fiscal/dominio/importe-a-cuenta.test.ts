@@ -65,7 +65,7 @@ describe("cuánto de una factura va a la cuenta", () => {
     expect(guardar({ importe: pesos("-0.01") })).toStrictEqual(INVALIDO);
     expect(guardar({ importe: pesos("1000.01") })).toStrictEqual(INVALIDO);
     expect(
-      guardar({ importe: { ...pesos("400.00"), moneda: "USD" } as unknown as Importe }),
+      guardar({ importe: Object.assign({}, pesos("400.00"), { moneda: "USD" }) }),
     ).toStrictEqual(INVALIDO);
   });
 
