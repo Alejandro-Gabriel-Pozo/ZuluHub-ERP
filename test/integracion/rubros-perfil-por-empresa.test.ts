@@ -5,7 +5,7 @@ import type { EmpresaId } from "../../src/primitivas/identificadores/marca";
 import {
   LARGO_MAXIMO_DEL_NOMBRE_DE_PERFIL,
   nombreDePerfilDesdeTexto,
-} from "../../src/primitivas/texto/nombre-de-perfil";
+} from "../../src/modulos/planes/dominio/nombre-de-perfil";
 import {
   comoEmpresa,
   comoPlataforma,

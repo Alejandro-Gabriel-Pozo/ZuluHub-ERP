@@ -1,4 +1,4 @@
-import { err, ok, type Resultado } from "../resultado/resultado";
+import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 
 /**
  * FICHA DEL DATO: NOMBRE DE UN PERFIL DE RUBRO («Barbería», «Bar & Café»; 0450). Lo carga solo la plataforma. De 1 a 60
