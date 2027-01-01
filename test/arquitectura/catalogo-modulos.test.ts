@@ -56,6 +56,7 @@ import {
   DECLARACIONES_DE_CONSULTAS_DE_PRESUPUESTOS,
   DECLARACIONES_DE_PRESUPUESTOS,
 } from "../../src/modulos/presupuestos/publico";
+import { DECLARACIONES_DE_ABONOS } from "../../src/modulos/abonos/publico";
 import {
   DECLARACIONES_DE_CONSULTAS_DE_TARIFAS,
   DECLARACIONES_DE_TARIFAS,
@@ -421,6 +422,7 @@ describe("P6: el catálogo REAL cumple los cruces", () => {
       DECLARACIONES_DE_COBRO_DE_RESERVAS,
       DECLARACIONES_DE_CONSULTAS_DE_RESERVAS,
     ),
+    "modulos/abonos": accionesDe(DECLARACIONES_DE_ABONOS),
     "modulos/presupuestos": accionesDe(
       DECLARACIONES_DE_PRESUPUESTOS,
       DECLARACIONES_DE_CONSULTAS_DE_PRESUPUESTOS,
