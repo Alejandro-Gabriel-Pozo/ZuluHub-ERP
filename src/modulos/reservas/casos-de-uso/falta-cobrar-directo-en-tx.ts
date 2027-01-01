@@ -1,9 +1,5 @@
 import type { ContextoOperativo } from "../../../contexto/contexto";
-import { importeATexto } from "../../../primitivas/dinero/importe";
-import { ARS } from "../../../primitivas/dinero/moneda";
-import { corteDeLaCarga, facturaSumaDeuda } from "../../cuenta_corriente/publico";
-import { facturacionDeComprobantes } from "../../fiscal/publico";
-import { faltaCobrarDirecto, type FacturaPasadaACuenta } from "../dominio/falta-cobrar-directo";
+import { faltaCobrarDirecto } from "../dominio/falta-cobrar-directo";
 import { todosLosCobrosDeLaEstadiaEnTx } from "../consultas/cobros-en-tx";
 import type { Cuenta } from "../persistencia/repositorio-de-cuenta";
 import type { Estadia } from "../persistencia/repositorio-de-estadias";
@@ -23,43 +19,10 @@ export async function faltaCobrarDirectoEnTx(
 ): Promise<Readonly<{ saldo: string; directo: string }>> {
   const saldo = await saldoDeLaEstadiaEnTx(tx, contexto, estadia, cuenta);
   if (saldo === "0.00" || saldo.startsWith("-")) return { saldo, directo: "0.00" };
-  const facturas: FacturaPasadaACuenta[] = [];
-  const corte = corteDeLaCarga(await tx.derechos.deLaEmpresa(contexto));
-  for (const id of await tx.facturacionDeEstadia.comprobantesVigentes(
-    contexto.empresaId,
-    estadia.id,
-  )) {
-    const factura = await tx.lecturasDeFacturasParaCargar.deLaFactura(contexto.empresaId, id);
-    if (factura === null || factura.aCuenta === null) continue;
-    // Solo descuenta lo que suma deuda en una cuenta: si no, no lo debería nadie.
-    const marca = await tx.facturasCargadas.deLaFactura(contexto.empresaId, id);
-    const ficha =
-      factura.clienteId === null
-        ? null
-        : await tx.cuentasDeClientes.obtenerPorParte(contexto.empresaId, factura.clienteId);
-    const suma = facturaSumaDeuda({
-      marca: marca?.resultado ?? null,
-      clienteId: factura.clienteId,
-      aCuenta: true,
-      creadoEn: factura.creadoEn,
-      corte,
-      cuentaHabilitada: ficha?.estado === "HABILITADA",
-    });
-    if (!suma) continue;
-    const { acreditadoFirme } = await facturacionDeComprobantes(
-      tx.lecturas,
-      contexto.empresaId,
-      [id],
-      ARS,
-    );
-    facturas.push({
-      clienteId: factura.clienteId,
-      creadoEn: factura.creadoEn,
-      aCuenta: importeATexto(factura.aCuenta),
-      aCuentaEsElTotal: factura.aCuentaEsElTotal,
-      acreditado: importeATexto(acreditadoFirme),
-    });
-  }
+  const facturas = await tx.facturasEnCuenta.queSumanDeuda(
+    contexto,
+    await tx.facturacionDeEstadia.comprobantesVigentes(contexto.empresaId, estadia.id),
+  );
   if (facturas.length === 0) return { saldo, directo: saldo };
   const cobros = await todosLosCobrosDeLaEstadiaEnTx(tx, contexto, {
     estadiaId: estadia.id,

@@ -1,11 +1,5 @@
 import { crearRepositoriosDeClientes } from "../../src/modulos/clientes/publico";
-import {
-  crearRepositorioDeCuentasDeClientes,
-  crearRepositorioDeFacturasCargadas,
-  type CuentaDelClienteDb,
-} from "../../src/modulos/cuenta_corriente/publico";
-import { armarDerechosEnTx } from "../../src/composicion/tx-de-caja";
-import { crearLecturasDeFacturasParaCargar } from "../../src/modulos/fiscal/publico";
+import { armarFacturasEnCuentaEnTx } from "../../src/composicion/facturas-en-cuenta";
 import { crearRepositoriosDeReservas } from "../../src/modulos/reservas/publico";
 import { crearRepositoriosDeTarifas } from "../../src/modulos/tarifas/publico";
 import { crearRepositorioDeProductos, type CatalogoDb } from "../../src/modulos/catalogo/publico";
@@ -160,11 +154,7 @@ const conReservas = (tx: TxDePrueba): TxDePrueba =>
     ...crearRepositoriosDeReservas(tx.db),
     ...crearRepositoriosDeTarifas(tx.db),
     tiposPorSucursal: crearRepositoriosDeReservas(tx.db).tiposDeHabitacion,
-    facturasCargadas: crearRepositorioDeFacturasCargadas(tx.db.withTables<CuentaDelClienteDb>()),
-    cuentasDeClientes: crearRepositorioDeCuentasDeClientes(tx.db.withTables<CuentaDelClienteDb>()),
-    derechos: armarDerechosEnTx(tx.db),
-    lecturas: crearLecturasDeComprobantes(tx.db.withTables<FiscalDb>()),
-    lecturasDeFacturasParaCargar: crearLecturasDeFacturasParaCargar(tx.db.withTables<FiscalDb>()),
+    facturasEnCuenta: armarFacturasEnCuentaEnTx(tx.db),
     productos: crearRepositorioDeProductos(tx.db.withTables<CatalogoDb>()),
   }) as TxDePrueba;
 
