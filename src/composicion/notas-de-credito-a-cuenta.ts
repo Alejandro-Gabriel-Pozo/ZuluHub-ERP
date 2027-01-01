@@ -4,6 +4,7 @@ import {
 } from "../modulos/cuenta_corriente/publico";
 import type { ContextoOperativo } from "../contexto/contexto";
 import { devueltoDeLaCobranza } from "../modulos/caja/publico";
+import { documentosQueCuentan } from "../modulos/ventas/publico";
 import { contextoDeSistema, facturacionDeComprobantes } from "../modulos/fiscal/publico";
 import { importeCero } from "../primitivas/dinero/importe";
 import { ARS } from "../primitivas/dinero/moneda";
@@ -232,17 +233,22 @@ export function crearManejadorDeAplicarNotaDeCredito(conexiones: Conexiones): Ma
         }
         let acreditadoFirme = importeCero(ARS);
         let devueltoEnCaja = importeCero(ARS);
+        let facturaReemplazada = false;
         let vinculo: Readonly<{ cobranzaId: string; devolucionIds: readonly string[] }> | null =
           null;
         if (documento !== null) {
           // 1) El ticket primero (el orden de bloqueo de devolver); recién después se lee lo acreditado y lo devuelto.
           await tx.documentos.bloquearTicket(empresaDelTrabajo, documento.ticketId);
           const documentos = await tx.documentos.delTicket(empresaDelTrabajo, documento.ticketId);
+          // Ya se facturó de nuevo el ticket: esta nota solo corrige su factura, no la deuda de la nueva.
+          facturaReemplazada = documentos.some(
+            (d) => d.comprobanteId === actual.asociadoId && !d.vigente,
+          );
           acreditadoFirme = (
             await facturacionDeComprobantes(
               tx.lecturas,
               empresaDelTrabajo,
-              documentos.map((d) => d.comprobanteId),
+              documentosQueCuentan(documentos).map((d) => d.comprobanteId),
               ARS,
             )
           ).acreditadoFirme;
@@ -257,6 +263,7 @@ export function crearManejadorDeAplicarNotaDeCredito(conexiones: Conexiones): Ma
           comprobanteId: comprobante,
           ticketId: documento === null ? null : documento.ticketId,
           facturaId,
+          facturaReemplazada,
           nota: actual.total,
           acreditadoFirme,
           devueltoEnCaja,

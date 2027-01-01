@@ -83,7 +83,7 @@ async function asentarSinCargar(
  * El barrido de UNA empresa (ver arriba). Con la perilla apagada o sin corte no marca ni encola nada.
  * Una factura sin marca cuyos trabajos quedaron TODOS fallidos se vuelve a encolar una vez por día (SUPUESTO (DEC-CCL-063): cualquier causa; el primero puede ser el mismo día de la falla). La carga vuelve a pasar por todos sus controles.
  * Nuevas y reintentos tienen tope aparte, para que lo que sigue sin poder cargarse no demore a las facturas nuevas.
- * Previene: habilitar la cuenta o devolver el permiso después de agotados los intentos y que la factura no se cargue nunca. Chequeo: `test/integracion/cuenta-corriente-reintento-diario.test.ts`.
+ * Previene: habilitar la cuenta o devolver el permiso después de agotados los intentos y que la factura no se cargue nunca. Chequeo: `test/integracion/cuenta-corriente-reintento-diario-casos.ts`.
  */
 export async function barrerLasFacturasDeUnaEmpresa(
   tx: TxDelBarridoDeFacturas,

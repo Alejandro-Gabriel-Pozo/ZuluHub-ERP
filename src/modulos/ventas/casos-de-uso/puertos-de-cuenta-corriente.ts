@@ -66,6 +66,14 @@ export interface CuentaCorrienteDeVentas<Tx> {
     contexto: ContextoOperativo,
     entrada: Readonly<{ ticketId: string }>,
   ): Promise<Readonly<{ asignadoPorNotas: Importe; cargo: Importe }>>;
+  /** La ficha del cliente `FOR UPDATE`, ANTES de tomar su cargo (el orden de cobrar a cuenta: ficha y después libro). */
+  tomarCuentaEnTx(tx: Tx, contexto: ContextoOperativo, clienteId: string): Promise<void>;
+  /** Al facturar de nuevo: lo que las notas de crédito habían bajado de la cuenta se vuelve a deber. Con el ticket y la ficha ya tomados. */
+  reabrirDeudaEnTx(
+    tx: Tx,
+    contexto: ContextoOperativo,
+    entrada: Readonly<{ ticketId: string }>,
+  ): Promise<Resultado<void, ErrorDelCargoACuenta>>;
   /** El espejo del cargo al anular el ticket, en la misma transacción. */
   anularEnTx(
     tx: Tx,

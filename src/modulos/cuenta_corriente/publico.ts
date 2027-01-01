@@ -91,6 +91,10 @@ export {
 } from "./casos-de-uso/cargar-venta";
 export { notasEnLaCuentaDelTicketEnTx } from "./casos-de-uso/notas-en-la-cuenta-del-ticket";
 export {
+  asignadoVigenteDelTicketEnTx,
+  reabrirDeudaDelTicketEnTx,
+} from "./casos-de-uso/reabrir-deuda-del-ticket";
+export {
   COLUMNAS_DE_LA_EXPORTACION,
   FILAS_MAXIMAS_DE_LA_EXPORTACION,
   ORIGENES_DE_LA_EXPORTACION,
