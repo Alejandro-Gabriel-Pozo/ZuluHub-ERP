@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { salirIgual } from "./reservas-apoyo";
 import { readFile } from "node:fs/promises";
 import { afterAll, beforeAll, describe, expect, inject, it } from "vitest";
 import {
@@ -391,7 +392,7 @@ export function casosDeAnularElCobroDeEstadia(): void {
           total: "200",
         }),
       );
-      valorDe(await h.casos.registrarSalida(e.gerente, { estadiaId }));
+      valorDe(await salirIgual(h.casos, e.gerente, estadiaId));
       const cobroId = randomUUID();
       valorDe(await cobrar(estadiaId, "100.00", cobroId));
       const deshacer = async () => {

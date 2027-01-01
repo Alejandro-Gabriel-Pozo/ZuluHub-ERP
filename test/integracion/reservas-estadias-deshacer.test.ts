@@ -16,6 +16,7 @@ import {
   crearMundoDeReservas,
   sumarPersonaDeReservas,
   type MundoDeReservas,
+  salirIgual,
 } from "./reservas-apoyo";
 import { nombreUnico } from "./unicos";
 
@@ -248,7 +249,7 @@ describe.skipIf(base === null)("reservas: deshacer", () => {
     it("vuelve a la salida prevista, retoma las noches y les saca la marca de no dormidas, sin cambiar el total", async () => {
       const e = await reservar();
       valor(await casos.registrarEntrada(operador(), { estadiaId: e.id }));
-      valor(await casos.registrarSalida(operador(), { estadiaId: e.id }));
+      valor(await salirIgual(casos, operador(), e.id));
       expect(await noches(e.id)).toBe(`{[${dia(0)},${dia(1)})}`);
       expect((await precio(e.id))?.marcadas).toBe("3");
       valor(await deshacer(operador(), e.id));
@@ -264,7 +265,7 @@ describe.skipIf(base === null)("reservas: deshacer", () => {
     it("si la habitación ya se vendió, no se deshace y no queda nada a medias", async () => {
       const e = await reservar();
       valor(await casos.registrarEntrada(operador(), { estadiaId: e.id }));
-      valor(await casos.registrarSalida(operador(), { estadiaId: e.id }));
+      valor(await salirIgual(casos, operador(), e.id));
       valor(
         await casos.crearEstadia(m.ctx(), {
           id: id(),

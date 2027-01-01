@@ -1,5 +1,6 @@
 import { armarReglaDeFacturaACuenta } from "../../src/composicion/regla-de-factura-a-cuenta";
 import { crearRepositoriosDeClientes } from "../../src/modulos/clientes/publico";
+import { armarFacturasEnCuentaEnTx } from "../../src/composicion/facturas-en-cuenta";
 import { crearRepositoriosDeReservas } from "../../src/modulos/reservas/publico";
 import { crearRepositoriosDeTarifas } from "../../src/modulos/tarifas/publico";
 import { crearRepositorioDeProductos, type CatalogoDb } from "../../src/modulos/catalogo/publico";
@@ -154,6 +155,7 @@ const conReservas = (tx: TxDePrueba): TxDePrueba =>
     ...crearRepositoriosDeReservas(tx.db),
     ...crearRepositoriosDeTarifas(tx.db),
     tiposPorSucursal: crearRepositoriosDeReservas(tx.db).tiposDeHabitacion,
+    facturasEnCuenta: armarFacturasEnCuentaEnTx(tx.db),
     productos: crearRepositorioDeProductos(tx.db.withTables<CatalogoDb>()),
   }) as TxDePrueba;
 

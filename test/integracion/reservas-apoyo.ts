@@ -27,6 +27,7 @@ import {
   crearCasosDeUsoDeReservas,
   crearConsultasDeReservas,
   crearRepositoriosDeReservas,
+  SALDO_SIN_IMPORTE,
   type TxDeReservas,
 } from "../../src/modulos/reservas/publico";
 import { crearRepositoriosDeClientes } from "../../src/modulos/clientes/publico";
@@ -36,6 +37,7 @@ import {
   type CatalogoDb,
   type RepositorioDeProductos,
 } from "../../src/modulos/catalogo/publico";
+import { armarFacturasEnCuentaEnTx } from "../../src/composicion/facturas-en-cuenta";
 import { crearRepositorioDeTenants, type TenantsDb } from "../../src/modulos/tenants/publico";
 import {
   personaId,
@@ -101,6 +103,7 @@ export function crearEntornoDeReservas(
       ...crearRepositoriosDeTarifas(db),
       tiposPorSucursal: crearRepositoriosDeReservas(db).tiposDeHabitacion,
       productos: crearRepositorioDeProductos(db.withTables<CatalogoDb>()),
+      facturasEnCuenta: armarFacturasEnCuentaEnTx(db),
       auditoria: crearAuditoriaDePostgres(db.withTables<AuditoriaDb>()),
       autorizacion,
     });
@@ -126,6 +129,21 @@ export function armarConsultasDeReservas(
   reglas: ReglasDeEmpresa = REGLAS_DE_RESERVAS,
 ) {
   return crearConsultasDeReservas({ transacciones: entorno, reglas });
+}
+
+/** Registrar la salida como lo hace recepción: si queda saldo, confirmando lo que se le mostró (avisa y deja seguir, DEC-RES-174). */
+export async function salirIgual(
+  casos: Pick<ReturnType<typeof armarCasosDeReservas>, "registrarSalida">,
+  ctx: ContextoOperativo,
+  estadiaId: string,
+) {
+  const r = await casos.registrarSalida(ctx, { estadiaId });
+  if (r.ok || typeof r.error !== "object" || !("codigo" in r.error)) return r;
+  if (r.error.codigo !== "SALIDA_CON_SALDO") return r;
+  return casos.registrarSalida(ctx, {
+    estadiaId,
+    saldoVisto: r.error.saldo ?? SALDO_SIN_IMPORTE,
+  });
 }
 
 export type MundoDeReservas = Readonly<{
