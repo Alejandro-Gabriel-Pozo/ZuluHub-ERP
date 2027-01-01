@@ -874,17 +874,19 @@ describe.skipIf(base === null)("emitir la factura de una estadía (noches y cons
       expect(r.ok).toBe(true);
     });
 
-    it("DOBLE TOQUE y DOS FACTURADORES con la cuenta habilitada: una sola factura; y habilitar la cuenta mientras se emite no deja una a medias", async () => {
+    it("habilitar la cuenta mientras se emite no deja una a medias: o se rechaza sin escribir o sale la factura", async () => {
       const { p, agencia } = await conCarga();
-      // Habilitar y emitir a la vez: o se rechaza sin escribir o sale la factura, nunca otra cosa.
       const [r] = await Promise.all([
         emitir(p.alFacturar, aCuenta(p, agencia)),
         habilitarCuentaDe(p, agencia),
       ]);
-      if (!r.ok) {
-        expect(error(r)).toBe("CUENTA_CORRIENTE_SIN_CUENTA");
-        expect(await comprobantesDe(p.e.empresa)).toBe(0);
-      }
+      if (!r.ok) expect(error(r)).toBe("CUENTA_CORRIENTE_SIN_CUENTA");
+      expect(await comprobantesDe(p.e.empresa)).toBe(r.ok ? 1 : 0);
+    });
+
+    it("DOBLE TOQUE y DOS FACTURADORES con la cuenta habilitada: una sola factura", async () => {
+      const { p, agencia } = await conCarga();
+      await habilitarCuentaDe(p, agencia);
       const entrada = aCuenta(p, agencia);
       const otra = { ...entrada, facturacionId: randomUUID() };
       const resultados = await Promise.all([
