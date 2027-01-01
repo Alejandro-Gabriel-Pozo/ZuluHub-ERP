@@ -2687,7 +2687,7 @@ Sí, me parecen bien tus 3 decisiones. Y si a las 6 horas no se terminó, yo cre
 «Que la recepción pueda cambiar el importe»
 ```
 
-- Contexto según el orquestador (no son palabras del dueño), SUPUESTO suyo: alcanza solo al cargo a la habitación, con el permiso `productos.cambiar_precio` que ya existe, sin permiso nuevo.
+- Contexto según el orquestador (no son palabras del dueño), SUPUESTO suyo: alcanza solo al cargo a la habitación, con un permiso nuevo y acotado a ese cargo (no `productos.cambiar_precio`); quién lo tiene de fábrica queda a confirmar.
 
 ### 10. Indicador: sin y con
 
