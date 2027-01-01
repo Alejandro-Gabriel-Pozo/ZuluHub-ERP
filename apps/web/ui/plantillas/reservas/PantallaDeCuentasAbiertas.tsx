@@ -92,12 +92,17 @@ export function PantallaDeCuentasAbiertas({
                     <td {...ROL.celda} className={propios["entera"]}>
                       <EnlaceDeAccion variante="secundaria" href={f.href}>
                         {cuentas.verCuenta}
+                        {/* El lector de pantalla necesita saber de cuál: la habitación, sin texto nuevo. */}
+                        <span className={propios["soloLector"]}> {f.habitacion}</span>
                       </EnlaceDeAccion>
                     </td>
                   </tr>
                 ))}
               </tbody>
             </table>
+          )}
+          {cuentas.quedanPorRevisar === null ? null : (
+            <p className={estilos["detalle"]}>{cuentas.quedanPorRevisar}</p>
           )}
           {cuentas.siguiente === null ? null : (
             <div>

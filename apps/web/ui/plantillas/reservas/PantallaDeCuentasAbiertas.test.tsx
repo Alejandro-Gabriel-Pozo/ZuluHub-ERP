@@ -51,7 +51,7 @@ describe("«Cuentas abiertas»", () => {
         const { unmount } = await render(
           <PantallaDeCuentasAbiertas cuentas={armarLasCuentasAbiertas(CON_TODO)} />,
         );
-        const verCuenta = page.getByRole("link", { name: "Ver cuenta" }).element();
+        const verCuenta = page.getByRole("link", { name: "Ver cuenta 101" }).element();
         expect(verCuenta.getAttribute("href")).toBe("/reservas/cuenta?estadia=e1&reserva=r1");
         const factura = page.getByRole("link", { name: "Ver factura" }).element();
         expect(factura.getAttribute("href")).toBe("/facturacion/comprobantes/f1");
@@ -90,7 +90,9 @@ describe("«Cuentas abiertas»", () => {
         cuentas={armarLasCuentasAbiertas({ cuentas: [], siguiente: null })}
       />,
     );
-    await expect.element(page.getByText("No hay cuentas abiertas.")).toBeVisible();
+    await expect
+      .element(page.getByText("No hay cuentas abiertas de estadías que ya salieron."))
+      .toBeVisible();
     await unmount();
     await render(
       <PantallaDeCuentasAbiertas
@@ -98,7 +100,10 @@ describe("«Cuentas abiertas»", () => {
       />,
     );
     await expect.element(page.getByRole("link", { name: "Página siguiente" })).toBeVisible();
-    expect(document.body.textContent).not.toContain("No hay cuentas abiertas.");
+    expect(document.body.textContent).not.toContain(
+      "No hay cuentas abiertas de estadías que ya salieron.",
+    );
+    await expect.element(page.getByText("Quedan estadías más viejas por revisar.")).toBeVisible();
     expect(document.querySelector("table")).toBeNull();
     expect(cursorDeLaDireccion({ despuesEntrada: "2026-12-12" })).toBeUndefined();
   });

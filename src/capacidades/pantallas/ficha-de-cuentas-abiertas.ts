@@ -1,7 +1,7 @@
 import type { FichaDePantalla } from "./tipos-de-ficha-de-reservas";
 
 /**
- * LA FICHA DE «CUENTAS ABIERTAS» (Reservas): las estadías de la sucursal de trabajo que salieron y cuya cuenta sigue abierta, con el motivo, lo más viejo primero. Solo se mira; de cada fila se pasa a
+ * LA FICHA DE «CUENTAS ABIERTAS» (Reservas): las estadías de la sucursal de trabajo que salieron y cuya cuenta sigue abierta, con el motivo, la más nueva primero. Solo se mira; de cada fila se pasa a
  * su cuenta. La pantalla se lee y el menú se muestra con `folios.ver`. Previene: una deuda de alguien que ya se fue y que nadie ve.
  */
 const FUENTE = {
@@ -26,6 +26,10 @@ export const FICHA_DE_CUENTAS_ABIERTAS = {
   textos: {
     "reservas.cuentas_abiertas.titulo": de("título, fila del menú y pestaña"),
     "reservas.cuentas_abiertas.vacio": de(USO_DEL_MODELO, "sin cuentas abiertas"),
+    "reservas.cuentas_abiertas.quedan_viejas": de(
+      USO_DEL_MODELO,
+      "página sin ninguna y con más por revisar",
+    ),
     "reservas.calendario.habitacion": de(USO_DEL_MODELO, "columna"),
     "fiscal.pantalla.config_cert_titular": de(USO_DEL_MODELO, "columna"),
     "stock.accion.entrada": de(USO_DEL_MODELO, "columna"),

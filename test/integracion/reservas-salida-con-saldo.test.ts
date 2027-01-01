@@ -222,7 +222,7 @@ describe.skipIf(base === null)("reservas: salida con saldo sin cobrar", () => {
       expect(await motivos(debe)).toBeUndefined();
     });
 
-    it("de a una: lo más viejo primero, sin saltear ni repetir, y el cursor de otra empresa no trae lo ajeno", async () => {
+    it("de a una: la más nueva primero, sin saltear ni repetir, y el cursor de otra empresa no trae lo ajeno", async () => {
       const e = await m.escenario();
       const ajena = await m.escenario();
       const propias = [await deDoscientos(e), await deDoscientos(e), await deDoscientos(e)];
@@ -238,7 +238,7 @@ describe.skipIf(base === null)("reservas: salida con saldo sin cobrar", () => {
         despuesDe = leido.siguiente;
       }
       // Todas entraron el mismo día: desempata el identificador.
-      expect(vistas).toEqual([...propias].sort());
+      expect(vistas).toEqual([...propias].sort().reverse());
       expect(await leer(ajena.gerente, { sucursalId: ajena.sucursal, despuesDe })).not.toEqual(
         expect.arrayContaining([propias[0]]),
       );
@@ -305,22 +305,27 @@ describe.skipIf(base === null)("reservas: salida con saldo sin cobrar", () => {
       }
     });
 
-    it("con 500 ya cerradas, una página mira sus tandas en menos de 5 segundos y sigue donde quedó", async () => {
-      const propia = await m.escenario();
-      const molde = await deDoscientos(propia);
-      // 500 copias CERRADAS (sus noches ya pasadas a una cuenta: no deben nada). Se copian en la base porque armarlas una por una tarda minutos.
+    /** `cuantas` copias CERRADAS de una estadía (sus noches ya pasadas a una cuenta: no deben nada), corridas `dias`. Se copian en la base porque armarlas una por una tarda minutos. */
+    const copiasCerradas = async (molde: string, cuantas: number, dias: number) => {
       await m.dueno.query("begin");
       await m.dueno.query("set local session_replication_role = replica");
       await m.dueno.query(
-        `with copias as (select gen_random_uuid() as id from generate_series(1, 500)),
+        `with copias as (select gen_random_uuid() as id from generate_series(1, $2::int)),
          estadias as (
-           insert into estadia select (jsonb_populate_record(e, jsonb_build_object('id', c.id, 'reserva_id', null, 'entrada', e.entrada - 30, 'salida', e.salida - 30))).*
+           insert into estadia select (jsonb_populate_record(e, jsonb_build_object('id', c.id, 'reserva_id', null, 'entrada', e.entrada + $3::int, 'salida', e.salida + $3::int))).*
              from estadia e, copias c where e.id = $1)
-         insert into renglon_pactado select (jsonb_populate_record(r, jsonb_build_object('id', gen_random_uuid(), 'estadia_id', c.id, 'noche', r.noche - 30, 'liquidacion_id', gen_random_uuid()))).*
+         insert into renglon_pactado select (jsonb_populate_record(r, jsonb_build_object('id', gen_random_uuid(), 'estadia_id', c.id, 'noche', r.noche + $3::int, 'liquidacion_id', gen_random_uuid()))).*
            from renglon_pactado r, copias c where r.estadia_id = $1`,
-        [molde],
+        [molde, cuantas, dias],
       );
       await m.dueno.query("commit");
+    };
+
+    it("con 600 cerradas viejas, las 4 abiertas nuevas salen en la primera página, en menos de 5 segundos y en lote", async () => {
+      const propia = await m.escenario();
+      const abiertas = [];
+      for (let n = 0; n < 4; n += 1) abiertas.push(await deDoscientos(propia));
+      await copiasCerradas(abiertas[0] as string, 600, -30);
 
       // Lo que se lea de a UNA estadía durante la página (en lote no tiene que quedar ninguna de estas).
       let sueltas = 0;
@@ -355,7 +360,16 @@ describe.skipIf(base === null)("reservas: salida con saldo sin cobrar", () => {
       const pagina = valorDe(await contando(propia.gerente, { sucursalId: propia.sucursal }));
       expect(performance.now() - empezo).toBeLessThan(5_000);
       expect(sueltas).toBe(0);
-      // Las 500 son más viejas que la abierta: se agotan las tandas sin encontrarla y NO se afirma que no hay nada.
+      expect(pagina.cuentas.map((c) => c.estadiaId).sort()).toEqual([...abiertas].sort());
+      expect(pagina.siguiente).not.toBeNull();
+    });
+
+    it("con 300 cerradas más nuevas que una abierta, la primera página no trae ninguna y sigue; la abierta está en la que sigue", async () => {
+      const propia = await m.escenario();
+      const vieja = await deDoscientos(propia);
+      // Las copias salen de una cerrada y entran después que la abierta.
+      await copiasCerradas(vieja, 300, 30);
+      const pagina = valorDe(await ver(propia.gerente, { sucursalId: propia.sucursal }));
       expect(pagina.cuentas).toEqual([]);
       expect(pagina.siguiente).not.toBeNull();
       const resto = valorDe(
@@ -364,7 +378,7 @@ describe.skipIf(base === null)("reservas: salida con saldo sin cobrar", () => {
           despuesDe: pagina.siguiente ?? undefined,
         }),
       );
-      expect(resto.cuentas.map((c) => c.estadiaId)).toEqual([molde]);
+      expect(resto.cuentas.map((c) => c.estadiaId)).toEqual([vieja]);
     });
 
     it("cada caso, en lote y de a uno: debe, a favor, sin precio, cancelada con y sin plata, cobrada", async () => {

@@ -5,7 +5,7 @@ import type { ReservasDb } from "./esquema";
 export type CursorDeCuentasAbiertas = Readonly<{ entrada: string; estadiaId: string }>;
 
 /**
- * Las estadías con la salida registrada de UNA sucursal, lo más viejo primero. Es solo el listado de candidatas: si la cuenta sigue abierta lo decide `estadoDelFolioEnTx`; acá no se mira plata.
+ * Las estadías con la salida registrada de UNA sucursal, la más nueva primero (por la fecha de entrada). Es solo el listado de candidatas: si la cuenta sigue abierta lo decide `estadoDelFolioEnTx`; acá no se mira plata.
  * Previene: una segunda regla del saldo escrita en SQL. Usa `estadia_por_sucursal_idx`.
  */
 export interface RepositorioDeCuentasAbiertas {
@@ -31,8 +31,8 @@ export function crearRepositorioDeCuentasAbiertas(
            and e.sucursal_id = ${sucursalId}::uuid
            and e.estado = 'FINALIZADA'
            and (${despuesDe?.entrada ?? null}::date is null
-                or (e.entrada, e.id) > (${despuesDe?.entrada ?? null}::date, ${despuesDe?.estadiaId ?? null}::uuid))
-         order by e.entrada, e.id
+                or (e.entrada, e.id) < (${despuesDe?.entrada ?? null}::date, ${despuesDe?.estadiaId ?? null}::uuid))
+         order by e.entrada desc, e.id desc
          limit ${limite}`.execute(db);
       return filas.rows.map((f) => ({ estadiaId: f.id, entrada: f.entrada }));
     },

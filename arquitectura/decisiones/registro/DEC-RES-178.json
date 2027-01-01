@@ -4,7 +4,7 @@
   "quien": "padre",
   "tipo": "CLIENTE",
   "estado": "PENDIENTE_DE_OK",
-  "decision": "La pestaña «Cuentas abiertas» de Reservas lista las estadías con salida registrada cuya cuenta sigue abierta, con el motivo, ordenadas de la entrada más vieja a la más nueva.",
-  "que_cambia": "SUPUESTO: los textos «Cuentas abiertas» y «No hay cuentas abiertas.», y que lo más viejo se mida por la fecha de entrada.",
+  "decision": "La pestaña «Cuentas abiertas» de Reservas lista las estadías con salida registrada cuya cuenta sigue abierta, con el motivo, ordenadas de la entrada más nueva a la más vieja.",
+  "que_cambia": "SUPUESTO: los textos «Cuentas abiertas», «No hay cuentas abiertas de estadías que ya salieron.» y «Quedan estadías más viejas por revisar.», y el orden de la más nueva a la más vieja por fecha de entrada. Las canceladas y no presentadas no figuran.",
   "donde": "Orquestador 01/01/2027."
 }

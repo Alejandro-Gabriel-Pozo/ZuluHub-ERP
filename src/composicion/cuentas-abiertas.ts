@@ -25,7 +25,7 @@ import { motivosVisibles } from "./motivos-del-folio";
 import { txConElFolioPrecargado } from "./precarga-del-folio";
 
 /**
- * «Cuentas abiertas»: las estadías con la salida registrada cuya cuenta sigue abierta, con el porqué, lo más viejo primero (`folios.ver`, en una sucursal del alcance). Qué está abierto lo decide
+ * «Cuentas abiertas»: las estadías con la salida registrada cuya cuenta sigue abierta, con el porqué, la más nueva primero (`folios.ver`, en una sucursal del alcance). Qué está abierto lo decide
  * `estadoDelFolioEnTx`, estadía por estadía: acá no se vuelve a escribir. Lo que la persona no puede ver lo recorta el servidor. Una sola foto `serializable`; no escribe.
  */
 export const DECLARACIONES_DE_CUENTAS_ABIERTAS = {

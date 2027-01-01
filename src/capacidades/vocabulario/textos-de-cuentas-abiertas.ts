@@ -9,5 +9,6 @@ const texto = (porDefecto: string) =>
 
 export const TEXTOS_DE_CUENTAS_ABIERTAS = {
   "reservas.cuentas_abiertas.titulo": texto("Cuentas abiertas"),
-  "reservas.cuentas_abiertas.vacio": texto("No hay cuentas abiertas."),
+  "reservas.cuentas_abiertas.vacio": texto("No hay cuentas abiertas de estadías que ya salieron."),
+  "reservas.cuentas_abiertas.quedan_viejas": texto("Quedan estadías más viejas por revisar."),
 } as const;

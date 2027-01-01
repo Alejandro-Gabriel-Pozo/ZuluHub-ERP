@@ -2363,7 +2363,14 @@
     }
   },
   "reservas.cuentas_abiertas.vacio": {
-    "porDefecto": "No hay cuentas abiertas.",
+    "porDefecto": "No hay cuentas abiertas de estadías que ya salieron.",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-178"
+    }
+  },
+  "reservas.cuentas_abiertas.quedan_viejas": {
+    "porDefecto": "Quedan estadías más viejas por revisar.",
     "usos": ["DE_FICHA"],
     "fuente": {
       "decision": "DEC-RES-178"

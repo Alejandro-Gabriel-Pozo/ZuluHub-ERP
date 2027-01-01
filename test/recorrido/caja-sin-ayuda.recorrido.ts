@@ -180,7 +180,7 @@ describe.skipIf(base === null)("recorrido: la caja lista sin ayuda", () => {
     await pagina.getByLabel("Fondo inicial").fill("1000");
     await sinViolacionesDeAxe();
     await pagina.getByRole("button", { name: "Abrir caja" }).last().dblclick();
-    await pagina.getByText("Abierta").first().waitFor({ timeout: 30_000 });
+    await pagina.getByText("Abierta", { exact: true }).first().waitFor({ timeout: 30_000 });
     expect(await contar("sesion_caja")).toBe(1);
 
     await cobrarUnaMedialuna("Efectivo", null);
@@ -216,7 +216,7 @@ describe.skipIf(base === null)("recorrido: la caja lista sin ayuda", () => {
     await pagina.getByRole("button", { name: "Abrir caja" }).first().click();
     await pagina.getByLabel("Fondo inicial").fill("500");
     await pagina.getByRole("button", { name: "Abrir caja" }).last().click();
-    await pagina.getByText("Abierta").first().waitFor({ timeout: 30_000 });
+    await pagina.getByText("Abierta", { exact: true }).first().waitFor({ timeout: 30_000 });
     await ir("/ventas/venta-rapida");
     await pagina.getByRole("button", { name: /^Medialuna/ }).click();
     await pagina.getByRole("button", { name: "Cobrar", exact: true }).click();

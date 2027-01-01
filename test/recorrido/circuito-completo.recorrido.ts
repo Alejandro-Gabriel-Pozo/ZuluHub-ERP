@@ -237,7 +237,7 @@ describe.skipIf(base === null)("recorrido del circuito completo de una estadía"
     await pagina.getByRole("button", { name: "Abrir caja" }).first().click();
     await pagina.getByLabel("Fondo inicial").fill("0");
     await pagina.getByRole("button", { name: "Abrir caja" }).last().click();
-    await pagina.getByText("Abierta").first().waitFor({ timeout: 30_000 });
+    await pagina.getByText("Abierta", { exact: true }).first().waitFor({ timeout: 30_000 });
     // La cuenta corriente de la empresa, habilitada por su pantalla.
     await pagina.goto(`${mundo.url}/caja/cuenta-corriente/habilitar`);
     await pagina.waitForLoadState("networkidle");

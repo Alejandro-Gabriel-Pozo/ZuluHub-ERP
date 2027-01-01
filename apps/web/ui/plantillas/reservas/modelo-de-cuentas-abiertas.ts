@@ -20,6 +20,8 @@ export type CuentasAbiertasArmadas = Readonly<{
   }>;
   /** `null` si hay filas o quedan estadías por mirar: no se afirma que no hay nada. */
   vacio: string | null;
+  /** La página no encontró ninguna pero quedan estadías por mirar: se dice, para que no quede en blanco. */
+  quedanPorRevisar: string | null;
   verCuenta: string;
   siguiente: Readonly<{ href: string; texto: string }> | null;
   filas: readonly Readonly<{
@@ -50,6 +52,10 @@ export function armarLasCuentasAbiertas(
     vacio:
       datos.cuentas.length === 0 && siguiente === null
         ? texto(d, "reservas.cuentas_abiertas.vacio")
+        : null,
+    quedanPorRevisar:
+      datos.cuentas.length === 0 && siguiente !== null
+        ? texto(d, "reservas.cuentas_abiertas.quedan_viejas")
         : null,
     verCuenta: texto(d, "ventas.venta.ver_cuenta"),
     siguiente:
