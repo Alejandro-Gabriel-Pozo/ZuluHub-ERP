@@ -91,6 +91,19 @@ export const TEXTOS_DE_FACTURAR_A_CUENTA = {
     { decision: "DEC-FIS-157" },
     120,
   ),
+  // SUPUESTO (DEC-CCL-072), los dos. El nombre del permiso es el de «Roles» (`roles.accion.devoluciones.registrar`).
+  "ventas.error.ticket_con_devolucion": de(
+    "Esta venta tiene una devolución y no se puede facturar de nuevo. Si la devolución fue un error, anulala desde el ticket.",
+    AL_FACTURAR,
+    { decision: "DEC-CCL-072" },
+    160,
+  ),
+  "ventas.error.ticket_con_devolucion_sin_permiso": de(
+    "Esta venta tiene una devolución y no se puede facturar de nuevo. Si fue un error, pedile a alguien con el permiso «Devolver dinero de un cobro» que la anule.",
+    AL_FACTURAR,
+    { decision: "DEC-CCL-072" },
+    160,
+  ),
   "cuenta_corriente.compensar.pedile_que_la_facture": conMarcador(
     "permiso",
     PEDILE,

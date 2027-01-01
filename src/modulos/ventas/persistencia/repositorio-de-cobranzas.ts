@@ -39,6 +39,11 @@ export interface RepositorioDeCobranzas {
   marcarCobrado(empresa: EmpresaId, id: TicketId, ejemplarVigenteVisto: number): Promise<boolean>;
   cobranzaPorClave(empresa: EmpresaId, clave: string): Promise<CobranzaGuardada | null>;
   cobranzaDeTicket(empresa: EmpresaId, ticket: TicketId): Promise<CobranzaGuardada | null>;
+  /** De esos tickets, los cargados a una cuenta que se cobraron en la caja: id de ticket → id de cobranza. Una sola consulta. */
+  cobranzasDeCuentaDeLosTickets(
+    empresa: EmpresaId,
+    tickets: readonly string[],
+  ): Promise<ReadonlyMap<string, string>>;
   /**
    * VFCP-10: toma la fila del ticket de esa cobranza con `FOR UPDATE` hasta el fin de la transacción (como al anular o facturar): las devoluciones del mismo ticket se turnan y la segunda calcula su tope
    * DESPUÉS de ver lo que dejó la primera. `false` si no hay ticket con esa cobranza en la empresa.
@@ -97,6 +102,18 @@ export function crearRepositorioDeCobranzas(db: Kysely<VentasDb>): RepositorioDe
       return f === undefined
         ? null
         : { id: f.id, ticketId: ticketId(f.ticket_id), huella: f.huella, resultado: f.resultado };
+    },
+
+    async cobranzasDeCuentaDeLosTickets(empresa, tickets) {
+      const validos = tickets.filter(esUuid);
+      if (validos.length === 0) return new Map();
+      const filas = await sql<{ ticket_id: string; id: string }>`
+        select c.ticket_id, c.id from cobranza_de_ticket c
+          join ticket t on t.empresa_id = c.empresa_id and t.id = c.ticket_id
+         where c.empresa_id = ${empresa} and c.ticket_id = any(${validos}::uuid[]) and t.cargado_a_parte_id is not null`.execute(
+        db,
+      );
+      return new Map(filas.rows.map((f) => [f.ticket_id, f.id]));
     },
 
     async cobranzaDeTicket(empresa, ticket) {

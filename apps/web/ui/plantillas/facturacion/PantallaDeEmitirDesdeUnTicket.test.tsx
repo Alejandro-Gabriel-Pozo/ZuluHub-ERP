@@ -360,3 +360,29 @@ describe("emitir desde un ticket: el tope de consumidor final sin identificar (P
     });
   });
 });
+
+describe("emitir desde un ticket: la venta tiene una devolución", () => {
+  it.each([
+    [
+      "VENTAS_TICKET_CON_DEVOLUCION",
+      "ventas.error.ticket_con_devolucion",
+      /anulala desde el ticket/,
+    ],
+    [
+      "VENTAS_TICKET_CON_DEVOLUCION_SIN_PERMISO",
+      "ventas.error.ticket_con_devolucion_sin_permiso",
+      /pedile a alguien con el permiso «Devolver dinero de un cobro»/,
+    ],
+  ] as const)("%s: dice por qué no y quién lo resuelve", async (codigo, clave, salida) => {
+    const error = { codigo, clave, presentacion: "AVISO" as const };
+    const servidor = servidorFalso(() => Promise.resolve({ ok: false as const, error }));
+    await render(enArmazon({ emitir: servidor.emitir, irA: vi.fn() }));
+    await tildarLaCondicionSiHaceFalta();
+    await userEvent.click(boton("Siguiente"));
+    tocar(boton("Emitir factura"));
+    await expect.element(page.getByText(salida)).toBeVisible();
+    await expect.element(page.getByRole("button", { name: "Reintentar" })).not.toBeInTheDocument();
+    await expect.element(boton("Volver")).toBeEnabled();
+    expect(servidor.pedidos).toHaveLength(1);
+  });
+});

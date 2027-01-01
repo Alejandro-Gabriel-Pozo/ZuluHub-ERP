@@ -5,6 +5,7 @@ import {
   anularCobranzaACuentaDelCliente,
   aplicarSaldoAFavorDelCliente,
   deshacerAplicacionDelCliente,
+  deshacerSenaDelCliente,
 } from "../../../servidor/saldo-a-favor";
 
 // Las acciones de servidor de «Aplicar saldo a favor» y «Anular cobranza a cuenta» (T1b-2b), expuestas a Next. Finas a propósito (ADR-015, punto 2): lo que hacen vive en `servidor/saldo-a-favor.ts`.
@@ -18,6 +19,10 @@ export async function aplicarSaldoAFavorAccion(pedido: unknown): Promise<Respues
 
 export async function deshacerAplicacionAccion(pedido: unknown): Promise<Respuesta<Hecho>> {
   return deshacerAplicacionDelCliente(pedido);
+}
+
+export async function deshacerSenaAccion(pedido: unknown): Promise<Respuesta<Hecho>> {
+  return deshacerSenaDelCliente(pedido);
 }
 
 export async function anularCobranzaACuentaAccion(pedido: unknown): Promise<Respuesta<Hecho>> {

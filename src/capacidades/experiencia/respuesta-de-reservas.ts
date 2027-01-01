@@ -52,6 +52,10 @@ export const CLAVES_DE_ERRORES_DE_RESERVAS = {
   RESERVAS_TEMPORADA_SUPERPUESTA: "reservas.error.temporada_superpuesta",
   RESERVAS_DEMASIADAS_SUCURSALES: "reservas.error.demasiadas_sucursales",
   RESERVAS_DEMASIADOS_PRECIOS: "reservas.error.demasiados_precios",
+  // «Deshacer una seña aplicada» (en «Aplicar saldo a favor»): la seña es de una reserva; lo traduce `src/composicion/saldo-a-favor-web.ts` (DEC-CCL-071).
+  RESERVAS_SENA_APLICADA_CAMBIO: "cuenta_corriente.sena_aplicada.ya_cambio",
+  RESERVAS_SENA_APLICADA_CON_NOTA: "cuenta_corriente.sena_aplicada.con_nota",
+  RESERVAS_SENA_APLICADA_MOTIVO: "cuenta_corriente.sena_aplicada.motivo_invalido",
 } as const satisfies Record<string, ClaveDeTexto>;
 
 /** Los marcadores del texto de cada código: sin ellos el código no sale (cae al genérico). */

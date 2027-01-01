@@ -1,4 +1,4 @@
-import type { FechaCivil } from "../../src/primitivas/tiempo/fecha-civil";
+import { sumarDiasCiviles, type FechaCivil } from "../../src/primitivas/tiempo/fecha-civil";
 import { hoyEnArgentina } from "../../src/primitivas/tiempo/fecha-civil-hasta-hoy";
 
 /**
@@ -61,4 +61,11 @@ export function hoyDeNegocio(): FechaCivil {
   const hoy = hoyEnArgentina(ahoraDeLaCorrida());
   if (!hoy.ok) throw new Error(`El reloj de la corrida no da un «hoy» válido (${hoy.error}).`);
   return hoy.valor;
+}
+
+/** El «hoy» de este reloj corrido `dias` días: para fechas de fixtures que tienen que seguir en el futuro (o en el pasado) el día que sea que corra la prueba. */
+export function diaDeNegocio(dias: number): FechaCivil {
+  const dia = sumarDiasCiviles(hoyDeNegocio(), dias);
+  if (!dia.ok) throw new Error(`El reloj de la corrida no da una fecha válida (${dia.error}).`);
+  return dia.valor;
 }

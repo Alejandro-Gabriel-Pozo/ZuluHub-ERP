@@ -11,6 +11,7 @@ import {
   crearCobranzaACuenta,
   crearConsultasDeLaCobranzaACuenta,
   crearLecturasDeCobrarDeuda,
+  crearLecturasDeSenasAplicadas,
 } from "./cobranza-a-cuenta";
 import { crearCobroACuenta } from "./cobro-a-cuenta";
 import { crearVerComoSeCubrioLaFactura } from "./cobertura-de-la-factura";
@@ -78,12 +79,16 @@ export function armarWebDeCuentaCorriente({ conexiones, reglas }: BaseDeWeb) {
         cobrarDeuda: casos.cobrarDeuda,
         aplicarSaldoAFavor: casos.aplicarSaldoAFavor,
         deshacerAplicacionDeSaldoAFavor: casos.deshacerAplicacionDeSaldoAFavor,
+        deshacerSenaAplicada: casos.deshacerSenaAplicada,
         anularCobranzaACuenta: casos.anularCobranzaACuenta,
       };
     }),
     /** Las lecturas de «Cobrar deuda» (DEC-CCL-030): buscar quién debe y su hoja. */
     lecturasDeCobrarDeuda: perezoso(() =>
       crearLecturasDeCobrarDeuda({ transacciones: conexiones.transaccionesDeApp(), reglas }),
+    ),
+    lecturasDeSenasAplicadas: perezoso(() =>
+      crearLecturasDeSenasAplicadas({ transacciones: conexiones.transaccionesDeApp(), reglas }),
     ),
     consultasDeLaCobranzaACuenta: perezoso(() =>
       crearConsultasDeLaCobranzaACuenta({ transacciones: conexiones.transaccionesDeApp(), reglas }),

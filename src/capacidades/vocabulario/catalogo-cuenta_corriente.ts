@@ -1,3 +1,4 @@
+import { TEXTOS_DE_SENA_APLICADA } from "./textos-de-sena-aplicada";
 import { TEXTOS_DE_COBRANZA_A_CUENTA } from "./textos-de-cobranza-a-cuenta";
 import { TEXTOS_DE_COBRAR_DEUDA } from "./textos-de-cobrar-deuda";
 import { TEXTOS_DE_COBRO_A_CUENTA } from "./textos-de-cobro-a-cuenta";
@@ -349,6 +350,7 @@ export const TEXTOS_DE_CUENTA_CORRIENTE = {
   ...TEXTOS_DE_EXPORTACION_DE_CUENTA_CORRIENTE,
   ...TEXTOS_DE_COBRO_A_CUENTA,
   ...TEXTOS_DE_COBRANZA_A_CUENTA,
+  ...TEXTOS_DE_SENA_APLICADA,
   ...TEXTOS_DE_COBRAR_DEUDA,
   ...TEXTOS_DE_COMPENSAR,
   // Facturar la venta a cuenta antes de compensarla (A-78): incluye los avisos de ventas de este camino.

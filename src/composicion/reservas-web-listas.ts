@@ -251,7 +251,9 @@ export async function bloqueosDeLaSucursal(
   contexto: ContextoOperativo,
   sucursalId: string,
 ): Promise<Resultado<readonly BloqueoParaLaLista[], unknown>> {
-  return d.consultas().listarBloqueos(contexto, { sucursalId, incluirLevantados: true });
+  return d
+    .consultas()
+    .listarBloqueos(contexto, { sucursalId, incluirLevantados: true, incluirTerminados: true });
 }
 
 /** Todos los tipos de la sucursal (activos y desactivados), por nombre. Es una LECTURA: no escribe ni audita. Sin sucursal, el genérico. */

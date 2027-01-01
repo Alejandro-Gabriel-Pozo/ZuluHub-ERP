@@ -5,6 +5,7 @@ import {
   crearCasosDeCobranzaACuenta,
   crearConsultasDeCobrarDeuda,
   crearConsultasDeCobranzaACuenta,
+  crearConsultasDeSenasAplicadas,
 } from "../modulos/cuenta_corriente/publico";
 import type { Transacciones } from "../puertos/transacciones";
 import { crearCajaParaCuentaCorriente } from "./caja-para-cuenta-corriente";
@@ -32,6 +33,18 @@ export function crearConsultasDeLaCobranzaACuenta(
     transacciones: d.transacciones,
     apoyo: crearApoyoDeLaExportacionDeCuentaCorriente(),
     reglas: d.reglas,
+    caja: crearCajaParaCuentaCorriente<TxDeApp>(),
+  });
+}
+
+/** Las señas aplicadas a facturas de un cliente, para deshacerlas (acción de ver la cuenta). */
+export function crearLecturasDeSenasAplicadas(
+  d: Readonly<{ transacciones: Transacciones<TxDeApp>; reglas: ReglasDeEmpresa }>,
+) {
+  return crearConsultasDeSenasAplicadas<TxDeApp>({
+    transacciones: d.transacciones,
+    reglas: d.reglas,
+    apoyo: crearApoyoDeLaCompensacion(),
     caja: crearCajaParaCuentaCorriente<TxDeApp>(),
   });
 }
