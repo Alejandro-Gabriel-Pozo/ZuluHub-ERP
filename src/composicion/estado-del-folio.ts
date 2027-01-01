@@ -1,6 +1,9 @@
 import type { ContextoOperativo } from "../contexto/contexto";
-import { nochesSinPrecioDeLaEstadiaEnTx } from "../modulos/reservas/publico";
-import { importeCero, restar, type Importe } from "../primitivas/dinero/importe";
+import {
+  faltaCobrarDirectoEnTx,
+  nochesSinPrecioDeLaEstadiaEnTx,
+} from "../modulos/reservas/publico";
+import { importeCero, importeDesdeTexto, restar, type Importe } from "../primitivas/dinero/importe";
 import { ARS } from "../primitivas/dinero/moneda";
 import type { TxDeApp } from "./conexiones";
 import {
@@ -33,6 +36,15 @@ export type FaltaCobrarDirecto = (
   contexto: ContextoOperativo,
   estadia: Readonly<{ estadiaId: string; sucursalId: string }>,
 ) => Promise<Importe>;
+
+/** La de Reservas; con saldo negativo (plata del cliente sin usar) lo directo viene en cero y lo que hay a favor es el saldo. */
+export const faltaCobrarDeReservas: FaltaCobrarDirecto = async (tx, contexto, { estadiaId }) => {
+  const estadia = await tx.estadias.porId(contexto.empresaId, estadiaId);
+  if (estadia === null) return importeCero(ARS);
+  const cuenta = await tx.cuentasDeEstadia.principalDe(contexto.empresaId, estadiaId);
+  const { saldo, directo } = await faltaCobrarDirectoEnTx(tx, contexto, estadia, cuenta);
+  return importeDesdeTexto(ARS, saldo.startsWith("-") ? saldo : directo);
+};
 
 export function motivosDelFolio(
   dato: Readonly<{

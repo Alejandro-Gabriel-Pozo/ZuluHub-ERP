@@ -11,6 +11,7 @@ import type { ErrorDePersistencia, Transacciones } from "../puertos/transaccione
 import type { TxDeApp } from "./conexiones";
 import {
   estadoDelFolioEnTx,
+  faltaCobrarDeReservas,
   motivosVisibles,
   type FaltaCobrarDirecto,
   type MotivoVisible,
@@ -44,7 +45,7 @@ const ES_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 export type DependenciasDelFolio = Readonly<{
   transacciones: () => Transacciones<TxDeApp>;
   reglas: ReglasDeEmpresa;
-  faltaCobrarDirecto: FaltaCobrarDirecto;
+  faltaCobrarDirecto?: FaltaCobrarDirecto;
 }>;
 
 async function lineaDe(
@@ -95,7 +96,12 @@ export function crearVerElFolio(d: DependenciasDelFolio) {
             aSucursalId(entrada.sucursalId),
           );
           if (!alcance.ok) return alcance;
-          const estado = await estadoDelFolioEnTx(tx, contexto, entrada, d.faltaCobrarDirecto);
+          const estado = await estadoDelFolioEnTx(
+            tx,
+            contexto,
+            entrada,
+            d.faltaCobrarDirecto ?? faltaCobrarDeReservas,
+          );
           if (estado === null) return err("ESTADIA_NO_ENCONTRADA");
           const puede = async (accion: "cuenta_corriente.ver" | "comprobantes.ver") =>
             (await exigirAcciones(d.reglas, [accion], actor)).ok;

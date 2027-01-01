@@ -105,7 +105,7 @@ export function comprobantesDeLaEstadiaEnTx(
   contexto: ContextoOperativo,
   estadiaId: string,
 ): Promise<readonly string[]> {
-  return tx.facturacionDeEstadia.comprobantesDeLaEstadia(contexto.empresaId, estadiaId);
+  return tx.facturacionDeEstadia.comprobantesVigentes(contexto.empresaId, estadiaId);
 }
 
 /** Las noches de la estadía sin precio cargado; ninguna en una cancelada o que no se presentó. */

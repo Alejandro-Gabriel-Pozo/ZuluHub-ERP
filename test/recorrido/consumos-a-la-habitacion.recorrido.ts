@@ -11,6 +11,7 @@ import { HOST_DEL_RECORRIDO, armarMundoDelRecorrido, type MundoDelRecorrido } fr
 import { abrirElServicioDelSalon } from "./apoyo/servicio-abierto";
 import { fijarElCorteDelRecorrido } from "./apoyo/corte-de-jornada";
 import { abrirAreaDelMenu } from "./apoyo/menu";
+import { prepararLaFacturacion } from "./apoyo/preparar-la-facturacion";
 import { vigilar, violacionesGravesDeAxe, type Vigilante } from "./apoyo/vigilante";
 
 /**
@@ -278,40 +279,8 @@ describe.skipIf(base === null)("recorrido de cargar consumos a la habitación", 
     expect(vigilante.tomar()).toEqual([]);
   });
 
-  /** Lo que la empresa necesita para facturar, cargado por sus pantallas. */
-  const prepararLaFacturacion = async () => {
-    const domicilio = async () => {
-      await pagina.getByLabel("Calle").fill("Avenida Siempre Viva");
-      await pagina.getByLabel("Número", { exact: true }).fill("742");
-      await pagina.getByLabel("Localidad").fill("Rosario");
-      await pagina.getByLabel("Provincia").selectOption({ label: "Santa Fe" });
-      await pagina.getByLabel("Código postal").fill("2000");
-    };
-    await pagina.goto(`${mundo.url}/configuracion-fiscal/datos-fiscales`);
-    await pagina.waitForLoadState("networkidle");
-    await pagina.getByLabel("Razón social").fill("Hostería Zulú SA");
-    await pagina
-      .getByLabel("Condición frente al IVA")
-      .selectOption({ label: "IVA Responsable Inscripto" });
-    await domicilio();
-    await pagina.getByLabel("Ingresos Brutos").selectOption({ label: "Número de inscripción" });
-    await pagina.getByLabel("Número de inscripción").fill("901-123456-7");
-    await pagina.getByLabel("Inicio de actividades").fill("2020-01-01");
-    await pagina.getByRole("button", { name: "Confirmar" }).click();
-    await pagina.waitForURL(/\/configuracion-fiscal$/);
-    await pagina.goto(`${mundo.url}/configuracion-fiscal/puntos-de-venta/nuevo`);
-    await pagina.waitForLoadState("networkidle");
-    await pagina.getByLabel("Número de punto de venta").fill("1");
-    await domicilio();
-    await pagina.getByRole("button", { name: "Guardar" }).click();
-    await pagina.waitForURL(/\/configuracion-fiscal\/puntos-de-venta$/);
-    await pagina.getByRole("link", { name: /^00001/ }).click();
-    await pagina.getByRole("button", { name: "Activar" }).click();
-    await pagina.getByRole("button", { name: "Desactivar" }).waitFor();
-  };
-
   it("desde el menú hasta la cuenta, «Emitir factura»: elegir, ver la vista previa y emitir con doble toque deja UNA factura autorizada con la noche y el consumo", async () => {
-    await prepararLaFacturacion();
+    await prepararLaFacturacion(pagina, mundo.url);
     await pagina.goto(`${mundo.url}/salon`);
     await pagina.waitForLoadState("networkidle");
     const menu = await abrirAreaDelMenu(pagina, "Ventas");
@@ -502,6 +471,32 @@ describe.skipIf(base === null)("recorrido de cargar consumos a la habitación", 
     await pagina.waitForURL(/\/facturacion\/comprobantes\/[0-9a-f-]{36}$/);
     expect(
       await contar("select count(*)::text as n from factura_de_sena where empresa_id = $1"),
+    ).toBe(1);
+    expect(vigilante.tomar()).toEqual([]);
+  });
+
+  it("con saldo sin cobrar, «Registrar salida» avisa, lleva a «Cobrar ahora» y deja salir igual: con doble toque, UNA salida con el saldo anotado", async () => {
+    await pagina.goto(`${mundo.url}/reservas/reserva?id=${reservaId}`);
+    await pagina.waitForLoadState("networkidle");
+    await pagina.getByRole("button", { name: "Registrar salida" }).click();
+    const ventana = pagina.getByRole("dialog");
+    await ventana.getByText(/^Queda un saldo de \$/).waitFor();
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+    await ventana.getByRole("link", { name: "Cobrar ahora" }).click();
+    await pagina.waitForURL(`${mundo.url}/reservas/cobro?**`);
+    await pagina.getByRole("heading", { name: "Registrar cobro" }).waitFor();
+    await pagina.goto(`${mundo.url}/reservas/reserva?id=${reservaId}`);
+    await pagina.waitForLoadState("networkidle");
+    await pagina.getByRole("button", { name: "Registrar salida" }).click();
+    const salir = ventana.getByRole("button", { name: "Registrar la salida igual" });
+    // Recién abierta la ventana no confirma (decisión 171).
+    await pagina.waitForTimeout(1_000);
+    await salir.dblclick();
+    await ventana.waitFor({ state: "hidden" });
+    expect(
+      await contar(
+        "select count(*)::text as n from auditoria_empresa where empresa_id = $1 and accion = 'ESTADIA_SALIDA_REGISTRADA' and despues ? 'saldoPendiente'",
+      ),
     ).toBe(1);
     expect(vigilante.tomar()).toEqual([]);
   });

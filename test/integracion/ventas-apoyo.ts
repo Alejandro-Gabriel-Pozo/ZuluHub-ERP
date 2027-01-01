@@ -1,4 +1,5 @@
 import { crearRepositoriosDeClientes } from "../../src/modulos/clientes/publico";
+import { crearLecturasDeFacturasParaCargar } from "../../src/modulos/fiscal/publico";
 import { crearRepositoriosDeReservas } from "../../src/modulos/reservas/publico";
 import { crearRepositoriosDeTarifas } from "../../src/modulos/tarifas/publico";
 import { crearRepositorioDeProductos, type CatalogoDb } from "../../src/modulos/catalogo/publico";
@@ -153,6 +154,8 @@ const conReservas = (tx: TxDePrueba): TxDePrueba =>
     ...crearRepositoriosDeReservas(tx.db),
     ...crearRepositoriosDeTarifas(tx.db),
     tiposPorSucursal: crearRepositoriosDeReservas(tx.db).tiposDeHabitacion,
+    lecturas: crearLecturasDeComprobantes(tx.db.withTables<FiscalDb>()),
+    lecturasDeFacturasParaCargar: crearLecturasDeFacturasParaCargar(tx.db.withTables<FiscalDb>()),
     productos: crearRepositorioDeProductos(tx.db.withTables<CatalogoDb>()),
   }) as TxDePrueba;
 

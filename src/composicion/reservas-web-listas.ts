@@ -74,6 +74,7 @@ export type DependenciasDeReservasWeb = Readonly<{
   consultas: () => Pick<
     ConsultasDeReservas,
     | "cuentaDeLaEstadia"
+    | "avisoDeSalida"
     | "cobroDeLaClave"
     | "fichasParecidasParaCobrar"
     | "listarTiposDeHabitacion"

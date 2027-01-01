@@ -23,6 +23,7 @@ import { puede, type OfertasDeLaPantalla } from "./modelo-de-reservas";
 import { cobroDeLaTarjeta, enlaceALaCuenta, type OfertaDeCobro } from "./enlace-a-la-cuenta";
 import { consumosDe } from "./consumos-de-la-habitacion";
 import { avisoAlRegistrarLaSalida, cuantasNoches } from "./noches-sin-precio";
+import { conElSaldoAlSalir } from "./saldo-al-salir";
 import { diaDespues } from "./tarjetas-de-cargar-reserva";
 import type {
   DatoDelHuesped,
@@ -106,6 +107,10 @@ export type ExtrasDeLaReserva = Readonly<{
   clientes: readonly Readonly<{ id: string; nombre: string; activo: boolean }>[] | null;
   /** Si puede registrar cobros; ausente: no se ofrece. */
   cobro?: OfertaDeCobro | null;
+  /** El saldo sin cobrar de las habitaciones en la casa (por id de estadía); ausente: no se avisa. */
+  saldosAlSalir?: Readonly<Record<string, Readonly<{ saldo: string | null }>>>;
+  /** ¿El plan permite cobrar desde acá? */
+  cobroEnElPlan?: boolean;
   /** La ficha que ya tiene el documento del titular. */
   fichaDelTitular?: Readonly<{ id: string; nombre: string; activo: boolean }> | null;
 }>;
@@ -226,7 +231,15 @@ function tarjetaDe(
   const cliente = e.parteId === null ? undefined : extras.clientes?.find((c) => c.id === e.parteId);
   const estado = ESTADOS[e.estado];
   const producto = [e.tipo, e.armado, e.cama].filter((x): x is string => x !== null);
-  const botones = botonesDe({ ...e, hoy: datos.jornada }, ofertas, d, datos.id);
+  const botones = conElSaldoAlSalir(
+    botonesDe({ ...e, hoy: datos.jornada }, ofertas, d, datos.id),
+    e,
+    datos.id,
+    extras.saldosAlSalir?.[e.id],
+    extras.cobro,
+    extras.cobroEnElPlan === true,
+    d,
+  );
   return {
     id: e.id,
     titulo: tituloDeLaHabitacion(e.habitacion, d),

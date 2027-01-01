@@ -4,10 +4,10 @@ import type { Respuesta } from "../../src/capacidades/experiencia/respuesta";
 import {
   cancelarLaHabitacion,
   registrarLaEntrada,
-  registrarLaSalida,
   verLaReserva,
   type ReservaParaLaPantalla,
 } from "../../src/composicion/reserva-web";
+import { registrarLaSalida } from "../../src/composicion/salida-de-la-reserva-web";
 import type { DependenciasDeReservasWeb } from "../../src/composicion/reservas-web";
 import type { ContextoOperativo } from "../../src/contexto/contexto";
 import { crearBaseAparte, crearEntornoDePrueba } from "./entorno";

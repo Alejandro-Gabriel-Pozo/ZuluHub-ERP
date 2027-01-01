@@ -3023,6 +3023,10 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/reservas/cobro"
     },
+    "reservas.avisoDeSalida": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/reserva"
+    },
     "reservas.cuentaDeLaEstadia": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/reservas/cuenta"

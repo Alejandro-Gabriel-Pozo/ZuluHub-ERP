@@ -13,7 +13,44 @@ const texto = (porDefecto: string, fuente: FuenteDeTexto = DE_LA_CUENTA) =>
 const PERMISO_DE_SENAS =
   TEXTOS_DE_ACCIONES_DE_ESTADIAS["roles.accion.reservas.configurar_cobro_de_senas"].porDefecto;
 
+const DE_LA_SALIDA: FuenteDeTexto = { decision: "DEC-RES-171" };
+
 export const TEXTOS_DE_CUENTA_DE_ESTADIA = {
+  // Salida con saldo sin cobrar: avisa y deja seguir (SUPUESTO, DEC-RES-171).
+  "reservas.salida.queda_saldo": {
+    ...texto("Queda un saldo de {saldo}.", DE_LA_SALIDA),
+    marcadores: ["saldo"],
+  },
+  "reservas.salida.queda_saldo_sin_importe": texto("Queda un saldo sin cobrar.", DE_LA_SALIDA),
+  "reservas.salida.cobrar_ahora": texto("Cobrar ahora", DE_LA_SALIDA),
+  "reservas.salida.registrar_igual": texto("Registrar la salida igual", DE_LA_SALIDA),
+  "reservas.salida.cobro_fuera_del_plan": {
+    ...texto(
+      "Desde acá no se puede cobrar: el plan de la empresa no lo incluye. Pedíselo al dueño de la cuenta.",
+      DE_LA_SALIDA,
+    ),
+    largoMaximo: 140,
+  },
+  "reservas.error.salida_saldo_cambio": {
+    ...texto("El saldo cambió: ahora es $ {saldo}. Elegí de nuevo.", DE_LA_SALIDA),
+    marcadores: ["saldo"],
+    largoMaximo: 120,
+  },
+  // El tope del cobro con algo ya facturado a la empresa (SUPUESTO, DEC-RES-173).
+  "reservas.error.cobro_facturado_a_cuenta": {
+    ...texto(
+      "Al huésped se le puede cobrar hasta $ {saldo}: el resto está facturado a la cuenta de la empresa.",
+      {
+        decision: "DEC-RES-173",
+      },
+    ),
+    marcadores: ["saldo"],
+    largoMaximo: 140,
+  },
+  "reservas.error.salida_con_saldo": {
+    ...texto("Queda un saldo sin cobrar. Elegí de nuevo.", DE_LA_SALIDA),
+    largoMaximo: 120,
+  },
   "reservas.cuenta.titulo": texto("Cuenta de la estadía"),
   "reservas.cuenta.noches_sin_pasar": texto("Noches sin pasar a la cuenta"),
   "reservas.cuenta.sin_cargos": texto("Todavía no hay cargos en esta cuenta."),
