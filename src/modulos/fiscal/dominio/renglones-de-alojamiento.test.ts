@@ -507,3 +507,25 @@ describe("renglones del alojamiento: el tipo no traba y nunca se cambia en silen
     expect(mal).toEqual({ ok: false, error: { codigo: "NOMBRE_DEL_TIPO_INVALIDO" } });
   });
 });
+
+describe("renglones del alojamiento: nombres con espacios de más y datos que no valen", () => {
+  it("los espacios repetidos del tipo y los bordes de lo incluido no llegan al texto", () => {
+    expect(
+      textos([noche(0, { tipoVendido: "  Doble   Superior  ", incluidos: ["  Desayuno  "] })]),
+    ).toStrictEqual([
+      "Noche de alojamiento, 1 habitación tipo Doble Superior, del 24/12 al 25/12/2026, con desayuno",
+    ]);
+  });
+
+  it("una noche sin tipo se informa con su habitación y su día", () => {
+    const sinNada = noche(0, { tipoVendido: null });
+    expect(armar([sinNada]).sinTipo).toStrictEqual([{ habitacionId: "h1", noche: sinNada.noche }]);
+  });
+
+  it("un importe en otra moneda no se factura", () => {
+    const enDolares = Object.assign({}, pesos("100.00"), { moneda: "USD" });
+    expect(codigo([noche(0, { importe: enDolares })])).toStrictEqual({
+      codigo: "IMPORTE_INVALIDO",
+    });
+  });
+});
