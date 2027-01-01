@@ -9,10 +9,12 @@ import { cargarEstadosDeLaEmpresa } from "../../empresas/publico";
 import { ES_UUID } from "../casos-de-uso/comun";
 import { jornadaDeHoy } from "../casos-de-uso/jornada";
 import { motivoSinConsumos, type MotivoSinConsumos } from "../casos-de-uso/motivo-sin-consumos";
-import type { DependenciasDeReservas } from "../casos-de-uso/contrato";
+import type { DependenciasDeReservas, TxDeReservas } from "../casos-de-uso/contrato";
 import type { ErrorDeReservas } from "../casos-de-uso/errores";
 import type { EstadiaDeLaLista } from "../persistencia/repositorio-de-estadias";
 import type { Reserva } from "../persistencia/repositorio-de-reservas";
+import { inicioDelDiaEnArgentina } from "../../../primitivas/tiempo/instante-en-argentina";
+import { estadoAlEntrar, type EstadoAlEntrar } from "../casos-de-uso/estado-de-bloqueo";
 import type { NochesBloqueadas } from "../persistencia/repositorio-de-bloqueos";
 import { haySenaResuelta, haySenaSinResolver } from "./cobros-en-tx";
 import { DECLARACIONES_DE_CONSULTAS_DE_RESERVAS as D } from "./declaraciones";
@@ -32,7 +34,7 @@ export type HabitacionDeLaFicha = EstadiaDeLaLista &
     /** Cancelada o no presentada con seña retenida o dejada a favor. */
     senaResuelta: boolean;
     /** Solo en una confirmada: lo bloqueado de su habitación entre la jornada y la salida (se avisa al registrar la entrada, no la frena). */
-    bloqueosAlEntrar: readonly NochesBloqueadas[];
+    bloqueosAlEntrar: readonly BloqueoAlEntrar[];
   }>;
 
 export type FichaDeReserva = Readonly<{
@@ -42,6 +44,55 @@ export type FichaDeReserva = Readonly<{
   /** El día de negocio de ahora en la sucursal (con su corte): con él se decide «No se presentó», como en el servidor. */
   jornada: string;
 }>;
+
+/**
+ * Por noches: las noches (`desde`, `hasta`) y el motivo. De hora o sin fin, además sus horas y su `estado`: `EN_CURSO` impide la entrada; `TERMINADO` (hace menos de 24 horas) y `PROGRAMADO` solo avisan.
+ */
+export type BloqueoAlEntrar = NochesBloqueadas &
+  Readonly<{
+    horaDesde?: string | null;
+    horaHasta?: string | null;
+    sinFin?: boolean;
+    estado?: EstadoAlEntrar;
+  }>;
+
+const UN_DIA_EN_MS = 86_400_000;
+
+/** Lo que se avisa de una habitación al registrar la entrada: por noches, de la jornada a la salida; de hora o sin fin, lo que está en curso o programado hasta la salida y lo terminado en las últimas 24 horas. */
+async function bloqueosAlEntrarDe(
+  tx: TxDeReservas,
+  contexto: ContextoOperativo,
+  habitacionId: string,
+  jornada: string,
+  salida: string,
+): Promise<readonly BloqueoAlEntrar[]> {
+  const porNoches = await tx.bloqueos.sobreLasNoches(
+    contexto.empresaId,
+    habitacionId,
+    jornada,
+    salida,
+  );
+  const { ahora } = contexto;
+  const porHora = (
+    await tx.bloqueos.porHoraDeLaHabitacion(
+      contexto.empresaId,
+      habitacionId,
+      new Date(ahora.getTime() - UN_DIA_EN_MS),
+      inicioDelDiaEnArgentina(salida),
+    )
+  ).map((b) => ({
+    desde: b.desde,
+    hasta: b.hasta,
+    motivo: b.motivo,
+    horaDesde: b.horaDesde,
+    horaHasta: b.horaHasta,
+    sinFin: b.sinFin,
+    estado: estadoAlEntrar(b, jornada, ahora),
+  }));
+  // Si hay uno en curso, el que terminó no se manda: es el mismo arreglo renovado y serían dos avisos que se contradicen.
+  const enCurso = porHora.some((b) => b.estado === "EN_CURSO");
+  return [...porNoches, ...porHora.filter((b) => !enCurso || b.estado !== "TERMINADO")];
+}
 
 /** La ficha de una reserva con todas sus habitaciones (guard `estadias.ver`; la sucursal de la reserva en el alcance de quien mira). Solo lee. */
 export function crearConsultasDeLaReserva(dependencias: DependenciasDeReservas) {
@@ -94,8 +145,9 @@ export function crearConsultasDeLaReserva(dependencias: DependenciasDeReservas) 
               bloqueosAlEntrar:
                 fila.estado === "CONFIRMADA"
                   ? (
-                      await tx.bloqueos.sobreLasNoches(
-                        contexto.empresaId,
+                      await bloqueosAlEntrarDe(
+                        tx,
+                        contexto,
                         fila.habitacionId,
                         jornada.valor,
                         fila.salida,
