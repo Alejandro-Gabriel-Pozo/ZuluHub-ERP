@@ -1433,6 +1433,105 @@ describe.skipIf(base === null)("emitir la factura de una estadía (noches y cons
     expect(await descontado(p)).toBe("500.00");
   });
 
+  /** Seña de 2500 sobre noches de 2000: las noches quedan cubiertas sin comprobante y sobran 500. */
+  async function cubiertaSinFactura() {
+    const p = await preparar();
+    const sena = await senaFacturada(p, "2500.00");
+    expect(
+      valorDe(await emitir(p.alFacturar, p.entrada({ consumos: [] }))).comprobanteId,
+    ).toBeNull();
+    return { p, sena };
+  }
+  const soloNoches = (p: Preparada) => emitir(p.alFacturar, p.entrada({ consumos: [] }));
+
+  it("seña que cubre todo: la nota parcial se rechaza; la total, con doble clic o de a dos, entra una sola y al autorizarse libera cargos y seña una vez", async () => {
+    const { p, sena } = await cubiertaSinFactura();
+    const antes = await comprobantesDe(p.e.empresa);
+    const parcial = await acreditar(p, sena.comprobanteId, "2499.99");
+    expect(JSON.stringify(parcial)).toContain("nota_de_sena_hasta_lo_no_descontado");
+    const dos = await Promise.all([
+      acreditar(p, sena.comprobanteId, "2500.00"),
+      acreditar(p, sena.comprobanteId, "2500.00"),
+    ]);
+    expect(dos.filter((r) => r.ok)).toHaveLength(1);
+    expect(await comprobantesDe(p.e.empresa)).toBe(antes + 1);
+    // Sin autorizar todavía no se libera nada.
+    expect(error(await soloNoches(p))).toBe("CARGOS_NO_PENDIENTES");
+
+    const nota = dos.find((r) => r.ok);
+    if (nota?.ok !== true) throw new Error("sin nota");
+    await autorizar(p, nota.valor.comprobanteId);
+    // Volver a facturar la seña NO revive la facturación liberada: las noches se pueden facturar de nuevo, y la seña se descuenta una sola vez.
+    const otra = valorDe(await facturarSena(p, sena.cobroId));
+    await autorizar(p, otra.comprobanteId);
+    expect(valorDe(await soloNoches(p)).comprobanteId).toBeNull();
+    expect(error(await soloNoches(p))).toBe("CARGOS_NO_PENDIENTES");
+    expect(
+      await m.filas(
+        "select sena_descontada_vigente(empresa_id, cobro_id)::numeric(18,2)::text as t from factura_de_sena where comprobante_id = $1",
+        [otra.comprobanteId],
+      ),
+    ).toEqual([{ t: "2000.00" }]);
+    // Con una nota emitida bajo esta regla, 0366 no se revierte.
+    const reversion = readFileSync(
+      "migraciones/reversiones/0366_revertir_nota_total_de_sena_que_cubre_todo.sql",
+      "utf8",
+    );
+    await expect(m.dueno.query(reversion)).rejects.toThrow(/0366 no se revierte/);
+  });
+
+  it("con la nota en trámite no queda lugar de más para facturar otra seña", async () => {
+    // Una seña chica sin facturar y el consumo facturado sin descontarle nada: fuera de las noches no queda nada por facturar.
+    const p = await preparar();
+    const chica = await cobrarSena(p, "400.00");
+    const grande = await senaFacturada(p, "2500.00");
+    valorDe(await emitir(p.alFacturar, p.entrada({ consumos: [], senas: [grande.cobroId] })));
+    valorDe(await emitir(p.alFacturar, p.entrada({ noches: [], senas: [] })));
+    expect((await acreditar(p, grande.comprobanteId, "2500.00")).ok).toBe(true);
+    expect(error(await facturarSena(p, chica))).toBe("SENA_SUPERA_LO_POR_FACTURAR");
+  });
+
+  it("si parte de la seña está descontada en una factura, primero se anula esa; la nota y la factura a la vez: entra una sola", async () => {
+    const { p, sena } = await cubiertaSinFactura();
+    const final = valorDe(await emitir(p.alFacturar, p.entrada({ noches: [] })));
+    await autorizar(p, final.comprobanteId as string);
+    const rechazada = await acreditar(p, sena.comprobanteId, "2500.00");
+    expect(JSON.stringify(rechazada)).toContain("nota_de_sena_hasta_lo_no_descontado");
+
+    for (let ronda = 0; ronda < 3; ronda += 1) {
+      const q = await cubiertaSinFactura();
+      const [nota, factura] = await Promise.all([
+        acreditar(q.p, q.sena.comprobanteId, "2500.00"),
+        emitir(q.p.alFacturar, q.p.entrada({ noches: [] })),
+      ]);
+      // Nunca las dos con la seña descontada: o la nota se lleva la seña (y la factura sale por el total), o la factura la descontó y la nota se rechaza.
+      const [fila] = await m.filas(
+        `select count(*)::int as n from sena_descontada d join facturacion_de_estadia f on f.id = d.facturacion_id
+          where f.empresa_id = $1 and f.comprobante_id is not null`,
+        [q.p.e.empresa],
+      );
+      expect(nota.ok && Number(fila?.["n"]) > 0).toBe(false);
+      expect(nota.ok || factura.ok).toBe(true);
+    }
+  });
+
+  it("de otra empresa no se anula la factura de la seña, y sin permiso de notas de crédito tampoco", async () => {
+    const { p, sena } = await cubiertaSinFactura();
+    const ajena = await preparar();
+    const antes = await comprobantesDe(p.e.empresa);
+    expect((await acreditar(ajena, sena.comprobanteId, "2500.00")).ok).toBe(false);
+    const sinPermiso = await personaConRolPropio(m.dueno, {
+      empresa: p.e.empresa,
+      sucursal: p.e.sucursal,
+      acciones: ["folios.ver"],
+      ahora: p.alFacturar.ahora,
+    });
+    const otra = { ...p, alFacturar: { ...p.alFacturar, personaId: sinPermiso.personaId } };
+    expect((await acreditar(otra, sena.comprobanteId, "2500.00")).ok).toBe(false);
+    expect(await comprobantesDe(p.e.empresa)).toBe(antes);
+    expect(await descontado(p)).toBe("2000.00");
+  });
+
   it("de otra empresa no se factura ni se descuenta la seña, y sin permiso no se factura", async () => {
     const p = await preparar();
     const ajena = await preparar();

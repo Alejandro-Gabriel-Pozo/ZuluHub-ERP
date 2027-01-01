@@ -1,0 +1,10 @@
+{
+  "id": "DEC-FIS-159",
+  "fecha": "2026-12-31",
+  "quien": "padre",
+  "tipo": "DINERO",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "La nota de crédito total sobre la factura de una seña que cubre toda la estadía se admite; al autorizarse, los cargos vuelven a estar por facturar. La parcial se sigue rechazando.",
+  "que_cambia": "Si se corrige: la estadía cubierta entera por señas vuelve a no poder deshacerse.",
+  "donde": "migraciones/0366_nota_total_de_sena_que_cubre_todo.sql"
+}
