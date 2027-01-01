@@ -173,3 +173,10 @@ describe("las claves de texto de las clases y los motivos", () => {
     }
   });
 });
+
+describe("la anulación recién hecha en la dirección", () => {
+  it("se lee solo si vino con un valor", () => {
+    expect(leerLaLectura({ anulacion: "a1" })).toStrictEqual({ anulacionId: "a1" });
+    expect(leerLaLectura({ anulacion: "" })).toStrictEqual({});
+  });
+});

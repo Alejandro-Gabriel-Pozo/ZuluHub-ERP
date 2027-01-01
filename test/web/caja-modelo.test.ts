@@ -45,7 +45,9 @@ import {
 } from "../../apps/web/ui/plantillas/caja/modelo-de-conteo-de-caja";
 import {
   armarElPedidoDeApertura,
+  armarElPedidoDeCancelacion,
   armarElPedidoDeCierre,
+  armarElPedidoDeDeclaracion,
   armarElPedidoDeSesion,
 } from "../../apps/web/ui/plantillas/caja/pedidos-de-caja";
 
@@ -621,5 +623,86 @@ describe("la línea de un ingreso de dinero", () => {
       expect(linea(nada).delIngreso).toBeNull();
     }
     expect(linea({ concepto: "Seña", quienPago: "Juan" }).importe).toBe(linea(null).importe);
+  });
+});
+
+describe("conteo ciego: lo esperado sin confirmar y los pedidos de salir y de confirmar", () => {
+  const ciego = <T>(linea: T, contarConBilletes: boolean) => ({
+    ...linea,
+    esperado: null,
+    contarConBilletes,
+  });
+  const vista = vistaDelConteo({
+    sesionId: "s1",
+    lineas: [ciego(efectivo("1.00"), true), ciego(debito("1.00"), false)],
+    denominaciones: [1000, 100],
+    cantidadMaximaDeBilletes: 99999,
+  });
+  const fila = vista.otros[0]!;
+
+  it("sin lo esperado no hay nada que mostrar ni que restar", () => {
+    expect(vista.efectivo).toStrictEqual({ esperado: null, esperadoParaMostrar: null });
+    expect(fila.esperado).toBeNull();
+    expect(fila.esperadoParaMostrar).toBeNull();
+    expect(diferenciaDelEfectivo("100.00", null)).toStrictEqual({ texto: "", tono: null });
+    expect(diferenciaDeUnMedio(fila, "100.00", false)).toStrictEqual({
+      texto: "Sin declarar",
+      tono: null,
+    });
+  });
+
+  it("basta una línea de efectivo sin lo esperado para no mostrar ninguna suma", () => {
+    const mixta = vistaDelConteo({
+      sesionId: "s1",
+      lineas: [
+        { ...efectivo("1.00"), contarConBilletes: true },
+        ciego({ ...efectivo("1.00"), medioDePagoId: "otro" }, true),
+      ],
+      denominaciones: [100],
+      cantidadMaximaDeBilletes: 99999,
+    });
+    expect(mixta.efectivo).toStrictEqual({ esperado: null, esperadoParaMostrar: null });
+  });
+
+  it("en la caja abierta no se muestra el efectivo ni los totales por medio", () => {
+    const sinVer = <T>(l: T) => ({ ...l, esperado: null });
+    const lineas = [sinVer(efectivo("1.00")), sinVer(debito("1.00"))];
+    expect(efectivoEsperado(lineas)).toBeNull();
+    expect(textoDelEfectivo(lineas)).toBeNull();
+    expect(totalesPorMedio(lineas)).toStrictEqual([]);
+    expect(efectivoEsperado([efectivo("1.00"), sinVer(efectivo("2.00"))])).toBeNull();
+  });
+
+  const escrito = {
+    ...CONTEO_EN_BLANCO,
+    billetes: { "1000": "2", "100": "" },
+    contados: { [fila.clave]: "40.00" },
+  };
+  const declarado = {
+    conteo: { billetes: [{ denominacion: 1000, cantidad: 2 }], monedas: "" },
+    otros: [{ medioDePagoId: "m-de", cuentaDeCobroId: "c-1", contado: "40.00" }],
+  };
+
+  it("«Confirmar conteo» lleva lo contado y cuántos había, sin «conforme» ni observación", () => {
+    expect(armarElPedidoDeDeclaracion("s1", [1000, 100], vista.otros, escrito, 3)).toStrictEqual({
+      sesionId: "s1",
+      ...declarado,
+      declaracionesVistas: 3,
+    });
+  });
+
+  it("salir lleva lo contado si había algo: billetes, monedas solas o un medio solo; sin nada, solo la sesión", () => {
+    const salir = (estado: typeof CONTEO_EN_BLANCO) =>
+      armarElPedidoDeCancelacion("s1", [1000, 100], vista.otros, estado);
+    expect(salir(escrito)).toStrictEqual({ sesionId: "s1", contado: declarado });
+    expect(salir(CONTEO_EN_BLANCO)).toStrictEqual({ sesionId: "s1" });
+    expect(salir({ ...CONTEO_EN_BLANCO, monedas: "5" })).toStrictEqual({
+      sesionId: "s1",
+      contado: { conteo: { billetes: [], monedas: "5" }, otros: [] },
+    });
+    expect(salir({ ...CONTEO_EN_BLANCO, contados: { [fila.clave]: "40.00" } })).toStrictEqual({
+      sesionId: "s1",
+      contado: { conteo: null, otros: declarado.otros },
+    });
   });
 });
