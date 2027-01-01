@@ -9,6 +9,7 @@ import { CARPETA_DE_MIGRACIONES } from "./marcas-apoyo";
 import { aplicarLosRenglones, revertirLosRenglones } from "./reservas-renglones-apoyo";
 import { esperarBloqueo, type Intento, type SesionDePrueba } from "./sesiones";
 import { nombreUnico } from "./unicos";
+import { aplicarLaLimpieza, revertirLaLimpieza } from "./reservas-limpieza-reversion";
 
 /**
  * Migración 0173 (Reservas): estadías sobre la ocupación de agenda. SQL directo con el rol de la aplicación sobre una base propia; cada caso corre en una transacción que se deshace
@@ -597,6 +598,7 @@ describe.skipIf(base === null)("migración 0173: estadías (SQL directo)", () =>
         // Las marcas de bloqueo (0314) cuelgan de la columna de la estadía: se revierten antes y se vuelven a aplicar al final.
         const de0314 = async (archivo: string) =>
           readFile(join(CARPETA_DE_MIGRACIONES, archivo), "utf8");
+        await revertirLaLimpieza(c);
         await c.query(await de0314("reversiones/0315_revertir_deshacer_de_estadia.sql"));
         await c.query(await de0314("reversiones/0314_revertir_bloqueo_con_reservas.sql"));
         await c.query(await revertirLosRenglones());
@@ -621,6 +623,7 @@ describe.skipIf(base === null)("migración 0173: estadías (SQL directo)", () =>
         await c.query(await aplicarLosRenglones());
         await c.query(await de0314("0314_bloqueo_con_reservas.sql"));
         await c.query(await de0314("0315_deshacer_de_estadia.sql"));
+        await aplicarLaLimpieza(c);
       } finally {
         await c.end();
         await aparte.destruir();

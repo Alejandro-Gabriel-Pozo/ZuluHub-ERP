@@ -298,6 +298,32 @@
       "decision": "DEC-RES-155"
     }
   },
+  "roles.accion.habitaciones.marcar_limpieza": {
+    "porDefecto": "Marcar la limpieza",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-RES-200"
+    }
+  },
+  "roles.accion.reservas.configurar_limpieza": {
+    "porDefecto": "Encender la limpieza de habitaciones",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-RES-200"
+    }
+  },
   "roles.accion.tipos_de_empresa.editar": {
     "porDefecto": "Editar los tipos de la empresa",
     "usos": [

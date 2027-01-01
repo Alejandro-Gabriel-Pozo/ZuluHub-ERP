@@ -11,6 +11,7 @@ import {
   CLAVES_DE_INTERRUPTOR,
   esInterruptorDelNegocio,
   INTERRUPTORES_DEL_NEGOCIO,
+  OCULTAS_SIN_PLAN,
   type ClaveDeInterruptor,
 } from "../../../capacidades/planes/interruptores-del-negocio";
 import type { ClavePerilla } from "../../../capacidades/planes/perillas";
@@ -178,10 +179,14 @@ export function crearConfiguracionDeLaEmpresa(d: DependenciasDeConfiguracion) {
           if (!puede.ok) continue;
           const ultimo = await tx.interruptoresDeEmpresa.ultimo(contexto.empresaId, clave);
           const { perilla } = INTERRUPTORES_DEL_NEGOCIO[clave];
+          const incluida = perilla === null || estaEncendida(valorDePerilla(derechos, perilla));
+          const encendida = ultimo?.encendido ?? INTERRUPTORES_DEL_NEGOCIO[clave].porDefecto;
+          // Sin plan y apagada ni se muestra; encendida se muestra igual, para poder apagarla.
+          if (OCULTAS_SIN_PLAN[clave] !== undefined && !incluida && !encendida) continue;
           lista.push({
             clave,
-            incluida: perilla === null || estaEncendida(valorDePerilla(derechos, perilla)),
-            encendida: ultimo?.encendido ?? INTERRUPTORES_DEL_NEGOCIO[clave].porDefecto,
+            incluida,
+            encendida,
             numero: ultimo?.numero ?? 0,
           });
         }

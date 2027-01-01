@@ -1,5 +1,6 @@
 import { armarDeshacerCambioDeEstadia } from "./estadias-deshacer";
 import { armarCrearBloqueo, armarLevantarBloqueo } from "./bloqueos";
+import { armarMarcarLimpieza } from "./limpieza";
 import {
   armarCancelarEstadia,
   armarMarcarNoShow,
@@ -67,6 +68,7 @@ export function crearCasosDeUsoDeReservas(dependencias: DependenciasDeReservas) 
     reactivarHabitacion: armarReactivarHabitacion(dependencias),
     crearBloqueo: armarCrearBloqueo(dependencias),
     levantarBloqueo: armarLevantarBloqueo(dependencias),
+    marcarLimpieza: armarMarcarLimpieza(dependencias),
     crearEstadia: armarCrearEstadia(dependencias),
     editarEstadia: armarEditarEstadia(dependencias),
     reprogramarEstadia: armarReprogramarEstadia(dependencias),

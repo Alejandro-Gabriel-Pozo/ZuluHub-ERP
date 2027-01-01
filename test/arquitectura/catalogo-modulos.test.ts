@@ -170,6 +170,8 @@ const ACCIONES_PEDIDAS_DENTRO_DEL_CASO: Readonly<Record<string, string>> = {
   "cortesias.dar": "src/modulos/ventas/casos-de-uso/comun.ts",
   // La pide «cambiar interruptor» según la función que se enciende o apaga (DEC-RES-155); la configuración vive en `empresas`, que no implementa el módulo de esa función.
   "reservas.configurar_cobro_de_senas": "src/modulos/empresas/configuracion/configuracion.ts",
+  // La de encender la limpieza la exige «cambiar interruptor» según la función.
+  "reservas.configurar_limpieza": "src/modulos/empresas/casos-de-uso/permisos-de-las-funciones.ts",
   // La pide «cambiar interruptor» para el arqueo ciego (DEC-CAJ-187): la acción de cada función la declara la lista de interruptores.
   "caja.configurar": "src/modulos/empresas/casos-de-uso/permisos-de-las-funciones.ts",
   // Solo se pide cuando el ticket que se anula está cargado a una habitación (DEC-AUD-014); la pide `anularTicket`, de ventas.

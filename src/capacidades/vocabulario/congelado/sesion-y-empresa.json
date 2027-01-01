@@ -179,6 +179,9 @@
   "configuracion.conteo_ciego": {
     "porDefecto": "Arqueo ciego"
   },
+  "configuracion.limpieza_de_habitaciones": {
+    "porDefecto": "Limpieza de habitaciones"
+  },
   "configuracion.encendido": {
     "porDefecto": "Encendido"
   },

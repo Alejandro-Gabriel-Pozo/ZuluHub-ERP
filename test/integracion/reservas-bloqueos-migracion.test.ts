@@ -10,6 +10,11 @@ import { CARPETA_DE_MIGRACIONES } from "./marcas-apoyo";
 import { aplicarLosRenglones, revertirLosRenglones } from "./reservas-renglones-apoyo";
 import { esperarBloqueo, type Intento, type SesionDePrueba } from "./sesiones";
 import { nombreUnico } from "./unicos";
+import {
+  aplicarLaLimpieza,
+  MIGRACIONES_DE_LIMPIEZA,
+  revertirLaLimpieza,
+} from "./reservas-limpieza-reversion";
 
 /**
  * Migración 0172 (Reservas): bloqueos de habitación y ocupación de agenda. SQL directo con el rol de la aplicación sobre una base propia; cada caso corre en una transacción que se deshace
@@ -557,6 +562,7 @@ describe.skipIf(base === null)(
           const deLasMarcas = (archivo: string) =>
             readFile(join(CARPETA_DE_MIGRACIONES, archivo), "utf8");
           // Las marcas de bloqueo (0314) cuelgan de los bloqueos y de las estadías: se revierten primero y se vuelven a aplicar al final.
+          await revertirLaLimpieza(c);
           await c.query(await deLasMarcas("reversiones/0315_revertir_deshacer_de_estadia.sql"));
           await c.query(await deLasMarcas("reversiones/0314_revertir_bloqueo_con_reservas.sql"));
           await c.query(await revertirLosRenglones());
@@ -718,6 +724,8 @@ describe.skipIf(base === null)("migración 0367: bloqueo con hora y sin fin", ()
           [porNoches],
         )
       ).rows;
+    // La limpieza (0470) usa las columnas de 0367: sale antes y el ejecutor la vuelve a aplicar.
+    await revertirLaLimpieza(dueno);
     const antes = await filas();
     const conLaMigracion = await esquema();
     const reversion = await archivo("reversiones/0367_revertir_bloqueo_con_hora_y_sin_fin.sql");
@@ -747,7 +755,7 @@ describe.skipIf(base === null)("migración 0367: bloqueo con hora y sin fin", ()
     await expect(dueno.query(reversion)).rejects.toThrow(/0367 no está aplicada/);
 
     const { aplicadas } = await aplicarMigraciones(propia.base.dueno, CARPETA_DE_MIGRACIONES);
-    expect(aplicadas).toEqual([NOMBRE_0367]);
+    expect(aplicadas).toEqual([NOMBRE_0367, ...MIGRACIONES_DE_LIMPIEZA]);
     expect(await esquema()).toEqual(conLaMigracion);
     expect(await filas()).toEqual(antes);
   });

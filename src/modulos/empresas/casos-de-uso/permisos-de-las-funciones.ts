@@ -13,4 +13,5 @@ export const PERMISOS_DE_LAS_FUNCIONES: Readonly<{
   cobro_de_senas: { accion: "reservas.configurar_cobro_de_senas" },
   facturar_antes_de_cobrar: { accion: "ventas.configurar" },
   conteo_ciego: { accion: "caja.configurar" },
+  limpieza_de_habitaciones: { accion: "reservas.configurar_limpieza" },
 };

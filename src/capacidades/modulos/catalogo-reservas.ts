@@ -68,5 +68,7 @@ export const MODULO_DE_RESERVAS = {
     "estadias.habilitar_consumos": { capacidad: null, efecto: "CREA_AMPLIA" },
     "reservas.registrar_cobro": { capacidad: null, efecto: "CREA_AMPLIA" },
     "reservas.configurar_cobro_de_senas": { capacidad: null, efecto: "CREA_AMPLIA" },
+    "habitaciones.marcar_limpieza": { capacidad: null, efecto: "CREA_AMPLIA" },
+    "reservas.configurar_limpieza": { capacidad: null, efecto: "CREA_AMPLIA" },
   },
 } as const;

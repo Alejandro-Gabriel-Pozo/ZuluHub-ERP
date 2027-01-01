@@ -340,6 +340,7 @@ const TABLAS_DE_NEGOCIO = [
   "anulacion_de_resolucion_de_sena", // 0312
   "factura_de_retencion", // 0323
   "interruptor_de_empresa", // 0322
+  "evento_de_preparacion", // 0470
   "politica_de_cancelacion", // 0313
   "tramo_de_cancelacion", // 0313
   "bloqueo", // 0172
@@ -788,6 +789,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "anulacion_de_resolucion_de_sena:SELECT", // 0312
           "factura_de_retencion:SELECT", // 0323
           "interruptor_de_empresa:SELECT", // 0322
+          "evento_de_preparacion:SELECT", // 0470
           "politica_de_cancelacion:SELECT", // 0313
           "tramo_de_cancelacion:SELECT", // 0313
           "bloqueo:SELECT", // 0172
@@ -3224,6 +3226,23 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
             "anulado_por",
             "anulado_en",
           ].map((c) => `anulacion_de_resolucion_de_sena.${c}`),
+          // 0470: la historia de limpieza de las habitaciones
+          ...[
+            "id",
+            "empresa_id",
+            "sucursal_id",
+            "recurso_id",
+            "numero",
+            "estado_anterior",
+            "estado",
+            "origen",
+            "armado_id",
+            "estadia_id",
+            "clave_idempotencia",
+            "huella",
+            "hecho_por",
+            "hecho_en",
+          ].map((c) => `evento_de_preparacion.${c}`),
           // 0322: lo que el negocio enciende o apaga
           ...["id", "empresa_id", "clave", "numero", "encendido", "cambiado_por"].map(
             (c) => `interruptor_de_empresa.${c}`,

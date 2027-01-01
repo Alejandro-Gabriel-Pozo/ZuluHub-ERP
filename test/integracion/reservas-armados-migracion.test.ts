@@ -14,6 +14,7 @@ import {
 } from "./reservas-renglones-apoyo";
 import { esperarBloqueo, type Intento, type SesionDePrueba } from "./sesiones";
 import { nombreUnico } from "./unicos";
+import { aplicarLaLimpieza, revertirLaLimpieza } from "./reservas-limpieza-reversion";
 
 /**
  * Migración 0175 (Reservas): armados y camas. SQL directo con el rol de la aplicación sobre una base propia; cada caso corre en una transacción que se deshace (`conAppDe`) y fuerza los
@@ -585,6 +586,7 @@ describe.skipIf(base === null)("migración 0175: armados y camas (SQL directo)",
           "utf8",
         );
         // Los precios por armado de las tarifas cuelgan de `armado`: se quitan antes y se vuelven a poner al final.
+        await revertirLaLimpieza(c);
         await c.query(await revertirLaCompartida());
         await c.query(await revertirLosConceptos());
         await c.query(
@@ -626,6 +628,7 @@ describe.skipIf(base === null)("migración 0175: armados y camas (SQL directo)",
         await c.query(de0178);
         await c.query(await aplicarLosConceptos());
         await c.query(await aplicarLaCompartida());
+        await aplicarLaLimpieza(c);
         expect(await foto(c)).toBe(con);
         expect(await fotoCompleta(c)).toBe(completaCon);
       } finally {

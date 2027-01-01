@@ -3181,6 +3181,12 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/reservas/tipos-de-habitacion"
     },
+    "reservas.marcarLimpieza": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "La pantalla de limpieza se construye en la pieza siguiente (limpieza-lista).",
+      "tramo": "Limpieza de habitaciones: pantalla de la lista de trabajo.",
+      "vence": "2027-02-26"
+    },
     "reservas.levantarBloqueo": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/reservas/bloqueos"

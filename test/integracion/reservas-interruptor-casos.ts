@@ -128,6 +128,7 @@ export function casosDelInterruptor(): void {
         "cobro_de_senas",
         "facturar_antes_de_cobrar",
         "conteo_ciego",
+        "limpieza_de_habitaciones",
       ]);
       valorDe(await cambiar(otra.gerente, false, 0));
       const alta = (empresa: string, clave: string, persona: string, numero = 1) =>

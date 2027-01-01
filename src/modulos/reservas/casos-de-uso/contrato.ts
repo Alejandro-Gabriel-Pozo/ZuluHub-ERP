@@ -12,6 +12,7 @@ import type { CargaDeAutorizacion } from "../../../puertos/autorizacion";
 import type { Transacciones } from "../../../puertos/transacciones";
 import type { datosDeJornada, LecturaDeEstados } from "../../empresas/publico";
 import type { RepositorioDeBloqueos } from "../persistencia/repositorio-de-bloqueos";
+import type { RepositorioDePreparacion } from "../persistencia/repositorio-de-preparacion";
 import type { RepositorioDeArmados } from "../persistencia/repositorio-de-armados";
 import type { RepositorioDeReservas } from "../persistencia/repositorio-de-reservas";
 import type { RepositorioDeEstadias } from "../persistencia/repositorio-de-estadias";
@@ -51,6 +52,7 @@ export type TxDeReservas = LecturaDeEstados &
     tiposDeEmpresa: RepositorioDeTiposDeEmpresa;
     habitaciones: RepositorioDeHabitaciones;
     bloqueos: RepositorioDeBloqueos;
+    preparacion: RepositorioDePreparacion;
     estadias: RepositorioDeEstadias;
     armados: RepositorioDeArmados;
     reservas: RepositorioDeReservas;
