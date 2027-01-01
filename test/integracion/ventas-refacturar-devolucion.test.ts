@@ -272,6 +272,78 @@ describe.skipIf(base === null)("ventas: tope de devolución de un ticket vuelto 
       expect(await documentos(v.ticketId)).toBe(1);
     });
 
+    /** Lo que «Pendientes de facturar» trae, como lo ve esa persona: id de ticket → motivo. */
+    const pendientes = async (persona = e.gerente, sucursalId?: string) => {
+      const r = await m.consultas.ticketsPendientesDeFacturar(
+        { ...persona, ahora: fiscal.reloj.ahora() },
+        { limite: 100, ...(sucursalId === undefined ? {} : { sucursalId }) },
+      );
+      return new Map(valorDe(r).tickets.map((t) => [t.ticketId, t.motivo]));
+    };
+
+    it("«Pendientes» no trae la venta con devolución, total o parcial; anulada la devolución vuelve, y el resto no cambia", async () => {
+      const total = await anulada();
+      const parcial = await anulada();
+      const sin = await anulada();
+      const mostradorConDevolucion = await mostrador();
+      const cobrado = await cobrarEnCaja(mostradorConDevolucion);
+      await nota(await autorizada(mostradorConDevolucion.ticketId));
+      const antes = await pendientes();
+      const todos = [total.v, parcial.v, sin.v, mostradorConDevolucion].map((v) => v.ticketId);
+      expect(todos.map((t) => antes.get(t))).toEqual(todos.map(() => "COMPROBANTE_ANULADO"));
+
+      valorDe(await total.devolver("1000.00"));
+      const hecha = valorDe(await parcial.devolver("0.01"));
+      valorDe(await devolvedor(cobrado)("1000.00"));
+      const despues = await pendientes();
+      expect(
+        new Map([...antes].filter(([t]) => t !== total.v.ticketId && t !== parcial.v.ticketId)),
+      ).toEqual(despues);
+      expect(despues.has(sin.v.ticketId)).toBe(true);
+      expect(despues.has(mostradorConDevolucion.ticketId)).toBe(true);
+
+      // Otra empresa no ve ninguna; la sucursal pedida filtra como siempre.
+      const otra = await escenarioFacturable(m);
+      expect(
+        [...(await pendientes(otra.gerente)).keys()].filter((t) =>
+          (todos as readonly string[]).includes(t),
+        ),
+      ).toEqual([]);
+      expect((await pendientes(e.gerente, e.otraSucursal)).size).toBe(0);
+      expect((await pendientes(e.gerente, e.sucursal)).has(parcial.v.ticketId)).toBe(false);
+
+      valorDe(
+        await m.caja.anularDevolucion(e.gerente, {
+          claveDeIdempotencia: claveNueva(),
+          devolucionId: hecha.devolucionId,
+          motivo: "Se devolvió por error",
+        }),
+      );
+      expect((await pendientes()).get(parcial.v.ticketId)).toBe("COMPROBANTE_ANULADO");
+    });
+
+    it("una página no queda vacía habiendo más: las impedidas se saltean y se sigue leyendo", async () => {
+      const visible = await anulada();
+      const oculta = await anulada();
+      valorDe(await oculta.devolver("1.00"));
+      let despuesDe: unknown;
+      const vistos: string[] = [];
+      for (let vuelta = 0; vuelta < 100; vuelta++) {
+        const pagina = valorDe(
+          await m.consultas.ticketsPendientesDeFacturar(ctx(), {
+            limite: 1,
+            ...(despuesDe === undefined ? {} : { despuesDe: despuesDe as never }),
+          }),
+        );
+        if (pagina.siguiente !== null) expect(pagina.tickets).toHaveLength(1);
+        vistos.push(...pagina.tickets.map((t) => t.ticketId));
+        if (pagina.siguiente === null) break;
+        despuesDe = pagina.siguiente;
+      }
+      expect(vistos).toContain(visible.v.ticketId);
+      expect(vistos).not.toContain(oculta.v.ticketId);
+    });
+
     it("el mostrador queda como estaba", async () => {
       await facturarAntesDeCobrar(true);
       const v = await mostrador();

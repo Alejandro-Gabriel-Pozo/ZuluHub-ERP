@@ -204,7 +204,7 @@ export * from "./superficie/caja-fuerte";
 export { DECLARACIONES as DECLARACIONES_DE_CAJA } from "./casos-de-uso/declaraciones";
 export { DECLARACIONES_DE_CONSULTAS as DECLARACIONES_DE_CONSULTAS_DE_CAJA } from "./consultas/declaraciones";
 export { crearCasosDeUsoDeCaja, type CasosDeUsoDeCaja } from "./casos-de-uso/casos-de-uso";
-export { devueltoDeLaCobranza } from "./casos-de-uso/devuelto-de-la-cobranza";
+export * from "./casos-de-uso/devuelto-de-la-cobranza";
 export { quedaNotaDeCreditoPendiente } from "./dominio/tope-de-devolucion";
 export type {
   DependenciasDeCaja,

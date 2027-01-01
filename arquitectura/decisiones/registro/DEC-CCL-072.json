@@ -5,6 +5,6 @@
   "tipo": "DINERO",
   "estado": "PENDIENTE_DE_OK",
   "decision": "Un ticket a cuenta con una devolución sin anular y una factura anulada con nota de crédito no se factura de nuevo.",
-  "que_cambia": "SUPUESTOS: vale aunque la devolución sea parcial; no cuenta una factura rechazada; mostrador queda igual; el motivo sale al intentar. Texto del aviso, a confirmar.",
+  "que_cambia": "SUPUESTOS: vale aunque la devolución sea parcial; no cuenta una factura rechazada; mostrador queda igual; el motivo sale al intentar y «Pendientes» no las lista. Texto del aviso, a confirmar.",
   "donde": "src/modulos/ventas/casos-de-uso/devolucion-que-impide-refacturar.ts; orquestador, 01/01/2027"
 }
