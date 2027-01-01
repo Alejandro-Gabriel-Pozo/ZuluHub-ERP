@@ -1,6 +1,7 @@
 import type { Respuesta } from "../capacidades/experiencia/respuesta";
 import type { ContextoOperativo } from "../contexto/contexto";
-import type { FolioDeLaEstadia, crearVerElFolio } from "./folio-de-la-estadia";
+import type { FolioDeLaEstadia } from "../capacidades/experiencia/vista-del-folio";
+import type { crearVerElFolio } from "./folio-de-la-estadia";
 import { respuestaGenericaDeReservas } from "./errores-de-reservas";
 import { conError, type DependenciasDeReservasWeb } from "./reservas-web-listas";
 

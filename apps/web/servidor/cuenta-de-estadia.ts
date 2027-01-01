@@ -19,7 +19,7 @@ import {
   type DependenciasDeCuentaDeEstadiaWeb,
 } from "../../../src/composicion/cuenta-de-estadia-web";
 import { verElFolioDeLaEstadia } from "../../../src/composicion/folio-de-la-estadia-web";
-import type { FolioDeLaEstadia } from "../../../src/composicion/folio-de-la-estadia";
+import type { FolioDeLaEstadia } from "../../../src/capacidades/experiencia/vista-del-folio";
 import { RUTA_DE_LA_CUENTA, RUTA_DE_RESERVA } from "../ui/plantillas/reservas/rutas-de-reservas";
 import type { ResultadoDeAccion } from "./acciones";
 import { conLaEmpresa } from "./con-la-empresa";

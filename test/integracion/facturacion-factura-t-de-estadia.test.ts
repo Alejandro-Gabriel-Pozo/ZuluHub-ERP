@@ -330,8 +330,9 @@ describe.skipIf(base === null)("0302: la factura T de una estadía", () => {
     // Se arma a mano, como queda en la base: la facturación sin comprobante y la seña facturada que la cubre.
     const cobro = randomUUID();
     await sinDisparadores(
-      `insert into factura_de_sena (empresa_id, sucursal_id, estadia_id, cobro_id, comprobante_id, vuelta, huella, hecha_por, hecha_en)
-       values ($1, $2, $3, $4, $5, 1, $6, $7, now())`,
+      // La factura de la seña es anterior a la facturación que cubre, como pasa siempre (0366 lo mira).
+      `insert into factura_de_sena (empresa_id, sucursal_id, estadia_id, cobro_id, comprobante_id, vuelta, huella, hecha_por, hecha_en, creado_en)
+       values ($1, $2, $3, $4, $5, 1, $6, $7, now(), (select min(creado_en) from facturacion_de_estadia where empresa_id = $1))`,
       [
         p.datos.empresa,
         p.datos.sucursal,

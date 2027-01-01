@@ -9,7 +9,7 @@ import { personaConRolPropio } from "./roles-propios-apoyo";
 import { montarVentas, valorDe, type EscenarioDeVentas, type MundoDeVentas } from "./ventas-apoyo";
 
 /**
- * LA SALIDA CON SALDO SIN COBRAR (DEC-RES-172; textos, DEC-RES-171) con una base real: avisa y DEJA SEGUIR. Previene: que el huésped se vaya debiendo sin que nadie lo vea, que se confirme un importe que ya cambió (otro
+ * LA SALIDA CON SALDO SIN COBRAR (DEC-RES-172; textos, DEC-RES-174) con una base real: avisa y DEJA SEGUIR. Previene: que el huésped se vaya debiendo sin que nadie lo vea, que se confirme un importe que ya cambió (otro
  * cobró o cambió el precio a la vez), que un doble toque deje dos constancias y que quien no puede ver cuentas vea el importe.
  */
 

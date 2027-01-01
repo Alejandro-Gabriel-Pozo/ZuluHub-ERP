@@ -20,7 +20,7 @@ import {
   type PrecioLeido,
 } from "./modelo-del-precio";
 import { lineasDeLaFicha } from "./modelo-del-folio";
-import type { FolioDeLaEstadia } from "../../../../../src/composicion/folio-de-la-estadia";
+import type { FolioDeLaEstadia } from "../../../../../src/capacidades/experiencia/vista-del-folio";
 import { puede, type OfertasDeLaPantalla } from "./modelo-de-reservas";
 import { cobroDeLaTarjeta, enlaceALaCuenta, type OfertaDeCobro } from "./enlace-a-la-cuenta";
 import { consumosDe } from "./consumos-de-la-habitacion";

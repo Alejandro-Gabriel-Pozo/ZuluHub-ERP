@@ -1,3 +1,4 @@
+import type { FolioDeLaEstadia, LineaDelFolio } from "../capacidades/experiencia/vista-del-folio";
 import type { ReglasDeEmpresa } from "../capacidades/permisos/empresa";
 import { exigirSucursal } from "../capacidades/permisos/alcance";
 import { exigirAccion, exigirAcciones } from "../capacidades/permisos/exigir";
@@ -21,27 +22,6 @@ import {
  * El folio de una estadía listo para mostrar (`folios.ver`, en una sucursal del alcance). Sin `cuenta_corriente.ver` no sale del servidor ni el cliente, ni la factura, ni el importe de lo que está a
  * cuenta; sin `comprobantes.ver` la factura va sin enlace. Una sola foto `serializable`; no escribe.
  */
-export type LineaDelFolio =
-  | Readonly<{ tipo: "FALTA_COBRAR" | "A_FAVOR"; importe: string }>
-  | Readonly<{
-      tipo: "A_CUENTA";
-      cliente: string | null;
-      /** El número impreso de la factura; `null` mientras no lo tiene. */
-      numero: string | null;
-      importe: string;
-      /** Para abrirla; `null` sin `comprobantes.ver`. */
-      comprobanteId: string | null;
-    }>
-  | Readonly<{ tipo: "RESTO_A_CUENTA" }>
-  | Readonly<{ tipo: "SIN_PRECIO"; noches: number }>;
-
-export type FolioDeLaEstadia = Readonly<{
-  cerrado: boolean;
-  lineas: readonly LineaDelFolio[];
-  /** Solo en una cancelada o no presentada, cerrada, que no tuvo cargos, cobros ni factura: no hay nada que dar por saldado. */
-  nuncaTuvoPlata?: true;
-}>;
-
 export type ErrorAlVerElFolio =
   MotivoDeRechazo | "SUCURSAL_FUERA_DE_ALCANCE" | "ESTADIA_NO_ENCONTRADA" | ErrorDePersistencia;
 

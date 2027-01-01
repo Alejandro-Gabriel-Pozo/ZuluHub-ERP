@@ -37,11 +37,7 @@ import {
   type CatalogoDb,
   type RepositorioDeProductos,
 } from "../../src/modulos/catalogo/publico";
-import {
-  crearLecturasDeComprobantes,
-  crearLecturasDeFacturasParaCargar,
-  type FiscalDb,
-} from "../../src/modulos/fiscal/publico";
+import { armarFacturasEnCuentaEnTx } from "../../src/composicion/facturas-en-cuenta";
 import { crearRepositorioDeTenants, type TenantsDb } from "../../src/modulos/tenants/publico";
 import {
   personaId,
@@ -107,8 +103,7 @@ export function crearEntornoDeReservas(
       ...crearRepositoriosDeTarifas(db),
       tiposPorSucursal: crearRepositoriosDeReservas(db).tiposDeHabitacion,
       productos: crearRepositorioDeProductos(db.withTables<CatalogoDb>()),
-      lecturas: crearLecturasDeComprobantes(db.withTables<FiscalDb>()),
-      lecturasDeFacturasParaCargar: crearLecturasDeFacturasParaCargar(db.withTables<FiscalDb>()),
+      facturasEnCuenta: armarFacturasEnCuentaEnTx(db),
       auditoria: crearAuditoriaDePostgres(db.withTables<AuditoriaDb>()),
       autorizacion,
     });
@@ -136,7 +131,7 @@ export function armarConsultasDeReservas(
   return crearConsultasDeReservas({ transacciones: entorno, reglas });
 }
 
-/** Registrar la salida como lo hace recepción: si queda saldo, confirmando lo que se le mostró (avisa y deja seguir, DEC-RES-171). */
+/** Registrar la salida como lo hace recepción: si queda saldo, confirmando lo que se le mostró (avisa y deja seguir, DEC-RES-174). */
 export async function salirIgual(
   casos: Pick<ReturnType<typeof armarCasosDeReservas>, "registrarSalida">,
   ctx: ContextoOperativo,

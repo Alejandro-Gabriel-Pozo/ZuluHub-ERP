@@ -112,7 +112,12 @@ export type VerElReparto = (total: string) => Promise<RepartoParaLaVentana>;
 
 /** «Poner precio» a las noches sin precio: el botón con su ventana, o el motivo por el que no se puede y quién lo resuelve. */
 export type PonerPrecioDeLaTarjeta =
-  | Readonly<{ tipo: "AVISO"; aviso: string }>
+  | Readonly<{
+      tipo: "AVISO";
+      aviso: string;
+      /** Para quien puede resolverlo. */
+      enlace?: Readonly<{ texto: string; href: string }> | undefined;
+    }>
   | Readonly<{
       tipo: "VENTANA";
       abrir: string;

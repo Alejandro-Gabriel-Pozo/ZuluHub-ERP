@@ -29,7 +29,7 @@ import {
   type ClienteDeLaReserva,
 } from "../../../src/composicion/reserva-modificar-web";
 import { verLosFoliosDeLasEstadias } from "../../../src/composicion/folio-de-la-estadia-web";
-import type { FolioDeLaEstadia } from "../../../src/composicion/folio-de-la-estadia";
+import type { FolioDeLaEstadia } from "../../../src/capacidades/experiencia/vista-del-folio";
 import { RUTA_DE_CALENDARIO, RUTA_DE_RESERVA } from "../ui/plantillas/reservas/rutas-de-reservas";
 import type { ResultadoDeAccion } from "./acciones";
 import { web } from "./composicion";

@@ -1,9 +1,10 @@
+import type { ClaveDeTexto } from "../../../../../src/capacidades/vocabulario/catalogo";
 import {
   texto,
   type DiccionarioResuelto,
 } from "../../../../../src/capacidades/vocabulario/vocabulario";
 import { puede } from "./modelo-de-reservas";
-import { RUTA_DE_CALENDARIO } from "./rutas-de-reservas";
+import { RUTA_DE_ARMADOS, RUTA_DE_CALENDARIO, RUTA_DE_HABITACIONES } from "./rutas-de-reservas";
 import type { HabitacionOfrecida } from "./tarjetas-de-cargar-reserva";
 
 /**
@@ -25,6 +26,8 @@ export type DatosDeCargarReserva = Readonly<{
   maximoDeHabitaciones: number;
   /** Hay habitaciones y ninguna tiene un armado activo asignado. */
   faltaAsignarArmado: boolean;
+  /** Los nombres de las habitaciones cuyo armado asignado no tiene camas. */
+  sinCamas: readonly string[];
   habitaciones: readonly Readonly<{
     id: string;
     nombre: string;
@@ -135,15 +138,62 @@ export function habitacionOfrecida(
   };
 }
 
-/** Por qué no hay formulario, cuando es algo que la persona puede resolver: ninguna habitación tiene un armado asignado (DEC-RES-074). Sin la oferta de cargar no se dice nada. */
-export function avisoDeCargarReserva(
+/** Un aviso de lo que falta para cargar, con su salida: el enlace para quien puede resolverlo, o a quién pedírselo (DEC-PAN-138). */
+export type AvisoDeCargarReserva = Readonly<{
+  texto: string;
+  enlace: Readonly<{ texto: string; href: string }> | null;
+  pedir: string | null;
+}>;
+
+/**
+ * Lo que la persona puede resolver para que se ofrezcan habitaciones: ninguna tiene un armado asignado (DEC-RES-074), o hay habitaciones cuyo armado no tiene camas (DEC-RES-171). Sin la oferta de
+ * cargar no se dice nada. El armado se asigna desde «Habitaciones» y sus camas, desde «Armados».
+ */
+export function avisosDeCargarReserva(
   datos: DatosDeCargarReserva,
-  ofertas: Readonly<{ crearReserva?: boolean | undefined }>,
+  ofertas: Readonly<{
+    crearReserva?: boolean | undefined;
+    editarHabitacion?: boolean | undefined;
+    editarArmado?: boolean | undefined;
+  }>,
   d: DiccionarioResuelto = {},
-): string | null {
-  return puede(ofertas.crearReserva) && datos.faltaAsignarArmado
-    ? texto(d, "reservas.cargar_reserva.sin_armado")
-    : null;
+): readonly AvisoDeCargarReserva[] {
+  if (!puede(ofertas.crearReserva)) return [];
+  const salida = (
+    puedeResolver: boolean | undefined,
+    enlace: Readonly<{ texto: string; href: string }>,
+    permiso: ClaveDeTexto,
+  ) =>
+    puede(puedeResolver)
+      ? { enlace, pedir: null }
+      : {
+          enlace: null,
+          pedir: texto(d, "reservas.cargar_reserva.pedirlo", { permiso: texto(d, permiso) }),
+        };
+  const avisos: AvisoDeCargarReserva[] = [];
+  if (datos.faltaAsignarArmado) {
+    avisos.push({
+      texto: texto(d, "reservas.cargar_reserva.sin_armado"),
+      ...salida(
+        ofertas.editarHabitacion,
+        { texto: texto(d, "reservas.habitaciones.titulo"), href: RUTA_DE_HABITACIONES },
+        "roles.accion.habitaciones.editar",
+      ),
+    });
+  }
+  if (datos.sinCamas.length > 0) {
+    avisos.push({
+      texto: texto(d, "reservas.cargar_reserva.sin_camas", {
+        habitaciones: datos.sinCamas.join(", "),
+      }),
+      ...salida(
+        ofertas.editarArmado,
+        { texto: texto(d, "reservas.armados.titulo"), href: RUTA_DE_ARMADOS },
+        "roles.accion.armados.editar",
+      ),
+    });
+  }
+  return avisos;
 }
 
 export function armarElFormularioDeReserva(

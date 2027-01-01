@@ -13,6 +13,7 @@ export const DECLARACIONES_DE_CONSULTAS_DE_RESERVAS = {
   listarParaResolver: { accion: "estadias.ver" },
   verEstadia: { accion: "estadias.ver" },
   verReserva: { accion: "estadias.ver" },
+  reservaDeUnaFactura: { accion: "estadias.ver" },
   precioDeLaEstadia: { accion: "estadias.ver" },
   opcionesDePrecio: { accion: "estadias.ver" },
   repartoDelPrecioAMano: { accion: "estadias.ajustar_precio" },
