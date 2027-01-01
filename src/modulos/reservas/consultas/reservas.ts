@@ -7,7 +7,7 @@ import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado
 import type { ErrorDePersistencia } from "../../../puertos/transacciones";
 import { cargarEstadosDeLaEmpresa } from "../../empresas/publico";
 import { ES_UUID } from "../casos-de-uso/comun";
-import { avisoDeHorario, type AvisoDeHorario } from "../dominio/aviso-de-horario";
+import { horarioDeLaEstadiaEnTx, type AvisoDeHorario } from "../casos-de-uso/horario-en-tx";
 import { jornadaDeHoy } from "../casos-de-uso/jornada";
 import { motivoSinConsumos, type MotivoSinConsumos } from "../casos-de-uso/motivo-sin-consumos";
 import type { DependenciasDeReservas, TxDeReservas } from "../casos-de-uso/contrato";
@@ -97,28 +97,6 @@ async function bloqueosAlEntrarDe(
   return [...porNoches, ...porHora.filter((b) => !enCurso || b.estado !== "TERMINADO")];
 }
 
-/** La hora de la habitación contra la de registro; de una cerrada no se lee nada. */
-async function horarioDe(
-  tx: TxDeReservas,
-  contexto: ContextoOperativo,
-  estadia: EstadiaDeLaLista,
-): Promise<AvisoDeHorario | null> {
-  if (estadia.estado !== "CONFIRMADA" && estadia.estado !== "EN_CASA") return null;
-  const habitacion = await tx.habitaciones.porId(contexto.empresaId, estadia.habitacionId);
-  if (habitacion === null) return null;
-  const hecha =
-    estadia.estado === "EN_CASA"
-      ? await tx.estadias.accionHecha(contexto.empresaId, estadia.id)
-      : null;
-  return avisoDeHorario({
-    ...estadia,
-    horaEntrada: habitacion.horaEntrada,
-    horaSalida: habitacion.horaSalida,
-    entradaRegistradaEn: hecha?.hechaEn ?? null,
-    ahora: contexto.ahora,
-  });
-}
-
 /** La ficha de una reserva con todas sus habitaciones (guard `estadias.ver`; la sucursal de la reserva en el alcance de quien mira). Solo lee. */
 export function crearConsultasDeLaReserva(dependencias: DependenciasDeReservas) {
   return {
@@ -179,7 +157,7 @@ export function crearConsultasDeLaReserva(dependencias: DependenciasDeReservas) 
                       )
                     ).map((b) => (veElMotivo ? b : { ...b, motivo: "" }))
                   : [],
-              horario: await horarioDe(tx, contexto, fila),
+              horario: await horarioDeLaEstadiaEnTx(tx, contexto, fila),
               permiteConsumos: permite === true,
               motivoSinConsumos: motivoSinConsumos(permite === true, huesped, cuenta),
               senaPendiente:
