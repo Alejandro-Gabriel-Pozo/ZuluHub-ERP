@@ -8,7 +8,7 @@ import type { BotonDeLaHabitacion } from "./vista-de-la-reserva";
 
 /** Lo que manda el servidor (`avisoDeHorario`). */
 export type HorarioDeLaEstadia = Readonly<{
-  tipo: "ENTRADA_ANTICIPADA" | "SALIDA_TARDE";
+  tipo: "ENTRADA_ANTICIPADA" | "ENTRO_ANTES" | "SALIDA_TARDE";
   hora: string;
   dia: string | null;
 }>;

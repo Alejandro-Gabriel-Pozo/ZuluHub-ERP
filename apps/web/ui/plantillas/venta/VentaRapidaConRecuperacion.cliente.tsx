@@ -7,6 +7,7 @@ import { Texto } from "../../primitivas/Texto";
 import { ConLoPendiente } from "../cobrar/LoPendiente.cliente";
 import { VistaDelCobroRecuperado } from "../cobrar/CobroRecuperado.cliente";
 import { NoSePudoRevisar } from "../cobrar/NoSePudoRevisar";
+import { useOlvidarLaHabitacionElegida } from "../cobrar/useVentaSinCobro.cliente";
 import { ProveedorDeLaConsultaDeLaVenta } from "../cobrar/useRevisarSiEntro.cliente";
 import { useCobroRegistrado, type PreguntarPorLaVenta } from "../cobrar/useCobroRegistrado.cliente";
 import {
@@ -40,6 +41,7 @@ export function VentaRapidaConRecuperacion({
       ...(esRecarga === undefined ? {} : { esRecarga }),
     });
   const { cobro } = venta;
+  const olvidarLaHabitacion = useOlvidarLaHabitacionElegida();
   // Lo sin confirmar que entra por «Sin confirmar» (o solo) vacía el mostrador: la venta ya está hecha.
   const [mostrador, setMostrador] = useState(0);
   const alEntrar = useCallback(() => {
@@ -58,7 +60,10 @@ export function VentaRapidaConRecuperacion({
             cobrar={cobro.cobrar}
             anular={cobro.anular}
             imprimir={cobro.imprimir}
-            alTerminar={descartar}
+            alTerminar={() => {
+              olvidarLaHabitacion();
+              descartar();
+            }}
             deMesa={false}
           />
         </div>

@@ -11,7 +11,17 @@ export type EstadoDeLaTarjeta = "confirmada" | "en_casa" | "finalizada" | "cance
 /** Las acciones de recepción de una habitación. */
 export type AccionDeLaHabitacion = "entrada" | "salida" | "no_show" | "cancelar" | "deshacer";
 
+export type CargarALaHabitacion = Readonly<{
+  texto: string;
+  /** `null`: apagado, con su `motivo`. */
+  href: string | null;
+  motivo: string | null;
+  cuenta: Readonly<{ texto: string; href: string }> | null;
+}>;
+
 export type BotonDeLaHabitacion = Readonly<{
+  /** Solo en «Registrar salida» con salida tarde: cargar el recargo antes de irse. */
+  cargar?: CargarALaHabitacion | undefined;
   accion: AccionDeLaHabitacion;
   texto: string;
   /** Lo que se pregunta antes de hacerlo (y, al deshacer, qué se deshace); ya con el nombre. */
@@ -207,6 +217,8 @@ export type TarjetaDeLaReserva = Readonly<{
   /** «Habitación 101». */
   titulo: string;
   estado: EstadoDeLaTarjeta;
+  /** Solo el día en que entró antes de hora: cargar el recargo. */
+  cargar?: CargarALaHabitacion | null | undefined;
   /** «Confirmada», «En la casa», «Finalizada», «Cancelada» o «No se presentó». */
   textoDelEstado: string;
   /** «Estándar Doble · Doble matrimonial»; `null` si no se pudo leer ni el tipo, ni el armado, ni la cama. */

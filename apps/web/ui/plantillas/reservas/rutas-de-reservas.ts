@@ -26,6 +26,10 @@ const RUTA_DEL_COBRO = "/reservas/cobro";
 /** «Registrar cobro» de una estadía; `reservaId` es a dónde se vuelve. La página valida los dos. */
 export const rutaDelCobro = (estadiaId: string, reservaId: string): string =>
   `${RUTA_DEL_COBRO}?estadia=${encodeURIComponent(estadiaId)}&reserva=${encodeURIComponent(reservaId)}`;
+/** La venta rápida con la habitación ya elegida; `reservaId` es a dónde se vuelve. Solo viajan ids: la página los valida. */
+export const rutaDeCargarALaHabitacion = (estadiaId: string, reservaId: string): string =>
+  `/ventas/venta-rapida?estadia=${encodeURIComponent(estadiaId)}&reserva=${encodeURIComponent(reservaId)}`;
+
 /** Facturar la estadía desde su cuenta; lleva lo mismo que la cuenta para poder volver a ella. */
 export const rutaDeFacturarLaEstadia = (estadiaId: string, reservaId: string): string =>
   `${RUTA_DE_LA_CUENTA}/facturar?estadia=${encodeURIComponent(estadiaId)}&reserva=${encodeURIComponent(reservaId)}`;
