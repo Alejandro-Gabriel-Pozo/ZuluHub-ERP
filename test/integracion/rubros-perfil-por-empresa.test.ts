@@ -3,6 +3,10 @@ import { afterAll, beforeAll, describe, expect, inject, it } from "vitest";
 import type { Contexto } from "../../src/contexto/contexto";
 import type { EmpresaId } from "../../src/primitivas/identificadores/marca";
 import {
+  LARGO_MAXIMO_DEL_NOMBRE_DE_PERFIL,
+  nombreDePerfilDesdeTexto,
+} from "../../src/primitivas/texto/nombre-de-perfil";
+import {
   comoEmpresa,
   comoPlataforma,
   crearBaseAparte,
@@ -101,6 +105,41 @@ describe.skipIf(base === null)("perfil por empresa: la base", () => {
       correr(comoPlataforma(), sql`update perfil_de_rubro set nombre = 'otro'`),
     ).rejects.toThrow();
     await expect(correr(comoPlataforma(), sql`delete from perfil_de_empresa`)).rejects.toThrow();
+  });
+
+  it("un código repetido en la lista no entra", async () => {
+    await expect(asignar(a, 2, "{spa,spa}")).rejects.toThrow(/perfil_de_empresa_perfiles_ck/);
+  });
+
+  it("la base y la primitiva aceptan y rechazan los mismos nombres", async () => {
+    const tope = LARGO_MAXIMO_DEL_NOMBRE_DE_PERFIL;
+    const muestras = [
+      "Barbería",
+      "Bar & Café",
+      "Spa + Salón-2",
+      "Ñandú",
+      "a".repeat(tope),
+      "a".repeat(tope + 1),
+      "",
+      " Bar",
+      "-Bar",
+      "Bar\n",
+      "Bar\tCafé",
+      "<b>",
+      "Café_1",
+      "Peluquería ✂",
+      "Hôtel",
+    ];
+    for (const muestra of muestras) {
+      const filas = await correr(
+        comoPlataforma(),
+        sql`select (${muestra} ~ substring(pg_get_constraintdef(oid) from '~ ''(.*)''::text')) as entra
+              from pg_constraint where conname = 'perfil_de_rubro_nombre_ck'`,
+      );
+      expect(filas, JSON.stringify(muestra)).toEqual([
+        { entra: nombreDePerfilDesdeTexto(muestra).ok },
+      ]);
+    }
   });
 
   it("dos asignaciones a la vez a la misma empresa: queda una sola", async () => {
