@@ -16,12 +16,14 @@ import {
   creditosParaElegir,
   deudasParaElegir,
   nombreDeLaDeuda,
+  nombreDeLaSena,
   pedidoDeAplicar,
   pedidoDeDeshacer,
   sePuedeAplicar,
   topeSuperado,
   type HojaDeSaldoAFavor,
 } from "./modelo-de-saldo-a-favor";
+import { HojaDeDeshacerLaSena } from "./HojaDeDeshacerLaSena.cliente";
 import { topeDeLaDeuda, topeDelSaldoAFavor } from "./textos-de-cobrar-deuda";
 import type { TextosDeSaldoAFavor } from "./textos-de-saldo-a-favor";
 
@@ -45,6 +47,9 @@ export type PropsDePantallaDeSaldoAFavor = Readonly<{
   motivoSinDeshacer?: string | null | undefined;
   aplicar: Accion;
   deshacer: Accion;
+  /** `cuenta_corriente.deshacer_sena_aplicada`: sin él, «Deshacer» de una seña sale apagado con su motivo. */
+  ofertaDeDeshacerSena?: Readonly<{ puede: boolean; motivo: string | null }> | undefined;
+  deshacerSena?: Accion | undefined;
   /** La ficha de la cuenta, para quien puede verla; `null` sin ese permiso (no se ofrece). */
   hrefDeLaFicha: string | null;
   esperaEntreVerificacionesMs?: number | undefined;
@@ -72,6 +77,8 @@ type Conservado = Readonly<{
  */
 export function PantallaDeSaldoAFavor(props: PropsDePantallaDeSaldoAFavor) {
   const [conservado, setConservado] = useState<Conservado | null>(null);
+  // El aviso de «otra persona ya cambió esta seña» vive acá arriba: sobrevive a la relectura, aunque el renglón ya no esté.
+  const [senaCambiada, setSenaCambiada] = useState<ErrorPublico | null>(null);
   const { hoja } = props;
   return (
     <HojaDelSaldo
@@ -79,6 +86,8 @@ export function PantallaDeSaldoAFavor(props: PropsDePantallaDeSaldoAFavor) {
       {...props}
       conservado={conservado}
       conservar={setConservado}
+      senaCambiada={senaCambiada}
+      alCambiarLaSena={setSenaCambiada}
     />
   );
 }
@@ -100,8 +109,18 @@ function HojaDelSaldo({
   esperaEntreVerificacionesMs,
   conservado,
   conservar,
+  ofertaDeDeshacerSena,
+  deshacerSena,
+  senaCambiada,
+  alCambiarLaSena,
 }: PropsDePantallaDeSaldoAFavor &
-  Readonly<{ conservado: Conservado | null; conservar: (c: Conservado | null) => void }>) {
+  Readonly<{
+    conservado: Conservado | null;
+    conservar: (c: Conservado | null) => void;
+    senaCambiada: ErrorPublico | null;
+    alCambiarLaSena: (error: ErrorPublico) => void;
+  }>) {
+  const senas = deshacerSena === undefined ? [] : (hoja.senas ?? []);
   const idDelTitulo = useId();
   const creditos = creditosParaElegir(hoja);
   const deudas = deudasParaElegir(hoja, textos);
@@ -194,7 +213,8 @@ function HojaDelSaldo({
           {textos.aplicar}
         </Boton>
       </div>
-      {hoja.aplicaciones.length === 0 ? null : (
+      {senaCambiada === null ? null : <ErrorDeRespuesta error={senaCambiada} />}
+      {hoja.aplicaciones.length === 0 && senas.length === 0 ? null : (
         <section>
           <h2 id={idDelTitulo}>{textos.aplicado}</h2>
           {/* La tabla se desliza sola (no la página): la zona recibe el foco para moverla con el teclado y se nombra con su título. */}
@@ -233,6 +253,28 @@ function HojaDelSaldo({
                     esperaEntreVerificacionesMs={esperaEntreVerificacionesMs}
                   />
                 ))}
+                {deshacerSena === undefined
+                  ? null
+                  : senas.map((sena) => (
+                      // Con otro importe es otro renglón (y otra clave de idempotencia).
+                      <tr key={`${sena.senaId}-${sena.cargoId}-${sena.importe.monto}`}>
+                        <td>{nombreDeLaSena(sena, textos)}</td>
+                        <td className={estilos["numerica"]}>
+                          {formatearImporte(sena.importe.monto)}
+                        </td>
+                        <td>
+                          <HojaDeDeshacerLaSena
+                            sena={sena}
+                            textos={textos}
+                            puede={ofertaDeDeshacerSena?.puede === true}
+                            motivoSinPermiso={ofertaDeDeshacerSena?.motivo ?? null}
+                            sinConexion={conexion.sinConexion}
+                            deshacer={deshacerSena}
+                            alCambiarPorOtro={alCambiarLaSena}
+                          />
+                        </td>
+                      </tr>
+                    ))}
               </tbody>
             </table>
           </div>

@@ -60,7 +60,10 @@ type TextosDelRenglon = Readonly<{
 }>;
 
 /** «Factura A 0003-00012345 · 12/12/2026» para una factura; «1102 · Salón · 12/12/2026» para un ticket; la fecha si no se sabe qué documento es. */
-export function nombreDelRenglon(cargo: CargoDeLaHoja, textos: TextosDelRenglon): string {
+export function nombreDelRenglon(
+  cargo: Pick<CargoDeLaHoja, "documento" | "fechaDeNegocio"> & Partial<CargoDeLaHoja>,
+  textos: TextosDelRenglon,
+): string {
   const d = cargo.documento;
   if (d === null) return formatearFecha(cargo.fechaDeNegocio);
   if (d.tipo === "TICKET") {

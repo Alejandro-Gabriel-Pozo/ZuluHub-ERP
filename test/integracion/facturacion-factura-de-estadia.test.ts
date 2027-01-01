@@ -1,3 +1,9 @@
+import {
+  crearCobranzaACuenta,
+  crearConsultasDeLaCobranzaACuenta,
+  crearLecturasDeSenasAplicadas,
+} from "../../src/composicion/cobranza-a-cuenta";
+import { deshacerLaSena, hojaDelSaldoAFavor } from "../../src/composicion/saldo-a-favor-web";
 import { armarDeshacerSenaAplicada } from "../../src/modulos/cuenta_corriente/casos-de-uso/deshacer-sena-aplicada";
 import { crearCasosDeUsoDeFacturacion } from "../../src/modulos/fiscal/publico";
 import { facturaManual } from "./facturacion-casos-apoyo";
@@ -1181,6 +1187,64 @@ describe.skipIf(base === null)("emitir la factura de una estadía (noches y cons
       expect(dos.filter((r) => r.ok)).toHaveLength(1);
       expect((await cargoYSena(parte)).map((f) => f["aplicado"])).toEqual(["0.00", "0.00"]);
       expect(await deshechas(p.e.empresa)).toBe(1);
+    });
+
+    it("desde la pantalla: la hoja trae la seña con su factura, solo a quien ve la cuenta, y cada rechazo sale con su texto", async () => {
+      const { p, parte, factura, pedido } = await senaAplicada();
+      const transacciones = delApp().transaccionesDeApp();
+      const reglas = m.reglas;
+      const web = {
+        cobranza: () => crearCobranzaACuenta({ transacciones, reglas }),
+        consultasDeLaCobranza: () => crearConsultasDeLaCobranzaACuenta({ transacciones, reglas }),
+        lecturasDeSenas: () => crearLecturasDeSenasAplicadas({ transacciones, reglas }),
+        respuesta: { registrar: () => undefined },
+      };
+      const hoja = async (quien = p.alFacturar) => {
+        const r = await hojaDelSaldoAFavor(web, quien, { parteId: parte });
+        if (!r.ok) throw new Error(r.error.codigo);
+        return r.dato.senas;
+      };
+      expect(await hoja()).toEqual([
+        expect.objectContaining({
+          senaId: pedido.senaId,
+          cargoId: pedido.cargoId,
+          importe: pedido.importe,
+          factura: expect.objectContaining({ tipo: "FACTURA_DE_VENTA" }),
+          conNotaDeCredito: false,
+        }),
+      ]);
+      const soloAplica = await personaConRolPropio(m.dueno, {
+        empresa: p.e.empresa,
+        sucursal: p.e.sucursal,
+        acciones: ["cuenta_corriente.aplicar_saldo_a_favor"],
+        ahora: p.alFacturar.ahora,
+      });
+      expect(await hoja({ ...p.alFacturar, personaId: soloAplica.personaId })).toEqual([]);
+
+      const mandar = async (cambios: Record<string, unknown>) => {
+        const r = await deshacerLaSena(web, p.alFacturar, {
+          claveIdempotencia: randomUUID(),
+          senaId: pedido.senaId,
+          cargoId: pedido.cargoId,
+          monto: "500.00",
+          motivo: pedido.motivo,
+          ...cambios,
+        });
+        return r.ok ? "HECHO" : r.error.codigo;
+      };
+      expect(await mandar({ motivo: "123" })).toBe("RESERVAS_SENA_APLICADA_MOTIVO");
+      expect(await mandar({ monto: "499.00" })).toBe("RESERVAS_SENA_APLICADA_CAMBIO");
+      expect(await mandar({})).toBe("HECHO");
+      expect(await mandar({})).toBe("RESERVAS_SENA_APLICADA_CAMBIO");
+      expect(await hoja()).toEqual([]);
+
+      const nota = valorDe(await acreditar(p, factura, "3000.00"));
+      await autorizar(p, nota.comprobanteId);
+      await crearManejadorDeAplicarNotaDeCredito(delApp())(
+        { empresaId: p.e.empresa, datos: { comprobanteId: nota.comprobanteId } } as never,
+        p.alFacturar.ahora,
+      );
+      expect(await mandar({})).toBe("RESERVAS_SENA_APLICADA_CON_NOTA");
     });
 
     it("sin motivo, sin permiso, desde otra empresa o con nota de crédito en la factura no se deshace nada", async () => {

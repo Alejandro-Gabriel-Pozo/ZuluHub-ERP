@@ -51,6 +51,28 @@ export function entradaDeDeshacerAplicacion(
   return leer(formaDeDeshacer, crudo);
 }
 
+const formaDeDeshacerSena = z.strictObject({
+  claveIdempotencia: texto,
+  senaId: identificador,
+  cargoId: identificador,
+  monto: decimal,
+  motivo: texto,
+});
+
+/** «Deshacer» una seña: el monto es el que la pantalla mostró (si cambió, el servidor rechaza). */
+export function entradaDeDeshacerSena(crudo: unknown): Resultado<
+  Readonly<{
+    claveIdempotencia: string;
+    senaId: string;
+    cargoId: string;
+    monto: string;
+    motivo: string;
+  }>,
+  ErrorDeEntrada
+> {
+  return leer(formaDeDeshacerSena, crudo);
+}
+
 const formaDeAnular = z.strictObject({
   claveIdempotencia: texto,
   ingresoId: identificador,

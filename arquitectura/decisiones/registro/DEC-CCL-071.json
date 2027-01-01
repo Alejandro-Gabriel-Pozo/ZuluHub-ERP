@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CCL-071",
+  "fecha": "2027-01-01",
+  "quien": "sesión",
+  "tipo": "CLIENTE",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "«Deshacer» una seña aplicada se ofrece en «Aplicar saldo a favor», avisa antes que no tiene vuelta y queda apagado si la factura tiene nota de crédito. Textos propuestos.",
+  "que_cambia": "Si se corrige: cambian esos textos o el lugar de la acción.",
+  "donde": "Diseño 01/01/2027 (plan de la pantalla). src/capacidades/vocabulario/textos-de-sena-aplicada.ts. Dueño 31/12/2026 (vía coordinación): «Si, no? Es decisión del negocio no nuestra»."
+}
