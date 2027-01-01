@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { readFile } from "node:fs/promises";
+import { readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import pg from "pg";
 import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
@@ -722,6 +722,16 @@ describe.skipIf(base === null)("migración 0367: bloqueo con hora y sin fin", ()
     const conLaMigracion = await esquema();
     const reversion = await archivo("reversiones/0367_revertir_bloqueo_con_hora_y_sin_fin.sql");
 
+    // El migrador no aplica un número menor que el último aplicado: las posteriores a 0367 se revierten antes (de la última a la primera) y vuelven a aplicarse juntas.
+    const posteriores = (await readdir(CARPETA_DE_MIGRACIONES))
+      .filter((nombre) => /^\d{4}_.*\.sql$/.test(nombre) && nombre > NOMBRE_0367)
+      .sort();
+    for (const nombre of [...posteriores].reverse()) {
+      await dueno.query(
+        await archivo(`reversiones/${nombre.slice(0, 4)}_revertir_${nombre.slice(5)}`),
+      );
+    }
+
     const conHora = await cargar("16:00");
     await expect(dueno.query(reversion)).rejects.toMatchObject({ code: "55000" });
     expect(await esquema()).toEqual(conLaMigracion);
@@ -747,7 +757,7 @@ describe.skipIf(base === null)("migración 0367: bloqueo con hora y sin fin", ()
     await expect(dueno.query(reversion)).rejects.toThrow(/0367 no está aplicada/);
 
     const { aplicadas } = await aplicarMigraciones(propia.base.dueno, CARPETA_DE_MIGRACIONES);
-    expect(aplicadas).toEqual([NOMBRE_0367]);
+    expect(aplicadas).toEqual([NOMBRE_0367, ...posteriores]);
     expect(await esquema()).toEqual(conLaMigracion);
     expect(await filas()).toEqual(antes);
   });
