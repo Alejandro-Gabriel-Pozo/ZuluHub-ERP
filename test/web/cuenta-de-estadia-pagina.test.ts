@@ -60,6 +60,7 @@ vi.mock("../../apps/web/servidor/factura-de-estadia", () => ({
   quedaAlgoPorFacturar: () => Promise.resolve(false),
 }));
 vi.mock("../../apps/web/servidor/permisos-de-la-persona", () => ({
+  puedeLaAccion: () => Promise.resolve(false),
   ofertaConNombreDelPermiso: (_c: unknown, accion: string) =>
     Promise.resolve(
       accion === "devoluciones.registrar" && mundo.sinPermiso !== null

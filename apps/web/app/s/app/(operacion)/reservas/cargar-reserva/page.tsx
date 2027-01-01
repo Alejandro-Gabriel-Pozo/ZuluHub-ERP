@@ -4,7 +4,7 @@ import { cargarLaCargaDeReserva, nuevaClaveDeReservas } from "../../../../../../
 import { ErrorDelDetalle } from "../../../../../../ui/patrones/ErrorDelDetalle";
 import {
   armarElFormularioDeReserva,
-  avisoDeCargarReserva,
+  avisosDeCargarReserva,
 } from "../../../../../../ui/plantillas/reservas/modelo-de-cargar-reserva";
 import { PantallaDeCargarReserva } from "../../../../../../ui/plantillas/reservas/PantallaDeCargarReserva";
 import { crearReservaAccion, huespedYaSeAlojoAccion } from "../../../acciones-de-reservas";
@@ -18,8 +18,8 @@ export default async function PaginaDeCargarReserva() {
     const ofertas = respuesta.ok ? await ofertasDeReservas(contexto) : null;
     const formulario =
       respuesta.ok && ofertas !== null ? armarElFormularioDeReserva(respuesta.dato, ofertas) : null;
-    const aviso =
-      respuesta.ok && ofertas !== null ? avisoDeCargarReserva(respuesta.dato, ofertas) : null;
+    const avisos =
+      respuesta.ok && ofertas !== null ? avisosDeCargarReserva(respuesta.dato, ofertas) : [];
     const reservaId = nuevaClaveDeReservas();
     const estadiaIds = Array.from(
       { length: respuesta.ok ? respuesta.dato.maximoDeHabitaciones : 0 },
@@ -28,7 +28,7 @@ export default async function PaginaDeCargarReserva() {
     return (
       <PantallaDeCargarReserva
         formulario={formulario}
-        aviso={aviso}
+        avisos={avisos}
         accion={crearReservaAccion.bind(null, reservaId, estadiaIds)}
         avisarSiYaSeAlojo={huespedYaSeAlojoAccion}
         error={respuesta.ok ? null : <ErrorDelDetalle error={respuesta.error} />}

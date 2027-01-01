@@ -74,6 +74,23 @@ describe("modelo de la cuenta: noches sin precio", () => {
     expect(no?.motivo).toContain("No tenés permiso");
     expect(armar({ ...UNA, admitePrecio: false }).sinPrecio?.poner).toBeNull();
   });
+
+  it("sin una tarifa que sirva: quien puede crearla va a «Tarifas»; a quien no, se le dice a quién pedirlo", () => {
+    const sinTarifa = {
+      ...CUENTA,
+      ...UNA,
+      opcionesDePrecio: { faltaParaLasTarifas: null, tarifas: [], hayConcepto: false } as const,
+    };
+    const puede = armarLaCuenta(sinTarifa, "res", { ...PUEDE, crearTarifa: true }).sinPrecio?.poner;
+    expect(puede).toEqual({
+      texto: "Tarifas",
+      href: "/reservas/tarifas",
+      motivo: "No hay una tarifa que sirva para estas noches.",
+    });
+    const no = armarLaCuenta(sinTarifa, "res", PUEDE).sinPrecio?.poner;
+    expect(no?.href).toBeNull();
+    expect(no?.motivo).toContain("Pedile a alguien con el permiso «");
+  });
 });
 
 describe("modelo de la cuenta: cobros", () => {

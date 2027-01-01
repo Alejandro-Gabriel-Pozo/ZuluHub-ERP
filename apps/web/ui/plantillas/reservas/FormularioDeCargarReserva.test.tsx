@@ -21,6 +21,7 @@ const DATOS: DatosDeCargarReserva = {
   hoy: "2026-12-12",
   maximoDeHabitaciones: 3,
   faltaAsignarArmado: false,
+  sinCamas: [],
   habitaciones: [
     {
       id: "h101",
