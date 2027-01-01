@@ -2,10 +2,23 @@ import { describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-react";
 import { page, userEvent } from "vitest/browser";
 import type { AccionDeFormulario } from "../../patrones/FormularioDeAccion.cliente";
+import {
+  ANCHOS_Y_LETRAS,
+  conAnchoYLetra,
+  dentroDelArmazon,
+  salidaTocableConFoco,
+  sinDesborde,
+  sinFallasDeAccesibilidad,
+} from "../../pruebas/anchos-de-avisos";
 import { violacionesDeAccesibilidad } from "../../pruebas/ayudas";
 import "../../tokens.css";
 import { armarLaCuenta, type CuentaLeida } from "./modelo-de-la-cuenta";
 import { PantallaDeLaCuenta } from "./PantallaDeLaCuenta";
+
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ refresh: () => undefined, push: () => undefined }),
+  usePathname: () => "/reservas",
+}));
 
 /** «Cuenta de la estadía» en Chromium real (DEC-RES-115). Previene: un pase mandado dos veces, un aviso que frena o un botón apagado que no dice qué pedir. */
 const CUENTA: CuentaLeida = {
@@ -340,4 +353,58 @@ describe("los cobros anulados", () => {
     await expect.element(page.getByText("Anulado")).toBeVisible();
     expect(page.getByRole("button", { name: "Anular" }).elements()).toHaveLength(1);
   });
+});
+
+describe("PantallaDeLaCuenta: sin tarifa, en un celular", () => {
+  const pintar = (crearTarifa: boolean) =>
+    render(
+      dentroDelArmazon(
+        <PantallaDeLaCuenta
+          cuenta={armarLaCuenta(
+            {
+              ...CUENTA,
+              nochesSinPrecio: ["2026-12-28"],
+              opcionesDePrecio: { faltaParaLasTarifas: null, tarifas: [], hayConcepto: false },
+            },
+            "res",
+            {
+              vincular: { permitida: true, motivo: null },
+              entrada: { permitida: true, motivo: null },
+              ajustarPrecio: { permitida: false, motivo: null },
+              crearTarifa,
+            },
+          )}
+        />,
+      ),
+    );
+
+  it.each(ANCHOS_Y_LETRAS)(
+    "a %i px con letra %i: con permiso entra y el enlace a «Tarifas» se toca y muestra el foco",
+    async (ancho, letra) => {
+      await conAnchoYLetra(ancho, letra, async () => {
+        await pintar(true);
+        const salida = page.getByRole("link", { name: "Tarifas" });
+        await expect.element(salida).toHaveAttribute("href", "/reservas/tarifas");
+        sinDesborde(ancho);
+        await salidaTocableConFoco(salida.element());
+        await sinFallasDeAccesibilidad();
+      });
+    },
+  );
+
+  it.each(ANCHOS_Y_LETRAS)(
+    "a %i px con letra %i: sin permiso entra, dice a quién pedírselo y «Poner precio» queda apagado",
+    async (ancho, letra) => {
+      await conAnchoYLetra(ancho, letra, async () => {
+        await pintar(false);
+        const poner = page.getByRole("button", { name: "Poner precio" });
+        await expect.element(poner).toBeDisabled();
+        expect(poner.element().getBoundingClientRect().height).toBeGreaterThanOrEqual(48);
+        await expect.element(page.getByText(/Pedile a alguien con el permiso/)).toBeVisible();
+        await expect.element(page.getByRole("link", { name: "Tarifas" })).not.toBeInTheDocument();
+        sinDesborde(ancho);
+        await sinFallasDeAccesibilidad();
+      });
+    },
+  );
 });
