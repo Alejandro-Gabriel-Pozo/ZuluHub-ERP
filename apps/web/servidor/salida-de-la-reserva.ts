@@ -3,12 +3,15 @@ import { revalidatePath } from "next/cache";
 import type { ContextoOperativo } from "../../../src/contexto/contexto";
 import {
   registrarLaSalida,
+  verLoACuentaAlSalir,
   verLosSaldosAlSalir,
+  type ACuentaAlSalir,
   type SaldoAlSalir,
 } from "../../../src/composicion/salida-de-la-reserva-web";
 import { RUTA_DE_RESERVA } from "../ui/plantillas/reservas/rutas-de-reservas";
 import type { ResultadoDeAccion } from "./acciones";
-import { dependencias, enLaSucursal } from "./reservas";
+import { web } from "./composicion";
+import { dependencias, enLaSucursal, sucursalDeTrabajo } from "./reservas";
 import { POR_UNA_ESTADIA } from "./reserva-de-reservas";
 
 /** El servidor de «Registrar salida» de la pantalla «Reserva»: la salida y el aviso del saldo sin cobrar. */
@@ -43,4 +46,19 @@ export function cargarLosSaldosAlSalir(
   estadiaIds: readonly string[],
 ): Promise<Readonly<Record<string, SaldoAlSalir>>> {
   return verLosSaldosAlSalir(dependencias, contexto, estadiaIds);
+}
+
+/** Lo pendiente a cuenta de las habitaciones en la casa (se dice al registrar la salida). Sin sucursal de trabajo, nada. */
+export async function cargarLoACuentaAlSalir(
+  contexto: ContextoOperativo,
+  estadiaIds: readonly string[],
+): Promise<Readonly<Record<string, ACuentaAlSalir>>> {
+  const sucursal = await sucursalDeTrabajo(contexto);
+  if (!sucursal.ok) return {};
+  return verLoACuentaAlSalir(
+    { respuesta: dependencias.respuesta, folioDeLaEstadia: web.folioDeLaEstadia },
+    contexto,
+    sucursal.dato,
+    estadiaIds,
+  );
 }

@@ -370,6 +370,56 @@ describe("PantallaDeLaReserva", () => {
     await vi.waitFor(() => expect(a.salida).toHaveBeenCalledTimes(1));
   });
 
+  it.each([
+    ["con deuda del huésped, debajo de «Cobrar ahora»", true],
+    ["solo deuda a cuenta, con «Registrar salida»", false],
+  ])(
+    "la línea a cuenta %s: entra a 360 px con letra grande y no cambia lo que se confirma",
+    async (_, conSaldo) => {
+      const a = acciones();
+      const reserva = armarLaReserva(DATOS, TODAS, {
+        productos: null,
+        clientes: null,
+        cobro: { permitida: true, motivo: null },
+        cobroEnElPlan: true,
+        saldosAlSalir: conSaldo ? { e2: { saldo: "1234.50" } } : {},
+        aCuentaAlSalir: { e2: { importe: "98765432.10" } },
+      });
+      const ligadas: Record<string, AccionesLigadas> = {};
+      for (const t of reserva.habitaciones.tarjetas) ligadas[t.id] = a;
+      await page.viewport(360, 1800);
+      await render(<PantallaDeLaReserva reserva={reserva} acciones={ligadas} />);
+      await userEvent.click(tarjeta("102").getByRole("button", { name: "Registrar salida" }));
+      const ventana = page.getByRole("dialog");
+      const confirmar = ventana.getByRole("button", {
+        name: conSaldo ? "Registrar la salida igual" : "Registrar salida",
+        exact: true,
+      });
+      await expect.element(ventana.getByText("Facturado a cuenta: pendiente")).toBeVisible();
+      const textoDeLaVentana = ventana.element().textContent ?? "";
+      const linea = textoDeLaVentana.indexOf("Facturado a cuenta");
+      expect(linea).toBeGreaterThan(textoDeLaVentana.indexOf("¿Registrar la salida de"));
+      if (conSaldo) expect(linea).toBeGreaterThan(textoDeLaVentana.indexOf("Cobrar ahora"));
+      const antes = document.documentElement.style.fontSize;
+      try {
+        for (const letra of ["28px", "34px"]) {
+          document.documentElement.style.fontSize = letra;
+          const caja = ventana.element() as HTMLElement;
+          expect(caja.scrollWidth, letra).toBeLessThanOrEqual(caja.clientWidth);
+          await expect.element(ventana.getByText("$ 98.765.432,10")).toBeVisible();
+          await expect.element(confirmar).toBeVisible();
+        }
+        expect(await violacionesDeAccesibilidad()).toEqual([]);
+      } finally {
+        document.documentElement.style.fontSize = antes;
+      }
+      await new Promise((listo) => setTimeout(listo, ESPERA_ANTES_DE_CONFIRMAR_MS + 100));
+      await userEvent.dblClick(confirmar);
+      await vi.waitFor(() => expect(a.salida).toHaveBeenCalledTimes(1));
+      await page.viewport(1280, 800);
+    },
+  );
+
   it("si el saldo cambió, dice el importe nuevo con formato y seguir tocando no registra: hay que esperar y tocar aparte", async () => {
     const a = acciones({
       error: {

@@ -41,6 +41,7 @@ export {
   type CobroDeSena,
 } from "./consultas/cobros-en-tx";
 export { bloquearCuentaYEstadia } from "./casos-de-uso/cuenta-en-tx";
+export { sumaDeImportes } from "./dominio/precio-pactado";
 export { cobroDescuentaLaFactura } from "./dominio/falta-cobrar-directo";
 export { SALDO_SIN_IMPORTE, type SalidaConSaldo } from "./casos-de-uso/estadias-ciclo";
 export type { AvisoDeSalida } from "./consultas/aviso-de-salida";

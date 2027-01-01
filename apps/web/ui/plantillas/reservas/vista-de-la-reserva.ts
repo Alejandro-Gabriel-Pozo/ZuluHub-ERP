@@ -21,6 +21,8 @@ export type BotonDeLaHabitacion = Readonly<{
   cuenta?: Readonly<{ texto: string; href: string }> | undefined;
   /** Solo en «Registrar salida» y si queda algo sin cobrar. */
   saldo?: SaldoDeLaSalida | undefined;
+  /** Solo en «Registrar salida»: lo que está a cuenta de otro y sin cobrar. Informa, no cambia la confirmación. */
+  aCuenta?: Readonly<{ texto: string; importe: string | null }> | undefined;
 }>;
 
 export type SaldoDeLaSalida = Readonly<{
