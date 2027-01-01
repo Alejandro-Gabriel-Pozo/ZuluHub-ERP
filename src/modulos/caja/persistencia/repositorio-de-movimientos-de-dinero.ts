@@ -88,9 +88,10 @@ export interface RepositorioDeMovimientosDeDinero
   insertar(nuevo: MovimientoDeDineroNuevo): Promise<string>;
   /** El acto hecho con esa clave de idempotencia, si hay. */
   porClave(empresa: EmpresaId, clave: string): Promise<MovimientoDeDineroGuardado | null>;
-  obtener(empresa: EmpresaId, id: string): Promise<MovimientoDeDineroGuardado | null>;
+  obtener(this: void, empresa: EmpresaId, id: string): Promise<MovimientoDeDineroGuardado | null>;
   /** `obtener` de varios en una lectura; los que no son de la empresa no figuran. */
   obtenerVarios(
+    this: void,
     empresa: EmpresaId,
     ids: readonly string[],
   ): Promise<readonly MovimientoDeDineroGuardado[]>;
@@ -186,6 +187,18 @@ export function crearRepositorioDeMovimientosDeDinero(
     "d.registrado_en as registrado_en",
     "d.registrado_por as registrado_por",
   ] as const;
+  /** Fuera del objeto: `obtener` la usa y así cualquiera de las dos sirve suelta. */
+  const obtenerVarios = async (empresa: EmpresaId, ids: readonly string[]) => {
+    const validos = ids.filter(esUuid);
+    if (validos.length === 0) return [];
+    const filas = await db
+      .selectFrom("movimiento_de_dinero as d")
+      .select(columnas)
+      .where("d.empresa_id", "=", empresa)
+      .where("d.id", "in", validos)
+      .execute();
+    return filas.map(aGuardado);
+  };
 
   return {
     ...crearLecturasDeSalidasConRubro(db),
@@ -232,20 +245,10 @@ export function crearRepositorioDeMovimientosDeDinero(
       return fila === undefined ? null : aGuardado(fila);
     },
 
-    async obtenerVarios(empresa, ids) {
-      const validos = ids.filter(esUuid);
-      if (validos.length === 0) return [];
-      const filas = await db
-        .selectFrom("movimiento_de_dinero as d")
-        .select(columnas)
-        .where("d.empresa_id", "=", empresa)
-        .where("d.id", "in", validos)
-        .execute();
-      return filas.map(aGuardado);
-    },
+    obtenerVarios,
 
     async obtener(empresa, id) {
-      return (await this.obtenerVarios(empresa, [id]))[0] ?? null;
+      return (await obtenerVarios(empresa, [id]))[0] ?? null;
     },
 
     async deLaJornada(empresa, sucursal, fecha) {

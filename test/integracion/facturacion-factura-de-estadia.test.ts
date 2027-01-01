@@ -1235,6 +1235,31 @@ describe.skipIf(base === null)("emitir la factura de una estadía (noches y cons
       },
     );
 
+    it("la lectura de una factura y la de un movimiento de dinero funcionan sueltas, sin su repositorio", async () => {
+      const p = await preparar();
+      await cobrarSena(p, "500.00");
+      const factura = await emitida(p, p.entrada());
+      const { rows } = await m.dueno.query<{ ingreso_id: string }>(
+        "select ingreso_id from cobro_de_reserva where estadia_id = $1",
+        [p.estadiaId],
+      );
+      const ingreso = rows[0]?.ingreso_id as string;
+      const leido = valorDe(
+        await delApp()
+          .transaccionesDeApp()
+          .ejecutar({ contexto: p.e.gerente }, async (tx) => {
+            const { deLaFactura } = tx.lecturasDeFacturasParaCargar;
+            const { obtener } = tx.movimientosDeDinero;
+            const valor = [
+              (await deLaFactura(p.e.gerente.empresaId, factura))?.id,
+              (await obtener(p.e.gerente.empresaId, ingreso))?.id,
+            ];
+            return { ok: true as const, valor };
+          }),
+      );
+      expect(leido).toEqual([factura, ingreso]);
+    });
+
     it("una factura de contado no figura", async () => {
       const p = await preparar();
       await emitida(p, p.entrada());
