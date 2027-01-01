@@ -221,8 +221,7 @@ export type GrupoArmado = Readonly<{
   }>;
   obligatorio: Readonly<{ etiqueta: string; valor: boolean }>;
   varias: Readonly<{ etiqueta: string; valor: boolean }>;
-  /** La casilla «No figura en la carta»: marcada si el grupo NO se muestra en la carta. */
-  fueraDeLaCarta: Readonly<{ etiqueta: string; valor: boolean; visible: boolean }>;
+  fueraDeLaCarta: Readonly<{ etiqueta: string; valor: boolean; visible: boolean }>; // marcada: NO figura en la carta
   /** «Aparece en la guía» (DEC-CAT-023): en la variante, apagada y desmarcada. */
   apareceEnLaGuia: Readonly<{ etiqueta: string; valor: boolean; apagada: boolean }>;
   /** «Qué consume» del grupo; `null` en un grupo nuevo. */
