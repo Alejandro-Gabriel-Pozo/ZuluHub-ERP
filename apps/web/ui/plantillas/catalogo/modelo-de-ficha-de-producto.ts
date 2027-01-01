@@ -112,6 +112,17 @@ export type FichaArmada = Readonly<{
   guardar: string;
 }>;
 
+/**
+ * Lo que de un producto depende de módulos que la empresa puede no tener: el nombre de cocina (comandas) y lo de la carta (vidriera). Ocultar NO borra: un campo que la pantalla no
+ * manda conserva lo guardado en el servidor. La sección NO se oculta (agrupa en la venta rápida): sin carta cambia solo su rótulo.
+ */
+export type CamposPorModulo = Readonly<{ cocina: boolean; carta: boolean }>;
+export const TODOS_LOS_CAMPOS: CamposPorModulo = { cocina: true, carta: true };
+
+/** El rótulo de la sección: sin carta no se la nombra. */
+export const rotuloDeLaSeccion = (ve: CamposPorModulo, d: DiccionarioResuelto): string =>
+  texto(d, ve.carta ? "catalogo.dato.seccion_de_la_carta" : "catalogo.dato.seccion");
+
 /** El texto de un valor de una tabla de claves, o el propio valor si la pantalla no lo conoce. */
 export const nombrar = (
   tabla: Readonly<Record<string, ClaveDeTexto>>,
@@ -137,7 +148,11 @@ function desplegable(
   };
 }
 
-export function armarLaFicha(f: FichaDeLaPantalla, d: DiccionarioResuelto = {}): FichaArmada {
+export function armarLaFicha(
+  f: FichaDeLaPantalla,
+  d: DiccionarioResuelto = {},
+  ve: CamposPorModulo = TODOS_LOS_CAMPOS,
+): FichaArmada {
   return {
     id: f.id,
     version: f.version,
@@ -155,9 +170,10 @@ export function armarLaFicha(f: FichaDeLaPantalla, d: DiccionarioResuelto = {}):
       pasos: texto(d, "catalogo.ficha.unidad_mal_pasos"),
     },
     nombre: { etiqueta: texto(d, "catalogo.dato.nombre"), valor: f.nombre },
-    nombreDeCocina: f.seVende
-      ? { etiqueta: texto(d, "catalogo.dato.nombre_de_cocina"), valor: f.nombreDeCocina ?? "" }
-      : null,
+    nombreDeCocina:
+      f.seVende && ve.cocina
+        ? { etiqueta: texto(d, "catalogo.dato.nombre_de_cocina"), valor: f.nombreDeCocina ?? "" }
+        : null,
     codigo: { etiqueta: texto(d, "catalogo.dato.codigo_interno"), valor: f.codigo ?? "" },
     codigoDeBarras: {
       etiqueta: texto(d, "catalogo.dato.codigo_de_barras"),
@@ -174,7 +190,7 @@ export function armarLaFicha(f: FichaDeLaPantalla, d: DiccionarioResuelto = {}):
       : null,
     seccion: f.seVende
       ? desplegable(
-          texto(d, "catalogo.dato.seccion_de_la_carta"),
+          rotuloDeLaSeccion(ve, d),
           f.seccion === null ? null : { valor: f.seccion.id, etiqueta: f.seccion.nombre },
           f.secciones.map((s) => ({ valor: s.id, etiqueta: s.nombre })),
         )
@@ -182,17 +198,19 @@ export function armarLaFicha(f: FichaDeLaPantalla, d: DiccionarioResuelto = {}):
     enlaceDeSecciones: f.seVende
       ? { href: RUTA_DE_SECCIONES, texto: texto(d, "catalogo.seccion.titulo") }
       : null,
-    foto: f.seVende
-      ? {
-          etiqueta: texto(d, "catalogo.carta.direccion_de_la_imagen"),
-          valor: f.foto ?? "",
-          quitar: texto(d, "catalogo.carta.quitar"),
-          direccionNoSirve: texto(d, "catalogo.carta.direccion_no_sirve"),
-        }
-      : null,
-    fotoVisible: f.seVende
-      ? { etiqueta: texto(d, "catalogo.producto.foto_visible_en_la_carta"), valor: f.fotoVisible }
-      : null,
+    foto:
+      f.seVende && ve.carta
+        ? {
+            etiqueta: texto(d, "catalogo.carta.direccion_de_la_imagen"),
+            valor: f.foto ?? "",
+            quitar: texto(d, "catalogo.carta.quitar"),
+            direccionNoSirve: texto(d, "catalogo.carta.direccion_no_sirve"),
+          }
+        : null,
+    fotoVisible:
+      f.seVende && ve.carta
+        ? { etiqueta: texto(d, "catalogo.producto.foto_visible_en_la_carta"), valor: f.fotoVisible }
+        : null,
     etiquetaDelControlDeStock: f.admiteControlDeStock
       ? texto(
           d,

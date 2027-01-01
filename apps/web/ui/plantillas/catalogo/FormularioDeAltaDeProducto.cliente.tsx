@@ -81,7 +81,7 @@ export function FormularioDeAltaDeProducto({
             autoComplete="off"
             error={errorDe("nombre")}
           />
-          {seVende ? (
+          {seVende && alta.nombreDeCocina !== null ? (
             <Campo
               dato="nombre-de-cocina-de-producto"
               etiqueta={alta.nombreDeCocina.etiqueta}
