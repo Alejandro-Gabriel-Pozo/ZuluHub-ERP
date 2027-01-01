@@ -5,7 +5,7 @@ import {
   VER_CUENTA,
 } from "./fuentes-de-la-ficha-de-reserva";
 import { BOTON_DE_DESHACER, TEXTOS_DE_LA_FICHA_DE_DESHACER } from "./partes-de-deshacer";
-import { TEXTOS_DE_LA_FICHA_DEL_FOLIO } from "./partes-de-folio";
+import { ARCHIVOS_DEL_FOLIO, TEXTOS_DE_LA_FICHA_DEL_FOLIO } from "./partes-de-folio";
 import { TEXTOS_DE_LA_FICHA_DEL_SALDO_AL_SALIR } from "./partes-de-saldo-al-salir";
 import type { FichaDePantalla } from "./tipos-de-ficha-de-reservas";
 
@@ -110,8 +110,7 @@ export const FICHA_DE_RESERVA = {
     "apps/web/ui/plantillas/reservas/VincularClienteYVolver.cliente.tsx",
     "apps/web/ui/plantillas/reservas/VentanasDeModificarLaHabitacion.cliente.tsx",
     "apps/web/ui/plantillas/reservas/VentanaDeReservas.cliente.tsx",
-    "apps/web/ui/plantillas/reservas/modelo-del-folio.ts",
-    "apps/web/ui/plantillas/reservas/LineasDelFolio.tsx",
+    ...ARCHIVOS_DEL_FOLIO,
   ],
   rutas: ["/reservas/reserva", "/reservas/vincular-cliente"],
   titulo: "reservas.reserva.titulo",

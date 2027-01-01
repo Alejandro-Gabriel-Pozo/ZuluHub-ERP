@@ -33,3 +33,8 @@ export const TEXTOS_DE_LA_FICHA_DEL_FOLIO = {
   "reservas.folio.resto_a_cuenta": de(DEL_FOLIO),
   "reservas.folio.ver_factura": de(DEL_FOLIO),
 };
+
+export const ARCHIVOS_DEL_FOLIO = [
+  "apps/web/ui/plantillas/reservas/modelo-del-folio.ts",
+  "apps/web/ui/plantillas/reservas/LineasDelFolio.tsx",
+] as const;
