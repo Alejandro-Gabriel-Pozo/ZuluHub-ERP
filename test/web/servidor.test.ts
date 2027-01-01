@@ -106,6 +106,7 @@ describe("apps/web/servidor/composicion.ts", () => {
       "consultasDeVentaSinEmision",
       "consultasDeVentas",
       "cuentaDelProveedor",
+      "cuentasAbiertas",
       "devolucionDeCobroDeReservas",
       "editarFotoDeProductoEnTx",
       "editarProductoEnTx",

@@ -1,0 +1,84 @@
+.tabla {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.tabla th,
+.tabla td {
+  padding: var(--espacio-2) var(--espacio-3) var(--espacio-2) 0;
+  border-bottom: var(--borde-grosor) solid var(--color-borde);
+  text-align: start;
+  vertical-align: middle;
+}
+
+/* Un titular largo sin espacios (un correo) se parte en vez de ensanchar la página. */
+.tabla td {
+  overflow-wrap: anywhere;
+}
+
+/* Las fechas y los importes no se parten. */
+.sinPartir {
+  white-space: nowrap;
+}
+
+.motivos {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-2);
+}
+
+.importe {
+  white-space: nowrap;
+}
+
+/* El rótulo de cada dato solo hace falta cuando no hay encabezado de columnas a la vista. */
+.rotulo {
+  display: none;
+}
+
+/* Celular y tableta chica: cada cuenta es un bloque, con las dos fechas lado a lado. Las filas dejan de ser de tabla: por eso llevan los roles escritos. */
+@media (max-width: 56rem) {
+  .tabla,
+  .tabla tbody {
+    display: block;
+  }
+
+  .tabla thead {
+    position: absolute;
+    overflow: hidden;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+  }
+
+  .tabla tr {
+    display: grid;
+    /* Con letra grande las dos fechas no entran lado a lado: pasan una debajo de otra. */
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+    gap: var(--espacio-1) var(--espacio-3);
+    padding: var(--espacio-3) 0;
+    border-bottom: var(--borde-grosor) solid var(--color-borde);
+  }
+
+  .tabla td {
+    padding: 0;
+    border: 0;
+  }
+
+  /* Lugar para el anillo de foco del botón. */
+  .tabla td:last-child {
+    padding-top: var(--espacio-2);
+  }
+
+  .entera {
+    grid-column: 1 / -1;
+  }
+
+  .rotulo {
+    display: block;
+    color: var(--color-texto-suave);
+  }
+}

@@ -281,10 +281,18 @@ describe("pestañas de Reservas", () => {
     tarifas: true,
     cortesias: true,
     sinPrecio: true,
+    cuentasAbiertas: true,
   };
   const SOLO = (
     ...claves: (
-      "tipos" | "habitaciones" | "armados" | "camas" | "tarifas" | "cortesias" | "sinPrecio"
+      | "tipos"
+      | "habitaciones"
+      | "armados"
+      | "camas"
+      | "tarifas"
+      | "cortesias"
+      | "sinPrecio"
+      | "cuentasAbiertas"
     )[]
   ) => ({
     tipos: claves.includes("tipos"),
@@ -294,9 +302,10 @@ describe("pestañas de Reservas", () => {
     tarifas: claves.includes("tarifas"),
     cortesias: claves.includes("cortesias"),
     sinPrecio: claves.includes("sinPrecio"),
+    cuentasAbiertas: claves.includes("cuentasAbiertas"),
   });
 
-  it("con las siete pantallas a la vista: las siete pestañas, con la actual marcada", () => {
+  it("con las ocho pantallas a la vista: las ocho pestañas, con la actual marcada", () => {
     const desdeTipos = armarLasPestanas("tipos", TODAS_LAS_PANTALLAS);
     expect(desdeTipos).toEqual({
       etiqueta: "Reservas",
@@ -308,6 +317,7 @@ describe("pestañas de Reservas", () => {
         { href: "/reservas/tarifas", texto: "Tarifas", actual: false },
         { href: "/reservas/cortesias", texto: "Cortesías", actual: false },
         { href: "/reservas/sin-precio", texto: "Sin precio", actual: false },
+        { href: "/reservas/cuentas-abiertas", texto: "Cuentas abiertas", actual: false },
       ],
     });
     for (const [actual, posicion] of [
@@ -317,9 +327,10 @@ describe("pestañas de Reservas", () => {
       ["tarifas", 4],
       ["cortesias", 5],
       ["sinPrecio", 6],
+      ["cuentasAbiertas", 7],
     ] as const) {
       expect(armarLasPestanas(actual, TODAS_LAS_PANTALLAS)?.items.map((i) => i.actual)).toEqual(
-        [0, 1, 2, 3, 4, 5, 6].map((i) => i === posicion),
+        [0, 1, 2, 3, 4, 5, 6, 7].map((i) => i === posicion),
       );
     }
   });

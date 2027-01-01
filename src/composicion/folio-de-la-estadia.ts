@@ -48,7 +48,8 @@ export type DependenciasDelFolio = Readonly<{
   faltaCobrarDirecto?: FaltaCobrarDirecto;
 }>;
 
-async function lineaDe(
+/** El motivo ya recortado, con los nombres para mostrar. La usa también «Cuentas abiertas». */
+export async function lineaDe(
   tx: TxDeApp,
   contexto: ContextoOperativo,
   motivo: MotivoVisible,

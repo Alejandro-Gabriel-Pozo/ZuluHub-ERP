@@ -465,6 +465,15 @@ describe("la tabla real: lo declarado por pantalla", () => {
         "catalogo.precio.sin_precio",
       ],
       [
+        "cuentas-abiertas",
+        "ventas",
+        "reservas",
+        "reservas",
+        "folios.ver",
+        "/reservas/cuentas-abiertas",
+        "reservas.cuentas_abiertas.titulo",
+      ],
+      [
         "cortesias",
         "ventas",
         "reservas",
@@ -1054,6 +1063,7 @@ describe("las claves de las filas salen de la tabla (E-5)", () => {
     "camas",
     "tarifas",
     "sin-precio",
+    "cuentas-abiertas",
     "cortesias",
     "politica-de-cancelacion",
     "clientes",
@@ -1188,6 +1198,12 @@ describe("las claves de las filas salen de la tabla (E-5)", () => {
             ["pantalla", "camas", "/reservas/camas", "reservas.camas.titulo"],
             ["pantalla", "tarifas", "/reservas/tarifas", "reservas.tarifas.titulo"],
             ["pantalla", "sin-precio", "/reservas/sin-precio", "catalogo.precio.sin_precio"],
+            [
+              "pantalla",
+              "cuentas-abiertas",
+              "/reservas/cuentas-abiertas",
+              "reservas.cuentas_abiertas.titulo",
+            ],
             ["pantalla", "cortesias", "/reservas/cortesias", "cierre.control.cortesias"],
             [
               "pantalla",

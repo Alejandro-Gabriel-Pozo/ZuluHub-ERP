@@ -15,6 +15,7 @@ import { FICHA_DE_COBRO_DE_ESTADIA } from "../../src/capacidades/pantallas/ficha
 import { FICHA_DE_CUENTA_DE_ESTADIA } from "../../src/capacidades/pantallas/ficha-de-cuenta-de-estadia";
 import { FICHA_DE_CORTESIAS } from "../../src/capacidades/pantallas/ficha-de-cortesias";
 import { FICHA_DE_POLITICA_DE_CANCELACION } from "../../src/capacidades/pantallas/ficha-de-politica-de-cancelacion";
+import { FICHA_DE_CUENTAS_ABIERTAS } from "../../src/capacidades/pantallas/ficha-de-cuentas-abiertas";
 import { FICHA_DE_SIN_PRECIO } from "../../src/capacidades/pantallas/ficha-de-sin-precio";
 import { FICHA_DE_TARIFAS } from "../../src/capacidades/pantallas/ficha-de-tarifas";
 import { CATALOGO_DE_TEXTOS } from "../../src/capacidades/vocabulario/catalogo";
@@ -134,6 +135,7 @@ describe("textos de Reservas", () => {
         FICHA_DE_RESERVA,
         FICHA_DE_CUENTA_DE_ESTADIA,
         FICHA_DE_COBRO_DE_ESTADIA,
+        FICHA_DE_CUENTAS_ABIERTAS,
       ].flatMap((f) => Object.keys(f.textos)),
     );
     expect(Object.keys(TEXTOS_DE_RESERVAS).filter((c) => !citadas.has(c))).toEqual([]);

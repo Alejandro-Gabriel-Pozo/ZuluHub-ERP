@@ -2,6 +2,12 @@ import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
 import { crearCobroDeReservas } from "../../src/composicion/cobro-de-reservas";
 import type { TxDeApp } from "../../src/composicion/conexiones";
+import {
+  crearVerLasCuentasAbiertas,
+  type EntradaDeCuentasAbiertas,
+} from "../../src/composicion/cuentas-abiertas";
+import type { ContextoOperativo } from "../../src/contexto/contexto";
+import { crearLecturaDeSaldado, type SaldosDb } from "../../src/modulos/saldos_de_partes/publico";
 import { SALDO_SIN_IMPORTE } from "../../src/modulos/reservas/publico";
 import type { Transacciones } from "../../src/puertos/transacciones";
 import { ayudantesDeHabitaciones } from "./consumos-apoyo";
@@ -25,7 +31,17 @@ describe.skipIf(base === null)("reservas: salida con saldo sin cobrar", () => {
 
   beforeAll(async () => {
     if (base === null) return;
-    m = await montarVentas(base, { conexiones: 16, cuentaCorriente: true, habitaciones: true });
+    m = await montarVentas(base, {
+      conexiones: 16,
+      cuentaCorriente: true,
+      habitaciones: true,
+      // El folio también mira cuánto se saldó de las facturas a cuenta (como la `TxDeApp`).
+      ajustarTx: (tx) =>
+        ({
+          ...tx,
+          saldadoDeCargos: crearLecturaDeSaldado(tx.db.withTables<SaldosDb>()),
+        }) as typeof tx,
+    });
     h = ayudantesDeHabitaciones(m);
     e = await m.escenario();
     await m.dueno.query(
@@ -156,5 +172,116 @@ describe.skipIf(base === null)("reservas: salida con saldo sin cobrar", () => {
     expect(await salir(id, "200.00", otra.gerente)).toMatchObject({ ok: false });
     valorDe(await cobrar(id, "200.00"));
     expect(valorDe(await aviso())).toBeNull();
+  });
+
+  /** «Cuentas abiertas»: dónde queda lo que salió sin cobrar. */
+  describe("cuentas abiertas", () => {
+    let ver: ReturnType<typeof crearVerLasCuentasAbiertas>;
+    beforeAll(() => {
+      ver = crearVerLasCuentasAbiertas({
+        transacciones: () => m.entorno as unknown as Transacciones<TxDeApp>,
+        reglas: m.reglas,
+      });
+    });
+
+    /** Una estadía de 200; `sale`: con la salida registrada y la deuda sin cobrar. */
+    const deDoscientos = async (e: EscenarioDeVentas, sale = true) => {
+      const id = await h.estadia(e.gerente, e.sucursal, { conReserva: true });
+      valorDe(
+        await h.casos.pactarPrecio(e.gerente, {
+          id: randomUUID(),
+          estadiaId: id,
+          productoId: e.producto,
+          total: "200",
+        }),
+      );
+      if (sale) {
+        valorDe(await h.casos.registrarSalida(e.gerente, { estadiaId: id, saldoVisto: "200.00" }));
+      }
+      return id;
+    };
+    const leer = async (
+      contexto: ContextoOperativo,
+      entrada: EntradaDeCuentasAbiertas,
+    ): Promise<readonly string[]> =>
+      valorDe(await ver(contexto, entrada)).cuentas.map((c) => c.estadiaId);
+
+    it("sale la que salió debiendo, con el motivo; cobrada, no sale más; la que sigue en la casa nunca", async () => {
+      const enCasa = await deDoscientos(e, false);
+      const debe = await deDoscientos(e);
+      const motivos = async (id: string) =>
+        valorDe(await ver(e.gerente, { sucursalId: e.sucursal, limite: 50 })).cuentas.find(
+          (c) => c.estadiaId === id,
+        )?.motivos;
+      expect(await motivos(debe)).toEqual([{ tipo: "FALTA_COBRAR", importe: "200.00" }]);
+      expect(await motivos(enCasa)).toBeUndefined();
+
+      valorDe(await cobrar(debe, "200.00"));
+      expect(await motivos(debe)).toBeUndefined();
+    });
+
+    it("de a una: lo más viejo primero, sin saltear ni repetir, y el cursor de otra empresa no trae lo ajeno", async () => {
+      const e = await m.escenario();
+      const ajena = await m.escenario();
+      const propias = [await deDoscientos(e), await deDoscientos(e), await deDoscientos(e)];
+      await deDoscientos(ajena);
+      const vistas: string[] = [];
+      let despuesDe: EntradaDeCuentasAbiertas["despuesDe"];
+      for (let pagina = 0; pagina < 4; pagina += 1) {
+        const leido = valorDe(
+          await ver(e.gerente, { sucursalId: e.sucursal, limite: 1, despuesDe }),
+        );
+        vistas.push(...leido.cuentas.map((c) => c.estadiaId));
+        if (leido.siguiente === null) break;
+        despuesDe = leido.siguiente;
+      }
+      // Todas entraron el mismo día: desempata el identificador.
+      expect(vistas).toEqual([...propias].sort());
+      expect(await leer(ajena.gerente, { sucursalId: ajena.sucursal, despuesDe })).not.toEqual(
+        expect.arrayContaining([propias[0]]),
+      );
+    });
+
+    it("otra empresa y otra sucursal no ven nada ajeno", async () => {
+      const e = await m.escenario();
+      const ajena = await m.escenario();
+      await deDoscientos(e);
+      // La sucursal de otra empresa no trae nada: todo se filtra por la empresa de quien mira.
+      expect(await leer(ajena.gerente, { sucursalId: e.sucursal })).toEqual([]);
+      expect(await ver(e.operador, { sucursalId: e.otraSucursal })).toEqual({
+        ok: false,
+        error: "SUCURSAL_FUERA_DE_ALCANCE",
+      });
+      expect(await leer(e.gerente, { sucursalId: e.otraSucursal })).toEqual([]);
+      expect(await leer(ajena.gerente, { sucursalId: ajena.sucursal })).toEqual([]);
+    });
+
+    it("sin «Ver las cuentas de las estadías» se rechaza; lo mal formado también", async () => {
+      const e = await m.escenario();
+      const sinPermiso = await personaConRolPropio(m.dueno, {
+        empresa: e.empresa,
+        sucursal: e.sucursal,
+        acciones: ["estadias.ver"],
+        ahora: e.gerente.ahora,
+      });
+      expect(await ver(sinPermiso, { sucursalId: e.sucursal })).toEqual({
+        ok: false,
+        error: "SIN_PERMISO",
+      });
+      expect(await ver(e.gerente, { sucursalId: "todas" })).toEqual({
+        ok: false,
+        error: "IDENTIFICADOR_INVALIDO",
+      });
+      expect(
+        await ver(e.gerente, {
+          sucursalId: e.sucursal,
+          despuesDe: { entrada: "ayer", estadiaId: randomUUID() },
+        }),
+      ).toEqual({ ok: false, error: "IDENTIFICADOR_INVALIDO" });
+      expect(await ver(e.gerente, { sucursalId: e.sucursal, limite: 500 })).toEqual({
+        ok: false,
+        error: "LIMITE_INVALIDO",
+      });
+    });
   });
 });

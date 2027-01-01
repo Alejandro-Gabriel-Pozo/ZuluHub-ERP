@@ -2323,5 +2323,19 @@
     "fuente": {
       "decision": "DEC-RES-175"
     }
+  },
+  "reservas.cuentas_abiertas.titulo": {
+    "porDefecto": "Cuentas abiertas",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-178"
+    }
+  },
+  "reservas.cuentas_abiertas.vacio": {
+    "porDefecto": "No hay cuentas abiertas.",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-178"
+    }
   }
 }

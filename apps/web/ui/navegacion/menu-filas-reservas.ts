@@ -4,6 +4,7 @@ import {
   RUTA_DE_CALENDARIO,
   RUTA_DE_CAMAS,
   RUTA_DE_CORTESIAS,
+  RUTA_DE_CUENTAS_ABIERTAS,
   RUTA_DE_LA_POLITICA_DE_CANCELACION,
   RUTA_DE_SIN_PRECIO,
   RUTA_DE_TARIFAS,
@@ -133,6 +134,19 @@ export const FILAS_DE_RESERVAS = [
     perilla: null,
     href: RUTA_DE_SIN_PRECIO,
     etiqueta: "catalogo.precio.sin_precio",
+    departamento: null,
+  },
+  // «Cuentas abiertas»: las estadías que salieron y cuya cuenta sigue abierta. Su acción es la de ver cuentas de estadías.
+  {
+    tipo: "pantalla",
+    clave: "cuentas-abiertas",
+    area: "ventas",
+    grupo: "reservas",
+    modulo: "reservas",
+    accion: "folios.ver",
+    perilla: null,
+    href: RUTA_DE_CUENTAS_ABIERTAS,
+    etiqueta: "reservas.cuentas_abiertas.titulo",
     departamento: null,
   },
   // «Cortesías»: el reporte de noches sin cargo (DEC-RES-058 y 065); lo ve quien puede darlas.

@@ -6,6 +6,7 @@ import {
   RUTA_DE_ARMADOS,
   RUTA_DE_CAMAS,
   RUTA_DE_CORTESIAS,
+  RUTA_DE_CUENTAS_ABIERTAS,
   RUTA_DE_HABITACIONES,
   RUTA_DE_SIN_PRECIO,
   RUTA_DE_TARIFAS,
@@ -23,7 +24,15 @@ export type PestanasArmadas = Readonly<{
  * decide el guard de la página); la actual siempre. Con una sola pestaña no se dibuja nada (`null`: no hay adónde cambiar). Los textos son los ya aprobados de los títulos y del grupo del menú.
  */
 export function armarLasPestanas(
-  actual: "tipos" | "habitaciones" | "armados" | "camas" | "tarifas" | "cortesias" | "sinPrecio",
+  actual:
+    | "tipos"
+    | "habitaciones"
+    | "armados"
+    | "camas"
+    | "tarifas"
+    | "cortesias"
+    | "sinPrecio"
+    | "cuentasAbiertas",
   puedeVer: Readonly<{
     tipos: boolean;
     habitaciones: boolean;
@@ -32,6 +41,7 @@ export function armarLasPestanas(
     tarifas: boolean;
     cortesias: boolean;
     sinPrecio: boolean;
+    cuentasAbiertas: boolean;
   }>,
   d: DiccionarioResuelto = {},
 ): PestanasArmadas | null {
@@ -77,6 +87,12 @@ export function armarLasPestanas(
       texto: texto(d, "catalogo.precio.sin_precio"),
       actual: actual === "sinPrecio",
       visible: actual === "sinPrecio" || puedeVer.sinPrecio === true,
+    },
+    {
+      href: RUTA_DE_CUENTAS_ABIERTAS,
+      texto: texto(d, "reservas.cuentas_abiertas.titulo"),
+      actual: actual === "cuentasAbiertas",
+      visible: actual === "cuentasAbiertas" || puedeVer.cuentasAbiertas === true,
     },
   ]
     .filter((i) => i.visible)

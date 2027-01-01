@@ -54,6 +54,7 @@ import { crearResolucionDeSenaDeReservas } from "../../src/composicion/resolucio
 import { listarEstadiasPendientes } from "../../src/composicion/estadias-pendientes-de-facturar";
 import { emitirDesdeSena, verSenaAFacturar } from "../../src/composicion/factura-de-sena-web";
 import { crearManejadorDeCargarFacturaACuenta } from "../../src/composicion/facturas-a-cuenta";
+import { crearVerLasCuentasAbiertas } from "../../src/composicion/cuentas-abiertas";
 import { crearVerElFolio } from "../../src/composicion/folio-de-la-estadia";
 import { facturasACuentaPendientesEnTx } from "../../src/composicion/facturas-a-cuenta-de-la-estadia";
 import { armarConexiones, type Conexiones } from "../../src/composicion/conexiones";
@@ -702,6 +703,25 @@ describe.skipIf(base === null)("emitir la factura de una estadía (noches y cons
       expect(valorDe(await ver(p.e.gerente))).toEqual(todo);
       expect(valorDe(await ver(p.e.operador)).lineas).toEqual([{ tipo: "RESTO_A_CUENTA" }]);
       expect((await ver(p.e.gerente, randomUUID())).ok).toBe(false);
+    });
+
+    it("cuentas abiertas: la que salió con lo suyo a cuenta figura; sin ver cuentas corrientes no dice quién, qué factura ni cuánto", async () => {
+      const p = await preparar();
+      const agencia = await empresaCliente(p);
+      await habilitar(p, agencia);
+      const factura = await emitida(p, aCuenta(p, agencia));
+      valorDe(await h.casos.registrarSalida(p.e.gerente, { estadiaId: p.estadiaId }));
+      const motivos = async (contexto: ContextoOperativo) =>
+        valorDe(
+          await crearVerLasCuentasAbiertas({
+            transacciones: () => delApp().transaccionesDeApp(),
+            reglas: m.reglas,
+          })(contexto, { sucursalId: p.e.sucursal }),
+        ).cuentas.find((c) => c.estadiaId === p.estadiaId)?.motivos;
+      expect(await motivos(p.e.gerente)).toMatchObject([
+        { tipo: "A_CUENTA", cliente: "Agencia", importe: "3000.00", comprobanteId: factura },
+      ]);
+      expect(await motivos(p.e.operador)).toEqual([{ tipo: "RESTO_A_CUENTA" }]);
     });
 
     it("una factura de contado no figura", async () => {

@@ -15,6 +15,7 @@ export const RUTA_DE_CORTESIAS = "/reservas/cortesias";
 export const RUTA_DE_LA_POLITICA_DE_CANCELACION = "/reservas/politica-de-cancelacion";
 export const RUTA_DE_SIN_PRECIO = "/reservas/sin-precio";
 export const RUTA_DE_LA_CUENTA = "/reservas/cuenta";
+export const RUTA_DE_CUENTAS_ABIERTAS = "/reservas/cuentas-abiertas";
 
 /** La cuenta de una estadía; `reservaId` es a dónde vuelve. La página valida los dos. */
 export const rutaDeLaCuenta = (estadiaId: string, reservaId: string): string =>

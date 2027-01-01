@@ -59,6 +59,25 @@ function armar(linea: LineaDelFolio, d: DiccionarioResuelto): Omit<LineaArmada, 
   }
 }
 
+const conClave = (lineas: readonly LineaDelFolio[], d: DiccionarioResuelto) =>
+  lineas.map((l, i) => ({ clave: `${l.tipo}-${i}`, ...armar(l, d) }));
+
+/**
+ * Los motivos de una cuenta de la lista «Cuentas abiertas». Quien no ve cuentas corrientes lee primero lo que debe el huésped, aunque sea cero, para que «El resto está a cuenta» se entienda (como en «Cuenta de la estadía»).
+ */
+export function lineasDeLosMotivos(
+  motivos: readonly LineaDelFolio[],
+  d: DiccionarioResuelto = {},
+): readonly LineaArmada[] {
+  const faltaElDirecto =
+    motivos.some((l) => l.tipo === "RESTO_A_CUENTA") &&
+    !motivos.some((l) => l.tipo === "FALTA_COBRAR");
+  return conClave(
+    faltaElDirecto ? [{ tipo: "FALTA_COBRAR", importe: "0.00" }, ...motivos] : motivos,
+    d,
+  );
+}
+
 /**
  * Lo que «Cuenta de la estadía» muestra EN LUGAR del saldo: solo cuando hay algo a cuenta, porque ahí el saldo incluye lo que paga otro y se le cobraría al huésped. `null`: el saldo de siempre alcanza.
  */
@@ -72,7 +91,8 @@ export function lineasEnLugarDelSaldo(
     ? folio.lineas
     : [{ tipo: "FALTA_COBRAR", importe: "0.00" }, ...folio.lineas];
   // Las noches sin precio ya tienen su aviso en la cuenta.
-  return lineas
-    .filter((l) => l.tipo !== "SIN_PRECIO")
-    .map((l, i) => ({ clave: `${l.tipo}-${i}`, ...armar(l, d) }));
+  return conClave(
+    lineas.filter((l) => l.tipo !== "SIN_PRECIO"),
+    d,
+  );
 }
