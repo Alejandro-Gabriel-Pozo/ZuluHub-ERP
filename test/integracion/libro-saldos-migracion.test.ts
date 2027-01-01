@@ -1458,6 +1458,8 @@ describe.skipIf(base === null)("migración 0092: libro de saldos (SQL directo)",
             f !== "0312_resolucion_de_sena.sql" &&
             // 0323 (factura de la penalidad) cuelga de 0303 y de 0312.
             f !== "0323_factura_de_retencion.sql" &&
+            // 0366 (nota total de la seña) redefine funciones de 0303.
+            f !== "0366_nota_total_de_sena_que_cubre_todo.sql" &&
             // 0315 (deshacer de estadía) valida contra los cobros y las resoluciones de seña (0259, 0312).
             f !== "0315_deshacer_de_estadia.sql" &&
             f !== "0313_politica_de_cancelacion.sql" &&

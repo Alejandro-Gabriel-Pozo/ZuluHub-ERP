@@ -9,6 +9,7 @@ import {
   importeDesdeTexto,
   restar,
   sumar,
+  type Importe,
 } from "../primitivas/dinero/importe";
 import { ARS } from "../primitivas/dinero/moneda";
 import { precioUnitarioDesdeTexto } from "../primitivas/dinero/precio-unitario";
@@ -131,6 +132,8 @@ async function enTx(
     return err("SENA_YA_FACTURADA");
   }
   // No se factura de más: la seña entra solo en lo que de la estadía todavía no tiene factura, descontado lo que ya tienen reservado las otras señas facturadas.
+  /** Con una nota en trámite sobre lo ya descontado la cuenta da negativa: eso no deja lugar para facturar más. */
+  const sinNegativo = (importe: Importe) => (importe.unidades > 0n ? importe : importeCero(ARS));
   const reservado = senas
     .filter((s) => s.factura !== null)
     .reduce(
@@ -138,9 +141,11 @@ async function enTx(
         sumar(
           suma,
           s.factura?.autorizada === true
-            ? restar(
-                importeDesdeTexto(ARS, s.facturadoEnFirme),
-                importeDesdeTexto(ARS, s.descontado),
+            ? sinNegativo(
+                restar(
+                  importeDesdeTexto(ARS, s.facturadoEnFirme),
+                  importeDesdeTexto(ARS, s.descontado),
+                ),
               )
             : importeDesdeTexto(ARS, s.cobrado),
         ),
