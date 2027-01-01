@@ -71,8 +71,8 @@ describe.skipIf(base === null)("recorrido: producto sin cocina ni carta (móvil)
       await pagina.setViewportSize({ width: ancho, height: 800 });
       await pagina.evaluate(`document.documentElement.style.fontSize = "${letra}"`);
       expect(
-        await pagina.evaluate<boolean>("document.documentElement.scrollWidth <= window.innerWidth"),
-      ).toBe(true);
+        await pagina.evaluate<number>("document.documentElement.scrollWidth"),
+      ).toBeLessThanOrEqual(ancho);
       expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
     }
     await pagina.evaluate(`document.documentElement.style.fontSize = ""`);
