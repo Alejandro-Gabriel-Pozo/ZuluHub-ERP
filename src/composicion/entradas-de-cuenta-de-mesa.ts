@@ -14,7 +14,7 @@ import {
   leer,
   texto,
   type ErrorDeEntrada,
-} from "./entradas-de-facturacion";
+} from "./entradas-de-facturacion-lectura";
 
 /**
  * La frontera de la cuenta de mesa del salón (S-0r; E7 §3.4): de lo que manda la pantalla a lo que aceptan el mapa, la ficha, `tomarPedido`, `liberarMesa` y `cambiarDeMesa`. Pura: sin base ni servidor.

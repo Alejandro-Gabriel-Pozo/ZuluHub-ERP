@@ -18,6 +18,8 @@ export const PERMISOS_DE_CUENTA_CORRIENTE = {
   "cuenta_corriente.aplicar_saldo_a_favor": ["GERENTE", "ADMINISTRADOR", "OPERADOR"],
   "cuenta_corriente.deshacer_saldo_a_favor": ["GERENTE", "ADMINISTRADOR"],
   "cuenta_corriente.anular_cobranza_a_cuenta": ["GERENTE", "ADMINISTRADOR"],
+  // Dueño, 31/12/2026: deshacer lo que una seña cubrió de una factura. Nace cerrado (solo el gerente) y se puede delegar en un rol propio.
+  "cuenta_corriente.deshacer_sena_aplicada": ["GERENTE"],
   // C (dueño, 18/12/2026, «Si»; DEC-CCL-023): compensar las dos cuentas de una parte (cliente y proveedor) y anular una compensación: gerente y administrador, delegable en un rol propio.
   "cuenta_corriente.compensar": ["GERENTE", "ADMINISTRADOR"],
   // 0277 (dueño, 29/12/2026, A-115): cargar y anular lo que un cliente ya debía al empezar: gerente y administrador (DEC-CCL-054, supuesto del orquestador).

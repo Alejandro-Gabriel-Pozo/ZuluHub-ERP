@@ -27,7 +27,7 @@ import {
   entradaDeEditarFotoDeProducto,
   leerElPedidoDeLaFoto,
 } from "./entradas-de-ficha-de-producto";
-import { entero, identificador, leer } from "./entradas-de-facturacion";
+import { entero, identificador, leer } from "./entradas-de-facturacion-lectura";
 import { traducirErrorDeCatalogo } from "./errores-de-catalogo";
 
 /**

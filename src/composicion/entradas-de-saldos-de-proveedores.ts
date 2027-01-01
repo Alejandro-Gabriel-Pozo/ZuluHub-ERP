@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { DIRECCIONES_DEL_AJUSTE, TIPOS_DE_CREDITO } from "../modulos/compras/publico";
 import type { Resultado } from "../primitivas/resultado/resultado";
-import { identificador, leer, texto, type ErrorDeEntrada } from "./entradas-de-facturacion";
+import { identificador, leer, texto, type ErrorDeEntrada } from "./entradas-de-facturacion-lectura";
 import { ORDENES_DE_PROVEEDORES_CON_SALDO } from "./tipos-de-lecturas-de-cuentas";
 
 /**

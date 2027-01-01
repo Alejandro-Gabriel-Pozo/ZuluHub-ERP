@@ -7,7 +7,7 @@ import { sumarDias } from "../primitivas/tiempo/dias";
 import { fechaCivilDesdeTexto } from "../primitivas/tiempo/fecha-civil";
 import { hoyEnArgentina } from "../primitivas/tiempo/fecha-civil-hasta-hoy";
 import type { DependenciasDeRespuesta } from "./a-respuesta";
-import { identificador, leer, type ErrorDeEntrada } from "./entradas-de-facturacion";
+import { identificador, leer, type ErrorDeEntrada } from "./entradas-de-facturacion-lectura";
 import { accionDeStock } from "./errores-de-stock";
 import type { DepositoParaElSelector } from "./existencias-y-libro-web";
 import type { Web } from "./web";

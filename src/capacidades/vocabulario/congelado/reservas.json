@@ -1134,6 +1134,14 @@
       "decision": "DEC-RES-041"
     }
   },
+  "reservas.calendario.hasta_hora": {
+    "porDefecto": "hasta {hora}",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-177"
+    },
+    "marcadores": ["hora"]
+  },
   "reservas.calendario.sin_fin": {
     "porDefecto": "Sin fecha de fin",
     "usos": ["DE_FICHA"],

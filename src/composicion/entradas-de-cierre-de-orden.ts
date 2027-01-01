@@ -1,6 +1,11 @@
 import { z } from "zod";
 import { ok, type Resultado } from "../primitivas/resultado/resultado";
-import { decimal, identificador, leer, type ErrorDeEntrada } from "./entradas-de-facturacion";
+import {
+  decimal,
+  identificador,
+  leer,
+  type ErrorDeEntrada,
+} from "./entradas-de-facturacion-lectura";
 
 /**
  * La frontera de «Cerrar con lo real» (cierre de una orden de producción): de lo que manda el navegador a lo que recibe la composición. Pura: sin servidor. La empresa, la persona, la sucursal, la unidad y

@@ -7,7 +7,7 @@ import {
   leer,
   texto,
   type ErrorDeEntrada,
-} from "./entradas-de-facturacion";
+} from "./entradas-de-facturacion-lectura";
 
 /**
  * La frontera de las pantallas de «Devoluciones al proveedor» (Compras N4): de lo que trae el navegador a lo que reciben el caso de uso y las consultas. Lista de permitidos: solo se toman los campos

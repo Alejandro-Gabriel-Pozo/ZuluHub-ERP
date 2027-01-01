@@ -288,14 +288,12 @@ describe("el repositorio real", () => {
     ).toEqual([]);
   });
 
-  it("la lista no crece en silencio: 7 hermanos y 1 carga no estática (subirlo es editar esta prueba)", () => {
+  it("la lista no crece en silencio: 6 hermanos y 1 carga no estática (subirlo es editar esta prueba)", () => {
     expect(lista.hermanosSinMutar.map((p) => p.archivo)).toEqual([
       "arquitectura/contratos/contratos.cjs",
       "src/adaptadores/arca/tipos.ts",
       "src/adaptadores/postgres/migraciones.ts",
       "src/composicion/plataforma.ts",
-      // Piloto B + D1 (2026-11-12): los esquemas de forma que comparten todas las fronteras de la web; lo importan entradas-de-caja y errores-de-caja.
-      "src/composicion/entradas-de-facturacion.ts",
       // a18 (2026-11-16): la raíz de composición solo se importa como TIPO (`import type { Web }`) en directorio-web.ts; no tiene lógica que mutar.
       "src/composicion/web.ts",
       // H-5a (2026-12-10): `roles-de-sesion.ts` (mutado, CRITICO) lo importa por `ErrorDeConfiguracion`; el archivo entero mide 60,7 % de mutación (clasificación de fallos de `pg` que solo ejerce la integración).

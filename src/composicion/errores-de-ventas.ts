@@ -9,7 +9,7 @@ import {
   errDelRechazo,
   type DependenciasDeRespuesta,
 } from "./a-respuesta";
-import type { ErrorDeEntrada } from "./entradas-de-facturacion";
+import type { ErrorDeEntrada } from "./entradas-de-facturacion-lectura";
 
 /**
  * De un error de ventas o del catálogo visto desde el mostrador al código público que sale a la pantalla (ADR-016). Lista de permitidos: solo pasan SIN CAMBIOS lo que ya tiene su

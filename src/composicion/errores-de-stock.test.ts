@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { z } from "zod";
 import { CODIGOS_PUBLICOS } from "../capacidades/experiencia/respuesta";
 import { err, ok } from "../primitivas/resultado/resultado";
-import { identificador, leer } from "./entradas-de-facturacion";
+import { identificador, leer } from "./entradas-de-facturacion-lectura";
 import { accionDeStock, traducirErrorDeStock } from "./errores-de-stock";
 
 const ID = "0b0b0b0b-1111-4222-8333-444444444444";

@@ -1,7 +1,13 @@
 import { z } from "zod";
 import { USOS_DE_DEPOSITO } from "../modulos/stock/publico";
 import { ok, type Resultado } from "../primitivas/resultado/resultado";
-import { entero, identificador, texto, leer, type ErrorDeEntrada } from "./entradas-de-facturacion";
+import {
+  entero,
+  identificador,
+  texto,
+  leer,
+  type ErrorDeEntrada,
+} from "./entradas-de-facturacion-lectura";
 
 /**
  * La frontera de «Depósitos» (stock): de lo que manda el navegador a lo que recibe el caso de uso. Solo se toma lo que el esquema declara: la empresa, la persona y la sucursal NO

@@ -12,7 +12,7 @@ import {
   entradaDeGuardarBorrador,
   entradaDePuntoDeVenta,
 } from "./entradas-de-configuracion-fiscal";
-import type { ErrorDeEntrada } from "./entradas-de-facturacion";
+import type { ErrorDeEntrada } from "./entradas-de-facturacion-lectura";
 import {
   condicionDeIibb,
   type DatosFiscalesParaLaPantalla,

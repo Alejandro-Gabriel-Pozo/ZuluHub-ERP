@@ -5,7 +5,7 @@ import {
   formaDeFactura,
   type FacturaWebDeRegistrarCompra,
 } from "./entradas-de-comprar";
-import { identificador, leer, type ErrorDeEntrada } from "./entradas-de-facturacion";
+import { identificador, leer, type ErrorDeEntrada } from "./entradas-de-facturacion-lectura";
 
 /**
  * La frontera de «Cargar factura» sobre una compra ya recibida: la clave del envío (la idempotencia), la compra y la factura (la de «Nueva compra», con sus líneas apuntando a los renglones). Lista de permitidos: la empresa, la
