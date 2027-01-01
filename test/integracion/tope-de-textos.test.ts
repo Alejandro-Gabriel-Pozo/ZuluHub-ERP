@@ -96,6 +96,16 @@ describe.skipIf(base === null)("migración 0041: tope de textos por marca", () =
     const c = new pg.Client({ connectionString: otra.base.dueno });
     await c.connect();
     try {
+      // 0450 (perfil de rubro) también usa la función ampliada: lo que depende de una migración se revierte antes que ella.
+      await c.query(
+        await readFile(
+          join(
+            import.meta.dirname,
+            "../../migraciones/reversiones/0450_revertir_perfil_por_empresa.sql",
+          ),
+          "utf8",
+        ),
+      );
       const sql = await readFile(REVERSION, "utf8");
       for (let i = 0; i < 2; i++) {
         await c.query("begin");
