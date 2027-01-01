@@ -7,7 +7,7 @@
 --  * F3. `vence_en` (opcional): una retenida vencida se libera en la misma transacción antes de insertar (la exclusión no puede usar la hora actual); quien lee la trata como libre.
 --  * F4 (diferido al COMMIT): un turno no cancelado tiene exactamente UNA ocupación vigente, con su recurso y su tramo (salvo que fuera una retenida y haya vencido); uno cancelado, ninguna.
 --  * La hora es un instante (timestamptz), minutos enteros, y la calcula la aplicación desde la hora de Argentina.
---  * Nadie recibe DELETE. Ninguna función SECURITY DEFINER; `search_path` fijo. RLS activa y forzada. Reversión: `migraciones/reversiones/0421_revertir_turnos.sql`. FRENA (55000) si hay algún turno u ocupación.
+--  * Nadie recibe DELETE. Ninguna función SECURITY DEFINER; `search_path` fijo. RLS activa y forzada. Reversión: `migraciones/reversiones/0421_revertir_turnos_y_ocupacion_de_franja.sql`. FRENA (55000) si hay algún turno u ocupación.
 
 DO $$
 BEGIN

@@ -285,6 +285,7 @@ describe.skipIf(base === null)("migraciones", () => {
         "0367_bloqueo_con_hora_y_sin_fin.sql",
         "0420_recursos_de_agenda.sql",
         "0421_turnos_y_ocupacion_de_franja.sql",
+        "0450_perfil_por_empresa.sql",
       ]);
       const segunda = await aplicarMigraciones(aparte.base.dueno, CARPETA_REAL);
       expect(segunda).toEqual({
@@ -551,6 +552,7 @@ describe.skipIf(base === null)("migraciones", () => {
           "0367_bloqueo_con_hora_y_sin_fin.sql",
           "0420_recursos_de_agenda.sql",
           "0421_turnos_y_ocupacion_de_franja.sql",
+          "0450_perfil_por_empresa.sql",
         ],
       });
     } finally {
@@ -924,6 +926,7 @@ describe.skipIf(base === null)("migraciones", () => {
         "0367_bloqueo_con_hora_y_sin_fin.sql",
         "0420_recursos_de_agenda.sql",
         "0421_turnos_y_ocupacion_de_franja.sql",
+        "0450_perfil_por_empresa.sql",
       ]);
     } finally {
       await aparte.destruir();

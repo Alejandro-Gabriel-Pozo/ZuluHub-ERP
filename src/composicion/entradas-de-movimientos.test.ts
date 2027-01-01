@@ -157,3 +157,30 @@ describe("entradaDeAnulacion", () => {
     expect(entradaDeAnulacion({ movimientoId: U2 }).ok).toBe(false);
   });
 });
+
+describe("las tres confirmaciones de los avisos de la entrada", () => {
+  const CAMPOS = ["confirmarFecha", "confirmarParecida", "confirmarVencido"] as const;
+  const leido = {
+    ...base,
+    costoUnitario: undefined,
+    detalle: undefined,
+    fecha: undefined,
+    loteCodigo: undefined,
+    loteVence: undefined,
+    confirmar: false,
+  };
+
+  it.each(CAMPOS)("%s: «1» confirma solo eso; «» no confirma y no aparece", (campo) => {
+    expect(entradaDeMovimiento({ ...base, [campo]: "1" })).toStrictEqual({
+      ok: true,
+      valor: { ...leido, [campo]: true },
+    });
+    expect(entradaDeMovimiento({ ...base, [campo]: "" })).toStrictEqual({ ok: true, valor: leido });
+  });
+
+  it.each(CAMPOS)("%s: cualquier otro valor es inválido", (campo) => {
+    for (const malo of ["0", "true", "on", 1, true]) {
+      expect(entradaDeMovimiento({ ...base, [campo]: malo }).ok).toBe(false);
+    }
+  });
+});

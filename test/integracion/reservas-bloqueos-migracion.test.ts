@@ -8,6 +8,7 @@ import { crearBaseAparte } from "./entorno";
 import { acepta, conAppDe, crearMundo, type Mundo } from "./fiscal-apoyo";
 import { CARPETA_DE_MIGRACIONES } from "./marcas-apoyo";
 import { revertirLosRecursosDeAgenda, aplicarLosRecursosDeAgenda } from "./turnos-apoyo";
+import { revertirPosteriores } from "./reaplicar-migraciones";
 import { aplicarLosRenglones, revertirLosRenglones } from "./reservas-renglones-apoyo";
 import { esperarBloqueo, type Intento, type SesionDePrueba } from "./sesiones";
 import { nombreUnico } from "./unicos";
@@ -722,6 +723,9 @@ describe.skipIf(base === null)("migración 0367: bloqueo con hora y sin fin", ()
         )
       ).rows;
     const antes = await filas();
+    const conTodas = await esquema();
+    // El migrador no aplica un número menor que el último aplicado: las posteriores a 0367 se revierten antes y vuelven a aplicarse juntas.
+    const posteriores = await revertirPosteriores(dueno, CARPETA_DE_MIGRACIONES, NOMBRE_0367);
     const conLaMigracion = await esquema();
     const reversion = await archivo("reversiones/0367_revertir_bloqueo_con_hora_y_sin_fin.sql");
 
@@ -732,7 +736,6 @@ describe.skipIf(base === null)("migración 0367: bloqueo con hora y sin fin", ()
     await dueno.query("delete from bloqueo where id = $1", [conHora]);
     await dueno.query("reset session_replication_role");
 
-    await dueno.query(await revertirLosRecursosDeAgenda());
     await dueno.query(reversion);
     const sinLaMigracion = await esquema();
     expect(sinLaMigracion.join("\n")).not.toMatch(/hora_desde|sin_fin|por_hora/);
@@ -751,12 +754,8 @@ describe.skipIf(base === null)("migración 0367: bloqueo con hora y sin fin", ()
     await expect(dueno.query(reversion)).rejects.toThrow(/0367 no está aplicada/);
 
     const { aplicadas } = await aplicarMigraciones(propia.base.dueno, CARPETA_DE_MIGRACIONES);
-    expect(aplicadas).toEqual([
-      NOMBRE_0367,
-      "0420_recursos_de_agenda.sql",
-      "0421_turnos_y_ocupacion_de_franja.sql",
-    ]);
-    expect(await esquema()).toEqual(conLaMigracion);
+    expect(aplicadas).toEqual([NOMBRE_0367, ...posteriores]);
+    expect(await esquema()).toEqual(conTodas);
     expect(await filas()).toEqual(antes);
   });
 

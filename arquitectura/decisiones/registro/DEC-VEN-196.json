@@ -1,0 +1,10 @@
+{
+  "id": "DEC-VEN-196",
+  "fecha": "2027-01-01",
+  "quien": "dueño",
+  "tipo": "PERMISOS",
+  "estado": "CONFIRMADA",
+  "decision": "Recepción puede cambiar el importe de un producto con precio al cargarlo a la habitación: «Que la recepción pueda cambiar el importe».",
+  "que_cambia": "Todo producto con precio cargado a habitación. Permiso nuevo y acotado, de fábrica gerente, administrador y operador; productos.cambiar_precio y DEC-VEN-187 no cambian. Registra precio de catálogo, importe escrito, quién y cuándo. Sin construir.",
+  "donde": "Dueño 01/01/2027, acta A-126 punto 9 (dos respuestas a preguntas del orquestador, vía Padre)."
+}

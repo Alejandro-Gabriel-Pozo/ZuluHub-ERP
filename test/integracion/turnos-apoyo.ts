@@ -9,6 +9,9 @@ const leer = (...nombres: string[]): Promise<string> =>
 
 /** 0420 (y 0421, que cuelga de ella) dependen de las habitaciones, los bloqueos, las estadías y los armados: las pruebas que revierten esas migraciones las revierten antes y las vuelven a aplicar al final. */
 export const revertirLosRecursosDeAgenda = (): Promise<string> =>
-  leer("reversiones/0421_revertir_turnos.sql", "reversiones/0420_revertir_recursos_de_agenda.sql");
+  leer(
+    "reversiones/0421_revertir_turnos_y_ocupacion_de_franja.sql",
+    "reversiones/0420_revertir_recursos_de_agenda.sql",
+  );
 export const aplicarLosRecursosDeAgenda = (): Promise<string> =>
   leer("0420_recursos_de_agenda.sql", "0421_turnos_y_ocupacion_de_franja.sql");
