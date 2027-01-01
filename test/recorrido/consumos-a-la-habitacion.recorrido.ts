@@ -376,9 +376,13 @@ describe.skipIf(base === null)("recorrido de cargar consumos a la habitación", 
     await pagina.setViewportSize({ width: 360, height: 740 });
     await pagina.evaluate(`document.documentElement.style.fontSize = "28px"`);
     expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
-    expect(await pagina.evaluate("document.documentElement.scrollWidth <= window.innerWidth")).toBe(
-      true,
-    );
+    // También a 320: con otra tipografía (la del CI es más ancha) el título no entraba al lado de «Volver».
+    for (const width of [320, 360]) {
+      await pagina.setViewportSize({ width, height: 740 });
+      expect(await pagina.evaluate("document.documentElement.scrollWidth")).toBeLessThanOrEqual(
+        width,
+      );
+    }
     await pagina.getByRole("textbox", { name: /^Medialuna/ }).scrollIntoViewIfNeeded();
     if (process.env["CAPTURA_DEL_IMPORTE"]) {
       await pagina.screenshot({ path: process.env["CAPTURA_DEL_IMPORTE"] });
