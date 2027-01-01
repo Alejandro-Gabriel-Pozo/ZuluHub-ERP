@@ -35,7 +35,7 @@ const valeComoImporte = (importe: string): boolean =>
   FORMA_DEL_IMPORTE.test(importe) && !esImporteEnCero(importe);
 
 /** Cada cuánto se vuelve a pedir una cotización que no llegó (además de al volver la conexión). Es una lectura: repetirla no cambia nada. */
-export const ESPERA_PARA_VOLVER_A_COTIZAR_MS = 2000;
+const ESPERA_PARA_VOLVER_A_COTIZAR_MS = 2000;
 
 type Cotizada = Readonly<{ para: string; respuesta: Respuesta<CotizacionDeLaVenta> }>;
 
