@@ -1,7 +1,15 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useContext, useActionState, useEffect, useRef, useState, type ReactNode } from "react";
+import {
+  useContext,
+  useActionState,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import { ContextoDeAlcance } from "./AvisoDeAlcance.cliente";
 import type { ErrorPublico } from "../../../../../src/capacidades/experiencia/respuesta";
 import { Aviso } from "../../componentes/Aviso";
@@ -12,7 +20,8 @@ import { ProveedorDeEnvioDeFormulario } from "../../patrones/EnvioDeFormulario.c
 import type { AccionDeFormulario } from "../../patrones/FormularioDeAccion.cliente";
 import { Superposicion } from "../../patrones/Superposicion";
 import { sinReiniciar } from "../../patrones/sin-reinicio";
-import { useEsperaTrasElAviso } from "../../patrones/useEsperaTrasElAviso";
+import { useEsperaDeConfirmacion, useEsperaTrasElAviso } from "../../patrones/useEsperaTrasElAviso";
+import { conImportesDeLaPantalla } from "../../patrones/importes-del-rechazo";
 import { Pila } from "../../primitivas/Pila";
 import estilos from "./Reservas.module.css";
 
@@ -86,6 +95,12 @@ export function VentanaDeReservas({
   const recienAbierta = useEsperaTrasElAviso(
     esperarAntesDeConfirmar && abierta ? abiertaCon : null,
   );
+  // Tras un rechazo vuelve la espera, y cada toque antes de tiempo la reinicia: quien sigue tocando no confirma lo que acaba de cambiar (un importe, por ejemplo) sin haberlo leído.
+  const trasElRechazo = useEsperaDeConfirmacion();
+  const { empezar: empezarTrasElRechazo } = trasElRechazo;
+  useLayoutEffect(() => {
+    if (esperarAntesDeConfirmar && resultado.error !== null) empezarTrasElRechazo();
+  }, [resultado, esperarAntesDeConfirmar, empezarTrasElRechazo]);
   // Con un rechazo, el foco va al aviso y lo trae a la vista: con el formulario largo quedaba arriba, fuera de la pantalla, y parecía que el botón no había hecho nada.
   const aviso = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -130,14 +145,17 @@ export function VentanaDeReservas({
           action={enviar}
           onReset={sinReiniciar}
           onSubmit={(evento) => {
-            if (recienAbierta()) evento.preventDefault();
+            if (trasElRechazo.enEspera.current) {
+              evento.preventDefault();
+              empezarTrasElRechazo();
+            } else if (recienAbierta()) evento.preventDefault();
           }}
         >
           <ProveedorDeEnvioDeFormulario value={enviando}>
             <Pila separacion={3}>
               {resultado.error === null ? null : (
                 <div ref={aviso} tabIndex={-1}>
-                  <ErrorDeRespuesta error={resultado.error} />
+                  <ErrorDeRespuesta error={conImportesDeLaPantalla(resultado.error)} />
                   {salidaDelRechazo?.(resultado.error.codigo)}
                 </div>
               )}

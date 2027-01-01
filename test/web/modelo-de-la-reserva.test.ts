@@ -669,3 +669,46 @@ describe("«Permite cargar consumos a la habitación» (DEC-RES-110)", () => {
     expect(de(true, { editarEstadia: true, habilitarConsumos: true }, "FINALIZADA")).toBeNull();
   });
 });
+
+describe("registrar la salida con saldo sin cobrar (DEC-RES-174)", () => {
+  const salidaDe = (extras: Partial<Parameters<typeof armarLaReserva>[2]> = {}) =>
+    armarLaReserva(DATOS, TODAS, {
+      productos: null,
+      clientes: null,
+      cobroEnElPlan: true,
+      cobro: { permitida: true, motivo: null },
+      saldosAlSalir: { e2: { saldo: "200.00" } },
+      ...extras,
+    })
+      .habitaciones.tarjetas.find((t) => t.id === "e2")
+      ?.botones.find((b) => b.accion === "salida");
+
+  it("avisa el importe, lleva al cobro y liga lo visto; sin saldo, la salida de siempre", () => {
+    expect(salidaDe()?.saldo).toMatchObject({
+      aviso: "Queda un saldo de $ 200,00.",
+      confirmar: "Registrar la salida igual",
+      visto: "200.00",
+      cobrar: { texto: "Cobrar ahora" },
+      motivo: null,
+    });
+    expect(salidaDe({ saldosAlSalir: {} })?.saldo).toBeUndefined();
+  });
+  it("sin poder ver cuentas avisa sin importe", () => {
+    expect(salidaDe({ saldosAlSalir: { e2: { saldo: null } } })?.saldo).toMatchObject({
+      aviso: "Queda un saldo sin cobrar.",
+      visto: "SIN_IMPORTE",
+    });
+  });
+  it("sin poder cobrar dice por qué y a quién pedírselo; fuera del plan, también", () => {
+    const motivo = "Pedíselo a alguien con el permiso «Registrar cobros».";
+    expect(salidaDe({ cobro: { permitida: false, motivo } })?.saldo).toMatchObject({
+      cobrar: null,
+      motivo,
+    });
+    const fuera = salidaDe({ cobroEnElPlan: false, cobro: null })?.saldo;
+    expect(fuera?.cobrar).toBeNull();
+    expect(fuera?.motivo).toBe(
+      "Desde acá no se puede cobrar: el plan de la empresa no lo incluye. Pedíselo al dueño de la cuenta.",
+    );
+  });
+});

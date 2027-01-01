@@ -316,7 +316,7 @@ export async function verLaReserva(
 /** Lo que dice cada acción de recepción: el id de la estadía y si ya estaba así (repetirla es éxito sin escribir). */
 export type ResultadoDeUnaAccionDeLaReserva = Readonly<{ estadiaId: string; yaEstaba: boolean }>;
 
-type CasoDeUnaEstadia = "registrarEntrada" | "registrarSalida" | "marcarNoShow";
+type CasoDeUnaEstadia = "registrarEntrada" | "marcarNoShow";
 
 function cambiarElEstado(caso: CasoDeUnaEstadia) {
   return (
@@ -340,8 +340,6 @@ function cambiarElEstado(caso: CasoDeUnaEstadia) {
 
 /** Registra la entrada de una habitación confirmada (desde el día de entrada); repetirla es éxito sin escribir. */
 export const registrarLaEntrada = cambiarElEstado("registrarEntrada");
-/** Registra la salida de una habitación en la casa (si es antes de lo previsto, el servidor acorta la estadía y libera las noches); repetirla es éxito sin escribir. */
-export const registrarLaSalida = cambiarElEstado("registrarSalida");
 /** Marca que el huésped no se presentó (desde el día de entrada); repetirla es éxito sin escribir. */
 export const marcarQueNoSePresento = cambiarElEstado("marcarNoShow");
 
