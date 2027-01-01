@@ -48,6 +48,7 @@ describe("BloqueDeCobertura", () => {
       document.documentElement.style.fontSize = letra;
       await render(<BloqueDeCobertura cobertura={CON_DETALLE} />);
       await expect.element(page.getByText("Falta cobrar")).toBeVisible();
+      await expect.element(page.getByText("A cuenta corriente")).toBeVisible();
       const enlaces = page.getByRole("link").elements();
       expect(enlaces.map((e) => e.getAttribute("href"))).toEqual([
         "/caja/cuenta-corriente/c#mov-a",

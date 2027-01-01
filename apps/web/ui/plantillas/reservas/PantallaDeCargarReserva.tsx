@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
 import { Aviso } from "../../componentes/Aviso";
+import { EnlaceDeAccion } from "../../componentes/EnlaceDeAccion";
+import type { AvisoDeCargarReserva } from "./modelo-de-cargar-reserva";
 import type { AccionDeFormulario } from "../../patrones/FormularioDeAccion.cliente";
 import { FormularioDeCargarReserva } from "./FormularioDeCargarReserva.cliente";
 import type { FormularioDeReservaArmado } from "./modelo-de-cargar-reserva";
@@ -16,19 +18,34 @@ export function PantallaDeCargarReserva({
   accion,
   avisarSiYaSeAlojo,
   error,
-  aviso,
+  avisos = [],
 }: Readonly<{
   formulario: FormularioDeReservaArmado | null;
   accion: AccionDeFormulario;
   avisarSiYaSeAlojo: (pedido: PedidoDelAviso) => Promise<boolean>;
   error?: ReactNode;
-  /** Qué falta para poder cargar (ya resuelto); se muestra en lugar del formulario. */
-  aviso?: string | null;
+  /** Qué falta para poder cargar (ya resuelto), con su salida. */
+  avisos?: readonly AvisoDeCargarReserva[];
 }>) {
   return (
     <div className={estilos["raiz"]}>
       {error ?? null}
-      {aviso === undefined || aviso === null ? null : <Aviso tono="aviso">{aviso}</Aviso>}
+      {avisos.map((a) => (
+        <Aviso
+          key={a.texto}
+          tono="aviso"
+          accion={
+            a.enlace === null ? undefined : (
+              <EnlaceDeAccion variante="secundaria" href={a.enlace.href}>
+                {a.enlace.texto}
+              </EnlaceDeAccion>
+            )
+          }
+        >
+          {a.texto}
+          {a.pedir === null ? null : ` ${a.pedir}`}
+        </Aviso>
+      ))}
       {formulario === null ? null : (
         <FormularioDeCargarReserva
           formulario={formulario}

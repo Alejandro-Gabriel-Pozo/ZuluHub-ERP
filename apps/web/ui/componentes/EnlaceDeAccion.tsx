@@ -10,6 +10,8 @@ export type PropsDeEnlaceDeAccion = Readonly<{
   variante?: "primaria" | "secundaria";
   /** El enlace es la opción elegida de un grupo (el orden de una lista): lleva `aria-current` y se pinta como tal. */
   actual?: boolean;
+  /** Se abre aparte para no perder lo cargado en esta pantalla. */
+  pestanaNueva?: boolean;
 }>;
 
 /** Un enlace con el aspecto del botón primario (o del secundario): navega, no envía nada (para eso está `Boton`). */
@@ -18,12 +20,14 @@ export function EnlaceDeAccion({
   children,
   variante = "primaria",
   actual = false,
+  pestanaNueva = false,
 }: PropsDeEnlaceDeAccion) {
   return (
     <a
       className={estilos["enlace"]}
       data-variante={variante}
       href={href}
+      {...(pestanaNueva ? { target: "_blank", rel: "noopener" } : {})}
       {...(actual ? { "aria-current": "true" as const } : {})}
     >
       {children}

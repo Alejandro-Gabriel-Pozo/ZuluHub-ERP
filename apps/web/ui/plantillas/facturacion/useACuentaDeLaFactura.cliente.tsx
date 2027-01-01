@@ -14,12 +14,18 @@ import {
   type BuscarClientesDelDirectorio,
   type ClienteDelDirectorio,
 } from "./ClienteDelDirectorio.cliente";
+import {
+  SalidaSinCuentaCorriente,
+  type SalidaParaHabilitar,
+} from "./SalidaSinCuentaCorriente.cliente";
 import estilos from "./PantallaDeEmitirFactura.module.css";
 
 /** El directorio para elegir a quién va la deuda, y el estado de las cuentas que ya existen (`null`: no se pudo leer, no se afirma nada). */
 export type DirectorioParaLaCuenta = Readonly<{
   buscar: BuscarClientesDelDirectorio;
   cuentas: readonly Readonly<{ parteId: string; estado: "HABILITADA" | "SUSPENDIDA" }>[] | null;
+  /** Qué se ofrece cuando el cliente no tiene cuenta; ausente: solo se avisa. */
+  habilitar?: SalidaParaHabilitar | undefined;
 }>;
 
 /**
@@ -71,7 +77,14 @@ export function useACuentaDeLaFactura({
   const aviso =
     elegido === null || directorio === null || directorio.cuentas === null ? null : cuenta ===
       undefined ? (
-      <Aviso tono="aviso">
+      <Aviso
+        tono="aviso"
+        accion={
+          directorio.habilitar === undefined ? undefined : (
+            <SalidaSinCuentaCorriente salida={directorio.habilitar} clienteId={elegido.id} />
+          )
+        }
+      >
         {texto(diccionario, "fiscal.pantalla.emitir_sin_cuenta_corriente")}
       </Aviso>
     ) : cuenta.estado === "SUSPENDIDA" ? (

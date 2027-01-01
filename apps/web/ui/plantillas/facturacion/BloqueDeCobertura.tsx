@@ -9,11 +9,14 @@ export function BloqueDeCobertura({ cobertura }: Readonly<{ cobertura: Cobertura
   return (
     <section aria-labelledby="cobertura" className={estilos["raiz"]}>
       <h2 id="cobertura" className={estilos["titulo"]}>
-        <span>{cobertura.titulo}</span>
-        {cobertura.cargado === null ? null : (
-          <span className={estilos["importe"]}>{cobertura.cargado}</span>
-        )}
+        {cobertura.titulo}
       </h2>
+      {cobertura.cargado === null ? null : (
+        <p className={estilos["linea"]}>
+          <span>{cobertura.cargado.rotulo}</span>
+          <span className={estilos["importe"]}>{cobertura.cargado.importe}</span>
+        </p>
+      )}
       {cobertura.renglones.length === 0 ? null : (
         <ul className={estilos["lista"]}>
           {cobertura.renglones.map((r) => (

@@ -173,6 +173,7 @@ export type OfertasDeLaCuenta = Readonly<{
   entrada: OfertaParaDestrabar;
   ajustarPrecio: OfertaParaDestrabar;
   facturar?: OfertaParaDestrabar;
+  crearTarifa?: boolean;
 }>;
 const NADA: OfertaParaDestrabar = { permitida: false, motivo: null };
 
@@ -354,10 +355,17 @@ function avisoSinPrecio(
           ofertas.ajustarPrecio.permitida,
           false,
           d,
+          ofertas.crearTarifa === true,
         );
   const abrir = texto(d, "reservas.reserva.poner_precio");
   if (poner?.tipo === "VENTANA") {
     return { texto: aviso, poner: { texto: abrir, href: reserva, motivo: null } };
+  }
+  if (poner?.tipo === "AVISO" && poner.enlace !== undefined) {
+    return {
+      texto: aviso,
+      poner: { texto: poner.enlace.texto, href: poner.enlace.href, motivo: poner.aviso },
+    };
   }
   const motivo = poner?.aviso ?? ofertas.ajustarPrecio.motivo;
   return { texto: aviso, poner: { texto: abrir, href: null, motivo } };
