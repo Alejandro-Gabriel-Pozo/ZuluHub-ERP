@@ -3,7 +3,7 @@ import type { FuenteDeTexto } from "./tipos-de-ficha-de-reservas";
 /** Lo que las fichas suman para bloquear por horas o sin fin (DEC-RES-179) y avisarlo al registrar la entrada (DEC-RES-180). */
 
 const delegado = (que: string, decision: string): FuenteDeTexto => ({
-  decidio: `por delegación del dueño (fila 173 de decisiones-del-dueno-2026-11.md), 31/12/2026: ${que} (${decision}); la redacción es SUPUESTO`,
+  decidio: `por delegación del dueño (fila 173 de decisiones-del-dueno-2026-11.md), 31/12/2026: ${que} (${decision}); la redacción es SUPUESTO (DEC-RES-179 y DEC-RES-180)`,
   donde: `Pedernal-docs 11-especificaciones/decisiones-del-dueno-2026-11.md (fila 173) y arquitectura/decisiones/registro/${decision}.json del repositorio de código`,
 });
 const DE_ALTA = delegado("los textos de bloquear por horas o sin fecha de fin", "DEC-RES-179");
