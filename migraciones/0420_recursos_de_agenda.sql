@@ -41,7 +41,7 @@ CREATE TABLE public.recurso_de_agenda (
   creado_en       timestamptz NOT NULL DEFAULT now(),
   actualizado_en  timestamptz NOT NULL DEFAULT now(),
   version         integer NOT NULL DEFAULT 1,
-  CONSTRAINT recurso_de_agenda_pkey PRIMARY KEY (recurso_id),
+  CONSTRAINT recurso_de_agenda_pkey PRIMARY KEY (empresa_id, recurso_id),
   CONSTRAINT recurso_de_agenda_empresa_fkey FOREIGN KEY (empresa_id) REFERENCES public.empresa (id),
   CONSTRAINT recurso_de_agenda_recurso_fkey FOREIGN KEY (recurso_id, empresa_id, sucursal_id) REFERENCES public.recurso (id, empresa_id, sucursal_id),
   CONSTRAINT recurso_de_agenda_persona_fkey FOREIGN KEY (empresa_id, persona_id) REFERENCES public.membresia (empresa_id, persona_id),

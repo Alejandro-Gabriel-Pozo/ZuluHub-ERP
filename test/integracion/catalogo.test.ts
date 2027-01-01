@@ -343,6 +343,7 @@ const TABLAS_DE_NEGOCIO = [
   "politica_de_cancelacion", // 0313
   "tramo_de_cancelacion", // 0313
   "bloqueo", // 0172
+  "recurso_de_agenda", // 0420
   "ocupacion_de_agenda", // 0172
   "estadia", // 0173
   "deshacer_de_estadia", // 0315
@@ -791,6 +792,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "politica_de_cancelacion:SELECT", // 0313
           "tramo_de_cancelacion:SELECT", // 0313
           "bloqueo:SELECT", // 0172
+          "recurso_de_agenda:SELECT", // 0420
           "ocupacion_de_agenda:SELECT", // 0172
           "estadia:SELECT", // 0173
           "deshacer_de_estadia:SELECT", // 0315
@@ -1117,6 +1119,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           ...["nombre", "hora_entrada", "hora_salida", "inactivo_desde"].map(
             (c) => `pedernal_app:recurso.${c}`,
           ),
+          "pedernal_app:recurso_de_agenda.persona_id", // 0420: solo se vincula o desvincula su usuario
           // 0191: tarifas; la tarifa cambia de nombre, redondeo y estado (nunca de unidad); el período y el feriado solo se dan de baja; valores y reglas, solo inserción
           ...["nombre", "redondeo", "estado"].map((c) => `pedernal_app:tarifa.${c}`),
           ...["vigente", "dado_de_baja_en", "dado_de_baja_por"].map(
@@ -2926,6 +2929,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
             "activo_desde",
             "creado_por",
             "dado_de_alta_en",
+            "modelo", // 0420
           ].map((c) => `recurso.${c}`),
           ...[
             "id",
@@ -2937,6 +2941,17 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
             "asignada_en",
             "asignada_por",
           ].map((c) => `categoria_del_recurso.${c}`),
+          // 0420: recursos por franja
+          ...[
+            "recurso_id",
+            "empresa_id",
+            "sucursal_id",
+            "clase",
+            "persona_id",
+            "mesa_id",
+            "creado_por",
+            "dado_de_alta_en",
+          ].map((c) => `recurso_de_agenda.${c}`),
           // 0191: tarifas (vigente_desde de valores y reglas lo pone la base: no está)
           ...[
             "id",
