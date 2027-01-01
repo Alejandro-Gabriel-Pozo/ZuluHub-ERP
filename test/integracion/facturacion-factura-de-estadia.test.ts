@@ -788,7 +788,7 @@ describe.skipIf(base === null)("emitir la factura de una estadía (noches y cons
       expect(await cargoYSena(agencia)).toHaveLength(1);
     });
 
-    it("nota de crédito sobre una factura que nunca se cargó: cuando la factura entra, la nota se reintenta y la cuenta no queda debiendo", async () => {
+    it("nota de crédito sobre una factura que nunca se cargó: cuando la factura entra, la nota entra en la misma transacción y la cuenta no queda debiendo", async () => {
       const { p, agencia } = await conCarga();
       await habilitarCuentaDe(p, agencia);
       const factura = await emitida(p, aCuenta(p, agencia));
@@ -812,10 +812,10 @@ describe.skipIf(base === null)("emitir la factura de una estadía (noches y cons
       expect(await trabajosDe(p, TRABAJO_APLICAR_NOTA_DE_CREDITO)).toHaveLength(1);
       await ponerCuenta(p, agencia, "HABILITADA");
       expect(await cargar(p, factura)).toMatchObject({ tipo: "HECHO", nota: "CARGADA" });
+      // Ya marcada: el barrido no la reencola y el trabajo repetido no escribe nada.
       await Promise.all([barrerNotas(), barrerNotas()]);
-      expect(await trabajosDe(p, TRABAJO_APLICAR_NOTA_DE_CREDITO)).toHaveLength(2);
+      expect(await trabajosDe(p, TRABAJO_APLICAR_NOTA_DE_CREDITO)).toHaveLength(1);
       await Promise.all([aplicar(), aplicar()]);
-      await aplicar();
       expect(
         await m.filas("select clase from asiento_de_saldo where parte_id = $1 order by clase", [
           agencia,

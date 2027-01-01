@@ -54,7 +54,9 @@ function armar(
       yaMarcadas: () =>
         Promise.resolve(new Set((opciones.marcadas ?? []).map((m) => m.toLowerCase()))),
     },
-    trabajos: { encolar, conPrefijo: () =>
+    trabajos: {
+      encolar,
+      conPrefijo: () =>
         Promise.resolve(
           (opciones.facturas ?? []).flatMap((id) =>
             (opciones.previos ?? []).map((estado) => ({

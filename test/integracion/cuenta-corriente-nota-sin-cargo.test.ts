@@ -79,7 +79,7 @@ describe.skipIf(base === null)(
     type Origen = "MANUAL" | "ESTADIA";
 
     /** Una empresa con la carga de facturas encendida, un cliente SIN cuenta habilitada y una factura de 121,00 autorizada a su cuenta corriente. */
-    async function preparar(origen: Origen) {
+    async function preparar(origen: Origen, perillas: Record<string, unknown> = PERILLAS) {
       const e = await crearEscenarioDeCasos(dueno, propia.base);
       const reloj = new RelojDePrueba(ahoraDeLaCorrida());
       const casos = casosDeFacturacion(
@@ -88,8 +88,15 @@ describe.skipIf(base === null)(
         reloj,
       );
       const [empresa] = await filas("select tenant_id from empresa where id = $1", [e.empresa]);
-      const { version } = await crearPlanPublicado(dueno, { modulos: MODULOS, perillas: PERILLAS });
-      await asignarPlan(dueno, empresa?.["tenant_id"] as string, version, { desdeSegundos: -30 });
+      const asignar = async (valores: Record<string, unknown>, desdeSegundos: number) => {
+        const { version } = await crearPlanPublicado(dueno, {
+          modulos: MODULOS,
+          perillas: valores,
+        });
+        await asignarPlan(dueno, empresa?.["tenant_id"] as string, version, { desdeSegundos });
+      };
+      await asignar(perillas, -30);
+      const encender = () => asignar(PERILLAS, -1);
       for (const modulo of MODULOS) {
         await dueno.query(
           "insert into modulo_de_empresa (empresa_id, modulo) values ($1, $2) on conflict do nothing",
@@ -198,7 +205,7 @@ describe.skipIf(base === null)(
         );
         return { saldo: saldo?.["saldo"] as string, asientos, marcas, cargas: cargas[0]?.["n"] };
       };
-      return { e, cliente, factura, habilitar, cargar, aplicarNota, nota, cuenta };
+      return { e, cliente, factura, encender, habilitar, cargar, aplicarNota, nota, cuenta };
     }
 
     const VACIA = { saldo: "0.00", asientos: [], marcas: [], cargas: 0 };
@@ -223,7 +230,8 @@ describe.skipIf(base === null)(
           expect(await p.aplicarNota(n)).toEqual(ESPERANDO);
           expect(await p.cuenta()).toEqual(VACIA);
           expect(await p.cargar()).toEqual({ tipo: "HECHO", nota: "CARGADA" });
-          expect(await p.aplicarNota(n)).toEqual({ tipo: "HECHO", nota: "APLICADA" });
+          // La nota ya entró junto con la carga.
+          expect(await p.aplicarNota(n)).toEqual({ tipo: "HECHO", nota: "YA_APLICADA" });
 
           const esperada = {
             saldo,
@@ -253,6 +261,28 @@ describe.skipIf(base === null)(
         },
       );
     });
+
+    it.each([
+      ["total", "121.00", "0.00"],
+      ["parcial", "21.00", "100.00"],
+    ] as const)(
+      "nota %s procesada con la carga apagada: no se marca; al encenderla, la carga y la nota entran juntas, una sola vez",
+      async (_caso, importe, saldo) => {
+        const p = await preparar("MANUAL", {});
+        await p.habilitar();
+        const n = await p.nota(importe);
+        expect(await p.aplicarNota(n)).toEqual({ tipo: "HECHO", nota: "SIN_CARGO_TODAVIA" });
+        expect(await p.cuenta()).toEqual(VACIA);
+        await p.encender();
+        const dos = await Promise.all([p.cargar(), p.cargar()]);
+        expect(dos.map((r) => r.tipo)).toEqual(["HECHO", "HECHO"]);
+        await p.aplicarNota(n);
+        const final = await p.cuenta();
+        expect(final.saldo).toBe(saldo);
+        expect(final.cargas).toBe(1);
+        expect(final.marcas).toHaveLength(1);
+      },
+    );
 
     it("CONCURRENCIA: la carga y la nota total a la vez terminan con un cargo, una nota y saldo cero; otra empresa queda intacta", async () => {
       const ajena = await preparar("MANUAL");

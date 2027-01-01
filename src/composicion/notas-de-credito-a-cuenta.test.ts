@@ -21,15 +21,20 @@ function armar(opciones: {
   total: number;
   marcadas?: ReadonlySet<number>;
   yaEncoladas?: ReadonlySet<number>;
+  /** Estado de la marca de la factura que corrigen (`null`: sin marca). */
+  facturaCargada?: boolean;
 }) {
   const marcadas = opciones.marcadas ?? new Set<number>();
   const yaEncoladas = opciones.yaEncoladas ?? new Set<number>();
   const encoladas: string[] = [];
   const paginasPedidas: Array<string | null> = [];
   const tx = {
-    facturasCargadas: { deLaFactura: () => Promise.resolve(null) },
+    facturasCargadas: {
+      deLaFactura: () =>
+        Promise.resolve(opciones.facturaCargada === true ? { resultado: "CARGADA" } : null),
+    },
     lecturasDeNotasDeCredito: {
-      deLaNota: () => Promise.resolve({ asociadoId: null }),
+      deLaNota: () => Promise.resolve({ asociadoId: "factura" }),
       autorizadasDesde: (_e: unknown, _d: unknown, limite: number, despuesDe: string | null) => {
         paginasPedidas.push(despuesDe);
         const desde = despuesDe === null ? 1 : Number(despuesDe) + 1;
@@ -45,9 +50,13 @@ function armar(opciones: {
         Promise.resolve(new Set(ids.filter((i) => marcadas.has(Number(i.slice(-12)))))),
     },
     trabajos: {
+      conPrefijo: (_e: unknown, clave: string) =>
+        Promise.resolve([{ claveDeIdempotencia: clave, estado: "HECHO" }]),
       encolar: (t: { claveDeIdempotencia: string; datos: Record<string, string> }) => {
         const n = Number((t.datos["comprobanteId"] ?? "").slice(-12));
-        if (yaEncoladas.has(n)) return Promise.resolve("YA_ENCOLADO" as const);
+        if (yaEncoladas.has(n) && !t.claveDeIdempotencia.endsWith(":2026-12-18")) {
+          return Promise.resolve("YA_ENCOLADO" as const);
+        }
         encoladas.push(t.claveDeIdempotencia);
         return Promise.resolve("ENCOLADO" as const);
       },
@@ -94,5 +103,18 @@ describe("barrerLasNotasDeUnaEmpresa", () => {
     const { tx, paginasPedidas } = armar({ total: 3 });
     expect(await barrerLasNotasDeUnaEmpresa(tx, EMPRESA, AHORA)).toBe(3);
     expect(paginasPedidas).toHaveLength(1);
+  });
+
+  it.each([
+    ["ya cargada: se reintenta con la fecha de Argentina", true, 1],
+    ["sin cargar: sigue esperando", false, 0],
+  ] as const)("nota sin marca cuyo trabajo ya corrió, factura %s", async (_n, cargada, cuantas) => {
+    const { tx, encoladas } = armar({
+      total: 1,
+      yaEncoladas: new Set([1]),
+      facturaCargada: cargada,
+    });
+    expect(await barrerLasNotasDeUnaEmpresa(tx, EMPRESA, AHORA)).toBe(cuantas);
+    expect(encoladas).toEqual(cargada ? [`${claveDelTrabajoDeNota(id(1))}:2026-12-18`] : []);
   });
 });

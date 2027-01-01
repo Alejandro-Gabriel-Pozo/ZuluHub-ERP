@@ -44,7 +44,12 @@ async function trabajosPorFactura(
 /** Lo que el barrido necesita de la transacción de una empresa. */
 export type TxDelBarridoDeFacturas = Pick<
   TxDeApp,
-  "lecturasDeFacturasParaCargar" | "facturasCargadas" | "trabajos" | "derechos" | "constancias" | "auditoria"
+  | "lecturasDeFacturasParaCargar"
+  | "facturasCargadas"
+  | "trabajos"
+  | "derechos"
+  | "constancias"
+  | "auditoria"
 >;
 
 /** El resultado del barrido de una empresa: lo encolado y, aparte y sin datos personales, lo que hoy no se puede cargar. */
