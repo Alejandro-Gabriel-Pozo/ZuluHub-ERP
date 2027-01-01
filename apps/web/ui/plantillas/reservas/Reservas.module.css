@@ -33,6 +33,12 @@
   font-weight: var(--tipo-peso-fuerte);
 }
 
+/* «Levantado desde el …» baja de línea con letra grande en vez de salirse del celular. */
+.cabecera > span {
+  min-width: 0;
+  white-space: normal;
+}
+
 .detalle {
   margin: 0;
   color: var(--color-texto-suave);
