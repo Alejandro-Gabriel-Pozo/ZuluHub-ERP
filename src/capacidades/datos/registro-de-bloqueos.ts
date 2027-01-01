@@ -1,6 +1,6 @@
 import type { DefinicionDeDato, Proposito } from "./tipos-de-datos";
 
-/** Los datos de «Bloquear habitación», aparte de `registro-de-reservas.ts` (que los suma) por el largo del archivo. */
+/** Los datos de «Bloquear habitación», aparte de `registro-de-reservas.ts` por el largo del archivo; los suma `registro.ts`. */
 
 const VENTANAS_DE_BLOQUEOS = "apps/web/ui/plantillas/reservas/VentanasDeBloqueos.cliente.tsx";
 const DOMINIO_DE_BLOQUEOS = "src/modulos/reservas/dominio/bloqueos.ts";

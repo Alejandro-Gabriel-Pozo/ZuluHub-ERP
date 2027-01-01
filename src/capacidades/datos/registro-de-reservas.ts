@@ -1,4 +1,3 @@
-import { DATOS_DE_BLOQUEOS } from "./registro-de-bloqueos";
 import type { DefinicionDeDato, Proposito } from "./tipos-de-datos";
 
 /**
@@ -222,7 +221,6 @@ export const DATOS_DE_RESERVAS = {
     ponerPor: ["habitaciones.dar_de_baja"],
     requiere: REQUIERE_RESERVAS,
   },
-  ...DATOS_DE_BLOQUEOS,
   "nombre-del-armado": {
     ficha: "src/primitivas/texto/nombre-de-armado.ts",
     propositos: [
