@@ -2679,6 +2679,24 @@ Sí, me parecen bien tus 3 decisiones. Y si a las 6 horas no se terminó, yo cre
 
 - Contexto según el orquestador (no son palabras del dueño): la primera frase responde a si se construye la función de limpieza con el candado de no dar entrada a una habitación que no pasó por limpieza; la segunda es una pregunta, no una decisión (el orquestador le respondió que la propuesta de ingreso sin IVA es suya y no hay decisión registrada).
 
+### 9. Importe de un producto con precio al cargarlo a la habitación
+
+- Pregunta del orquestador (no son palabras del dueño): «¿querés poder cambiar el importe de un producto que tiene precio al cargarlo a la habitación, y con qué permiso (gerente, administrador o recepción)?»
+
+```text
+«Que la recepción pueda cambiar el importe»
+```
+
+- Contexto según el orquestador (no son palabras del dueño), SUPUESTO suyo: alcanza solo al cargo a la habitación, con el permiso `productos.cambiar_precio` que ya existe, sin permiso nuevo.
+
+### 10. Indicador: sin y con
+
+```text
+«Sin y con, si total ya lo conocemos no?»
+```
+
+- Contexto según el orquestador (no son palabras del dueño): es sobre el indicador.
+
 - Las frases del punto 1 ya están citadas en DEC-RES-191.
 - Estas respuestas no autorizan migrar ni desplegar.
 - Origen: el dueño respondió en el chat del orquestador, que lo transmitió.
