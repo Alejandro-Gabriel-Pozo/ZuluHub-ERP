@@ -13,10 +13,10 @@ const texto = (porDefecto: string, fuente: FuenteDeTexto = DE_LA_CUENTA) =>
 const PERMISO_DE_SENAS =
   TEXTOS_DE_ACCIONES_DE_ESTADIAS["roles.accion.reservas.configurar_cobro_de_senas"].porDefecto;
 
-const DE_LA_SALIDA: FuenteDeTexto = { decision: "DEC-RES-171" };
+const DE_LA_SALIDA: FuenteDeTexto = { decision: "DEC-RES-174" };
 
 export const TEXTOS_DE_CUENTA_DE_ESTADIA = {
-  // Salida con saldo sin cobrar: avisa y deja seguir (SUPUESTO, DEC-RES-171).
+  // Salida con saldo sin cobrar: avisa y deja seguir (SUPUESTO, DEC-RES-174).
   "reservas.salida.queda_saldo": {
     ...texto("Queda un saldo de {saldo}.", DE_LA_SALIDA),
     marcadores: ["saldo"],
