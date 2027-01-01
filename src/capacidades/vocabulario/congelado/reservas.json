@@ -699,6 +699,14 @@
       "decision": "DEC-RES-160"
     }
   },
+  "reservas.error.entrada_habitacion_bloqueada": {
+    "porDefecto": "La habitación está bloqueada. Cambiá de habitación, o pedile a un gerente que levante el bloqueo.",
+    "largoMaximo": 120,
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-176"
+    }
+  },
   "reservas.reserva.aviso_de_bloqueo": {
     "porDefecto": "La habitación está bloqueada del {desde} al {hasta}: {motivo}.",
     "largoMaximo": 200,

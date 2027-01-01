@@ -1,5 +1,6 @@
 import type { ConfiguracionDeTransacciones } from "../adaptadores/postgres/transacciones";
 import {
+  asignadoVigenteDelTicketEnTx,
   crearRepositorioDeNotasAplicadas,
   type CuentaDelClienteDb,
 } from "../modulos/cuenta_corriente/publico";
@@ -19,6 +20,7 @@ import { crearRepositorioDeTickets, type VentasDb } from "../modulos/ventas/publ
 import { importeCero } from "../primitivas/dinero/importe";
 import { ARS } from "../primitivas/dinero/moneda";
 import type { EmpresaId } from "../primitivas/identificadores/marca";
+import { armarTxDeSaldos } from "./libro-de-saldos";
 
 /**
  * C2: el puerto `facturacionDeLaCobranza` de Caja, con ventas (qué comprobantes facturaron el ticket de la cobranza) y fiscal (su estado y sus notas de crédito AUTORIZADAS): Caja no importa ninguno, la
@@ -38,7 +40,7 @@ export function armarFacturacionDeLaCobranza(
       ids,
       ARS,
     );
-    // Lo que una nota de crédito ya puso a favor del cliente, aunque ya lo haya usado.
+    // Lo que una nota de crédito tiene puesto a favor del cliente, aunque ya lo haya usado (una nota reabierta al facturar de nuevo ya no cuenta).
     const ticket = await crearRepositorioDeTickets(db.withTables<VentasDb>()).ticketDeLaCobranza(
       empresa,
       cobranzaId,
@@ -46,9 +48,14 @@ export function armarFacturacionDeLaCobranza(
     const asignado =
       ticket === null
         ? importeCero(ARS)
-        : await crearRepositorioDeNotasAplicadas(
-            db.withTables<CuentaDelClienteDb>(),
-          ).asignadoDelTicket(empresa, ticket);
+        : await asignadoVigenteDelTicketEnTx(
+            {
+              ...armarTxDeSaldos(db),
+              notasAplicadas: crearRepositorioDeNotasAplicadas(db.withTables<CuentaDelClienteDb>()),
+            },
+            empresa,
+            ticket,
+          );
     return {
       facturado: f.facturado,
       acreditadoFirme: f.acreditadoFirme,

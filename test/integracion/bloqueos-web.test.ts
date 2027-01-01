@@ -231,6 +231,9 @@ describe.skipIf(base === null)("bloqueos de la web", () => {
         "levantadoDesde",
         "motivo",
         "noches",
+        "horaDesde",
+        "horaHasta",
+        "sinFin",
       ].sort(),
     );
     expect(fila).toMatchObject({
@@ -238,6 +241,9 @@ describe.skipIf(base === null)("bloqueos de la web", () => {
       desde: dia(5),
       hasta: dia(8),
       noches: 3,
+      horaDesde: null,
+      horaHasta: null,
+      sinFin: false,
       motivo: "Pintura",
       estado: "VIGENTE",
       levantadoDesde: null,
