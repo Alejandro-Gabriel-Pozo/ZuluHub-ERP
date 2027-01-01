@@ -23,7 +23,7 @@ export type ReglaDeFacturaACuenta = Readonly<{
 }>;
 
 /**
- * Una factura a cuenta solo se emite si su deuda se puede cargar. Rige para las que dejan su propio cargo (a mano o de estadía; la de un ticket ya lo tiene por la venta) con la condición de venta «cuenta corriente».
+ * Una factura a cuenta solo se emite si su deuda se puede cargar. Rige para las que dejan su propio cargo (a mano o de estadía; en las demás la deuda ya nace con la venta) con la condición de venta «cuenta corriente».
  */
 export function exigirQueSeVayaADeber(
   tx: Readonly<{ facturaACuenta: ReglaDeFacturaACuenta }>,
