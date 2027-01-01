@@ -21,6 +21,7 @@ import {
   sumarPersonaDeReservas,
   type MundoDeReservas,
   type TxDeReservasDePrueba,
+  salirIgual,
 } from "./reservas-apoyo";
 import { personaConRolPropio } from "./roles-propios-apoyo";
 import { crearParte } from "./reservas-estadia-cliente-apoyo";
@@ -373,7 +374,7 @@ describe.skipIf(base === null)("reservas: cuenta de la estadía", () => {
           renglonIds: e.renglones.slice(0, 2),
         }),
       );
-      valor(await casos.registrarSalida(luego(), { estadiaId: e.id }));
+      valor(await salirIgual(casos, luego(), e.id));
       const cuenta = await cuentaDe(e.id);
       expect(cuenta.enLaCuenta).toBe("200.00");
       expect(cuenta.sinPasar.map((r) => r.noche)).toEqual([dia(2), dia(3)]);
@@ -387,7 +388,7 @@ describe.skipIf(base === null)("reservas: cuenta de la estadía", () => {
         [exento, m.empresa, m.persona],
       );
       const e = await enCasa({ parte: exento });
-      expect(error(await casos.registrarSalida(m.ctx(), { estadiaId: e.id }))).toBeNull();
+      expect(error(await salirIgual(casos, m.ctx(), e.id))).toBeNull();
     });
 
     it("las noches no dormidas van como cargo aparte, con la estadía finalizada, y una sola vez aunque lo pidan dos a la vez", async () => {
@@ -415,7 +416,7 @@ describe.skipIf(base === null)("reservas: cuenta de la estadía", () => {
           }),
         ),
       ).toBe("NOCHE_TODAVIA_NO_SE_PUEDE_PASAR");
-      valor(await casos.registrarSalida(luego(), { estadiaId: e.id }));
+      valor(await salirIgual(casos, luego(), e.id));
       const pase = () => ({ id: id(), estadiaId: e.id, renglonIds: ids });
       const dos = await Promise.all([
         casos.pasarNochesALaCuenta(luego(), pase()),
@@ -781,11 +782,10 @@ describe.skipIf(base === null)("reservas: cuenta de la estadía", () => {
         }),
       );
       valor(
-        await casos.registrarSalida(
+        await salirIgual(
+          casos,
           m.ctx(new Date(ahoraDeLaCorrida().getTime() + 3 * 86_400_000)),
-          {
-            estadiaId: e.id,
-          },
+          e.id,
         ),
       );
       return e;

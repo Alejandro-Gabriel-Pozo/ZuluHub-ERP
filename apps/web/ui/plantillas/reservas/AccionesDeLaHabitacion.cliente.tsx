@@ -70,7 +70,7 @@ export function AccionesDeLaHabitacion({
             varianteDeAbrir={boton.accion === "no_show" ? "secundaria" : "primaria"}
             titulo={tituloDeLaVentana}
             accion={accion}
-            confirmar={boton.texto}
+            confirmar={boton.saldo?.confirmar ?? boton.texto}
             cancelar={ventana.volver}
             cerrar={ventana.cerrar}
             completo
@@ -83,6 +83,19 @@ export function AccionesDeLaHabitacion({
                 {aviso}
               </Aviso>
             ))}
+            {boton.saldo === undefined ? null : (
+              <>
+                <Aviso tono="aviso">{boton.saldo.aviso}</Aviso>
+                {boton.saldo.cobrar === null ? null : (
+                  <EnlaceDeAccion variante="secundaria" href={boton.saldo.cobrar.href}>
+                    {boton.saldo.cobrar.texto}
+                  </EnlaceDeAccion>
+                )}
+                {boton.saldo.motivo === null ? null : (
+                  <p className={estilos["suave"]}>{boton.saldo.motivo}</p>
+                )}
+              </>
+            )}
           </VentanaDeReservas>
         );
       })}

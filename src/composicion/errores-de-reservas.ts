@@ -1,3 +1,4 @@
+import type { CobroSuperaLoDirecto, SalidaConSaldo } from "../modulos/reservas/publico";
 import {
   CODIGOS_PUBLICOS,
   errorDeCodigo,
@@ -33,6 +34,8 @@ const CON_TEXTO_PROPIO: Readonly<Record<string, CodigoDeReservas>> = {
   TIPO_YA_ASIGNADO: "RESERVAS_YA_CARGADO",
   RECURSO_OCUPADO: "RESERVAS_HABITACION_OCUPADA",
   RESERVAS_CAMBIARON: "RESERVAS_BLOQUEO_RESERVAS_CAMBIARON",
+  // Al registrar la entrada o mudar a un huésped (al deshacer tiene su propio texto, abajo).
+  HABITACION_BLOQUEADA: "RESERVAS_HABITACION_BLOQUEADA",
   DOCUMENTO_DE_OTRA_FICHA: "RESERVAS_FICHA_CON_ESE_DOCUMENTO",
   CLIENTES_DISTINTOS_EN_LA_RESERVA: "RESERVAS_CLIENTES_DISTINTOS",
   IMPORTE_SUPERA_LA_SENA: "RESERVAS_SENA_SUPERA",
@@ -57,6 +60,16 @@ export function traducirErrorDeReservas(error: unknown): unknown {
     if (Object.hasOwn(CON_TEXTO_PROPIO, error)) return { codigo: CON_TEXTO_PROPIO[error] };
     if (Object.hasOwn(CODIGOS_PUBLICOS, error)) return error;
     return GENERICO;
+  }
+  const cobro = error as Partial<CobroSuperaLoDirecto> | null;
+  if (cobro?.codigo === "COBRO_SUPERA_LO_DIRECTO") {
+    return { codigo: "RESERVAS_COBRO_FACTURADO_A_CUENTA", parametros: { saldo: cobro.directo } };
+  }
+  const salida = error as Partial<SalidaConSaldo> | null;
+  if (salida?.codigo === "SALIDA_CON_SALDO") {
+    return typeof salida.saldo === "string"
+      ? { codigo: "RESERVAS_SALIDA_SALDO_CAMBIO", parametros: { saldo: salida.saldo } }
+      : { codigo: "RESERVAS_SALIDA_CON_SALDO" };
   }
   return error;
 }

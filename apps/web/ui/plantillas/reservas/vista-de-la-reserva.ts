@@ -19,6 +19,20 @@ export type BotonDeLaHabitacion = Readonly<{
   avisos?: readonly string[] | undefined;
   /** Solo en «Deshacer» y si la persona puede verla: la cuenta, para anular lo de la seña. */
   cuenta?: Readonly<{ texto: string; href: string }> | undefined;
+  /** Solo en «Registrar salida» y si queda algo sin cobrar. */
+  saldo?: SaldoDeLaSalida | undefined;
+}>;
+
+export type SaldoDeLaSalida = Readonly<{
+  /** «Queda un saldo de $ X.» (sin importe para quien no puede ver cuentas). */
+  aviso: string;
+  /** El botón que sale igual. */
+  confirmar: string;
+  /** Lo que la página liga a la acción: el importe visto o `SIN_IMPORTE`. */
+  visto: string;
+  cobrar: Readonly<{ texto: string; href: string }> | null;
+  /** Por qué no está «Cobrar ahora» y quién lo resuelve. */
+  motivo: string | null;
 }>;
 
 export type DatoDelHuesped = Readonly<{ rotulo: string; valor: string }>;

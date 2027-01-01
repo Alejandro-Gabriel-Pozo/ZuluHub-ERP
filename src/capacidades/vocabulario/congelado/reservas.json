@@ -699,6 +699,14 @@
       "decision": "DEC-RES-160"
     }
   },
+  "reservas.error.entrada_habitacion_bloqueada": {
+    "porDefecto": "La habitación está bloqueada. Cambiá de habitación, o pedile a un gerente que levante el bloqueo.",
+    "largoMaximo": 120,
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-176"
+    }
+  },
   "reservas.reserva.aviso_de_bloqueo": {
     "porDefecto": "La habitación está bloqueada del {desde} al {hasta}: {motivo}.",
     "largoMaximo": 200,
@@ -2032,6 +2040,69 @@
       "decision": "DEC-RES-161"
     },
     "largoMaximo": 160
+  },
+  "reservas.salida.queda_saldo": {
+    "porDefecto": "Queda un saldo de {saldo}.",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-174"
+    },
+    "marcadores": ["saldo"]
+  },
+  "reservas.salida.queda_saldo_sin_importe": {
+    "porDefecto": "Queda un saldo sin cobrar.",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-174"
+    }
+  },
+  "reservas.salida.cobrar_ahora": {
+    "porDefecto": "Cobrar ahora",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-174"
+    }
+  },
+  "reservas.salida.registrar_igual": {
+    "porDefecto": "Registrar la salida igual",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-174"
+    }
+  },
+  "reservas.salida.cobro_fuera_del_plan": {
+    "porDefecto": "Desde acá no se puede cobrar: el plan de la empresa no lo incluye. Pedíselo al dueño de la cuenta.",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-174"
+    },
+    "largoMaximo": 140
+  },
+  "reservas.error.salida_saldo_cambio": {
+    "porDefecto": "El saldo cambió: ahora es {saldo}. Elegí de nuevo.",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-174"
+    },
+    "marcadores": ["saldo"],
+    "largoMaximo": 120
+  },
+  "reservas.error.cobro_facturado_a_cuenta": {
+    "porDefecto": "Al huésped se le puede cobrar hasta {saldo}: el resto está facturado a la cuenta de la empresa.",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-173"
+    },
+    "marcadores": ["saldo"],
+    "largoMaximo": 140
+  },
+  "reservas.error.salida_con_saldo": {
+    "porDefecto": "Queda un saldo sin cobrar. Elegí de nuevo.",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-174"
+    },
+    "largoMaximo": 120
   },
   "reservas.cuenta.titulo": {
     "porDefecto": "Cuenta de la estadía",

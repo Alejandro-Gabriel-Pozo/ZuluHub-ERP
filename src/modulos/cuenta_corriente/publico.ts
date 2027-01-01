@@ -33,6 +33,7 @@ export {
   type ErrorAlRevertirElCargo,
   type TxDeComprobanteACuenta,
 } from "./casos-de-uso/cargar-comprobante-cargado";
+export { facturaSumaDeuda } from "./dominio/carga-de-facturas";
 export { ORIGEN_DEL_CARGO_DE_COMPROBANTE_CARGADO } from "./dominio/cargo-de-comprobante-cargado";
 export {
   CLASE_DEL_CARGO_DE_FACTURA,
@@ -88,6 +89,10 @@ export {
   type TxDeCargoDeVenta,
 } from "./casos-de-uso/cargar-venta";
 export { notasEnLaCuentaDelTicketEnTx } from "./casos-de-uso/notas-en-la-cuenta-del-ticket";
+export {
+  asignadoVigenteDelTicketEnTx,
+  reabrirDeudaDelTicketEnTx,
+} from "./casos-de-uso/reabrir-deuda-del-ticket";
 export {
   COLUMNAS_DE_LA_EXPORTACION,
   FILAS_MAXIMAS_DE_LA_EXPORTACION,

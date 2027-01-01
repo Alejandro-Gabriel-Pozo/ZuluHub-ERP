@@ -37,9 +37,9 @@ import {
   marcarElNoShowDeLaEstadia,
   cambiarElPermisoDeConsumosDeLaEstadia,
   registrarLaEntradaDeLaEstadia,
-  registrarLaSalidaDeLaEstadia,
   vincularLaReservaConElClienteDeReservas,
 } from "../../../servidor/reserva-de-reservas";
+import { registrarLaSalidaDeLaEstadia } from "../../../servidor/salida-de-la-reserva";
 
 // Las acciones de servidor de «Tipos de habitación», «Habitaciones», «Bloqueos», «Armados», «Camas», «Cargar reserva» y «Reserva» (Reservas), expuestas a Next. Finas a propósito (ADR-015, punto 2): la directiva `"use server"` tiene que ser lo primero
 // de este archivo, así que lo que hacen vive en `servidor/reservas.ts` y `servidor/armados-de-reservas.ts`. Reciben el estado anterior que pasa `useActionState`. La clave de creación, el tipo o la habitación y la versión que se vio se
@@ -274,10 +274,11 @@ export async function registrarEntradaAccion(
 
 export async function registrarSalidaAccion(
   estadiaId: string,
+  saldoVisto: string,
   previo: ResultadoDeAccion,
 ): Promise<ResultadoDeAccion> {
   void previo;
-  return registrarLaSalidaDeLaEstadia(estadiaId);
+  return registrarLaSalidaDeLaEstadia(estadiaId, saldoVisto);
 }
 
 /** El «sí o no» de cargar consumos a la habitación; cada sentido pide su permiso en el servidor. */
