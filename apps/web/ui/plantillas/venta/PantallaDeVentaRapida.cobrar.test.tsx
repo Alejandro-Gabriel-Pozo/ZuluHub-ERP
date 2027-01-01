@@ -215,6 +215,16 @@ describe("VentaRapida con cobro", () => {
   });
 
   it.each(["ABRIR_LA_CAJA", "SIN_CAJA_CREADA"] as const)(
+    "%s: con total cero no hay nada que cargar y «Cobrar» queda apagado",
+    async (estado) => {
+      await pantalla({ preparado: { estado }, conHabitaciones: true, total: "0.00" });
+      await agregarUna();
+      await expect.poll(() => document.querySelector("[data-total]")?.textContent).toBe("$ 0,00");
+      await expect.element(cobrarBoton()).toBeDisabled();
+    },
+  );
+
+  it.each(["ABRIR_LA_CAJA", "SIN_CAJA_CREADA"] as const)(
     "%s: en un hotel se puede cargar a la habitación y cobrar sigue pidiendo la caja",
     async (estado) => {
       await pantalla({

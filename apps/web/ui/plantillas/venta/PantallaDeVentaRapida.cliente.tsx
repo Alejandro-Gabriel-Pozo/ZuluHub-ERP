@@ -159,7 +159,7 @@ export function PantallaDeVentaRapida({
   const cajaAlDia = useCajaAlDia(cobro?.preparado, cobro?.releer, cobrarAhora);
 
   const preparado = cajaAlDia.preparado;
-  const soloACargar = useSoloACargar(preparado);
+  const soloACargar = useSoloACargar(preparado, cotizacion?.total.monto);
 
   // El cobro es una vista de la pantalla (maqueta `vCobro`, DDD:294): mientras está abierto no se dibuja la venta; al volver, la cuenta sigue como estaba.
   if (cobro !== undefined && (cobrando || cero.venta !== null) && cotizacion !== null) {

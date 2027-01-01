@@ -5,6 +5,7 @@ import { EnlaceDeAccion } from "../../componentes/EnlaceDeAccion";
 import { useHayCargaALaHabitacion } from "../cobrar/useVentaSinCobro.cliente";
 import type { CobroPreparado } from "../cobrar/modelo-de-cobro";
 import type { TextosDeCobrar } from "../cobrar/textos-de-cobrar";
+import { esImporteEnCero } from "./modelo-de-la-cuenta";
 import estilos from "./VentaRapida.module.css";
 
 /** Por qué no se puede cobrar: lo que el servidor sabe decir; si no, el genérico. */
@@ -15,11 +16,11 @@ function motivoDe(preparado: CobroPreparado, textos: TextosDeCobrar): string {
   return motivo === "DIA_CERRADO" ? textos.diaCerrado : textos.noPermitido;
 }
 
-/** Sin caja abierta no entra plata, pero cargar a la habitación no la mueve: en un hotel se entra igual a la vista de cobro, SOLO a cargar, como desde la mesa (dueño, 01/01/2027, DEC-RES-203). */
-export function useSoloACargar(preparado: CobroPreparado | undefined): boolean {
+/** Sin caja abierta no entra plata, pero cargar a la habitación no la mueve: en un hotel se entra igual a la vista de cobro, SOLO a cargar, como desde la mesa (dueño, 01/01/2027, DEC-RES-203). Con total cero no hay nada que cargar: «Cobrar» queda apagado. */
+export function useSoloACargar(preparado: CobroPreparado | undefined, total = "0"): boolean {
   const hayHabitaciones = useHayCargaALaHabitacion();
   const sinCaja = preparado?.estado === "ABRIR_LA_CAJA" || preparado?.estado === "SIN_CAJA_CREADA";
-  return hayHabitaciones && sinCaja;
+  return hayHabitaciones && sinCaja && !esImporteEnCero(total);
 }
 
 /**

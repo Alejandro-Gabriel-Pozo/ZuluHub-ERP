@@ -22,7 +22,6 @@ export const TEXTOS_DE_CONSUMOS = {
     usos: [DE_LA_HOJA],
     fuente: APROBADOS,
   },
-  // Venta rápida sin caja: a propósito no carga a habitaciones (la mesa sí); la salida se dice acá (dueño, 25/12/2026).
   // El estado de un ticket cargado y sin cobrar, en «Tickets del día» y en su ficha (dueño, 25/12/2026). Es solo cómo se muestra.
   "ventas.ticket.estado.cargado_a_la_habitacion": {
     porDefecto: "Cargado a la habitación {habitacion}",
