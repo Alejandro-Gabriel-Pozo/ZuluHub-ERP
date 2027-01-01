@@ -3,18 +3,21 @@ import {
   importeCero,
   importeDesdeTexto,
   sumar,
-  type Importe,
 } from "../../../primitivas/dinero/importe";
 import { ARS } from "../../../primitivas/dinero/moneda";
 import {
   multiplicarPorPersonas,
-  variarPorcentaje,
   type PasoDeRedondeo,
 } from "../../../primitivas/dinero/variacion-de-tarifa";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
-import { diaDeLaSemana } from "../../../primitivas/tiempo/dias";
 import { fechaCivilDesdeTexto, type FechaCivil } from "../../../primitivas/tiempo/fecha-civil";
 import { nochesDe, nochesEntre } from "../../../primitivas/tiempo/noches";
+import {
+  precioDeLaUnidad,
+  type Cuando,
+  type OrigenDelPrecio,
+  type TipoDeRegla,
+} from "./precio-con-regla";
 
 /**
  * Cotizar una estadía con una tarifa (T2 de Reservas, PR-R8): el precio de cada noche y de cada producto, sin escribir nada. Es la «foto» que la reserva copia al guardar (tramo T3).
@@ -53,10 +56,7 @@ export const COBRO_DE_LA_CLAVE: Readonly<Record<ClaveDeOcupacion, CobroDeConcept
   ADULTO: "POR_PERSONA_ADULTA",
   MENOR: "POR_MENOR",
 };
-export type TipoDeRegla = "PORCENTAJE" | "SUMA_FIJA" | "REEMPLAZO";
-export type Cuando = "DIA_DE_SEMANA" | "FERIADO";
-/** De dónde salió el precio de un renglón: el valor base o la regla aplicada. Se copia a la reserva (dato para el revenue management, decisión del 19/11). */
-export type OrigenDelPrecio = "BASE" | Cuando;
+export type { Cuando, OrigenDelPrecio, TipoDeRegla } from "./precio-con-regla";
 
 export type PeriodoVigente = Readonly<{ id: string; desde: string; hasta: string }>;
 
@@ -160,7 +160,7 @@ export type ErrorDeCotizar =
 export type Cotizacion = Readonly<{ renglones: readonly RenglonCotizado[]; total: string }>;
 
 /** Personas de una habitación (las mismas cotas de la estadía, 0173): adultos de 1 a 99 y menores de 0 a 99. */
-function personasValidas(adultos: number, menores: number): boolean {
+export function personasValidas(adultos: number, menores: number): boolean {
   return (
     Number.isSafeInteger(adultos) &&
     Number.isSafeInteger(menores) &&
@@ -169,66 +169,6 @@ function personasValidas(adultos: number, menores: number): boolean {
     menores >= 0 &&
     menores <= 99
   );
-}
-
-/** ¿La regla alcanza a ese valor? Una dimensión nula de la regla es «todos». */
-function alcanza(regla: ReglaVigente, valor: ValorVigente): boolean {
-  return (
-    regla.periodoId === valor.periodoId &&
-    regla.productoId === valor.productoId &&
-    (regla.categoriaId === null || regla.categoriaId === valor.categoriaId) &&
-    (regla.clave === null || regla.clave === valor.clave) &&
-    (regla.adultos === null || regla.adultos === valor.adultos) &&
-    (regla.armadoId === null || regla.armadoId === valor.armadoId)
-  );
-}
-
-/** Cuánto más específica es una regla: el tipo pesa más que la ocupación y la ocupación más que la cantidad o el armado, que nunca van juntos (orden lexicográfico, sin empates entre reglas distintas). */
-function especificidad(regla: ReglaVigente): number {
-  return (
-    (regla.categoriaId === null ? 0 : 4) +
-    (regla.clave === null ? 0 : 2) +
-    (regla.adultos === null && regla.armadoId === null ? 0 : 1)
-  );
-}
-
-/** La regla que manda en esa noche para ese valor: feriado > día de la semana; dentro del nivel, la más específica. `null` = vale la base. */
-function reglaQueManda(
-  reglas: readonly ReglaVigente[],
-  valor: ValorVigente,
-  noche: FechaCivil,
-  esFeriado: boolean,
-): ReglaVigente | null {
-  const dia = diaDeLaSemana(noche);
-  const candidatas = reglas.filter((r) => alcanza(r, valor));
-  const delNivel = (cuando: Cuando, aplica: (r: ReglaVigente) => boolean) =>
-    candidatas
-      .filter((r) => r.cuando === cuando && aplica(r))
-      .reduce<ReglaVigente | null>(
-        // Stryker disable next-line EqualityOperator: dos reglas que alcanzan al mismo valor con la misma especificidad tienen las mismas dimensiones y son la misma combinación, de la que rige una sola (`regla_vigencia_uk`): `>` y `>=` no se distinguen.
-        (mejor, r) => (mejor === null || especificidad(r) > especificidad(mejor) ? r : mejor),
-        null,
-      );
-  const deFeriado = esFeriado ? delNivel("FERIADO", () => true) : null;
-  return deFeriado ?? delNivel("DIA_DE_SEMANA", (r) => r.diaDeSemana === dia);
-}
-
-/** El precio de una unidad con la regla aplicada, o `null` si da negativo. */
-function precioConRegla(
-  base: Importe,
-  regla: ReglaVigente | null,
-  paso: PasoDeRedondeo,
-): Importe | null {
-  if (regla === null) return base;
-  if (regla.tipo === "REEMPLAZO") return importeDesdeTexto(ARS, regla.valor);
-  if (regla.tipo === "SUMA_FIJA") {
-    const suma = sumar(base, importeDesdeTexto(ARS, regla.valor));
-    return suma.unidades < 0n ? null : suma;
-  }
-  const variado = variarPorcentaje(base, regla.valor, paso);
-  // La base valida la regla (`regla_tipo_ck`); una que no pasa la primitiva es un estado imposible y no se cotiza con ella.
-  if (!variado.ok) throw new Error(`regla ${regla.id}: variación fuera de la lista admitida`);
-  return variado.valor;
 }
 
 type ResultadoDeLaNoche =
@@ -242,9 +182,9 @@ function renglonDe(
   tarifa: TarifaParaCotizar,
   esFeriado: boolean,
 ): RenglonCotizado | null {
-  const regla = reglaQueManda(tarifa.reglas, valor, noche, esFeriado);
-  const unitario = precioConRegla(importeDesdeTexto(ARS, valor.importe), regla, tarifa.redondeo);
-  if (unitario === null) return null;
+  const precio = precioDeLaUnidad(tarifa.reglas, valor, noche, esFeriado, tarifa.redondeo);
+  if (precio === null) return null;
+  const { unitario, regla } = precio;
   const total = multiplicarPorPersonas(unitario, cantidad);
   // `cantidad` ya pasó `personasValidas`: un error acá es un estado imposible y no se cotiza con él.
   // Stryker disable next-line all: inalcanzable (1 o los menores ya validados).
