@@ -2614,3 +2614,97 @@ Sí, me parecen bien tus 3 decisiones. Y si a las 6 horas no se terminó, yo cre
 ```
 
 - Lectura de Padre (no son palabras del dueño): las tres quedan confirmadas; el bloqueo termina solo y el aviso se diseña con la pantalla, sin procesos ni tablas.
+
+## A-126. Turnos, dirección por empresa, eventos y horarios de entrada y salida
+
+- Fecha: 01/01/2027 (hora de Argentina)
+- Mensajes del dueño (quien: dueño), como los copió el orquestador, cada uno literal.
+
+### 1. Turnos, antes de migrar
+
+```text
+«Bueno dale todo manda todo a hacer turnos también»
+«Antes de migrar»
+```
+
+### 2. Lo pendiente de turnos, aunque reabra el ensayo
+
+```text
+«Ya se que se reabre el ensayo, pero todo eso que quedó pendiente. El profesional, barbero todo lo quiero YA»
+```
+
+### 3. Dirección para los distintos rubros
+
+```text
+«Perfil por empresa»
+```
+
+- Contexto según el orquestador (no son palabras del dueño): Contesta la pregunta: misma dirección para todos con perfil por empresa, o dirección propia por rubro.
+
+### 4. Mínimo de comensales de un evento
+
+```text
+«La sesion de referencias. , ¿se cobra igual el mínimo o lo que realmente fue con un aviso? Que se permita al cerrar, no? Eso es de negoció no nos metemos ahí»
+«Tu propuesta, con la ventana»
+```
+
+- Contexto según el orquestador (no son palabras del dueño): La propuesta que el segundo mensaje acepta: al cerrar, una ventana con el mayor entre el mínimo y lo real propuesto; quien cierra lo confirma o lo baja; se cobra con el cargo manual que ya existe.
+
+### 5. Turnos como módulo
+
+```text
+«Y si si turnos tiene q ser modulo por separado esta bien»
+```
+
+### 6. Entrada antes y salida después de hora
+
+```text
+«No. Porque el importe no debería de ser manual, o sí podría dejar sobreescribir como se hace siempre y venir del catálogo de producto, ¿no? Sin embargo, nosotras habíamos charlado más cosas y como que lo mío era más fino, eso de tener el horario de check-in y check-out y que las reservas se tomen en base a esos datos, conocer cuándo ingresó antes, cuándo ingresó después, la franja de tiempo de limpieza y demás.»
+«Sí, eso mismo / Por eso es franjas de horas. Horario de check-in y checkout. También hablamos de franjas de mantenimiento. Buscalo y que te ayude referencias debe tener menos contexto que vos»
+```
+
+### 7. Permiso de cambiar el importe al cerrar el evento
+
+```text
+«Sigue así si estas de acuerdo con referencias...»
+```
+
+- Contexto según el orquestador (no son palabras del dueño): Respuesta a la propuesta de quién puede bajar o editar el importe propuesto al cerrar el evento.
+
+### 8. Limpieza de habitaciones y pregunta sobre el ingreso de los indicadores
+
+```text
+«Sí, construí la limpieza de habitaciones. Porque iria sin IVA el ingreso?»
+```
+
+- Contexto según el orquestador (no son palabras del dueño): la primera frase responde a si se construye la función de limpieza con el candado de no dar entrada a una habitación que no pasó por limpieza; la segunda es una pregunta, no una decisión (el orquestador le respondió que la propuesta de ingreso sin IVA es suya y no hay decisión registrada).
+
+### 9. Importe de un producto con precio al cargarlo a la habitación
+
+- Pregunta del orquestador (no son palabras del dueño): «¿querés poder cambiar el importe de un producto que tiene precio al cargarlo a la habitación, y con qué permiso (gerente, administrador o recepción)?»
+
+```text
+«Que la recepción pueda cambiar el importe»
+```
+
+- Contexto según el orquestador (no son palabras del dueño), SUPUESTO suyo: alcanza solo al cargo a la habitación, con un permiso nuevo y acotado a ese cargo (no `productos.cambiar_precio`); quién lo tiene de fábrica queda a confirmar.
+
+- Respuesta del dueño (01/01/2027, vía Padre) a quién puede cambiar ese importe y sobre qué productos:
+
+```text
+«La 1, a todo producto y operador de fábrica»
+```
+
+- Contexto según el orquestador (no son palabras del dueño): «la 1» es su opción «cualquier producto que se cargue a una habitación, con registro de precio de catálogo, importe escrito, quién y cuándo» (las otras eran «solo los marcados como importe modificable» y «ninguno»). «Operador de fábrica» contesta que «recepción» es el rol operador y que el permiso nuevo y acotado va de fábrica para gerente, administrador y operador. Reemplaza el «queda a confirmar» de arriba.
+
+### 10. Indicador: sin y con
+
+```text
+«Sin y con, si total ya lo conocemos no?»
+```
+
+- Contexto según el orquestador (no son palabras del dueño): es sobre el indicador.
+
+- Las frases del punto 1 ya están citadas en DEC-RES-191.
+- Estas respuestas no autorizan migrar ni desplegar.
+- Origen: el dueño respondió en el chat del orquestador, que lo transmitió.

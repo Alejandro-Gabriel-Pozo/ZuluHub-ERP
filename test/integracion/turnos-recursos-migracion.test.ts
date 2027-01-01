@@ -3,10 +3,10 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import pg from "pg";
 import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
-import { aplicarMigraciones } from "../../src/adaptadores/postgres/migraciones";
 import { sumarDiasCiviles } from "../../src/primitivas/tiempo/fecha-civil";
 import { crearBaseAparte, crearEntornoDePrueba } from "./entorno";
 import { CARPETA_DE_MIGRACIONES } from "./marcas-apoyo";
+import { reaplicarMigraciones } from "./reaplicar-migraciones";
 import { hoyDeNegocio } from "./reloj-de-la-corrida";
 import {
   armarCasosDeReservas,
@@ -195,7 +195,8 @@ describe.skipIf(base === null)("migración 0420: recursos por franja", () => {
     );
     expect(cuerpo).toBeDefined();
     expect(vigente.rows[0]?.prosrc.trim()).toBe(cuerpo?.trim());
-    const { aplicadas } = await aplicarMigraciones(propia.base.dueno, CARPETA_DE_MIGRACIONES);
+    // Con migraciones posteriores registradas el ejecutor la rechazaría por retrasada: se reaplica a mano.
+    const aplicadas = await reaplicarMigraciones(propia.base.dueno, CARPETA_DE_MIGRACIONES);
     expect(aplicadas).toEqual(["0420_recursos_de_agenda.sql"]);
   });
 });

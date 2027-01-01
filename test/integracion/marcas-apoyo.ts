@@ -439,6 +439,17 @@ export async function sembrarMarcasYPlanes(
   const principal = await marcaPrincipal(c);
   await crearDominio(c, principal, { canonico: true });
   await crearDominioDeEmpresa(c, e.empresa);
+  // 0450: un perfil de rubro y su asignación.
+  await c.query(
+    `insert into perfil_de_rubro (codigo, numero, nombre, motivo, creado_por)
+     values ('prueba', 1, 'Perfil de prueba', 'prueba', $1) on conflict do nothing`,
+    [ACTOR_DE_PRUEBA],
+  );
+  await c.query(
+    `insert into perfil_de_empresa (empresa_id, numero, perfiles, motivo, asignado_por)
+     values ($1, 1, '{prueba}', 'prueba', $2)`,
+    [e.empresa, ACTOR_DE_PRUEBA],
+  );
   await crearVersionDeMarcaConfirmada(c, principal, { nombreVisible: "Marca de prueba" });
   const { version } = await crearPlanPublicado(c, { modulos: [] });
   await asignarPlan(c, e.tenant, version, { origen: "ALTA" });

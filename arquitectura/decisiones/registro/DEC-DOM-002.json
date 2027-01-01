@@ -1,0 +1,10 @@
+{
+  "id": "DEC-DOM-002",
+  "fecha": "2027-01-01",
+  "quien": "padre",
+  "tipo": "COMERCIAL",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "SUPUESTO: la empresa tiene el perfil por código; publicar una versión nueva de un perfil cambia las palabras de las empresas que ya lo tienen.",
+  "que_cambia": "La publica solo un administrador de plataforma, con motivo. Alternativa: fijar a cada empresa una versión (cambia el modelo antes de tener datos).",
+  "donde": "migraciones/0450_perfil_por_empresa.sql; condición del orquestador (Padre) del 01/01/2027 para la hoja del dueño."
+}

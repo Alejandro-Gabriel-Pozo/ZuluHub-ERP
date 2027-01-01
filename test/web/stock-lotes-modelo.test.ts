@@ -216,3 +216,58 @@ describe("escritura de lotes (STK-E1)", () => {
     expect(loteParaReasignar(sinExistencia, "l2", depositos, textoDe)).toBeNull();
   });
 });
+
+describe("lotes: bordes de la corrección, la reasignación y la dirección", () => {
+  const sinAsignar = LOTES.lotes[1]!;
+  const conLotes = (lotes: LotesDeLaComposicion["lotes"]): LotesDeLaComposicion => ({
+    ...LOTES,
+    lotes,
+  });
+
+  it("un lote sin vencimiento se corrige con la fecha en blanco", () => {
+    const sinFecha = { ...LOTES.lotes[0]!, vence: null };
+    expect(loteParaCorregir(conLotes([sinFecha]), "l1")).toStrictEqual({
+      codigo: "Q-1104",
+      vence: "",
+      version: 3,
+    });
+  });
+
+  it("solo ofrece los depósitos donde el «Sin asignar» tiene existencia, y sin unidad va en blanco", () => {
+    const origen = {
+      ...sinAsignar,
+      depositos: [
+        { depositoId: "d1", existencia: "1.5000" },
+        { depositoId: "d2", existencia: "0.0000" },
+      ],
+    };
+    const dato = { ...conLotes([LOTES.lotes[0]!, origen]), unidadId: null };
+    expect(
+      loteParaReasignar(
+        dato,
+        "l2",
+        [
+          { id: "d1", nombre: "Uno" },
+          { id: "d2", nombre: "Dos" },
+        ],
+        textoDe,
+      ),
+    ).toStrictEqual({
+      origen: "Sin asignar",
+      unidadId: "",
+      depositos: [{ valor: "d1", etiqueta: "Uno" }],
+      destinos: [{ valor: "l1", etiqueta: "Q-1104" }],
+    });
+  });
+
+  it("de la dirección se leen solo los cuatro datos; lo ausente, vacío o repetido no aparece", () => {
+    expect(leerLosLotes({})).toStrictEqual({ vencimientos: false });
+    expect(leerLosLotes({ articulo: "", lote: ["a", "b"], dias: "" })).toStrictEqual({
+      vencimientos: false,
+    });
+    expect(
+      leerLosLotes({ vista: "vencimientos", articulo: "a1", lote: "l1", dias: "7" }),
+    ).toStrictEqual({ vencimientos: true, articuloId: "a1", loteId: "l1", dias: "7" });
+    expect(leerLosLotes({ lote: "l1" })).toStrictEqual({ vencimientos: false, loteId: "l1" });
+  });
+});
