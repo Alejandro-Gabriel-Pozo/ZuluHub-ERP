@@ -1,5 +1,4 @@
 import { armarDeshacerSenaAplicada } from "../../src/modulos/cuenta_corriente/casos-de-uso/deshacer-sena-aplicada";
-import { crearManejadorDeAplicarNotaDeCredito } from "../../src/composicion/notas-de-credito-a-cuenta";
 import { crearCasosDeUsoDeFacturacion } from "../../src/modulos/fiscal/publico";
 import { facturaManual } from "./facturacion-casos-apoyo";
 import { PERMISOS_DE_EMPRESA } from "../../src/capacidades/permisos/empresa";
