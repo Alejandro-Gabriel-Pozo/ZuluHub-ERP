@@ -18,10 +18,10 @@ import type { TxDeApp } from "./conexiones";
 import {
   estadoDelFolioEnTx,
   faltaCobrarDeReservas,
-  motivosVisibles,
   type FaltaCobrarDirecto,
 } from "./estado-del-folio";
 import { lineaDe } from "./folio-de-la-estadia";
+import { motivosVisibles } from "./motivos-del-folio";
 import { txConElFolioPrecargado } from "./precarga-del-folio";
 
 /**
