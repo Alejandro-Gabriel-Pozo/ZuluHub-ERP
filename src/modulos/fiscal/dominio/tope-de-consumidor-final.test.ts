@@ -1,10 +1,11 @@
 import { describe, expect, it } from "vitest";
-import type { ClaseDeComprobante } from "./comprobante-emitido";
+import type { ClaseDeComprobante, TipoDeComprobante } from "./comprobante-emitido";
 import type { FechaCivil } from "../../../primitivas/tiempo/fecha-civil";
 import {
   decidirAnulacionDelTope,
   decidirCargaDelTope,
   evaluarTopeDeConsumidorFinal,
+  faltaIdentificarAlExento,
   LARGO_MAXIMO_DE_LA_NORMA,
   topeVigente,
   type VersionConNorma,
@@ -320,5 +321,47 @@ describe("decidirAnulacionDelTope", () => {
       version(2, "2025-05-29", { anulaA: 1 }),
     ]);
     expect(hecho).toEqual({ ok: false, error: "NO_SE_ANULA_UNA_ANULACION" });
+  });
+});
+
+describe("un exento o no alcanzado sin identificar en letra B", () => {
+  const contenido = (tipo: TipoDeComprobante, documento: "SIN_IDENTIFICAR" | "DNI") => ({
+    tipo,
+    receptor: { documento: { tipo: documento } } as unknown as typeof SIN_IDENTIFICAR,
+  });
+
+  it("solo falta identificar cuando se dan las tres cosas", () => {
+    expect(faltaIdentificarAlExento(contenido("FACTURA_B", "SIN_IDENTIFICAR"), true)).toBe(true);
+    expect(faltaIdentificarAlExento(contenido("FACTURA_B", "SIN_IDENTIFICAR"), false)).toBe(false);
+    expect(faltaIdentificarAlExento(contenido("FACTURA_B", "SIN_IDENTIFICAR"), undefined)).toBe(
+      false,
+    );
+    expect(faltaIdentificarAlExento(contenido("FACTURA_B", "DNI"), true)).toBe(false);
+    expect(faltaIdentificarAlExento(contenido("FACTURA_A", "SIN_IDENTIFICAR"), true)).toBe(false);
+    expect(faltaIdentificarAlExento(contenido("FACTURA_C", "SIN_IDENTIFICAR"), true)).toBe(false);
+  });
+});
+
+describe("el tope: lo que no es un error de valor no se traga", () => {
+  it("una falla inesperada al leer el importe sale como está", () => {
+    const importe = {
+      moneda: "ARS",
+      get monto(): string {
+        throw new RangeError("falla inesperada");
+      },
+    };
+    expect(() =>
+      decidirCargaDelTope(
+        { importe, vigenteDesde: "2027-01-01", norma: "RG 1/2027" },
+        [],
+        fecha("2027-01-01"),
+      ),
+    ).toThrow(new RangeError("falla inesperada"));
+  });
+
+  it("con dos filas del mismo número rige la primera", () => {
+    const primera = version(1, "2026-01-01", { importeEnCentavos: 100n });
+    const segunda = version(1, "2026-01-01", { importeEnCentavos: 200n });
+    expect(topeVigente([primera, segunda], fecha("2026-06-01"))).toBe(primera);
   });
 });

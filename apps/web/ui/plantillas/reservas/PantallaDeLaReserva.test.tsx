@@ -290,6 +290,24 @@ describe("PantallaDeLaReserva", () => {
     expect(await violacionesDeAccesibilidad()).toEqual([]);
   });
 
+  it("antes de su fecha la ventana de la entrada ya dice que no es el día y, al rechazar el servidor, la frase queda una sola vez", async () => {
+    const a = acciones();
+    const frase = "Todavía no es el día de entrada: primero cambiá la fecha con «Reprogramar».";
+    a.entrada.mockResolvedValue({ error: errorDeCodigo("RESERVAS_ENTRADA_ANTES_DE_FECHA") });
+    await render(
+      pantalla(TODAS, a, { ...DATOS, habitaciones: [habitacion({ entrada: "2026-12-14" })] }),
+    );
+    await userEvent.click(tarjeta("101").getByRole("button", { name: "Registrar entrada" }));
+    const ventana = page.getByRole("dialog");
+    await expect.element(ventana.getByText(frase, { exact: true })).toBeVisible();
+    await new Promise((listo) => setTimeout(listo, ESPERA_ANTES_DE_CONFIRMAR_MS + 100));
+    await userEvent.click(ventana.getByRole("button", { name: "Registrar entrada" }));
+    await vi.waitFor(() => expect(a.entrada).toHaveBeenCalledTimes(1));
+    await expect.element(ventana.getByText(frase, { exact: true })).toBeVisible();
+    expect(ventana.element().textContent.split(frase)).toHaveLength(2);
+    expect(await violacionesDeAccesibilidad()).toEqual([]);
+  });
+
   it("«Deshacer» abre su ventana con el motivo, que se puede dejar vacío, y manda lo escrito", async () => {
     const a = acciones();
     await render(pantalla(TODAS, a));

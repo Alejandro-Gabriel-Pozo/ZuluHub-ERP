@@ -1,8 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
 import type { ContextoOperativo } from "../contexto/contexto";
 import { CONFIRMACION_DE_CUENTAS_ABIERTAS } from "../modulos/stock/publico";
+import { errorDeCodigo } from "../capacidades/experiencia/respuesta";
 import { err, ok } from "../primitivas/resultado/resultado";
 import {
+  fijarElControlDeLote,
   fijarElControlDeStock,
   verElControlDeStock,
   verLaExistenciaPropia,
@@ -255,6 +257,110 @@ describe("fijarElControlDeStock", () => {
       expect(m.registrados).toHaveLength(1);
     }
   });
+});
+
+describe("fijarElControlDeLote", () => {
+  type Casos = { controlarLote?: () => unknown; dejarDeControlarLote?: () => unknown };
+  const montarLote = (casos: Casos = {}) => {
+    const llamadas: unknown[] = [];
+    const registrados: string[] = [];
+    const d = {
+      casosDeUso: () => ({
+        controlarLote: (c: unknown, entrada: unknown) => {
+          llamadas.push(["controlarLote", c, entrada]);
+          return Promise.resolve((casos.controlarLote ?? (() => ok({ yaExistia: false })))());
+        },
+        dejarDeControlarLote: (c: unknown, entrada: unknown) => {
+          llamadas.push(["dejarDeControlarLote", c, entrada]);
+          return Promise.resolve((casos.dejarDeControlarLote ?? (() => ok({ yaEstaba: false })))());
+        },
+      }),
+      consultas: () => ({}),
+      respuesta: { registrar: (detalle: string) => registrados.push(detalle) },
+    } as unknown as DependenciasDeControlDeStockWeb;
+    return { d, llamadas, registrados };
+  };
+  const fijar = (d: DependenciasDeControlDeStockWeb, porLote: boolean) =>
+    fijarElControlDeLote(d, contexto, { productoId: ID, porLote });
+
+  it("«true» controla por lote con vencimiento y sin calidad, y devuelve el estado y si ya estaba", async () => {
+    for (const yaExistia of [false, true]) {
+      const { d, llamadas } = montarLote({ controlarLote: () => ok({ yaExistia }) });
+      expect(await fijar(d, true)).toStrictEqual({
+        ok: true,
+        dato: { productoId: ID, porLote: true, yaEstaba: yaExistia },
+      });
+      expect(llamadas).toStrictEqual([
+        [
+          "controlarLote",
+          contexto,
+          { productoId: ID, modo: "LOTE_Y_VENCIMIENTO", conCalidad: false },
+        ],
+      ]);
+    }
+  });
+
+  it("«false» deja de controlar por lote (solo el producto) y devuelve el estado y si ya estaba", async () => {
+    for (const yaEstaba of [false, true]) {
+      const { d, llamadas } = montarLote({ dejarDeControlarLote: () => ok({ yaEstaba }) });
+      expect(await fijar(d, false)).toStrictEqual({
+        ok: true,
+        dato: { productoId: ID, porLote: false, yaEstaba },
+      });
+      expect(llamadas).toStrictEqual([["dejarDeControlarLote", contexto, { productoId: ID }]]);
+    }
+  });
+
+  it.each([
+    ["una clave de más", { productoId: ID, porLote: true, empresaId: "otra" }],
+    ["sin porLote", { productoId: ID }],
+    ["porLote como texto", { productoId: ID, porLote: "true" }],
+    ["id mal formado", { productoId: "x", porLote: true }],
+    ["nulo", null],
+  ])("un pedido inválido (%s) es el genérico y no llama a nada", async (_caso, crudo) => {
+    const { d, llamadas } = montarLote();
+    expect(await fijarElControlDeLote(d, contexto, crudo)).toStrictEqual({
+      ok: false,
+      error: errorDeCodigo(GENERICO),
+    });
+    expect(llamadas).toStrictEqual([]);
+  });
+
+  it.each([true, false])(
+    "en los dos sentidos (porLote=%s): sin permiso y fuera de alcance salen con su motivo, un error de negocio como genérico",
+    async (porLote) => {
+      for (const [error, codigo] of [
+        ["SIN_PERMISO", "SIN_PERMISO"],
+        ["SUCURSAL_FUERA_DE_ALCANCE", "CATALOGO_NECESITA_TODAS_LAS_SUCURSALES"],
+        ["ARTICULO_SIN_CONTROL", GENERICO],
+      ] as const) {
+        const caso = () => err(error);
+        const { d, registrados } = montarLote({
+          controlarLote: caso,
+          dejarDeControlarLote: caso,
+        });
+        expect(codigoDe(await fijar(d, porLote))).toBe(codigo);
+        expect(registrados).toStrictEqual([]);
+      }
+    },
+  );
+
+  it.each([true, false])(
+    "una excepción (porLote=%s) sale como inesperado, sin detalle, y queda registrada",
+    async (porLote) => {
+      const boom = () => {
+        throw new Error("se cayó");
+      };
+      const { d, registrados } = montarLote({
+        controlarLote: boom,
+        dejarDeControlarLote: boom,
+      });
+      const r = await fijar(d, porLote);
+      expect(codigoDe(r)).toBe("ERROR_INTERNO");
+      expect(JSON.stringify(r)).not.toContain("se cayó");
+      expect(registrados).toHaveLength(1);
+    },
+  );
 });
 
 describe("verLaExistenciaPropia", () => {

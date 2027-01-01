@@ -42,3 +42,29 @@ export async function reaplicarMigraciones(urlDirecta: string, carpeta: string):
     await cliente.end();
   }
 }
+
+/**
+ * Revierte, de la última a la primera, las migraciones de la carpeta con número MAYOR que `nombre`, cada una con su `reversiones/NNNN_revertir_….sql`, y devuelve sus nombres en orden
+ * ascendente. Se descubren en la carpeta: una prueba de ida y vuelta no nombra «la última», así que una migración nueva no la rompe. `queUsan` limita a las que mencionan ese texto
+ * (las que dependen de algo que la migración revertida va a borrar). Una migración sin reversión falla acá, con su nombre.
+ */
+export async function revertirPosteriores(
+  cliente: pg.Client,
+  carpeta: string,
+  nombre: string,
+  queUsan?: string,
+): Promise<string[]> {
+  const posteriores: string[] = [];
+  for (const otra of (await readdir(carpeta)).filter((n) => PATRON_DE_ARCHIVO.test(n)).sort()) {
+    if (otra <= nombre) continue;
+    if (queUsan !== undefined && !(await readFile(join(carpeta, otra), "utf8")).includes(queUsan)) {
+      continue;
+    }
+    posteriores.push(otra);
+  }
+  for (const otra of [...posteriores].reverse()) {
+    const reversion = `${otra.slice(0, 4)}_revertir_${otra.slice(5)}`;
+    await cliente.query(await readFile(join(carpeta, "reversiones", reversion), "utf8"));
+  }
+  return posteriores;
+}

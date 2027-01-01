@@ -514,3 +514,91 @@ describe("razonSocialDeLaParte", () => {
     expect(Array.from(razonSocialDeLaParte("😀".repeat(201), null))).toHaveLength(200);
   });
 });
+
+describe("leerFactura: el motivo de la diferencia, el IVA impreso, los dólares y lo confirmado", () => {
+  const BASE = {
+    tipo: "FACTURA_A",
+    puntoDeVenta: 5,
+    numero: 123,
+    fecha: "2026-10-10",
+    vencimientoDePago: null,
+    lineas: [linea()],
+    percepciones: [],
+    totalSegunFactura: "2420.00",
+    cuitDelProveedor: null,
+    condicionIva: null,
+  };
+  const impreso = { alicuota: "21", importe: "420.01" };
+
+  it("sin ellos (ausentes o nulos) no aparece ninguna clave de más", () => {
+    expect(leerFactura(factura())).toStrictEqual({ ok: true, valor: BASE });
+    expect(
+      leerFactura(
+        factura({
+          motivoDeLaDiferencia: null,
+          ivaImpreso: null,
+          enDolares: null,
+          confirmado: null,
+        }),
+      ),
+    ).toStrictEqual({ ok: true, valor: BASE });
+  });
+
+  it("con ellos salen leídos", () => {
+    expect(
+      leerFactura(
+        factura({
+          motivoDeLaDiferencia: "así vino",
+          ivaImpreso: { importes: [impreso] },
+          enDolares: { totalOriginal: "10", cotizacion: "242" },
+          confirmado: { diferencia: "1.00" },
+        }),
+      ),
+    ).toStrictEqual({
+      ok: true,
+      valor: {
+        ...BASE,
+        motivoDeLaDiferencia: "así vino",
+        ivaImpreso: { importes: [impreso], motivo: null },
+        enDolares: { totalOriginal: "10.00", cotizacion: "242.000000" },
+        confirmado: { diferencia: "1.00" },
+      },
+    });
+  });
+
+  it.each([
+    [{ motivoDeLaDiferencia: "   " }, "MOTIVO_REQUERIDO"],
+    [{ ivaImpreso: { importes: "x" } }, "IVA_IMPRESO_INVALIDO"],
+    [{ enDolares: { totalOriginal: "10" } }, "TOTAL_INVALIDO"],
+    [{ confirmado: { otra: "1" } }, "RENGLONES_INVALIDOS"],
+  ])("%j se rechaza con %s", (cambios, error) => {
+    expect(leerFactura(factura(cambios))).toStrictEqual({ ok: false, error });
+  });
+
+  it("la huella suma el motivo de la diferencia, lo impreso y los dólares, en ese orden", () => {
+    const leida = leerFactura(
+      factura({
+        motivoDeLaDiferencia: "así vino",
+        ivaImpreso: { importes: [impreso] },
+        enDolares: { totalOriginal: "10", cotizacion: "242" },
+      }),
+    );
+    if (!leida.ok) throw new Error(leida.error);
+    const sin = leerFactura(factura());
+    if (!sin.ok) throw new Error(sin.error);
+    expect(camposDeHuellaDeFactura(leida.valor)).toStrictEqual([
+      ...camposDeHuellaDeFactura(sin.valor),
+      "motivo-de-diferencia:así vino",
+      'iva-impreso:[[["21","420.01"]],null]',
+      "en-dolares:10.00@242.000000",
+    ]);
+    expect(camposDeHuellaDeFactura(sin.valor)).toHaveLength(10);
+  });
+
+  it("las percepciones que no son una lista, o son más que los tipos, se rechazan", () => {
+    expect(leerPercepciones("x")).toBeNull();
+    expect(leerPercepciones({ length: 1 })).toBeNull();
+    const cero = { tipo: "PERCEPCION_IVA", importe: "0" };
+    expect(leerPercepciones(Array.from({ length: 7 }, () => cero))).toBeNull();
+  });
+});

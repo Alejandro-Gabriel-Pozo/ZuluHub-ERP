@@ -94,6 +94,8 @@ export type TxDeVentaSinEmision = LecturaDeEstados &
     conceptosDeVentaCargada: RepositorioDeConceptos;
     comprobantesCargados: RepositorioDeComprobantesCargados;
     vinculosDeCobros: RepositorioDeVinculos;
+    /** La venta cuyo cobro se vincula vuelve a deber lo que las notas de crédito le habían bajado: lo arma la composición sobre la MISMA transacción. */
+    deudaDeLasVentas: DeudaDeLasVentasVinculadas;
     /** Las importaciones de comprobantes de ARCA y sus lotes (CVC-7b). */
     importaciones: RepositorioDeImportaciones;
     /** Solo lectura: los controles de huecos, de facturas sin cobro vinculado, de diferencias contra la caja y de cobros para vincular (CVC-4a-2). */
@@ -118,6 +120,14 @@ export type TxDeVentaSinEmision = LecturaDeEstados &
     /** Quién es el actor y qué módulos tiene la empresa, leído dentro de la transacción (sin caché). */
     autorizacion: CargaDeAutorizacion;
   }>;
+
+/** Lo que vincular un cobro de ticket le hace a la cuenta del cliente. Este módulo no importa ventas ni cuenta corriente. */
+export type DeudaDeLasVentasVinculadas = Readonly<{
+  /** ANTES de vincular: toma los tickets de esos cobros y la ficha de sus clientes; devuelve los tickets a cuenta. */
+  tomar(contexto: ContextoOperativo, cobroIds: readonly string[]): Promise<readonly string[]>;
+  /** DESPUÉS de vincular, con lo que devolvió `tomar`. Repetirlo no duplica nada. */
+  reabrir(contexto: ContextoOperativo, tickets: readonly string[]): Promise<void>;
+}>;
 
 /**
  * Lo que este módulo necesita saber de los puntos de venta del SISTEMA (los que emite el facturador) para no dar de alta ni reactivar un punto externo con un número que ya usa uno

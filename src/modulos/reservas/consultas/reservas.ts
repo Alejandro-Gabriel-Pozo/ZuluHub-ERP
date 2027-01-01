@@ -7,6 +7,7 @@ import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado
 import type { ErrorDePersistencia } from "../../../puertos/transacciones";
 import { cargarEstadosDeLaEmpresa } from "../../empresas/publico";
 import { ES_UUID } from "../casos-de-uso/comun";
+import { horarioDeLaEstadiaEnTx, type AvisoDeHorario } from "../casos-de-uso/horario-en-tx";
 import { jornadaDeHoy } from "../casos-de-uso/jornada";
 import { motivoSinConsumos, type MotivoSinConsumos } from "../casos-de-uso/motivo-sin-consumos";
 import type { DependenciasDeReservas, TxDeReservas } from "../casos-de-uso/contrato";
@@ -35,6 +36,8 @@ export type HabitacionDeLaFicha = EstadiaDeLaLista &
     senaResuelta: boolean;
     /** Solo en una confirmada: lo bloqueado de su habitación entre la jornada y la salida (se avisa al registrar la entrada, no la frena). */
     bloqueosAlEntrar: readonly BloqueoAlEntrar[];
+    /** Entrada antes de hora o salida tarde (`avisoDeHorario`): avisa, no traba. */
+    horario: AvisoDeHorario | null;
   }>;
 
 export type FichaDeReserva = Readonly<{
@@ -154,6 +157,7 @@ export function crearConsultasDeLaReserva(dependencias: DependenciasDeReservas) 
                       )
                     ).map((b) => (veElMotivo ? b : { ...b, motivo: "" }))
                   : [],
+              horario: await horarioDeLaEstadiaEnTx(tx, contexto, fila),
               permiteConsumos: permite === true,
               motivoSinConsumos: motivoSinConsumos(permite === true, huesped, cuenta),
               senaPendiente:

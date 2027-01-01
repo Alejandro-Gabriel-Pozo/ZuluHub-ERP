@@ -33,8 +33,8 @@ export type TxDeConsultasDeVentas = LecturasDeCatalogo &
     >;
     /** El puntero ticket → comprobante (E1, 0029): qué tickets ya tienen documento. */
     documentos: Pick<RepositorioDeDocumentos, "vigentesDe" | "delTickets">;
-    /** Las cobranzas de los tickets a cuenta y cuáles tienen devolución: con una, no se factura de nuevo. */
-    tickets: Pick<RepositorioDeTickets, "cobranzasDeCuentaDeLosTickets">;
+    /** Las cobranzas de los tickets y cuáles tienen devolución: con una, no se factura de nuevo. */
+    tickets: Pick<RepositorioDeTickets, "cobranzasDeLosTickets">;
     devolucionesPorOrigen: LecturaDeDevolucionesPorOrigen;
     /** Con qué se saldó la venta cargada a la cuenta (solo lectura). */
     saldadoDeVentas: SaldadoDeVentas;
