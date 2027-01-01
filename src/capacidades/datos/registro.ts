@@ -127,6 +127,7 @@ export const FRAGMENTOS_DEL_REGISTRO = {
   recetas: DATOS_DE_RECETAS,
   presupuestos: DATOS_DE_PRESUPUESTOS,
   reservas: DATOS_DE_RESERVAS,
+  bloqueos: DATOS_DE_BLOQUEOS,
   "politica-de-cancelacion": DATOS_DE_LA_POLITICA_DE_CANCELACION,
   "precio-de-reservas": DATOS_DEL_PRECIO_DE_RESERVAS,
   tarifas: DATOS_DE_TARIFAS,
