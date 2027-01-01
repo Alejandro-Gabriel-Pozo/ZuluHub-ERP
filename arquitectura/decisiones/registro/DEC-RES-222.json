@@ -1,0 +1,10 @@
+{
+  "id": "DEC-RES-222",
+  "fecha": "2027-01-01",
+  "quien": "dueño",
+  "tipo": "DINERO",
+  "estado": "CONFIRMADA",
+  "decision": "La política de cancelación se fija por tarifa, con la de la sucursal como valor por defecto. La devolución de la seña no cambia.",
+  "que_cambia": "La devolución de la seña sigue según DEC-CCL-025 y DEC-CAJ-126. Para después de migrar, sin construir.",
+  "donde": "Dueño 01/01/2027, acta A-127 punto 3: «Sí, me parecen bien», a tres recomendaciones del orquestador (vía Padre)."
+}

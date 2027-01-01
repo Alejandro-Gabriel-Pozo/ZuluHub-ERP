@@ -10,6 +10,7 @@ import type { DependenciasDeReservas, TxDeReservas } from "./contrato";
 import { anularLosCargosEnTx, bloquearCuentaYEstadia } from "./cuenta-en-tx";
 import type { ErrorDeReservas } from "./errores";
 import { estadiaBloqueada } from "./estadias";
+import { habitacionBloqueada } from "./habitaciones";
 import type { SalidaDeUnCambioDeEstado } from "./estadias-ciclo";
 import { jornadaDe } from "./jornada";
 import { restaurarRenglones } from "./precio-por-cambio";
@@ -173,6 +174,17 @@ export function armarDeshacerCambioDeEstadia(dependencias: DependenciasDeReserva
                   habitacionId: ultima?.habitacionId ?? e.habitacionId,
                 }
               : null;
+          // Deshacer la salida vuelve a dejar al huésped «en casa»: como al registrar la entrada, no con un bloqueo por horas o sin fin en curso (DEC-RES-175), que puede no tener ninguna noche.
+          if (anterior !== null) {
+            const habitacion = await habitacionBloqueada(tx, contexto, anterior.habitacionId);
+            if (!habitacion.ok) return habitacion;
+            const enCurso = await tx.bloqueos.vigenteAhora(
+              contexto.empresaId,
+              anterior.habitacionId,
+              contexto.ahora,
+            );
+            if (enCurso) return err("HABITACION_BLOQUEADA");
+          }
           const anotado = await tx.estadias.anotarDeshacer(contexto.empresaId, {
             id: entrada.id,
             sucursalId: e.sucursalId,
