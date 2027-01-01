@@ -21,7 +21,7 @@ import { vigilar, violacionesGravesDeAxe, type Vigilante } from "./apoyo/vigilan
 
 /**
  * EL CIRCUITO COMPLETO de una estadía, con UNA sola reserva y por las pantallas, en la app REAL construida, con navegador y base reales y en un celular: lo que cada tramo deja es lo que el
- * siguiente encuentra. Tramo 1: cargar la reserva → ponerle precio → seña → entrada → consumo a la habitación → noches a la cuenta → factura de la estadía a una empresa, a cuenta. Tramo 2: cobro de una parte al huésped (solo lo que falta cobrar directo) → salida con saldo, que avisa y deja salir → la reserva dice por qué sigue abierta → la empresa paga su factura y queda saldada. En cada paso se mira el saldo en la pantalla y en la base. Lo que mueve plata se toca DOS veces y deja UNA sola cosa.
+ * siguiente encuentra. Tramo 1: cargar la reserva → ponerle precio → seña → entrada → consumo a la habitación → noches a la cuenta → factura de la estadía a una empresa, a cuenta. Tramo 2: cobro de una parte al huésped (solo lo que falta cobrar directo) → salida con saldo, que avisa y deja salir → la reserva y la cuenta dicen por qué sigue abierta → paga la empresa → paga el huésped y queda saldada. En cada paso se mira el saldo en la pantalla y en la base. Lo que mueve plata se toca DOS veces y deja UNA sola cosa.
  */
 const valor = <T>(r: { ok: true; valor: T } | { ok: false; error: unknown }): T => {
   if (!r.ok) throw new Error(`se esperaba ok y fue ${JSON.stringify(r.error)}`);
@@ -504,50 +504,45 @@ describe.skipIf(base === null)("recorrido del circuito completo de una estadía"
     expect(vigilante.tomar()).toEqual([]);
   });
 
-  it("paso 10: después de la salida la reserva dice por qué sigue abierta y el huésped paga lo suyo, no más", async () => {
+  // Los importes se buscan en SU renglón (rótulo + importe): sueltos, «2.000,00» también está dentro de otros.
+  const renglon = (patron: RegExp) => pagina.locator("p").filter({ hasText: patron });
+  const FALTA_DEL_HUESPED = /^Falta cobrar\s*\$\s?2\.000,00$/;
+  const PENDIENTE_DE_LA_EMPRESA =
+    /^Facturado a Agencia Sur SA, factura \S+: pendiente\s*\$\s?10\.800,00$/;
+  const verLaFicha = async () => {
     await pagina.goto(reserva);
     await pagina.waitForLoadState("networkidle");
-    await pagina.getByText(/^Facturado a Agencia Sur SA, factura \S+: pendiente$/).waitFor();
-    await pagina.getByRole("link", { name: "Ver factura" }).waitFor();
-    await pagina.getByText("Falta cobrar", { exact: true }).waitFor();
-    expect(await pagina.getByText("Saldada", { exact: true }).count()).toBe(0);
-    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
-    await pagina.getByRole("link", { name: "Registrar cobro" }).click();
-    await pagina.waitForURL(/\/reservas\/cobro\?/);
-    await pagina.waitForLoadState("networkidle");
-    const cobros = () =>
-      contar("select count(*)::text as n from cobro_de_reserva where empresa_id = $1");
-    const importe = pagina.getByLabel("Importe", { exact: true });
-    // Camino no feliz: más de lo que debe el huésped (lo de la empresa no se le cobra).
-    await importe.fill("3000");
-    await pagina.getByRole("button", { name: /^Cobrar \$\s?3\.000,00$/ }).click();
-    await pagina.getByText(/Al huésped se le puede cobrar hasta \$\s?2\.000,00/).waitFor();
-    expect(await cobros()).toBe(2);
-    await importe.fill("2000");
-    await pagina.waitForTimeout(700);
-    await pagina.getByRole("button", { name: /^Cobrar \$\s?2\.000,00$/ }).dblclick();
+  };
+  const verLaCuenta = async () => {
+    await verLaFicha();
+    await pagina.getByRole("link", { name: "Ver cuenta", exact: true }).click();
     await pagina.waitForURL(/\/reservas\/cuenta\?/);
-    expect(await cobros()).toBe(3);
-    vigilante.tomar();
-
-    // Lo del huésped está pago, pero la empresa todavía debe: la cuenta sigue abierta.
-    await pagina.goto(reserva);
     await pagina.waitForLoadState("networkidle");
-    await pagina.getByText(/^Facturado a Agencia Sur SA, factura \S+: pendiente$/).waitFor();
-    expect(await pagina.getByText("Falta cobrar", { exact: true }).count()).toBe(0);
-    expect(await pagina.getByText("Saldada", { exact: true }).count()).toBe(0);
-    expect(vigilante.tomar()).toEqual([]);
-  });
+  };
+  const saldada = () => pagina.getByText("Saldada", { exact: true });
+  const cobrosDeReserva = () =>
+    contar("select count(*)::text as n from cobro_de_reserva where empresa_id = $1");
+  const ingresos = () =>
+    contar("select count(*)::text as n from movimiento_de_dinero where empresa_id = $1");
+  const deudaDeLaEmpresa = () =>
+    texto(
+      `select coalesce(sum(s.tope - s.importe_imputado), 0)::numeric(14,2)::text as v
+       from saldo_de_asiento s join asiento_de_saldo a on a.id = s.asiento_id
+       where a.empresa_id = $1 and a.parte_id = '${agencia}' and a.clase = 'CARGO_DE_FACTURA_A_CUENTA'`,
+    );
 
-  it("paso 11: la empresa paga en «Cobrar deuda» con DOBLE toque y la reserva queda saldada", async () => {
-    const ingresos = () =>
-      contar("select count(*)::text as n from movimiento_de_dinero where empresa_id = $1");
-    const deudaDeLaEmpresa = () =>
-      texto(
-        `select coalesce(sum(s.tope - s.importe_imputado), 0)::numeric(14,2)::text as v
-         from saldo_de_asiento s join asiento_de_saldo a on a.id = s.asiento_id
-         where a.empresa_id = $1 and a.parte_id = '${agencia}' and a.clase = 'CARGO_DE_FACTURA_A_CUENTA'`,
-      );
+  it("paso 10: la empresa paga en «Cobrar deuda» con DOBLE toque, con el huésped todavía debiendo lo suyo", async () => {
+    // Después de la salida, la ficha y la cuenta dicen por qué sigue abierta.
+    await verLaFicha();
+    await renglon(FALTA_DEL_HUESPED).waitFor();
+    await renglon(PENDIENTE_DE_LA_EMPRESA).waitFor();
+    await pagina.getByRole("link", { name: "Ver factura", exact: true }).waitFor();
+    expect(await saldada().count()).toBe(0);
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+    await verLaCuenta();
+    await renglon(FALTA_DEL_HUESPED).waitFor();
+    await renglon(PENDIENTE_DE_LA_EMPRESA).waitFor();
+
     expect(await deudaDeLaEmpresa()).toBe("10800.00");
     const antes = await ingresos();
     await pagina.goto(new URL(RUTA_DE_COBRAR_DEUDA, reserva).href);
@@ -563,11 +558,45 @@ describe.skipIf(base === null)("recorrido del circuito completo de una estadía"
     await pagina.getByText("Cobro registrado", { exact: true }).waitFor();
     expect(await ingresos()).toBe(antes + 1);
     expect(await deudaDeLaEmpresa()).toBe("0.00");
+    expect(await cobrosDeReserva()).toBe(2);
 
-    await pagina.goto(reserva);
+    // Lo que pagó la empresa no vuelve a pedírsele al huésped: le faltan sus $2.000 y nada más.
+    await verLaCuenta();
+    await renglon(/^Saldo\s*\$\s?2\.000,00$/).waitFor();
+    expect(await renglon(/^Facturado a /).count()).toBe(0);
+    await verLaFicha();
+    await renglon(FALTA_DEL_HUESPED).waitFor();
+    expect(await renglon(/^Facturado a /).count()).toBe(0);
+    expect(await saldada().count()).toBe(0);
+    expect(vigilante.tomar()).toEqual([]);
+  });
+
+  it("paso 11: el huésped paga lo suyo, no más, y la reserva queda saldada", async () => {
+    await verLaFicha();
+    await pagina.getByRole("link", { name: "Registrar cobro", exact: true }).click();
+    await pagina.waitForURL(/\/reservas\/cobro\?/);
     await pagina.waitForLoadState("networkidle");
-    await pagina.getByText("Saldada", { exact: true }).waitFor();
-    expect(await pagina.getByText(/^Facturado a /).count()).toBe(0);
+    const importe = pagina.getByLabel("Importe", { exact: true });
+    const antes = await ingresos();
+    // Camino no feliz: más de lo que debe.
+    await importe.fill("3000");
+    await pagina.getByRole("button", { name: /^Cobrar \$\s?3\.000,00$/ }).click();
+    await pagina.getByText(/Al huésped se le puede cobrar hasta \$\s?2\.000,00/).waitFor();
+    expect(await cobrosDeReserva()).toBe(2);
+    expect(await ingresos()).toBe(antes);
+    await importe.fill("2000");
+    await pagina.waitForTimeout(700);
+    await pagina.getByRole("button", { name: /^Cobrar \$\s?2\.000,00$/ }).dblclick();
+    await pagina.waitForURL(/\/reservas\/cuenta\?/);
+    await renglon(/^Saldo\s*\$\s?0,00$/).waitFor();
+    expect(await cobrosDeReserva()).toBe(3);
+    expect(await ingresos()).toBe(antes + 1);
+    expect(await deudaDeLaEmpresa()).toBe("0.00");
+    vigilante.tomar();
+
+    await verLaFicha();
+    await saldada().waitFor();
+    expect(await renglon(/^Falta cobrar/).count()).toBe(0);
     expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
     expect(vigilante.tomar()).toEqual([]);
   });
