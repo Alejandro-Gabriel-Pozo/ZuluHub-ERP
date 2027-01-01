@@ -178,6 +178,9 @@ export default async function PaginaDeLaReserva({
         "cuentas.abrir",
         "cuentas.agregar_linea",
         "cuentas.cerrar",
+        // Sin estos dos la venta no abre.
+        "ventas.ver",
+        "productos.ver",
       ] as const) {
         cargoALaHabitacion = await ofertaConNombreDelPermiso(contexto, accion);
         if (!cargoALaHabitacion.permitida) break;

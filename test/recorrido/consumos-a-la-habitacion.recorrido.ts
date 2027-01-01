@@ -539,6 +539,14 @@ describe.skipIf(base === null)("recorrido de cargar consumos a la habitación", 
     await pagina.getByRole("button", { name: "Cargar a la habitación" }).dblclick();
     await pagina.getByText("Cargado a la habitación 101.").waitFor();
     expect(Number(await cargado())).toBe(antes + 5000);
+    // La venta SIGUIENTE no hereda la habitación: si no, un toque le carga a este huésped el consumo de otro.
+    await pagina.getByRole("button", { name: "Nueva venta" }).click();
+    await pagina.getByRole("button", { name: /^Medialuna/ }).click();
+    await pagina.getByRole("button", { name: "Cobrar", exact: true }).click();
+    await pagina.getByRole("button", { name: "Cargar a la habitación" }).click();
+    await pagina.getByRole("heading", { name: "Elegí la habitación" }).waitFor();
+    expect(await elegida.getAttribute("aria-pressed")).not.toBe("true");
+    expect(Number(await cargado())).toBe(antes + 5000);
     await pagina.getByRole("link", { name: "Volver" }).first().click();
     await pagina.waitForURL(`${mundo.url}/reservas/reserva?id=${reservaId}`);
     await pagina.waitForLoadState("networkidle");

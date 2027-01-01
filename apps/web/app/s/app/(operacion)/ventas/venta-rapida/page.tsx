@@ -51,10 +51,20 @@ export default async function PaginaDeLaVentaRapida({
   // Desde la reserva llegan dos ids (`rutaDeCargarALaHabitacion`): la habitación que se elige sola y la reserva a la que se vuelve. Nunca una dirección.
   const { estadia, reserva } = await searchParams;
   return pantallaDeOperacion({ titulo: "ventas.venta.titulo" }, async ({ contexto }) => {
+    // «Volver» a la reserva de la que se vino: también si la venta no abre.
+    const volver =
+      typeof reserva === "string" && ES_UUID.test(reserva) ? (
+        <VolverALaReserva href={rutaDeLaReserva(reserva)} />
+      ) : null;
+    const conVolver = (error: Parameters<typeof ErrorDelDetalle>[0]["error"]) => (
+      <>
+        {volver}
+        <ErrorDelDetalle error={error} />
+      </>
+    );
     const venta = await cargarLaVentaRapida(contexto);
-    if (!venta.ok) return <ErrorDelDetalle error={venta.error} />;
-    if (venta.dato.incompleta)
-      return <ErrorDelDetalle error={errorDeCodigo("VENTAS_ACCION_NO_PERMITIDA")} />;
+    if (!venta.ok) return conVolver(venta.error);
+    if (venta.dato.incompleta) return conVolver(errorDeCodigo("VENTAS_ACCION_NO_PERMITIDA"));
     // Las promociones: si la lectura falla, la venta se arma igual sin ellas (no se apaga el mostrador por una lectura caída).
     const promociones = await cargarLasPromocionesParaVender(contexto);
     // La hoja de cobro: si la lectura falla, sale cerrada (el genérico) y la venta se arma igual (nunca se asume una caja).
@@ -72,9 +82,7 @@ export default async function PaginaDeLaVentaRapida({
     return (
       <ProveedorDelPermisoDeDevolver permiso={permisoDeDevolver}>
         <ProveedorDeCargaALaHabitacion carga={carga}>
-          {typeof reserva === "string" && ES_UUID.test(reserva) ? (
-            <VolverALaReserva href={rutaDeLaReserva(reserva)} />
-          ) : null}
+          {volver}
           <FranjaDelServicioDeLaPagina contexto={contexto} conOtraAccionPrincipal />
           <VentaRapidaConRecuperacion
             quien={`${contexto.personaId ?? ""}:${sucursal.ok ? sucursal.dato.efectiva : ""}`}
