@@ -22,7 +22,9 @@ export default async function PaginaDeCuentasAbiertas({ searchParams }: PropsDeP
       const respuesta = await cargarLasCuentasAbiertas(contexto, despuesDe);
       return (
         <PantallaDeCuentasAbiertas
-          cuentas={respuesta.ok ? armarLasCuentasAbiertas(respuesta.dato) : null}
+          cuentas={
+            respuesta.ok ? armarLasCuentasAbiertas(respuesta.dato, despuesDe === undefined) : null
+          }
           pestanas={armarLasPestanas(
             "cuentasAbiertas",
             await pantallasVisiblesDeReservas(contexto),

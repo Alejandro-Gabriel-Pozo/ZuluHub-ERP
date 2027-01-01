@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
 import { txConElFolioPrecargado } from "../../src/composicion/precarga-del-folio";
+import { armarLasCuentasAbiertas } from "../../apps/web/ui/plantillas/reservas/modelo-de-cuentas-abiertas";
 import { crearCobroDeReservas } from "../../src/composicion/cobro-de-reservas";
 import type { TxDeApp } from "../../src/composicion/conexiones";
 import {
@@ -379,6 +380,26 @@ describe.skipIf(base === null)("reservas: salida con saldo sin cobrar", () => {
         }),
       );
       expect(resto.cuentas.map((c) => c.estadiaId)).toEqual([vieja]);
+    });
+
+    it("2 abiertas y 600 cerradas más viejas, hasta el final: la última página viene vacía y dice que no quedan MÁS", async () => {
+      const propia = await m.escenario();
+      const abiertas = [await deDoscientos(propia), await deDoscientos(propia)];
+      await copiasCerradas(abiertas[0] as string, 600, -30);
+      const paginas = [];
+      let despuesDe: EntradaDeCuentasAbiertas["despuesDe"];
+      for (let n = 0; n < 10; n += 1) {
+        const pagina = valorDe(
+          await ver(propia.gerente, { sucursalId: propia.sucursal, despuesDe }),
+        );
+        paginas.push(pagina);
+        if (pagina.siguiente === null) break;
+        despuesDe = pagina.siguiente;
+      }
+      expect(paginas.map((p) => p.cuentas.length)).toEqual([2, 0, 0]);
+      const ultima = paginas.at(-1) as (typeof paginas)[number];
+      expect(ultima.siguiente).toBeNull();
+      expect(armarLasCuentasAbiertas(ultima, false).vacio).toBe("No quedan más cuentas abiertas.");
     });
 
     it("cada caso, en lote y de a uno: debe, a favor, sin precio, cancelada con y sin plata, cobrada", async () => {

@@ -49,7 +49,7 @@ describe("«Cuentas abiertas»", () => {
         await page.viewport(ancho, 844);
         document.documentElement.style.fontSize = letra;
         const { unmount } = await render(
-          <PantallaDeCuentasAbiertas cuentas={armarLasCuentasAbiertas(CON_TODO)} />,
+          <PantallaDeCuentasAbiertas cuentas={armarLasCuentasAbiertas(CON_TODO, true)} />,
         );
         const verCuenta = page.getByRole("link", { name: "Ver cuenta 101" }).element();
         expect(verCuenta.getAttribute("href")).toBe("/reservas/cuenta?estadia=e1&reserva=r1");
@@ -72,10 +72,13 @@ describe("«Cuentas abiertas»", () => {
   it("sin ver cuentas corrientes: lo del huésped (aunque sea cero) y «El resto está a cuenta», sin enlace a la factura", async () => {
     await render(
       <PantallaDeCuentasAbiertas
-        cuentas={armarLasCuentasAbiertas({
-          cuentas: [cuenta([{ tipo: "RESTO_A_CUENTA" }])],
-          siguiente: null,
-        })}
+        cuentas={armarLasCuentasAbiertas(
+          {
+            cuentas: [cuenta([{ tipo: "RESTO_A_CUENTA" }])],
+            siguiente: null,
+          },
+          true,
+        )}
       />,
     );
     await expect
@@ -87,7 +90,7 @@ describe("«Cuentas abiertas»", () => {
   it("vacía solo si no queda nada por mirar: con página siguiente no lo afirma", async () => {
     const { unmount } = await render(
       <PantallaDeCuentasAbiertas
-        cuentas={armarLasCuentasAbiertas({ cuentas: [], siguiente: null })}
+        cuentas={armarLasCuentasAbiertas({ cuentas: [], siguiente: null }, true)}
       />,
     );
     await expect
@@ -96,7 +99,7 @@ describe("«Cuentas abiertas»", () => {
     await unmount();
     await render(
       <PantallaDeCuentasAbiertas
-        cuentas={armarLasCuentasAbiertas({ cuentas: [], siguiente: CON_TODO.siguiente })}
+        cuentas={armarLasCuentasAbiertas({ cuentas: [], siguiente: CON_TODO.siguiente }, true)}
       />,
     );
     await expect.element(page.getByRole("link", { name: "Página siguiente" })).toBeVisible();
@@ -106,5 +109,15 @@ describe("«Cuentas abiertas»", () => {
     await expect.element(page.getByText("Quedan estadías más viejas por revisar.")).toBeVisible();
     expect(document.querySelector("table")).toBeNull();
     expect(cursorDeLaDireccion({ despuesEntrada: "2026-12-12" })).toBeUndefined();
+  });
+
+  it("una página que no es la primera y no trae nada dice que no quedan MÁS, no que no hay", async () => {
+    await render(
+      <PantallaDeCuentasAbiertas
+        cuentas={armarLasCuentasAbiertas({ cuentas: [], siguiente: null }, false)}
+      />,
+    );
+    await expect.element(page.getByText("No quedan más cuentas abiertas.")).toBeVisible();
+    expect(document.body.textContent).not.toContain("No hay cuentas abiertas");
   });
 });

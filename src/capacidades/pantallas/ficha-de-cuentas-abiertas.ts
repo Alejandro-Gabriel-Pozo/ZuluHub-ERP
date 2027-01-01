@@ -26,6 +26,10 @@ export const FICHA_DE_CUENTAS_ABIERTAS = {
   textos: {
     "reservas.cuentas_abiertas.titulo": de("título, fila del menú y pestaña"),
     "reservas.cuentas_abiertas.vacio": de(USO_DEL_MODELO, "sin cuentas abiertas"),
+    "reservas.cuentas_abiertas.no_quedan": de(
+      USO_DEL_MODELO,
+      "última página sin ninguna, después de la primera",
+    ),
     "reservas.cuentas_abiertas.quedan_viejas": de(
       USO_DEL_MODELO,
       "página sin ninguna y con más por revisar",

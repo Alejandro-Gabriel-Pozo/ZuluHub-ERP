@@ -18,7 +18,7 @@ export type CuentasAbiertasArmadas = Readonly<{
     salida: string;
     motivo: string;
   }>;
-  /** `null` si hay filas o quedan estadías por mirar: no se afirma que no hay nada. */
+  /** `null` si hay filas o quedan estadías por mirar: no se afirma que no hay nada. En una página que no es la primera dice que no quedan MÁS: las anteriores pudieron tener. */
   vacio: string | null;
   /** La página no encontró ninguna pero quedan estadías por mirar: se dice, para que no quede en blanco. */
   quedanPorRevisar: string | null;
@@ -37,6 +37,8 @@ export type CuentasAbiertasArmadas = Readonly<{
 
 export function armarLasCuentasAbiertas(
   datos: CuentasAbiertas,
+  /** La dirección no trae cursor: recién ahí «no hay» vale para todas. */
+  primeraPagina: boolean,
   d: DiccionarioResuelto = {},
 ): CuentasAbiertasArmadas {
   const { siguiente } = datos;
@@ -51,7 +53,12 @@ export function armarLasCuentasAbiertas(
     },
     vacio:
       datos.cuentas.length === 0 && siguiente === null
-        ? texto(d, "reservas.cuentas_abiertas.vacio")
+        ? texto(
+            d,
+            primeraPagina
+              ? "reservas.cuentas_abiertas.vacio"
+              : "reservas.cuentas_abiertas.no_quedan",
+          )
         : null,
     quedanPorRevisar:
       datos.cuentas.length === 0 && siguiente !== null
