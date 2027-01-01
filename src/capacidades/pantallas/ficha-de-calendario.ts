@@ -41,6 +41,7 @@ export const FICHA_DE_CALENDARIO = {
     "apps/web/ui/plantillas/reservas/vista-del-calendario.ts",
     "apps/web/ui/plantillas/reservas/fechas-del-calendario.ts",
     "apps/web/ui/plantillas/reservas/bloqueos-del-calendario.ts",
+    "apps/web/ui/plantillas/reservas/cuando-bloquea.ts",
     "apps/web/ui/plantillas/reservas/rutas-de-reservas.ts",
   ],
   rutas: ["/reservas/calendario"],

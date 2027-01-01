@@ -3,7 +3,7 @@ import {
   type DiccionarioResuelto,
 } from "../../../../../src/capacidades/vocabulario/vocabulario";
 import { diasEntre } from "../../../../../src/primitivas/tiempo/dias";
-import { fechaParaMostrar } from "../../../../../src/primitivas/tiempo/fecha-para-mostrar";
+import { cuandoBloquea } from "./cuando-bloquea";
 import { civil, esMini, posicionDeLaBarra, type PosicionDeLaBarra } from "./fechas-del-calendario";
 import { RUTA_DE_BLOQUEOS } from "./rutas-de-reservas";
 import type { BloqueoDelCalendarioArmado } from "./vista-del-calendario";
@@ -39,19 +39,6 @@ function posicionDelBloqueo(
   return dia < 0 || dia >= noches
     ? null
     : { inicio: dia, largo: 1, cortadaALaIzquierda: false, cortadaALaDerecha: false };
-}
-
-const momento = (fecha: string, hora: string | null): string =>
-  hora === null ? fechaParaMostrar(civil(fecha)) : `${fechaParaMostrar(civil(fecha))} ${hora}`;
-
-/** «31/12/2026 10:00 – 31/12/2026 16:00», o «31/12/2026 · Sin fecha de fin»; `null` en uno por noches. */
-function cuandoBloquea(b: BloqueoLeido, d: DiccionarioResuelto): string | null {
-  if (b.sinFin) {
-    return `${momento(b.desde, b.horaDesde)} · ${texto(d, "reservas.calendario.sin_fin")}`;
-  }
-  return b.horaHasta === null
-    ? null
-    : `${momento(b.desde, b.horaDesde)} – ${momento(b.hasta, b.horaHasta)}`;
 }
 
 function barraDeBloqueo(
