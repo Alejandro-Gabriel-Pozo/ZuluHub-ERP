@@ -117,10 +117,15 @@ describe("armarLaReserva", () => {
       );
     });
 
-    it("antes de su fecha, quien no puede reprogramar lee a quién pedírselo; el día de entrada, no", () => {
+    it("antes de su fecha la ventana dice primero que no es el día y después, a quien no puede, a quién pedirlo", () => {
       const motivo = "Pedíselo a alguien con el permiso «Reprogramar».";
-      expect(avisos(tarjeta({ entrada: "2026-12-14" }, motivo), "entrada")).toEqual([motivo]);
-      expect(avisos(tarjeta({ entrada: "2026-12-13" }, motivo), "entrada")).toEqual([]);
+      const frase = "Todavía no es el día de entrada: primero cambiá la fecha con «Reprogramar».";
+      const enCurso = (entrada: string, m: string | null) =>
+        tarjeta({ entrada }, m)?.botones.find((b) => b.accion === "entrada")?.avisosEnCurso ?? [];
+      const rechazo = "RESERVAS_ENTRADA_ANTES_DE_FECHA";
+      expect(enCurso("2026-12-14", motivo)).toEqual([{ frase, resto: motivo, rechazo }]);
+      expect(enCurso("2026-12-14", null)).toEqual([{ frase, resto: "", rechazo }]);
+      expect(enCurso("2026-12-13", motivo)).toEqual([]);
     });
   });
 

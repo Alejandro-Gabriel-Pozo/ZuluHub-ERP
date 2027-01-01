@@ -254,12 +254,12 @@ function tarjetaDe(
     extras.aCuentaAlSalir?.[e.id],
     d,
   );
-  // Antes de su fecha la entrada se rechaza: quien no puede cambiarla lee a quién pedírselo.
+  // Antes de su fecha la entrada se rechaza: se dice al abrir la ventana, no recién al confirmar.
   const antesDeFecha = e.estado === "CONFIRMADA" && e.entrada > datos.hoy;
   const conHorario = conElHorario(
     botones,
     e.horario,
-    antesDeFecha ? (extras.motivoDeReprogramar ?? null) : null,
+    antesDeFecha ? { motivo: extras.motivoDeReprogramar ?? null } : null,
     d,
   );
   const folio = extras.folios?.[e.id];

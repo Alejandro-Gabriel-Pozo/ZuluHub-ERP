@@ -80,13 +80,16 @@ export function AccionesDeLaHabitacion({
             {(rechazo) => (
               <>
                 <p>{boton.pregunta}</p>
-                {boton.avisosEnCurso?.map((aviso, i) => (
-                  <Aviso key={`en-curso-${String(i)}`} tono="aviso">
-                    {rechazo === "RESERVAS_HABITACION_BLOQUEADA"
-                      ? aviso.resto
-                      : `${aviso.frase} ${aviso.resto}`}
-                  </Aviso>
-                ))}
+                {boton.avisosEnCurso?.map((aviso, i) => {
+                  // Con el rechazo a la vista, que ya dice la frase, queda solo lo demás.
+                  const yaDicho = rechazo === (aviso.rechazo ?? "RESERVAS_HABITACION_BLOQUEADA");
+                  const lectura = yaDicho ? aviso.resto : `${aviso.frase} ${aviso.resto}`.trim();
+                  return lectura === "" ? null : (
+                    <Aviso key={`en-curso-${String(i)}`} tono="aviso">
+                      {lectura}
+                    </Aviso>
+                  );
+                })}
                 {boton.avisos?.map((aviso, i) => (
                   <Aviso key={i} tono="aviso">
                     {aviso}

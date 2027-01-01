@@ -14,17 +14,17 @@ export type HorarioDeLaEstadia = Readonly<{
 }>;
 
 /**
- * El único lugar donde se arma el aviso de horario: la entrada anticipada va en la ventana de «Registrar entrada» y la salida tarde en la de «Registrar salida». Quien llega antes de su fecha y no puede
- * reprogramar lee además a quién pedírselo (`motivoDeReprogramar`, DEC-PAN-138). Avisa: no cambia ningún botón.
+ * El único lugar donde se arma el aviso de horario: la entrada anticipada va en la ventana de «Registrar entrada» y la salida tarde en la de «Registrar salida». Quien llega antes de su FECHA lee primero,
+ * en la ventana de la entrada, que todavía no es el día (la misma frase del rechazo, que entonces no se repite) y, si no puede reprogramar, a quién pedírselo (DEC-PAN-138). No cambia ningún botón.
  */
 export function conElHorario(
   botones: readonly BotonDeLaHabitacion[],
   horario: HorarioDeLaEstadia | null | undefined,
-  motivoDeReprogramar: string | null,
+  /** Solo si la fecha de entrada todavía no llegó; `motivo`: a quién pedir «Reprogramar», o `null` si puede. */
+  antesDeFecha: Readonly<{ motivo: string | null }> | null,
   d: DiccionarioResuelto,
 ): BotonDeLaHabitacion[] {
   const avisos: Partial<Record<BotonDeLaHabitacion["accion"], string>> = {};
-  if (motivoDeReprogramar !== null) avisos.entrada = motivoDeReprogramar;
   if (horario?.tipo === "ENTRADA_ANTICIPADA") {
     avisos.entrada = texto(d, "reservas.horario.entrada_anticipada", { hora: horario.hora });
   }
@@ -38,7 +38,19 @@ export function conElHorario(
             fecha: fechaParaMostrar(civil(dia)),
           });
   }
-  return botones.map((b) => {
+  const dia =
+    antesDeFecha === null
+      ? null
+      : {
+          frase: texto(d, "reservas.error.entrada_antes_de_fecha"),
+          resto: antesDeFecha.motivo ?? "",
+          rechazo: "RESERVAS_ENTRADA_ANTES_DE_FECHA",
+        };
+  return botones.map((original) => {
+    const b =
+      dia !== null && original.accion === "entrada"
+        ? { ...original, avisosEnCurso: [dia, ...(original.avisosEnCurso ?? [])] }
+        : original;
     const aviso = avisos[b.accion];
     return aviso === undefined ? b : { ...b, avisos: [...(b.avisos ?? []), aviso] };
   });
