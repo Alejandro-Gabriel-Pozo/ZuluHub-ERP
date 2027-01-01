@@ -132,6 +132,8 @@ export async function txConElFolioPrecargado(
         ),
     },
     facturasEnCuenta: {
+      // Lo que cada seña cubre hoy de una factura se lee como siempre: es plata y es la misma lectura que usa el cobro.
+      ...tx.facturasEnCuenta,
       queSumanDeuda: (contexto, ids) => tx.facturasEnCuenta.queSumanDeuda(contexto, aCuenta(ids)),
       lasQueSumanDeuda: (contexto, ids) =>
         tx.facturasEnCuenta.lasQueSumanDeuda(contexto, aCuenta(ids)),

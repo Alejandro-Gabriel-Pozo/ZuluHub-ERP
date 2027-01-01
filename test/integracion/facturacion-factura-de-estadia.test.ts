@@ -1743,6 +1743,32 @@ describe.skipIf(base === null)("emitir la factura de una estadía (noches y cons
         expect(await cobrar("0.01")).toEqual(supera("0.00"));
       });
 
+      it("cuentas abiertas, en lote, con la seña deshecha y sin devolver dice lo mismo que la salida y el tope del cobro", async () => {
+        const { p, deshacerLaSena, faltaCobrar } = await conFacturaParcial();
+        valorDe(await deshacerLaSena());
+        expect(await faltaCobrar()).toBe("1500.00");
+        const { deAUna, enLote } = await folioDeLasDosManeras(
+          delApp().transaccionesDeApp(),
+          p.alFacturar,
+          p.e.sucursal,
+          [p.estadiaId],
+        );
+        expect(enLote).toEqual(deAUna);
+        valorDe(
+          await h.casos.registrarSalida(p.alFacturar, {
+            estadiaId: p.estadiaId,
+            saldoVisto: "1500.00",
+          }),
+        );
+        const motivos = valorDe(
+          await crearVerLasCuentasAbiertas({
+            transacciones: () => delApp().transaccionesDeApp(),
+            reglas: m.reglas,
+          })(p.alFacturar, { sucursalId: p.e.sucursal }),
+        ).cuentas.find((c) => c.estadiaId === p.estadiaId)?.motivos;
+        expect(motivos).toContainEqual({ tipo: "FALTA_COBRAR", importe: "1500.00" });
+      });
+
       it("deshecha y devuelta, la seña no cuenta: falta lo que no está facturado", async () => {
         const { p, cobroId, deshacerLaSena, faltaCobrar } = await conFacturaParcial();
         valorDe(await deshacerLaSena());
