@@ -345,6 +345,7 @@ const TABLAS_DE_NEGOCIO = [
   "politica_de_cancelacion", // 0313
   "tramo_de_cancelacion", // 0313
   "bloqueo", // 0172
+  "recurso_de_agenda", // 0420
   "abono", // 0440
   "ocupacion_de_agenda", // 0172
   "estadia", // 0173
@@ -795,6 +796,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "politica_de_cancelacion:SELECT", // 0313
           "tramo_de_cancelacion:SELECT", // 0313
           "bloqueo:SELECT", // 0172
+          "recurso_de_agenda:SELECT", // 0420
           "ocupacion_de_agenda:SELECT", // 0172
           "estadia:SELECT", // 0173
           "deshacer_de_estadia:SELECT", // 0315

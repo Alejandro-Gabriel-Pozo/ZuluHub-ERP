@@ -2708,3 +2708,19 @@ Sí, me parecen bien tus 3 decisiones. Y si a las 6 horas no se terminó, yo cre
 - Las frases del punto 1 ya están citadas en DEC-RES-191.
 - Estas respuestas no autorizan migrar ni desplegar.
 - Origen: el dueño respondió en el chat del orquestador, que lo transmitió.
+
+## A-127. Agencias, catálogo compartido y política de cancelación por tarifa
+
+- Fecha: 01/01/2027 (hora de Argentina)
+- Respuesta del dueño (quien: dueño), literal, como la copió el orquestador. Una sola frase para las tres recomendaciones:
+
+```text
+«Sí, me parecen bien»
+```
+
+- Recomendaciones del orquestador que acepta (no son palabras del dueño):
+  1. Agencias y comisiones: extra aparte (módulo propio, apagado por defecto, se engancha a cualquier reserva que venga por una agencia, alojamiento o turnos); cómo se liquida es del negocio y se diseña flexible. Registrada como DEC-RES-221.
+  2. Catálogo compartido entre sucursales: no se generaliza todavía (las tarifas ya vinculan hasta 10 sucursales); se hace cuando un cliente con varias sucursales lo pida. Registrada como DEC-CAT-082.
+  3. Política de cancelación: por tarifa, con la de la sucursal como valor por defecto; la devolución de seña no cambia (DEC-CCL-025, DEC-CAJ-126). Registrada como DEC-RES-222.
+- Las tres son para después de migrar. No autorizan construir, migrar ni desplegar.
+- Origen: el dueño respondió en el chat del orquestador, que lo transmitió.

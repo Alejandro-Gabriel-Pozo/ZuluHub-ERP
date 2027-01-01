@@ -1,0 +1,202 @@
+import { randomUUID } from "node:crypto";
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
+import pg from "pg";
+import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
+import { sumarDiasCiviles } from "../../src/primitivas/tiempo/fecha-civil";
+import { crearBaseAparte, crearEntornoDePrueba } from "./entorno";
+import { CARPETA_DE_MIGRACIONES } from "./marcas-apoyo";
+import { reaplicarMigraciones } from "./reaplicar-migraciones";
+import { hoyDeNegocio } from "./reloj-de-la-corrida";
+import {
+  armarCasosDeReservas,
+  armarConsultasDeReservas,
+  crearEntornoDeReservas,
+  crearMundoDeReservas,
+  type MundoDeReservas,
+} from "./reservas-apoyo";
+import { nombreUnico } from "./unicos";
+
+/**
+ * 0420: los recursos por franja (profesionales y mesas). Previene: que uno aparezca como habitación (listas, disponibilidad, reservar, bloquear) o que la base lo acepte donde va una habitación.
+ */
+const base = inject("baseDePruebas");
+vi.setConfig({ testTimeout: 60_000 });
+
+const dia = (n: number): string => {
+  const r = sumarDiasCiviles(hoyDeNegocio(), n);
+  if (!r.ok) throw new Error(r.error);
+  return r.valor;
+};
+
+describe.skipIf(base === null)("migración 0420: recursos por franja", () => {
+  let propia: Awaited<ReturnType<typeof crearBaseAparte>>;
+  let entornoBase: ReturnType<typeof crearEntornoDePrueba>;
+  let entorno: ReturnType<typeof crearEntornoDeReservas>;
+  let dueno: pg.Client;
+  let m: MundoDeReservas;
+  let profesional: string;
+  let habitacion: string;
+
+  beforeAll(async () => {
+    propia = await crearBaseAparte(base as NonNullable<typeof base>);
+    entornoBase = crearEntornoDePrueba(propia.base, 4);
+    entorno = crearEntornoDeReservas(propia.base, 4);
+    dueno = new pg.Client({ connectionString: propia.base.dueno });
+    await dueno.connect();
+    m = await crearMundoDeReservas(entornoBase, dueno);
+    const casos = armarCasosDeReservas(entorno);
+    const tipo = await casos.crearTipoDeHabitacion(m.ctx(), {
+      id: randomUUID(),
+      sucursalId: m.sucursal,
+      nombre: nombreUnico("Tipo"),
+      encuadre: "HOSPEDAJE",
+      capacidad: {
+        maximoAdultos: 2,
+        maximoMenores: 0,
+        plazas: 2,
+        plazasEnCamaCompartida: 0,
+        maximoCamasExtra: 0,
+        maximoCunas: 0,
+      },
+    });
+    if (!tipo.ok) throw new Error(JSON.stringify(tipo.error));
+    // Con el MISMO nombre que el profesional: conviven, uno por modelo.
+    const creada = await casos.crearHabitacion(m.ctx(), {
+      id: randomUUID(),
+      sucursalId: m.sucursal,
+      nombre: "Sol",
+      tipoId: tipo.valor.tipo.id,
+    });
+    if (!creada.ok) throw new Error(JSON.stringify(creada.error));
+    habitacion = creada.valor.habitacion.id;
+    profesional = randomUUID();
+    // Todavía no hay caso de uso que lo cargue (llega con los turnos): se siembra sin disparadores.
+    await dueno.query("set session_replication_role = replica");
+    await dueno.query(
+      `insert into recurso (id, empresa_id, sucursal_id, modelo, nombre, activo_desde, creado_por, dado_de_alta_en)
+       values ($1, $2, $3, 'FRANJA', 'Sol', current_date - 1, $4, now())`,
+      [profesional, m.empresa, m.sucursal, randomUUID()],
+    );
+    await dueno.query("reset session_replication_role");
+  });
+  afterAll(async () => {
+    await dueno.end();
+    await entorno.cerrar();
+    await entornoBase.cerrar();
+    await propia.destruir();
+  });
+
+  it("no sale en la lista de habitaciones ni en la disponibilidad", async () => {
+    const consultas = armarConsultasDeReservas(entorno);
+    const lista = await consultas.listarHabitaciones(m.ctx(), { sucursalId: m.sucursal });
+    expect(lista.ok ? lista.valor.map((h) => h.habitacion.id) : null).toEqual([habitacion]);
+    const libres = await consultas.disponibilidad(m.ctx(), {
+      sucursalId: m.sucursal,
+      desde: dia(1),
+      hasta: dia(3),
+    });
+    const porNoche = libres.ok ? libres.valor.tipos.flatMap((t) => t.porNoche) : [];
+    expect(porNoche.map((n) => [n.total, n.libres])).toEqual([
+      [1, 1],
+      [1, 1],
+    ]);
+  });
+
+  it("no se reserva ni se bloquea: para el sistema de habitaciones no existe", async () => {
+    const casos = armarCasosDeReservas(entorno);
+    const reserva = await casos.crearEstadia(m.ctx(), {
+      id: randomUUID(),
+      habitacionId: profesional,
+      entrada: dia(1),
+      salida: dia(2),
+      titular: "Ana Pérez",
+      adultos: 1,
+      menores: 0,
+    });
+    const bloqueo = await casos.crearBloqueo(m.ctx(), {
+      id: randomUUID(),
+      habitacionId: profesional,
+      desde: dia(1),
+      hasta: dia(2),
+      motivo: "Obra",
+    });
+    expect([reserva.ok ? null : reserva.error, bloqueo.ok ? null : bloqueo.error]).toEqual([
+      "HABITACION_NO_ENCONTRADA",
+      "HABITACION_NO_ENCONTRADA",
+    ]);
+  });
+
+  it.each([
+    [
+      "categoria_del_recurso",
+      "insert into categoria_del_recurso (empresa_id, sucursal_id, recurso_id, categoria_id, vigente_desde, asignada_en, asignada_por) values ($1,$2,$3,gen_random_uuid(),current_date,now(),gen_random_uuid())",
+    ],
+    [
+      "bloqueo",
+      "insert into bloqueo (empresa_id, sucursal_id, recurso_id, desde, hasta, motivo, creado_por, dado_de_alta_en) values ($1,$2,$3,current_date,current_date+1,'Obra',gen_random_uuid(),now())",
+    ],
+    [
+      "ocupacion_de_agenda",
+      "insert into ocupacion_de_agenda (empresa_id, sucursal_id, recurso_id, noches, bloqueo_id, creada_en) values ($1,$2,$3,daterange(current_date,current_date+1),gen_random_uuid(),now())",
+    ],
+  ])("la base rechaza un recurso por franja en %s", async (tabla, sentencia) => {
+    // Los demás disparadores de la tabla piden el contexto de una persona: acá se prueba solo el de 0420.
+    const otros = (
+      await dueno.query<{ n: string }>(
+        `select tgname as n from pg_trigger where tgrelid = $1::regclass and not tgisinternal and tgname not like '%solo_noches'`,
+        [tabla],
+      )
+    ).rows;
+    await dueno.query("begin");
+    try {
+      for (const { n } of otros) await dueno.query(`alter table ${tabla} disable trigger ${n}`);
+      await expect(
+        dueno.query(sentencia, [m.empresa, m.sucursal, profesional]),
+      ).rejects.toMatchObject({ constraint: "recurso_solo_por_noches" });
+    } finally {
+      await dueno.query("rollback");
+    }
+  });
+
+  it("el modelo de un recurso no cambia (ni el dueño de la base) y la aplicación no escribe nada de la agenda", async () => {
+    await expect(
+      dueno.query("update recurso set modelo = 'FRANJA' where id = $1", [habitacion]),
+    ).rejects.toMatchObject({ constraint: "recurso_inmutable" });
+    const { rows } = await dueno.query<{ n: string }>(
+      `select privilege_type || ' ' || table_name || '.' || column_name as n from information_schema.column_privileges
+        where grantee = 'pedernal_app' and privilege_type <> 'SELECT'
+          and (table_name = 'recurso_de_agenda' or (table_name = 'recurso' and column_name = 'modelo'))`,
+    );
+    expect(rows).toEqual([]);
+  });
+
+  it("frena la reversión con un recurso por franja; sin él, revierte y se vuelve a aplicar", async () => {
+    const reversion = await readFile(
+      join(CARPETA_DE_MIGRACIONES, "reversiones/0420_revertir_recursos_de_agenda.sql"),
+      "utf8",
+    );
+    await expect(dueno.query(reversion)).rejects.toThrow(/hay recursos por franja/);
+    await dueno.query("set session_replication_role = replica");
+    await dueno.query("delete from recurso where id = $1", [profesional]);
+    await dueno.query("reset session_replication_role");
+    await dueno.query(reversion);
+    await expect(dueno.query(reversion)).rejects.toThrow(/0420 no está aplicada/);
+    // La función vuelve a ser la de 0168, que es la única definición anterior.
+    const de0168 = await readFile(
+      join(CARPETA_DE_MIGRACIONES, "0168_tipos_de_habitacion_y_habitaciones.sql"),
+      "utf8",
+    );
+    const cuerpo = /CREATE FUNCTION recurso_verificar_tipo\(\)[^$]*\$\$([\s\S]*?)\$\$;/.exec(
+      de0168,
+    )?.[1];
+    const vigente = await dueno.query<{ prosrc: string }>(
+      "select prosrc from pg_proc where proname = 'recurso_verificar_tipo'",
+    );
+    expect(cuerpo).toBeDefined();
+    expect(vigente.rows[0]?.prosrc.trim()).toBe(cuerpo?.trim());
+    // Con migraciones posteriores registradas el ejecutor la rechazaría por retrasada: se reaplica a mano.
+    const aplicadas = await reaplicarMigraciones(propia.base.dueno, CARPETA_DE_MIGRACIONES);
+    expect(aplicadas).toEqual(["0420_recursos_de_agenda.sql"]);
+  });
+});

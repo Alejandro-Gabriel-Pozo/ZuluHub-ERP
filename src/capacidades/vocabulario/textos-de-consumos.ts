@@ -22,20 +22,6 @@ export const TEXTOS_DE_CONSUMOS = {
     usos: [DE_LA_HOJA],
     fuente: APROBADOS,
   },
-  // Venta rápida sin caja: a propósito no carga a habitaciones (la mesa sí); la salida se dice acá (dueño, 25/12/2026).
-  "ventas.habitacion.abri_la_caja": {
-    porDefecto:
-      "Para cobrar, primero abrí la caja. Si es para una habitación, cargalo desde una mesa.",
-    largoMaximo: 120,
-    usos: [
-      {
-        como: "FUNCION",
-        archivo: "apps/web/ui/plantillas/cobrar/textos-de-cobrar.ts",
-        nombre: "textosDeCobrar",
-      },
-    ],
-    fuente: { decision: "DEC-RES-113" },
-  },
   // El estado de un ticket cargado y sin cobrar, en «Tickets del día» y en su ficha (dueño, 25/12/2026). Es solo cómo se muestra.
   "ventas.ticket.estado.cargado_a_la_habitacion": {
     porDefecto: "Cargado a la habitación {habitacion}",
