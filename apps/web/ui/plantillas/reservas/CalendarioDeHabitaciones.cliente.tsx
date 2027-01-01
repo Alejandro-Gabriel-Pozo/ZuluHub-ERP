@@ -143,7 +143,11 @@ export function CalendarioDeHabitaciones({
           <span className={estilos["subtitulo"]}>{fila.subtitulo}</span>
         )}
       </div>
-      <div className={estilos["pista"]} data-con-franja={si(fila.franjas > 0)}>
+      <div
+        className={estilos["pista"]}
+        data-con-franja={si(fila.franjas > 0)}
+        data-sin-reservas={si(fila.barras.length === 0)}
+      >
         {c.dias.map((dia, i) =>
           dia.esFinDeSemana || dia.esHoy ? (
             <span

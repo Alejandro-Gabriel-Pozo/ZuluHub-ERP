@@ -348,6 +348,16 @@ describe("bloqueos con hora o sin fin en la grilla", () => {
     });
   });
 
+  it("sin reservas en la fila, las franjas empiezan arriba: no queda un renglón vacío", async () => {
+    await render(conHoras({ estadias: [] }));
+    const primera = deBloqueo("manana") as HTMLButtonElement;
+    const pista = primera.parentElement as HTMLElement;
+    const barras = [...pista.querySelectorAll("button[data-bloqueo]")];
+    const fondo = Math.max(...barras.map((b) => b.getBoundingClientRect().bottom));
+    expect(primera.getBoundingClientRect().top - pista.getBoundingClientRect().top).toBeLessThan(8);
+    expect(pista.getBoundingClientRect().bottom - fondo).toBeLessThan(8);
+  });
+
   it("cada uno abre SU ventana, con comienzo y fin o «Sin fecha de fin»", async () => {
     await render(conHoras());
     for (const [id, linea] of [

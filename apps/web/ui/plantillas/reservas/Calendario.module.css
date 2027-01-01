@@ -461,6 +461,15 @@
   font-size: var(--tipo-tamano-chico);
 }
 
+/* Sin reservas en la fila no hay renglón que reservarles: las franjas empiezan arriba. */
+.habitacion:has(.pista[data-con-franja="si"][data-sin-reservas="si"]) {
+  height: calc(var(--franjas) * (var(--franja) + 4px) + 4px);
+}
+
+.pista[data-con-franja="si"][data-sin-reservas="si"] .barra[data-bloqueo="si"] {
+  top: calc(4px + var(--f) * (var(--franja) + 4px));
+}
+
 /* La segunda línea no entra: no se ve, pero se sigue leyendo. La hora y «Sin fecha de fin» sí se ven. */
 .pista[data-con-franja="si"] .barra:not([data-marca="si"]) .linea-dos {
   position: absolute;
