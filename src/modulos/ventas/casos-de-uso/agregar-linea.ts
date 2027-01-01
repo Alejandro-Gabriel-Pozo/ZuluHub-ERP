@@ -34,6 +34,7 @@ import {
 } from "./comun";
 import type { DependenciasDeVentas, TxDeVentas } from "./contrato";
 import type { ErrorDeVentas } from "./errores";
+import { autorizarElPrecio, dejarConstanciaDelCambio } from "./importe-cambiado";
 
 type R<S> = Resultado<S, ErrorDeVentas>;
 
@@ -52,6 +53,8 @@ export type EntradaDeAgregarLinea = Readonly<{
    * con hasta 2 decimales. Con precio de catálogo se rechaza (`PRECIO_ABIERTO_NO_PERMITIDO`): el servidor manda.
    */
   precioAbierto?: string | undefined;
+  /** El importe unitario que reemplaza al de catálogo; solo vale al cargar a la habitación (ver `importe-cambiado.ts`). */
+  importeCambiado?: string | undefined;
   confirmaciones?: readonly string[] | undefined;
 }>;
 
@@ -203,7 +206,7 @@ export async function agregarLineaConMarcaEnTx(
         productoId: entrada.productoId,
         cantidad: cantidad.valor,
         elegidas,
-        precioAbierto: entrada.precioAbierto,
+        precioAbierto: entrada.precioAbierto ?? entrada.importeCambiado,
       });
     if (!mismoContenido) return err("LINEA_ID_EN_USO");
     const lineas = await tx.cuentas.lineasDeCuenta(empresaId, cuenta.id);
@@ -235,15 +238,13 @@ export async function agregarLineaConMarcaEnTx(
   const precio = decidirPrecioDeLaLinea({
     precioCotizado: cotizado === null ? null : cotizado.valor,
     precioAbierto: entrada.precioAbierto,
+    importeCambiado: entrada.importeCambiado,
   });
   if (!precio.ok) return precio;
   const precioUnitario = precio.valor.precioUnitario;
   const esAbierto = precio.valor.origen === "ABIERTO";
-  if (esAbierto) {
-    if (ventaOpciones.autorizarPrecioAbierto === undefined) return err("SIN_PERMISO");
-    const permitido = await ventaOpciones.autorizarPrecioAbierto();
-    if (!permitido.ok) return permitido;
-  }
+  const autorizado = await autorizarElPrecio(precio.valor, ventaOpciones);
+  if (!autorizado.ok) return autorizado;
   const cortesia = await exigirPermisoSiEsCortesia(precioUnitario, ventaOpciones);
   if (!cortesia.ok) return cortesia;
   const decision = decidirAgregarLinea({
@@ -346,6 +347,12 @@ export async function agregarLineaConMarcaEnTx(
       origenDelPrecio: esAbierto ? "ABIERTO" : "CATALOGO",
       totalProvisorio: importeAJson(calculado.total).monto,
     },
+  });
+  await dejarConstanciaDelCambio(tx, contexto, persona, precio.valor, ventaOpciones, {
+    lineaId: entrada.lineaId,
+    cuentaId: cuenta.id,
+    productoId: instantanea.productoId,
+    cantidad: cantidadATexto(cantidad.valor),
   });
   return ok({
     posicion,

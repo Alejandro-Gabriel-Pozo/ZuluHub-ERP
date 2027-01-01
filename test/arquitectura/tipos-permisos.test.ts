@@ -364,6 +364,7 @@ describe("tipos cerrados derivados del catálogo", () => {
       | "folios.abrir"
       | "estadias.liquidar"
       | "estadias.cargar_consumo"
+      | "estadias.cambiar_importe_al_cargar"
       | "estadias.habilitar_consumos"
       | "consumos.anular"
       | "reservas.registrar_cobro"

@@ -17,7 +17,11 @@ import { cerrarCuentaEnTx, salidaDelTicketExistente } from "./cerrar-cuenta";
 import type { SalidaDeCerrarCuenta } from "./cerrar-cuenta";
 import { REINTENTOS_AL_COBRAR } from "./cobrar";
 import { cotizarVentaRapida } from "./cotizar-venta-rapida";
-import { MAXIMO_DE_PROMOCIONES_POR_VENTA, esLineaDePromocion } from "./linea-de-promocion";
+import {
+  MAXIMO_DE_PROMOCIONES_POR_VENTA,
+  cambiaElImporte,
+  esLineaDePromocion,
+} from "./linea-de-promocion";
 import {
   exigirAlcance,
   exigirJornadaAbierta,
@@ -117,7 +121,7 @@ async function lasLineasSonLasDelPedido(
       productoId: p.productoId,
       cantidad,
       elegidas: [...(p.varianteId === undefined ? [] : [p.varianteId]), ...p.opcionIds],
-      precioAbierto: p.precioAbierto,
+      precioAbierto: p.precioAbierto ?? p.importeCambiado,
     });
     if (!mismo) return ok(false);
   }
@@ -185,6 +189,10 @@ async function vender(
     "cuentas.agregar_linea",
     "cuentas.cerrar",
     destino.a === "HABITACION" ? "estadias.cargar_consumo" : "cuenta_corriente.cargar_a_cuenta",
+    // Cambiar un importe pide además su permiso (DEC-VEN-196); solo existe al cargar a la habitación.
+    ...(entrada.lineas.some(cambiaElImporte)
+      ? (["estadias.cambiar_importe_al_cargar"] as const)
+      : []),
   ]);
   if (!persona.ok) return persona;
 
@@ -200,6 +208,7 @@ async function vender(
     entrada.lineas.length === 0 ||
     entrada.lineas.length > MAXIMO_DE_LINEAS ||
     new Set(entrada.lineas.map((l) => l.lineaId)).size !== entrada.lineas.length ||
+    (destino.a !== "HABITACION" && entrada.lineas.some(cambiaElImporte)) ||
     entrada.lineas.filter(esLineaDePromocion).length > MAXIMO_DE_PROMOCIONES_POR_VENTA
   ) {
     return err("ENTRADA_INVALIDA");
@@ -247,6 +256,8 @@ async function vender(
     cuentaDeEstadia: dependencias.cuentaDeEstadia,
     autorizarPrecioAbierto: autorizacionDePrecioAbierto(tx, contexto, dependencias.reglas),
     autorizarCortesia: autorizacionDeCortesia(tx, contexto, dependencias.reglas),
+    // El permiso ya se verificó arriba, en esta misma transacción.
+    cambioDeImporte: destino.a === "HABITACION" ? { estadiaId: destino.estadiaId } : undefined,
   };
   const abierta = await abrirCuentaEnTx(
     tx,
@@ -287,6 +298,7 @@ async function vender(
             opcionIds: l.opcionIds,
             cantidad: l.cantidad,
             precioAbierto: l.precioAbierto,
+            importeCambiado: l.importeCambiado,
             confirmaciones: entrada.confirmaciones,
           },
           opciones,

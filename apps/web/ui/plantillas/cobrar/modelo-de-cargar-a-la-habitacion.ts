@@ -1,5 +1,10 @@
 import type { Respuesta } from "../../../../../src/capacidades/experiencia/respuesta";
-import { lineasDelPedido, type LineaDeLaVenta } from "../venta/modelo-de-la-cuenta";
+import {
+  lineasDelPedido,
+  type CotizacionDeLaVenta,
+  type LineaDeLaVenta,
+} from "../venta/modelo-de-la-cuenta";
+import type { ProductoDeLaVenta } from "../venta/modelo-de-venta-rapida";
 import type { IdsDeLaVenta } from "./modelo-de-cobro";
 import type { VentaACuenta } from "./modelo-de-vender-a-cuenta";
 
@@ -18,6 +23,13 @@ export type TextosDeCargarALaHabitacion = Readonly<{
   sinConsumos: string;
 }>;
 
+/** Lo que hace falta para cambiar un importe al cargar (DEC-VEN-196). La página lo pasa SOLO a quien tiene el permiso; el servidor lo vuelve a exigir al escribir. */
+export type CambioDeImporte = Readonly<{
+  /** La cotización del servidor (una lectura): da el precio de lista de cada línea y el total con lo escrito. */
+  cotizar: (pedido: unknown) => Promise<Respuesta<CotizacionDeLaVenta>>;
+  productos: readonly ProductoDeLaVenta[];
+}>;
+
 /** Lo que el cobro necesita para ofrecer la hoja. Sin esto, el cobro no ofrece «Cargar a la habitación». */
 export type CargaALaHabitacionDelCobro = Readonly<{
   habitaciones: readonly HabitacionParaElegir[];
@@ -25,6 +37,8 @@ export type CargaALaHabitacionDelCobro = Readonly<{
   textos: TextosDeCargarALaHabitacion;
   /** La estadía desde cuya reserva se vino; queda elegida si está en la lista y permite cargar (se puede cambiar). */
   elegidaDeEntrada?: string | undefined;
+  /** Solo para quien puede cambiar el importe al cargar; sin esto, la hoja no muestra ningún campo. */
+  cambioDeImporte?: CambioDeImporte | undefined;
 }>;
 
 /**
