@@ -64,7 +64,7 @@
     "largoMaximo": 200,
     "usos": "pendiente",
     "fuente": {
-      "decision": "DEC-CCL-061"
+      "decision": "DEC-CCL-062"
     }
   },
   "error.fiscal_cuenta_sin_habilitar": {
@@ -72,7 +72,7 @@
     "largoMaximo": 200,
     "usos": "pendiente",
     "fuente": {
-      "decision": "DEC-CCL-061"
+      "decision": "DEC-CCL-062"
     }
   },
   "error.fiscal_cuenta_suspendida": {
@@ -80,7 +80,7 @@
     "largoMaximo": 200,
     "usos": "pendiente",
     "fuente": {
-      "decision": "DEC-CCL-061"
+      "decision": "DEC-CCL-062"
     }
   },
   "error.fiscal_cuenta_sin_permiso": {
@@ -88,7 +88,7 @@
     "largoMaximo": 200,
     "usos": "pendiente",
     "fuente": {
-      "decision": "DEC-CCL-061"
+      "decision": "DEC-CCL-062"
     }
   },
   "error.fiscal_consumidor_final_sobre_el_tope": {
