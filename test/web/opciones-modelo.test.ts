@@ -196,7 +196,7 @@ describe("armarElGrupo", () => {
       clase: { valor: "ADICIONAL", opciones: OPCIONES_DE_CLASE, apagado: true },
       obligatorio: { etiqueta: "Obligatorio", valor: false },
       varias: { etiqueta: "Se puede elegir más de una", valor: true },
-      fueraDeLaCarta: { etiqueta: "No figura en la carta", valor: false },
+      fueraDeLaCarta: { etiqueta: "No figura en la carta", valor: false, visible: true },
       apareceEnLaGuia: { etiqueta: "Aparece en la guía", valor: false, apagada: false },
       consumo: {
         texto: "Qué consume",

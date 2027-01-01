@@ -1,5 +1,6 @@
 import { conTitulo, pantallaDeOperacion } from "../../../../../../../../pantallas/operacion";
 import { puedeEditarOpciones } from "../../../../../../../../servidor/modulos";
+import { seVeElModulo } from "../../../../../../../../servidor/permisos-de-la-persona";
 import { cargarLaCopia, cargarLasOpciones } from "../../../../../../../../servidor/opciones";
 import { ErrorDelDetalle } from "../../../../../../../../ui/patrones/ErrorDelDetalle";
 import { HojaDeCopiaDeOpciones } from "../../../../../../../../ui/plantillas/catalogo/HojaDeCopiaDeOpciones.cliente";
@@ -31,7 +32,12 @@ export default async function PaginaDeLasOpcionesDeUnProducto({
     const respuesta = await cargarLasOpciones(contexto, id);
     if (!respuesta.ok) return <ErrorDelDetalle error={respuesta.error} />;
     const puede = await puedeEditarOpciones(contexto);
-    const opciones = armarLasOpciones(respuesta.dato, puede);
+    const opciones = armarLasOpciones(
+      respuesta.dato,
+      puede,
+      {},
+      await seVeElModulo(contexto, "vidriera"),
+    );
     const solapa = <PantallaDeOpciones opciones={opciones} />;
     if (copiar === undefined) return conTitulo(opciones.titulo, solapa);
     const lectura = await cargarLaCopia(

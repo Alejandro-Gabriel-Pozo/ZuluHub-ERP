@@ -146,8 +146,13 @@ const aAsignacion = (f: FilaDeAsignacion): TipoDeLaHabitacion => ({
 const ES_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export function crearRepositorioDeHabitaciones(db: Kysely<ReservasDb>): RepositorioDeHabitaciones {
+  // Solo habitaciones: un profesional o una mesa son `recurso` por franja (0420) y no lo son.
   const base = (empresa: EmpresaId) =>
-    db.selectFrom("recurso").select(COLUMNAS).where("empresa_id", "=", empresa);
+    db
+      .selectFrom("recurso")
+      .select(COLUMNAS)
+      .where("empresa_id", "=", empresa)
+      .where("modelo", "=", "NOCHE");
   const asignaciones = (empresa: EmpresaId) =>
     db
       .selectFrom("categoria_del_recurso")
@@ -165,6 +170,7 @@ export function crearRepositorioDeHabitaciones(db: Kysely<ReservasDb>): Reposito
       .updateTable("recurso")
       .set(cambio)
       .where("empresa_id", "=", empresa)
+      .where("modelo", "=", "NOCHE")
       .where("id", "=", id)
       .where("version", "=", versionEsperada)
       .returning(COLUMNAS)

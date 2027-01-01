@@ -50,13 +50,19 @@ export const GRUPOS_DEL_MENU = [
   // Presupuestos (P3): una sola pantalla, como fila en Ventas.
   { clave: "presupuestos", etiqueta: null },
   { clave: "compras", etiqueta: null },
-  { clave: "carta", etiqueta: "navegacion.grupo.carta" },
+  // Sin el módulo «vidriera» no hay carta: las filas quedan (agrupan en la venta rápida) sin ese encabezado.
+  { clave: "carta", etiqueta: "navegacion.grupo.carta", rotuloSoloCon: "vidriera" },
   { clave: "stock", etiqueta: null },
   { clave: "produccion", etiqueta: null },
   { clave: "empresa", etiqueta: "navegacion.empresa" },
   { clave: "sucursal", etiqueta: "sucursal.etiqueta" },
   { clave: "salir", etiqueta: null },
-] as const satisfies readonly Readonly<{ clave: string; etiqueta: ClaveDeTexto | null }>[];
+] as const satisfies readonly Readonly<{
+  clave: string;
+  etiqueta: ClaveDeTexto | null;
+  /** El encabezado se muestra solo si la empresa tiene ese módulo (activo o en solo lectura); las filas no cambian. */
+  rotuloSoloCon?: ClaveModulo;
+}>[];
 type ClaveDeGrupo = (typeof GRUPOS_DEL_MENU)[number]["clave"];
 
 type BaseDeFila = Readonly<{
@@ -172,7 +178,12 @@ export function armarElMenu<F extends FilaDelMenu>(
           etiqueta: f.etiqueta,
           href: f.tipo === "pantalla" ? f.href : null,
         }));
-      if (items.length > 0) grupos.push({ clave: grupo.clave, etiqueta: grupo.etiqueta, items });
+      const conRotulo =
+        !("rotuloSoloCon" in grupo) ||
+        permisos.modulos.activos.includes(grupo.rotuloSoloCon) ||
+        permisos.modulos.enSoloLectura.includes(grupo.rotuloSoloCon);
+      const etiqueta = conRotulo ? grupo.etiqueta : null;
+      if (items.length > 0) grupos.push({ clave: grupo.clave, etiqueta, items });
     }
     if (grupos.length > 0) areas.push({ ...area, grupos });
   }

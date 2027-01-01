@@ -53,7 +53,7 @@ describe("armarLaFichaDeFamilia", () => {
       marca: null,
       version: 4,
       interruptores: {
-        carta: { etiqueta: "Agrupar en la carta", marcada: true },
+        carta: { etiqueta: "Agrupar en la carta", marcada: true, visible: true },
         pos: { etiqueta: "Agrupar en el POS", marcada: false },
         mayorPrecio: { etiqueta: "Mayor precio primero", marcada: false },
         guardar: "Guardar",
@@ -83,6 +83,7 @@ describe("armarLaFichaDeFamilia", () => {
         { id: "EN_FILA", etiqueta: "En fila" },
       ],
       elegida: null,
+      visible: true,
     });
     expect(
       armarLaFichaDeFamilia({ ...FAMILIA, formaElegida: "TABLA" }, true).interruptores.forma
