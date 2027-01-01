@@ -402,6 +402,7 @@ describe("el guard con las reglas reales decide como con la matriz congelada", (
     venta_sin_emision: { ...CATALOGO_DE_MODULOS.venta_sin_emision, estado: "disponible" },
     reservas: { ...CATALOGO_DE_MODULOS.reservas, estado: "disponible" },
     presupuestos: { ...CATALOGO_DE_MODULOS.presupuestos, estado: "disponible" },
+    abonos: { ...CATALOGO_DE_MODULOS.abonos, estado: "disponible" },
   };
   const roles: readonly (RolDeEmpresa | null)[] = [...ROLES_DE_EMPRESA, null];
 

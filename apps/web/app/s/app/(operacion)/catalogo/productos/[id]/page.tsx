@@ -48,6 +48,7 @@ import { ErrorDelDetalle } from "../../../../../../../ui/patrones/ErrorDelDetall
 import { seGuardo } from "../../../../../../../ui/patrones/guardado";
 import { clasificarProductoAccion } from "../../../../acciones-de-clasificacion";
 import { cambiarLaFormaDeVentaAccion } from "../../../../acciones-de-forma-de-venta";
+import { camposDeProductoPorModulo } from "../../../../../../../servidor/permisos-de-la-persona";
 import { cambiarLaClaseDelProductoAccion } from "../../../../acciones-de-clase-de-producto";
 import { cambiarElEstadoDelProductoAccion } from "../../../../acciones-de-estado-de-producto";
 import { ocultarOMostrarAccion } from "../../../../acciones-de-ocultar";
@@ -94,10 +95,14 @@ export default async function PaginaDeLaFichaDeUnProducto({ params, searchParams
     // «Se produce en tanda» (PRO-A): el elaborado y el vendible ofrecen el tilde solo con la función «Producción» encendida; si no, la ficha queda como estaba.
     const conStockPropio =
       respuesta.dato.admiteStockPropio && (await produccionEncendida(contexto));
-    const ficha = armarLaFicha({
-      ...respuesta.dato,
-      admiteControlDeStock: respuesta.dato.admiteControlDeStock || conStockPropio,
-    });
+    const ficha = armarLaFicha(
+      {
+        ...respuesta.dato,
+        admiteControlDeStock: respuesta.dato.admiteControlDeStock || conStockPropio,
+      },
+      {},
+      await camposDeProductoPorModulo(contexto),
+    );
     const puedeEditar = await puedeEditarProductos(contexto);
     // «Cambiar clase» (vendible <-> reventa): solo en un producto activo que se vende; el permiso apaga el botón y las condiciones las decide el servidor al pedirlo.
     const claseDelProducto = armarLaClaseDelProducto(respuesta.dato.claseAlCambiar, puedeEditar);

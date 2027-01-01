@@ -1,0 +1,9 @@
+{
+  "estado": "en_desarrollo",
+  "obligatorio": false,
+  "requiere": ["clientes", "catalogo"],
+  "usaSiExiste": [],
+  "datosRequeridos": [],
+  "implementadoPor": ["modulos/abonos"],
+  "acciones": {}
+}
