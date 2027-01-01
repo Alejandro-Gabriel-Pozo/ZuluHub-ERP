@@ -139,14 +139,16 @@ describe.skipIf(base === null)(
     };
     const creditoDe = async (clienteId: string, de: EscenarioDeVentas = e): Promise<string> => {
       const h = await hojaDelSaldoAFavor(d, de.gerente, { parteId: clienteId });
-      if (!h.ok) throw new Error("sin hoja " + JSON.stringify(hoja) + registrados.join("|").slice(0, 900));
+      if (!h.ok)
+        throw new Error("sin hoja " + JSON.stringify(hoja) + registrados.join("|").slice(0, 900));
       const c = h.dato.creditos[0];
       if (c === undefined) throw new Error("sin saldo a favor");
       return c.creditoId;
     };
     const hoja = async (clienteId: string) => {
       const h = await hojaDelSaldoAFavor(d, e.gerente, { parteId: clienteId });
-      if (!h.ok) throw new Error("sin hoja " + JSON.stringify(hoja) + registrados.join("|").slice(0, 900));
+      if (!h.ok)
+        throw new Error("sin hoja " + JSON.stringify(hoja) + registrados.join("|").slice(0, 900));
       return h.dato;
     };
 

@@ -56,7 +56,6 @@ import { crearCobroDeReservas } from "../../src/composicion/cobro-de-reservas";
 import { importeATexto, importeDesdeTexto } from "../../src/primitivas/dinero/importe";
 import { crearVerElFolio } from "../../src/composicion/folio-de-la-estadia";
 import { REGLAS_DE_PRUEBA_CON_CUENTA_CORRIENTE } from "./ventas-apoyo";
-import { crearCobranzaACuenta } from "../../src/composicion/cobranza-a-cuenta";
 import { verLosFoliosDeLasEstadias } from "../../src/composicion/folio-de-la-estadia-web";
 import { facturasACuentaPendientesEnTx } from "../../src/composicion/facturas-a-cuenta-de-la-estadia";
 import { emitirFacturaDeSena } from "../../src/composicion/factura-de-sena";
@@ -1524,7 +1523,7 @@ describe.skipIf(base === null)("emitir la factura de una estadía (noches y cons
           senaId: pedido.senaId,
           cargoId: pedido.cargoId,
           importe: pedido.importe,
-          factura: expect.objectContaining({ tipo: "FACTURA_DE_VENTA" }),
+          factura: expect.objectContaining({ tipo: "FACTURA_DE_VENTA" }) as unknown,
           conNotaDeCredito: false,
         }),
       ]);

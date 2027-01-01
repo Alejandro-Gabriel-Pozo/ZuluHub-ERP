@@ -326,7 +326,7 @@ describe("Deshacer una seña aplicada", () => {
   it("la ventana dice cuál y cuánto, avisa que no tiene vuelta y no confirma sin motivo", async () => {
     await conSena();
     await expect.element(page.getByText(NOMBRE_DE_LA_SENA)).toBeVisible();
-    await tocar(boton("Deshacer"));
+    tocar(boton("Deshacer"));
     const ventana = page.getByRole("dialog");
     await expect.element(ventana.getByText(`${NOMBRE_DE_LA_SENA} · $ 500,00`)).toBeVisible();
     await expect
@@ -341,16 +341,16 @@ describe("Deshacer una seña aplicada", () => {
       deshacerSena: () =>
         Promise.resolve({ ok: false, error: errorDeCodigo("RESERVAS_SENA_APLICADA_MOTIVO") }),
     });
-    await tocar(boton("Deshacer"));
+    tocar(boton("Deshacer"));
     const ventana = page.getByRole("dialog");
     const motivo = ventana.getByRole("textbox");
     await userEvent.fill(motivo, "123");
-    await tocar(ventana.getByRole("button", { name: "Deshacer" }));
+    tocar(ventana.getByRole("button", { name: "Deshacer" }));
     await expect
       .element(ventana.getByText("El motivo tiene que decir por qué, con palabras."))
       .toBeVisible();
     await expect.element(motivo).toHaveValue("123");
-    await tocar(ventana.getByRole("button", { name: "Deshacer" }));
+    tocar(ventana.getByRole("button", { name: "Deshacer" }));
     await vi.waitFor(() => expect(deshacerSena).toHaveBeenCalledTimes(2));
     const [primero, segundo] = deshacerSena.mock.calls.map((c) => c[0]);
     expect(primero).toMatchObject({
