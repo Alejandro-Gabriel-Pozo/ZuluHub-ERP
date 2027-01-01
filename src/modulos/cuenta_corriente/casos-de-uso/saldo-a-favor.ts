@@ -154,7 +154,7 @@ export function armarAplicarSaldoAFavor<Tx extends TxDeCobranzaACuenta>(
 }
 
 /** Un importe del pedido: texto decimal exacto en ARS y positivo (ADR-006). Lo mal formado se rechaza, no se redondea. */
-function importePositivo(json: ImporteJson): Resultado<Importe, "IMPORTE_INVALIDO"> {
+export function importePositivo(json: ImporteJson): Resultado<Importe, "IMPORTE_INVALIDO"> {
   let importe: Importe;
   try {
     importe = importeDesdeJson(json);

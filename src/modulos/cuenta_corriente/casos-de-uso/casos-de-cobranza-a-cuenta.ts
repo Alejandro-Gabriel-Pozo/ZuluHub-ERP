@@ -18,6 +18,7 @@ import type {
   DECLARACIONES_DE_CONSULTAS_DE_COBRANZA_A_CUENTA,
   DECLARACIONES_DE_LECTURAS_DE_COBRAR_DEUDA,
 } from "./declaraciones-de-cobranza-a-cuenta";
+import { armarDeshacerSenaAplicada, type TxDeDeshacerSena } from "./deshacer-sena-aplicada";
 import { armarPrevisualizarCobranzaACuenta } from "./previsualizar-cobranza-a-cuenta";
 import { armarAplicarSaldoAFavor } from "./saldo-a-favor";
 import { armarSaldoAFavorDelCliente } from "./saldo-a-favor-del-cliente";
@@ -30,7 +31,7 @@ import {
  * Los casos de uso de la cobranza a cuenta y del saldo a favor (T1b), listos para que la composición los ofrezca. El `satisfies` exige que sean EXACTAMENTE los que declara
  * `DECLARACIONES_DE_COBRANZA_A_CUENTA`: uno nuevo sin declarar, o una declaración sin caso de uso, no compila.
  */
-export function crearCasosDeCobranzaACuenta<Tx extends TxDeCobranzaACuenta>(
+export function crearCasosDeCobranzaACuenta<Tx extends TxDeDeshacerSena>(
   dependencias: DependenciasDeCobranzaACuenta<Tx>,
 ) {
   return {
@@ -39,6 +40,7 @@ export function crearCasosDeCobranzaACuenta<Tx extends TxDeCobranzaACuenta>(
     anularCobranzaACuenta: armarAnularCobranzaACuenta(dependencias),
     aplicarSaldoAFavor: armarAplicarSaldoAFavor(dependencias, "APLICAR"),
     deshacerAplicacionDeSaldoAFavor: armarAplicarSaldoAFavor(dependencias, "DESHACER"),
+    deshacerSenaAplicada: armarDeshacerSenaAplicada(dependencias),
   } satisfies Record<keyof typeof DECLARACIONES_DE_COBRANZA_A_CUENTA, unknown>;
 }
 
