@@ -343,27 +343,29 @@ describe.skipIf(base === null)("emitir la factura de una estadía (noches y cons
     condicionIva?: "MONOTRIBUTO",
     alicuotaDelConsumo?: "10.5",
     nochesALaCuenta = 2,
+    conReserva = false,
   ) {
     const e = await escenarioFacturable(m, condicionIva);
     const habitacionId = await h.habitacion(e.gerente, e.sucursal);
     const estadiaId = randomUUID();
-    valorDe(
-      await h.casos.crearEstadia(e.gerente, {
-        id: estadiaId,
-        habitacionId,
-        entrada: FECHA_DE_NEGOCIO,
-        salida: dia(2),
-        titular: "Ana Pérez",
-        adultos: 2,
-        menores: 0,
-        precio: {
-          id: randomUUID(),
-          productoId: e.producto,
-          total: precioDeLasDosNoches,
-          ...(precioDeLasDosNoches === "0" ? { motivoDeCortesia: "Atención" } : {}),
-        },
-      }),
-    );
+    const alta = {
+      id: estadiaId,
+      habitacionId,
+      entrada: FECHA_DE_NEGOCIO,
+      salida: dia(2),
+      titular: "Ana Pérez",
+      adultos: 2,
+      menores: 0,
+      precio: {
+        id: randomUUID(),
+        productoId: e.producto,
+        total: precioDeLasDosNoches,
+        ...(precioDeLasDosNoches === "0" ? { motivoDeCortesia: "Atención" } : {}),
+      },
+    };
+    const reservaId = conReserva ? randomUUID() : null;
+    if (reservaId === null) valorDe(await h.casos.crearEstadia(e.gerente, alta));
+    else valorDe(await h.casos.crearReserva(e.gerente, { id: reservaId, habitaciones: [alta] }));
     const parte = await m.dueno.query<{ id: string }>(
       `insert into parte (id, empresa_id, idempotencia_alta, naturaleza, nombre, creado_por, documento_tipo, documento_numero)
        values (gen_random_uuid(), $1, gen_random_uuid(), 'HUMANA', 'Huésped', $2, 'DNI', $3) returning id`,
@@ -437,7 +439,7 @@ describe.skipIf(base === null)("emitir la factura de una estadía (noches y cons
       ...e.gerente,
       ahora: new Date(ahoraDeLaCorrida().getTime() + 60_000),
     };
-    return { e, estadiaId, consumo, venta, entrada, alFacturar };
+    return { e, estadiaId, reservaId, consumo, venta, entrada, alFacturar };
   }
 
   const emitir = (contexto: ContextoOperativo, entrada: EntradaDeFacturaDeEstadia) =>
@@ -542,6 +544,28 @@ describe.skipIf(base === null)("emitir la factura de una estadía (noches y cons
         [p.e.empresa],
       )
     )[0]?.["t"];
+
+  it("de la factura se vuelve a la reserva solo quien puede verla y en su empresa; otro comprobante no la tiene", async () => {
+    const p = await preparar("2000", undefined, undefined, 2, true);
+    const emitida = valorDe(await emitir(p.alFacturar, p.entrada()));
+    const comprobanteId = emitida.comprobanteId as string;
+    const ver = (contexto: ContextoOperativo, id = comprobanteId) =>
+      h.consultas.reservaDeUnaFactura(contexto, { comprobanteId: id });
+    expect(valorDe(await ver(p.e.gerente))).toMatchObject({
+      reservaId: p.reservaId,
+      sucursalId: p.e.sucursal,
+    });
+    expect(valorDe(await ver(p.e.gerente, randomUUID()))).toBeNull();
+    const otra = await escenarioFacturable(m);
+    expect(valorDe(await ver(otra.gerente))).toBeNull();
+    const sinVerReservas = await personaConRolPropio(m.dueno, {
+      empresa: p.e.empresa,
+      sucursal: p.e.sucursal,
+      acciones: ["comprobantes.ver"],
+      ahora: p.alFacturar.ahora,
+    });
+    expect(await ver(sinVerReservas)).toEqual({ ok: false, error: "SIN_PERMISO" });
+  });
 
   it("la seña aparece en la lista de ingresos de Caja marcada como de reserva: desde ahí no se anula ni se devuelve", async () => {
     const p = await preparar();

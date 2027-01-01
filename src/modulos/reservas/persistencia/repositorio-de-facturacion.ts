@@ -29,6 +29,11 @@ export interface RepositorioDeFacturacionDeEstadia {
     empresa: EmpresaId,
     id: string,
   ): Promise<Readonly<{ estadiaId: string; comprobanteId: string | null; huella: string }> | null>;
+  /** La reserva de la estadía que se facturó con ese comprobante; `null` si no es la factura de una estadía. */
+  reservaDeLaFactura(
+    empresa: EmpresaId,
+    comprobanteId: string,
+  ): Promise<Readonly<{ reservaId: string; sucursalId: string }> | null>;
   /** Los cargos de esa cuenta que están en una facturación que sigue valiendo. */
   cargosConFactura(empresa: EmpresaId, cuentaId: string): Promise<ReadonlySet<string>>;
   /** Los comprobantes de las facturaciones de la estadía que siguen valiendo. */
@@ -53,6 +58,20 @@ export function crearRepositorioDeFacturacion(
       return f === undefined
         ? null
         : { estadiaId: f.estadia_id, comprobanteId: f.comprobante_id, huella: f.huella };
+    },
+    async reservaDeLaFactura(empresa, comprobanteId) {
+      const f = await db
+        .selectFrom("facturacion_de_estadia as f")
+        .innerJoin("estadia as e", (j) =>
+          j.onRef("e.id", "=", "f.estadia_id").onRef("e.empresa_id", "=", "f.empresa_id"),
+        )
+        .select(["e.reserva_id as reserva_id", "e.sucursal_id as sucursal_id"])
+        .where("f.empresa_id", "=", empresa)
+        .where("f.comprobante_id", "=", comprobanteId)
+        .executeTakeFirst();
+      return f === undefined || f.reserva_id === null
+        ? null
+        : { reservaId: f.reserva_id, sucursalId: f.sucursal_id };
     },
     async cargosConFactura(empresa, cuentaId) {
       const filas = await db
