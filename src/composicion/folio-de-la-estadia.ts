@@ -38,7 +38,7 @@ export type LineaDelFolio =
 export type FolioDeLaEstadia = Readonly<{
   cerrado: boolean;
   lineas: readonly LineaDelFolio[];
-  /** Solo en una cancelada cerrada que no tuvo cargos, cobros ni factura: no hay nada que dar por saldado. */
+  /** Solo en una cancelada o no presentada, cerrada, que no tuvo cargos, cobros ni factura: no hay nada que dar por saldado. */
   nuncaTuvoPlata?: true;
 }>;
 
@@ -53,14 +53,14 @@ export type DependenciasDelFolio = Readonly<{
   faltaCobrarDirecto?: FaltaCobrarDirecto;
 }>;
 
-async function canceladaSinPlata(
+async function nuncaHuboPlata(
   tx: TxDeApp,
   contexto: ContextoOperativo,
   estadiaId: string,
 ): Promise<boolean> {
   const { empresaId } = contexto;
   const estadia = await tx.estadias.porId(empresaId, estadiaId);
-  if (estadia?.estado !== "CANCELADA") return false;
+  if (estadia?.estado !== "CANCELADA" && estadia?.estado !== "NO_SHOW") return false;
   const cuenta = await tx.cuentasDeEstadia.principalDe(empresaId, estadiaId);
   if (cuenta !== null && (await tx.cuentasDeEstadia.cargos(empresaId, cuenta.id)).length > 0) {
     return false;
@@ -135,7 +135,7 @@ export function crearVerElFolio(d: DependenciasDelFolio) {
             lineas.push(await lineaDe(tx, contexto, motivo, veComprobantes));
           }
           const sinPlata =
-            estado.cerrado && (await canceladaSinPlata(tx, contexto, entrada.estadiaId));
+            estado.cerrado && (await nuncaHuboPlata(tx, contexto, entrada.estadiaId));
           return ok({
             cerrado: estado.cerrado,
             lineas,
