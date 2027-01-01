@@ -7,7 +7,7 @@ import {
   letraDeComprobante,
   type ClaseDeComprobante,
 } from "./comprobante-emitido";
-import { CONDICIONES_DE_IVA_DEL_RECEPTOR } from "./condicion-iva-receptor";
+import { CONDICIONES_DE_IVA as CONDICIONES_DE_IVA_DEL_RECEPTOR } from "../../../primitivas/identificacion-fiscal/condicion-iva";
 import { CONDICIONES_DE_IVA } from "./emisor";
 import { letraParaFactura, tipoDeComprobante } from "./letra-de-comprobante";
 

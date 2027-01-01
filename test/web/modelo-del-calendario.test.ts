@@ -155,7 +155,16 @@ const DATOS: DatosDelCalendario = {
     }),
   ],
   bloqueos: [
-    { id: "b1", habitacionId: "h101", desde: "2026-12-08", hasta: "2026-12-10", motivo: "Pintura" },
+    {
+      id: "b1",
+      habitacionId: "h101",
+      desde: "2026-12-08",
+      hasta: "2026-12-10",
+      horaDesde: null,
+      horaHasta: null,
+      sinFin: false,
+      motivo: "Pintura",
+    },
   ],
 };
 const OFERTAS = { crearBloqueo: true, crearReserva: true };
@@ -487,6 +496,148 @@ describe("el calendario armado", () => {
     });
     expect(c.tipos[0]?.nombre).toBe("Suite con vista");
     expect(c.tipos[0]?.filas[0]?.subtitulo).toBe("Cuna");
+  });
+});
+
+describe("bloqueos con hora o sin fin", () => {
+  type B = NonNullable<DatosDelCalendario["bloqueos"]>[number];
+  const bloqueo = (b: Partial<B> = {}): B => ({
+    id: "b",
+    habitacionId: "h102",
+    desde: "2026-12-09",
+    hasta: "2026-12-09",
+    horaDesde: "10:00",
+    horaHasta: "16:00",
+    sinFin: false,
+    motivo: "Limpieza",
+    ...b,
+  });
+  const noches = { horaDesde: null, horaHasta: null };
+  const fila = (bloqueos: B[], habitacion = "h102", vista: Partial<DatosDelCalendario> = {}) => {
+    const f = filaDe(armar({ estadias: [], bloqueos, ...vista }), habitacion);
+    if (f === undefined) throw new Error("sin fila");
+    return f;
+  };
+
+  it("el del mismo día ocupa la celda de ese día y dice sus dos horas", () => {
+    expect(fila([bloqueo()]).bloqueos[0]).toMatchObject({
+      inicio: 2,
+      largo: 1,
+      delDia: true,
+      mini: false,
+      primeraLinea: "10:00 –",
+      segundaLinea: "16:00",
+      cuando: "09/12/2026 10:00 – 09/12/2026 16:00",
+      descripcion: "Bloqueo, 102, 09/12/2026 10:00 – 09/12/2026 16:00",
+      motivo: "Limpieza",
+    });
+  });
+
+  it("en el primer y el último día visible se dibuja; fuera de la vista, no", () => {
+    const en = (dia: string) => fila([bloqueo({ desde: dia, hasta: dia })]).bloqueos;
+    expect(en("2026-12-07")[0]).toMatchObject({ inicio: 0, largo: 1 });
+    expect(en("2026-12-13")[0]).toMatchObject({ inicio: 6, largo: 1 });
+    expect(en("2026-12-06")).toEqual([]);
+    expect(en("2026-12-14")).toEqual([]);
+  });
+
+  it("con noches dice «hasta {hora}» solo si el final se ve", () => {
+    const uno = (desde: string, hasta: string) => fila([bloqueo({ desde, hasta })]).bloqueos[0];
+    expect(uno("2026-12-08", "2026-12-10")).toMatchObject({
+      primeraLinea: "Bloqueo",
+      segundaLinea: "hasta 16:00",
+      conMarca: true,
+      delDia: false,
+      cuando: "08/12/2026 10:00 – 10/12/2026 16:00",
+      descripcion: "102, 08/12/2026 10:00 – 10/12/2026 16:00",
+    });
+    // Cortado a la izquierda: el final se ve. Cortado a la derecha: no se anuncia una hora en el borde.
+    expect(uno("2026-12-05", "2026-12-09")?.segundaLinea).toBe("hasta 16:00");
+    expect(uno("2026-12-12", "2026-12-16")).toMatchObject({
+      segundaLinea: "Limpieza",
+      conMarca: false,
+    });
+    expect(uno("2026-12-13", "2026-12-14")).toMatchObject({ segundaLinea: "Limpieza" });
+    // De una noche queda el ícono; la hora se lee igual.
+    expect(uno("2026-12-08", "2026-12-09")).toMatchObject({
+      mini: true,
+      segundaLinea: "hasta 16:00",
+    });
+  });
+
+  it("sin fin llega al borde y dice «Sin fecha de fin», sin noches; también si empezó antes de la vista", () => {
+    const sinFin = { hasta: "9999-12-31", sinFin: true, horaHasta: null };
+    expect(fila([bloqueo(sinFin)]).bloqueos[0]).toMatchObject({
+      inicio: 2.5,
+      cortadaALaDerecha: true,
+      segundaLinea: "Sin fecha de fin",
+      cuando: "09/12/2026 10:00 · Sin fecha de fin",
+    });
+    expect(
+      fila([bloqueo({ ...sinFin, desde: "2026-11-01", horaDesde: null })]).bloqueos[0],
+    ).toMatchObject({
+      inicio: 0,
+      largo: 7,
+      cortadaALaIzquierda: true,
+      cuando: "01/11/2026 · Sin fecha de fin",
+    });
+  });
+
+  it("uno por noches sigue igual: motivo, sin línea de horas y sin franjas", () => {
+    const f = fila([bloqueo({ ...noches, hasta: "2026-12-11" })]);
+    expect(f.bloqueos[0]).toMatchObject({
+      primeraLinea: "Bloqueo",
+      segundaLinea: "Limpieza",
+      cuando: null,
+      conMarca: false,
+      descripcion: "102",
+    });
+    expect(f.franjas).toBe(0);
+  });
+
+  it("dos el mismo día van en dos franjas, por hora de comienzo, sin ocultar ninguno", () => {
+    const f = fila([
+      bloqueo({ id: "tarde", horaDesde: "14:00", horaHasta: "16:00" }),
+      bloqueo({ id: "manana", horaDesde: "08:00", horaHasta: "10:00" }),
+    ]);
+    expect(f.bloqueos.map((b) => [b.id, b.franja])).toEqual([
+      ["manana", 0],
+      ["tarde", 1],
+    ]);
+    expect(f.franjas).toBe(2);
+  });
+
+  it("el día en que termina uno por noches, o llega o sale una reserva, van aparte", () => {
+    const conNoches = fila([
+      bloqueo({ id: "noches", ...noches, desde: "2026-12-07", hasta: "2026-12-09" }),
+      bloqueo({ id: "hora" }),
+    ]);
+    expect(conNoches.bloqueos.map((b) => b.franja)).toEqual([0, 1]);
+    expect(conNoches.franjas).toBe(2);
+    // La «e1» está en la 101 del 10 al 13.
+    for (const dia of ["2026-12-10", "2026-12-13"]) {
+      const f = filaDe(
+        armar({ bloqueos: [bloqueo({ habitacionId: "h101", desde: dia, hasta: dia })] }),
+        "h101",
+      );
+      expect(f?.franjas).toBe(1);
+    }
+    // Sin superposición, la fila no cambia.
+    expect(fila([bloqueo()]).franjas).toBe(0);
+  });
+
+  it("dos que no se pisan comparten la franja cuando hay una reserva debajo", () => {
+    const f = filaDe(
+      armar({
+        bloqueos: [
+          bloqueo({ id: "a", habitacionId: "h101", desde: "2026-12-08", hasta: "2026-12-08" }),
+          bloqueo({ id: "b", habitacionId: "h101", desde: "2026-12-11", hasta: "2026-12-11" }),
+        ],
+      }),
+      "h101",
+    );
+    expect(f?.bloqueos.map((b) => b.franja)).toEqual([0, 0]);
+    expect(f?.franjas).toBe(1);
   });
 });
 

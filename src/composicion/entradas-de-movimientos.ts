@@ -6,7 +6,7 @@ import {
   leer,
   texto,
   type ErrorDeEntrada,
-} from "./entradas-de-facturacion";
+} from "./entradas-de-facturacion-lectura";
 
 /**
  * La frontera de los movimientos de stock a mano (Entrada, Salida, Transferir, Ajustar, Anular): de lo que manda el navegador a lo que recibe la composición. Solo la FORMA: la cantidad, el costo, el motivo

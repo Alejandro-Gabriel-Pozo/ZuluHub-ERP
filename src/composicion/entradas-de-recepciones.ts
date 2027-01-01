@@ -12,7 +12,7 @@ import {
   leer,
   texto,
   type ErrorDeEntrada,
-} from "./entradas-de-facturacion";
+} from "./entradas-de-facturacion-lectura";
 
 /**
  * La frontera de las pantallas de «Recepciones» (Compras 4, recepción separada): de lo que trae el navegador a lo que reciben los casos de uso y las consultas. Lista de permitidos en todas: solo se

@@ -4,7 +4,7 @@ import type { ContextoOperativo } from "../contexto/contexto";
 import { leerImporteEnCentavos } from "../modulos/compras/publico";
 import { err, ok } from "../primitivas/resultado/resultado";
 import type { DependenciasDeRespuesta } from "./a-respuesta";
-import { leer, texto } from "./entradas-de-facturacion";
+import { leer, texto } from "./entradas-de-facturacion-lectura";
 import { accionDeCompras } from "./errores-de-compras";
 import type { Web } from "./web";
 

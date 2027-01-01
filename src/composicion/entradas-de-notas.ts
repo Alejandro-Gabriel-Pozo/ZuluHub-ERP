@@ -8,7 +8,7 @@ import {
   leer,
   texto,
   type ErrorDeEntrada,
-} from "./entradas-de-facturacion";
+} from "./entradas-de-facturacion-lectura";
 import { formaDeConfirmado, formaDeIvaImpreso, motivoDeLaDiferencia } from "./entradas-de-comprar";
 import { entradaDeListarRecepciones } from "./entradas-de-recepciones";
 

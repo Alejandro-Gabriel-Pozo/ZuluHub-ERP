@@ -47,8 +47,17 @@ export type PropsDePantallaDeParaRevisar = Readonly<{
 }>;
 
 /** Lo que hace falta para ir a mirar: el ticket, el comprobante o el nombre (la caja, el producto) y, si hay, el importe. */
-const detalleDe = (f: PaginaParaDibujar["filas"][number], rotuloDelTicket: string): string =>
-  [cualEs(f, rotuloDelTicket), f.importe === null ? null : formatearImporte(f.importe.monto)]
+const detalleDe = (
+  f: PaginaParaDibujar["filas"][number],
+  rotuloDelTicket: string,
+  motivos: Readonly<Record<string, string>>,
+): string =>
+  [
+    cualEs(f, rotuloDelTicket),
+    f.importe === null ? null : formatearImporte(f.importe.monto),
+    // De una factura sin cargar, qué la traba: dice qué hay que arreglar.
+    f.tipo === "FACTURA_SIN_CARGAR" ? (motivos[f.detalle ?? ""] ?? null) : null,
+  ]
     .filter((parte) => parte !== null && parte !== "")
     .join(" · ");
 
@@ -141,7 +150,7 @@ export function PantallaDeParaRevisar({
                 <tr {...ROL.fila} key={f.id}>
                   <td {...ROL.celda}>{fechaYHoraParaMostrar(f.cuando)}</td>
                   <td {...ROL.celda}>{textos.tipos[f.tipo]}</td>
-                  <td {...ROL.celda}>{detalleDe(f, textos.ticket)}</td>
+                  <td {...ROL.celda}>{detalleDe(f, textos.ticket, textos.motivosDeLaCarga)}</td>
                   <td {...ROL.celda} className={estilos["persona"]}>
                     {f.persona === null ? null : rotulo(textos.persona)}
                     {f.persona}

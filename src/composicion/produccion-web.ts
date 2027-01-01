@@ -20,7 +20,7 @@ import {
   leerLaEntradaDeLaListaDeOrdenes,
   type EntradaDeLaListaDeOrdenes,
 } from "./entradas-de-produccion";
-import type { ErrorDeEntrada } from "./entradas-de-facturacion";
+import type { ErrorDeEntrada } from "./entradas-de-facturacion-lectura";
 import { traducirErrorDeProduccion } from "./errores-de-produccion";
 
 /**

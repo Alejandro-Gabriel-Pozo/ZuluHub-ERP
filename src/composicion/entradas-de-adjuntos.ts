@@ -1,6 +1,6 @@
 import { z } from "zod";
 import type { Resultado } from "../primitivas/resultado/resultado";
-import { identificador, leer, type ErrorDeEntrada } from "./entradas-de-facturacion";
+import { identificador, leer, type ErrorDeEntrada } from "./entradas-de-facturacion-lectura";
 
 /**
  * La frontera de los adjuntos de una factura. Descargar: solo el id del adjunto (un UUID). El objetivo (de qué factura o pago es), la empresa y la persona NO se leen del pedido: el servidor saca el objetivo del adjunto mismo y

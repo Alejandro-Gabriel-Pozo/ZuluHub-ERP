@@ -5,7 +5,7 @@ import {
   formaDeFactura,
   type FacturaWebDeRegistrarCompra,
 } from "./entradas-de-comprar";
-import { identificador, leer, texto, type ErrorDeEntrada } from "./entradas-de-facturacion";
+import { identificador, leer, texto, type ErrorDeEntrada } from "./entradas-de-facturacion-lectura";
 import {
   aFacturaSeparadaWeb,
   formaDeLaFacturaSeparada,

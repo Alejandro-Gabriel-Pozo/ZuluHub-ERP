@@ -740,6 +740,19 @@
       "decision": "DEC-CAJ-187"
     }
   },
+  "roles.accion.cuenta_corriente.deshacer_sena_aplicada": {
+    "porDefecto": "Deshacer una seña aplicada",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CCL-070"
+    }
+  },
   "roles.accion.usuarios.invitar": {
     "porDefecto": "Invitar usuarios",
     "usos": [
@@ -4558,6 +4571,103 @@
     ],
     "fuente": {
       "decision": "DEC-AUD-016"
+    }
+  },
+  "para_revisar.tipo.factura_sin_cargar": {
+    "porDefecto": "Factura a cuenta sin cargar",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/para-revisar/textos-de-para-revisar.ts",
+        "nombre": "textosDeParaRevisar"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CCL-064"
+    }
+  },
+  "para_revisar.motivo.sin_cuenta": {
+    "porDefecto": "Cliente sin cuenta: habilitarle la cuenta corriente",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/para-revisar/textos-de-para-revisar.ts",
+        "nombre": "textosDeParaRevisar"
+      }
+    ],
+    "largoMaximo": 160,
+    "fuente": {
+      "decision": "DEC-CCL-064"
+    }
+  },
+  "para_revisar.motivo.suspendida": {
+    "porDefecto": "Cuenta suspendida: reactivarla",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/para-revisar/textos-de-para-revisar.ts",
+        "nombre": "textosDeParaRevisar"
+      }
+    ],
+    "largoMaximo": 160,
+    "fuente": {
+      "decision": "DEC-CCL-064"
+    }
+  },
+  "para_revisar.motivo.sin_permiso": {
+    "porDefecto": "A quien la emitió le falta el permiso «Cargar una venta a la cuenta corriente de un cliente»: dárselo",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/para-revisar/textos-de-para-revisar.ts",
+        "nombre": "textosDeParaRevisar"
+      }
+    ],
+    "largoMaximo": 160,
+    "fuente": {
+      "decision": "DEC-CCL-064"
+    }
+  },
+  "para_revisar.motivo.sin_acceso": {
+    "porDefecto": "Quien la emitió ya no tiene acceso: devolvérselo, o anularla con nota de crédito y emitirla de nuevo",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/para-revisar/textos-de-para-revisar.ts",
+        "nombre": "textosDeParaRevisar"
+      }
+    ],
+    "largoMaximo": 160,
+    "fuente": {
+      "decision": "DEC-CCL-064"
+    }
+  },
+  "para_revisar.motivo.sin_sucursal": {
+    "porDefecto": "Quien la emitió ya no tiene esta sucursal: devolvérsela, o anularla con nota de crédito y emitirla de nuevo",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/para-revisar/textos-de-para-revisar.ts",
+        "nombre": "textosDeParaRevisar"
+      }
+    ],
+    "largoMaximo": 160,
+    "fuente": {
+      "decision": "DEC-CCL-064"
+    }
+  },
+  "para_revisar.motivo.datos_invalidos": {
+    "porDefecto": "Sus datos no permiten cargarla: anularla con nota de crédito y emitirla de nuevo",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/para-revisar/textos-de-para-revisar.ts",
+        "nombre": "textosDeParaRevisar"
+      }
+    ],
+    "largoMaximo": 160,
+    "fuente": {
+      "decision": "DEC-CCL-064"
     }
   },
   "para_revisar.vacio": {

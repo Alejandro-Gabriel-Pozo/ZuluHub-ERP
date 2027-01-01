@@ -16,7 +16,7 @@ import {
   leer,
   texto,
   type ErrorDeEntrada,
-} from "./entradas-de-facturacion";
+} from "./entradas-de-facturacion-lectura";
 
 /**
  * La frontera de las pantallas de configuración de «Comprobantes de venta cargados» (CVC-3a): de lo que manda el navegador a lo que reciben los casos de uso de los puntos de venta externos y de los conceptos.

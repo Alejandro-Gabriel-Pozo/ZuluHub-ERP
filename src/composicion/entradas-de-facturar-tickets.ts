@@ -1,13 +1,12 @@
 import { z } from "zod";
 import { err, ok, type Resultado } from "../primitivas/resultado/resultado";
+import { condicionDeVenta, receptorDeEntrada } from "./entradas-de-facturacion";
 import {
-  condicionDeVenta,
   entero,
   identificador,
   leer,
-  receptorDeEntrada,
   type ErrorDeEntrada,
-} from "./entradas-de-facturacion";
+} from "./entradas-de-facturacion-lectura";
 
 /**
  * La frontera de las acciones de facturar un ticket (E1 §3.6): de lo que manda el navegador a la entrada de los casos de uso y consultas de

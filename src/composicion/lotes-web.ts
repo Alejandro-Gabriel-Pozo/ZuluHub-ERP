@@ -8,7 +8,7 @@ import {
 } from "../modulos/stock/publico";
 import { err, ok, type Resultado } from "../primitivas/resultado/resultado";
 import type { DependenciasDeRespuesta } from "./a-respuesta";
-import { identificador, leer, type ErrorDeEntrada } from "./entradas-de-facturacion";
+import { identificador, leer, type ErrorDeEntrada } from "./entradas-de-facturacion-lectura";
 import { accionDeStock } from "./errores-de-stock";
 import type { Web } from "./web";
 

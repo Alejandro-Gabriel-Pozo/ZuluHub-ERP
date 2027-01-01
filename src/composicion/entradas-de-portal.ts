@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { VARIANTES_DE_PORTAL, type EntradaDePortal } from "../modulos/portal/publico";
 import { err, ok, type Resultado } from "../primitivas/resultado/resultado";
-import { decimal, entero, identificador, leer, texto } from "./entradas-de-facturacion";
+import { decimal, entero, identificador, leer, texto } from "./entradas-de-facturacion-lectura";
 
 /**
  * La entrada de guardar el portal de la vidriera: de lo que manda el formulario a lo que acepta `guardarPortalDeLaVidriera`. Pura: sin base ni servidor.

@@ -9,7 +9,7 @@ import type {
 import type { personaId } from "../primitivas/identificadores/marca";
 import { err, ok, type Resultado } from "../primitivas/resultado/resultado";
 import type { DependenciasDeRespuesta } from "./a-respuesta";
-import { identificador, leer, texto, type ErrorDeEntrada } from "./entradas-de-facturacion";
+import { identificador, leer, texto, type ErrorDeEntrada } from "./entradas-de-facturacion-lectura";
 import { accionDeStock } from "./errores-de-stock";
 import type { Web } from "./web";
 

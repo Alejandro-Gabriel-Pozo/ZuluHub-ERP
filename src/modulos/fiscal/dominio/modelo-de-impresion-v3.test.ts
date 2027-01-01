@@ -15,7 +15,7 @@ import {
 } from "../../../../test/utilidades/facturacion";
 import { EMPRESA } from "../../../../test/utilidades/fiscal";
 import { armarNotaAsociada } from "./nota-asociada";
-import { CONDICIONES_DE_IVA_DEL_RECEPTOR } from "./condicion-iva-receptor";
+import { CONDICIONES_DE_IVA as CONDICIONES_DE_IVA_DEL_RECEPTOR } from "../../../primitivas/identificacion-fiscal/condicion-iva";
 import type { CondicionIvaReceptor } from "./condicion-iva-receptor";
 import {
   LEYENDAS_DE_CONDICION,

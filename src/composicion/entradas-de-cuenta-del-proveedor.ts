@@ -2,7 +2,7 @@ import { confirmacionDeEfectivoNegativo } from "./errores-de-caja";
 import { z } from "zod";
 import { MEDIOS_DE_PAGO, TIPOS_DE_RETENCION } from "../modulos/compras/publico";
 import type { Resultado } from "../primitivas/resultado/resultado";
-import { identificador, leer, texto, type ErrorDeEntrada } from "./entradas-de-facturacion";
+import { identificador, leer, texto, type ErrorDeEntrada } from "./entradas-de-facturacion-lectura";
 
 /**
  * La frontera de la cuenta del proveedor (Compras CP-2c-1): de lo que manda el navegador a lo que reciben `declararPagoACuenta`, `registrarAnticipoAProveedor`, `anularPagoACuenta` y `anularRetencionDePago`. Lista de permitidos: solo

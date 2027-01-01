@@ -472,6 +472,47 @@ describe.skipIf(base === null)("calendario de la web", () => {
     expect(c.bloqueos).toEqual([]);
   });
 
+  it("CON HORA Y SIN FIN: viajan sus horas y su marca; uno de horas sin noches se entrega; levantado, sin horas ni «sin fin»", async () => {
+    const { mundo, h1, h2, h3, h4 } = await hotel();
+    const mesQueViene = `${mas(`${hoyDeNegocio().slice(0, 7)}-01`, 31).slice(0, 7)}-01`;
+    const noche = (n: number) => mas(mesQueViene, n);
+    const bloquear = async (habitacionId: string, pedido: Record<string, unknown>) =>
+      dato(
+        await bloquearLaHabitacion(d, mundo.ctx(), mundo.sucursal, {
+          claveDeCreacion: randomUUID(),
+          habitacionId,
+          desde: noche(1),
+          motivo: "Limpieza",
+          ...pedido,
+        }),
+      ).bloqueoId;
+    const horas = { horaDesde: "10:00", horaHasta: "16:00" };
+    const delDia = await bloquear(h1, { hasta: noche(1), ...horas });
+    const abierto = await bloquear(h2, { sinFin: true });
+    const levantadoDelDia = await bloquear(h3, { hasta: noche(1), ...horas });
+    const abiertoLevantado = await bloquear(h4, { sinFin: true });
+    for (const bloqueoId of [levantadoDelDia, abiertoLevantado]) {
+      dato(await levantarElBloqueo(d, mundo.ctx(), mundo.sucursal, { bloqueoId }));
+    }
+
+    const c = dato(await ver(mundo, { vista: "mes", desde: mesQueViene }));
+    // Los levantados antes de empezar no bloquean nada: no se entregan.
+    expect(c.bloqueos?.map((b) => b.id).sort()).toEqual([delDia, abierto].sort());
+    expect(c.bloqueos?.find((b) => b.id === delDia)).toMatchObject({
+      desde: noche(1),
+      hasta: noche(1),
+      horaDesde: "10:00",
+      horaHasta: "16:00",
+      sinFin: false,
+    });
+    expect(c.bloqueos?.find((b) => b.id === abierto)).toMatchObject({
+      desde: noche(1),
+      horaDesde: null,
+      horaHasta: null,
+      sinFin: true,
+    });
+  });
+
   it("AISLAMIENTO: nada de otra empresa ni de otra sucursal; la sucursal la fija el servidor", async () => {
     const t = await tipo(a, a.sucursal, "Propio");
     const h = await habitacionDe(a, a.sucursal, t, "H");
