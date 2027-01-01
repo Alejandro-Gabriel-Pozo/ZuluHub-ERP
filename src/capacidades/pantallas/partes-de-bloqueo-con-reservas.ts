@@ -35,8 +35,9 @@ export const TEXTOS_DE_LA_FICHA_DE_BLOQUEO_CON_RESERVAS = {
     ],
     fuente: {
       decidio:
-        "el dueño, 31/12/2026, que una habitación bloqueada por horas o sin fin no se pueda ocupar (DEC-RES-175); la redacción es SUPUESTO",
-      donde: "arquitectura/decisiones/registro/DEC-RES-175.json del repositorio de código",
+        "por delegación del dueño (fila 173 de decisiones-del-dueno-2026-11.md), 31/12/2026: el aviso de la habitación bloqueada a esa hora (DEC-RES-175); la redacción es SUPUESTO (DEC-RES-176)",
+      donde:
+        "Pedernal-docs 11-especificaciones/decisiones-del-dueno-2026-11.md (fila 173) y arquitectura/decisiones/registro/DEC-RES-176.json del repositorio de código",
     },
   },
 } as const;

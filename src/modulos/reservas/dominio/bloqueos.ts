@@ -49,7 +49,7 @@ export function nochesDelBloqueo(
 }
 
 /** El «hasta» que se guarda para un bloqueo sin fecha de fin: el tope del módulo. */
-export const HASTA_SIN_FIN = ULTIMA_FECHA as FechaCivil;
+export const HASTA_SIN_FIN = ULTIMA_FECHA;
 
 /** Cuándo bloquea: las dos fechas, las horas si las tiene (de Argentina) y si no tiene fin. */
 export type HorarioDelBloqueo = Readonly<{

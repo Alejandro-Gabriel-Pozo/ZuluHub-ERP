@@ -704,7 +704,7 @@
     "largoMaximo": 120,
     "usos": ["DE_FICHA"],
     "fuente": {
-      "decision": "DEC-RES-175"
+      "decision": "DEC-RES-176"
     }
   },
   "reservas.reserva.aviso_de_bloqueo": {
