@@ -116,5 +116,37 @@ export function crearConsultasDeLaReserva(dependencias: DependenciasDeReservas) 
         },
       );
     },
+    /** De la factura de una estadía a su reserva (guard `estadias.ver`; la sucursal en el alcance): `null` si el comprobante no es de una estadía o no se la puede ver. */
+    reservaDeUnaFactura: async (
+      contexto: ContextoOperativo,
+      entrada: Readonly<{ comprobanteId: string }>,
+    ): Promise<R<Readonly<{ reservaId: string; sucursalId: string }> | null>> => {
+      if (typeof entrada.comprobanteId !== "string" || !ES_UUID.test(entrada.comprobanteId)) {
+        return err("IDENTIFICADOR_INVALIDO");
+      }
+      return dependencias.transacciones.ejecutar(
+        { contexto, ...LECTURA },
+        async (tx): Promise<R<Readonly<{ reservaId: string; sucursalId: string }> | null>> => {
+          const permiso = await exigirAccion(
+            dependencias.reglas,
+            D.reservaDeUnaFactura.accion,
+            () => tx.autorizacion.delActor(contexto),
+          );
+          if (!permiso.ok) return permiso;
+          const opera = comprobarQueOpera(
+            contexto.empresaId,
+            await cargarEstadosDeLaEmpresa(tx, contexto.empresaId),
+          );
+          if (!opera.ok) return opera;
+          const suya = await tx.facturacionDeEstadia.reservaDeLaFactura(
+            contexto.empresaId,
+            entrada.comprobanteId,
+          );
+          if (suya === null) return ok(null);
+          const alcance = await tx.autorizacion.sucursalesDelActor(contexto);
+          return exigirSucursal(alcance, aSucursalId(suya.sucursalId)).ok ? ok(suya) : ok(null);
+        },
+      );
+    },
   };
 }

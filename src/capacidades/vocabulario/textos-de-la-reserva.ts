@@ -40,6 +40,11 @@ export const TEXTOS_DE_LA_RESERVA = {
     ),
     largoMaximo: 120,
   },
+  "reservas.reserva.sin_tarifa": {
+    porDefecto: "No hay una tarifa que sirva para estas noches.",
+    usos: ["DE_FICHA"],
+    fuente: { decision: "DEC-RES-171" },
+  },
   "reservas.reserva.tambien_a_mano": delDueño("También podés escribir el precio a mano."),
   "reservas.reserva.total_sin_precio": delDueño("Total de las noches sin precio"),
   "reservas.reserva.cero_es_cortesia": delDueño(

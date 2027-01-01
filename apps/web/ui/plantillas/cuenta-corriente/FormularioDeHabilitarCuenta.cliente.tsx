@@ -43,6 +43,8 @@ export type PropsDeFormularioDeHabilitarCuenta = Readonly<{
   /** Adónde vuelve «Cancelar»: el listado. Es un enlace: cancelar no manda nada. */
   hrefDeCancelar: string;
   puedeGuardar: boolean;
+  /** El cliente con el que se llegó; si no está entre los ofrecidos, no se elige ninguno. */
+  clienteInicial?: string | undefined;
 }>;
 
 /**
@@ -57,8 +59,11 @@ export function FormularioDeHabilitarCuenta({
   digitosDelPlazo,
   hrefDeCancelar,
   puedeGuardar,
+  clienteInicial,
 }: PropsDeFormularioDeHabilitarCuenta) {
-  const [parteId, setParteId] = useState("");
+  const [parteId, setParteId] = useState(
+    clientes.some((c) => c.parteId === clienteInicial) ? (clienteInicial ?? "") : "",
+  );
   const [plazo, setPlazo] = useState("");
   const [limite, setLimite] = useState("");
   const elegido = clientes.find((c) => c.parteId === parteId);
