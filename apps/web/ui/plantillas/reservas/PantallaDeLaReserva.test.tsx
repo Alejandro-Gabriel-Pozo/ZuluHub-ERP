@@ -327,7 +327,7 @@ describe("PantallaDeLaReserva", () => {
     await vi.waitFor(() => expect(a.salida).toHaveBeenCalledTimes(1));
   });
 
-  it("con saldo sin cobrar la ventana de la salida avisa, ofrece cobrar y «Registrar la salida igual» (un doble toque manda una); entra en 360 px y pasa axe", async () => {
+  it("con saldo sin cobrar la ventana de la salida avisa, ofrece cobrar y «Registrar la salida igual» (un doble toque manda una); entra en 360 y 390 px con letra grande y pasa axe", async () => {
     const a = acciones();
     const reserva = armarLaReserva(DATOS, TODAS, {
       productos: null,
@@ -338,13 +338,33 @@ describe("PantallaDeLaReserva", () => {
     });
     const ligadas: Record<string, AccionesLigadas> = {};
     for (const t of reserva.habitaciones.tarjetas) ligadas[t.id] = a;
-    await page.viewport(360, 800);
+    await page.viewport(390, 844);
     await render(<PantallaDeLaReserva reserva={reserva} acciones={ligadas} />);
     await userEvent.click(tarjeta("102").getByRole("button", { name: "Registrar salida" }));
     const ventana = page.getByRole("dialog");
     await expect.element(ventana.getByText("Queda un saldo de $ 1.234,50.")).toBeVisible();
     await expect.element(ventana.getByRole("link", { name: "Cobrar ahora" })).toBeVisible();
-    expect(await violacionesDeAccesibilidad()).toEqual([]);
+    const antes = document.documentElement.style.fontSize;
+    try {
+      for (const letra of ["28px", "34px"]) {
+        document.documentElement.style.fontSize = letra;
+        for (const ancho of [360, 390]) {
+          await page.viewport(ancho, 1800);
+          const caja = ventana.element() as HTMLElement;
+          expect(caja.scrollWidth, `${letra} ${String(ancho)}`).toBeLessThanOrEqual(
+            caja.clientWidth,
+          );
+          await expect.element(ventana.getByRole("link", { name: "Cobrar ahora" })).toBeVisible();
+          await expect
+            .element(ventana.getByRole("button", { name: "Registrar la salida igual" }))
+            .toBeVisible();
+        }
+      }
+      expect(await violacionesDeAccesibilidad()).toEqual([]);
+    } finally {
+      document.documentElement.style.fontSize = antes;
+      await page.viewport(360, 800);
+    }
     await new Promise((listo) => setTimeout(listo, ESPERA_ANTES_DE_CONFIRMAR_MS + 100));
     await userEvent.dblClick(ventana.getByRole("button", { name: "Registrar la salida igual" }));
     await vi.waitFor(() => expect(a.salida).toHaveBeenCalledTimes(1));

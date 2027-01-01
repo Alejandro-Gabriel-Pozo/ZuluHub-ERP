@@ -1,10 +1,10 @@
 import type { FuenteDeTexto } from "./tipos-de-ficha-de-reservas";
 
-/** Lo que la ficha «Reserva» suma para avisar el saldo sin cobrar al registrar la salida (DEC-RES-171). */
+/** Lo que la ficha «Reserva» suma para avisar el saldo sin cobrar al registrar la salida (DEC-RES-174). */
 
 const AVISA_Y_DEJA_SEGUIR: FuenteDeTexto = {
   decidio:
-    "el dueño, 31/12/2026: «Avise y deje salir con registro» (DEC-RES-172); el texto es SUPUESTO (DEC-RES-171)",
+    "el dueño, 31/12/2026: «Avise y deje salir con registro» (DEC-RES-172); el texto es SUPUESTO (DEC-RES-174)",
   donde:
     "Pedernal-docs 11-especificaciones/decisiones-del-dueno-2026-11.md y arquitectura/decisiones/registro/DEC-RES-172.json del repositorio de código",
 };

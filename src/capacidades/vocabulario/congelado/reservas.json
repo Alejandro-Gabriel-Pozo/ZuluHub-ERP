@@ -2014,7 +2014,7 @@
     "porDefecto": "Queda un saldo de {saldo}.",
     "usos": ["DE_FICHA"],
     "fuente": {
-      "decision": "DEC-RES-171"
+      "decision": "DEC-RES-174"
     },
     "marcadores": ["saldo"]
   },
@@ -2022,28 +2022,28 @@
     "porDefecto": "Queda un saldo sin cobrar.",
     "usos": ["DE_FICHA"],
     "fuente": {
-      "decision": "DEC-RES-171"
+      "decision": "DEC-RES-174"
     }
   },
   "reservas.salida.cobrar_ahora": {
     "porDefecto": "Cobrar ahora",
     "usos": ["DE_FICHA"],
     "fuente": {
-      "decision": "DEC-RES-171"
+      "decision": "DEC-RES-174"
     }
   },
   "reservas.salida.registrar_igual": {
     "porDefecto": "Registrar la salida igual",
     "usos": ["DE_FICHA"],
     "fuente": {
-      "decision": "DEC-RES-171"
+      "decision": "DEC-RES-174"
     }
   },
   "reservas.salida.cobro_fuera_del_plan": {
     "porDefecto": "Desde acá no se puede cobrar: el plan de la empresa no lo incluye. Pedíselo al dueño de la cuenta.",
     "usos": ["DE_FICHA"],
     "fuente": {
-      "decision": "DEC-RES-171"
+      "decision": "DEC-RES-174"
     },
     "largoMaximo": 140
   },
@@ -2051,7 +2051,7 @@
     "porDefecto": "El saldo cambió: ahora es $ {saldo}. Elegí de nuevo.",
     "usos": ["DE_FICHA"],
     "fuente": {
-      "decision": "DEC-RES-171"
+      "decision": "DEC-RES-174"
     },
     "marcadores": ["saldo"],
     "largoMaximo": 120
@@ -2069,7 +2069,7 @@
     "porDefecto": "Queda un saldo sin cobrar. Elegí de nuevo.",
     "usos": ["DE_FICHA"],
     "fuente": {
-      "decision": "DEC-RES-171"
+      "decision": "DEC-RES-174"
     },
     "largoMaximo": 120
   },

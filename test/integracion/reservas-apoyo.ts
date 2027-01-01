@@ -136,7 +136,7 @@ export function armarConsultasDeReservas(
   return crearConsultasDeReservas({ transacciones: entorno, reglas });
 }
 
-/** Registrar la salida como lo hace recepción: si queda saldo, confirmando lo que se le mostró (avisa y deja seguir, DEC-RES-171). */
+/** Registrar la salida como lo hace recepción: si queda saldo, confirmando lo que se le mostró (avisa y deja seguir, DEC-RES-174). */
 export async function salirIgual(
   casos: Pick<ReturnType<typeof armarCasosDeReservas>, "registrarSalida">,
   ctx: ContextoOperativo,
