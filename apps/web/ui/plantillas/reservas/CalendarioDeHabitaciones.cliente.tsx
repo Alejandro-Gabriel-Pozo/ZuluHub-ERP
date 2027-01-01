@@ -45,7 +45,7 @@ const alternar = (conjunto: ReadonlySet<string>, id: string): ReadonlySet<string
   return nuevo;
 };
 
-/** Las medidas de la grilla van por CSSOM, no con `style=` (la CSP real de la app los bloquea): cada elemento recibe sus variables (`--n`, `--i`, `--l`, `--p`) y la hoja de estilos hace la cuenta. */
+/** Las medidas de la grilla van por CSSOM, no con `style=` (la CSP real de la app los bloquea): cada elemento recibe sus variables (`--n`, `--i`, `--l`, `--p`, `--f`, `--franjas`) y la hoja de estilos hace la cuenta. */
 const con =
   (variables: Readonly<Record<string, number>>) =>
   (elemento: HTMLElement | null): void =>
@@ -84,19 +84,11 @@ function BarraDeEstadia({
   );
 }
 
-/** ¿Algún bloqueo de la fila pisa a alguna reserva? Entonces las reservas se achican y el bloqueo va en una franja propia: se ven y se tocan los dos (0314). */
-const sePisan = (fila: FilaDeHabitacion): boolean =>
-  fila.bloqueos.some((x) =>
-    fila.barras.some((r) => r.inicio < x.inicio + x.largo && x.inicio < r.inicio + r.largo),
-  );
-
 function BarraDeBloqueo({
   bloqueo,
-  etiqueta,
   alTocar,
 }: Readonly<{
   bloqueo: BloqueoDelCalendarioArmado;
-  etiqueta: string;
   alTocar: () => void;
 }>) {
   return (
@@ -105,16 +97,18 @@ function BarraDeBloqueo({
       className={estilos["barra"]}
       data-bloqueo="si"
       data-mini={si(bloqueo.mini)}
+      data-del-dia={si(bloqueo.delDia)}
+      data-marca={si(bloqueo.conMarca)}
       data-cortada-izquierda={si(bloqueo.cortadaALaIzquierda)}
       data-cortada-derecha={si(bloqueo.cortadaALaDerecha)}
-      ref={con({ "--i": bloqueo.inicio, "--l": bloqueo.largo })}
+      ref={con({ "--i": bloqueo.inicio, "--l": bloqueo.largo, "--f": bloqueo.franja })}
       onClick={alTocar}
     >
       <span className={estilos["linea-uno"]}>
         <Icono clave={ICONO_DEL_ESTADO.bloqueo} decorativo tamano="chico" />
-        <span className={estilos["huesped"]}>{etiqueta}</span>
+        <span className={estilos["huesped"]}>{bloqueo.primeraLinea}</span>
       </span>
-      <span className={estilos["linea-dos"]}>{bloqueo.motivo}</span>
+      <span className={estilos["linea-dos"]}>{bloqueo.segundaLinea}</span>
       <span className={estilos["solo-lector"]}>{bloqueo.descripcion}</span>
     </button>
   );
@@ -138,14 +132,18 @@ export function CalendarioDeHabitaciones({
   const n = c.noches;
   const tipos = c.tipos.filter((t) => elegidos.size === 0 || elegidos.has(t.id));
   const filas = (fila: FilaDeHabitacion) => (
-    <div key={fila.id} className={`${estilos["fila"]} ${estilos["habitacion"]}`}>
+    <div
+      key={fila.id}
+      className={`${estilos["fila"]} ${estilos["habitacion"]}`}
+      ref={con({ "--franjas": fila.franjas })}
+    >
       <div className={estilos["rotulo"]}>
         <b>{fila.nombre}</b>
         {fila.subtitulo === null ? null : (
           <span className={estilos["subtitulo"]}>{fila.subtitulo}</span>
         )}
       </div>
-      <div className={estilos["pista"]} data-con-franja={si(sePisan(fila))}>
+      <div className={estilos["pista"]} data-con-franja={si(fila.franjas > 0)}>
         {c.dias.map((dia, i) =>
           dia.esFinDeSemana || dia.esHoy ? (
             <span
@@ -161,7 +159,6 @@ export function CalendarioDeHabitaciones({
           <BarraDeBloqueo
             key={bloqueo.id}
             bloqueo={bloqueo}
-            etiqueta={c.textos.bloqueo}
             alTocar={() => setVentana({ tipo: "bloqueo", bloqueo })}
           />
         ))}

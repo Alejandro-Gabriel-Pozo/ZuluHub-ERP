@@ -57,7 +57,19 @@ export type BloqueoDelCalendarioArmado = Readonly<{
   cortadaALaIzquierda: boolean;
   cortadaALaDerecha: boolean;
   mini: boolean;
+  /** Empieza y termina el mismo día (ninguna noche): ocupa la celda del día y dice sus dos horas. */
+  delDia: boolean;
+  /** «Bloqueo»; en el del mismo día, «10:00 –». */
+  primeraLinea: string;
+  /** El motivo, «hasta 16:00», «Sin fecha de fin» o, en el del mismo día, «16:00». */
+  segundaLinea: string;
+  /** La segunda línea es una hora o «Sin fecha de fin»: no se esconde al ir en franja. */
+  conMarca: boolean;
+  /** En qué franja va (de arriba abajo, desde 0) cuando la fila tiene franjas. */
+  franja: number;
   motivo: string;
+  /** Comienzo y fin de uno con hora o sin fin; `null` en uno por noches. */
+  cuando: string | null;
   /** «Bloqueo · 101» y el enlace a «Bloqueos»; `null` si la persona no ve esa pantalla. */
   titulo: string;
   enlace: EnlaceDelCalendario | null;
@@ -70,6 +82,8 @@ export type FilaDeHabitacion = Readonly<{
   subtitulo: string | null;
   barras: readonly BarraDelCalendario[];
   bloqueos: readonly BloqueoDelCalendarioArmado[];
+  /** Cuántas franjas de bloqueos van debajo de las reservas; 0 si ningún bloqueo se pisa. */
+  franjas: number;
 }>;
 
 type CupoDelTipo = Readonly<{ libres: number; sinLibres: boolean; etiqueta: string }>;
@@ -123,7 +137,6 @@ type TextosDelCalendario = Readonly<{
   fecha: string;
   referencias: string;
   cerrar: string;
-  bloqueo: string;
   grupo: string;
 }>;
 

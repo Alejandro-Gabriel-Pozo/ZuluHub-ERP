@@ -2,7 +2,7 @@
 .calendario {
   --borde-de-barra: 16px;
   --fila: 4rem;
-  --franja: 2.25rem;
+  --franja: var(--objetivo-minimo);
   --columna-de-habitacion: 13.5rem;
   --columna-de-dia: 6.5rem;
 
@@ -445,9 +445,9 @@
   --texto-de-estado: var(--color-sobre-estadia-bloqueo);
 }
 
-/* Una reserva quedó bajo un bloqueo (0314): la fila crece y el bloqueo va en una franja propia debajo, con alto para el dedo. */
+/* Bloqueos que pisan a una reserva (0314) o entre sí: la fila crece y cada uno va en su franja debajo, con alto para el dedo. `--franjas` y `--f` llegan por CSSOM. */
 .habitacion:has(.pista[data-con-franja="si"]) {
-  height: calc(var(--fila) + var(--franja));
+  height: calc(var(--fila) + var(--franjas) * (var(--franja) + 4px) - 4px);
 }
 
 .pista[data-con-franja="si"] .barra {
@@ -456,13 +456,50 @@
 }
 
 .pista[data-con-franja="si"] .barra[data-bloqueo="si"] {
-  top: calc(var(--fila) - 4px);
+  top: calc(var(--fila) - 4px + var(--f) * (var(--franja) + 4px));
   height: var(--franja);
   font-size: var(--tipo-tamano-chico);
 }
 
-/* La segunda línea no entra: no se ve, pero se sigue leyendo. */
-.pista[data-con-franja="si"] .barra .linea-dos {
+/* La segunda línea no entra: no se ve, pero se sigue leyendo. La hora y «Sin fecha de fin» sí se ven. */
+.pista[data-con-franja="si"] .barra:not([data-marca="si"]) .linea-dos {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* El bloqueo de un mismo día: el ancho justo de su celda, recto; las dos horas en dos líneas y sin ícono. */
+.barra[data-del-dia="si"] {
+  --aiz: 0px;
+  --ade: 0px;
+
+  padding: 0 2px;
+  clip-path: none;
+  text-align: center;
+  font-size: var(--tipo-tamano-chico);
+}
+
+.barra[data-del-dia="si"] .linea-uno,
+.barra[data-del-dia="si"] .linea-dos {
+  justify-content: center;
+}
+
+.barra[data-del-dia="si"] .linea-uno svg {
+  display: none;
+}
+
+/* En el mes la columna no alcanza para la hora: queda el ícono y la hora se lee y está en la ventana. */
+.calendario[data-vista="mes"] .barra[data-del-dia="si"] .linea-uno {
+  height: 100%;
+}
+
+.calendario[data-vista="mes"] .barra[data-del-dia="si"] .linea-uno svg {
+  display: block;
+}
+
+.calendario[data-vista="mes"] .barra[data-del-dia="si"] .huesped {
   position: absolute;
   width: 1px;
   height: 1px;

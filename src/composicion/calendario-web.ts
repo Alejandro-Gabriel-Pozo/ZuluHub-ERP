@@ -102,7 +102,7 @@ export type BloqueoDelCalendario = Readonly<{
   /** Las noches que bloquea (`[desde, hasta)`), ya sin las que se levantaron. */
   desde: string;
   hasta: string;
-  /** `HH:MM` de Argentina; `null` si es por noches. Con hora, `desde` y `hasta` pueden ser el mismo día (ninguna noche). */
+  /** `HH:MM` de Argentina; `null` si es por noches o si se levantó (su fin ya no rige). Con hora, `desde` y `hasta` pueden ser el mismo día (ninguna noche). */
   horaDesde: string | null;
   horaHasta: string | null;
   sinFin: boolean;
@@ -215,9 +215,9 @@ function bloqueosDelRango(
             habitacionId: b.habitacionId,
             desde: b.desde,
             hasta: fin,
-            horaDesde: b.horaDesde,
-            horaHasta: b.horaHasta,
-            sinFin: b.sinFin,
+            horaDesde: b.levantadoDesde === null ? b.horaDesde : null,
+            horaHasta: b.levantadoDesde === null ? b.horaHasta : null,
+            sinFin: b.levantadoDesde === null && b.sinFin,
             motivo: b.motivo,
           },
         ]
