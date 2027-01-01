@@ -283,6 +283,7 @@ describe.skipIf(base === null)("migraciones", () => {
         "0365_renombrar_carta_a_vidriera.sql",
         "0366_nota_total_de_sena_que_cubre_todo.sql",
         "0367_bloqueo_con_hora_y_sin_fin.sql",
+        "0450_perfil_por_empresa.sql",
         "0470_limpieza_de_habitaciones.sql",
         "0471_candado_de_ingreso_sin_limpieza.sql",
       ]);
@@ -549,6 +550,7 @@ describe.skipIf(base === null)("migraciones", () => {
           "0365_renombrar_carta_a_vidriera.sql",
           "0366_nota_total_de_sena_que_cubre_todo.sql",
           "0367_bloqueo_con_hora_y_sin_fin.sql",
+          "0450_perfil_por_empresa.sql",
           "0470_limpieza_de_habitaciones.sql",
           "0471_candado_de_ingreso_sin_limpieza.sql",
         ],
@@ -922,6 +924,7 @@ describe.skipIf(base === null)("migraciones", () => {
         "0365_renombrar_carta_a_vidriera.sql",
         "0366_nota_total_de_sena_que_cubre_todo.sql",
         "0367_bloqueo_con_hora_y_sin_fin.sql",
+        "0450_perfil_por_empresa.sql",
         "0470_limpieza_de_habitaciones.sql",
         "0471_candado_de_ingreso_sin_limpieza.sql",
       ]);

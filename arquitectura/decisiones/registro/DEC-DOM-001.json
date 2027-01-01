@@ -1,0 +1,10 @@
+{
+  "id": "DEC-DOM-001",
+  "fecha": "2027-01-01",
+  "quien": "dueño",
+  "tipo": "COMERCIAL",
+  "estado": "CONFIRMADA",
+  "decision": "El perfil de rubro y sus palabras se guardan por empresa: misma dirección para todos, con varios perfiles en orden para las mezclas. Solo plataforma los carga.",
+  "que_cambia": "Migración 0450 (perfil_de_rubro y perfil_de_empresa). El perfil solo enciende módulos al crear la empresa; después manda lo activo. Sin perfil, todo se ve como hoy.",
+  "donde": "Dueño, 01/01/2027, textual: «Perfil por empresa». Trasladado por el orquestador (Padre)."
+}

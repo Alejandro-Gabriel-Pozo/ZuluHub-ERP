@@ -3,7 +3,7 @@ import { join } from "node:path";
 import type pg from "pg";
 
 /** La limpieza (0470 y 0471) cuelga de la habitación, la estadía y los armados: las pruebas de reversión de esas migraciones la quitan antes y la vuelven a poner al final. */
-export const MIGRACIONES_DE_LIMPIEZA = [
+const MIGRACIONES_DE_LIMPIEZA = [
   "0470_limpieza_de_habitaciones.sql",
   "0471_candado_de_ingreso_sin_limpieza.sql",
 ] as const;

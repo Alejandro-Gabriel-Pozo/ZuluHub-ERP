@@ -515,3 +515,116 @@ describe("motivoDeLaDiferencia", () => {
     ]);
   });
 });
+
+describe("la factura con IVA impreso, en dólares y con lo confirmado", () => {
+  const ID = "0b0b0b0b-1111-4222-8333-444444444444";
+  const factura = {
+    tipo: "FACTURA_A",
+    puntoDeVenta: "5",
+    numero: "1187",
+    fecha: "2026-10-31",
+    lineas: [{ renglon: 1, cantidadFacturada: "1", precioNeto: "100", alicuota: "21" }],
+    percepciones: [],
+    totalSegunFactura: "121.00",
+  };
+  const leida = (extra: Record<string, unknown>) => {
+    const r = entradaDeRegistrarCompra({
+      clave: ID,
+      proveedorId: ID,
+      renglones: [
+        {
+          productoId: ID,
+          unidadDeCompraId: "KILOGRAMO",
+          cantidad: "1",
+          precioPor: "UNIDAD",
+          unidadDePrecioId: "KILOGRAMO",
+          precio: "100",
+        },
+      ],
+      factura: { ...factura, ...extra },
+    });
+    return r.ok ? r.valor.factura : "rechazada";
+  };
+  const SIN_NADA = {
+    tipo: "FACTURA_A",
+    puntoDeVenta: 5,
+    numero: 1187,
+    fecha: "2026-10-31",
+    vencimientoDePago: null,
+    periodo: null,
+    lineas: [{ renglon: 1, cantidadFacturada: "1", precioNeto: "100", alicuota: "21" }],
+    percepciones: [],
+    totalSegunFactura: "121.00",
+    cuitDelProveedor: null,
+    condicionIva: null,
+    motivoDeLaDiferencia: null,
+  };
+  const impreso = { alicuota: "21", importe: "21.01" };
+
+  it("sin ninguno de los tres (ausente o nulo) no aparece ninguna clave de más", () => {
+    expect(leida({})).toStrictEqual(SIN_NADA);
+    expect(leida({ ivaImpreso: null, enDolares: null, confirmado: null })).toStrictEqual(SIN_NADA);
+    expect(leida({ ivaImpreso: { importes: [] } })).toStrictEqual(SIN_NADA);
+  });
+
+  it("el IVA impreso llega con su motivo, que ausente es nulo", () => {
+    expect(leida({ ivaImpreso: { importes: [impreso] } })).toStrictEqual({
+      ...SIN_NADA,
+      ivaImpreso: { importes: [impreso], motivo: null },
+    });
+    expect(leida({ ivaImpreso: { importes: [impreso], motivo: "así vino" } })).toStrictEqual({
+      ...SIN_NADA,
+      ivaImpreso: { importes: [impreso], motivo: "así vino" },
+    });
+  });
+
+  it("lo impreso es una lista cerrada: hasta una por alícuota y sin campos de más", () => {
+    const con = (ivaImpreso: unknown) => leida({ ivaImpreso });
+    const ocho = Array.from({ length: 8 }, () => impreso);
+    expect(con({ importes: ocho })).toStrictEqual({
+      ...SIN_NADA,
+      ivaImpreso: { importes: ocho, motivo: null },
+    });
+    for (const malo of [
+      { importes: [...ocho, ...ocho] },
+      { importes: [{ ...impreso, alicuota: "99" }] },
+      { importes: [{ ...impreso, importe: 1 }] },
+      { importes: [{ ...impreso, otro: "1" }] },
+      { importes: [impreso], otro: "1" },
+    ]) {
+      expect(con(malo)).toBe("rechazada");
+    }
+  });
+
+  it("en dólares llega el total original y la cotización, y nada más", () => {
+    const enDolares = { totalOriginal: "10", cotizacion: "1450.5" };
+    expect(leida({ enDolares })).toStrictEqual({ ...SIN_NADA, enDolares });
+    for (const malo of [
+      { totalOriginal: "10" },
+      { cotizacion: "1450" },
+      { ...enDolares, moneda: "EUR" },
+    ]) {
+      expect(leida({ enDolares: malo })).toBe("rechazada");
+    }
+  });
+
+  it("lo confirmado lleva solo la diferencia que vino", () => {
+    expect(leida({ confirmado: {} })).toStrictEqual({ ...SIN_NADA, confirmado: {} });
+    expect(leida({ confirmado: { diferencia: "1.50" } })).toStrictEqual({
+      ...SIN_NADA,
+      confirmado: { diferencia: "1.50" },
+    });
+    expect(leida({ confirmado: { otra: "1" } })).toBe("rechazada");
+  });
+
+  it("al cotizar, el IVA impreso entra en la cuenta", () => {
+    const r = entradaDeCotizarFactura({
+      tipo: "FACTURA_A",
+      lineas: [{ cantidadFacturada: "1", precioNeto: "100", alicuota: "21" }],
+      percepciones: [],
+      totalSegunFactura: "121.00",
+      ivaImpreso: { importes: [impreso] },
+    });
+    expect(r.ok && r.valor.ivaImpreso).toStrictEqual({ importes: [impreso], motivo: null });
+  });
+});

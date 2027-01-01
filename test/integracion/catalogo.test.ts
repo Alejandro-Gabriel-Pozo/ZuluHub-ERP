@@ -68,6 +68,8 @@ const TABLAS_DE_NEGOCIO = [
   "condiciones_de_cambio_de_plan",
   "arrepentimiento_de_plan",
   "ajuste_de_perilla",
+  "perfil_de_rubro", // 0450
+  "perfil_de_empresa", // 0450
   "modulo_de_empresa",
   "nivel_de_control",
   // Alta por solicitud (migración de captación)
@@ -930,6 +932,8 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
         [
           "admin_plataforma:SELECT",
           "ajuste_de_perilla:SELECT", // 0007
+          "perfil_de_rubro:SELECT", // 0450
+          "perfil_de_empresa:SELECT", // 0450
           "auditoria_plataforma:SELECT",
           "dominio:SELECT", // 0007
           "emisor:SELECT", // 0006
@@ -1922,6 +1926,20 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "motivo",
           "asignado_por",
         ].map((c) => `ajuste_de_perilla.${c}`),
+        // 0450: perfil por empresa (solo la plataforma lo escribe)
+        ...[
+          "id",
+          "codigo",
+          "numero",
+          "nombre",
+          "vocabulario",
+          "modulos",
+          "motivo",
+          "creado_por",
+        ].map((c) => `perfil_de_rubro.${c}`),
+        ...["id", "empresa_id", "numero", "perfiles", "motivo", "asignado_por"].map(
+          (c) => `perfil_de_empresa.${c}`,
+        ),
         ...["empresa_id", "modulo"].map((c) => `modulo_de_empresa.${c}`),
         "tenant.marca_id",
       ];
