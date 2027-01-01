@@ -2,7 +2,7 @@ import { z } from "zod";
 import { FORMAS_DE_LA_FAMILIA_EN_LA_CARTA } from "../capacidades/experiencia/vidriera/formas-de-familia";
 import { err, ok, type Resultado } from "../primitivas/resultado/resultado";
 import { textoDeBusquedaDeProductoDesdeTexto } from "../primitivas/texto/termino-de-busqueda-de-producto";
-import { entero, identificador, leer, texto } from "./entradas-de-facturacion";
+import { entero, identificador, leer, texto } from "./entradas-de-facturacion-lectura";
 
 /**
  * Las entradas de la ficha de una familia de productos: de lo que arma la página a lo que aceptan `editarFamilia` (los interruptores «Agrupar en la carta» y «Agrupar en el POS»),

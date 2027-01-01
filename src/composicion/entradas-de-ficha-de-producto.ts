@@ -11,7 +11,7 @@ import {
 } from "../modulos/catalogo/publico";
 import type { EntradaDeEditarFotoDeProducto } from "../modulos/vidriera/publico";
 import { err, ok, type Resultado } from "../primitivas/resultado/resultado";
-import { entero, identificador, leer, texto } from "./entradas-de-facturacion";
+import { entero, identificador, leer, texto } from "./entradas-de-facturacion-lectura";
 
 /**
  * La entrada de la ficha de datos de un producto (A1, T2a): de lo que manda el formulario a lo que acepta `editarProducto`. Pura: sin base ni servidor.

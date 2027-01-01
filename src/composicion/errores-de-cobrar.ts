@@ -15,7 +15,7 @@ import {
   errDelRechazo,
   type DependenciasDeRespuesta,
 } from "./a-respuesta";
-import type { ErrorDeEntrada } from "./entradas-de-facturacion";
+import type { ErrorDeEntrada } from "./entradas-de-facturacion-lectura";
 import { rechazoDeCortesia } from "./rechazo-de-cortesia";
 
 /**

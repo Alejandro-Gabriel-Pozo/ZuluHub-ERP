@@ -2,7 +2,7 @@ import type { Respuesta } from "../capacidades/experiencia/respuesta";
 import type { ContextoOperativo } from "../contexto/contexto";
 import type { ConsultasDeStock, RecetaDeSucursal } from "../modulos/stock/publico";
 import { aRespuestaDeExcepcion, errorAPublico, type DependenciasDeRespuesta } from "./a-respuesta";
-import { identificador } from "./entradas-de-facturacion";
+import { identificador } from "./entradas-de-facturacion-lectura";
 import { traducirErrorDeReceta } from "./errores-de-recetas";
 
 /**

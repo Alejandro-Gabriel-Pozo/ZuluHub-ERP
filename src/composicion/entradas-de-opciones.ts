@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { err, type Resultado } from "../primitivas/resultado/resultado";
-import { decimal, entero, identificador, leer, texto } from "./entradas-de-facturacion";
+import { decimal, entero, identificador, leer, texto } from "./entradas-de-facturacion-lectura";
 
 /**
  * Las entradas de las opciones de un producto (A13, tramo Opciones): de lo que manda la pantalla a lo que entiende la composición. Puras: sin base ni servidor.

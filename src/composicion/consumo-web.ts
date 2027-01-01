@@ -12,7 +12,7 @@ import {
   insumosSinCoberturaAlCargar,
   type DependenciasDelAvisoAlCargar,
 } from "./cobertura-de-consumo-web";
-import { identificador } from "./entradas-de-facturacion";
+import { identificador } from "./entradas-de-facturacion-lectura";
 import { leerElPedidoDeConsumo } from "./entradas-de-consumo";
 import { traducirErrorDeCatalogo } from "./errores-de-catalogo";
 import type { Web } from "./web";

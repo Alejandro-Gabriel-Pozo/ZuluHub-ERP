@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { ok, type Resultado } from "../primitivas/resultado/resultado";
-import { identificador, leer, texto, type ErrorDeEntrada } from "./entradas-de-facturacion";
+import { identificador, leer, texto, type ErrorDeEntrada } from "./entradas-de-facturacion-lectura";
 
 /**
  * La frontera de «Esa salida ya tiene factura» (Compras GS-MARCA): de lo que manda el navegador a lo que reciben `marcarSalidaConGasto` y `anularMarcaDeSalida`. Lista de permitidos (`strictObject`): solo la clave del envío, la

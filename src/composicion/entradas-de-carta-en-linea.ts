@@ -7,7 +7,7 @@ import { CARAS_DE_VIDRIERA } from "../capacidades/experiencia/vidriera/caras";
 import { MODELOS_ELEGIBLES_EN_LA_PANTALLA } from "../capacidades/experiencia/vidriera/modelos";
 import { COLOR_RRGGBB } from "../primitivas/color/contraste";
 import { err, ok, type Resultado } from "../primitivas/resultado/resultado";
-import { entero, identificador, leer, texto } from "./entradas-de-facturacion";
+import { entero, identificador, leer, texto } from "./entradas-de-facturacion-lectura";
 
 /**
  * La entrada de la pantalla «Carta en línea» (C1): de lo que mandan los formularios a lo que aceptan las acciones de la carta. Pura: sin base ni servidor.

@@ -1,7 +1,12 @@
 import { z } from "zod";
 import { TIPOS_DE_COMPROBANTE_DE_PROVEEDOR } from "../modulos/compras/publico";
 import type { Resultado } from "../primitivas/resultado/resultado";
-import { entero, identificador, leer, type ErrorDeEntrada } from "./entradas-de-facturacion";
+import {
+  entero,
+  identificador,
+  leer,
+  type ErrorDeEntrada,
+} from "./entradas-de-facturacion-lectura";
 
 /**
  * La frontera de la ficha del proveedor de compras (Compras PR 4): de lo que manda el navegador a lo que reciben las consultas y los casos de uso. Lista de permitidos: de cada pedido solo se toman los

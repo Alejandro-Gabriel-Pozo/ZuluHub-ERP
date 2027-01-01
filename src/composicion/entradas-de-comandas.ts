@@ -9,7 +9,7 @@ import {
   leer,
   texto,
   type ErrorDeEntrada,
-} from "./entradas-de-facturacion";
+} from "./entradas-de-facturacion-lectura";
 import { PALABRA } from "./entradas-de-mesas";
 
 /**

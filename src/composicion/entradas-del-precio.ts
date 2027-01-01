@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { err, ok, type Resultado } from "../primitivas/resultado/resultado";
-import { identificador, leer, texto } from "./entradas-de-facturacion";
+import { identificador, leer, texto } from "./entradas-de-facturacion-lectura";
 import { FECHA } from "./entradas-de-reservas";
 
 /**

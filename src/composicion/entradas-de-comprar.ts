@@ -16,7 +16,7 @@ import {
   leer,
   texto,
   type ErrorDeEntrada,
-} from "./entradas-de-facturacion";
+} from "./entradas-de-facturacion-lectura";
 
 /**
  * La frontera de «productos para comprar» (compras, PR 5): de lo que pide la pantalla a lo que acepta la consulta. Pura: sin base ni servidor. Solo se toma `texto`; la empresa, la persona, el

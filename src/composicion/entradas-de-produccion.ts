@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { ok, type Resultado } from "../primitivas/resultado/resultado";
-import { identificador, leer, texto, type ErrorDeEntrada } from "./entradas-de-facturacion";
+import { identificador, leer, texto, type ErrorDeEntrada } from "./entradas-de-facturacion-lectura";
 
 /**
  * La frontera de las pantallas de órdenes de producción: de lo que pide la dirección o manda el navegador a lo que reciben las consultas y los casos de uso. Pura: sin base ni

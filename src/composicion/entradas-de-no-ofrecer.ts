@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { err, type Resultado } from "../primitivas/resultado/resultado";
-import { identificador, leer } from "./entradas-de-facturacion";
+import { identificador, leer } from "./entradas-de-facturacion-lectura";
 
 /**
  * La entrada de «No ofrecer hoy» / «Volver a ofrecer» (0174): de lo que arma la página a lo que acepta `noOfrecerHoy`. Pura: sin base ni servidor.

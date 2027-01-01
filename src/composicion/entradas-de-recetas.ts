@@ -7,7 +7,7 @@ import type {
 import { err, type Resultado } from "../primitivas/resultado/resultado";
 import { textoDeBusquedaDeProductoDesdeTexto } from "../primitivas/texto/termino-de-busqueda-de-producto";
 import { leerLaPagina } from "./entradas-de-productos";
-import { decimal, entero, identificador, leer, texto } from "./entradas-de-facturacion";
+import { decimal, entero, identificador, leer, texto } from "./entradas-de-facturacion-lectura";
 
 /**
  * Las entradas de la lista de recetas y de los ingredientes (B1 y B3 de `recetas-pantalla.md` §8): de lo que pide la dirección de la pantalla (todo texto) a lo que aceptan

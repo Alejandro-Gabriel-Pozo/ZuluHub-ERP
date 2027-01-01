@@ -4,7 +4,7 @@ import type { ContextoOperativo } from "../contexto/contexto";
 import { diaCivilEnArgentina } from "../primitivas/tiempo/instante-en-argentina";
 import { err, ok, type Resultado } from "../primitivas/resultado/resultado";
 import { aRespuestaDeExcepcion, errDelRechazo } from "./a-respuesta";
-import { identificador, leer } from "./entradas-de-facturacion";
+import { identificador, leer } from "./entradas-de-facturacion-lectura";
 import {
   accionDeReservas,
   respuestaGenericaDeReservas,

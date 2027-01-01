@@ -5,7 +5,7 @@ import type { CuentaBancariaDelProveedor, EstadoDeLaCuenta } from "../modulos/co
 import { hoyEnArgentina } from "../primitivas/tiempo/fecha-civil-hasta-hoy";
 import { ok } from "../primitivas/resultado/resultado";
 import type { DependenciasDeRespuesta } from "./a-respuesta";
-import { identificador, leer, texto } from "./entradas-de-facturacion";
+import { identificador, leer, texto } from "./entradas-de-facturacion-lectura";
 import { accionDeCompras } from "./errores-de-compras";
 import type { Web } from "./web";
 
