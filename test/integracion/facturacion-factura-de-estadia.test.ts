@@ -745,6 +745,12 @@ describe.skipIf(base === null)("emitir la factura de una estadía (noches y cons
           ]);
         return { p, agencia, cobrar, cobrado };
       };
+      const carga = (p: Preparada, numero: number, valor: string) =>
+        m.dueno.query(
+          `insert into ajuste_de_perilla (tenant_id, empresa_id, perilla, numero, valor, vigente_desde, motivo, asignado_por, creado_en)
+           select tenant_id, id, 'cargar_facturas_a_cuenta', $2::int, $3, $4, 'prueba', 'prueba', $4 from empresa where id = $1`,
+          [p.e.empresa, numero, valor, `2020-01-0${String(numero)}T00:00:00Z`],
+        );
       const supera = (directo: string) => ({
         ok: false,
         error: { codigo: "COBRO_SUPERA_LO_DIRECTO", directo },
@@ -752,7 +758,10 @@ describe.skipIf(base === null)("emitir la factura de una estadía (noches y cons
 
       it("una factura «a cuenta» sin cliente no suma deuda en ninguna cuenta: no se descuenta, la salida la avisa entera y se cobra", async () => {
         const { p, cobrar, cobrado } = await conEmpresa();
+        // Emitida con la carga apagada (así se puede sin cliente) y encendida después.
+        await carga(p, 2, "0");
         await emitida(p, p.entrada({ condicionDeVenta: ["CUENTA_CORRIENTE"] }));
+        await carga(p, 3, "1");
         expect(
           valorDe(await h.consultas.avisoDeSalida(p.e.gerente, { estadiaId: p.estadiaId })),
         ).toEqual({ saldo: "3000.00" });
@@ -760,6 +769,27 @@ describe.skipIf(base === null)("emitir la factura de una estadía (noches y cons
         const dos = await Promise.all([cobrar("3000.00", id), cobrar("3000.00", id)]);
         expect(dos.map((r) => valorDe(r).yaEstaba).sort()).toEqual([false, true]);
         expect(await cobrado()).toBe(1);
+      });
+
+      it("con la cuenta de la empresa suspendida no suma deuda: no se descuenta; habilitada otra vez, sí", async () => {
+        const { p, agencia, cobrar } = await conEmpresa();
+        await emitida(p, aCuenta(p, agencia));
+        const estado = async (valor: string) => {
+          await m.dueno.query("begin");
+          await m.dueno.query("set local session_replication_role = replica");
+          await m.dueno.query(
+            "update cuenta_del_cliente set estado = $3, motivo_de_suspension = case when $3 = 'SUSPENDIDA' then 'Mora' end where empresa_id = $1 and parte_id = $2",
+            [p.e.empresa, agencia, valor],
+          );
+          await m.dueno.query("commit");
+        };
+        const aviso = async () =>
+          valorDe(await h.consultas.avisoDeSalida(p.e.gerente, { estadiaId: p.estadiaId }));
+        expect(await aviso()).toBeNull();
+        await estado("SUSPENDIDA");
+        expect(await aviso()).toEqual({ saldo: "3000.00" });
+        await estado("HABILITADA");
+        expect(await cobrar("3000.00")).toEqual(supera("0.00"));
       });
 
       it("sin fecha de corte la carga no la asienta: no se descuenta", async () => {

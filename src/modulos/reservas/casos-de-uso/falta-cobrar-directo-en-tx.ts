@@ -43,7 +43,7 @@ export async function faltaCobrarDirectoEnTx(
       aCuenta: true,
       creadoEn: factura.creadoEn,
       corte,
-      conFicha: ficha !== null,
+      cuentaHabilitada: ficha?.estado === "HABILITADA",
     });
     if (!suma) continue;
     const { acreditadoFirme } = await facturacionDeComprobantes(
