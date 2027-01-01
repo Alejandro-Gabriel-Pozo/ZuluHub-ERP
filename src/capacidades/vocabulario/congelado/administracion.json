@@ -740,6 +740,19 @@
       "decision": "DEC-CAJ-187"
     }
   },
+  "roles.accion.cuenta_corriente.deshacer_sena_aplicada": {
+    "porDefecto": "Deshacer una seña aplicada",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CCL-060"
+    }
+  },
   "roles.accion.usuarios.invitar": {
     "porDefecto": "Invitar usuarios",
     "usos": [
@@ -3875,19 +3888,6 @@
   },
   "roles.accion.cuenta_corriente.anular_cobranza_a_cuenta": {
     "porDefecto": "Anular una cobranza a cuenta",
-    "usos": [
-      {
-        "como": "FUNCION",
-        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
-        "nombre": "textoDeLaAccion"
-      }
-    ],
-    "fuente": {
-      "decision": "DEC-IDE-002"
-    }
-  },
-  "roles.accion.cuenta_corriente.deshacer_sena_aplicada": {
-    "porDefecto": "Deshacer una seña aplicada",
     "usos": [
       {
         "como": "FUNCION",
