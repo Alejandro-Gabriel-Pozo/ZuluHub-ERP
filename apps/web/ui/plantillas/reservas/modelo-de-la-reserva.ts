@@ -6,7 +6,7 @@ import {
   type DiccionarioResuelto,
 } from "../../../../../src/capacidades/vocabulario/vocabulario";
 import { fechaParaMostrar } from "../../../../../src/primitivas/tiempo/fecha-para-mostrar";
-import { botonesDe } from "./botones-de-la-habitacion";
+import { botonesDe, type BloqueoAlEntrarDeLaFicha } from "./botones-de-la-habitacion";
 import { civil } from "./fechas-del-calendario";
 import {
   habitacionOfrecida,
@@ -87,7 +87,7 @@ export type DatosDeLaReserva = Readonly<{
     senaPendiente?: boolean | undefined;
     senaResuelta?: boolean | undefined;
     /** Ausente: no se avisa nada al registrar la entrada. */
-    bloqueosAlEntrar?: readonly Readonly<{ desde: string; hasta: string; motivo: string }>[];
+    bloqueosAlEntrar?: readonly BloqueoAlEntrarDeLaFicha[];
     version: number;
     habitacionId: string;
     titular: string;

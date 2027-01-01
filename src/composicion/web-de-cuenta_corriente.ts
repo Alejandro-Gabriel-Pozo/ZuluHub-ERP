@@ -1,3 +1,4 @@
+import { crearReferenciasDeLaCuenta } from "./referencias-de-la-cuenta";
 import type { ContextoOperativo } from "../contexto/contexto";
 import { ok } from "../primitivas/resultado/resultado";
 import { corteDeLaCarga } from "./barrido-de-facturas-a-cuenta";
@@ -36,6 +37,7 @@ export function armarWebDeCuentaCorriente({ conexiones, reglas }: BaseDeWeb) {
         transacciones: conexiones.transaccionesDeApp(),
         reglas,
         apoyo: crearApoyoDeLaExportacionDeCuentaCorriente(),
+        referencias: crearReferenciasDeLaCuenta(reglas),
       }),
     ),
     casosDeUsoDeCuentaCorriente: perezoso(() => {

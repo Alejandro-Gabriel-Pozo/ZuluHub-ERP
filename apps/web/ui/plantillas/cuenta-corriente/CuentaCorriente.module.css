@@ -248,3 +248,71 @@
   border: 0;
   min-width: 0;
 }
+
+/* La fila a la que se llegó desde una factura: además del foco, un contorno que se ve sin depender del color del fondo. */
+.filaDeMovimiento:focus {
+  outline: 3px solid var(--color-foco);
+  outline-offset: -3px;
+}
+
+/* Lo que cada movimiento cubrió: un renglón por documento, con el enlace del alto de un dedo. */
+.rotuloDeReferencias {
+  display: block;
+}
+
+.referencias {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.referencia {
+  display: inline-flex;
+  align-items: center;
+  min-height: 3rem;
+  color: inherit;
+  font-weight: 600;
+}
+
+/* El «$» no se separa de su importe. */
+.cifra,
+.tachado {
+  white-space: nowrap;
+}
+
+.tachado {
+  text-decoration: line-through;
+}
+
+/* La ficha en el celular: cada movimiento es un bloque, con los importes a la izquierda junto a su rótulo. */
+@media (max-width: 30rem) {
+  .movimientos,
+  .movimientos tbody,
+  .movimientos tr {
+    display: block;
+  }
+
+  .movimientos thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* Con aire a los costados: el contorno de la fila enfocada no pisa el texto. */
+  .movimientos tr {
+    padding: var(--espacio-3) var(--espacio-2);
+    border-bottom: var(--borde-grosor) solid var(--color-borde);
+  }
+
+  .tabla.movimientos td {
+    display: block;
+    overflow-wrap: anywhere;
+    padding: 0;
+    border-bottom: 0;
+    text-align: left;
+    white-space: normal;
+  }
+}

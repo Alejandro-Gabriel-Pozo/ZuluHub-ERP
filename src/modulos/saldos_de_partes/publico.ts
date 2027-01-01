@@ -106,3 +106,7 @@ export {
   saldosDeLasPartes,
   type LecturaDeSaldos,
 } from "./consultas/consultas";
+export {
+  crearLecturaDeLosCargosDeUnSaldante,
+  type LecturaDeLosCargosDeUnSaldante,
+} from "./persistencia/cargos-de-un-saldante";

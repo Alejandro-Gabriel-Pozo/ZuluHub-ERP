@@ -329,6 +329,7 @@ async function cargar(
                   ...t,
                   enlace: origenes?.puedeVerTickets === true,
                 })),
+                facturas: origen?.facturas ?? [],
                 aCuenta: origen?.aCuenta === true,
                 cobroId: c.cobroId,
                 importe: monto(c.importe),

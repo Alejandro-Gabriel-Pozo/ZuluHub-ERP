@@ -241,8 +241,11 @@ export function destinoDeVolver(
   consulta: (nombre: string) => string | null,
 ): string | null {
   const patron = patronDe(ruta, PATRONES_CLASIFICADOS);
-  // A la reserva se llega también desde su factura: con ese dato, se vuelve a la factura.
-  const factura = patron === "/reservas/reserva" ? consulta("factura") : null;
+  // A la reserva y a la cuenta del cliente se llega también desde una factura: con ese dato, se vuelve a la factura.
+  const factura =
+    patron === "/reservas/reserva" || patron === "/caja/cuenta-corriente/[parteId]"
+      ? consulta("factura")
+      : null;
   if (factura !== null && DATO_PERMITIDO.test(factura)) {
     return `/facturacion/comprobantes/${factura}`;
   }

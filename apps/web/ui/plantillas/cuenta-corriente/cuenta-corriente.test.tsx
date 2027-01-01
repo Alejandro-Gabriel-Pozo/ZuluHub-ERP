@@ -57,6 +57,8 @@ const FICHA: FichaDeCuentaParaLaPantalla = {
   disponible: ARS("102500.50"),
   movimientos: [
     {
+      asientoId: "00000000-0000-7000-8000-000000000001",
+      referencias: null,
       fecha: "2026-10-01",
       tipo: "VENTA_A_CUENTA",
       vence: "2026-10-31",
@@ -70,6 +72,8 @@ const FICHA: FichaDeCuentaParaLaPantalla = {
       ingresoId: null,
     },
     {
+      asientoId: "00000000-0000-7000-8000-000000000002",
+      referencias: null,
       fecha: "2026-10-05",
       tipo: "COBRANZA",
       vence: null,
@@ -83,6 +87,8 @@ const FICHA: FichaDeCuentaParaLaPantalla = {
       ingresoId: null,
     },
     {
+      asientoId: "00000000-0000-7000-8000-000000000003",
+      referencias: null,
       fecha: "2026-10-06",
       tipo: "COBRANZA",
       vence: null,
@@ -96,6 +102,8 @@ const FICHA: FichaDeCuentaParaLaPantalla = {
       ingresoId: null,
     },
     {
+      asientoId: "00000000-0000-7000-8000-000000000004",
+      referencias: null,
       fecha: "2026-12-14",
       tipo: "COBRANZA",
       vence: null,
@@ -109,6 +117,8 @@ const FICHA: FichaDeCuentaParaLaPantalla = {
       ingresoId: "ingreso-1",
     },
     {
+      asientoId: "00000000-0000-7000-8000-000000000005",
+      referencias: null,
       fecha: "2026-12-14",
       tipo: "SALDO_A_FAVOR",
       vence: null,
