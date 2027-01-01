@@ -10,7 +10,7 @@ import {
   leer,
   texto,
   type ErrorDeEntrada,
-} from "./entradas-de-facturacion";
+} from "./entradas-de-facturacion-lectura";
 
 /**
  * La frontera de «Contar» y «Cerrar caja» (con el conteo ciego): lo contado, lo declarado y el cierre. Mismas reglas que el resto de la caja (`entradas-de-sesion-de-caja.ts`, que reexporta esto): la empresa, la

@@ -7,7 +7,7 @@ import {
   leer,
   texto,
   type ErrorDeEntrada,
-} from "./entradas-de-facturacion";
+} from "./entradas-de-facturacion-lectura";
 
 /**
  * La frontera de «Cobrar a cuenta» (T1b-2a): de lo que manda el navegador a la entrada de la cobranza a cuenta. La empresa, la persona y la SUCURSAL salen del servidor (la sucursal, de la barra,

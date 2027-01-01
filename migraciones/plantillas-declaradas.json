@@ -69,6 +69,7 @@
     "cuenta_corriente.compensar": ["ADMINISTRADOR", "GERENTE"],
     "cuenta_corriente.consultar_al_vender": ["ADMINISTRADOR", "GERENTE", "OPERADOR"],
     "cuenta_corriente.deshacer_saldo_a_favor": ["ADMINISTRADOR", "GERENTE"],
+    "cuenta_corriente.deshacer_sena_aplicada": ["GERENTE"],
     "cuenta_corriente.ver": ["ADMINISTRADOR", "GERENTE"],
     "cuenta_de_proveedor.ajustar": ["ADMINISTRADOR", "GERENTE"],
     "cuentas.abrir": ["ADMINISTRADOR", "GERENTE", "OPERADOR"],

@@ -6,7 +6,7 @@ import {
   leer,
   texto,
   type ErrorDeEntrada,
-} from "./entradas-de-facturacion";
+} from "./entradas-de-facturacion-lectura";
 
 /**
  * La frontera de «Aplicar saldo a favor», «Deshacer» y «Anular cobranza a cuenta» (T1b-2b): de lo que manda el navegador a la entrada de los casos de uso. Esquemas estrictos (lista de permitidos):

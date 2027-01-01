@@ -28,6 +28,7 @@ export const MODULO_DE_CUENTA_CORRIENTE = {
     "cuenta_corriente.aplicar_saldo_a_favor": { capacidad: null, efecto: "CREA_AMPLIA" },
     "cuenta_corriente.deshacer_saldo_a_favor": { capacidad: null, efecto: "CREA_AMPLIA" },
     "cuenta_corriente.anular_cobranza_a_cuenta": { capacidad: null, efecto: "CREA_AMPLIA" },
+    "cuenta_corriente.deshacer_sena_aplicada": { capacidad: null, efecto: "CREA_AMPLIA" },
     "cuenta_corriente.compensar": { capacidad: null, efecto: "CREA_AMPLIA" },
     "cuenta_corriente.cargar_saldo_inicial": { capacidad: null, efecto: "CREA_AMPLIA" },
   },

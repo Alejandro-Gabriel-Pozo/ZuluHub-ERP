@@ -2,6 +2,7 @@ import {
   aplicarNotaDeCreditoEnTx,
   repetirSiLaNotaYaSeAplico,
 } from "../modulos/cuenta_corriente/publico";
+import type { ContextoOperativo } from "../contexto/contexto";
 import { devueltoDeLaCobranza } from "../modulos/caja/publico";
 import { documentosQueCuentan } from "../modulos/ventas/publico";
 import { contextoDeSistema, facturacionDeComprobantes } from "../modulos/fiscal/publico";
@@ -13,6 +14,7 @@ import type { ManejadorDeTrabajo } from "../puertos/cola-de-trabajos";
 import type { Conexiones, TxDeApp } from "./conexiones";
 import { contextoDeTrabajoDeUnaPersona } from "./contextos";
 import { marcaDeLaEmpresaEnTx } from "./marca-de-la-empresa";
+import { reintentarPorDia } from "./reintento-diario";
 import { rutaDeLaNotaSobreFactura } from "./ruta-de-nota-sobre-factura";
 import { tipoDeFalla } from "./tipo-de-falla";
 
@@ -43,8 +45,21 @@ export const PAGINAS_MAXIMAS_POR_PASADA = 20;
 /** Lo que el barrido necesita de la transacción de una empresa. */
 export type TxDelBarridoDeNotas = Pick<
   TxDeApp,
-  "lecturasDeNotasDeCredito" | "notasAplicadas" | "trabajos"
+  "lecturasDeNotasDeCredito" | "notasAplicadas" | "trabajos" | "facturasCargadas"
 >;
+
+/**
+ * Respaldo de la aplicación junto con la carga: una nota sin marca cuya factura ya está cargada (autorizada justo mientras se cargaba) se vuelve a intentar; si no, quedaría debiéndose lo acreditado.
+ */
+async function suFacturaYaSeCargo(
+  tx: TxDelBarridoDeNotas,
+  empresa: EmpresaId,
+  comprobante: string,
+): Promise<boolean> {
+  const asociada = (await tx.lecturasDeNotasDeCredito.deLaNota(empresa, comprobante))?.asociadoId;
+  if (asociada === undefined || asociada === null) return false;
+  return (await tx.facturasCargadas.deLaFactura(empresa, asociada))?.resultado === "CARGADA";
+}
 
 /**
  * El barrido de UNA empresa: recorre las notas AUTORIZADAS desde el corte, de a páginas con cursor `(creado_en, id)`, y encola una por cada nota SIN marca (hasta `NOTAS_POR_EMPRESA_Y_PASADA` nuevas). Pagina en vez de
@@ -54,6 +69,7 @@ export type TxDelBarridoDeNotas = Pick<
 export async function barrerLasNotasDeUnaEmpresa(
   tx: TxDelBarridoDeNotas,
   empresa: EmpresaId,
+  ahora: Date,
 ): Promise<number> {
   let nuevas = 0;
   let cursor: string | null = null;
@@ -76,18 +92,48 @@ export async function barrerLasNotasDeUnaEmpresa(
     for (const nota of notas) {
       if (nuevas >= NOTAS_POR_EMPRESA_Y_PASADA) break;
       if (marcadas.has(nota.id.toLowerCase())) continue;
-      const encolado = await tx.trabajos.encolar({
+      const trabajo = {
         empresaId: empresa,
         tipo: TRABAJO_APLICAR_NOTA_DE_CREDITO,
         datos: { comprobanteId: nota.id },
         claveDeIdempotencia: claveDelTrabajoDeNota(nota.id),
-      });
-      if (encolado === "ENCOLADO") nuevas += 1;
+      };
+      if ((await tx.trabajos.encolar(trabajo)) === "ENCOLADO") nuevas += 1;
+      else if (
+        (await suFacturaYaSeCargo(tx, empresa, nota.id)) &&
+        (await reintentarPorDia(tx.trabajos, ahora, trabajo))
+      ) {
+        nuevas += 1;
+      }
     }
     cursor = notas[notas.length - 1]?.cursor ?? null;
     if (notas.length < NOTAS_POR_PAGINA) break;
   }
   return nuevas;
+}
+
+/**
+ * En la MISMA transacción que carga una factura a la cuenta: aplica sus notas de crédito ya autorizadas, con la función de siempre (marca única por nota: ninguna baja la deuda dos veces). Así una factura anulada o
+ * acreditada antes de cargarse nunca queda debiéndose por el total.
+ */
+export async function aplicarNotasDeLaFacturaEnTx(
+  tx: TxDeApp,
+  contexto: ContextoOperativo,
+  empresa: EmpresaId,
+  facturaId: string,
+) {
+  for (const nota of await tx.lecturasDeNotasDeCredito.autorizadasDeLaFactura(empresa, facturaId)) {
+    const r = await aplicarNotaDeCreditoEnTx(tx, contexto, {
+      comprobanteId: nota.id,
+      ticketId: null,
+      facturaId,
+      nota: nota.total,
+      acreditadoFirme: importeCero(ARS),
+      devueltoEnCaja: importeCero(ARS),
+    });
+    if (!r.ok) return r;
+  }
+  return ok(null);
 }
 
 /** Encola la aplicación de las notas AUTORIZADAS sin marca de esas empresas. Falla (al final) si alguna empresa falló, sin datos de ninguna. */
@@ -103,7 +149,7 @@ export async function encolarNotasDeCredito(
       const r = await conexiones
         .transaccionesDeApp()
         .ejecutar({ contexto: contextoDeSistema(empresa, ahora) }, async (tx) =>
-          ok(await barrerLasNotasDeUnaEmpresa(tx, empresa)),
+          ok(await barrerLasNotasDeUnaEmpresa(tx, empresa, ahora)),
         );
       if (r.ok) encoladas += r.valor;
       else fallas.push(r.error.tipo);
@@ -181,6 +227,8 @@ export function crearManejadorDeAplicarNotaDeCredito(conexiones: Conexiones): Ma
             actual.asociadoId,
           );
           if (ruta === "PENDIENTE") return err("FACTURA_TODAVIA_NO_CARGADA" as const);
+          // No se marca nada: si la factura se carga, la nota se aplica ahí.
+          if (ruta === "TODAVIA_NO") return err("SIN_CARGO_TODAVIA" as const);
           if (ruta === "CARGADA") facturaId = actual.asociadoId;
         }
         let acreditadoFirme = importeCero(ARS);
@@ -231,6 +279,7 @@ export function crearManejadorDeAplicarNotaDeCredito(conexiones: Conexiones): Ma
       };
     }
     const motivo = typeof aplicada.error === "string" ? aplicada.error : aplicada.error.tipo;
+    if (motivo === "SIN_CARGO_TODAVIA") return { tipo: "HECHO", nota: motivo };
     // Sin acceso o con datos rotos no se arregla reintentando: queda FALLIDO para que alguien lo revise.
     return {
       tipo: "ERROR",

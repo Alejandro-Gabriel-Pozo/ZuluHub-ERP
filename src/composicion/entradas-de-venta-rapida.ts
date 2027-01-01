@@ -1,5 +1,10 @@
 import { z } from "zod";
-import { decimal, identificador, leer, type ErrorDeEntrada } from "./entradas-de-facturacion";
+import {
+  decimal,
+  identificador,
+  leer,
+  type ErrorDeEntrada,
+} from "./entradas-de-facturacion-lectura";
 import type { Resultado } from "../primitivas/resultado/resultado";
 
 /**

@@ -9,16 +9,14 @@ const si = {
   aCuenta: true,
   creadoEn: new Date("2026-12-31T12:00:00Z"),
   corte: CORTE,
-  cuentaHabilitada: true,
+  conCuenta: true,
 } as const;
 
 describe("facturaSumaDeuda", () => {
   it("la que la carga va a asentar, o ya asentó", () => {
     expect(facturaSumaDeuda(si)).toBe(true);
     expect(facturaSumaDeuda({ ...si, creadoEn: CORTE })).toBe(true);
-    expect(
-      facturaSumaDeuda({ ...si, marca: "CARGADA", cuentaHabilitada: false, corte: null }),
-    ).toBe(true);
+    expect(facturaSumaDeuda({ ...si, marca: "CARGADA", conCuenta: false, corte: null })).toBe(true);
   });
   it("la que no va a sumar deuda en ninguna cuenta, no", () => {
     for (const no of [
@@ -27,7 +25,7 @@ describe("facturaSumaDeuda", () => {
       { aCuenta: false },
       { corte: null },
       { creadoEn: new Date("2026-11-30T12:00:00Z") },
-      { cuentaHabilitada: false },
+      { conCuenta: false },
     ]) {
       expect(facturaSumaDeuda({ ...si, ...no }), JSON.stringify(Object.keys(no))).toBe(false);
     }

@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { err, type Resultado } from "../primitivas/resultado/resultado";
-import { decimal, identificador, leer } from "./entradas-de-facturacion";
+import { decimal, identificador, leer } from "./entradas-de-facturacion-lectura";
 
 /**
  * La entrada de los precios por medida de un producto (A13, tramo Medidas): de lo que manda la pantalla a lo que entiende la composición. Pura: sin base ni servidor.

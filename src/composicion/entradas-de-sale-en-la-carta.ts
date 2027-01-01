@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { err, type Resultado } from "../primitivas/resultado/resultado";
-import { identificador, leer } from "./entradas-de-facturacion";
+import { identificador, leer } from "./entradas-de-facturacion-lectura";
 
 /**
  * La entrada de «Sale en la carta» de una promoción: de lo que arma la pantalla a lo que acepta `cambiarSaleEnLaCarta`. Pura: sin base ni servidor.

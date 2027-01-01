@@ -3,7 +3,7 @@ import type { Respuesta } from "../capacidades/experiencia/respuesta";
 import type { ContextoOperativo } from "../contexto/contexto";
 import { ok } from "../primitivas/resultado/resultado";
 import type { DependenciasDeRespuesta } from "./a-respuesta";
-import { identificador, leer, texto } from "./entradas-de-facturacion";
+import { identificador, leer, texto } from "./entradas-de-facturacion-lectura";
 import { accionDeCompras } from "./errores-de-compras";
 import type { Web } from "./web";
 

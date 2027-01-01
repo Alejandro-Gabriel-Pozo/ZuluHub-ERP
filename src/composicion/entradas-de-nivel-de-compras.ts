@@ -2,7 +2,7 @@ import { z } from "zod";
 import { NIVELES_ESTANDAR_DE_COMPRA, type NivelDeCompra } from "../modulos/compras/publico";
 import type { Resultado } from "../primitivas/resultado/resultado";
 import { err, ok } from "../primitivas/resultado/resultado";
-import { entero, leer, texto, type ErrorDeEntrada } from "./entradas-de-facturacion";
+import { entero, leer, texto, type ErrorDeEntrada } from "./entradas-de-facturacion-lectura";
 
 /**
  * La frontera de la pantalla «Nivel de compras» (Compras PR 11): de lo que manda el navegador a lo que recibe `configurarCompras`. Lista de permitidos: solo se toman el nivel y la versión que la

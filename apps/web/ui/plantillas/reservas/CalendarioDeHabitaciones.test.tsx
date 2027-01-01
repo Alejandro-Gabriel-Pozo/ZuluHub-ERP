@@ -1,5 +1,5 @@
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-react";
 import { page, userEvent } from "vitest/browser";
 import { violacionesDeAccesibilidad } from "../../pruebas/ayudas";
@@ -85,7 +85,16 @@ const DATOS: DatosDelCalendario = {
     },
   ],
   bloqueos: [
-    { id: "b1", habitacionId: "h102", desde: "2026-12-07", hasta: "2026-12-09", motivo: "Pintura" },
+    {
+      id: "b1",
+      habitacionId: "h102",
+      desde: "2026-12-07",
+      hasta: "2026-12-09",
+      horaDesde: null,
+      horaHasta: null,
+      sinFin: false,
+      motivo: "Pintura",
+    },
   ],
 };
 const calendario = () => (
@@ -230,5 +239,180 @@ describe("CalendarioDeHabitaciones", () => {
   it("pasa axe con la grilla a la vista", async () => {
     await render(calendario());
     expect(await violacionesDeAccesibilidad()).toEqual([]);
+  });
+});
+
+const conHora = (
+  id: string,
+  habitacionId: string,
+  desde: string,
+  hasta: string,
+  horas: readonly [string | null, string | null],
+  sinFin = false,
+) => ({
+  id,
+  habitacionId,
+  desde,
+  hasta,
+  horaDesde: horas[0],
+  horaHasta: horas[1],
+  sinFin,
+  motivo: `Motivo ${id}`,
+});
+
+const CON_HORAS: DatosDelCalendario = {
+  ...DATOS,
+  bloqueos: [
+    // Dos el mismo día, uno el día en que llega la reserva de la 102, y en el primer y el último día.
+    conHora("manana", "h102", "2026-12-07", "2026-12-07", ["08:00", "10:00"]),
+    conHora("tarde", "h102", "2026-12-07", "2026-12-07", ["14:00", "16:00"]),
+    conHora("llegada", "h102", "2026-12-10", "2026-12-10", ["09:00", "12:00"]),
+    conHora("ultimo", "h102", "2026-12-13", "2026-12-13", ["18:00", "23:00"]),
+    conHora("noches", "h101", "2026-12-05", "2026-12-09", ["10:00", "16:00"]),
+    conHora("abierto", "h101", "2026-12-11", "9999-12-31", [null, null], true),
+  ],
+};
+
+const conHoras = (datos: Partial<DatosDelCalendario> = {}) => (
+  <CalendarioDeHabitaciones calendario={armarElCalendario({ ...CON_HORAS, ...datos }, {})} />
+);
+/** El comienzo que cada barra dice a quien la escucha: el motivo no va escrito en las que llevan hora. */
+const COMIENZO = {
+  manana: "07/12/2026 08:00",
+  tarde: "07/12/2026 14:00",
+  llegada: "10/12/2026 09:00",
+  ultimo: "13/12/2026 18:00",
+  noches: "05/12/2026 10:00",
+  abierto: "11/12/2026 · Sin",
+} as const;
+const deBloqueo = (id: keyof typeof COMIENZO) =>
+  [...document.querySelectorAll<HTMLButtonElement>("button[data-bloqueo]")].find((b) =>
+    b.textContent.includes(COMIENZO[id]),
+  );
+const delDia = () => [...document.querySelectorAll<HTMLElement>("button[data-del-dia=si]")];
+/** El texto se ve entero: ni cortado con puntos suspensivos ni fuera de la barra. */
+const entero = (linea: Element) => linea.scrollWidth <= linea.clientWidth;
+
+/**
+ * La grilla no se sale de la pantalla y cada barra queda dentro de su fila (con los 6 px que las inclinadas se asoman a los costados). No se mide el ancho de la PÁGINA: con letra de 34 la corre
+ * el campo «Fecha» de la navegación, que no es de los bloqueos.
+ */
+const cadaUnoEnSuLugar = (ancho: number) => {
+  const grilla = document.querySelector("[role=region]") as HTMLElement;
+  expect(grilla.getBoundingClientRect().right).toBeLessThanOrEqual(ancho);
+  for (const b of document.querySelectorAll("button[data-bloqueo]")) {
+    const barra = b.getBoundingClientRect();
+    const fila = (b.parentElement as HTMLElement).getBoundingClientRect();
+    expect(barra.top).toBeGreaterThanOrEqual(fila.top - 1);
+    expect(barra.bottom).toBeLessThanOrEqual(fila.bottom + 1);
+    expect(barra.left).toBeGreaterThanOrEqual(fila.left - 7);
+    expect(barra.right).toBeLessThanOrEqual(fila.right + 7);
+  }
+};
+
+describe("bloqueos con hora o sin fin en la grilla", () => {
+  afterEach(async () => {
+    document.documentElement.style.fontSize = "";
+    await page.viewport(1280, 720);
+  });
+
+  describe.each([360, 390])("a %i px", (ancho) => {
+    it.each([16, 28, 34])(
+      "con letra de %i px las horas se ven enteras y cada barra se toca por separado",
+      async (letra) => {
+        await page.viewport(ancho, 844);
+        document.documentElement.style.fontSize = `${String(letra)}px`;
+        await render(conHoras());
+        cadaUnoEnSuLugar(ancho);
+        expect(delDia()).toHaveLength(4);
+        for (const b of delDia()) {
+          for (const linea of b.querySelectorAll("[class*=linea]")) {
+            expect(entero(linea)).toBe(true);
+          }
+        }
+        expect(entero(deBloqueo("noches")?.querySelector("[class*=linea-dos]") as Element)).toBe(
+          true,
+        );
+        const barras = [...document.querySelectorAll<HTMLElement>("button[data-bloqueo]")];
+        const cajas = barras.map((b) => b.getBoundingClientRect());
+        for (const [i, a] of cajas.entries()) {
+          expect(a.height).toBeGreaterThanOrEqual(48);
+          expect(a.width).toBeGreaterThanOrEqual(48);
+          for (const b of cajas.slice(i + 1)) {
+            const seTapan =
+              a.left < b.right - 1 &&
+              b.left < a.right - 1 &&
+              a.top < b.bottom - 1 &&
+              b.top < a.bottom - 1;
+            expect(seTapan).toBe(false);
+          }
+        }
+        expect(await violacionesDeAccesibilidad()).toEqual([]);
+      },
+    );
+
+    it.each([16, 28, 34])("en el mes, con letra de %i px, queda el ícono; axe", async (letra) => {
+      await page.viewport(ancho, 844);
+      document.documentElement.style.fontSize = `${String(letra)}px`;
+      await render(conHoras({ vista: "mes" }));
+      cadaUnoEnSuLugar(ancho);
+      for (const b of delDia()) {
+        expect(getComputedStyle(b.querySelector("svg") as Element).display).not.toBe("none");
+        // 3rem de columna, menos el redondeo de subpíxel de la grilla.
+        expect(b.getBoundingClientRect().width).toBeGreaterThanOrEqual(47.9);
+      }
+      expect(await violacionesDeAccesibilidad()).toEqual([]);
+    });
+  });
+
+  it("sin reservas en la fila, las franjas empiezan arriba: no queda un renglón vacío", async () => {
+    await render(conHoras({ estadias: [] }));
+    const primera = deBloqueo("manana") as HTMLButtonElement;
+    const pista = primera.parentElement as HTMLElement;
+    const barras = [...pista.querySelectorAll("button[data-bloqueo]")];
+    const fondo = Math.max(...barras.map((b) => b.getBoundingClientRect().bottom));
+    expect(primera.getBoundingClientRect().top - pista.getBoundingClientRect().top).toBeLessThan(8);
+    expect(pista.getBoundingClientRect().bottom - fondo).toBeLessThan(8);
+  });
+
+  it("cada uno abre SU ventana, con comienzo y fin o «Sin fecha de fin»", async () => {
+    await render(conHoras());
+    for (const [id, linea] of [
+      ["manana", "07/12/2026 08:00 – 07/12/2026 10:00"],
+      ["tarde", "07/12/2026 14:00 – 07/12/2026 16:00"],
+      ["llegada", "10/12/2026 09:00 – 10/12/2026 12:00"],
+      ["noches", "05/12/2026 10:00 – 09/12/2026 16:00"],
+      ["abierto", "11/12/2026 · Sin fecha de fin"],
+    ] as const) {
+      await userEvent.click(deBloqueo(id) as HTMLButtonElement);
+      const ventana = page.getByRole("dialog");
+      await expect.element(ventana).toBeVisible();
+      expect(ventana.element().textContent).toContain(`Motivo ${id}`);
+      expect(ventana.element().textContent).toContain(linea);
+      await userEvent.keyboard("{Escape}");
+    }
+    await userEvent.click(barra(/^Pérez/));
+    await expect.element(page.getByRole("dialog", { name: "Pérez, Julián" })).toBeVisible();
+  });
+
+  it("con teclado el foco recorre los de una habitación por hora de comienzo y se ve", async () => {
+    await render(conHoras());
+    const primero = deBloqueo("manana") as HTMLButtonElement;
+    primero.focus();
+    await userEvent.tab();
+    await userEvent.tab({ shift: true });
+    expect(document.activeElement).toBe(primero);
+    expect(getComputedStyle(primero).boxShadow).not.toBe("none");
+    for (const id of ["tarde", "llegada", "ultimo"] as const) {
+      await userEvent.tab();
+      expect(document.activeElement).toBe(deBloqueo(id));
+    }
+  });
+
+  it("sin los bloqueos leídos (sin `bloqueos.ver`) no hay ni barra ni horas en el HTML", () => {
+    const html = renderToStaticMarkup(conHoras({ bloqueos: null }));
+    expect(html).not.toContain("data-bloqueo");
+    expect(html).not.toContain("16:00");
+    expect(html).not.toContain("Sin fecha de fin");
   });
 });

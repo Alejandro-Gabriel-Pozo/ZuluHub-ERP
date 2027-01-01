@@ -5,7 +5,7 @@ import { LARGO_MAXIMO_DEL_EMAIL_DE_CONTACTO } from "../primitivas/contacto/email
 import { LARGO_MAXIMO_DEL_TELEFONO } from "../primitivas/contacto/telefono";
 import { TIPOS_DE_DOCUMENTO_DE_IDENTIDAD } from "../primitivas/identificacion-fiscal/documento";
 import { err, ok, type Resultado } from "../primitivas/resultado/resultado";
-import { leer, texto } from "./entradas-de-facturacion";
+import { leer, texto } from "./entradas-de-facturacion-lectura";
 import { accionDeReservas } from "./errores-de-reservas";
 import type { DependenciasDeReservasWeb } from "./reservas-web-listas";
 

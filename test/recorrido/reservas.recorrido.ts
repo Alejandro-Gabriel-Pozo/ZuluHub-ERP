@@ -1241,4 +1241,118 @@ describe.skipIf(base === null)("recorrido de tipos de habitación y habitaciones
     if (antes !== null) await pagina.setViewportSize(antes);
     expect(vigilante.tomar()).toEqual([]);
   });
+
+  it("menú → «Calendario»: un bloqueo de 6 horas dice sus dos horas y uno sin fin, «Sin fecha de fin»; cada ventana lo dice entero; en 390, 360 y letra de 28 no se corre", async () => {
+    const { dueno, propia } = mundo.mundo;
+    const una = async (sql: string) =>
+      (await dueno.query<{ v: string }>(sql, [mundo.empresa])).rows[0]?.v as string;
+    const sucursal = await una(
+      "select id as v from sucursal where empresa_id = $1 order by creado_en limit 1",
+    );
+    const persona = await una(
+      "select persona_id as v from membresia where empresa_id = $1 and rol = 'GERENTE' limit 1",
+    );
+    const tipo = await una(
+      "select id as v from categoria_de_recurso where empresa_id = $1 and nombre = 'Doble'",
+    );
+    const manana = sumarDiasCiviles(hoyDeNegocio(), 1);
+    if (!manana.ok) throw new Error(manana.error);
+    const dia = manana.valor;
+    const entorno = crearEntornoDeReservas(propia.base, 2);
+    const casos = armarCasosDeReservas(entorno);
+    const ctx = {
+      ...comoEmpresa(empresaId(mundo.empresa), personaId(persona), mundo.mundo.marcaA),
+      ahora: new Date(),
+    };
+    const ids: string[] = [];
+    try {
+      // La pantalla «Bloqueos» todavía no carga horas: se siembran con los casos de uso reales.
+      for (const [nombre, motivo, horario] of [
+        ["601", "Fumigación", { hasta: dia, horaDesde: "10:00", horaHasta: "16:00" }],
+        ["602", "Rotura", { sinFin: true }],
+      ] as const) {
+        const habitacion = await casos.crearHabitacion(ctx, {
+          id: randomUUID(),
+          sucursalId: sucursal,
+          nombre,
+          tipoId: tipo,
+        });
+        if (!habitacion.ok) throw new Error(JSON.stringify(habitacion.error));
+        const bloqueoId = randomUUID();
+        ids.push(bloqueoId);
+        const bloqueo = await casos.crearBloqueo(ctx, {
+          id: bloqueoId,
+          habitacionId: habitacion.valor.habitacion.id,
+          desde: dia,
+          motivo,
+          ...horario,
+        });
+        if (!bloqueo.ok) throw new Error(JSON.stringify(bloqueo.error));
+      }
+    } catch (error) {
+      await entorno.cerrar();
+      throw error;
+    }
+
+    await pagina.goto(`${mundo.url}/reservas/habitaciones`);
+    await pagina.waitForLoadState("networkidle");
+    const menu = await abrirAreaDelMenu(pagina, "Ventas");
+    await menu.getByRole("link", { name: "Calendario", exact: true }).click();
+    await pagina.waitForURL("**/reservas/calendario");
+    const principal = pagina.getByRole("main");
+    await principal.getByLabel("Fecha", { exact: true }).fill(dia);
+    await pagina.waitForURL(new RegExp(`desde=${dia}$`));
+    await pagina.waitForLoadState("networkidle");
+    const grilla = principal.getByRole("region", { name: "Calendario" });
+    const fecha = dia.split("-").reverse().join("/");
+    const delDia = grilla.getByRole("button", { name: /Bloqueo, 601/ });
+    const sinFin = grilla.getByRole("button", { name: /Sin fecha de fin.*602/ });
+    await delDia.getByText("10:00 –", { exact: true }).waitFor();
+    await delDia.getByText("16:00", { exact: true }).waitFor();
+    const mirarLasDos = async (): Promise<void> => {
+      for (const [barra, linea] of [
+        [delDia, `${fecha} 10:00 – ${fecha} 16:00`],
+        [sinFin, `${fecha} · Sin fecha de fin`],
+      ] as const) {
+        await barra.click();
+        const ventana = pagina.getByRole("dialog");
+        await ventana.getByText(linea, { exact: true }).waitFor();
+        await ventana.getByRole("link", { name: "Bloqueos" }).waitFor();
+        expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+        await ventana.getByRole("button", { name: "Cerrar" }).click();
+        await ventana.waitFor({ state: "hidden" });
+      }
+    };
+    await mirarLasDos();
+    try {
+      for (const [ancho, letra] of [
+        [390, ""],
+        [360, ""],
+        [360, "28px"],
+      ] as const) {
+        await pagina.setViewportSize({ width: ancho, height: 800 });
+        await pagina.evaluate(`document.documentElement.style.fontSize = "${letra}"`);
+        expect(await pagina.evaluate<number>("document.documentElement.scrollWidth")).toBe(ancho);
+        expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+        await mirarLasDos();
+      }
+    } finally {
+      await pagina.setViewportSize({ width: 1280, height: 720 });
+    }
+    // Levantados antes de empezar: ya no bloquean, así que no se dibujan ni se anuncia su hora.
+    try {
+      for (const bloqueoId of ids) {
+        const levantado = await casos.levantarBloqueo(ctx, { bloqueoId });
+        if (!levantado.ok) throw new Error(JSON.stringify(levantado.error));
+      }
+    } finally {
+      await entorno.cerrar();
+    }
+    await pagina.reload();
+    await pagina.waitForLoadState("networkidle");
+    await grilla.getByText("601", { exact: true }).waitFor();
+    expect(await delDia.count()).toBe(0);
+    expect(await sinFin.count()).toBe(0);
+    expect(vigilante.tomar()).toEqual([]);
+  });
 });

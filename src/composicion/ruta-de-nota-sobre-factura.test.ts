@@ -66,6 +66,10 @@ describe("rutaDeLaNotaSobreFactura", () => {
     ["sin corte (0)", { corte: 0 }],
     ["sin corte (ILIMITADO)", { corte: "ILIMITADO" as const }],
     ["una factura anterior al corte", { creadoEn: "2026-12-17T10:00:00.000Z" }],
+  ] as const)("%s: hoy no se carga, la nota no se marca", async (_n, caso) => {
+    expect(await ruta(caso)).toBe("TODAVIA_NO");
+  });
+  it.each([
     ["una factura sin cliente", { cliente: null }],
     ["una factura que no deja deuda propia (contado, o nace de una venta)", { aCuenta: null }],
   ] as const)("%s: no hay cargo ni lo habrá, la nota sigue su camino", async (_n, caso) => {

@@ -7,7 +7,7 @@ import {
   leer,
   texto,
   type ErrorDeEntrada,
-} from "./entradas-de-facturacion";
+} from "./entradas-de-facturacion-lectura";
 
 /** Las formas del pedido de las acciones de lotes de la web (STK-E1): solo la FORMA; el permiso, el alcance, las reglas y la existencia de cada id los resuelve `lotes-escritura-web.ts` y el caso de uso. */
 

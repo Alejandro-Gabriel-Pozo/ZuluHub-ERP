@@ -1,7 +1,13 @@
 import { z } from "zod";
 import { MOTIVOS_DE_ANONIMIZACION, ROLES_DE_PARTE } from "../modulos/clientes/publico";
 import { ok, type Resultado } from "../primitivas/resultado/resultado";
-import { entero, identificador, leer, texto, type ErrorDeEntrada } from "./entradas-de-facturacion";
+import {
+  entero,
+  identificador,
+  leer,
+  texto,
+  type ErrorDeEntrada,
+} from "./entradas-de-facturacion-lectura";
 
 /**
  * La frontera de las acciones del directorio de clientes y proveedores: de lo que manda el navegador a lo que reciben los casos de uso y las consultas. Solo se toma lo que el

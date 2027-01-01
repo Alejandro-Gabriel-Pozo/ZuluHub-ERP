@@ -3,7 +3,7 @@ import type { ContextoOperativo } from "../contexto/contexto";
 import { vendeLaClase, type FichaDeProducto } from "../modulos/catalogo/publico";
 import { aRespuestaDeExcepcion, errorAPublico, type DependenciasDeRespuesta } from "./a-respuesta";
 import { idDerivado } from "./conjunto-de-opciones";
-import { identificador } from "./entradas-de-facturacion";
+import { identificador } from "./entradas-de-facturacion-lectura";
 import {
   leerElPedidoDePreciosPorMedida,
   nombreDeCampoDePrecio,
