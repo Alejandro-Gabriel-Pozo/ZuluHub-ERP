@@ -50,6 +50,7 @@ const PENDIENTES = new Set(["PENDIENTE", "EN_VALIDACION", "INCIERTO", "CONFLICTO
  * El efecto del trabajo `cuenta_corriente.cargar_factura` (idempotente: repetirlo o encolarlo dos veces no duplica nada). Lee la factura con el contexto de sistema y la carga con el de quien la emitió, que tiene que seguir
  * siendo miembro ACTIVO (si no, `ACTOR_SIN_ACCESO` definitivo: queda FALLIDO y se cuenta aparte). Todavía no autorizada, se reintenta; rechazada/descartada, o de otro origen, sin cliente o sin la condición «cuenta corriente», termina sin efecto.
  * Sin cuenta habilitada o con la cuenta suspendida no se marca y se reintenta (puede habilitarse después).
+ * Si el trabajo queda FALLIDO, el barrido lo vuelve a encolar una vez por día.
  */
 export function crearManejadorDeCargarFacturaACuenta(conexiones: Conexiones): ManejadorDeTrabajo {
   return async (trabajo, ahora) => {

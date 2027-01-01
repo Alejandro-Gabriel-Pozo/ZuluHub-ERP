@@ -8,7 +8,7 @@ import { tipoDeFalla } from "./tipo-de-falla";
 
 /**
  * Los trabajos que cargan facturas y aplican notas de crédito a la cuenta del cliente (A y B) se reintentan solos y, si no hay caso (la persona que emitió el comprobante ya no tiene acceso, o los datos están rotos), quedan
- * FALLIDOS: no se encolan de nuevo (su clave ya existe) y nadie los ve si nadie mira la consola de soporte. El cron los CUENTA en cada pasada, por empresa y por tipo, y los devuelve en su respuesta: solo identificadores y
+ * FALLIDOS: las notas no se encolan de nuevo (su clave ya existe), las facturas se reintentan una vez por día (cada intento fallido suma una fila al conteo) y nadie los ve si nadie mira la consola de soporte. El cron los CUENTA en cada pasada, por empresa y por tipo, y los devuelve en su respuesta: solo identificadores y
  * números (nunca el error completo, los datos del trabajo ni datos de personas). Contar no frena nada ni vuelve fallido al cron.
  * Previene: una factura o una nota que no llegó a la cuenta del cliente sin que nadie lo sepa. Chequeo: `test/integracion/trabajos-fallidos-de-cuenta.test.ts`.
  */

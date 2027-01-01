@@ -50,7 +50,7 @@ function armar(
       yaMarcadas: () =>
         Promise.resolve(new Set((opciones.marcadas ?? []).map((m) => m.toLowerCase()))),
     },
-    trabajos: { encolar },
+    trabajos: { encolar, conPrefijo: () => Promise.resolve([]) },
   } as unknown as TxDelBarridoDeFacturas;
   return { tx, encolar, pedir };
 }
