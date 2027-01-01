@@ -1435,6 +1435,28 @@ describe.skipIf(base === null)("emitir la factura de una estadía (noches y cons
         ]);
       });
 
+      it("la cuenta de la estadía da el mismo número que el tope: sin lo facturado a la empresa, sin pedir permiso de cuenta corriente, y vuelve con la nota de crédito", async () => {
+        const { p, agencia, cobrar } = await conEmpresa();
+        const consultas = armarConsultasDeReservas(
+          m.entorno as unknown as Parameters<typeof armarConsultasDeReservas>[0],
+          m.reglas,
+        );
+        const leer = async (contexto: ContextoOperativo = p.e.gerente) => {
+          const { saldo, faltaCobrarDirecto } = valorDe(
+            await consultas.cuentaDeLaEstadia(contexto, { estadiaId: p.estadiaId }),
+          );
+          return { saldo, faltaCobrarDirecto };
+        };
+        const factura = await emitida(p, { ...aCuenta(p, agencia), importeACuenta: "2000.00" });
+        await cargar(p, factura);
+        expect(await leer()).toEqual({ saldo: "3000.00", faltaCobrarDirecto: "1000.00" });
+        expect(await leer(p.e.operador)).toEqual(await leer());
+        valorDe(await cobrar("1000.00"));
+        expect(await leer()).toEqual({ saldo: "2000.00", faltaCobrarDirecto: "0.00" });
+        await autorizar(p, valorDe(await acreditar(p, factura, "100.00")).comprobanteId);
+        expect((await leer()).faltaCobrarDirecto).toBe("100.00");
+      });
+
       it("sin fecha de corte la carga no la asienta: no se descuenta", async () => {
         const { p, agencia, cobrar } = await conEmpresa();
         await m.dueno.query(
