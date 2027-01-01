@@ -19,7 +19,7 @@ import { useAperturaDelCobro } from "./useAperturaDelCobro.cliente";
 import { useHojaDelProducto } from "./useHojaDelProducto.cliente";
 import { PromocionesDelMostrador } from "./PromocionesDelMostrador.cliente";
 import { DialogoDeVentaACero } from "./DialogoDeVentaACero.cliente";
-import { FranjaDeCaja } from "./FranjaDeCaja.cliente";
+import { FranjaDeCaja, useSoloACargar } from "./FranjaDeCaja.cliente";
 import { RenglonesDeLaSeccion } from "./RenglonesDeLaSeccion.cliente";
 import { SeccionesDeLaVenta } from "./SeccionesDeLaVenta.cliente";
 import { HojaDeProducto, type LineaElegida } from "./HojaDeProducto.cliente";
@@ -93,7 +93,6 @@ export function PantallaDeVentaRapida({
   const [seccionId, setSeccionId] = useState<string | null>(null);
   const [cuentaAbierta, setCuentaAbierta] = useState(false);
   const olvidarLaHabitacion = useOlvidarLaHabitacionElegida();
-  const hayHabitaciones = useHayCargaALaHabitacion();
   const [cobrando, setCobrando] = useState(false);
   const [cuenta, setCuenta] = useState<readonly LineaDeLaVenta[]>([]);
   const [aviso, setAviso] = useState("");
@@ -163,10 +162,7 @@ export function PantallaDeVentaRapida({
   const cajaAlDia = useCajaAlDia(cobro?.preparado, cobro?.releer, cobrarAhora);
 
   const preparado = cajaAlDia.preparado;
-  // Sin caja abierta no entra plata, pero cargar a la habitación no la mueve: se puede igual, como desde la mesa (dueño, 01/01/2027, DEC-RES-203).
-  const soloACargar =
-    hayHabitaciones &&
-    (preparado?.estado === "ABRIR_LA_CAJA" || preparado?.estado === "SIN_CAJA_CREADA");
+  const soloACargar = useSoloACargar(preparado);
 
   // El cobro es una vista de la pantalla (maqueta `vCobro`, DDD:294): mientras está abierto no se dibuja la venta; al volver, la cuenta sigue como estaba.
   if (cobro !== undefined && (cobrando || cero.venta !== null) && cotizacion !== null) {

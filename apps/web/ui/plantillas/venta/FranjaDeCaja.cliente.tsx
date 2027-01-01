@@ -2,6 +2,7 @@
 
 import { Aviso } from "../../componentes/Aviso";
 import { EnlaceDeAccion } from "../../componentes/EnlaceDeAccion";
+import { useHayCargaALaHabitacion } from "../cobrar/useVentaSinCobro.cliente";
 import type { CobroPreparado } from "../cobrar/modelo-de-cobro";
 import type { TextosDeCobrar } from "../cobrar/textos-de-cobrar";
 import estilos from "./VentaRapida.module.css";
@@ -12,6 +13,13 @@ function motivoDe(preparado: CobroPreparado, textos: TextosDeCobrar): string {
   if (motivo === "CAJA_EN_CIERRE") return textos.cajaEnCierre;
   if (motivo === "DIA_EN_CIERRE") return textos.diaEnCierre;
   return motivo === "DIA_CERRADO" ? textos.diaCerrado : textos.noPermitido;
+}
+
+/** Sin caja abierta no entra plata, pero cargar a la habitación no la mueve: en un hotel se entra igual a la vista de cobro, SOLO a cargar, como desde la mesa (dueño, 01/01/2027, DEC-RES-203). */
+export function useSoloACargar(preparado: CobroPreparado | undefined): boolean {
+  const hayHabitaciones = useHayCargaALaHabitacion();
+  const sinCaja = preparado?.estado === "ABRIR_LA_CAJA" || preparado?.estado === "SIN_CAJA_CREADA";
+  return hayHabitaciones && sinCaja;
 }
 
 /**
