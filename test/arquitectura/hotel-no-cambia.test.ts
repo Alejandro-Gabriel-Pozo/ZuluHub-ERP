@@ -232,7 +232,7 @@ describe("el hotel no cambia", () => {
       "Agrupar en la carta",
       "Cómo se muestra en la carta",
     ]);
-    const anulaciones = textosDeAnulaciones();
+    const anulaciones = textosDeAnulaciones(MODULOS_DEL_HOTEL.includes("salon"));
     expect([anulaciones.mesaOTicket, anulaciones.numeroDeMesa(5)]).toEqual([
       "Mesa o ticket",
       "Mesa 5",

@@ -19,6 +19,7 @@ import {
   type MundoDeVentas,
 } from "./ventas-apoyo";
 import { revertirElRenombre } from "./renombre-de-vidriera-apoyo";
+import { revertirLosRecursosDeAgenda } from "./turnos-apoyo";
 
 /**
  * La migración 0028 (E4 fase A: la cuenta y el ticket interno) contra el rol REAL de la aplicación y el dueño de la base. Se prueba: RLS
@@ -641,11 +642,11 @@ describe.skipIf(base === null)("migración 0028: ventas", () => {
         if (!vaciado.ok)
           expect(["42501", "0A000"], `${tabla}: ${vaciado.mensaje}`).toContain(vaciado.codigo);
       }
-      // Las once juntas (y el puntero de facturación que apunta a ellas, 0029) sí pasan el control de claves foráneas: ahí es el disparador
+      // Las once juntas (el puntero de facturación que apunta a ellas, 0029, y los recursos de agenda que apuntan a la mesa, 0420) sí pasan el control de claves foráneas: ahí es el disparador
       // de cada tabla el que frena.
       const todas = await intentoDelDueno(
         dueno,
-        `truncate ${[...TABLAS, "documento_de_ticket", "ticket_de_comprobante_cargado", "cargo_de_folio", "cargo_facturado", "noche_en_factura_t", "cobro_de_cuota", ...TABLAS_DE_SALON_Y_COMANDAS].join(", ")}`,
+        `truncate ${[...TABLAS, "documento_de_ticket", "ticket_de_comprobante_cargado", "cargo_de_folio", "cargo_facturado", "noche_en_factura_t", "cobro_de_cuota", "recurso_de_agenda", ...TABLAS_DE_SALON_Y_COMANDAS].join(", ")}`,
       );
       denegado(todas);
       if (!todas.ok) expect(todas.mensaje).toMatch(/no admite borrados|solo inserción/);
@@ -2741,6 +2742,8 @@ describe.skipIf(base === null)("migración 0028: ventas", () => {
       const c = new pg.Client({ connectionString: aparte.base.dueno });
       await c.connect();
       await revertirElRenombre(c);
+      // 0420 apunta a la mesa: se revierte antes que el salón.
+      await c.query(await revertirLosRecursosDeAgenda());
       try {
         const sql = await readFile(ruta, "utf8");
         // Una sola fila: el numerador de una sucursal (la tabla más chica).
@@ -2816,6 +2819,8 @@ describe.skipIf(base === null)("migración 0028: ventas", () => {
       const c = new pg.Client({ connectionString: aparte.base.dueno });
       await c.connect();
       await revertirElRenombre(c);
+      // 0420 apunta a la mesa: se revierte antes que el salón.
+      await c.query(await revertirLosRecursosDeAgenda());
       try {
         const sql = await readFile(ruta, "utf8");
         const { rows: antes } = await c.query<{ n: string }>(
