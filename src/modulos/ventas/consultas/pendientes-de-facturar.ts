@@ -10,8 +10,14 @@ import type { DependenciasDeConsultasDeVentas, TxDeConsultasDeVentas } from "./c
  * La lectura paginada de «Pendientes de facturar» (E1 §3.3), aparte de `consultas.ts` por el tope de tamaño de archivo.
  */
 
-/** Cuántas páginas de tickets se miran como mucho en una consulta de pendientes (cada una pregunta a fiscal por lote). */
-const MAXIMO_DE_VUELTAS_DE_PENDIENTES = 10;
+/**
+ * Lo que se descarta (ya facturado, devuelto) se sabe DESPUÉS de leer: se mira de a ventanas de tickets, con un número fijo de consultas por ventana, hasta llenar la página o agotar. El tope de trabajo por pedido
+ * es `ventana × vueltas` (10.000 tickets); solo si hubiera más que esos sin nada pendiente, la página sale incompleta con `siguiente`, que sigue desde el último mirado.
+ */
+const TICKETS_POR_VENTANA = 500;
+const MAXIMO_DE_VENTANAS = 20;
+/** Fiscal contesta hasta 100 comprobantes por pregunta (`LIMITE_DE_IDS_DE_VIGENCIA`). */
+const COMPROBANTES_POR_PREGUNTA = 100;
 
 export type PendienteVista = Readonly<{
   fila: Awaited<
@@ -44,16 +50,16 @@ export async function reunirPendientes(
 > {
   // «Facturado» lo decide fiscal (E1 §3.3): un ticket sin documento es SIN_COMPROBANTE; uno con documento entra solo si fiscal dice que ese
   // comprobante dejó de valer (COMPROBANTE_ANULADO); uno con comprobante vigente (también «Confirmando») no entra. Fiscal se consulta por
-  // lote (hasta MAXIMO_DE_PENDIENTES_POR_PEDIDO + 1 ids). Como el filtro se aplica DESPUÉS de leer una página, se leen páginas hasta juntar
-  // `limite + 1` o agotar los tickets, con un tope de vueltas: si el tope corta, `siguiente` apunta al último ticket mirado y se sigue desde ahí.
+  // lote. Como el filtro se aplica DESPUÉS de leer, se leen ventanas hasta juntar `limite + 1` o agotar los tickets (ver arriba el tope):
+  // si el tope corta, `siguiente` apunta al último ticket mirado y se sigue desde ahí.
   const juntados: PendienteVista[] = [];
   let cursor = entrada.despuesDe ?? null;
   let hayMas = false;
-  for (let vuelta = 0; vuelta < MAXIMO_DE_VUELTAS_DE_PENDIENTES; vuelta++) {
+  for (let vuelta = 0; vuelta < MAXIMO_DE_VENTANAS; vuelta++) {
     const filas = await tx.lecturasDeVentas.pendientesDeFacturar(contexto.empresaId, {
       ...base,
       despuesDe: cursor,
-      limite: limite + 1,
+      limite: TICKETS_POR_VENTANA,
     });
     const documentos = await tx.documentos.vigentesDe(
       contexto.empresaId,
@@ -65,16 +71,16 @@ export async function reunirPendientes(
       contexto.empresaId,
       filas.map((f) => f.ticketId),
     );
-    let vigencia: ReadonlyMap<string, boolean> = new Map();
-    if (documentos.length > 0) {
+    const vigencia = new Map<string, boolean>();
+    for (let desde = 0; desde < documentos.length; desde += COMPROBANTES_POR_PREGUNTA) {
       if (dependencias.facturador === undefined) return err("FACTURACION_NO_DISPONIBLE");
       const respuesta = await dependencias.facturador.vigenciaEnTx(
         tx,
         contexto,
-        documentos.map((d) => d.comprobanteId),
+        documentos.slice(desde, desde + COMPROBANTES_POR_PREGUNTA).map((d) => d.comprobanteId),
       );
       if (!respuesta.ok) return err("FACTURACION_NO_DISPONIBLE");
-      vigencia = new Map(respuesta.valor.map((v) => [v.comprobanteId, v.vigente]));
+      for (const v of respuesta.valor) vigencia.set(v.comprobanteId, v.vigente);
     }
     // Con factura que ya no vale y devolución sin anular no se puede facturar: no se lista (la misma regla que la emisión, por lote).
     const conDevolucion = await ticketsConDevolucionQueImpide(
@@ -119,7 +125,7 @@ export async function reunirPendientes(
       }
     }
     const ultimaMirada = filas[filas.length - 1];
-    const quedan = filas.length > limite;
+    const quedan = filas.length === TICKETS_POR_VENTANA;
     if (ultimaMirada !== undefined) {
       cursor = {
         fechaNegocio: ultimaMirada.fechaNegocio,
