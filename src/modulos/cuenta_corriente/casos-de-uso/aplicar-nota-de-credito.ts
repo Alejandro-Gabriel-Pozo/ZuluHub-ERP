@@ -40,6 +40,7 @@ import type {
 } from "../persistencia/repositorio-de-notas-aplicadas";
 import type { RepositorioDeCuentasDeClientes } from "../persistencia/repositorio-de-cuentas";
 import { repetirSiOtroGano } from "./comun";
+import { asignadoVigenteDelTicketEnTx } from "./reabrir-deuda-del-ticket";
 
 /** Lo que la aplicación de una nota necesita de la transacción de quien la llama (la composición, que ya tomó el ticket `FOR UPDATE`): el libro entero, la ficha del cliente y la marca. */
 export type TxDeNotaDeCredito = TxDeSaldos &
@@ -55,6 +56,8 @@ export type EntradaDeAplicarNotaDeCredito = Readonly<{
   ticketId: string | null;
   /** La factura emitida a mano y cargada a la cuenta que corrige la nota (B; DEC-CCL-022); `null` si no corrige una. Con ticket Y factura, el dato está roto. */
   facturaId?: string | null;
+  /** La factura que corrige la nota ya fue reemplazada por otra del mismo ticket: la nota no toca la deuda. */
+  facturaReemplazada?: boolean;
   /** El total de la nota. */
   nota: Importe;
   /** Lo que la factura del ticket tiene acreditado EN FIRME (esta nota incluida), y lo ya devuelto en la caja (con y sin nota): ambos los lee la composición con el ticket ya tomado. */
@@ -147,6 +150,7 @@ export async function aplicarNotaDeCreditoEnTx(
   };
 
   if (entrada.ticketId === null && facturaId === null) return sinEfecto("SIN_TICKET");
+  if (entrada.facturaReemplazada === true) return sinEfecto("FACTURA_REEMPLAZADA");
   const cargo =
     facturaId === null
       ? await tx.asientos.porOrigen(
@@ -173,7 +177,8 @@ export async function aplicarNotaDeCreditoEnTx(
       ? asignableALaCuenta({
           nota: entrada.nota,
           importeDelCargo: cargo.importe,
-          yaAsignadoDelTicket: await tx.notasAplicadas.asignadoDelTicket(
+          yaAsignadoDelTicket: await asignadoVigenteDelTicketEnTx(
+            tx,
             empresaId,
             entrada.ticketId as string,
           ),

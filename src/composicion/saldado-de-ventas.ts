@@ -2,6 +2,7 @@ import type { ConfiguracionDeTransacciones } from "../adaptadores/postgres/trans
 import { crearRepositorioDeMovimientosDeDinero, type CajaDb } from "../modulos/caja/publico";
 import {
   ORIGEN_DEL_CARGO_DE_VENTA,
+  asignadoVigenteDelTicketEnTx,
   crearRepositorioDeNotasAplicadas,
   type CuentaDelClienteDb,
 } from "../modulos/cuenta_corriente/publico";
@@ -26,7 +27,11 @@ export function armarSaldadoDeVentas(
   return {
     async notasParaAnular(empresa, ticketId, cobranzaId) {
       const libro = armarTxDeSaldos(db);
-      const asignado = await notas.asignadoDelTicket(empresa, ticketId);
+      const asignado = await asignadoVigenteDelTicketEnTx(
+        { ...libro, notasAplicadas: notas },
+        empresa,
+        ticketId,
+      );
       let porCancelar = importeCero(ARS);
       if (cobranzaId !== null) {
         porCancelar = await crearRepositorioDeMovimientosDeDinero(
