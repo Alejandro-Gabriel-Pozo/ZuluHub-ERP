@@ -579,6 +579,7 @@ describe("el repositorio real", () => {
       "stock-precio-sin-iva-food-cost-y-margen",
       // Cotizar una tarifa (14/12/2026, T2 de Reservas): el precio de cada noche, cálculo puro de dinero; 100 %.
       "tarifas-cotizar-el-precio-de-cada-noche",
+      "tarifas-cotizar-un-turno",
     ]);
     expect(new Set(grupos.map((g) => g.umbral))).toEqual(new Set([100, 95, 80, 60]));
   });
