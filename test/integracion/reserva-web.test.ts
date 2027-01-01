@@ -288,6 +288,7 @@ describe.skipIf(base === null)("reserva de la web", () => {
       "estado",
       "habitacion",
       "habitacionId",
+      "horario",
       "id",
       "menores",
       "motivoDeCancelacion",
@@ -358,6 +359,38 @@ describe.skipIf(base === null)("reserva de la web", () => {
       (id) => v.habitaciones.find((h) => h.id === id)?.porCobrar,
     );
     expect(porCobrar).toEqual([true, false]);
+  });
+
+  it("HORARIO: antes de la hora de entrada avisa y deja entrar; pasada la hora de salida, avisa y deja salir", async () => {
+    // Entra mañana: los relojes fijados quedan siempre después de cargada la reserva.
+    const r = await reservar(1, a, a.sucursal, dia(1));
+    const [estadiaId = ""] = r.estadiaIds;
+    // La habitación sembrada entra a las 14:00 y sale a las 10:00; la reserva, de mañana a `dia(32)`.
+    const a_las = (fecha: string, hora: string): ContextoOperativo => ({
+      ...a.ctx(),
+      ahora: new Date(`${fecha}T${hora}:00-03:00`),
+    });
+    const horario = async (ctx: ContextoOperativo) =>
+      dato(await ver(r.reservaId, ctx)).habitaciones[0]?.horario;
+    expect(await horario(a_las(dia(1), "13:59"))).toEqual({
+      tipo: "ENTRADA_ANTICIPADA",
+      hora: "14:00",
+      dia: null,
+    });
+    expect(await horario(a_las(dia(1), "14:00"))).toBeNull();
+    expect(await horario(a_las(dia(1), "15:00"))).toBeNull();
+    // Hoy todavía no es su fecha: el rechazo dice por dónde se cambia.
+    expect(codigo(await entrada(estadiaId))).toBe("RESERVAS_ENTRADA_ANTES_DE_FECHA");
+    dato(await entrada(estadiaId, a_las(dia(1), "09:00")));
+    expect(await horario(a_las(dia(2), "09:00"))).toBeNull();
+    expect(await horario(a_las(dia(32), "10:30"))).toEqual({
+      tipo: "SALIDA_TARDE",
+      hora: "10:00",
+      dia: null,
+    });
+    expect((await horario(a_las(dia(33), "08:00")))?.dia).toBe(dia(32));
+    dato(await salida(estadiaId, a_las(dia(32), "10:30")));
+    expect(await horario(a_las(dia(32), "10:31"))).toBeNull();
   });
 
   it("PRECIO: una habitación cancelada no lo muestra; si la lectura del precio falla, la ficha se ve igual y sin precio", async () => {
@@ -885,7 +918,7 @@ describe.skipIf(base === null)("reserva de la web", () => {
     const futura = await reservar(1, a, a.sucursal, dia(30));
     const [f] = futura.estadiaIds as [string];
     expect(codigo(await noSePresento(f))).toBe(GENERICO);
-    expect(codigo(await entrada(f))).toBe(GENERICO);
+    expect(codigo(await entrada(f))).toBe("RESERVAS_ENTRADA_ANTES_DE_FECHA");
     expect(await estadoDe(f)).toBe("CONFIRMADA");
   });
 

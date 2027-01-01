@@ -52,7 +52,7 @@ export type SalidaDeEmitirComprobanteDeTicket = Readonly<{
  *  4. Si ya tiene un documento vigente se le pregunta a FISCAL (`consultarComprobanteDelTicket`, la misma pregunta que hace `anularTicket`) si el
  *     comprobante sigue valiendo: si vale (también «Confirmando»), el ticket ya está facturado (`TICKET_YA_FACTURADO`) y no se emite otro; si dejó de valer (rechazado, descartado o acreditado por completo) se marca
  *     ese documento no vigente y sigue, en la misma transacción.
- *     Con una devolución sin anular y una factura anulada con nota, la venta a cuenta no se factura de nuevo (`TICKET_CON_DEVOLUCION`; si no puede anularla, `TICKET_CON_DEVOLUCION_SIN_PERMISO`).
+ *     Con una devolución sin anular y una factura anulada con nota, la venta (a cuenta o de mostrador) no se factura de nuevo (`TICKET_CON_DEVOLUCION`; si no puede anularla, `TICKET_CON_DEVOLUCION_SIN_PERMISO`).
  *     Si es venta a cuenta y la factura anterior dejó de valer, primero se vuelve a deber lo que sus notas habían bajado (`reabrirDeudaEnTx`), y el permiso se decide con esa deuda.
  *  5. El origen del intento sale de (ticket, intento) de manera determinística (`origenDeLaFactura`); fiscal repite por origen.
  *  6. Los renglones son los del ejemplar vigente; fiscal valida que su total sea el del ejemplar vigente y emite (nada va a ARCA dentro de la transacción).

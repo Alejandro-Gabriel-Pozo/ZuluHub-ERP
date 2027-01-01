@@ -4,7 +4,13 @@ import {
 } from "../../../../../src/capacidades/vocabulario/vocabulario";
 import { CLAVE_DE_CLASE, CLAVE_DE_DESCRIPCION_DE_CLASE } from "./filtros-de-productos";
 import { CLAVE_DE_TEXTO_DE_UNIDAD } from "../../../../../src/capacidades/vocabulario/unidades-de-medida";
-import { CLAVE_DE_ALICUOTA, nombrar } from "./modelo-de-ficha-de-producto";
+import {
+  CLAVE_DE_ALICUOTA,
+  TODOS_LOS_CAMPOS,
+  nombrar,
+  rotuloDeLaSeccion,
+  type CamposPorModulo,
+} from "./modelo-de-ficha-de-producto";
 
 /**
  * El modelo de vista del alta de un producto (A1, T6; maqueta aprobada `productos.html`, «Nuevo producto» = la ficha de datos con el borrador `prod({})`): de lo que entrega la
@@ -44,7 +50,8 @@ export type AltaArmada = Readonly<{
       descripciones: Readonly<Record<string, string>>;
     }>;
   nombre: CampoArmado;
-  nombreDeCocina: CampoArmado;
+  /** `null` sin comandas. */
+  nombreDeCocina: CampoArmado | null;
   codigo: CampoArmado;
   codigoDeBarras: CampoArmado;
   unidad: DesplegableArmado & Readonly<{ valorInicial: string }>;
@@ -63,6 +70,7 @@ export function armarElAlta(
   o: OpcionesDelAltaDeLaPantalla,
   d: DiccionarioResuelto = {},
   puedeControlarElStock = false,
+  ve: CamposPorModulo = TODOS_LOS_CAMPOS,
 ): AltaArmada {
   return {
     clase: {
@@ -81,7 +89,7 @@ export function armarElAlta(
       ),
     },
     nombre: { etiqueta: texto(d, "catalogo.dato.nombre") },
-    nombreDeCocina: { etiqueta: texto(d, "catalogo.dato.nombre_de_cocina") },
+    nombreDeCocina: ve.cocina ? { etiqueta: texto(d, "catalogo.dato.nombre_de_cocina") } : null,
     codigo: { etiqueta: texto(d, "catalogo.dato.codigo_interno") },
     codigoDeBarras: { etiqueta: texto(d, "catalogo.dato.codigo_de_barras") },
     unidad: {
@@ -97,7 +105,7 @@ export function armarElAlta(
       opciones: o.alicuotas.map((a) => ({ valor: a, etiqueta: nombrar(CLAVE_DE_ALICUOTA, a, d) })),
     },
     seccion: {
-      etiqueta: texto(d, "catalogo.dato.seccion_de_la_carta"),
+      etiqueta: rotuloDeLaSeccion(ve, d),
       opciones: o.secciones.map((s) => ({ valor: s.id, etiqueta: s.nombre })),
     },
     controlDeStock: puedeControlarElStock

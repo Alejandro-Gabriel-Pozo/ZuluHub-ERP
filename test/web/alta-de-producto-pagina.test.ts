@@ -102,7 +102,10 @@ const responde = (r: Respuesta<unknown>) => {
 const puede = (acciones: string[]) => {
   mundo.permisos = {
     ok: true,
-    valor: { acciones, modulos: { activos: ["catalogo"], enSoloLectura: [] } },
+    valor: {
+      acciones,
+      modulos: { activos: ["catalogo", "comandas", "vidriera"], enSoloLectura: [] },
+    },
   };
 };
 

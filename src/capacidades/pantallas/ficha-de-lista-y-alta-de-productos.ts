@@ -215,6 +215,15 @@ export const FICHA_DE_LISTA_Y_ALTA_DE_PRODUCTOS = {
       usos: ["catalogo/modelo-de-alta-de-producto.ts"],
       fuente: FUENTE_8,
     },
+    "catalogo.dato.seccion": {
+      usos: ["catalogo/modelo-de-ficha-de-producto.ts (el alta, sin el módulo de vidriera)"],
+      fuente: {
+        decidio:
+          "el dueño, por delegación (filas 173 y 174): el orquestador aceptó el texto como SUPUESTO para su hoja (DEC-CAT-081)",
+        donde:
+          "Pedernal-docs 11-especificaciones/decisiones-del-dueno-2026-11.md filas 173 y 174; arquitectura/decisiones/registro/DEC-CAT-081.json",
+      },
+    },
     "catalogo.dato.seccion_de_la_carta": {
       usos: ["catalogo/modelo-de-alta-de-producto.ts"],
       fuente: FUENTE_7,
