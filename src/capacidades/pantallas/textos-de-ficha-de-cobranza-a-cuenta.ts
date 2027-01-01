@@ -16,7 +16,18 @@ const DEL_DUENO: FuenteDeTexto = {
 };
 const COBRANZA = "modelo-de-cobranza-a-cuenta.ts";
 
+/** Lo que cada cobro cubrió y lo que quedó a favor, en la ficha de la cuenta (pantalla 2 de cobros y facturas). */
+const LO_CUBIERTO = {
+  usos: ["ficha: lo que cubrió un cobro o un saldo a favor"],
+  fuente: {
+    decidio: "SUPUESTO con OK del orquestador, pendiente del dueño (DEC-CCL-061)",
+    donde: "arquitectura/decisiones/registro/DEC-CCL-061.json",
+  },
+};
+
 export const TEXTOS_DE_LA_FICHA_DE_COBRANZA_A_CUENTA = {
+  "cuenta_corriente.movimiento.cubre": LO_CUBIERTO,
+  "cuenta_corriente.movimiento.quedo_a_favor": LO_CUBIERTO,
   "cuenta_corriente.cobro_a_cuenta.titulo": {
     usos: ["título de la pantalla «Cobrar a cuenta» y botón de la ficha del cliente que la abre"],
     fuente: T1B2,

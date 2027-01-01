@@ -59,7 +59,8 @@ export type PropsDeVentanaDeReservas = Readonly<{
   salidaDelRechazo?: ((codigo: string) => ReactNode) | undefined;
   /** Si al tocar el botón hay que abrir; sin dato, siempre. */
   puedeAbrir?: (() => boolean) | undefined;
-  children: ReactNode;
+  /** Como función, recibe el código del rechazo a la vista (o `null`): para no repetir lo que ese rechazo ya dice. */
+  children: ReactNode | ((rechazo: string | null) => ReactNode);
 }>;
 
 /**
@@ -113,6 +114,7 @@ export function VentanaDeReservas({
       "RESERVAS_TARIFA_CAMBIO",
       "RESERVAS_HABITACION_OCUPADA",
       "RESERVAS_BLOQUEO_RESERVAS_CAMBIARON",
+      "RESERVAS_BLOQUEO_TERMINADO",
       "FISCAL_VERSION_DESACTUALIZADA",
     ];
     if (!abrirla && vieja.includes(resultado.error?.codigo ?? "")) router.refresh();
@@ -159,7 +161,9 @@ export function VentanaDeReservas({
                   {salidaDelRechazo?.(resultado.error.codigo)}
                 </div>
               )}
-              {children}
+              {typeof children === "function"
+                ? children(resultado.error?.codigo ?? null)
+                : children}
               {alcance === null ? null : (
                 <p>
                   <b>{alcance}</b>

@@ -183,8 +183,8 @@ describe.skipIf(base === null)("recorrido de tipos de habitación y habitaciones
     await pagina.getByText("No hay bloqueos vigentes.").waitFor();
     await pagina.getByRole("button", { name: "Bloquear habitación" }).click();
     const alta = pagina.getByRole("dialog");
-    await alta.getByLabel("Desde", { exact: true }).fill(dia(0));
-    await alta.getByLabel("Hasta", { exact: true }).fill(dia(3));
+    await alta.getByRole("textbox", { name: "Desde" }).fill(dia(0));
+    await alta.getByRole("textbox", { name: "Hasta" }).fill(dia(3));
     await alta
       .getByText(/^3 noches\. La habitación vuelve a estar libre el \d{2}\/\d{2}\/\d{4}\.$/)
       .waitFor();
@@ -314,8 +314,8 @@ describe.skipIf(base === null)("recorrido de tipos de habitación y habitaciones
     await pagina.waitForLoadState("networkidle");
     await pagina.getByRole("button", { name: "Bloquear habitación" }).click();
     const alta = pagina.getByRole("dialog");
-    await alta.getByLabel("Desde", { exact: true }).fill(dia(0));
-    await alta.getByLabel("Hasta", { exact: true }).fill(dia(2));
+    await alta.getByRole("textbox", { name: "Desde" }).fill(dia(0));
+    await alta.getByRole("textbox", { name: "Hasta" }).fill(dia(2));
     await alta.getByLabel("Motivo", { exact: true }).fill("Arreglo");
     const guardado = pagina.waitForResponse((r) => r.request().method() === "POST");
     await alta.getByRole("button", { name: "Guardar" }).click();
@@ -1089,8 +1089,8 @@ describe.skipIf(base === null)("recorrido de tipos de habitación y habitaciones
     await pagina.getByRole("button", { name: "Bloquear habitación" }).click();
     const alta = pagina.getByRole("dialog");
     await alta.getByLabel("Habitación", { exact: true }).selectOption(estadia.recurso);
-    await alta.getByLabel("Desde", { exact: true }).fill(estadia.entrada);
-    await alta.getByLabel("Hasta", { exact: true }).fill(estadia.salida);
+    await alta.getByRole("textbox", { name: "Desde" }).fill(estadia.entrada);
+    await alta.getByRole("textbox", { name: "Hasta" }).fill(estadia.salida);
     await alta.getByLabel("Motivo", { exact: true }).fill("Humedad");
     await alta.getByText(/^Hay 1 reserva en esas noches\./).waitFor();
     expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
@@ -1168,6 +1168,146 @@ describe.skipIf(base === null)("recorrido de tipos de habitación y habitaciones
     expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
     await cambiar.getByRole("button", { name: "Cambiar habitación" }).dblclick();
     await pagina.getByRole("heading", { name: "Para resolver" }).waitFor({ state: "detached" });
+    expect(vigilante.tomar()).toEqual([]);
+  });
+
+  /** La habitación «401» (de un tipo propio) con una reserva que entra hoy; devuelve el id de la reserva. */
+  const sembrarLlegadaDeHoy = async (): Promise<string> => {
+    const { dueno, propia } = mundo.mundo;
+    const una = async (sql: string) =>
+      (await dueno.query<{ v: string }>(sql, [mundo.empresa])).rows[0]?.v as string;
+    const sucursal = await una(
+      "select sucursal_id as v from recurso where empresa_id = $1 and nombre = '301'",
+    );
+    const persona = await una(
+      "select persona_id as v from membresia where empresa_id = $1 and rol = 'GERENTE' limit 1",
+    );
+    const entorno = crearEntornoDeReservas(propia.base, 2);
+    try {
+      const casos = armarCasosDeReservas(entorno);
+      const ctx = {
+        ...comoEmpresa(empresaId(mundo.empresa), personaId(persona), mundo.mundo.marcaA),
+        ahora: new Date(),
+      };
+      const valor = <T>(r: { ok: true; valor: T } | { ok: false; error: unknown }): T => {
+        if (!r.ok) throw new Error(`sembrar: ${JSON.stringify(r.error)}`);
+        return r.valor;
+      };
+      const tipo = valor(
+        await casos.crearTipoDeHabitacion(ctx, {
+          id: randomUUID(),
+          sucursalId: sucursal,
+          nombre: "Por horas",
+          encuadre: "HOSPEDAJE",
+          capacidad: {
+            maximoAdultos: 2,
+            maximoMenores: 0,
+            plazas: 2,
+            plazasEnCamaCompartida: 0,
+            maximoCamasExtra: 0,
+            maximoCunas: 0,
+          },
+        }),
+      ).tipo.id;
+      const habitacion = valor(
+        await casos.crearHabitacion(ctx, {
+          id: randomUUID(),
+          sucursalId: sucursal,
+          nombre: "401",
+          tipoId: tipo,
+        }),
+      ).habitacion.id;
+      const dia = (n: number) => valor(sumarDiasCiviles(hoyDeNegocio(), n));
+      const { reserva } = valor(
+        await casos.crearReserva(ctx, {
+          id: randomUUID(),
+          habitaciones: [
+            {
+              id: randomUUID(),
+              habitacionId: habitacion,
+              entrada: dia(0),
+              salida: dia(1),
+              titular: "Ríos, Eva",
+              adultos: 1,
+              menores: 0,
+            },
+          ],
+        }),
+      );
+      return reserva.id;
+    } finally {
+      await entorno.cerrar();
+    }
+  };
+
+  it("bloquea seis horas desde el menú «Bloqueos»: la entrada se rechaza diciendo cómo seguir; se levanta y la entrada se registra", async () => {
+    const reservaId = await sembrarLlegadaDeHoy();
+    // Un horario en curso: empezó hace una hora y termina en cinco (puede cruzar la medianoche).
+    const enArgentina = (horas: number): { dia: string; hora: string } => {
+      const iso = new Date(Date.now() + (horas - 3) * 3_600_000).toISOString();
+      return { dia: iso.slice(0, 10), hora: iso.slice(11, 16) };
+    };
+    const inicio = enArgentina(-1);
+    const fin = enArgentina(5);
+    await pagina.goto(`${mundo.url}/reservas/calendario`);
+    await pagina.waitForLoadState("networkidle");
+    const menu = await abrirAreaDelMenu(pagina, "Ventas");
+    await menu.getByRole("link", { name: "Bloqueos", exact: true }).click();
+    await pagina.waitForURL("**/reservas/bloqueos");
+    await pagina.getByRole("button", { name: "Bloquear habitación" }).click();
+    const alta = pagina.getByRole("dialog");
+    await alta.getByLabel("Habitación", { exact: true }).selectOption({ label: "401" });
+    const desde = alta.getByRole("group", { name: "Desde" });
+    const hasta = alta.getByRole("group", { name: "Hasta" });
+    await desde.getByLabel("Hora", { exact: true }).fill(inicio.hora);
+    await desde.getByRole("textbox", { name: "Desde" }).fill(inicio.dia);
+    await hasta.getByRole("textbox", { name: "Hasta" }).fill(fin.dia);
+    await hasta.getByLabel("Hora", { exact: true }).fill(fin.hora);
+    await alta.getByLabel("Motivo", { exact: true }).fill("Fumigación");
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+    await enCelular(async (ancho) => {
+      expect(await pagina.evaluate<number>("document.documentElement.scrollWidth")).toBe(ancho);
+      expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+    });
+    const respuesta = pagina.waitForResponse((r) => r.request().method() === "POST");
+    await alta.getByRole("button", { name: /^(Guardar|Bloquear igual)$/ }).dblclick();
+    await respuesta;
+    await alta.waitFor({ state: "detached" });
+    const dma = (dia: string) => dia.split("-").reverse().join("/");
+    const renglon = pagina.getByRole("listitem").filter({ hasText: "Fumigación" });
+    await renglon
+      .getByText(`${dma(inicio.dia)} ${inicio.hora} – ${dma(fin.dia)} ${fin.hora}`)
+      .waitFor();
+    expect(
+      await contar(
+        "select count(*)::text as n from bloqueo where empresa_id = $1 and motivo = 'Fumigación'",
+        [mundo.empresa],
+      ),
+    ).toBe(1);
+
+    await pagina.goto(`${mundo.url}/reservas/reserva?id=${reservaId}`);
+    await pagina.waitForLoadState("networkidle");
+    const principal = pagina.getByRole("main");
+    await confirmarEnLaVentana(principal, "Registrar entrada");
+    const ventana = pagina.getByRole("dialog");
+    await ventana
+      .getByText(
+        "La habitación está bloqueada. Cambiá de habitación, o pedile a un gerente que levante el bloqueo.",
+      )
+      .first()
+      .waitFor();
+    await ventana.getByRole("button", { name: "Volver" }).click();
+
+    await pagina.goto(`${mundo.url}/reservas/bloqueos`);
+    await pagina.waitForLoadState("networkidle");
+    await renglon.getByRole("button", { name: "Levantar" }).click();
+    await pagina.getByRole("dialog").getByRole("button", { name: "Levantar" }).click();
+    await pagina.getByRole("dialog").waitFor({ state: "detached" });
+
+    await pagina.goto(`${mundo.url}/reservas/reserva?id=${reservaId}`);
+    await pagina.waitForLoadState("networkidle");
+    await confirmarEnLaVentana(principal, "Registrar entrada");
+    await principal.getByRole("button", { name: "Registrar salida" }).waitFor();
     expect(vigilante.tomar()).toEqual([]);
   });
 

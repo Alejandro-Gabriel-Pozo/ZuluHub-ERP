@@ -111,6 +111,52 @@ describe.skipIf(base === null)("recorrido de cuenta corriente: cobrar a cuenta",
     // «Ver la cuenta del cliente»: la ficha, con el saldo a favor.
     await pagina.getByRole("link", { name: "Ver la cuenta del cliente", exact: true }).click();
     await pagina.waitForURL(`**${rutaDeLaFichaDeCuenta(sembrado.clienteId)}`);
+    // La ficha dice qué cubrió el cobro (con enlace a cada ticket) y lo que quedó a favor.
+    await pagina.getByText("Cubre:", { exact: true }).first().waitFor();
+    await pagina.getByText(/^Quedó a favor \$/).waitFor();
+    await pagina
+      .getByRole("link", { name: /^Ticket N\.º \d+$/ })
+      .first()
+      .waitFor();
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+
+    // Como desde una factura: se llega a la fila del cobro, que recibe el foco, y «Volver» regresa a donde se estaba.
+    const [cobranza] = await consulta<{ id: string }>(
+      "select id from asiento_de_saldo where empresa_id = $1 and parte_id = $2 and clase = 'COBRANZA' and origen_tipo = 'caja.movimiento_de_dinero'",
+      [mundo.empresa, sembrado.clienteId],
+    );
+    const factura = "0b9f6a1e-2c3d-4e5f-8a7b-9c0d1e2f3a4b";
+    const destino = `${rutaDeLaFichaDeCuenta(sembrado.clienteId)}?factura=${factura}#mov-${cobranza?.id ?? ""}`;
+    for (const [ancho, letra] of [
+      [390, 16],
+      [360, 28],
+    ] as const) {
+      await pagina.setViewportSize({ width: ancho, height: 800 });
+      await ir(destino);
+      await pagina.evaluate(`document.documentElement.style.fontSize = "${String(letra)}px"`);
+      await expect
+        .poll(() => pagina.evaluate<string>("document.activeElement?.id ?? ''"))
+        .toBe(`mov-${cobranza?.id ?? ""}`);
+      expect(
+        await pagina.evaluate<number>(
+          "document.documentElement.scrollWidth - document.documentElement.clientWidth",
+        ),
+      ).toBeLessThanOrEqual(0);
+      // La letra se agrandó después de llegar: se vuelve a la fila para mirarla.
+      await pagina.locator(`#mov-${cobranza?.id ?? ""}`).scrollIntoViewIfNeeded();
+      await pagina.screenshot({
+        path: `${process.env["PEDERNAL_CAPTURAS"] ?? "test-results"}/ficha-${ancho}-${letra}.png`,
+      });
+      // Un solo «Volver», el del título, y regresa a la factura.
+      const volver = pagina.getByRole("link", { name: "Volver", exact: true });
+      expect(await volver.count()).toBe(1);
+      expect(await volver.getAttribute("href")).toBe(`/facturacion/comprobantes/${factura}`);
+      expect(await pagina.getByRole("button", { name: "Volver", exact: true }).count()).toBe(0);
+      const anular = pagina.getByRole("link", { name: "Anular cobranza", exact: true });
+      expect((await anular.boundingBox())?.height ?? 0).toBeGreaterThanOrEqual(48);
+      await pagina.evaluate('document.documentElement.style.fontSize = ""');
+    }
+    await pagina.setViewportSize({ width: 1280, height: 720 });
     expect(vigilante.tomar()).toEqual([]);
   });
 

@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
   armarLosBloqueos,
+  estadoDelPedido,
   lineaDeLasNoches,
+  reservasDelPedido,
   reservasEnLasNoches,
   type DatosDeLaListaDeBloqueos,
 } from "../../apps/web/ui/plantillas/reservas/modelo-de-bloqueos";
@@ -50,6 +52,8 @@ const BLOQUEAR_Y_LEVANTAR = { ...SIN, crearBloqueo: true, levantarBloqueo: true 
 
 const DATOS: DatosDeLaListaDeBloqueos = {
   hoy: "2026-12-11",
+  ayer: "2026-12-10",
+  ahora: "2026-12-11T16:20",
   reservas: [
     {
       id: "e1",
@@ -57,6 +61,7 @@ const DATOS: DatosDeLaListaDeBloqueos = {
       titular: "Ana Paz",
       desde: "2026-12-16",
       hasta: "2026-12-18",
+      presente: { desde: "2026-12-16T14:00", hasta: "2026-12-18T10:00" },
     },
   ],
   paraResolver: [
@@ -89,6 +94,9 @@ const DATOS: DatosDeLaListaDeBloqueos = {
       habitacion: "Doble 3",
       desde: "2026-12-15",
       hasta: "2026-12-18",
+      horaDesde: null,
+      horaHasta: null,
+      sinFin: false,
       noches: 3,
       motivo: "Pintura",
       estado: "VIGENTE",
@@ -99,6 +107,9 @@ const DATOS: DatosDeLaListaDeBloqueos = {
       habitacion: "Familiar 4",
       desde: "2026-12-08",
       hasta: "2026-12-13",
+      horaDesde: null,
+      horaHasta: null,
+      sinFin: false,
       noches: 5,
       motivo: "Arreglo de la ducha",
       estado: "VIGENTE",
@@ -109,6 +120,9 @@ const DATOS: DatosDeLaListaDeBloqueos = {
       habitacion: "Suite 5",
       desde: "2026-12-20",
       hasta: "2026-12-21",
+      horaDesde: null,
+      horaHasta: null,
+      sinFin: false,
       noches: 1,
       motivo: "Cambio de alfombra",
       estado: "LEVANTADO",
@@ -163,6 +177,7 @@ describe("«Bloqueos»: bloquear y el estado vacío", () => {
         { valor: "h2", etiqueta: "Doble 3" },
       ],
       hoy: "2026-12-11",
+      ayer: "2026-12-10",
       manana: "2026-12-12",
       reservas: [
         {
@@ -170,6 +185,7 @@ describe("«Bloqueos»: bloquear y el estado vacío", () => {
           habitacionId: "h2",
           desde: "2026-12-16",
           hasta: "2026-12-18",
+          presente: { desde: "2026-12-16T14:00", hasta: "2026-12-18T10:00" },
           linea: "Ana Paz · Del 16/12/2026 al 18/12/2026 · 2 noches",
         },
       ],
@@ -273,5 +289,117 @@ describe("«Bloqueos»: las reservas que quedan bajo el bloqueo", () => {
       libres: [],
       sinLibres: "No hay habitaciones libres de este tipo. Avisale a un administrador.",
     });
+  });
+});
+
+const PEDIDO = { desde: "", hasta: "", horaDesde: "", horaHasta: "", sinFin: false };
+
+describe("«Bloqueos»: por horas y sin fecha de fin", () => {
+  const b = (horario: Partial<DatosDeLaListaDeBloqueos["bloqueos"][number]>) => ({
+    id: "bh",
+    habitacion: "Doble 3",
+    desde: "2026-12-11",
+    hasta: "2026-12-11",
+    horaDesde: "16:00",
+    horaHasta: "22:00",
+    sinFin: false,
+    noches: 0,
+    motivo: "Limpieza",
+    estado: "VIGENTE" as const,
+    levantadoDesde: null,
+    ...horario,
+  });
+  const filas = (...bloqueos: DatosDeLaListaDeBloqueos["bloqueos"][number][]) =>
+    armarLosBloqueos({ ...DATOS, bloqueos }, BLOQUEAR_Y_LEVANTAR).filas;
+
+  it("la lista dice las horas, nunca «0 noches» ni el tope del sin fin", () => {
+    expect(
+      filas(
+        b({}),
+        b({ sinFin: true, hasta: "2200-12-31", horaHasta: null, noches: 63_000 }),
+        b({ sinFin: true, hasta: "2200-12-31", horaDesde: null, horaHasta: null }),
+      ).map((f) => f.detalle),
+    ).toEqual([
+      "11/12/2026 16:00 – 11/12/2026 22:00",
+      "11/12/2026 16:00 · Sin fecha de fin",
+      "11/12/2026 · Sin fecha de fin",
+    ]);
+  });
+
+  it("«en curso» según la hora de Argentina que manda el servidor (son las 16:20), no según el día", () => {
+    const enCurso = filas(b({}), b({ horaDesde: "16:30" })).map((f) => f.levantar?.enCurso);
+    expect(enCurso).toEqual(["El bloqueo está en curso: se levanta desde hoy.", null]);
+  });
+
+  it.each([
+    ["incompleto", {}],
+    ["incompleto", { desde: "2026-12-11", hasta: "2026-12-11" }],
+    ["listo", { desde: "2026-12-11", hasta: "2026-12-12" }],
+    ["FALTAN_HORAS", { desde: "2026-12-11", hasta: "2026-12-12", horaDesde: "10:00" }],
+    ["FALTAN_HORAS", { horaHasta: "10:00" }],
+    ["listo", { desde: "2026-12-11", hasta: "2026-12-11", horaDesde: "16:00", horaHasta: "22:00" }],
+    ["listo", { desde: "2026-12-10", hasta: "2026-12-11", horaDesde: "23:00", horaHasta: "04:00" }],
+    [
+      "FIN_ANTES",
+      { desde: "2026-12-11", hasta: "2026-12-11", horaDesde: "16:00", horaHasta: "16:00" },
+    ],
+    ["listo", { desde: "2026-12-11", sinFin: true }],
+    ["listo", { desde: "2026-12-11", sinFin: true, horaDesde: "09:00" }],
+    // Sin fin, lo que haya quedado cargado en «Hasta» no cuenta.
+    ["listo", { desde: "2026-12-11", sinFin: true, hasta: "2026-12-01", horaHasta: "01:00" }],
+    ["incompleto", { sinFin: true }],
+  ] as const)("estado %s del pedido %o", (estado, pedido) => {
+    expect(estadoDelPedido({ ...PEDIDO, ...pedido })).toBe(estado);
+  });
+
+  const reserva = (id: string, desde: string, hasta: string, presente: string | null) => ({
+    id,
+    habitacionId: "h2",
+    desde,
+    hasta,
+    linea: id,
+    presente: { desde: presente, hasta: `${hasta}T10:00` },
+  });
+  /** `sale`: ya está y se va hoy a las 10. `llega`: entra hoy a las 14 y se queda. */
+  const RESERVAS = [
+    reserva("sale", "2026-12-09", "2026-12-11", null),
+    reserva("llega", "2026-12-11", "2026-12-13", "2026-12-11T14:00"),
+  ];
+  const quienes = (pedido: Partial<typeof PEDIDO>) => {
+    const r = reservasDelPedido(RESERVAS, "h2", { ...PEDIDO, ...pedido });
+    return [r.conNoches.map((x) => x.id), r.soloEnHoras.map((x) => x.id)];
+  };
+
+  it("por horas entra quien está o llega en esas horas, aunque no tenga una noche adentro", () => {
+    const hoy = { desde: "2026-12-11", hasta: "2026-12-11" };
+    expect(quienes({ ...hoy, horaDesde: "08:00", horaHasta: "09:00" })).toEqual([[], ["sale"]]);
+    expect(quienes({ ...hoy, horaDesde: "10:00", horaHasta: "14:00" })).toEqual([[], []]);
+    expect(quienes({ ...hoy, horaDesde: "13:00", horaHasta: "15:00" })).toEqual([[], ["llega"]]);
+  });
+
+  it("separa las que tienen noches adentro («Para resolver») de las que solo están esas horas", () => {
+    expect(
+      quienes({
+        desde: "2026-12-11",
+        hasta: "2026-12-12",
+        horaDesde: "08:00",
+        horaHasta: "09:00",
+      }),
+    ).toEqual([["llega"], ["sale"]]);
+    expect(quienes({ desde: "2026-12-11", sinFin: true, horaDesde: "08:00" })).toEqual([
+      ["llega"],
+      ["sale"],
+    ]);
+  });
+
+  it("por noches, como siempre; con el pedido incompleto, ninguna", () => {
+    expect(quienes({ desde: "2026-12-11", hasta: "2026-12-12" })).toEqual([["llega"], []]);
+    expect(quienes({ desde: "2026-12-11", hasta: "2026-12-12", horaDesde: "08:00" })).toEqual([
+      [],
+      [],
+    ]);
+    expect(
+      reservasDelPedido(RESERVAS, "h1", { ...PEDIDO, desde: "2026-12-11", sinFin: true }),
+    ).toEqual({ conNoches: [], soloEnHoras: [] });
   });
 });

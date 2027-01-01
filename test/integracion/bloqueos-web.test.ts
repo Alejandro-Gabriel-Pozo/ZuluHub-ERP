@@ -9,6 +9,10 @@ import {
   verLosBloqueos,
 } from "../../src/composicion/bloqueos-web";
 import {
+  reservasDelPedido,
+  type PedidoEnLaVentana,
+} from "../../apps/web/ui/plantillas/reservas/modelo-de-bloqueos";
+import {
   crearElTipo,
   crearLaHabitacion,
   type DependenciasDeReservasWeb,
@@ -165,7 +169,14 @@ describe.skipIf(base === null)("bloqueos de la web", () => {
     const antes = dato(await verLosBloqueos(d, mundo.ctx(), mundo.sucursal));
     const estadiaId = estadia.ok ? estadia.valor.estadia.id : "";
     expect(antes.reservas).toEqual([
-      { id: estadiaId, habitacionId: hab, titular: "Ana Paz", desde: dia(5), hasta: dia(8) },
+      {
+        id: estadiaId,
+        habitacionId: hab,
+        titular: "Ana Paz",
+        desde: dia(5),
+        hasta: dia(8),
+        presente: { desde: `${dia(5)}T14:00`, hasta: `${dia(8)}T10:00` },
+      },
     ]);
     expect(antes.paraResolver).toEqual([]);
     dato(await bloquear(hab, { reservasAceptadas: estadiaId }, mundo.ctx, mundo.sucursal));
@@ -205,12 +216,99 @@ describe.skipIf(base === null)("bloqueos de la web", () => {
     expect(dato(await verLosBloqueos(d, mundo.ctx(), mundo.sucursal)).paraResolver).toEqual([]);
   });
 
+  it("POR HORAS: lo que la ventana lista como afectado es lo que el servidor exige aceptar (las dos reglas no se separan)", async () => {
+    const mundo = await crearMundoDeReservas(entornoBase, dueno);
+    const hab = await habitacion(mundo);
+    const estadia = await casosCompletos.crearEstadia(mundo.ctx(), {
+      id: randomUUID(),
+      habitacionId: hab,
+      entrada: dia(5),
+      salida: dia(8),
+      titular: "Ana Paz",
+      adultos: 2,
+      menores: 0,
+    });
+    expect(estadia.ok).toBe(true);
+    const lista = dato(await verLosBloqueos(d, mundo.ctx(), mundo.sucursal));
+    const probar = async (pedido: PedidoEnLaVentana) => {
+      const { conNoches, soloEnHoras } = reservasDelPedido(
+        lista.reservas.map((r) => ({ ...r, linea: r.titular })),
+        hab,
+        pedido,
+      );
+      const ids = [...conNoches, ...soloEnHoras].map((r) => r.id);
+      const crudo = {
+        desde: pedido.desde,
+        hasta: pedido.sinFin ? "" : pedido.hasta,
+        horaDesde: pedido.horaDesde,
+        horaHasta: pedido.sinFin ? "" : pedido.horaHasta,
+        sinFin: pedido.sinFin,
+      };
+      // Con una lista vacía, el servidor tiene que dejar bloquear; con alguna, exigirla.
+      if (ids.length > 0) {
+        const sin = await bloquear(
+          hab,
+          { ...crudo, reservasAceptadas: "" },
+          mundo.ctx,
+          mundo.sucursal,
+        );
+        expect(codigo(sin), JSON.stringify(pedido)).toBe("RESERVAS_HABITACION_OCUPADA");
+      }
+      const con = dato(
+        await bloquear(
+          hab,
+          { ...crudo, reservasAceptadas: ids.join(",") },
+          mundo.ctx,
+          mundo.sucursal,
+        ),
+      );
+      dato(await levantarElBloqueo(d, mundo.ctx(), mundo.sucursal, con));
+      return ids.length;
+    };
+    const horas = (desde: string, horaDesde: string, hasta: string, horaHasta: string) => ({
+      desde,
+      horaDesde,
+      hasta,
+      horaHasta,
+      sinFin: false,
+    });
+    // Antes de que llegue, justo al llegar, el día que se va antes y después de la salida.
+    expect(await probar(horas(dia(5), "08:00", dia(5), "14:00"))).toBe(0);
+    expect(await probar(horas(dia(5), "13:00", dia(5), "14:01"))).toBe(1);
+    expect(await probar(horas(dia(8), "09:00", dia(8), "11:00"))).toBe(1);
+    expect(await probar(horas(dia(8), "10:00", dia(8), "11:00"))).toBe(0);
+    expect(
+      await probar({ desde: dia(8), hasta: "", horaDesde: "09:00", horaHasta: "", sinFin: true }),
+    ).toBe(1);
+  });
+
+  it("lo que quedó en el pasado lo dice el servidor, por horas y por noches", async () => {
+    const mundo = await crearMundoDeReservas(entornoBase, dueno);
+    const hab = await habitacion(mundo);
+    const porHoras = await bloquear(
+      hab,
+      { desde: dia(-1), hasta: dia(-1), horaDesde: "08:00", horaHasta: "09:00" },
+      mundo.ctx,
+      mundo.sucursal,
+    );
+    expect(codigo(porHoras)).toBe("RESERVAS_BLOQUEO_HORARIO_TERMINADO");
+    const porNoches = await bloquear(
+      hab,
+      { desde: dia(-3), hasta: dia(-1), horaDesde: "", horaHasta: "" },
+      mundo.ctx,
+      mundo.sucursal,
+    );
+    expect(codigo(porNoches)).toBe("RESERVAS_BLOQUEO_HORARIO_TERMINADO");
+  });
+
   it("LISTA: solo lo declarado, con el día de negocio, los bloqueos con su habitación y las habitaciones que se ofrecen", async () => {
     const mundo = await crearMundoDeReservas(entornoBase, dueno);
     const hab = await habitacion(mundo);
     const { bloqueoId } = dato(await bloquear(hab, {}, mundo.ctx, mundo.sucursal));
     const lista = dato(await verLosBloqueos(d, mundo.ctx(), mundo.sucursal));
     expect(Object.keys(lista).sort()).toEqual([
+      "ahora",
+      "ayer",
       "bloqueos",
       "habitaciones",
       "hoy",
@@ -294,7 +392,6 @@ describe.skipIf(base === null)("bloqueos de la web", () => {
       { motivo: "" },
       { habitacionId: "x" },
       { motivo: "<b>" },
-      { desde: dia(-2), hasta: dia(1) },
       { desde: dia(9), hasta: dia(9) },
     ]) {
       expect(codigo(await bloquear(hab, malo)), JSON.stringify(malo)).toBe(GENERICO);

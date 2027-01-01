@@ -18,6 +18,8 @@ export type BotonDeLaHabitacion = Readonly<{
   pregunta?: string | undefined;
   /** Solo en «Registrar entrada»: lo bloqueado de la habitación; avisa y deja seguir. */
   avisos?: readonly string[] | undefined;
+  /** Los que impiden la entrada: `frase` es la misma del rechazo del servidor, y con él a la vista no se repite. */
+  avisosEnCurso?: readonly Readonly<{ frase: string; resto: string }>[] | undefined;
   /** Solo en «Deshacer» y si la persona puede verla: la cuenta, para anular lo de la seña. */
   cuenta?: Readonly<{ texto: string; href: string }> | undefined;
   /** Solo en «Registrar salida» y si queda algo sin cobrar. */

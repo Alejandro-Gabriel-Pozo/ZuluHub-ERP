@@ -3,10 +3,21 @@ import { Aviso } from "../../componentes/Aviso";
 import { Insignia } from "../../componentes/Insignia";
 import {
   armarLaFichaDeLaCuenta,
+  SIN_DATO,
   type FichaDeCuentaParaLaPantalla,
 } from "./modelo-de-cuenta-corriente";
+import { LlegadaAlMovimiento } from "./LlegadaAlMovimiento.cliente";
+import { ReferenciasDeLaFila } from "./ReferenciasDeLaFila";
+import { ROL } from "./roles-de-tabla";
 import type { TextosDeCuentaCorriente } from "./textos-de-cuenta-corriente";
 import estilos from "./CuentaCorriente.module.css";
+
+/** El nombre de la columna, a la vista solo en el celular (el lector de pantalla ya lo tiene en el encabezado). */
+const rotulo = (texto: string) => (
+  <span className={estilos["soloEnCelular"]} aria-hidden="true">
+    {texto}
+  </span>
+);
 
 export type PropsDePantallaDeLaFichaDeCuenta = Readonly<{
   ficha: FichaDeCuentaParaLaPantalla;
@@ -29,6 +40,7 @@ export function PantallaDeLaFichaDeCuenta({
   const k = armada.columnas;
   return (
     <div className={estilos["cuerpo"]}>
+      <LlegadaAlMovimiento />
       <div className={estilos["encabezado"]}>
         <span className={estilos["suave"]}>{armada.cuit}</span>
         <Insignia tono={armada.estado.tono}>{armada.estado.texto}</Insignia>
@@ -49,24 +61,39 @@ export function PantallaDeLaFichaDeCuenta({
       {acciones === undefined ? null : (
         <div className={estilos["accionesDeLaFicha"]}>{acciones}</div>
       )}
+      {/* En el celular cada movimiento es un bloque (CSS): lo que cubrió y sus enlaces entran sin deslizar. */}
       <div className={estilos["contenedorDeTabla"]}>
-        <table className={estilos["tabla"]}>
-          <thead>
-            <tr>
-              <th scope="col">{k.fecha}</th>
-              <th scope="col">{k.movimiento}</th>
-              <th scope="col">{k.origenDelMovimiento}</th>
-              <th scope="col">{k.vence}</th>
-              <th scope="col" className={estilos["numerica"]}>
+        <table {...ROL.tabla} className={`${estilos["tabla"]} ${estilos["movimientos"]}`}>
+          <thead {...ROL.grupo}>
+            <tr {...ROL.fila}>
+              <th {...ROL.columna} scope="col">
+                {k.fecha}
+              </th>
+              <th {...ROL.columna} scope="col">
+                {k.movimiento}
+              </th>
+              <th {...ROL.columna} scope="col">
+                {k.origenDelMovimiento}
+              </th>
+              <th {...ROL.columna} scope="col">
+                {k.vence}
+              </th>
+              <th {...ROL.columna} scope="col" className={estilos["numerica"]}>
                 {k.importe}
               </th>
             </tr>
           </thead>
-          <tbody>
+          <tbody {...ROL.grupo}>
             {armada.movimientos.map((m) => (
-              <tr key={m.clave}>
-                <td>{m.fecha}</td>
-                <td>
+              <tr
+                {...ROL.fila}
+                key={m.clave}
+                id={m.ancla}
+                tabIndex={-1}
+                className={estilos["filaDeMovimiento"]}
+              >
+                <td {...ROL.celda}>{m.fecha}</td>
+                <td {...ROL.celda}>
                   {m.movimiento}
                   {m.vencida === null ? null : (
                     <>
@@ -75,19 +102,26 @@ export function PantallaDeLaFichaDeCuenta({
                     </>
                   )}
                 </td>
-                <td>
-                  {m.origen}
+                <td {...ROL.celda}>
+                  {m.origen === SIN_DATO && m.referencias.documento !== null ? null : m.origen}
+                  <ReferenciasDeLaFila referencias={m.referencias} />
                   {m.anular === null ? null : (
                     <>
                       {" "}
-                      <a className={estilos["enlace"]} href={m.anular.href}>
+                      <a className={estilos["referencia"]} href={m.anular.href}>
                         {m.anular.texto}
                       </a>
                     </>
                   )}
                 </td>
-                <td>{m.vence}</td>
-                <td className={estilos["numerica"]}>{m.importe}</td>
+                <td {...ROL.celda}>
+                  {rotulo(k.vence)}
+                  {m.vence}
+                </td>
+                <td {...ROL.celda} className={estilos["numerica"]}>
+                  {rotulo(k.importe)}
+                  {m.importe}
+                </td>
               </tr>
             ))}
           </tbody>

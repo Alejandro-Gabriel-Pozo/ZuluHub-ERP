@@ -1,3 +1,4 @@
+import { TEXTOS_DE_LA_FICHA_DE_RESERVA_CON_BLOQUEO_POR_HORAS } from "./partes-de-bloqueo-por-horas";
 import type { FuenteDeTexto } from "./tipos-de-ficha-de-reservas";
 
 /** Lo que la ficha «Reserva» suma para confirmar y deshacer (DEC-RES-164). */
@@ -10,6 +11,8 @@ const DELEGADO: FuenteDeTexto = {
 };
 
 export const TEXTOS_DE_LA_FICHA_DE_DESHACER = {
+  // Los avisos de bloqueo al registrar la entrada van juntos: los por noches están acá y los por horas o sin fin, en su archivo.
+  ...TEXTOS_DE_LA_FICHA_DE_RESERVA_CON_BLOQUEO_POR_HORAS,
   "reservas.reserva.aviso_de_bloqueo": {
     usos: ["aviso al registrar la entrada en una habitación bloqueada"],
     fuente: DELEGADO,
