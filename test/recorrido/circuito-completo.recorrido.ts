@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { chromium, type Browser, type BrowserContext, type Page } from "playwright";
 import { afterAll, beforeAll, describe, expect, inject, it } from "vitest";
+import { RUTA_DE_COBRAR_DEUDA } from "../../apps/web/ui/plantillas/cuenta-corriente/rutas-de-cuenta-corriente";
 import { crearCasosDeUsoDeTarifas } from "../../src/modulos/tarifas/publico";
 import { empresaId, personaId } from "../../src/primitivas/identificadores/marca";
 import { sumarDiasCiviles } from "../../src/primitivas/tiempo/fecha-civil";
@@ -20,8 +21,7 @@ import { vigilar, violacionesGravesDeAxe, type Vigilante } from "./apoyo/vigilan
 
 /**
  * EL CIRCUITO COMPLETO de una estadía, con UNA sola reserva y por las pantallas, en la app REAL construida, con navegador y base reales y en un celular: lo que cada tramo deja es lo que el
- * siguiente encuentra. Tramo 1: cargar la reserva → ponerle precio → seña → entrada → consumo a la habitación → noches a la cuenta → factura de la estadía a una empresa, a cuenta. Tramo 2: cobro de una parte al huésped (solo lo que falta cobrar directo) → salida con saldo, que avisa y deja salir. En cada paso se mira el saldo en la pantalla y en la base. Lo que mueve plata se toca DOS veces y deja UNA sola cosa.
- * Faltan (se suman cuando se mergeen): el folio abierto con motivo y el cobro de la empresa que lo cierra.
+ * siguiente encuentra. Tramo 1: cargar la reserva → ponerle precio → seña → entrada → consumo a la habitación → noches a la cuenta → factura de la estadía a una empresa, a cuenta. Tramo 2: cobro de una parte al huésped (solo lo que falta cobrar directo) → salida con saldo, que avisa y deja salir → la reserva dice por qué sigue abierta → la empresa paga su factura y queda saldada. En cada paso se mira el saldo en la pantalla y en la base. Lo que mueve plata se toca DOS veces y deja UNA sola cosa.
  */
 const valor = <T>(r: { ok: true; valor: T } | { ok: false; error: unknown }): T => {
   if (!r.ok) throw new Error(`se esperaba ok y fue ${JSON.stringify(r.error)}`);
@@ -501,6 +501,74 @@ describe.skipIf(base === null)("recorrido del circuito completo de una estadía"
     expect(
       await contar("select count(*)::text as n from cobro_de_reserva where empresa_id = $1"),
     ).toBe(2);
+    expect(vigilante.tomar()).toEqual([]);
+  });
+
+  it("paso 10: después de la salida la reserva dice por qué sigue abierta y el huésped paga lo suyo, no más", async () => {
+    await pagina.goto(reserva);
+    await pagina.waitForLoadState("networkidle");
+    await pagina.getByText(/^Facturado a Agencia Sur SA, factura \S+: pendiente$/).waitFor();
+    await pagina.getByRole("link", { name: "Ver factura" }).waitFor();
+    await pagina.getByText("Falta cobrar", { exact: true }).waitFor();
+    expect(await pagina.getByText("Saldada", { exact: true }).count()).toBe(0);
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+    await pagina.getByRole("link", { name: "Registrar cobro" }).click();
+    await pagina.waitForURL(/\/reservas\/cobro\?/);
+    await pagina.waitForLoadState("networkidle");
+    const cobros = () =>
+      contar("select count(*)::text as n from cobro_de_reserva where empresa_id = $1");
+    const importe = pagina.getByLabel("Importe", { exact: true });
+    // Camino no feliz: más de lo que debe el huésped (lo de la empresa no se le cobra).
+    await importe.fill("3000");
+    await pagina.getByRole("button", { name: /^Cobrar \$\s?3\.000,00$/ }).click();
+    await pagina.getByText(/Al huésped se le puede cobrar hasta \$\s?2\.000,00/).waitFor();
+    expect(await cobros()).toBe(2);
+    await importe.fill("2000");
+    await pagina.waitForTimeout(700);
+    await pagina.getByRole("button", { name: /^Cobrar \$\s?2\.000,00$/ }).dblclick();
+    await pagina.waitForURL(/\/reservas\/cuenta\?/);
+    expect(await cobros()).toBe(3);
+    vigilante.tomar();
+
+    // Lo del huésped está pago, pero la empresa todavía debe: la cuenta sigue abierta.
+    await pagina.goto(reserva);
+    await pagina.waitForLoadState("networkidle");
+    await pagina.getByText(/^Facturado a Agencia Sur SA, factura \S+: pendiente$/).waitFor();
+    expect(await pagina.getByText("Falta cobrar", { exact: true }).count()).toBe(0);
+    expect(await pagina.getByText("Saldada", { exact: true }).count()).toBe(0);
+    expect(vigilante.tomar()).toEqual([]);
+  });
+
+  it("paso 11: la empresa paga en «Cobrar deuda» con DOBLE toque y la reserva queda saldada", async () => {
+    const ingresos = () =>
+      contar("select count(*)::text as n from movimiento_de_dinero where empresa_id = $1");
+    const deudaDeLaEmpresa = () =>
+      texto(
+        `select coalesce(sum(s.tope - s.importe_imputado), 0)::numeric(14,2)::text as v
+         from saldo_de_asiento s join asiento_de_saldo a on a.id = s.asiento_id
+         where a.empresa_id = $1 and a.parte_id = '${agencia}' and a.clase = 'CARGO_DE_FACTURA_A_CUENTA'`,
+      );
+    expect(await deudaDeLaEmpresa()).toBe("10800.00");
+    const antes = await ingresos();
+    await pagina.goto(new URL(RUTA_DE_COBRAR_DEUDA, reserva).href);
+    await pagina.waitForLoadState("networkidle");
+    await pagina.getByRole("searchbox", { name: "Buscar cliente" }).fill("agencia");
+    await pagina.getByRole("button", { name: "Buscar", exact: true }).click();
+    await pagina.getByRole("link", { name: "Agencia Sur SA", exact: true }).click();
+    await pagina.getByText("Total que debe", { exact: true }).waitFor();
+    await pagina.waitForLoadState("networkidle");
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+    await pagina.getByRole("textbox", { name: "Importe" }).fill("10800");
+    await pagina.getByRole("button", { name: /^Cobrar \$\s?10\.800,00$/ }).dblclick();
+    await pagina.getByText("Cobro registrado", { exact: true }).waitFor();
+    expect(await ingresos()).toBe(antes + 1);
+    expect(await deudaDeLaEmpresa()).toBe("0.00");
+
+    await pagina.goto(reserva);
+    await pagina.waitForLoadState("networkidle");
+    await pagina.getByText("Saldada", { exact: true }).waitFor();
+    expect(await pagina.getByText(/^Facturado a /).count()).toBe(0);
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
     expect(vigilante.tomar()).toEqual([]);
   });
 });
