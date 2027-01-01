@@ -1346,7 +1346,7 @@ describe("«Registrar cobro» en la tarjeta", () => {
 });
 
 /** La cuenta de las habitaciones que ya no están (DEC-RES-175). Previene: que quede plata sin saldar en una habitación que ya se fue y la ficha no lo diga. */
-describe("PantallaDeLaReserva: la cuenta de una habitación finalizada o cancelada", () => {
+describe("PantallaDeLaReserva: la cuenta de una habitación finalizada, cancelada o no presentada", () => {
   const FOLIOS = {
     e3: {
       cerrado: false,
@@ -1362,6 +1362,7 @@ describe("PantallaDeLaReserva: la cuenta de una habitación finalizada o cancela
       ],
     },
     e4: { cerrado: true, lineas: [] },
+    e5: { cerrado: false, lineas: [{ tipo: "A_FAVOR", importe: "1500.00" }] },
   } as const;
   const conFolios = () => (
     <PantallaDeLaReserva
@@ -1379,6 +1380,7 @@ describe("PantallaDeLaReserva: la cuenta de una habitación finalizada o cancela
     expect(dice("103")).toContain("factura 0001-00000123: pendiente");
     expect(dice("103")).not.toContain("Saldada");
     expect(dice("201")).toContain("Saldada");
+    expect(dice("202")).toContain("A favor del cliente$ 1.500,00");
     expect(dice("101")).not.toMatch(/Saldada|Falta cobrar/);
     expect(await violacionesDeAccesibilidad()).toEqual([]);
   });

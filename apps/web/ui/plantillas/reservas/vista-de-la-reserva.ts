@@ -184,7 +184,7 @@ export type TarjetaDeLaReserva = Readonly<{
   cobro?:
     Readonly<{ texto: string; href: string | null; motivo: string | null }> | null | undefined;
   precio: PrecioDeLaTarjeta | null;
-  /** Solo en una finalizada o cancelada cuyo folio se pudo leer: por qué sigue abierto, o «Saldada». */
+  /** Solo en una finalizada, cancelada o no presentada cuyo folio se pudo leer: por qué sigue abierto, o «Saldada». */
   folio?: readonly LineaArmada[] | null | undefined;
   /** El id de la estadía. */
   id: string;

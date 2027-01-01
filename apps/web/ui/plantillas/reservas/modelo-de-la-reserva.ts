@@ -113,7 +113,7 @@ export type ExtrasDeLaReserva = Readonly<{
   saldosAlSalir?: Readonly<Record<string, Readonly<{ saldo: string | null }>>>;
   /** ¿El plan permite cobrar desde acá? */
   cobroEnElPlan?: boolean;
-  /** El folio de las habitaciones finalizadas o canceladas (por id de estadía); ausente: no se muestra. */
+  /** El folio de las habitaciones finalizadas, canceladas o no presentadas (por id de estadía); ausente: no se muestra. */
   folios?: Readonly<Record<string, FolioDeLaEstadia>>;
   /** La ficha que ya tiene el documento del titular. */
   fichaDelTitular?: Readonly<{ id: string; nombre: string; activo: boolean }> | null;

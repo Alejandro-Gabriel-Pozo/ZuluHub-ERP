@@ -64,7 +64,7 @@ const conClave = (l: LineaDelFolio, i: number, d: DiccionarioResuelto): LineaArm
   ...armar(l, d),
 });
 
-/** En la ficha de la reserva, una habitación finalizada o cancelada dice por qué su cuenta sigue abierta, o «Saldada» si está cerrada. */
+/** En la ficha de la reserva, una habitación finalizada, cancelada o que no se presentó dice por qué su cuenta sigue abierta, o «Saldada» si está cerrada. */
 export function lineasDeLaFicha(
   folio: FolioDeLaEstadia,
   d: DiccionarioResuelto = {},

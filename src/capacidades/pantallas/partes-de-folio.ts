@@ -1,6 +1,6 @@
 import type { FuenteDeTexto } from "./tipos-de-ficha-de-reservas";
 
-/** Lo que la ficha «Reserva» suma para decir por qué sigue abierta la cuenta de una habitación finalizada o cancelada, o que está saldada (DEC-RES-175). */
+/** Lo que la ficha «Reserva» suma para decir por qué sigue abierta la cuenta de una habitación finalizada, cancelada o que no se presentó, o que está saldada (DEC-RES-175). */
 
 const DEL_FOLIO: FuenteDeTexto = {
   decidio:
@@ -20,7 +20,7 @@ const FALTA_COBRAR: FuenteDeTexto = {
 };
 
 const de = (fuente: FuenteDeTexto) => ({
-  usos: ["cuenta de una habitación finalizada o cancelada (modelo-del-folio.ts)"],
+  usos: ["cuenta de una habitación finalizada, cancelada o no presentada (modelo-del-folio.ts)"],
   fuente,
 });
 

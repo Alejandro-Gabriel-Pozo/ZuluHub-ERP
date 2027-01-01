@@ -138,7 +138,7 @@ export default async function PaginaDeLaReserva({
       ? await cargarLosFolios(
           contexto,
           respuesta.dato.habitaciones
-            .filter((h) => h.estado === "FINALIZADA" || h.estado === "CANCELADA")
+            .filter((h) => ["FINALIZADA", "CANCELADA", "NO_SHOW"].includes(h.estado))
             .map((h) => h.id),
         )
       : {};

@@ -60,7 +60,7 @@ export async function cargarLaReserva(
   return verLaReserva(dependencias, contexto, sucursal.dato, reservaId);
 }
 
-/** El folio de las habitaciones finalizadas o canceladas, en la sucursal de trabajo (`folios.ver` y lo que se recorta lo decide la composición). */
+/** El folio de las habitaciones finalizadas, canceladas o no presentadas, en la sucursal de trabajo (`folios.ver` y lo que se recorta lo decide la composición). */
 export async function cargarLosFolios(
   contexto: ContextoOperativo,
   estadiaIds: readonly string[],
