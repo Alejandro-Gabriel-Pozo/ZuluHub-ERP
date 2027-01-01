@@ -1,11 +1,12 @@
 import { describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-react";
-import { page } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
 import { errorDeCodigo } from "../../../../../src/capacidades/experiencia/respuesta";
-import { violacionesDeAccesibilidad } from "../../pruebas/ayudas";
+import { violacionesDeAccesibilidad, tocar } from "../../pruebas/ayudas";
 import { ESPERA_ANTES_DE_CONFIRMAR_MS } from "../../patrones/useEsperaTrasElAviso";
 import { armarLasFunciones } from "./modelo-de-configuracion";
 import { PantallaDeConfiguracion } from "./PantallaDeConfiguracion";
+import { frenarElReloj, hasta, pasar } from "../../pruebas/reloj-falso";
 
 /** «Configuración» en Chromium real: cómo está la función y el botón para cambiarla; lo que el plan no incluye queda apagado; pasa axe. */
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }) }));
@@ -42,14 +43,22 @@ describe("«Configuración»", () => {
     const pantalla = await render(
       <PantallaDeConfiguracion funciones={conAccion(true, false, accion)} />,
     );
+    const apagar = page.getByRole("button", { name: "Apagar" });
+    frenarElReloj();
     await pantalla.rerender(
       <PantallaDeConfiguracion funciones={conAccion(true, true, accion, 3)} />,
     );
-    await page.getByRole("button", { name: "Apagar" }).click();
-    await page.getByRole("button", { name: "Apagar" }).click();
+    tocar(apagar);
+    tocar(apagar);
+    await hasta();
     expect(accion).not.toHaveBeenCalled();
-    await new Promise((listo) => setTimeout(listo, ESPERA_ANTES_DE_CONFIRMAR_MS + 100));
-    await page.getByRole("button", { name: "Apagar" }).click();
+    await pasar(ESPERA_ANTES_DE_CONFIRMAR_MS - 1);
+    tocar(apagar);
+    await hasta();
+    expect(accion).not.toHaveBeenCalled();
+    await pasar(1);
+    vi.useRealTimers();
+    await userEvent.click(apagar);
     await vi.waitFor(() => expect(accion).toHaveBeenCalledOnce());
   });
 

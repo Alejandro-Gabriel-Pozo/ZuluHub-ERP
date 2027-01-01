@@ -18,6 +18,8 @@ import {
 } from "./PantallaDeNuevaCompra.cliente";
 import { textosDeNuevaCompra } from "./textos-de-nueva-compra";
 import { PUNTOS_DE_VENTA_FALSOS } from "../puntos-de-venta-falsos";
+import { ESPERA_ANTES_DE_CONFIRMAR_MS } from "../../../patrones/useEsperaTrasElAviso";
+import { frenarElReloj, hasta, pasar } from "../../../pruebas/reloj-falso";
 
 /**
  * «Nueva compra» en Chromium (Compras PR 6b): elegir proveedor, agregar productos, ver lo que calcula el servidor, el remito y «Comprar y recibir». El envío es idempotente por intento (una
@@ -658,19 +660,26 @@ describe("Nueva compra «Con factura» (Compras PR 7)", () => {
       await llenarElComprobante();
       await userEvent.type(page.getByLabelText("Total según la factura"), "26000");
       await expect.element(campo()).toBeVisible();
+      frenarElReloj();
       tocar(boton("Comprar y recibir"));
-      await expect.element(page.getByText(TEXTO_DEL_REQUERIDO)).toBeVisible();
+      await hasta(
+        () =>
+          page.getByText(TEXTO_DEL_REQUERIDO).query() !== null &&
+          boton("Comprar y recibir").element().getAttribute("aria-busy") !== "true",
+      );
       expect(document.body.textContent?.split(TEXTO_DEL_REQUERIDO).length).toBe(2);
       expect(document.body.textContent).not.toContain("DIFERENCIA_SIN_CONFIRMAR");
       expect((page.getByLabelText("Número").nth(1).element() as HTMLInputElement).value).toBe(
         "1187",
       );
-      await userEvent.fill(campo(), MOTIVO);
-      // El aviso recién apareció: un toque a los 300 ms no manda nada (DEC-COM-287).
-      await new Promise((r) => setTimeout(r, 300));
+      // El aviso recién apareció: un toque dentro del medio segundo no manda nada (DEC-COM-287).
+      await pasar(ESPERA_ANTES_DE_CONFIRMAR_MS - 1);
       tocar(boton("Comprar y recibir"));
       expect(servidor.pedidos).toHaveLength(1);
-      await new Promise((r) => setTimeout(r, 300));
+      await pasar(1);
+      vi.useRealTimers();
+      // Se escribe con el reloj ya suelto: una cotización demorada que quedara pendiente al frenarlo descartaría lo escrito si llegara después.
+      await userEvent.fill(campo(), MOTIVO);
       tocar(boton("Comprar y recibir"));
       await vi.waitFor(() => expect(servidor.pedidos.length).toBe(2));
       expect(servidor.pedidos[0]?.["factura"]).not.toHaveProperty("motivoDeLaDiferencia");

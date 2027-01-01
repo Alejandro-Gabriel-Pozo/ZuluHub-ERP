@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-react";
 import { page, userEvent } from "vitest/browser";
 import type { Respuesta } from "../../../../../src/capacidades/experiencia/respuesta";
-import { violacionesDeAccesibilidad } from "../../pruebas/ayudas";
+import { violacionesDeAccesibilidad, tocar } from "../../pruebas/ayudas";
 import {
   type CobroPreparado,
   type TicketAnulado,
@@ -15,6 +15,7 @@ import { PantallaDeVentaRapida } from "./PantallaDeVentaRapida.cliente";
 import type { CotizacionDeLaVenta } from "./modelo-de-la-cuenta";
 import { textosDeLaVenta, type ProductoDeLaVenta } from "./modelo-de-venta-rapida";
 import { ESPERA_AL_ABRIR_EL_COBRO_MS } from "./useAperturaDelCobro.cliente";
+import { frenarElReloj, hasta, pasar } from "../../pruebas/reloj-falso";
 
 /**
  * La unión entre armar la cuenta y cobrarla: «Cobrar» solo existe si la página lo declara, se apaga sin cuenta o con total en cero, abre la hoja con el total que cotizó el servidor para ESTA cuenta y, al
@@ -179,10 +180,24 @@ describe("VentaRapida con cobro", () => {
   it("DOBLE TOQUE en «Cobrar» de la venta: abre el cobro y NO cobra solo (el segundo toque dentro de la espera se ignora)", async () => {
     const { cobrar } = await pantalla();
     await agregarUna();
-    await userEvent.click(cobrarBoton());
-    await userEvent.click(cobrarBoton());
+    const deLaBarra = cobrarBoton().element();
+    frenarElReloj();
+    tocar(cobrarBoton());
+    await hasta(() => {
+      const deLaHoja = cobrarBoton().query();
+      return (
+        deLaHoja !== null && deLaHoja !== deLaBarra && !(deLaHoja as HTMLButtonElement).disabled
+      );
+    });
+    tocar(cobrarBoton());
+    await hasta();
     expect(cobrar).not.toHaveBeenCalled();
-    await new Promise((r) => setTimeout(r, ESPERA_AL_ABRIR_EL_COBRO_MS + 100));
+    await pasar(ESPERA_AL_ABRIR_EL_COBRO_MS - 1);
+    tocar(cobrarBoton());
+    await hasta();
+    expect(cobrar).not.toHaveBeenCalled();
+    await pasar(1);
+    vi.useRealTimers();
     await userEvent.click(cobrarBoton());
     await expect.element(page.getByText("Ticket N.º 7")).toBeVisible();
     expect(cobrar).toHaveBeenCalledTimes(1);
