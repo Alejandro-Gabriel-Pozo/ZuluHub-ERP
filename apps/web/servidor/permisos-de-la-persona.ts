@@ -58,6 +58,16 @@ const tieneElModulo = (permisos: PermisosLeidos | null, modulo: ClaveModulo): bo
   permisos !== null &&
   (permisos.modulos.activos.includes(modulo) || permisos.modulos.enSoloLectura.includes(modulo));
 
+/** Los módulos de la empresa (activos o en solo lectura), para no dibujar lo de los demás. Sin permisos leídos, ninguno. */
+export async function modulosQueTieneLaEmpresa(
+  contexto: ContextoOperativo,
+): Promise<ReadonlySet<string>> {
+  const permisos = await permisosDeLaPersona(contexto);
+  return new Set(
+    permisos === null ? [] : [...permisos.modulos.activos, ...permisos.modulos.enSoloLectura],
+  );
+}
+
 /** ¿La empresa tiene el módulo? Para dibujar o no lo que es de ese módulo. */
 export async function seVeElModulo(
   contexto: ContextoOperativo,

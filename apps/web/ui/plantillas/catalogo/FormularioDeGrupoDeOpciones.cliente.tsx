@@ -74,8 +74,9 @@ export function FormularioDeGrupoDeOpciones({
   return (
     <form
       action={(datos) => {
-        // Sin carta la casilla no se dibuja, y «ausente» el servidor lo lee como «figura»: se manda lo guardado.
+        // Sin carta las casillas de la carta y de su guía no se dibujan, y «ausente» el servidor lo lee como destildada: se manda lo guardado.
         if (!grupo.fueraDeLaCarta.visible && fuera) datos.set("fueraDeLaCarta", "on");
+        if (!grupo.apareceEnLaGuia.visible && enLaGuia) datos.set("apareceEnLaGuia", "on");
         enviar(datos);
       }}
       onReset={sinReiniciar}
@@ -100,13 +101,15 @@ export function FormularioDeGrupoDeOpciones({
                 marcada={esMedida}
                 alCambiar={setEsMedida}
               />
-              <Casilla
-                dato="aparicion-en-la-guia-de-grupo-de-opciones"
-                etiqueta={grupo.apareceEnLaGuia.etiqueta}
-                marcada={false}
-                alCambiar={() => undefined}
-                apagada
-              />
+              {grupo.apareceEnLaGuia.visible ? (
+                <Casilla
+                  dato="aparicion-en-la-guia-de-grupo-de-opciones"
+                  etiqueta={grupo.apareceEnLaGuia.etiqueta}
+                  marcada={false}
+                  alCambiar={() => undefined}
+                  apagada
+                />
+              ) : null}
             </>
           ) : (
             <>
@@ -141,13 +144,15 @@ export function FormularioDeGrupoDeOpciones({
                   alCambiar={setFuera}
                 />
               ) : null}
-              <Casilla
-                dato="aparicion-en-la-guia-de-grupo-de-opciones"
-                etiqueta={grupo.apareceEnLaGuia.etiqueta}
-                nombre="apareceEnLaGuia"
-                marcada={enLaGuia}
-                alCambiar={setEnLaGuia}
-              />
+              {grupo.apareceEnLaGuia.visible ? (
+                <Casilla
+                  dato="aparicion-en-la-guia-de-grupo-de-opciones"
+                  etiqueta={grupo.apareceEnLaGuia.etiqueta}
+                  nombre="apareceEnLaGuia"
+                  marcada={enLaGuia}
+                  alCambiar={setEnLaGuia}
+                />
+              ) : null}
             </>
           )}
           <ul className={estilos["filas"]}>
