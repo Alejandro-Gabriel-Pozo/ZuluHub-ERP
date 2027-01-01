@@ -77,13 +77,20 @@ export interface RepositorioDeBloqueos {
   ): Promise<Bloqueo | null>;
   /** Pasa a liberadas todas las ocupaciones vigentes del bloqueo; devuelve cuántas. */
   liberarOcupaciones(empresa: EmpresaId, bloqueoId: string, en: Date): Promise<number>;
-  /** Lo bloqueado de esa habitación dentro de `[desde, hasta)`, recortado a ese rango y por fecha, con el motivo de cada bloqueo. */
+  /** Lo bloqueado POR NOCHES (sin hora ni «sin fin») de esa habitación dentro de `[desde, hasta)`, recortado a ese rango y por fecha, con el motivo de cada bloqueo. */
   sobreLasNoches(
     empresa: EmpresaId,
     habitacionId: string,
     desde: string,
     hasta: string,
   ): Promise<readonly NochesBloqueadas[]>;
+  /** Los de hora o sin fin, sin levantar, de esa habitación que empiezan antes de `hasta` y cuyo fin es posterior a `finDespuesDe` (sin fin, siempre), por inicio. */
+  porHoraDeLaHabitacion(
+    empresa: EmpresaId,
+    habitacionId: string,
+    finDespuesDe: Date,
+    hasta: Date,
+  ): Promise<readonly Bloqueo[]>;
   /** El bloqueo con hora o sin fin, sin levantar, que está vigente en `ahora` en esa habitación; `null` si no hay. */
   vigenteAhora(empresa: EmpresaId, habitacionId: string, ahora: Date): Promise<Bloqueo | null>;
   /** Los bloqueos de las sucursales dadas (`null` = todas), con el nombre de la habitación. Vigentes (sin levantar y sin terminar: con noches por delante a `hoy`, o con un fin posterior a `ahora`) y, si se piden, los levantados. */
@@ -226,10 +233,26 @@ export function crearRepositorioDeBloqueos(db: Kysely<ReservasDb>): RepositorioD
           FROM ocupacion_de_agenda o
           JOIN bloqueo b ON b.id = o.bloqueo_id AND b.empresa_id = o.empresa_id
          WHERE o.empresa_id = ${empresa} AND o.recurso_id = ${habitacionId} AND o.vigente
+           AND b.hora_desde IS NULL AND NOT b.sin_fin
            AND o.noches && daterange(${desde}::date, ${hasta}::date, '[)')
          ORDER BY 1, b.id
       `.execute(db);
       return r.rows;
+    },
+    async porHoraDeLaHabitacion(empresa, habitacionId, finDespuesDe, hasta) {
+      const filas = await base(empresa)
+        .where("recurso_id", "=", habitacionId)
+        .where("levantado_desde", "is", null)
+        .where((eb) => eb.or([eb("sin_fin", "=", true), eb("hora_desde", "is not", null)]))
+        .where(
+          sql<boolean>`timezone(${ZONA_DE_ARGENTINA}, desde + coalesce(hora_desde, time '00:00')) < ${hasta}
+            AND (sin_fin OR timezone(${ZONA_DE_ARGENTINA}, hasta + hora_hasta) > ${finDespuesDe})`,
+        )
+        .orderBy("desde")
+        .orderBy(sql`hora_desde nulls first`)
+        .orderBy("id")
+        .execute();
+      return filas.map(aBloqueo);
     },
     async vigenteAhora(empresa, habitacionId, ahora) {
       const fila = await base(empresa)
