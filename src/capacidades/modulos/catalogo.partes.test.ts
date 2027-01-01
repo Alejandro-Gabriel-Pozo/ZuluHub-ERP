@@ -40,6 +40,7 @@ const ORDEN_DE_MODULOS = [
   "venta_sin_emision",
   "reservas",
   "presupuestos",
+  "abonos",
 ] as const;
 
 const rutaDe = (modulo: string): string => join(CARPETA_CONGELADA, `${modulo}.json`);
