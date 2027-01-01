@@ -24,7 +24,7 @@ import { precioUnitarioDesdeTexto } from "../../src/primitivas/dinero/precio-uni
 import { sucursalId } from "../../src/primitivas/identificadores/marca";
 import { fechaCivilDesdeTexto, sumarDiasCiviles } from "../../src/primitivas/tiempo/fecha-civil";
 import { EmisionFalsa } from "../utilidades/emision-falsa";
-import { consumidorFinal, receptorInscripto } from "../utilidades/facturacion";
+import { consumidorFinal, receptorInscripto, renglon } from "../utilidades/facturacion";
 import { crearBaseAparte } from "./entorno";
 import { crearComprobante } from "./facturacion-apoyo";
 import {
@@ -947,6 +947,108 @@ describe.skipIf(base === null)("emitir la factura de una estadía (noches y cons
       expect(error(await pedido(agencia))).toBeNull();
       expect(await comprobantesDe(p.e.empresa)).toBe(1);
     });
+
+    /** Anular con nota de crédito con la transacción de la aplicación (la regla real): la nota hereda «Cuenta Corriente» y no lleva cliente elegido. */
+    const notasReales = (p: Preparada) =>
+      crearCasosDeUsoDeFacturacion({
+        transacciones: delApp().transaccionesDeApp(),
+        reglas: m.reglas,
+        emision: {} as never,
+        reloj: { ahora: () => p.alFacturar.ahora },
+      });
+    const notaACuenta = (
+      p: Preparada,
+      factura: string,
+      monto: string,
+      deEstadia: boolean,
+      clave = randomUUID(),
+    ) =>
+      notasReales(p).emitirNotaDeCredito(
+        p.alFacturar,
+        notaManual(factura as ComprobanteId, {
+          clave,
+          condicionDeVenta: ["CUENTA_CORRIENTE"],
+          renglones: [renglon(monto, "1", "21")],
+          ...(deEstadia
+            ? {
+                concepto: "SERVICIOS" as const,
+                servicio: {
+                  desde: fecha(FECHA_DE_NEGOCIO),
+                  hasta: fecha(dia(2)),
+                  vencimientoDePago: fecha("2099-12-31"),
+                },
+              }
+            : {}),
+        }),
+      );
+    const aplicarNotaDe = (p: Preparada, comprobanteId: string) =>
+      crearManejadorDeAplicarNotaDeCredito(delApp())(
+        { empresaId: p.e.empresa, datos: { comprobanteId } } as unknown as Parameters<
+          ReturnType<typeof crearManejadorDeAplicarNotaDeCredito>
+        >[0],
+        p.alFacturar.ahora,
+      );
+    const asientos = async (parteId: string) =>
+      await m.filas(
+        "select a.clase, a.importe::text as importe from asiento_de_saldo a where a.parte_id = $1 order by a.clase, a.importe",
+        [parteId],
+      );
+
+    it.each([
+      ["de estadía", true],
+      ["a mano", false],
+    ] as const)(
+      "factura %s a cuenta: la nota de crédito parcial y la del resto se emiten y bajan la deuda una sola vez (doble toque y dos a la vez)",
+      async (_n, deEstadia) => {
+        const { p, agencia } = await conCarga();
+        await habilitarCuentaDe(p, agencia);
+        let factura: string;
+        if (deEstadia) factura = await emitida(p, aCuenta(p, agencia));
+        else {
+          factura = valorDe(
+            await notasReales(p).emitirComprobanteManual(
+              p.alFacturar,
+              facturaManual(p.e, {
+                condicionDeVenta: ["CUENTA_CORRIENTE"],
+                receptorParteId: agencia,
+              }),
+            ),
+          ).comprobanteId;
+          await autorizar(p, factura);
+        }
+        await cargar(p, factura);
+        const total = (await asientos(agencia))[0]?.["importe"] as string;
+        const resto = (Number(total) - 21).toFixed(2);
+
+        // Doble toque: la misma clave dos veces a la vez deja una sola nota.
+        const clave = randomUUID();
+        const dos = await Promise.all([
+          notaACuenta(p, factura, "21.00", deEstadia, clave),
+          notaACuenta(p, factura, "21.00", deEstadia, clave),
+        ]);
+        const parcial = valorDe(dos.find((r) => r.ok) ?? dos[0]).comprobanteId;
+        await autorizar(p, parcial);
+        await Promise.all([aplicarNotaDe(p, parcial), aplicarNotaDe(p, parcial)]);
+        await aplicarNotaDe(p, parcial);
+
+        // Dos a la vez por todo el resto: entra una sola.
+        const otras = await Promise.all([
+          notaACuenta(p, factura, resto, deEstadia),
+          notaACuenta(p, factura, resto, deEstadia),
+        ]);
+        const aceptadas = otras.filter((r) => r.ok);
+        expect(aceptadas).toHaveLength(1);
+        const total2 = valorDe(aceptadas[0] as (typeof otras)[number]).comprobanteId;
+        await autorizar(p, total2);
+        await aplicarNotaDe(p, total2);
+
+        expect(await asientos(agencia)).toEqual([
+          { clase: "CARGO_DE_FACTURA_A_CUENTA", importe: total },
+          { clase: "NOTA_DE_CREDITO_DE_VENTA", importe: `-${resto}` },
+          { clase: "NOTA_DE_CREDITO_DE_VENTA", importe: "-21.00" },
+        ]);
+      },
+    );
 
     it("AISLAMIENTO: la cuenta habilitada de un cliente de otra empresa no sirve", async () => {
       const { p } = await conCarga();
