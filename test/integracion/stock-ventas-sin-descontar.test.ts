@@ -7,6 +7,7 @@ import {
   type TxDeStock,
 } from "../../src/modulos/stock/publico";
 import type { Transacciones } from "../../src/puertos/transacciones";
+import { diaDeNegocio } from "./reloj-de-la-corrida";
 import { RONDAS, firme } from "./stock-casos-apoyo";
 import { articuloDeBase, depositoDeBase, existenciaDe } from "./stock-apoyo";
 import {
@@ -193,12 +194,13 @@ describe.skipIf(base === null)("stock: ventas sin descontar", () => {
       );
     };
     const fecha = async () => (await lista(v.e)).filas[0]!.conteoPosterior;
-    // 23:30 del 4 de enero en Argentina (02:30 del 5 en UTC).
-    await conteo("2027-01-05T02:30:00Z");
-    expect(await fecha()).toBe("2027-01-04");
-    // 02:00 del 6 de enero en Argentina: todavía la jornada del 5.
-    await conteo("2027-01-06T05:00:00Z");
-    expect(await fecha()).toBe("2027-01-05");
+    // El conteo tiene que ser posterior a la venta, que queda con la hora real: los días salen del reloj de la corrida, desde mañana.
+    // 23:30 de mañana en Argentina (02:30 del día siguiente en UTC).
+    await conteo(`${diaDeNegocio(2)}T02:30:00Z`);
+    expect(await fecha()).toBe(diaDeNegocio(1));
+    // 02:00 del tercer día en Argentina: todavía la jornada del segundo.
+    await conteo(`${diaDeNegocio(3)}T05:00:00Z`);
+    expect(await fecha()).toBe(diaDeNegocio(2));
   });
 
   it("si sigue sin depósito de venta, «Descontar» dice por qué y no escribe nada", async () => {
