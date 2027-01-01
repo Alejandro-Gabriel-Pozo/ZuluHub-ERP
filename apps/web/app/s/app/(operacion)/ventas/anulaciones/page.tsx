@@ -1,5 +1,6 @@
 import { pantallaDeOperacion } from "../../../../../../pantallas/operacion";
 import { anulacionesDeLaPagina } from "../../../../../../servidor/anulaciones";
+import { seVeElModulo } from "../../../../../../servidor/permisos-de-la-persona";
 import { ErrorDelDetalle } from "../../../../../../ui/patrones/ErrorDelDetalle";
 import { PantallaDeAnulaciones } from "../../../../../../ui/plantillas/anulaciones/PantallaDeAnulaciones";
 import { textosDeAnulaciones } from "../../../../../../ui/plantillas/anulaciones/textos-de-anulaciones";
@@ -30,7 +31,7 @@ export default async function PaginaDeAnulaciones({
           {...filtros}
           informe={informe?.ok ? informe.dato : null}
           error={informe?.ok === false ? <ErrorDelDetalle error={informe.error} /> : null}
-          textos={textosDeAnulaciones()}
+          textos={textosDeAnulaciones(await seVeElModulo(contexto, "salon"))}
         />
       );
     },

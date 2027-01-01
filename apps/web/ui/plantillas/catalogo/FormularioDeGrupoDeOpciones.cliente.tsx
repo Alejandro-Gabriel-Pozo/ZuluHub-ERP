@@ -72,7 +72,14 @@ export function FormularioDeGrupoDeOpciones({
     !filas.some((f) => campoDelError === campoDeLaDescripcion(f.clave));
 
   return (
-    <form action={enviar} onReset={sinReiniciar}>
+    <form
+      action={(datos) => {
+        // Sin carta la casilla no se dibuja, y «ausente» el servidor lo lee como «figura»: se manda lo guardado.
+        if (!grupo.fueraDeLaCarta.visible && fuera) datos.set("fueraDeLaCarta", "on");
+        enviar(datos);
+      }}
+      onReset={sinReiniciar}
+    >
       <ProveedorDeEnvioDeFormulario value={enviando}>
         <Pila separacion={3}>
           <Campo
@@ -125,13 +132,15 @@ export function FormularioDeGrupoDeOpciones({
                 marcada={varias}
                 alCambiar={setVarias}
               />
-              <Casilla
-                dato="visibilidad-en-la-carta-de-grupo-de-opciones"
-                etiqueta={grupo.fueraDeLaCarta.etiqueta}
-                nombre="fueraDeLaCarta"
-                marcada={fuera}
-                alCambiar={setFuera}
-              />
+              {grupo.fueraDeLaCarta.visible ? (
+                <Casilla
+                  dato="visibilidad-en-la-carta-de-grupo-de-opciones"
+                  etiqueta={grupo.fueraDeLaCarta.etiqueta}
+                  nombre="fueraDeLaCarta"
+                  marcada={fuera}
+                  alCambiar={setFuera}
+                />
+              ) : null}
               <Casilla
                 dato="aparicion-en-la-guia-de-grupo-de-opciones"
                 etiqueta={grupo.apareceEnLaGuia.etiqueta}
