@@ -22,6 +22,7 @@ import {
   sumarPersonaDeReservas,
   type MundoDeReservas,
   type TxDeReservasDePrueba,
+  salirIgual,
 } from "./reservas-apoyo";
 import { personaConRolPropio } from "./roles-propios-apoyo";
 import { nombreUnico } from "./unicos";
@@ -266,7 +267,7 @@ describe.skipIf(base === null)("reservas: precio pactado", () => {
         );
       }
       valor(await casos.registrarEntrada(m.ctx(), { estadiaId: e.id }));
-      valor(await casos.registrarSalida(luego(), { estadiaId: e.id }));
+      valor(await salirIgual(casos, luego(), e.id));
       const ofrecidas = valor(
         await consultas.opcionesDePrecio(m.ctx(), { estadiaId: e.id }),
       ).tarifas.map((t) => t.tarifaId);
@@ -1531,20 +1532,20 @@ describe.skipIf(base === null)("reservas: precio pactado", () => {
 
     it("la salida anticipada sigue cobrando las noches que no se duermen, marcadas, y el total no cambia", async () => {
       const e = await enCasa();
-      const salida = valor(await casos.registrarSalida(m.ctx(), { estadiaId: e.id }));
+      const salida = valor(await salirIgual(casos, m.ctx(), e.id));
       expect(salida.nochesLiberadas).toBe(2);
       expect((await vigentes(e.id)).map((x) => x.noche)).toEqual([dia(0), dia(1), dia(2)]);
       expect(await marcadas(e.id)).toEqual([dia(1), dia(2)]);
       expect(await anulados(e.id)).toEqual([]);
       expect(await total(e.id)).toBe("100.00");
       // Repetir la salida no marca ni audita de nuevo.
-      expect(valor(await casos.registrarSalida(m.ctx(), { estadiaId: e.id })).yaEstaba).toBe(true);
+      expect(valor(await salirIgual(casos, m.ctx(), e.id)).yaEstaba).toBe(true);
       expect(await auditorias("NOCHES_NO_DORMIDAS_A_COBRAR", e.id)).toBe(1);
     });
 
     it("ajustar el precio de una noche no dormida conserva la marca: la copia nace marcada", async () => {
       const e = await enCasa();
-      valor(await casos.registrarSalida(m.ctx(), { estadiaId: e.id }));
+      valor(await salirIgual(casos, m.ctx(), e.id));
       const noDormida = valor(
         await consultas.precioDeLaEstadia(m.ctx(), { estadiaId: e.id }),
       ).renglones.find((r) => r.noche === dia(2));
@@ -1562,8 +1563,8 @@ describe.skipIf(base === null)("reservas: precio pactado", () => {
     it("dos salidas a la vez marcan las noches una sola vez", async () => {
       const e = await enCasa();
       const dos = await Promise.all([
-        casos.registrarSalida(m.ctx(), { estadiaId: e.id }),
-        casos.registrarSalida(m.ctx(), { estadiaId: e.id }),
+        salirIgual(casos, m.ctx(), e.id),
+        salirIgual(casos, m.ctx(), e.id),
       ]);
       expect(dos.map(error)).toEqual([null, null]);
       expect(await auditorias("NOCHES_NO_DORMIDAS_A_COBRAR", e.id)).toBe(1);

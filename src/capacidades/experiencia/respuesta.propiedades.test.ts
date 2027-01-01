@@ -7,6 +7,7 @@ import { PARAMETROS_DE_CATALOGO } from "./respuesta-de-catalogo";
 import { PARAMETROS_DE_COMPRAS } from "./respuesta-de-compras";
 import { PARAMETROS_DE_CAJA } from "./respuesta-de-caja";
 import { PARAMETROS_DE_SALON } from "./respuesta-de-salon";
+import { PARAMETROS_DE_RESERVAS } from "./respuesta-de-reservas";
 import { PARAMETROS_DE_FISCAL } from "./respuesta-fiscal";
 import {
   CODIGOS_PUBLICOS,
@@ -85,6 +86,7 @@ describe("propiedades del traductor de respuestas", () => {
               Object.hasOwn(PARAMETROS_DE_CAJA, codigo) ||
               Object.hasOwn(PARAMETROS_DE_SALON, codigo) ||
               Object.hasOwn(PARAMETROS_DE_FISCAL, codigo) ||
+              Object.hasOwn(PARAMETROS_DE_RESERVAS, codigo) ||
               Object.hasOwn(PARAMETROS_DE_STOCK, codigo) ||
               Object.hasOwn(PARAMETROS_DE_VENTAS, codigo)
               ? "CATALOGO_ACCION_NO_PERMITIDA"

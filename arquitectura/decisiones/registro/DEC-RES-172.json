@@ -1,0 +1,10 @@
+{
+  "id": "DEC-RES-172",
+  "fecha": "2026-12-31",
+  "quien": "dueño",
+  "tipo": "CLIENTE",
+  "estado": "CONFIRMADA",
+  "decision": "Con saldo sin cobrar, la salida avisa y deja salir con registro.",
+  "que_cambia": "Dueño: «Avise y deje salir con registro. Porque trabajamos con empresas donde pagan después. Compatible con facturar antes de cobrar». Textos y permiso: SUPUESTO (DEC-RES-174).",
+  "donde": "Chat con el orquestador, 31/12/2026."
+}

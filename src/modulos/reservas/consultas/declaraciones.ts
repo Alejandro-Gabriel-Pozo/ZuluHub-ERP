@@ -13,6 +13,7 @@ export const DECLARACIONES_DE_CONSULTAS_DE_RESERVAS = {
   listarParaResolver: { accion: "estadias.ver" },
   verEstadia: { accion: "estadias.ver" },
   verReserva: { accion: "estadias.ver" },
+  reservaDeUnaFactura: { accion: "estadias.ver" },
   precioDeLaEstadia: { accion: "estadias.ver" },
   opcionesDePrecio: { accion: "estadias.ver" },
   repartoDelPrecioAMano: { accion: "estadias.ajustar_precio" },
@@ -21,6 +22,8 @@ export const DECLARACIONES_DE_CONSULTAS_DE_RESERVAS = {
   /** Las reservas a las que les falta precio: las ve quien puede pactar (DEC-RES-094). */
   estadiasSinPrecio: { accion: "estadias.pactar_precio" },
   cuentaDeLaEstadia: { accion: "folios.ver" },
+  /** El aviso de saldo sin cobrar al registrar la salida: lo ve quien puede registrarla (el importe, además, pide ver cuentas). */
+  avisoDeSalida: { accion: "estadias.registrar_salida" },
   /** «¿Entró el cobro de este intento?»: lo pregunta quien puede cobrar. */
   cobroDeLaClave: { accion: "reservas.registrar_cobro" },
   fichasParecidasParaCobrar: { accion: "reservas.registrar_cobro" },

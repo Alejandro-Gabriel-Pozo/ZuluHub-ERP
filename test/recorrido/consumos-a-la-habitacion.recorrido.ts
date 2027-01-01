@@ -475,6 +475,32 @@ describe.skipIf(base === null)("recorrido de cargar consumos a la habitación", 
     expect(vigilante.tomar()).toEqual([]);
   });
 
+  it("con saldo sin cobrar, «Registrar salida» avisa, lleva a «Cobrar ahora» y deja salir igual: con doble toque, UNA salida con el saldo anotado", async () => {
+    await pagina.goto(`${mundo.url}/reservas/reserva?id=${reservaId}`);
+    await pagina.waitForLoadState("networkidle");
+    await pagina.getByRole("button", { name: "Registrar salida" }).click();
+    const ventana = pagina.getByRole("dialog");
+    await ventana.getByText(/^Queda un saldo de \$/).waitFor();
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+    await ventana.getByRole("link", { name: "Cobrar ahora" }).click();
+    await pagina.waitForURL(`${mundo.url}/reservas/cobro?**`);
+    await pagina.getByRole("heading", { name: "Registrar cobro" }).waitFor();
+    await pagina.goto(`${mundo.url}/reservas/reserva?id=${reservaId}`);
+    await pagina.waitForLoadState("networkidle");
+    await pagina.getByRole("button", { name: "Registrar salida" }).click();
+    const salir = ventana.getByRole("button", { name: "Registrar la salida igual" });
+    // Recién abierta la ventana no confirma (decisión 171).
+    await pagina.waitForTimeout(1_000);
+    await salir.dblclick();
+    await ventana.waitFor({ state: "hidden" });
+    expect(
+      await contar(
+        "select count(*)::text as n from auditoria_empresa where empresa_id = $1 and accion = 'ESTADIA_SALIDA_REGISTRADA' and despues ? 'saldoPendiente'",
+      ),
+    ).toBe(1);
+    expect(vigilante.tomar()).toEqual([]);
+  });
+
   it("dos pestañas: si en otra se cambia de sucursal, «Guardar» en esta no guarda en la otra y dice qué hacer", async () => {
     const c = mundo.mundo.dueno;
     const primera = (
