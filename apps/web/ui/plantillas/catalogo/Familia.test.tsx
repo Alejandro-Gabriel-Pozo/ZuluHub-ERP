@@ -231,6 +231,33 @@ describe("PantallaDeLaFamilia", () => {
     expect(pedidos[0]).toEqual({ agruparEnPos: ["on"] });
   });
 
+  it("sin la vidriera no hay casillas de carta y «Guardar» manda lo guardado (ocultar no borra)", async () => {
+    const pedidos: Record<string, string[]>[] = [];
+    const interruptores: AccionDeFormulario = (_previo, datos) => {
+      const lectura: Record<string, string[]> = {};
+      for (const [k, v] of datos.entries())
+        (lectura[k] ??= []).push(typeof v === "string" ? v : "(archivo)");
+      pedidos.push(lectura);
+      return Promise.resolve({ error: null });
+    };
+    const armada = armarLaFichaDeFamilia({ ...FAMILIA, formaElegida: "TABLA" }, true, {}, false);
+    await render(
+      conArmazon(
+        <PantallaDeLaFamilia
+          ficha={armada}
+          accionDeInterruptores={interruptores}
+          accionesDeQuitar={Object.fromEntries(armada.miembros.map((m) => [m.productoId, ok]))}
+          accionesDeNombre={Object.fromEntries(armada.miembros.map((m) => [m.productoId, ok]))}
+        />,
+      ),
+    );
+    await expect.element(page.getByLabelText("Agrupar en el POS")).toBeVisible();
+    expect(page.getByLabelText("Agrupar en la carta").elements()).toHaveLength(0);
+    tocar(guardarLosInterruptores());
+    await vi.waitFor(() => expect(pedidos).toHaveLength(1));
+    expect(pedidos[0]).toEqual({ agruparEnCarta: ["on"], formaEnLaCarta: ["TABLA"] });
+  });
+
   it("«Mayor precio primero» viaja como on cuando está marcada y no viaja cuando no; sin permiso la casilla se ve apagada", async () => {
     const pedidos: Record<string, string[]>[] = [];
     const interruptores: AccionDeFormulario = (_previo, datos) => {

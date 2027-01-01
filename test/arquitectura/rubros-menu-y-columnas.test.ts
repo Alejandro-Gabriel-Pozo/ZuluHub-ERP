@@ -43,7 +43,7 @@ describe("menú y columnas según los módulos", () => {
         mayorPrecioPrimero: false,
         formaElegida: "TABLA",
         miembros: [],
-      } as unknown as Parameters<typeof armarLaFichaDeFamilia>[0],
+      },
       true,
       {},
       false,
