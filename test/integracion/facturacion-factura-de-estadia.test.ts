@@ -732,14 +732,14 @@ describe.skipIf(base === null)("emitir la factura de una estadía (noches y cons
         [p.e.empresa, tipo],
       );
     /** La base solo deja fallar un trabajo tomado: PENDIENTE pasa por EN_CURSO. */
-    const fallarTrabajos = async (p: Preparada) => {
+    const fallarTrabajos = async (p: Preparada, error: string | null = null) => {
       for (const [de, a] of [
         ["PENDIENTE", "EN_CURSO"],
         ["EN_CURSO", "FALLIDO"],
       ]) {
         await m.dueno.query(
-          "update trabajo set estado = $3 where empresa_id = $1 and estado = $2",
-          [p.e.empresa, de, a],
+          "update trabajo set estado = $3, ultimo_error = $4 where empresa_id = $1 and estado = $2",
+          [p.e.empresa, de, a, error],
         );
       }
     };
@@ -775,12 +775,12 @@ describe.skipIf(base === null)("emitir la factura de una estadía (noches y cons
       await barrer(p);
       expect(await trabajosDe(p, TRABAJO_CARGAR_FACTURA_A_CUENTA)).toHaveLength(1);
       expect(await paraRevisar(p)).toEqual([]);
-      await fallarTrabajos(p);
+      await fallarTrabajos(p, "CUENTA_SUSPENDIDA");
       await Promise.all([barrer(p), barrer(p)]);
       await barrer(p);
       expect(await trabajosDe(p, TRABAJO_CARGAR_FACTURA_A_CUENTA)).toHaveLength(2);
       // El reintento de hoy también falla: no hay otro en el mismo día ni otra fila.
-      await fallarTrabajos(p);
+      await fallarTrabajos(p, "CUENTA_SUSPENDIDA");
       await barrer(p);
       expect(await trabajosDe(p, TRABAJO_CARGAR_FACTURA_A_CUENTA)).toHaveLength(2);
       expect(await paraRevisar(p)).toEqual([

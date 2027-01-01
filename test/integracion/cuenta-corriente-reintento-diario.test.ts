@@ -9,6 +9,7 @@ import {
 } from "../../src/composicion/facturas-a-cuenta";
 import { empresaId } from "../../src/primitivas/identificadores/marca";
 import { EmisionFalsa } from "../utilidades/emision-falsa";
+import { casosDeNotaSinCargo } from "./cuenta-corriente-nota-sin-cargo-casos";
 import { crearBaseAparte } from "./entorno";
 import {
   RelojDePrueba,
@@ -307,3 +308,5 @@ describe.skipIf(base === null)("reintento diario de las facturas a cuenta", () =
     expect(await otra.trabajos()).toEqual(antes);
   });
 });
+
+casosDeNotaSinCargo();

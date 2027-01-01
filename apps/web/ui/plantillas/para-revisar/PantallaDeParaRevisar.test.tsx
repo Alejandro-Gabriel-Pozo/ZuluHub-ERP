@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-react";
 import { page } from "vitest/browser";
 import { PantallaDeParaRevisar } from "./PantallaDeParaRevisar";
@@ -32,7 +32,7 @@ describe("Para revisar: factura a cuenta sin cargar", () => {
           pendientes: { deOtros: 3, propias: 0, hayMas: false },
         }}
         textos={textosDeParaRevisar()}
-        marcar={() => async () => {}}
+        marcar={() => vi.fn()}
         puedeMarcar={false}
       />,
     );
