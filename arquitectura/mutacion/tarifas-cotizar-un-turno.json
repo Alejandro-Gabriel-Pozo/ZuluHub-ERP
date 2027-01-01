@@ -1,0 +1,7 @@
+{
+  "grupo": "tarifas (cotizar un turno)",
+  "archivos": "src/modulos/tarifas/dominio/cotizar-turno.ts",
+  "minutos": 2,
+  "pruebas": "src/modulos/tarifas/dominio/cotizar-turno.test.ts",
+  "nivel": "DINERO_EXACTO"
+}
