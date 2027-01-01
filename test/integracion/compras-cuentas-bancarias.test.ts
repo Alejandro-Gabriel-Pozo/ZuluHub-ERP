@@ -1,5 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
+import pg from "pg";
 import { lineaDelCambio } from "../../src/modulos/compras/dominio/aviso-de-cambio";
 import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
 import { CATALOGO_DE_MODULOS } from "../../src/capacidades/modulos/catalogo";
@@ -1256,18 +1257,50 @@ describe.skipIf(base === null)("compras: cuenta del proveedor y rebotes", () => 
       expect(codigoDe(await confirmar(otro.m, otro.cuentaId))).toBe("ok");
     });
 
-    it("anonimizar y confirmar a la vez: o entra antes la confirmación, o se rechaza; nunca queda una posterior", async () => {
+    const confirmacionesDe = (cuentaId: string) =>
+      c.filas("select 1 from confirmacion_de_cuenta where cuenta_id = $1", [cuentaId]);
+
+    // No se comparan `confirmado_en` con `anonimizada_en`: las dos son la hora en que EMPEZÓ cada transacción, no la del commit, y una confirmación válida (entra antes) puede llevar la marca más nueva.
+    it("anonimizar y confirmar a la vez: o entra la confirmación antes, o se rechaza; la confirmación existe solo si salió bien", async () => {
       for (let ronda = 0; ronda < 4; ronda += 1) {
         const { m, cuentaId } = await conCuenta();
         const [baja, alta] = await Promise.all([anonimizar(m), confirmar(m, cuentaId)]);
         expect(baja.ok).toBe(true);
         expect(["ok", "PROVEEDOR_NO_ENCONTRADO"]).toContain(codigoDe(alta));
-        const despues = await c.filas(
-          `select 1 from confirmacion_de_cuenta k join parte p on p.id = $2 and p.empresa_id = k.empresa_id
-          where k.cuenta_id = $1 and k.confirmado_en > p.anonimizada_en`,
-          [cuentaId, m.proveedor],
+        expect(await confirmacionesDe(cuentaId)).toHaveLength(alta.ok ? 1 : 0);
+      }
+    });
+
+    it("con la anonimización sin confirmar todavía, confirmar ESPERA y después se rechaza: no queda ninguna confirmación", async () => {
+      const { m, cuentaId } = await conCuenta();
+      const esperando = async (cuantas: number) => {
+        await vi.waitFor(
+          async () => {
+            const bloqueadas = await c.contar(
+              "select count(*) as n from pg_stat_activity where datname = current_database() and wait_event_type = 'Lock'",
+              [],
+            );
+            expect(bloqueadas).toBeGreaterThanOrEqual(cuantas);
+          },
+          { timeout: 30_000, interval: 20 },
         );
-        expect(despues).toEqual([]);
+      };
+      // Frena la anonimización DESPUÉS de vaciar la ficha y antes de su commit: la otra conexión le niega la cola de trabajos, que es lo que escribe a continuación.
+      const freno = new pg.Client({ connectionString: c.propia.base.dueno });
+      await freno.connect();
+      try {
+        await freno.query("begin");
+        await freno.query("lock table trabajo in exclusive mode");
+        const baja = anonimizar(m);
+        await esperando(1);
+        const alta = confirmar(m, cuentaId);
+        await esperando(2);
+        await freno.query("commit");
+        expect((await baja).ok).toBe(true);
+        expect(codigoDe(await alta)).toBe("PROVEEDOR_NO_ENCONTRADO");
+        expect(await confirmacionesDe(cuentaId)).toEqual([]);
+      } finally {
+        await freno.end();
       }
     });
 

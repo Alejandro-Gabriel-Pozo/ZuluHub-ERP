@@ -453,15 +453,14 @@ describe.skipIf(base === null)("recorrido del circuito completo de una estadía"
     const cobros = () =>
       contar("select count(*)::text as n from cobro_de_reserva where empresa_id = $1");
     const importe = pagina.getByLabel("Importe", { exact: true });
-    // Saldo $15.800 = $10.800 de la empresa + $5.000 del huésped: más que eso no se le cobra.
+    // Saldo $15.800 = $10.800 de la empresa + $5.000 del huésped: la hoja propone solo lo del huésped, y de más en efectivo es vuelto.
+    const cobrar5000 = pagina.getByRole("button", { name: /^Cobrar \$\s?5\.000,00$/ });
+    await cobrar5000.waitFor();
     await importe.fill("6000");
-    await pagina.getByRole("button", { name: /^Cobrar \$\s?6\.000,00$/ }).click();
-    await pagina.getByText(/Al huésped se le puede cobrar hasta \$\s?5\.000,00/).waitFor();
+    await cobrar5000.waitFor();
     expect(await cobros()).toBe(1);
     expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
     await importe.fill("3000");
-    // La ventana no deja confirmar recién avisado un rechazo.
-    await pagina.waitForTimeout(700);
     await pagina.getByRole("button", { name: /^Cobrar \$\s?3\.000,00$/ }).dblclick();
     await pagina.waitForURL(/\/reservas\/cuenta\?/);
     // Lo del huésped y lo de la empresa van separados.
@@ -519,6 +518,7 @@ describe.skipIf(base === null)("recorrido del circuito completo de una estadía"
     await pagina.waitForURL(/\/reservas\/cuenta\?/);
     await pagina.waitForLoadState("networkidle");
   };
+  let hojaVieja: Page;
   const saldada = () => pagina.getByText("Saldada", { exact: true });
   const cobrosDeReserva = () =>
     contar("select count(*)::text as n from cobro_de_reserva where empresa_id = $1");
@@ -542,6 +542,15 @@ describe.skipIf(base === null)("recorrido del circuito completo de una estadía"
     await verLaCuenta();
     await renglon(FALTA_DEL_HUESPED).waitFor();
     await renglon(PENDIENTE_DE_LA_EMPRESA).waitFor();
+
+    // La hoja propone solo lo del huésped, no el saldo con lo de la empresa. Queda ABIERTA en otra pestaña: es la pantalla vieja del paso 11.
+    await verLaFicha();
+    const enlace = pagina.getByRole("link", { name: "Registrar cobro", exact: true });
+    const direccion = new URL((await enlace.getAttribute("href")) ?? "", pagina.url()).href;
+    hojaVieja = await pagina.context().newPage();
+    await hojaVieja.goto(direccion);
+    await hojaVieja.waitForLoadState("networkidle");
+    await hojaVieja.getByRole("button", { name: /^Cobrar \$\s?2\.000,00$/ }).waitFor();
 
     expect(await deudaDeLaEmpresa()).toBe("10800.00");
     const antes = await ingresos();
@@ -571,21 +580,14 @@ describe.skipIf(base === null)("recorrido del circuito completo de una estadía"
     expect(vigilante.tomar()).toEqual([]);
   });
 
-  it("paso 11: el huésped paga lo suyo, no más, y la reserva queda saldada", async () => {
+  it("paso 11: el huésped paga lo suyo y la reserva queda saldada; una hoja vieja ya no cobra", async () => {
     await verLaFicha();
     await pagina.getByRole("link", { name: "Registrar cobro", exact: true }).click();
     await pagina.waitForURL(/\/reservas\/cobro\?/);
     await pagina.waitForLoadState("networkidle");
     const importe = pagina.getByLabel("Importe", { exact: true });
     const antes = await ingresos();
-    // Camino no feliz: más de lo que debe.
-    await importe.fill("3000");
-    await pagina.getByRole("button", { name: /^Cobrar \$\s?3\.000,00$/ }).click();
-    await pagina.getByText(/Al huésped se le puede cobrar hasta \$\s?2\.000,00/).waitFor();
-    expect(await cobrosDeReserva()).toBe(2);
-    expect(await ingresos()).toBe(antes);
     await importe.fill("2000");
-    await pagina.waitForTimeout(700);
     await pagina.getByRole("button", { name: /^Cobrar \$\s?2\.000,00$/ }).dblclick();
     await pagina.waitForURL(/\/reservas\/cuenta\?/);
     await renglon(/^Saldo\s*\$\s?0,00$/).waitFor();
@@ -597,6 +599,20 @@ describe.skipIf(base === null)("recorrido del circuito completo de una estadía"
     await verLaFicha();
     await saldada().waitFor();
     expect(await renglon(/^Falta cobrar/).count()).toBe(0);
+    expect(await pagina.getByRole("link", { name: "Registrar cobro" }).count()).toBe(0);
+    await pagina.getByRole("link", { name: "Ver cuenta", exact: true }).waitFor();
+
+    // La hoja vieja todavía propone $2.000: el servidor rechaza, no cobra y deja ir a la cuenta.
+    await hojaVieja.getByRole("button", { name: /^Cobrar \$\s?2\.000,00$/ }).click();
+    await hojaVieja.getByText(/Al huésped se le puede cobrar hasta \$\s?0,00/).waitFor();
+    await expect
+      .poll(() => hojaVieja.getByRole("button", { name: /^Cobrar \$\s?0,00$/ }).isDisabled())
+      .toBe(true);
+    expect(await hojaVieja.getByText(/^Vuelto/).count()).toBe(0);
+    await hojaVieja.getByRole("link", { name: "Ver cuenta", exact: true }).waitFor();
+    expect(await violacionesGravesDeAxe(hojaVieja)).toEqual([]);
+    expect(await cobrosDeReserva()).toBe(3);
+    await hojaVieja.close();
     expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
     expect(vigilante.tomar()).toEqual([]);
   });

@@ -6,6 +6,7 @@ import {
 } from "../../../primitivas/dinero/importe";
 import { ARS } from "../../../primitivas/dinero/moneda";
 import { senasDeLaEstadiaEnTx } from "../casos-de-uso/facturacion-en-tx";
+import { faltaCobrarDirectoEnTx } from "../casos-de-uso/falta-cobrar-directo-en-tx";
 import { exigirSucursal } from "../../../capacidades/permisos/alcance";
 import { exigirAccion } from "../../../capacidades/permisos/exigir";
 import type { ContextoOperativo } from "../../../contexto/contexto";
@@ -55,6 +56,8 @@ export type CuentaDeLaEstadia = Readonly<{
   enLaCuenta: string;
   /** Lo que falta pagar: la cuenta más las noches sin pasar menos lo cobrado (`saldoDeLaEstadia`). Es el único «saldo» que se muestra. */
   saldo: string;
+  /** Lo que todavía se le puede cobrar al huésped (`faltaCobrarDirectoEnTx`, el mismo del tope del cobro): sin lo facturado a cuenta; «0.00» si no queda nada. */
+  faltaCobrarDirecto: string;
   /** Los cobros de seña de la estadía, en el orden en que se hicieron; uno anulado sigue en la lista y no cuenta en el saldo. */
   cobros: readonly (Omit<CobroDeSenaConHistoria, "cajaCerrada" | "descontado"> &
     Readonly<{ sePuedeAnular: boolean; sePuedeDevolver: boolean }> &
@@ -193,6 +196,7 @@ export function crearConsultasDeCuenta(dependencias: DependenciasDeReservas) {
               : await tx.cuentasDeEstadia.sumaDeLosCargos(contexto.empresaId, cuenta.id);
           const delCliente = await loDelCliente(tx, contexto, estadia.parteId);
           const cobros = await cobrosConSuOferta(tx, contexto, estadia, delCliente === null);
+          const { directo } = await faltaCobrarDirectoEnTx(tx, contexto, estadia, cuenta);
           return ok({
             cuenta,
             cargos,
@@ -210,6 +214,7 @@ export function crearConsultasDeCuenta(dependencias: DependenciasDeReservas) {
               sinPasar,
               cobros.filter((c) => !c.anulado).map((c) => loQueSigueCobrado(c).monto),
             ),
+            faltaCobrarDirecto: directo,
             cobros,
             sinPasar,
             estadia: {

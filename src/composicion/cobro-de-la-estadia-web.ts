@@ -41,7 +41,7 @@ export type HojaDelCobroDeLaEstadia = Readonly<{
   estadiaId: string;
   habitacion: string;
   titular: string;
-  /** Lo que falta pagar (texto decimal). */
+  /** Lo que le falta pagar al huésped (texto decimal): sin lo facturado a cuenta; negativo, a favor. */
   saldo: string;
   /** Sin cliente no hay de quién sea la seña. */
   conCliente: boolean;
@@ -98,7 +98,8 @@ export async function verElCobroDeLaEstadia(
         estadiaId,
         habitacion: c.estadia.habitacion,
         titular: c.estadia.titular,
-        saldo: c.saldo,
+        // Con saldo a favor se lee ese; si no, solo lo que paga el huésped.
+        saldo: c.saldo.startsWith("-") ? c.saldo : c.faltaCobrarDirecto,
         conCliente: c.estadia.parteId !== null,
         parecidas: parecidas.ok ? parecidas.valor : [],
         sucursal: elegibles.valor.find((s) => String(s.id) === sucursalId)?.nombre ?? null,

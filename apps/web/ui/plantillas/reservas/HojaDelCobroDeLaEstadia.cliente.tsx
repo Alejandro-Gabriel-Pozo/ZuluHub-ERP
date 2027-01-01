@@ -104,7 +104,9 @@ export function HojaDelCobroDeLaEstadia({
   const [eleccion, setEleccion] = useState("");
   const [pagos, setPagos] = useState<readonly PagoEnEdicion[]>(() => {
     const medio = medioInicial(medios);
-    return medio === null ? [] : [pagoNuevo(nuevoId(), medio.id, saldo)];
+    // Sin nada que cobrar no se propone un importe.
+    const propuesto = saldo === "0.00" ? "" : saldo;
+    return medio === null ? [] : [pagoNuevo(nuevoId(), medio.id, propuesto)];
   });
   // Lo que se mandó y la clave con la que salió: el reintento repite lo mismo aunque la pantalla cambie.
   const mandado = useRef<Readonly<Record<string, unknown>> | null>(null);
@@ -269,7 +271,10 @@ export function HojaDelCobroDeLaEstadia({
           {textosDeCobrar.agregarOtroMedio}
         </Boton>
       ) : null}
-      {linea === null || linea.tipo === "COMPLETO" || linea.tipo === "FALTA" ? null : (
+      {saldo === "0.00" ||
+      linea === null ||
+      linea.tipo === "COMPLETO" ||
+      linea.tipo === "FALTA" ? null : (
         <LineaDelEstado linea={linea} textos={textosDeCobrar} />
       )}
       {fecha === undefined ? null : <p className={estilos["suave"]}>{entraEnLaCaja(fecha)}</p>}
