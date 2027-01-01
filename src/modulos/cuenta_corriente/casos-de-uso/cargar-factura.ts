@@ -62,6 +62,43 @@ export type ErrorAlCargarFactura =
 export type FacturaCargada = Readonly<{ asientoId: string; yaExistia: boolean }>;
 
 /**
+ * LAS CONDICIONES para que una factura se pueda cargar a la cuenta de un cliente: el permiso de quien la emite, su sucursal y una cuenta HABILITADA (tomada `FOR UPDATE`: quien la suspende espera). Las usa la carga
+ * y, ANTES de autorizar nada en ARCA, la emisión de una factura a cuenta: una regla, un lugar.
+ */
+export async function exigirQuePuedaCargarse(
+  tx: TxDeFacturaACuenta,
+  contexto: ContextoOperativo,
+  reglas: ReglasDeEmpresa,
+  datos: Readonly<{ clienteId: string; sucursalId: string }>,
+): Promise<Resultado<Ficha, ErrorAlCargarFactura>> {
+  const permiso = await exigirAccion(reglas, "cuenta_corriente.cargar_a_cuenta", () =>
+    tx.autorizacion.delActor(contexto),
+  );
+  if (!permiso.ok) return permiso;
+  if (contexto.personaId === null) return err("ACTOR_REQUERIDO");
+  if (!esUuidCanonico(datos.clienteId) || !esUuidCanonico(datos.sucursalId)) {
+    return err("DATOS_INVALIDOS");
+  }
+  // El alcance se lee en la misma transacción: quien emitió la factura tiene que seguir pudiendo operar en su sucursal (si no, no se asienta en su nombre).
+  const alcance = exigirSucursal(
+    await tx.autorizacion.sucursalesDelActor(contexto),
+    aSucursalId(datos.sucursalId),
+  );
+  if (!alcance.ok) return alcance;
+  const ficha = await tx.cuentasDeClientes.obtenerPorParteParaActualizar(
+    contexto.empresaId,
+    datos.clienteId,
+  );
+  if (ficha === null) return err("CLIENTE_SIN_CUENTA_HABILITADA");
+  if (ficha.estado !== "HABILITADA") return err("CUENTA_SUSPENDIDA");
+  return ok(ficha);
+}
+
+type Ficha = NonNullable<
+  Awaited<ReturnType<TxDeFacturaACuenta["cuentasDeClientes"]["obtenerPorParteParaActualizar"]>>
+>;
+
+/**
  * Carga a la cuenta del cliente una factura hecha a mano o de estadía (A; dueño, 18/12/2026: «Un cargo en cuenta corriente»), DENTRO de la transacción de quien llama (la composición: el trabajo del barrido, con el contexto
  * de la persona que emitió la factura). Orden:
  *  1. Guard `cuenta_corriente.cargar_a_cuenta` y actor: sin persona en el contexto, `ACTOR_REQUERIDO`.
@@ -79,34 +116,20 @@ export async function cargarFacturaEnTx(
   reglas: ReglasDeEmpresa,
   entrada: EntradaDeCargarFactura,
 ): Promise<Resultado<FacturaCargada, ErrorAlCargarFactura>> {
-  const permiso = await exigirAccion(reglas, "cuenta_corriente.cargar_a_cuenta", () =>
-    tx.autorizacion.delActor(contexto),
-  );
-  if (!permiso.ok) return permiso;
   const persona = contexto.personaId;
-  if (persona === null) return err("ACTOR_REQUERIDO");
   if (
-    !esUuidCanonico(entrada.comprobanteId) ||
-    !esUuidCanonico(entrada.clienteId) ||
-    !esUuidCanonico(entrada.sucursalId) ||
-    entrada.total.unidades <= 0n ||
-    entrada.total.moneda !== ARS
+    persona !== null &&
+    (!esUuidCanonico(entrada.comprobanteId) ||
+      entrada.total.unidades <= 0n ||
+      entrada.total.moneda !== ARS)
   ) {
     return err("DATOS_INVALIDOS");
   }
-  // El alcance se lee en la misma transacción: quien emitió la factura tiene que seguir pudiendo operar en su sucursal (si no, no se asienta en su nombre).
-  const alcance = exigirSucursal(
-    await tx.autorizacion.sucursalesDelActor(contexto),
-    aSucursalId(entrada.sucursalId),
-  );
-  if (!alcance.ok) return alcance;
+  const puede = await exigirQuePuedaCargarse(tx, contexto, reglas, entrada);
+  if (!puede.ok) return puede;
+  const ficha = puede.valor;
+  if (persona === null) return err("ACTOR_REQUERIDO");
   const { empresaId, ahora } = contexto;
-  const ficha = await tx.cuentasDeClientes.obtenerPorParteParaActualizar(
-    empresaId,
-    entrada.clienteId,
-  );
-  if (ficha === null) return err("CLIENTE_SIN_CUENTA_HABILITADA");
-  if (ficha.estado !== "HABILITADA") return err("CUENTA_SUSPENDIDA");
 
   const previa = await tx.facturasCargadas.deLaFactura(empresaId, entrada.comprobanteId);
   if (previa !== null) {

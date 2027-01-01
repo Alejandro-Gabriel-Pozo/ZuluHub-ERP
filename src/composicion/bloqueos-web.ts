@@ -107,7 +107,8 @@ const aBloqueo = (f: BloqueoParaLaLista): BloqueoParaLaPantalla => ({
   sinFin: f.bloqueo.sinFin,
   noches: f.bloqueo.noches,
   motivo: f.bloqueo.motivo,
-  estado: f.estado,
+  // Esta lista no pide los terminados; cuando la pantalla los muestre, se suma el estado acá.
+  estado: f.estado === "LEVANTADO" ? "LEVANTADO" : "VIGENTE",
   levantadoDesde: f.bloqueo.levantadoDesde,
 });
 
