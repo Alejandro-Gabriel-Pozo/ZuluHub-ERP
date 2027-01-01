@@ -150,6 +150,7 @@ export function armarCompletarComprobante(dependencias: DependenciasDeVentaSinEm
           if (cobrosPedidos !== null) {
             const vinculados = await vincularEnLaTransaccion(
               tx,
+              contexto,
               empresaId,
               previo.valor.persona,
               actual,

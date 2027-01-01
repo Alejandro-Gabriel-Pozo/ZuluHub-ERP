@@ -43,7 +43,7 @@ export type TxDeVentas = LecturaDeEstados &
     cuentasMostradas: LecturaDeCuentaMostrada;
     /** El directorio de partes (clientes): al cerrar, el cliente que se carga al ticket se valida con su puerto (`parteParaOperacion`), en esta transacción. */
     partes: RepositoriosDeClientes["partes"];
-    /** Cuáles cobranzas tienen una devolución vigente: con una, la venta a cuenta no se factura de nuevo. */
+    /** Cuáles cobranzas tienen una devolución vigente: con una, la venta no se factura de nuevo. */
     devolucionesPorOrigen: LecturaDeDevolucionesPorOrigen;
     /** El puntero ticket → comprobante (E1, 0029). */
     documentos: RepositorioDeDocumentos;
