@@ -51,14 +51,43 @@ export const TEXTOS_DE_PARA_REVISAR = {
     usos: USOS,
     fuente: { decision: "DEC-CCL-064" },
   },
-  "para_revisar.motivo.sin_permiso": {
-    porDefecto: "Falta el permiso para cargar a la cuenta",
+  "para_revisar.motivo.sin_cuenta": {
+    porDefecto: "Cliente sin cuenta: habilitarle la cuenta corriente",
     usos: USOS,
+    largoMaximo: 160,
+    fuente: { decision: "DEC-CCL-064" },
+  },
+  "para_revisar.motivo.suspendida": {
+    porDefecto: "Cuenta suspendida: reactivarla",
+    usos: USOS,
+    largoMaximo: 160,
+    fuente: { decision: "DEC-CCL-064" },
+  },
+  "para_revisar.motivo.sin_permiso": {
+    porDefecto:
+      "A quien la emitió le falta el permiso «Cargar una venta a la cuenta corriente de un cliente»: dárselo",
+    usos: USOS,
+    largoMaximo: 160,
     fuente: { decision: "DEC-CCL-064" },
   },
   "para_revisar.motivo.sin_acceso": {
-    porDefecto: "Quien la emitió ya no tiene acceso",
+    porDefecto:
+      "Quien la emitió ya no tiene acceso: devolvérselo, o anularla con nota de crédito y emitirla de nuevo",
     usos: USOS,
+    largoMaximo: 160,
+    fuente: { decision: "DEC-CCL-064" },
+  },
+  "para_revisar.motivo.sin_sucursal": {
+    porDefecto:
+      "Quien la emitió ya no tiene esta sucursal: devolvérsela, o anularla con nota de crédito y emitirla de nuevo",
+    usos: USOS,
+    largoMaximo: 160,
+    fuente: { decision: "DEC-CCL-064" },
+  },
+  "para_revisar.motivo.datos_invalidos": {
+    porDefecto: "Sus datos no permiten cargarla: anularla con nota de crédito y emitirla de nuevo",
+    usos: USOS,
+    largoMaximo: 160,
     fuente: { decision: "DEC-CCL-064" },
   },
   "para_revisar.vacio": {

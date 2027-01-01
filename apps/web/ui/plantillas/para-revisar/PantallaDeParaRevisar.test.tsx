@@ -36,8 +36,8 @@ describe("Para revisar: factura a cuenta sin cargar", () => {
         puedeMarcar={false}
       />,
     );
-    await expect.element(page.getByText(/Suspendida/)).toBeVisible();
-    await expect.element(page.getByText(/Falta el permiso para cargar a la cuenta/)).toBeVisible();
+    await expect.element(page.getByText(/Cuenta suspendida: reactivarla/)).toBeVisible();
+    await expect.element(page.getByText(/A quien la emitió le falta el permiso/)).toBeVisible();
     expect(document.body.textContent).not.toMatch(/CUENTA_SUSPENDIDA|SIN_PERMISO/);
   });
 });

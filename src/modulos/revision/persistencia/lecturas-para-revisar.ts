@@ -158,7 +158,7 @@ export function crearLecturasParaRevisar<DB>(db: Kysely<DB>): LecturasParaRevisa
            union all
            -- El detalle es POR QUÉ no se cargó (el último error de la carga, solo los códigos que la pantalla sabe nombrar).
            select 'FACTURA_SIN_CARGAR',
-                  (select case when t.ultimo_error in ('CLIENTE_SIN_CUENTA_HABILITADA', 'CUENTA_SUSPENDIDA', 'SIN_PERMISO', 'ACTOR_SIN_ACCESO') then t.ultimo_error end
+                  (select case when t.ultimo_error in ('CLIENTE_SIN_CUENTA_HABILITADA', 'CUENTA_SUSPENDIDA', 'SIN_PERMISO', 'ACTOR_SIN_ACCESO', 'SUCURSAL_FUERA_DE_ALCANCE', 'DATOS_INVALIDOS') then t.ultimo_error end
                      from trabajo t
                     where t.empresa_id = f.empresa_id and t.tipo = 'cuenta_corriente.cargar_factura' and t.ultimo_error is not null
                       and t.datos ->> 'comprobanteId' = f.id::text
@@ -169,6 +169,10 @@ export function crearLecturasParaRevisar<DB>(db: Kysely<DB>): LecturasParaRevisa
               and f.empresa_id = a.empresa_id and f.id = a.entidad_id::uuid
               and a.despues ->> 'control' = ${CONTROL_DE_FACTURA_SIN_CARGAR}
               and not exists (select 1 from factura_cargada_a_cuenta m where m.empresa_id = f.empresa_id and m.comprobante_id = f.id)
+              -- Acreditada entera con notas de crédito autorizadas: ya no hay nada que cargar (es la salida cuando quien la emitió no puede).
+              and f.total > coalesce((select sum(n.total) from comprobante n
+                    where n.empresa_id = f.empresa_id and n.comprobante_asociado_id = f.id and n.estado = 'AUTORIZADO'
+                      and n.tipo_comprobante in ('NOTA_CREDITO_A', 'NOTA_CREDITO_B', 'NOTA_CREDITO_C')), 0)
            union all
            select 'LIMITE_SUPERADO', null, t.numero, t.sucursal_id, a.despues ->> 'exceso'
              from ticket t

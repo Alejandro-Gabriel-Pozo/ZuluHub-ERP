@@ -798,6 +798,22 @@ describe.skipIf(base === null)("emitir la factura de una estadía (noches y cons
       expect(await cargoYSena(agencia)).toHaveLength(1);
     });
 
+    it("quien la emitió ya no puede: la fila dice el motivo y se va al anularla entera con nota de crédito, sin deber nada", async () => {
+      const { p, agencia } = await conCarga();
+      await habilitarCuentaDe(p, agencia);
+      const factura = await emitida(p, aCuenta(p, agencia));
+      await barrer(p);
+      await fallarTrabajos(p, "ACTOR_SIN_ACCESO");
+      await barrer(p);
+      expect((await paraRevisar(p)).map((f) => f.detalle)).toEqual(["ACTOR_SIN_ACCESO"]);
+      // Una nota parcial no alcanza: queda por cargar.
+      await autorizar(p, valorDe(await acreditar(p, factura, "100.00")).comprobanteId);
+      expect(await paraRevisar(p)).toHaveLength(1);
+      await autorizar(p, valorDe(await acreditar(p, factura, "2900.00")).comprobanteId);
+      expect(await paraRevisar(p)).toEqual([]);
+      expect(await cargoYSena(agencia)).toEqual([]);
+    });
+
     it("nota de crédito sobre una factura que nunca se cargó: cuando la factura entra, la nota entra en la misma transacción y la cuenta no queda debiendo", async () => {
       const { p, agencia } = await conCarga();
       await habilitarCuentaDe(p, agencia);

@@ -24,10 +24,12 @@ export function textosDeParaRevisar() {
       texto({}, "para_revisar.sin_revisar_propias", { cantidad }),
     /** Por qué no se cargó una factura a cuenta, por el código del último intento. */
     motivosDeLaCarga: {
-      CLIENTE_SIN_CUENTA_HABILITADA: texto({}, "caja.sin_cuenta"),
-      CUENTA_SUSPENDIDA: texto({}, "cuenta_corriente.estado.suspendida"),
+      CLIENTE_SIN_CUENTA_HABILITADA: texto({}, "para_revisar.motivo.sin_cuenta"),
+      CUENTA_SUSPENDIDA: texto({}, "para_revisar.motivo.suspendida"),
       SIN_PERMISO: texto({}, "para_revisar.motivo.sin_permiso"),
       ACTOR_SIN_ACCESO: texto({}, "para_revisar.motivo.sin_acceso"),
+      SUCURSAL_FUERA_DE_ALCANCE: texto({}, "para_revisar.motivo.sin_sucursal"),
+      DATOS_INVALIDOS: texto({}, "para_revisar.motivo.datos_invalidos"),
     },
     tipos: {
       STOCK_NEGATIVO: texto({}, "para_revisar.tipo.stock_negativo"),
