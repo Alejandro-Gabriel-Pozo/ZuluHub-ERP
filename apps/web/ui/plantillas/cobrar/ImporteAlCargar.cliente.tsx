@@ -15,11 +15,7 @@ import {
   type CotizacionDeLaVenta,
   type LineaDeLaVenta,
 } from "../venta/modelo-de-la-cuenta";
-import {
-  formaDeCantidad,
-  nombreDeLaUnidad,
-  type ProductoDeLaVenta,
-} from "../venta/modelo-de-venta-rapida";
+import { formaDeCantidad, nombreDeLaUnidad } from "../venta/modelo-de-venta-rapida";
 import type { CambioDeImporte } from "./modelo-de-cargar-a-la-habitacion";
 
 type Importe = Readonly<{ moneda: string; monto: string }>;
