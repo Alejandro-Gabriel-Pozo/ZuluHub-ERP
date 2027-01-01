@@ -2666,10 +2666,10 @@ Sí, me parecen bien tus 3 decisiones. Y si a las 6 horas no se terminó, yo cre
 ### 7. Permiso de cambiar el importe al cerrar el evento
 
 ```text
-«Sí sigue así si estas de acuerdo con referencias...»
+«Sigue así si estas de acuerdo con referencias...»
 ```
 
-- Contexto según el orquestador (no son palabras del dueño): El orquestador también lo citó sin el «Sí» inicial: «Sigue así si estas de acuerdo con referencias...».
+- Contexto según el orquestador (no son palabras del dueño): Respuesta a la propuesta de quién puede bajar o editar el importe propuesto al cerrar el evento.
 
 - Las frases del punto 1 ya están citadas en DEC-RES-191.
 - Estas respuestas no autorizan migrar ni desplegar.
