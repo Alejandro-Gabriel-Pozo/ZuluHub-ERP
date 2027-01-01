@@ -1,9 +1,22 @@
 import { describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "vitest-browser-react";
+import { texto } from "../../../../../src/capacidades/vocabulario/vocabulario";
+import { Aviso } from "../../componentes/Aviso";
+import {
+  ANCHOS_Y_LETRAS,
+  conAnchoYLetra,
+  dentroDelArmazon,
+  salidaTocableConFoco,
+  sinDesborde,
+  sinFallasDeAccesibilidad,
+} from "../../pruebas/anchos-de-avisos";
 import { violacionesDeAccesibilidad } from "../../pruebas/ayudas";
 import { ReleerAlVolver } from "./ReleerAlVolver.cliente";
-import { SalidaSinCuentaCorriente } from "./SalidaSinCuentaCorriente.cliente";
+import {
+  SalidaSinCuentaCorriente,
+  type SalidaParaHabilitar,
+} from "./SalidaSinCuentaCorriente.cliente";
 
 /**
  * La salida de «este cliente no tiene cuenta corriente» (DEC-RES-171): el enlace abre aparte con el cliente puesto y, al volver a la pestaña, se le vuelve a preguntar al servidor. Previene: habilitarla,
@@ -45,4 +58,47 @@ describe("SalidaSinCuentaCorriente", () => {
     window.dispatchEvent(new Event("focus"));
     expect(router.refresh).toHaveBeenCalledTimes(1);
   });
+});
+
+// Dentro del aviso, como la dibuja «Emitir factura».
+describe("SalidaSinCuentaCorriente: sin cuenta corriente, en un celular", () => {
+  const pintar = (salida: SalidaParaHabilitar) =>
+    render(
+      dentroDelArmazon(
+        <Aviso tono="aviso" accion={<SalidaSinCuentaCorriente salida={salida} clienteId="c-1" />}>
+          {texto({}, "fiscal.pantalla.emitir_sin_cuenta_corriente")}
+        </Aviso>,
+      ),
+    );
+
+  it.each(ANCHOS_Y_LETRAS)(
+    "a %i px con letra %i: con permiso entra y el enlace se toca y muestra el foco",
+    async (ancho, letra) => {
+      await conAnchoYLetra(ancho, letra, async () => {
+        await pintar({
+          href: "/caja/cuenta-corriente/habilitar",
+          texto: "Habilitar cuenta corriente",
+        });
+        const salida = page.getByRole("link", { name: "Habilitar cuenta corriente" });
+        await expect.element(salida).toBeVisible();
+        sinDesborde(ancho);
+        await salidaTocableConFoco(salida.element());
+        await sinFallasDeAccesibilidad();
+      });
+    },
+  );
+
+  it.each(ANCHOS_Y_LETRAS)(
+    "a %i px con letra %i: sin permiso entra y dice a quién pedírselo",
+    async (ancho, letra) => {
+      await conAnchoYLetra(ancho, letra, async () => {
+        const pedir = "Pedíselo a alguien con el permiso «Habilitar cuenta corriente».";
+        await pintar({ pedir });
+        await expect.element(page.getByText(pedir)).toBeVisible();
+        expect(page.getByRole("status").getByRole("link").elements()).toEqual([]);
+        sinDesborde(ancho);
+        await sinFallasDeAccesibilidad();
+      });
+    },
+  );
 });

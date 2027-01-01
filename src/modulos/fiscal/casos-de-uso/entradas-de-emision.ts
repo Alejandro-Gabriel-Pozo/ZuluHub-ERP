@@ -1,3 +1,4 @@
+import type { ErrorDeFacturaACuenta } from "./factura-a-cuenta";
 import type { ErrorDeAlcance } from "../../../capacidades/permisos/alcance";
 import type { MotivoDeRechazo } from "../../../capacidades/permisos/guard";
 import type { EmpresaNoOpera } from "../../../contexto/estados";
@@ -77,6 +78,7 @@ export type ErrorPropioAlEmitir =
   | "PUNTO_DE_VENTA_NO_ENCONTRADO"
   | "RECEPTOR_NO_ENCONTRADO"
   | "IMPORTE_A_CUENTA_INVALIDO"
+  | ErrorDeFacturaACuenta
   | "PUNTO_DE_VENTA_INACTIVO"
   | ErrorDeSucursalCerrada
   | ErrorDeAlcance

@@ -699,6 +699,14 @@
       "decision": "DEC-RES-160"
     }
   },
+  "reservas.error.entrada_habitacion_bloqueada": {
+    "porDefecto": "La habitación está bloqueada. Cambiá de habitación, o pedile a un gerente que levante el bloqueo.",
+    "largoMaximo": 120,
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-176"
+    }
+  },
   "reservas.reserva.aviso_de_bloqueo": {
     "porDefecto": "La habitación está bloqueada del {desde} al {hasta}: {motivo}.",
     "largoMaximo": 200,
@@ -2315,14 +2323,14 @@
     "porDefecto": "A favor del cliente",
     "usos": ["DE_FICHA"],
     "fuente": {
-      "decision": "DEC-RES-175"
+      "decision": "DEC-RES-190"
     }
   },
   "reservas.folio.factura_pendiente": {
     "porDefecto": "Facturado a {cliente}, factura {numero}: pendiente",
     "usos": ["DE_FICHA"],
     "fuente": {
-      "decision": "DEC-RES-175"
+      "decision": "DEC-RES-190"
     },
     "marcadores": ["cliente", "numero"]
   },
@@ -2330,21 +2338,21 @@
     "porDefecto": "Facturado a cuenta: pendiente",
     "usos": ["DE_FICHA"],
     "fuente": {
-      "decision": "DEC-RES-175"
+      "decision": "DEC-RES-190"
     }
   },
   "reservas.folio.resto_a_cuenta": {
     "porDefecto": "El resto está a cuenta",
     "usos": ["DE_FICHA"],
     "fuente": {
-      "decision": "DEC-RES-175"
+      "decision": "DEC-RES-190"
     }
   },
   "reservas.folio.ver_factura": {
     "porDefecto": "Ver factura",
     "usos": ["DE_FICHA"],
     "fuente": {
-      "decision": "DEC-RES-175"
+      "decision": "DEC-RES-190"
     }
   },
   "reservas.cuentas_abiertas.titulo": {

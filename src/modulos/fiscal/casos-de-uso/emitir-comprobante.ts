@@ -8,6 +8,7 @@ import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado
 import { fechaCivilDesdeTexto } from "../../../primitivas/tiempo/fecha-civil";
 import { hoyEnArgentina } from "../../../primitivas/tiempo/fecha-civil-hasta-hoy";
 import { importeACuentaAGuardar } from "../dominio/importe-a-cuenta";
+import { exigirQueSeVayaADeber } from "./factura-a-cuenta";
 import { excesoDeAcreditacion } from "../dominio/acreditacion";
 import type { OrigenDeComprobante } from "../dominio/comprobante-emitido";
 import {
@@ -63,10 +64,8 @@ import {
  *     huella del pedido devuelve ese (`yaExistia`, sin escribir ni auditar); con otra huella, `CLAVE_REUTILIZADA`. 4. El punto de venta (activo, emisor activo), los datos fiscales VIGENTES del emisor, sus domicilios y un certificado `VIGENTE` y no vencido
  *     para (emisor, ambiente del punto de venta). 5. El dominio arma el contenido (letra, receptor, cálculo). 6. Alta `PENDIENTE` con renglones y alícuotas. 7. Auditoría `COMPROBANTE_CREADO` (sin nombre ni documento del receptor). 8. Encola
  *     `fiscal.validar_comprobante` (`fiscal.validar:<id>:1`).
- *
  * Las sucursales (D-41, D-50 y D-51): el alcance de la persona se mira ANTES de la repetición y que la del punto de venta esté abierta DESPUÉS, junto al punto de venta activo (repetir da lo mismo aunque se cierre); la base lo impone con bloqueo (0017).
  * Los datos fiscales vigentes tienen que declarar Ingresos Brutos, el número o «No contribuyente» (D-115): si no, no se emite. El `id` del comprobante ES la clave de la pantalla (un uuid): una clave nunca da dos comprobantes, ni después de un rechazo (corregir es otro pedido con otra clave). Dos emisiones simultáneas con la misma clave: SERIALIZABLE y las únicas de la base dejan pasar una; la otra repite, la encuentra y devuelve `yaExistia`.
- *
  * Nada se pide a ARCA acá (ADR-007): lo hace el trabajo de validación después de confirmar. */
 
 /** La forma de un uuid: la clave es el id del comprobante (columna `uuid`). */
@@ -289,7 +288,8 @@ export async function emitirEnTx(
 
   const aCuenta = importeACuentaAGuardar(pedido, origen.tipo, contenido.valor);
   if (!aCuenta.ok) return aCuenta;
-  // 6. Alta.
+  const debe = await exigirQueSeVayaADeber(tx, contexto, contenido.valor, parteId, pv.sucursalId);
+  if (!debe.ok) return debe;
   const alta = await tx.comprobantes.crear({
     id: deOrigen === null ? comprobanteId(entrada.clave) : deOrigen.comprobanteId,
     contenido: contenido.valor,

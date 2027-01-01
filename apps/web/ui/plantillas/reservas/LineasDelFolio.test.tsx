@@ -6,7 +6,7 @@ import "../../tokens.css";
 import { LineasDelFolio } from "./LineasDelFolio";
 import { lineasEnLugarDelSaldo } from "./modelo-del-folio";
 
-/** Los motivos del folio abierto (DEC-RES-175). Previene: cobrarle al huésped lo que paga la empresa, o mostrar la empresa a quien no ve cuentas corrientes. */
+/** Los motivos del folio abierto (DEC-RES-190). Previene: cobrarle al huésped lo que paga la empresa, o mostrar la empresa a quien no ve cuentas corrientes. */
 const FACTURA = {
   tipo: "A_CUENTA",
   cliente: "Agencia de Viajes del Sur Sociedad de Responsabilidad Limitada",

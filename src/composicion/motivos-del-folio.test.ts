@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { importeDesdeTexto } from "../primitivas/dinero/importe";
 import { ARS } from "../primitivas/dinero/moneda";
-import { estaCerrado, motivosDelFolio, motivosVisibles } from "./estado-del-folio";
+import { estaCerrado, motivosDelFolio, motivosVisibles } from "./motivos-del-folio";
 
 const imp = (texto: string) => importeDesdeTexto(ARS, texto);
 const factura = (id: string) => ({ comprobanteId: id, clienteId: "c", pendiente: imp("100.00") });

@@ -142,6 +142,16 @@ export interface RepositorioDeEstadiasBloqueos {
     desde: string,
     hasta: string,
   ): Promise<readonly string[]>;
+  /**
+   * Las estadías abiertas de la habitación cuya PRESENCIA toca `[inicio, fin)` (`fin` `null`: sin fin), por id: de la hora de entrada de la habitación del día en que llega (ya, si está adentro) a su hora de
+   * salida del día en que se va. Es para avisar: no toma ningún candado.
+   */
+  presentesEntre(
+    empresa: EmpresaId,
+    habitacionId: string,
+    inicio: Date,
+    fin: Date | null,
+  ): Promise<readonly string[]>;
   /** Las estadías con noches marcadas por ese bloqueo, por id ascendente. */
   marcadasPorElBloqueo(empresa: EmpresaId, bloqueoId: string): Promise<readonly string[]>;
   /** Las de `sucursales` (`null` = todas) con noches bajo un bloqueo desde `hoy`, por primera noche. */

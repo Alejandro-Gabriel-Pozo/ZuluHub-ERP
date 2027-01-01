@@ -29,4 +29,15 @@ export const TEXTOS_DE_LA_FICHA_DE_BLOQUEO_CON_RESERVAS = {
     usos: ["error del servidor (entró una reserva mientras la ventana estaba abierta)"],
     fuente: DELEGADO,
   },
+  "reservas.error.entrada_habitacion_bloqueada": {
+    usos: [
+      "error del servidor (registrar la entrada o mudar a una habitación bloqueada a esa hora)",
+    ],
+    fuente: {
+      decidio:
+        "por delegación del dueño (fila 173 de decisiones-del-dueno-2026-11.md), 31/12/2026: el aviso de la habitación bloqueada a esa hora (DEC-RES-175); la redacción es SUPUESTO (DEC-RES-176)",
+      donde:
+        "Pedernal-docs 11-especificaciones/decisiones-del-dueno-2026-11.md (fila 173) y arquitectura/decisiones/registro/DEC-RES-176.json del repositorio de código",
+    },
+  },
 } as const;

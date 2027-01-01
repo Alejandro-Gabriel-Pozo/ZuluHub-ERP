@@ -1,10 +1,10 @@
 {
   "id": "DEC-RES-175",
-  "fecha": "2027-01-01",
-  "quien": "padre",
-  "tipo": "CLIENTE",
-  "estado": "PENDIENTE_DE_OK",
-  "decision": "La cuenta de una estadía sigue abierta mientras haya plata sin saldar o noches sin precio y dice por qué. Lo que está a cuenta se detalla solo a quien ve cuentas corrientes.",
-  "que_cambia": "SUPUESTO: los textos y que no tener factura no la mantenga abierta. Dueño: «El folio no esga cerrado hasta q saldo es 0 si». SUPUESTO: la ficha de la reserva lo muestra en las finalizadas, canceladas y no presentadas; una cancelada o no presentada que nunca tuvo plata no dice «Saldada».",
-  "donde": "Orquestador 31/12/2026."
+  "fecha": "2026-12-31",
+  "quien": "dueño",
+  "tipo": "DATOS",
+  "estado": "CONFIRMADA",
+  "decision": "Un bloqueo de habitación puede tener hora (ej.: 6 horas) o no tener fin; se habilita solo al vencer. «que no se permita y después se habilite».",
+  "que_cambia": "Migración 0367. Confirmadas por el dueño: con una de hora o sin fin vigente no se registra la entrada; la noche se vende igual; si no terminó, se carga otro. SUPUESTOS: van las dos horas; el aviso.",
+  "donde": "Dueño, 31/12/2026, vía el orquestador: «Sí, me parecen bien tus 3 decisiones». Textos literales: arquitectura/decisiones/autorizaciones-del-dueno.md, A-125."
 }

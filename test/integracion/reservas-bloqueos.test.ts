@@ -15,6 +15,7 @@ import {
   type MundoDeReservas,
   type TxDeReservasDePrueba,
 } from "./reservas-apoyo";
+import { personaConRolPropio } from "./roles-propios-apoyo";
 import { nombreUnico } from "./unicos";
 
 /**
@@ -557,6 +558,459 @@ describe.skipIf(base === null)("reservas: bloqueos", () => {
       ).toBe("FILTRO_INVALIDO");
       expect(error(await consultas.listarBloqueos(m.ctx(), { sucursalId: "x" }))).toBe(
         "IDENTIFICADOR_INVALIDO",
+      );
+    });
+  });
+
+  describe("con hora o sin fin (0367)", () => {
+    /** El contexto del día `n` a la hora de pared `hhmm` de Argentina. */
+    const alas = (n: number, hhmm: string) => () => m.ctx(new Date(`${dia(n)}T${hhmm}:00-03:00`));
+    const porHora = (
+      hab: string,
+      desde: number,
+      horaDesde: string,
+      hasta: number,
+      horaHasta: string,
+      parcial: Partial<Parameters<typeof casos.crearBloqueo>[1]> = {},
+    ) => bloquear(hab, { desde: dia(desde), horaDesde, hasta: dia(hasta), horaHasta, ...parcial });
+    const sinFin = (hab: string, desde: number, horaDesde?: string, clave = id()) =>
+      casos.crearBloqueo(m.ctx(), {
+        id: clave,
+        habitacionId: hab,
+        desde: dia(desde),
+        horaDesde,
+        sinFin: true,
+        motivo: "Obra",
+      });
+    const reservar = (hab: string, desde: number, hasta: number, ctx = m.ctx) =>
+      casos.crearEstadia(ctx(), {
+        id: id(),
+        habitacionId: hab,
+        entrada: dia(desde),
+        salida: dia(hasta),
+        titular: "Ana Pérez",
+        adultos: 2,
+        menores: 0,
+      });
+    const enLaLista = async (bloqueoId: string, ctx = m.ctx) =>
+      valor(await consultas.listarBloqueos(ctx())).some((f) => f.bloqueo.id === bloqueoId);
+    const cuantos = (hab: string) =>
+      contar("select count(*) as n from bloqueo where recurso_id = $1", [hab]);
+
+    it("un arreglo de 6 horas no saca ninguna noche, figura en la lista hasta que termina y se levanta mientras dura", async () => {
+      const hab = await habitacion();
+      const b = valor(await porHora(hab, 2, "10:00", 2, "16:00")).bloqueo;
+      expect(b).toMatchObject({ horaDesde: "10:00", horaHasta: "16:00", sinFin: false });
+      expect(await ocupaciones(b.id, false)).toEqual([]);
+      // La noche se vende igual: la reserva entra sin aceptar nada.
+      valor(await reservar(hab, 2, 3));
+      expect(await enLaLista(b.id, alas(2, "15:59"))).toBe(true);
+      expect(await enLaLista(b.id, alas(2, "16:00"))).toBe(false);
+      expect(error(await casos.levantarBloqueo(alas(2, "16:00")(), { bloqueoId: b.id }))).toBe(
+        "BLOQUEO_TERMINADO",
+      );
+      const levantado = valor(await casos.levantarBloqueo(alas(2, "12:00")(), { bloqueoId: b.id }));
+      expect(levantado).toMatchObject({ yaEstaba: false, bloqueo: { levantadoDesde: dia(2) } });
+      expect(await auditorias(m, "BLOQUEO_LEVANTADO", b.id)).toBe(1);
+    });
+
+    it("al cruzar la medianoche saca la noche del día en que empieza", async () => {
+      const hab = await habitacion();
+      const b = valor(await porHora(hab, 3, "22:00", 4, "04:00")).bloqueo;
+      expect(await ocupaciones(b.id)).toEqual([{ noches: `[${dia(3)},${dia(4)})`, vigente: true }]);
+      expect(error(await reservar(hab, 3, 4))).toBe("RECURSO_OCUPADO");
+      valor(await reservar(hab, 4, 5));
+    });
+
+    it("sin fin saca todas las noches hasta que alguien lo levanta", async () => {
+      const hab = await habitacion();
+      const b = valor(await sinFin(hab, 2, "09:00")).bloqueo;
+      expect(b).toMatchObject({ hasta: "2200-12-31", horaDesde: "09:00", sinFin: true });
+      expect(await enLaLista(b.id, alas(500, "00:00"))).toBe(true);
+      expect(error(await reservar(hab, 400, 402))).toBe("RECURSO_OCUPADO");
+      valor(await casos.levantarBloqueo(alas(5, "10:00")(), { bloqueoId: b.id }));
+      expect(await ocupaciones(b.id)).toEqual([{ noches: `[${dia(2)},${dia(5)})`, vigente: true }]);
+      valor(await reservar(hab, 400, 402));
+    });
+
+    it("con reservas en las noches, el sin fin pide aceptarlas como cualquier bloqueo", async () => {
+      const hab = await habitacion();
+      const e = valor(await reservar(hab, 5, 7)).estadia;
+      expect(error(await sinFin(hab, 2))).toBe("RECURSO_OCUPADO");
+      valor(
+        await casos.crearBloqueo(m.ctx(), {
+          id: id(),
+          habitacionId: hab,
+          desde: dia(2),
+          sinFin: true,
+          motivo: "Obra",
+          reservasAceptadas: [e.id],
+        }),
+      );
+      expect(
+        valor(await consultas.listarParaResolver(m.ctx(), { sucursalId: m.sucursal })).some(
+          (f) => f.estadiaId === e.id,
+        ),
+      ).toBe(true);
+    });
+
+    it("una franja que empieza justo cuando termina otra entra; pisada por un minuto, no", async () => {
+      const hab = await habitacion();
+      valor(await porHora(hab, 2, "10:00", 2, "16:00"));
+      valor(await porHora(hab, 2, "16:00", 2, "18:00"));
+      expect(error(await porHora(hab, 2, "15:59", 2, "16:30"))).toBe("RECURSO_OCUPADO");
+      expect(error(await sinFin(hab, 2, "17:00"))).toBe("RECURSO_OCUPADO");
+      expect(await cuantos(hab)).toBe(2);
+    });
+
+    it("rechaza lo que no es una de las tres formas y lo que ya terminó, sin escribir", async () => {
+      const hab = await habitacion();
+      const ahora = alas(1, "12:00");
+      const casosMalos: [string, Partial<Parameters<typeof casos.crearBloqueo>[1]>][] = [
+        ["HORA_INVALIDA", { horaDesde: "10:00" }],
+        ["HORA_INVALIDA", { horaDesde: "25:00", horaHasta: "26:00" }],
+        ["RANGO_DE_NOCHES_INVALIDO", { hasta: dia(2), horaDesde: "16:00", horaHasta: "10:00" }],
+        ["RANGO_DE_NOCHES_INVALIDO", { sinFin: true, hasta: dia(9) }],
+        [
+          "FECHA_EN_EL_PASADO",
+          { desde: dia(1), hasta: dia(1), horaDesde: "08:00", horaHasta: "12:00" },
+        ],
+      ];
+      for (const [esperado, parcial] of casosMalos) {
+        const r = await casos.crearBloqueo(ahora(), {
+          id: id(),
+          habitacionId: hab,
+          desde: dia(2),
+          hasta: parcial.sinFin === true ? undefined : dia(2),
+          motivo: "Pintura",
+          ...parcial,
+        });
+        expect(error(r), JSON.stringify(parcial)).toBe(esperado);
+      }
+      expect(await cuantos(hab)).toBe(0);
+    });
+
+    it("repetir el mismo pedido devuelve el ya cargado; el mismo id con otra hora o sin fin es CLAVE_REUTILIZADA", async () => {
+      const hab = await habitacion();
+      const clave = id();
+      const pedido = () => porHora(hab, 2, "10:00", 2, "16:00", { id: clave });
+      expect(valor(await pedido()).yaExistia).toBe(false);
+      expect(valor(await pedido()).yaExistia).toBe(true);
+      expect(error(await porHora(hab, 2, "10:00", 2, "17:00", { id: clave }))).toBe(
+        "CLAVE_REUTILIZADA",
+      );
+      expect(error(await sinFin(hab, 2, "10:00", clave))).toBe("CLAVE_REUTILIZADA");
+      expect(await cuantos(hab)).toBe(1);
+      expect(await auditorias(m, "BLOQUEO_CREADO", clave)).toBe(1);
+    });
+
+    it("dos franjas pisadas a la vez: entra una sola", async () => {
+      const hab = await habitacion();
+      const [a, b] = await Promise.all([
+        porHora(hab, 2, "10:00", 2, "16:00"),
+        porHora(hab, 2, "12:00", 2, "18:00"),
+      ]);
+      expect([error(a), error(b)].sort()).toEqual(["RECURSO_OCUPADO", null]);
+      expect(await cuantos(hab)).toBe(1);
+    });
+
+    it("sin fin contra una reserva nueva a la vez: queda una sola de las dos", async () => {
+      const hab = await habitacion();
+      const [bloqueo, reserva] = await Promise.all([sinFin(hab, 2), reservar(hab, 5, 7)]);
+      expect([error(bloqueo), error(reserva)].sort()).toEqual(["RECURSO_OCUPADO", null]);
+    });
+
+    it("sin fin contra reprogramar a la vez: la reserva no termina en las noches bloqueadas sin haber sido aceptada", async () => {
+      const desde = await habitacion();
+      const hacia = await habitacion();
+      const e = valor(await reservar(desde, 5, 7)).estadia;
+      const [bloqueo, cambio] = await Promise.all([
+        sinFin(hacia, 2),
+        casos.reprogramarEstadia(m.ctx(), {
+          estadiaId: e.id,
+          versionEsperada: e.version,
+          habitacionId: hacia,
+          entrada: dia(5),
+          salida: dia(7),
+        }),
+      ]);
+      expect([error(bloqueo), error(cambio)].sort()).toEqual(["RECURSO_OCUPADO", null]);
+    });
+
+    it("levantar el mismo dos veces a la vez: uno levanta y el otro ve que ya estaba", async () => {
+      const hab = await habitacion();
+      const b = valor(await porHora(hab, 2, "10:00", 2, "16:00")).bloqueo;
+      const levantar = () => casos.levantarBloqueo(alas(2, "12:00")(), { bloqueoId: b.id });
+      const dos = await Promise.all([levantar(), levantar()]);
+      expect(dos.map((r) => valor(r).yaEstaba).sort()).toEqual([false, true]);
+      expect(await auditorias(m, "BLOQUEO_LEVANTADO", b.id)).toBe(1);
+    });
+
+    it("mientras dura no se registra la entrada (a las 15:59); al terminar (16:00), sí", async () => {
+      const hab = await habitacion();
+      const e = valor(await reservar(hab, 2, 4)).estadia;
+      valor(await porHora(hab, 2, "10:00", 2, "16:00", { reservasAceptadas: [e.id] }));
+      const entrar = (hora: string) => casos.registrarEntrada(alas(2, hora)(), { estadiaId: e.id });
+      expect(error(await entrar("15:59"))).toBe("HABITACION_BLOQUEADA");
+      expect((await filas("select estado from estadia where id = $1", [e.id]))[0]?.["estado"]).toBe(
+        "CONFIRMADA",
+      );
+      expect(valor(await entrar("16:00")).yaEstaba).toBe(false);
+    });
+
+    it("bloquear y registrar la entrada a la vez: o entra antes del bloqueo o se la rechaza", async () => {
+      const hab = await habitacion();
+      const e = valor(await reservar(hab, 1, 3)).estadia;
+      const ahora = alas(1, "12:00");
+      const [bloqueo, entrada] = await Promise.all([
+        casos.crearBloqueo(ahora(), {
+          id: id(),
+          habitacionId: hab,
+          desde: dia(1),
+          hasta: dia(1),
+          horaDesde: "11:00",
+          horaHasta: "18:00",
+          motivo: "Arreglo",
+          reservasAceptadas: [e.id],
+        }),
+        casos.registrarEntrada(ahora(), { estadiaId: e.id }),
+      ]);
+      valor(bloqueo);
+      expect([null, "HABITACION_BLOQUEADA"]).toContain(error(entrada));
+      expect((await filas("select estado from estadia where id = $1", [e.id]))[0]?.["estado"]).toBe(
+        entrada.ok ? "EN_CASA" : "CONFIRMADA",
+      );
+    });
+
+    it("no se muda a un huésped que está adentro a una habitación bloqueada a esa hora", async () => {
+      const suya = await habitacion();
+      const otraHab = await habitacion();
+      const e = valor(await reservar(suya, 1, 4)).estadia;
+      const ahora = alas(1, "12:00");
+      valor(await casos.registrarEntrada(ahora(), { estadiaId: e.id }));
+      valor(
+        await casos.crearBloqueo(ahora(), {
+          id: id(),
+          habitacionId: otraHab,
+          desde: dia(1),
+          hasta: dia(1),
+          horaDesde: "11:00",
+          horaHasta: "18:00",
+          motivo: "Arreglo",
+        }),
+      );
+      const actual = valor(await consultas.verEstadia(m.ctx(), { estadiaId: e.id })).estadia;
+      const mudar = (hora: string) =>
+        casos.reprogramarEstadia(alas(1, hora)(), {
+          estadiaId: e.id,
+          versionEsperada: actual.version,
+          habitacionId: otraHab,
+          entrada: dia(1),
+          salida: dia(4),
+        });
+      expect(error(await mudar("12:00"))).toBe("HABITACION_BLOQUEADA");
+      valor(await mudar("18:00"));
+    });
+
+    it("sobre alguien que está o llega en esas horas pide «bloquear igual»; si ya se fue a esa hora, no", async () => {
+      const hab = await habitacion();
+      const e = valor(await reservar(hab, 2, 4)).estadia;
+      // Llega a las 14:00: de 10 a 16 la pisa, sin sacarle ninguna noche.
+      expect(error(await porHora(hab, 2, "10:00", 2, "16:00"))).toBe("RECURSO_OCUPADO");
+      expect(await cuantos(hab)).toBe(0);
+      // Antes de que llegue, o después de que se fue (10:00), no hay a quién avisar.
+      valor(await porHora(hab, 2, "08:00", 2, "14:00"));
+      valor(await porHora(hab, 4, "10:00", 4, "12:00"));
+      const b = valor(
+        await porHora(hab, 2, "14:00", 2, "16:00", { reservasAceptadas: [e.id] }),
+      ).bloqueo;
+      // No saca noches: la reserva queda como estaba.
+      expect(await ocupaciones(b.id, false)).toEqual([]);
+      expect((await filas("select estado from estadia where id = $1", [e.id]))[0]?.["estado"]).toBe(
+        "CONFIRMADA",
+      );
+    });
+
+    it("levantarlo habilita la habitación en el momento: la entrada entra enseguida", async () => {
+      const hab = await habitacion();
+      const e = valor(await reservar(hab, 1, 3)).estadia;
+      const b = valor(
+        await porHora(hab, 1, "10:00", 1, "18:00", { reservasAceptadas: [e.id] }),
+      ).bloqueo;
+      const ahora = alas(1, "12:00");
+      expect(error(await casos.registrarEntrada(ahora(), { estadiaId: e.id }))).toBe(
+        "HABITACION_BLOQUEADA",
+      );
+      valor(await casos.levantarBloqueo(ahora(), { bloqueoId: b.id }));
+      expect(valor(await casos.registrarEntrada(ahora(), { estadiaId: e.id })).yaEstaba).toBe(
+        false,
+      );
+    });
+
+    it("uno de varios días con hora, levantado a mitad, libera las noches que faltan", async () => {
+      const hab = await habitacion();
+      const b = valor(await porHora(hab, 2, "10:00", 6, "16:00")).bloqueo;
+      valor(await casos.levantarBloqueo(alas(4, "09:00")(), { bloqueoId: b.id }));
+      expect(await ocupaciones(b.id)).toEqual([{ noches: `[${dia(2)},${dia(4)})`, vigente: true }]);
+      valor(await reservar(hab, 4, 6));
+    });
+
+    it("los que terminaron solos se piden aparte y figuran 24 horas: no los levantados, ni los sin fin, ni los de otra empresa o sucursal", async () => {
+      const hab = await habitacion();
+      const norte = await habitacion(m, sucursalNorte);
+      const terminadoSolo = valor(await porHora(hab, 2, "10:00", 2, "16:00")).bloqueo;
+      const levantado = valor(await porHora(hab, 2, "16:00", 2, "18:00")).bloqueo;
+      const deNorte = valor(await porHora(norte, 2, "10:00", 2, "16:00")).bloqueo;
+      const sinFinal = valor(await sinFin(await habitacion(), 2)).bloqueo;
+      valor(await casos.levantarBloqueo(alas(2, "17:00")(), { bloqueoId: levantado.id }));
+      const estados = async (ctx: () => ReturnType<MundoDeReservas["ctx"]>, sucursalId?: string) =>
+        new Map(
+          valor(await consultas.listarBloqueos(ctx(), { incluirTerminados: true, sucursalId })).map(
+            (f) => [f.bloqueo.id, f.estado],
+          ),
+        );
+      const antes = await estados(alas(2, "15:59"));
+      expect(antes.get(terminadoSolo.id)).toBe("VIGENTE");
+      const alTerminar = await estados(alas(2, "17:30"));
+      expect(alTerminar.get(terminadoSolo.id)).toBe("TERMINADO");
+      expect(alTerminar.has(levantado.id)).toBe(false);
+      expect(alTerminar.get(sinFinal.id)).toBe("VIGENTE");
+      expect((await estados(alas(3, "15:59"))).has(terminadoSolo.id)).toBe(true);
+      expect((await estados(alas(3, "16:00"))).has(terminadoSolo.id)).toBe(false);
+      // Sin pedirlos, la lista es la de siempre.
+      expect(await enLaLista(terminadoSolo.id, alas(2, "17:30"))).toBe(false);
+      expect((await estados(alas(2, "17:30"), m.sucursal)).has(deNorte.id)).toBe(false);
+      expect((await estados(alas(2, "17:30"), sucursalNorte)).get(deNorte.id)).toBe("TERMINADO");
+      expect(
+        valor(await consultas.listarBloqueos(otra.ctx(), { incluirTerminados: true })).map(
+          (f) => f.bloqueo.id,
+        ),
+      ).not.toContain(terminadoSolo.id);
+      expect(
+        error(
+          await consultas.listarBloqueos(m.ctx(), {
+            incluirTerminados: "si" as unknown as boolean,
+          }),
+        ),
+      ).toBe("FILTRO_INVALIDO");
+    });
+
+    describe("lo que se avisa al registrar la entrada", () => {
+      const conReserva = async (entrada = 1, salida = 4) => {
+        const hab = await habitacion();
+        const creada = valor(
+          await casos.crearReserva(m.ctx(), {
+            id: id(),
+            habitaciones: [
+              {
+                id: id(),
+                habitacionId: hab,
+                entrada: dia(entrada),
+                salida: dia(salida),
+                titular: "Ana Pérez",
+                adultos: 2,
+                menores: 0,
+              },
+            ],
+          }),
+        );
+        const e = (
+          await filas<{ id: string; reserva_id: string }>(
+            "select id, reserva_id from estadia where recurso_id = $1",
+            [hab],
+          )
+        )[0] as { id: string; reserva_id: string };
+        expect(creada).toBeDefined();
+        return { hab, e, reserva: e.reserva_id };
+      };
+      const avisos = async (reservaId: string, ctx: () => ReturnType<MundoDeReservas["ctx"]>) =>
+        valor(await consultas.verReserva(ctx(), { reservaId })).habitaciones[0]?.bloqueosAlEntrar;
+      const franja = async (
+        hab: string,
+        e: string,
+        n: number,
+        de: string,
+        a: string,
+        motivo = "Arreglo",
+      ) => valor(await porHora(hab, n, de, n, a, { reservasAceptadas: [e], motivo })).bloqueo;
+
+      it("programado, en curso y terminado (24 horas desde su hora de fin), calculado con la hora", async () => {
+        const { hab, e, reserva } = await conReserva();
+        await franja(hab, e.id, 1, "14:00", "16:00");
+        const como = async (n: number, hora: string) =>
+          (await avisos(reserva, alas(n, hora)))?.map((b) => b.estado);
+        expect(await como(1, "09:00")).toEqual(["PROGRAMADO"]);
+        expect(await como(1, "15:59")).toEqual(["EN_CURSO"]);
+        expect(await como(1, "16:00")).toEqual(["TERMINADO"]);
+        expect(await como(2, "15:59")).toEqual(["TERMINADO"]);
+        expect(await como(2, "16:00")).toEqual([]);
+        expect(await avisos(reserva, alas(1, "15:00"))).toEqual([
+          {
+            desde: dia(1),
+            hasta: dia(1),
+            motivo: "Arreglo",
+            horaDesde: "14:00",
+            horaHasta: "16:00",
+            sinFin: false,
+            estado: "EN_CURSO",
+          },
+        ]);
+      });
+
+      it("renovado: con uno en curso no se manda el que terminó", async () => {
+        const { hab, e, reserva } = await conReserva();
+        await franja(hab, e.id, 1, "14:00", "16:00");
+        await franja(hab, e.id, 1, "16:00", "18:00", "Sigue el arreglo");
+        const lista = await avisos(reserva, alas(1, "16:30"));
+        expect(lista?.map((b) => [b.estado, b.motivo])).toEqual([["EN_CURSO", "Sigue el arreglo"]]);
+      });
+
+      it("el levantado antes de su hora no se avisa; el sin fin sigue en curso", async () => {
+        const { hab, e, reserva } = await conReserva();
+        const b = await franja(hab, e.id, 1, "14:00", "16:00");
+        valor(await casos.levantarBloqueo(alas(1, "14:30")(), { bloqueoId: b.id }));
+        expect(await avisos(reserva, alas(1, "15:00"))).toEqual([]);
+        valor(
+          await casos.crearBloqueo(m.ctx(), {
+            id: id(),
+            habitacionId: hab,
+            desde: dia(1),
+            horaDesde: "15:00",
+            sinFin: true,
+            motivo: "Obra",
+            reservasAceptadas: [e.id],
+          }),
+        );
+        expect((await avisos(reserva, alas(3, "12:00")))?.map((x) => x.estado)).toEqual([
+          "EN_CURSO",
+        ]);
+      });
+
+      it("sin «bloqueos.ver» el motivo va vacío, y el de otra habitación no se mezcla", async () => {
+        const { hab, e, reserva } = await conReserva();
+        await franja(hab, e.id, 1, "14:00", "16:00");
+        valor(await porHora(await habitacion(), 1, "14:00", 1, "16:00"));
+        const sinMotivo = await personaConRolPropio(dueno, {
+          empresa: m.empresa,
+          sucursal: m.sucursal,
+          acciones: ["estadias.ver"],
+          ahora: ahoraDeLaCorrida(),
+        });
+        const ctx = () => ({ ...sinMotivo, ahora: alas(1, "15:00")().ahora });
+        const lista = await avisos(reserva, ctx);
+        expect(lista?.map((b) => [b.estado, b.motivo])).toEqual([["EN_CURSO", ""]]);
+        expect(error(await consultas.verReserva(otra.ctx(), { reservaId: reserva }))).toBe(
+          "RESERVA_NO_ENCONTRADA",
+        );
+      });
+    });
+
+    it("otra empresa no lo ve ni lo levanta", async () => {
+      const hab = await habitacion();
+      const b = valor(await porHora(hab, 2, "10:00", 2, "16:00")).bloqueo;
+      expect(await enLaLista(b.id, otra.ctx)).toBe(false);
+      expect(error(await casos.levantarBloqueo(otra.ctx(), { bloqueoId: b.id }))).toBe(
+        "BLOQUEO_NO_ENCONTRADO",
       );
     });
   });

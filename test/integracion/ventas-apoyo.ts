@@ -1,3 +1,4 @@
+import { armarReglaDeFacturaACuenta } from "../../src/composicion/regla-de-factura-a-cuenta";
 import { crearRepositoriosDeClientes } from "../../src/modulos/clientes/publico";
 import { armarFacturasEnCuentaEnTx } from "../../src/composicion/facturas-en-cuenta";
 import { crearRepositoriosDeReservas } from "../../src/modulos/reservas/publico";
@@ -224,9 +225,20 @@ export async function montarVentas(
   };
   const conHabitaciones = (tx: TxDePrueba): TxDePrueba =>
     opciones.habitaciones === true ? conReservas(tx) : tx;
+  /** La regla de «factura a cuenta» de la composición, sobre la transacción ya armada; sin cuenta corriente montada, no frena. */
+  const conReglaDeFactura = (tx: TxDePrueba): TxDePrueba => {
+    const armada: TxDePrueba = {
+      ...tx,
+      facturaACuenta:
+        opciones.cuentaCorriente === true
+          ? armarReglaDeFacturaACuenta(() => armada as never)
+          : { exigir: () => Promise.resolve({ ok: true as const, valor: null }) },
+    } as TxDePrueba;
+    return armada;
+  };
   const entorno = crearEntornoDePrueba(propia.base, opciones.conexiones ?? 12, (base0) => {
     const tx = (opciones.ajustarTx ?? ((t: TxDePrueba) => t))(
-      conHabitaciones(conCuentaCorriente(conStock(conFiscal(base0)))),
+      conReglaDeFactura(conHabitaciones(conCuentaCorriente(conStock(conFiscal(base0))))),
     );
     let primera = true;
     return {

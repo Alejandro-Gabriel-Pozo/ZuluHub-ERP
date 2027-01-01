@@ -1,16 +1,16 @@
 import type { FuenteDeTexto } from "./tipos-de-ficha-de-reservas";
 
-/** Lo que la ficha «Reserva» suma para decir por qué sigue abierta la cuenta de una habitación finalizada, cancelada o que no se presentó, o que está saldada (DEC-RES-175). */
+/** Lo que la ficha «Reserva» suma para decir por qué sigue abierta la cuenta de una habitación finalizada, cancelada o que no se presentó, o que está saldada (DEC-RES-190). */
 
 const DEL_FOLIO: FuenteDeTexto = {
   decidio:
-    "el dueño quiere saber que la cuenta sigue abierta y por qué (DEC-RES-175); el texto es SUPUESTO",
+    "el dueño quiere saber que la cuenta sigue abierta y por qué (DEC-RES-190); el texto es SUPUESTO",
   donde:
-    "Pedernal-docs; arquitectura/decisiones/registro/DEC-RES-175.json del repositorio de código",
+    "Pedernal-docs; arquitectura/decisiones/registro/DEC-RES-190.json del repositorio de código",
 };
 const SALDADA: FuenteDeTexto = {
   decidio:
-    "el dueño quiere saber si la cuenta está cerrada (DEC-RES-175); «Saldada» es SUPUESTO (DEC-CCL-059), ya usado en el comprobante",
+    "el dueño quiere saber si la cuenta está cerrada (DEC-RES-190); «Saldada» es SUPUESTO (DEC-CCL-059), ya usado en el comprobante",
   donde:
     "Pedernal-docs; arquitectura/decisiones/registro/DEC-CCL-059.json del repositorio de código",
 };

@@ -102,6 +102,10 @@ export type BloqueoDelCalendario = Readonly<{
   /** Las noches que bloquea (`[desde, hasta)`), ya sin las que se levantaron. */
   desde: string;
   hasta: string;
+  /** `HH:MM` de Argentina; `null` si es por noches. Con hora, `desde` y `hasta` pueden ser el mismo día (ninguna noche). */
+  horaDesde: string | null;
+  horaHasta: string | null;
+  sinFin: boolean;
   motivo: string;
 }>;
 
@@ -189,6 +193,9 @@ function bloqueosDelRango(
       habitacionId: string;
       desde: string;
       hasta: string;
+      horaDesde: string | null;
+      horaHasta: string | null;
+      sinFin: boolean;
       motivo: string;
       levantadoDesde: string | null;
     }>;
@@ -199,8 +206,21 @@ function bloqueosDelRango(
   return filas.flatMap(({ bloqueo: b }) => {
     const fin =
       b.levantadoDesde !== null && b.levantadoDesde < b.hasta ? b.levantadoDesde : b.hasta;
-    return fin > b.desde && b.desde < hasta && fin >= desde
-      ? [{ id: b.id, habitacionId: b.habitacionId, desde: b.desde, hasta: fin, motivo: b.motivo }]
+    // Uno de horas dentro del mismo día no tapa ninguna noche y también se entrega, si no se levantó: su hora se dice aparte.
+    const sinNoches = b.horaDesde !== null && b.levantadoDesde === null && fin === b.desde;
+    return (fin > b.desde || sinNoches) && b.desde < hasta && fin >= desde
+      ? [
+          {
+            id: b.id,
+            habitacionId: b.habitacionId,
+            desde: b.desde,
+            hasta: fin,
+            horaDesde: b.horaDesde,
+            horaHasta: b.horaHasta,
+            sinFin: b.sinFin,
+            motivo: b.motivo,
+          },
+        ]
       : [];
   });
 }
