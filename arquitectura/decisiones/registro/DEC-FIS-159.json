@@ -1,10 +1,10 @@
 {
   "id": "DEC-FIS-159",
   "fecha": "2026-12-31",
-  "quien": "padre",
+  "quien": "dueño",
   "tipo": "DINERO",
-  "estado": "PENDIENTE_DE_OK",
-  "decision": "La nota de crédito total sobre la factura de una seña que cubre toda la estadía se admite; al autorizarse, los cargos vuelven a estar por facturar. La parcial se sigue rechazando.",
+  "estado": "CONFIRMADA",
+  "decision": "La nota de crédito total sobre la factura de una seña que cubre toda la estadía se admite y libera los cargos; la parcial se rechaza. Su migración entra antes de migrar el hotel, como excepción.",
   "que_cambia": "Si se corrige: la estadía cubierta entera por señas vuelve a no poder deshacerse.",
-  "donde": "migraciones/0366_nota_total_de_sena_que_cubre_todo.sql"
+  "donde": "Dueño 31/12/2026 (vía coordinación), textual: «Si: ¿Autorizás esta migración como excepción antes de migrar el hotel, para poder anular una factura de seña que cubre toda la estadía?». migraciones/0366_nota_total_de_sena_que_cubre_todo.sql"
 }

@@ -9,7 +9,8 @@ BEGIN
   IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = current_user AND (rolsuper OR rolbypassrls)) THEN
     RAISE EXCEPTION 'la reversión necesita que el rol que la corre evada RLS (superusuario o BYPASSRLS)' USING ERRCODE = '55000';
   END IF;
-  IF NOT EXISTS (SELECT 1 FROM public.migracion WHERE nombre = '0366_nota_total_de_sena_que_cubre_todo.sql') THEN
+  -- Se mira la función y no el registro: así también frena si ya se bajó 0303.
+  IF NOT EXISTS (SELECT 1 FROM pg_proc WHERE pronamespace = 'public'::regnamespace AND proname = 'nota_de_sena_validar_alta' AND prosrc ~ '0366:') THEN
     RAISE EXCEPTION '0366 no está aplicada' USING ERRCODE = '55000';
   END IF;
   LOCK TABLE public.comprobante, public.facturacion_de_estadia, public.factura_de_sena, public.sena_descontada IN ACCESS EXCLUSIVE MODE;
