@@ -5,7 +5,7 @@ import type { ContextoOperativo } from "../contexto/contexto";
 import { etiquetaDelPedido, lineaDelCambio } from "../modulos/compras/publico";
 import { ok } from "../primitivas/resultado/resultado";
 import type { DependenciasDeRespuesta } from "./a-respuesta";
-import { identificador, leer } from "./entradas-de-facturacion";
+import { identificador, leer } from "./entradas-de-facturacion-lectura";
 import { accionDeCompras } from "./errores-de-compras";
 import type { Web } from "./web";
 

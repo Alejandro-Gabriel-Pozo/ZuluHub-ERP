@@ -14,7 +14,7 @@ import {
   type OpcionesDeCobroParaLaPantalla,
 } from "./cobrar-web";
 import { datosDelCobro } from "./entradas-de-cobrar";
-import { identificador, leer, texto } from "./entradas-de-facturacion";
+import { identificador, leer, texto } from "./entradas-de-facturacion-lectura";
 import { respuestaGenericaDeReservas, traducirErrorDeReservas } from "./errores-de-reservas";
 import { conError, type DependenciasDeReservasWeb } from "./reservas-web-listas";
 import { esEstadiaDeLaSucursal } from "./reservas-web-pertenencia";

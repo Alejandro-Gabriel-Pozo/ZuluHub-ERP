@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { err, type Resultado } from "../primitivas/resultado/resultado";
-import { entero, identificador, leer, texto } from "./entradas-de-facturacion";
+import { entero, identificador, leer, texto } from "./entradas-de-facturacion-lectura";
 
 /**
  * Las entradas de «Nueva familia» y «Renombrar» de una familia de productos: de lo que mandan los formularios a lo que aceptan `crearFamilia` y `editarFamilia`. Puras: sin base ni servidor.

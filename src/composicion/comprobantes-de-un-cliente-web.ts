@@ -7,8 +7,13 @@ import type {
 } from "../modulos/fiscal/publico";
 import { ok, type Resultado } from "../primitivas/resultado/resultado";
 import { accionDeWeb } from "./accion-de-web";
-import { entero, identificador, texto } from "./entradas-de-facturacion";
-import { leer, type ErrorDeEntrada } from "./entradas-de-facturacion-lectura";
+import {
+  entero,
+  identificador,
+  texto,
+  leer,
+  type ErrorDeEntrada,
+} from "./entradas-de-facturacion-lectura";
 import type { DependenciasDeFacturacionWeb } from "./facturacion-web";
 
 /**

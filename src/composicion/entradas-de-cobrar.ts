@@ -7,7 +7,7 @@ import {
   leer,
   texto,
   type ErrorDeEntrada,
-} from "./entradas-de-facturacion";
+} from "./entradas-de-facturacion-lectura";
 
 /**
  * La frontera de las acciones de cobrar y anular del mostrador (K3 y K5): de lo que manda el navegador a la entrada de los casos de uso de ventas.

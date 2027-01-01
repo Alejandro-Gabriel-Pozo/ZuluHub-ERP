@@ -3,7 +3,7 @@ import type { Respuesta } from "../capacidades/experiencia/respuesta";
 import type { ContextoOperativo } from "../contexto/contexto";
 import { PERMISO_DE_LA_ACCION } from "../modulos/reservas/publico";
 import { err, ok } from "../primitivas/resultado/resultado";
-import { identificador, leer, texto } from "./entradas-de-facturacion";
+import { identificador, leer, texto } from "./entradas-de-facturacion-lectura";
 import { accionDeReservas, traducirErrorAlDeshacer } from "./errores-de-reservas";
 import type { DependenciasDeReservasWeb } from "./reservas-web-listas";
 import { esEstadiaDeLaSucursal, siEsDeLaSucursal } from "./reservas-web-pertenencia";

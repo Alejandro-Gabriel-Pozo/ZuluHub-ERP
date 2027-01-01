@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { MAXIMO_DE_CODIGOS_POR_LOTE, type FilaDeCodigo } from "../modulos/catalogo/publico";
 import { err, ok, type Resultado } from "../primitivas/resultado/resultado";
-import { leer, texto } from "./entradas-de-facturacion";
+import { leer, texto } from "./entradas-de-facturacion-lectura";
 
 /**
  * La entrada de la asignación masiva de códigos de producto (17/12/2026): de lo que manda la pantalla (una lista de pares producto y código) a lo que acepta `asignarCodigosDeProducto`. Pura: sin base ni servidor.

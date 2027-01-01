@@ -17,7 +17,7 @@ import {
 import { AMBIENTES, CONCEPTOS, type PeriodoDeServicio } from "../dominio/comprobante-nuevo";
 import { MODOS_DE_PRECIO } from "../dominio/calculo-de-renglones";
 import { condicionesDeVentaValidas, type CondicionesDeVenta } from "../dominio/condicion-de-venta";
-import { CONDICIONES_DE_IVA_DEL_RECEPTOR } from "../dominio/condicion-iva-receptor";
+import { CONDICIONES_DE_IVA as CONDICIONES_DE_IVA_DEL_RECEPTOR } from "../../../primitivas/identificacion-fiscal/condicion-iva";
 import { esCondicionDeIibb, type CondicionIibb } from "../dominio/datos-fiscales";
 import { esCondicionDeIva, type CondicionIva } from "../dominio/emisor";
 import { ESTADOS_DE_COMPROBANTE_ARCA } from "../dominio/estados-de-comprobante";

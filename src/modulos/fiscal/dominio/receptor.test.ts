@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { CUIT_A, CUIT_B, CUIT_C } from "../../../../test/utilidades/fiscal";
-import { CONDICIONES_DE_IVA_DEL_RECEPTOR } from "./condicion-iva-receptor";
+import { CONDICIONES_DE_IVA as CONDICIONES_DE_IVA_DEL_RECEPTOR } from "../../../primitivas/identificacion-fiscal/condicion-iva";
 import type { LetraDeComprobante } from "./comprobante-emitido";
 import {
   LIMITES_DE_RECEPTOR,

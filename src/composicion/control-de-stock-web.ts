@@ -13,7 +13,7 @@ import {
   type CursorDeExistencias,
 } from "../modulos/stock/publico";
 import { aRespuestaDeExcepcion, errorAPublico, type DependenciasDeRespuesta } from "./a-respuesta";
-import { identificador } from "./entradas-de-facturacion";
+import { identificador } from "./entradas-de-facturacion-lectura";
 import {
   leerElPedidoDeControlDeLote,
   leerElPedidoDeControlDeStock,

@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { err, type Resultado } from "../primitivas/resultado/resultado";
-import { decimal, entero, identificador, leer } from "./entradas-de-facturacion";
+import { decimal, entero, identificador, leer } from "./entradas-de-facturacion-lectura";
 
 /**
  * Las entradas del consumo de las opciones de un grupo (A13, tramo Consumo): de lo que manda la pantalla a lo que entiende la composición. Puras: sin base ni servidor.

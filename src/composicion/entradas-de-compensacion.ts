@@ -6,7 +6,7 @@ import {
   leer,
   texto,
   type ErrorDeEntrada,
-} from "./entradas-de-facturacion";
+} from "./entradas-de-facturacion-lectura";
 
 /**
  * La frontera de «Compensar cuentas» (D): de lo que manda el navegador a la entrada de los casos de uso. Esquemas estrictos (lista de permitidos): una clave que no declara (una moneda, una sucursal,

@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { PASOS_DE_REDONDEO } from "../primitivas/dinero/variacion-de-tarifa";
-import { entero, identificador, leer, texto } from "./entradas-de-facturacion";
+import { entero, identificador, leer, texto } from "./entradas-de-facturacion-lectura";
 import { FECHA } from "./entradas-de-reservas";
 
 /**

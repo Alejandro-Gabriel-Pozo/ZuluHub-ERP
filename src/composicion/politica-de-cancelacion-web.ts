@@ -13,7 +13,7 @@ import {
 } from "../modulos/reservas/publico";
 import { err, ok, type Resultado } from "../primitivas/resultado/resultado";
 import type { DependenciasDeRespuesta } from "./a-respuesta";
-import { identificador, leer } from "./entradas-de-facturacion";
+import { identificador, leer } from "./entradas-de-facturacion-lectura";
 import { accionDeReservas, traducirErrorDeReservas } from "./errores-de-reservas";
 
 /**

@@ -1,6 +1,6 @@
 import { z } from "zod";
 import type { Resultado } from "../primitivas/resultado/resultado";
-import { leer, texto, type ErrorDeEntrada } from "./entradas-de-facturacion";
+import { leer, texto, type ErrorDeEntrada } from "./entradas-de-facturacion-lectura";
 
 /**
  * La frontera de «Elegir a quién se piden los pagos»: de lo que manda el navegador a lo que recibe `configurarDestinatarioDePedidos`. Lista de permitidos: solo la dirección (`strictObject`); la empresa, quién

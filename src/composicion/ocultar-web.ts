@@ -13,7 +13,7 @@ import {
   errorAPublico,
   type DependenciasDeRespuesta,
 } from "./a-respuesta";
-import { identificador } from "./entradas-de-facturacion";
+import { identificador } from "./entradas-de-facturacion-lectura";
 import { leerElPedidoDeMostrar, leerElPedidoDeOcultar } from "./entradas-de-ocultar";
 import { traducirErrorDeCatalogo } from "./errores-de-catalogo";
 

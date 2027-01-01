@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { err, type Resultado } from "../primitivas/resultado/resultado";
-import { identificador, leer } from "./entradas-de-facturacion";
+import { identificador, leer } from "./entradas-de-facturacion-lectura";
 
 /**
  * La entrada de «Desactivar» / «Reactivar» una promoción: de lo que arma la página a lo que aceptan `pausarConjunto` y `reactivarConjunto`. Pura: sin base ni servidor.

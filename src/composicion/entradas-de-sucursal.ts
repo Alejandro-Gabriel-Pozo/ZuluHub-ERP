@@ -3,7 +3,12 @@ import type { EntradaDeEditarSucursal } from "../modulos/empresas/publico";
 import { sucursalId, type SucursalId } from "../primitivas/identificadores/marca";
 import { ok, type Resultado } from "../primitivas/resultado/resultado";
 import { leer } from "./entradas-de-configuracion-fiscal";
-import { entero, identificador, texto, type ErrorDeEntrada } from "./entradas-de-facturacion";
+import {
+  entero,
+  identificador,
+  texto,
+  type ErrorDeEntrada,
+} from "./entradas-de-facturacion-lectura";
 
 /**
  * La frontera de las acciones de la sucursal elegida (D-113: «Contacto de la sucursal»): de lo que manda el navegador a lo que reciben

@@ -19,6 +19,18 @@ const USO_DE_LAS_VENTANAS = "ventanas del calendario (VentanasDelCalendario.tsx)
 const USO_DEL_MENU = "fila del menú";
 const de = (...usos: string[]) => ({ usos, fuente: MAQUETA_V8 }) as const;
 
+// Redacción SUPUESTO, pendiente del OK del dueño (DEC-RES-177).
+const deLosBloqueosConHora = (...usos: string[]) =>
+  ({
+    usos,
+    fuente: {
+      decidio:
+        "por delegación del dueño (fila 173 de decisiones-del-dueno-2026-11.md), 31/12/2026: la marca de los bloqueos con hora o sin fin (DEC-RES-175); la redacción es SUPUESTO (DEC-RES-177)",
+      donde:
+        "Pedernal-docs: decisiones-del-dueno-2026-11.md (fila 173) y arquitectura/decisiones/registro/DEC-RES-177.json del repositorio de código",
+    },
+  }) as const;
+
 export const FICHA_DE_CALENDARIO = {
   archivos: [
     "apps/web/app/s/app/(operacion)/reservas/calendario/page.tsx",
@@ -28,6 +40,8 @@ export const FICHA_DE_CALENDARIO = {
     "apps/web/ui/plantillas/reservas/modelo-del-calendario.ts",
     "apps/web/ui/plantillas/reservas/vista-del-calendario.ts",
     "apps/web/ui/plantillas/reservas/fechas-del-calendario.ts",
+    "apps/web/ui/plantillas/reservas/bloqueos-del-calendario.ts",
+    "apps/web/ui/plantillas/reservas/cuando-bloquea.ts",
     "apps/web/ui/plantillas/reservas/rutas-de-reservas.ts",
   ],
   rutas: ["/reservas/calendario"],
@@ -135,6 +149,10 @@ export const FICHA_DE_CALENDARIO = {
     "reservas.calendario.finalizada": de(USO_DEL_MODELO, "estado de una reserva"),
     "reservas.calendario.bloqueo": de(USO_DEL_MODELO, "barra y título de la ventana de un bloqueo"),
     "reservas.calendario.grupo": de(USO_DEL_MODELO, "marca de una reserva con varias habitaciones"),
+    "reservas.calendario.hasta_hora": deLosBloqueosConHora(
+      "segunda línea de la barra de un bloqueo",
+    ),
+    "reservas.calendario.sin_fin": deLosBloqueosConHora("barra y ventana de un bloqueo sin fin"),
     "reservas.calendario.referencias": de("nombre de la leyenda"),
     "reservas.calendario.resumen_del_dia": de(USO_DEL_MODELO, "título de la ventana del día"),
     "reservas.calendario.todo_el_hotel": de(USO_DEL_MODELO, "total de la ventana del día"),

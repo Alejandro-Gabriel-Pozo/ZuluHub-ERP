@@ -2,7 +2,7 @@ import { z } from "zod";
 import type { EntradaDeReordenarSecciones } from "../modulos/vidriera/publico";
 import { err, ok, type Resultado } from "../primitivas/resultado/resultado";
 import { textoDeBusquedaDeProductoDesdeTexto } from "../primitivas/texto/termino-de-busqueda-de-producto";
-import { entero, identificador, leer, texto } from "./entradas-de-facturacion";
+import { entero, identificador, leer, texto } from "./entradas-de-facturacion-lectura";
 
 /**
  * La entrada de la pantalla «Secciones de la carta» (A8, parte 1): de lo que mandan los formularios y las flechas a lo que aceptan `crearSeccionDeCarta`, `editarSeccionDeCarta`,

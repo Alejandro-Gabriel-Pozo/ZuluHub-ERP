@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { err, type Resultado } from "../primitivas/resultado/resultado";
-import { identificador, leer } from "./entradas-de-facturacion";
+import { identificador, leer } from "./entradas-de-facturacion-lectura";
 
 /**
  * La entrada de «Ocultar» / «Volver a mostrar» (A15): de lo que arma la página a lo que acepta `ocultarProducto`. Pura: sin base ni servidor.

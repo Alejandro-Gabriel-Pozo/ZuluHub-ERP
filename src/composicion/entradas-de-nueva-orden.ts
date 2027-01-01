@@ -1,7 +1,12 @@
 import { z } from "zod";
 import { ok, type Resultado } from "../primitivas/resultado/resultado";
 import { vencimientoDeLaOrden } from "./entradas-de-cierre-de-orden";
-import { decimal, identificador, leer, type ErrorDeEntrada } from "./entradas-de-facturacion";
+import {
+  decimal,
+  identificador,
+  leer,
+  type ErrorDeEntrada,
+} from "./entradas-de-facturacion-lectura";
 
 /**
  * La frontera de «Abrir orden» (nueva orden de producción): de lo que manda el navegador a lo que recibe la composición. Pura: sin servidor. La empresa, la persona, la sucursal, el depósito y la unidad NO

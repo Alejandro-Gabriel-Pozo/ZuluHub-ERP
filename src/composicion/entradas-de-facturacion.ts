@@ -28,9 +28,16 @@ import { porcentajeDesdeTexto } from "../primitivas/cantidad/porcentaje";
 import { precioUnitarioDesdeTexto } from "../primitivas/dinero/precio-unitario";
 import { CONDICIONES_DE_IVA } from "../primitivas/identificacion-fiscal/condicion-iva";
 import { err, ok, type Resultado } from "../primitivas/resultado/resultado";
-import { aFecha, convertir, leer, type ErrorDeEntrada } from "./entradas-de-facturacion-lectura";
-
-export { leer, type ErrorDeEntrada } from "./entradas-de-facturacion-lectura";
+import {
+  aFecha,
+  convertir,
+  decimal,
+  entero,
+  identificador,
+  leer,
+  texto,
+  type ErrorDeEntrada,
+} from "./entradas-de-facturacion-lectura";
 
 /**
  * La frontera de las acciones de facturación: de lo que manda el navegador (JSON sin tipo) a la entrada de cada caso
@@ -47,25 +54,7 @@ export { leer, type ErrorDeEntrada } from "./entradas-de-facturacion-lectura";
  * `receptor.documento.numero`...), nunca con el texto del esquema ni el valor recibido.
  */
 
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
-export const identificador = z.string().regex(UUID);
 const fecha = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
-/** La forma canónica la comprueba la primitiva; acá solo se acota el largo de lo que se lee. */
-// fuente-unica: ajeno — cota de forma de la frontera sobre el texto sin interpretar; no es el largo de ningún dato
-export const decimal = z.string().max(40);
-/** Texto de formulario: la forma (que sea texto y no sea enorme); el largo y el contenido válidos los decide el dominio. */
-export const texto = z.string().max(1000);
-/** Un entero que un formulario manda como número o como texto de dígitos (nunca `"3.5"`, `"1e3"` ni `"-1"`). */
-export const entero = z
-  .union([
-    z.number(),
-    z
-      .string()
-      .regex(/^\d{1,10}$/)
-      .transform(Number),
-  ])
-  .pipe(z.number().int().min(0).max(2_147_483_647));
-
 const servicio = z.object({ desde: fecha, hasta: fecha, vencimientoDePago: fecha }).nullable();
 
 const renglon = z.object({

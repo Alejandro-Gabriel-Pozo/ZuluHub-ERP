@@ -7,7 +7,7 @@ import {
   leer,
   texto,
   type ErrorDeEntrada,
-} from "./entradas-de-facturacion";
+} from "./entradas-de-facturacion-lectura";
 
 /**
  * La frontera de «Corregir» y «Anular» una compra (Compras PR 10): de lo que manda el navegador a lo que reciben `corregirCompra` y `anularCompra`. Lista de permitidos: solo se toman los campos
