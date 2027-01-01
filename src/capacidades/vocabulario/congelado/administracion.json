@@ -308,7 +308,7 @@
       }
     ],
     "fuente": {
-      "decision": "DEC-RES-200"
+      "decision": "DEC-RES-220"
     }
   },
   "roles.accion.reservas.configurar_limpieza": {
@@ -321,7 +321,7 @@
       }
     ],
     "fuente": {
-      "decision": "DEC-RES-200"
+      "decision": "DEC-RES-220"
     }
   },
   "roles.accion.tipos_de_empresa.editar": {

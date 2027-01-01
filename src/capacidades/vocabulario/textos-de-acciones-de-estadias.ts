@@ -99,11 +99,11 @@ export const TEXTOS_DE_ACCIONES_DE_ESTADIAS = {
   "roles.accion.habitaciones.marcar_limpieza": nombreDeAccionDeRol(
     "Marcar la limpieza",
     undefined,
-    { decision: "DEC-RES-200" },
+    { decision: "DEC-RES-220" },
   ),
   "roles.accion.reservas.configurar_limpieza": nombreDeAccionDeRol(
     "Encender la limpieza de habitaciones",
     undefined,
-    { decision: "DEC-RES-200" },
+    { decision: "DEC-RES-220" },
   ),
 } as const;
