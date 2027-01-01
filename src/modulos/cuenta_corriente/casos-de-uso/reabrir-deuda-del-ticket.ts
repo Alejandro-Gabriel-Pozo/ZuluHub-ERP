@@ -52,8 +52,8 @@ async function vigentes(
 }
 
 /**
- * Lo que las notas de crédito HOY cancelan del cargo del ticket. No cuenta las que se reabrieron al volver a facturar. La usan quien aplica otra nota, quien anula la venta y la pantalla que lo anticipa.
- * Caja NO la usa: para devolver plata, toda nota aplicada alguna vez sigue contando (`asignadoDelTicket`).
+ * Lo que las notas de crédito HOY cancelan del cargo del ticket. No cuenta las que se reabrieron al volver a facturar. La usan quien aplica otra nota, quien anula la venta, la pantalla que lo anticipa
+ * y el tope de devolución en caja.
  */
 export async function asignadoVigenteDelTicketEnTx(
   tx: TxDeReaberturaDeDeuda,

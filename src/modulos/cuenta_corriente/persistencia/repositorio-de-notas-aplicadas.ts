@@ -58,8 +58,6 @@ export interface RepositorioDeNotasAplicadas {
   deLaNota(empresa: EmpresaId, comprobanteId: string): Promise<NotaAplicadaGuardada | null>;
   /** De esos comprobantes, los que ya tienen marca (APLICADA o SIN_EFECTO), en minúscula. */
   yaMarcadas(empresa: EmpresaId, comprobanteIds: readonly string[]): Promise<ReadonlySet<string>>;
-  /** Σ de lo asignado a la cuenta del cliente por las notas APLICADAS de ese ticket (cero si ninguna). */
-  asignadoDelTicket(empresa: EmpresaId, ticketId: string): Promise<Importe>;
   /** Las marcas APLICADAS del ticket, con sus asientos (en orden de aplicación). */
   aplicadasDelTicket(
     empresa: EmpresaId,
@@ -109,18 +107,6 @@ export function crearRepositorioDeNotasAplicadas(
         .where("comprobante_id", "in", validos)
         .execute();
       return new Set(filas.map((f) => f.comprobante_id.toLowerCase()));
-    },
-
-    async asignadoDelTicket(empresa, ticketId) {
-      if (!esUuidCanonico(ticketId)) return importeDesdeTexto(ARS, "0.00");
-      const f = await db
-        .selectFrom("nota_de_credito_aplicada_a_cuenta")
-        .select(sql<string>`coalesce(sum(asignado), 0)::text`.as("total"))
-        .where("empresa_id", "=", empresa)
-        .where("ticket_id", "=", ticketId)
-        .where("resultado", "=", "APLICADA")
-        .executeTakeFirstOrThrow();
-      return importeDesdeTexto(ARS, f.total);
     },
 
     async aplicadasDelTicket(empresa, ticketId) {

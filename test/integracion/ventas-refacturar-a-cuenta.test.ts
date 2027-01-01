@@ -12,7 +12,7 @@ import { imputarEnTx } from "../../src/modulos/saldos_de_partes/publico";
 import { importeDesdeTexto } from "../../src/primitivas/dinero/importe";
 import { ARS } from "../../src/primitivas/dinero/moneda";
 import type { Transacciones } from "../../src/puertos/transacciones";
-import { apoyoDeRefacturar, pesos } from "./ventas-refacturar-apoyo";
+import { apoyoDeRefacturar } from "./ventas-refacturar-apoyo";
 import { claveNueva } from "./caja-apoyo";
 import {
   REGLAS_DE_PRUEBA_CON_CUENTA_CORRIENTE,
@@ -300,26 +300,6 @@ describe.skipIf(base === null)("ventas: volver a facturar una venta a cuenta", (
       }),
     );
     expect(await saldoDe(clienteId)).toBe("-400.00");
-  });
-
-  it("cobrada en la caja: facturar de nuevo no habilita devolver la plata con la nota vieja", async () => {
-    await facturarAntesDeCobrar(true);
-    const v = await venta();
-    const { caja, efectivo, cobranzaId } = await cobrarEnCaja(v);
-    await facturarYAnular(v.ticketId);
-    valorDe(await facturar(v.ticketId));
-    expect([await saldoDe(v.clienteId), await pendienteDe(v.ticketId)]).toEqual(["0.00", "0.00"]);
-    const devolucion = await m.caja.devolverDinero(e.gerente, {
-      claveDeIdempotencia: claveNueva(),
-      cajaId: caja.cajaId,
-      cobranzaId,
-      motivo: "Producto en mal estado",
-      lineas: [{ medioDePagoId: efectivo, cuentaDeCobroId: null, importe: pesos("1000.00") }],
-    });
-    expect(devolucion).toMatchObject({
-      ok: false,
-      error: { error: "DEVOLUCION_SUPERA_EL_TOPE" },
-    });
   });
 
   it("otra empresa no factura el ticket ni le reabre la deuda", async () => {

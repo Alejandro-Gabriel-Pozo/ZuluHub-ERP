@@ -4,7 +4,7 @@
   "quien": "padre",
   "tipo": "DINERO",
   "estado": "PENDIENTE_DE_OK",
-  "decision": "Al volver a facturar un ticket cargado a cuenta, la deuda se vuelve a cargar en la misma transacción y lo ya cobrado se aplica a la factura nueva: la nota de crédito corrige la factura, no la venta.",
-  "que_cambia": "SUPUESTOS para la hoja: sigue sin facturarse la saldada solo con nota si la opción está apagada; el saldo a favor de la nota ya usado en otra venta se vuelve a deber allí; la deuda conserva la fecha de la venta, sin pasar otra vez por el límite; no es retroactivo.",
-  "donde": "src/modulos/cuenta_corriente/casos-de-uso/reabrir-deuda-del-ticket.ts; plan aprobado por el orquestador el 31/12/2026"
+  "decision": "Al refacturar un ticket a cuenta se vuelve a cargar la deuda y lo cobrado se aplica a la factura nueva. La caja devuelve según las notas de la factura vigente.",
+  "que_cambia": "SUPUESTOS para la hoja: la nota no perdona la venta; sigue sin facturarse la saldada solo con nota si la opción está apagada; el saldo a favor de la nota ya usado en otra venta se vuelve a deber allí; la deuda conserva la fecha de la venta, sin pasar otra vez por el límite; sin retroactivo.",
+  "donde": "src/modulos/cuenta_corriente/casos-de-uso/reabrir-deuda-del-ticket.ts; src/composicion/facturacion-de-la-cobranza.ts; plan aprobado por el orquestador el 31/12/2026"
 }

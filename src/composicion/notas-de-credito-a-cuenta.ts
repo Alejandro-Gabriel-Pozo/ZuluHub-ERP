@@ -3,6 +3,7 @@ import {
   repetirSiLaNotaYaSeAplico,
 } from "../modulos/cuenta_corriente/publico";
 import { devueltoDeLaCobranza } from "../modulos/caja/publico";
+import { documentosQueCuentan } from "../modulos/ventas/publico";
 import { contextoDeSistema, facturacionDeComprobantes } from "../modulos/fiscal/publico";
 import { importeCero } from "../primitivas/dinero/importe";
 import { ARS } from "../primitivas/dinero/moneda";
@@ -199,7 +200,7 @@ export function crearManejadorDeAplicarNotaDeCredito(conexiones: Conexiones): Ma
             await facturacionDeComprobantes(
               tx.lecturas,
               empresaDelTrabajo,
-              documentos.map((d) => d.comprobanteId),
+              documentosQueCuentan(documentos).map((d) => d.comprobanteId),
               ARS,
             )
           ).acreditadoFirme;
