@@ -6,6 +6,7 @@ import { CATALOGO_DE_TEXTOS } from "../../src/capacidades/vocabulario/catalogo";
 import { crearBaseAparte } from "./entorno";
 import type { BaseDePruebas } from "./global";
 import { crearMarca } from "./marcas-apoyo";
+import { revertirPosteriores } from "./reaplicar-migraciones";
 
 /**
  * 0041 y 0131: el tope de textos por marca (2000 con DEC-0200, 4000 con DEC-COM-034) con una base real: la restricción de la versión de marca usa la función ampliada, la regla de
@@ -96,15 +97,12 @@ describe.skipIf(base === null)("migración 0041: tope de textos por marca", () =
     const c = new pg.Client({ connectionString: otra.base.dueno });
     await c.connect();
     try {
-      // 0450 (perfil de rubro) también usa la función ampliada: lo que depende de una migración se revierte antes que ella.
-      await c.query(
-        await readFile(
-          join(
-            import.meta.dirname,
-            "../../migraciones/reversiones/0450_revertir_perfil_por_empresa.sql",
-          ),
-          "utf8",
-        ),
+      // Las posteriores que usan la función ampliada dependen de ella: se revierten antes (se descubren en la carpeta).
+      await revertirPosteriores(
+        c,
+        join(import.meta.dirname, "../../migraciones"),
+        "0041_tope_de_textos_por_marca.sql",
+        "vocabulario_valido_ampliado",
       );
       const sql = await readFile(REVERSION, "utf8");
       for (let i = 0; i < 2; i++) {

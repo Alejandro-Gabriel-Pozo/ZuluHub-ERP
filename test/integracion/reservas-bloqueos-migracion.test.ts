@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { readdir, readFile } from "node:fs/promises";
+import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import pg from "pg";
 import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
@@ -7,6 +7,7 @@ import { aplicarMigraciones } from "../../src/adaptadores/postgres/migraciones";
 import { crearBaseAparte } from "./entorno";
 import { acepta, conAppDe, crearMundo, type Mundo } from "./fiscal-apoyo";
 import { CARPETA_DE_MIGRACIONES } from "./marcas-apoyo";
+import { revertirPosteriores } from "./reaplicar-migraciones";
 import { aplicarLosRenglones, revertirLosRenglones } from "./reservas-renglones-apoyo";
 import { esperarBloqueo, type Intento, type SesionDePrueba } from "./sesiones";
 import { nombreUnico } from "./unicos";
@@ -719,18 +720,11 @@ describe.skipIf(base === null)("migración 0367: bloqueo con hora y sin fin", ()
         )
       ).rows;
     const antes = await filas();
+    const conTodas = await esquema();
+    // El migrador no aplica un número menor que el último aplicado: las posteriores a 0367 se revierten antes y vuelven a aplicarse juntas.
+    const posteriores = await revertirPosteriores(dueno, CARPETA_DE_MIGRACIONES, NOMBRE_0367);
     const conLaMigracion = await esquema();
     const reversion = await archivo("reversiones/0367_revertir_bloqueo_con_hora_y_sin_fin.sql");
-
-    // El migrador no aplica un número menor que el último aplicado: las posteriores a 0367 se revierten antes (de la última a la primera) y vuelven a aplicarse juntas.
-    const posteriores = (await readdir(CARPETA_DE_MIGRACIONES))
-      .filter((nombre) => /^\d{4}_.*\.sql$/.test(nombre) && nombre > NOMBRE_0367)
-      .sort();
-    for (const nombre of [...posteriores].reverse()) {
-      await dueno.query(
-        await archivo(`reversiones/${nombre.slice(0, 4)}_revertir_${nombre.slice(5)}`),
-      );
-    }
 
     const conHora = await cargar("16:00");
     await expect(dueno.query(reversion)).rejects.toMatchObject({ code: "55000" });
@@ -758,7 +752,7 @@ describe.skipIf(base === null)("migración 0367: bloqueo con hora y sin fin", ()
 
     const { aplicadas } = await aplicarMigraciones(propia.base.dueno, CARPETA_DE_MIGRACIONES);
     expect(aplicadas).toEqual([NOMBRE_0367, ...posteriores]);
-    expect(await esquema()).toEqual(conLaMigracion);
+    expect(await esquema()).toEqual(conTodas);
     expect(await filas()).toEqual(antes);
   });
 
