@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { err, type Resultado } from "../primitivas/resultado/resultado";
-import { decimal, entero, identificador, leer, texto } from "./entradas-de-facturacion";
+import { decimal, entero, identificador, leer, texto } from "./entradas-de-facturacion-lectura";
 
 /**
  * La entrada de la solapa «Cómo se compra» de un producto (T0): de lo que mandan los formularios a lo que aceptan `crearPresentacion` y `editarPresentacion`. Pura: sin base ni servidor.

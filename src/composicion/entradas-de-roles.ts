@@ -1,7 +1,13 @@
 import { z } from "zod";
 import { PLANTILLAS_DE_ORIGEN, type OrigenDeUnRol } from "../modulos/identidad/publico";
 import { ok, type Resultado } from "../primitivas/resultado/resultado";
-import { entero, identificador, leer, texto, type ErrorDeEntrada } from "./entradas-de-facturacion";
+import {
+  entero,
+  identificador,
+  leer,
+  texto,
+  type ErrorDeEntrada,
+} from "./entradas-de-facturacion-lectura";
 import { personaId, type PersonaId } from "../primitivas/identificadores/marca";
 
 /**

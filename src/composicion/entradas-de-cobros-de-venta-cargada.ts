@@ -7,7 +7,7 @@ import {
   leer,
   texto,
   type ErrorDeEntrada,
-} from "./entradas-de-facturacion";
+} from "./entradas-de-facturacion-lectura";
 
 /**
  * La frontera del selector de cobros (CVC-3): de lo que manda el navegador a lo que reciben la consulta y los casos de uso. Lista de permitidos (`strictObject`). La forma del cobro «COBROS» la usan además la

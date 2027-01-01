@@ -24,7 +24,7 @@ import {
   leer as leerDeFacturacion,
   texto,
   type ErrorDeEntrada,
-} from "./entradas-de-facturacion";
+} from "./entradas-de-facturacion-lectura";
 
 /**
  * La frontera de las acciones de configuración fiscal (D-43): de lo que manda el navegador (JSON sin tipo) a la entrada de cada

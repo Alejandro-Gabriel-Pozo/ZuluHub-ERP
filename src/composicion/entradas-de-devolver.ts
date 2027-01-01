@@ -9,7 +9,7 @@ import {
   leer,
   texto,
   type ErrorDeEntrada,
-} from "./entradas-de-facturacion";
+} from "./entradas-de-facturacion-lectura";
 
 /**
  * La frontera de las acciones de DEVOLVER lo cobrado de un ticket y de ANULAR esa devolución (hoja «Devolver» de la ficha del ticket): de lo que manda el navegador a lo que reciben los

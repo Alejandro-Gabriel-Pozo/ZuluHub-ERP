@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { ARS } from "../primitivas/dinero/moneda";
 import { err, ok, type Resultado } from "../primitivas/resultado/resultado";
-import { decimal, identificador, texto } from "./entradas-de-facturacion";
+import { decimal, identificador, texto } from "./entradas-de-facturacion-lectura";
 
 /**
  * La frontera de las acciones de la pantalla «Cierre del día»: de lo que manda el navegador (JSON sin tipo) a lo que reciben los casos de uso de `cierre` y de `caja`. Solo se

@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { err, type Resultado } from "../primitivas/resultado/resultado";
-import { decimal, identificador, leer } from "./entradas-de-facturacion";
+import { decimal, identificador, leer } from "./entradas-de-facturacion-lectura";
 
 /**
  * La entrada del cambio de precio de un producto (A1, T3): de lo que manda la pantalla a lo que acepta `cambiarPrecio`. Pura: sin base ni servidor.

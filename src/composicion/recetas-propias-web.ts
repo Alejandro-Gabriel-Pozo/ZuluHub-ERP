@@ -7,7 +7,7 @@ import {
   errDelRechazo,
   type DependenciasDeRespuesta,
 } from "./a-respuesta";
-import { identificador } from "./entradas-de-facturacion";
+import { identificador } from "./entradas-de-facturacion-lectura";
 import { aEntradaDeGuardarReceta, leerElPedidoDeReceta } from "./entradas-de-recetas";
 import { traducirErrorDeReceta } from "./errores-de-recetas";
 import type { RecetaGuardada } from "./recetas-web";

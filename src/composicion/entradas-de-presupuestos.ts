@@ -1,7 +1,7 @@
 import { z } from "zod";
 import type { EntradaDeContenido } from "../modulos/presupuestos/publico";
 import { ok, type Resultado } from "../primitivas/resultado/resultado";
-import { decimal, entero, identificador, leer, texto } from "./entradas-de-facturacion";
+import { decimal, entero, identificador, leer, texto } from "./entradas-de-facturacion-lectura";
 
 /**
  * La entrada de las pantallas de Presupuestos (P3): de lo que manda el formulario a lo que aceptan los casos de uso. Pura. Lista de permitidos: de cada pedido solo se leen las claves de su esquema

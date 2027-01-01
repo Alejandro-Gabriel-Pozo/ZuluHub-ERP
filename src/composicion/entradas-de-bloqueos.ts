@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { err, ok } from "../primitivas/resultado/resultado";
-import { identificador, texto } from "./entradas-de-facturacion";
+import { identificador, texto } from "./entradas-de-facturacion-lectura";
 import { conForma, FECHA, type Pedido } from "./entradas-de-reservas";
 
 /** La entrada de la pantalla «Bloqueos» de Reservas: de lo que mandan los formularios a lo que aceptan los casos de uso. Pura: sin base ni servidor. */

@@ -10,7 +10,7 @@ import {
   errDelRechazo,
   type DependenciasDeRespuesta,
 } from "./a-respuesta";
-import type { ErrorDeEntrada } from "./entradas-de-facturacion";
+import type { ErrorDeEntrada } from "./entradas-de-facturacion-lectura";
 
 /**
  * De un error del directorio de clientes y proveedores al código público que sale a la pantalla (ADR-016). Nueve respuestas con texto propio: la del país (DEC-RES-168) y ocho que la maqueta aprobada del

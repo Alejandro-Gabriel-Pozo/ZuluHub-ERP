@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { err, type Resultado } from "../primitivas/resultado/resultado";
-import { identificador, leer } from "./entradas-de-facturacion";
+import { identificador, leer } from "./entradas-de-facturacion-lectura";
 
 /**
  * La entrada de «Desactivar» / «Reactivar» un producto: de lo que arma la página a lo que aceptan `desactivarProducto` y `reactivarProducto`. Pura: sin base ni servidor.

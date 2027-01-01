@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { CLASES_COMPRABLES, esClaseDeUso, type ClaseDeUso } from "../modulos/catalogo/publico";
 import { err, ok, type Resultado } from "../primitivas/resultado/resultado";
-import { identificador, leer, texto } from "./entradas-de-facturacion";
+import { identificador, leer, texto } from "./entradas-de-facturacion-lectura";
 
 /**
  * La entrada del alta rápida de un producto (la «Nuevo producto» de la hoja de ingredientes y, por fila, la carga rápida; DEC-PRO-011): de lo que manda la pantalla a lo que aceptan

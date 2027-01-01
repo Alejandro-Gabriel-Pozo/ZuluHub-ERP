@@ -7,7 +7,7 @@ import { ok } from "../primitivas/resultado/resultado";
 import { aRespuesta, aRespuestaDeExcepcion, errDelRechazo } from "./a-respuesta";
 import { presentarLasCajas, type CajasParaCobrarParaLaPantalla } from "./cobrar-web";
 import type { crearDevolucionDeCobroDeReservas } from "./devolucion-de-cobro-de-reservas";
-import { identificador, leer, texto } from "./entradas-de-facturacion";
+import { identificador, leer, texto } from "./entradas-de-facturacion-lectura";
 import { montoDeLaPantalla } from "./entradas-de-devolver";
 import { confirmacionDeEfectivoNegativo, traducirErrorDeCaja } from "./errores-de-caja";
 import { respuestaGenericaDeReservas, traducirErrorDeReservas } from "./errores-de-reservas";

@@ -8,7 +8,7 @@ import {
   leer,
   texto,
   type ErrorDeEntrada,
-} from "./entradas-de-facturacion";
+} from "./entradas-de-facturacion-lectura";
 
 /** Las formas del pedido del conteo físico web (STK-D): solo la FORMA; los permisos, el depósito y el artículo los resuelve `conteo-web.ts`. Un texto en blanco es «sin valor». */
 

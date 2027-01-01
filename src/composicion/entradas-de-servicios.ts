@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { ok, type Resultado } from "../primitivas/resultado/resultado";
-import { identificador, leer, type ErrorDeEntrada } from "./entradas-de-facturacion";
+import { identificador, leer, type ErrorDeEntrada } from "./entradas-de-facturacion-lectura";
 
 /**
  * La frontera de las acciones y lecturas de los SERVICIOS de la sucursal (SAL-SRV): de lo que manda el navegador a lo que reciben los casos de uso y las consultas de ventas. Solo se toma lo que

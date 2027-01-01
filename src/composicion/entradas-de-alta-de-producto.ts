@@ -6,7 +6,7 @@ import {
   type EntradaDeCrearProducto,
 } from "../modulos/catalogo/publico";
 import { err, type Resultado } from "../primitivas/resultado/resultado";
-import { identificador, leer, texto } from "./entradas-de-facturacion";
+import { identificador, leer, texto } from "./entradas-de-facturacion-lectura";
 
 /**
  * La entrada del alta de un producto (A1, T6): de lo que manda el formulario a lo que acepta `crearProducto`. Pura: sin base ni servidor.

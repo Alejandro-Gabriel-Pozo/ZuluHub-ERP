@@ -5,13 +5,8 @@ import { err, ok, type Resultado } from "../primitivas/resultado/resultado";
 import { CODIGOS_DE_ALICUOTA } from "../modulos/fiscal/publico";
 import type { DependenciasDeRespuesta } from "./a-respuesta";
 import { accionDeWeb } from "./accion-de-web";
-import {
-  condicionDeVenta,
-  identificador,
-  leer,
-  receptorDeEntrada,
-  type ErrorDeEntrada,
-} from "./entradas-de-facturacion";
+import { condicionDeVenta, receptorDeEntrada } from "./entradas-de-facturacion";
+import { identificador, leer, type ErrorDeEntrada } from "./entradas-de-facturacion-lectura";
 import { traducirErrorFiscal } from "./errores-fiscales";
 import type { DependenciasDeFacturaDeEstadia } from "./factura-de-estadia";
 import { emitirFacturaDeRetencion, verRetencionPorFacturar } from "./factura-de-retencion";

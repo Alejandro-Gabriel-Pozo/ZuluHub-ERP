@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { err, type Resultado } from "../primitivas/resultado/resultado";
-import { identificador, leer } from "./entradas-de-facturacion";
+import { identificador, leer } from "./entradas-de-facturacion-lectura";
 
 /**
  * La entrada de «Cómo se vende» de un producto, SOLO fracciones: de lo que arma la página a lo que acepta `cambiarFormaDeVenta`. Pura: sin base ni servidor.
