@@ -86,8 +86,8 @@ describe.skipIf(base === null)("recorrido: menú y familia sin carta (móvil)", 
       await pagina.setViewportSize({ width: ancho, height: 800 });
       await pagina.evaluate(`document.documentElement.style.fontSize = "${letra}"`);
       expect(
-        await pagina.evaluate<number>("document.documentElement.scrollWidth"),
-      ).toBeLessThanOrEqual(ancho);
+        await pagina.evaluate<boolean>("document.documentElement.scrollWidth <= window.innerWidth"),
+      ).toBe(true);
       expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
     }
     expect(vigilante.tomar()).toEqual([]);
