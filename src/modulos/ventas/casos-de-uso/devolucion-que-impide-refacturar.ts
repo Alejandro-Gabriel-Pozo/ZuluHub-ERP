@@ -24,7 +24,7 @@ export type TxDeLaDevolucionQueImpide = Parameters<typeof cobranzasConDevolucion
       ): Promise<readonly Readonly<{ ticketId: TicketId; comprobanteId: string }>[]>;
     }>;
     tickets: Readonly<{
-      cobranzasDeCuentaDeLosTickets(
+      cobranzasDeLosTickets(
         empresa: EmpresaDelContexto,
         tickets: readonly string[],
       ): Promise<ReadonlyMap<string, string>>;
@@ -32,9 +32,9 @@ export type TxDeLaDevolucionQueImpide = Parameters<typeof cobranzasConDevolucion
   }>;
 
 /**
- * No se factura de nuevo lo devuelto (decisión del dueño, 31/12/2026): una venta a cuenta que ya tuvo una factura autorizada y anulada con nota de crédito, y tiene CUALQUIER devolución de dinero sin anular
+ * No se factura de nuevo lo devuelto (decisión del dueño, 31/12/2026): una venta (a cuenta o de mostrador) que ya tuvo una factura autorizada y anulada con nota de crédito, y tiene CUALQUIER devolución de dinero sin anular
  * (parcial o total: la factura nueva sale por el total del ticket, sin descontar lo devuelto), no se vuelve a facturar. Una factura que ARCA rechazó o que se descartó no cuenta: nunca fue un comprobante.
- * El mostrador queda como estaba (para sumarlo: la condición de cuenta está en `cobranzasDeCuentaDeLosTickets`). Es la ÚNICA regla, por lote: la usan la emisión, `ticketParaFacturar` y «Pendientes de facturar».
+ * Es la ÚNICA regla, por lote: la usan la emisión, `ticketParaFacturar` y «Pendientes de facturar».
  * Lecturas fijas, sin importar cuántos tickets: las cobranzas; solo si hay alguna con devolución, sus documentos y la vigencia (de a 100 comprobantes).
  */
 export async function ticketsConDevolucionQueImpide<Tx extends TxDeLaDevolucionQueImpide>(
@@ -46,7 +46,7 @@ export async function ticketsConDevolucionQueImpide<Tx extends TxDeLaDevolucionQ
   const { empresaId } = contexto;
   const impedidos = new Set<string>();
   if (tickets.length === 0) return ok(impedidos);
-  const cobranzas = await tx.tickets.cobranzasDeCuentaDeLosTickets(empresaId, tickets);
+  const cobranzas = await tx.tickets.cobranzasDeLosTickets(empresaId, tickets);
   if (cobranzas.size === 0) return ok(impedidos);
   const devueltas = await cobranzasConDevolucion(tx, empresaId, [...cobranzas.values()]);
   const conDevolucion = [...cobranzas].filter(([, id]) => devueltas.has(id)).map(([t]) => t);
