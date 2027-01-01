@@ -234,6 +234,44 @@ describe.skipIf(base === null)("migración 0441: cuotas de un abono (SQL directo
     ).toBe("cuota_fuera_del_abono");
   });
 
+  it("anular el ticket y volver a cobrar a la vez: el cobro nuevo espera a la anulación y entra; queda uno vigente", async () => {
+    const q = await cuota(await abono(), "2027-01-01");
+    const [viejo, nuevo] = [await ticket(), await ticket()];
+    await conAppDe(propia.base, m, async (s) => {
+      acepta(await cobrar(s, q, viejo));
+      expect((await s.confirmar()).ok).toBe(true);
+    });
+    await dueno.query("alter table ticket disable trigger user");
+    await dueno.query("alter table ticket enable trigger ticket_cuota_al_anular");
+    try {
+      await conAppDe(propia.base, m, async (anula) => {
+        await conAppDe(propia.base, m, async (cobra) => {
+          acepta(
+            await anula.intentar("update ticket set estado = 'ANULADO' where id = $1", [viejo]),
+          );
+          acepta(
+            await anula.intentar(
+              "update cobro_de_cuota set anulado_por = $2, anulado_en = now() where ticket_id = $1",
+              [viejo, m.persona],
+            ),
+          );
+          const pedido = cobrar(cobra, q, nuevo);
+          expect(await esperarBloqueo(dueno, cobra.pid)).toBe(true);
+          expect((await anula.confirmar()).ok).toBe(true);
+          expect(motivo(await pedido)).toBeNull();
+          expect((await cobra.confirmar()).ok).toBe(true);
+        });
+      });
+    } finally {
+      await dueno.query("alter table ticket enable trigger user");
+    }
+    const vigentes = await dueno.query<{ ticket_id: string }>(
+      "select ticket_id from cobro_de_cuota where cuota_id = $1 and anulado_en is null",
+      [q],
+    );
+    expect(vigentes.rows).toEqual([{ ticket_id: nuevo }]);
+  });
+
   it("solo la aplicación puede cambiar el estado de un ticket, y ella lee los cobros", async () => {
     // El control al anular corre con los permisos de quien anula: un rol nuevo con UPDATE y sin lectura de cobros fallaría al confirmar (o, con RLS, no vería nada).
     const { rows } = await dueno.query<{ rol: string; lee: boolean }>(
