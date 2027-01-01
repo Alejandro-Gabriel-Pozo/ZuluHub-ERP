@@ -226,6 +226,7 @@ describe.skipIf(base === null)("cargar reserva de la web", () => {
       "habitaciones",
       "hoy",
       "maximoDeHabitaciones",
+      "sinCamas",
     ]);
     expect(lista.faltaAsignarArmado).toBe(false);
     expect(lista.hoy).toBe(hoyDeNegocio());
@@ -288,6 +289,8 @@ describe.skipIf(base === null)("cargar reserva de la web", () => {
     const sinCamas = await nuevoArmado([], mundo);
     const conSoloSinCamas = await nuevaHabitacion([sinCamas], mundo);
     expect(await leer()).toMatchObject({ habitaciones: [], faltaAsignarArmado: false });
+    // Pero se dice cuál es: no desaparece sin aviso (DEC-RES-171).
+    expect((await leer()).sinCamas).toHaveLength(1);
     // Con otro armado que sí tiene cama, la habitación entra solo con ese.
     const conCama = await nuevoArmado([await nuevaCama(mundo)], mundo, "1");
     const mixta = await nuevaHabitacion([sinCamas, conCama], mundo);

@@ -1127,6 +1127,22 @@
       "decision": "DEC-RES-045"
     }
   },
+  "reservas.cargar_reserva.sin_camas": {
+    "porDefecto": "No se pueden elegir: {habitaciones}. Su armado no tiene camas.",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-171"
+    },
+    "marcadores": ["habitaciones"]
+  },
+  "reservas.cargar_reserva.pedirlo": {
+    "porDefecto": "Pedíselo a alguien con el permiso «{permiso}».",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-171"
+    },
+    "marcadores": ["permiso"]
+  },
   "reservas.cargar_reserva.sin_armado": {
     "porDefecto": "Ninguna habitación tiene un armado asignado.",
     "usos": ["DE_FICHA"],
@@ -1170,6 +1186,13 @@
     },
     "marcadores": ["permiso"],
     "largoMaximo": 120
+  },
+  "reservas.reserva.sin_tarifa": {
+    "porDefecto": "No hay una tarifa que sirva para estas noches.",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-171"
+    }
   },
   "reservas.reserva.tambien_a_mano": {
     "porDefecto": "También podés escribir el precio a mano.",
