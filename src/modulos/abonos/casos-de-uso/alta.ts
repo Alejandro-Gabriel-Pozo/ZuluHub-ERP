@@ -1,13 +1,12 @@
 import type { ContextoOperativo } from "../../../contexto/contexto";
 import { err, ok } from "../../../primitivas/resultado/resultado";
-import { hoyEnArgentina } from "../../../primitivas/tiempo/fecha-civil-hasta-hoy";
 import {
   mesCalendarioDesdeTexto,
   type MesCalendario,
 } from "../../../primitivas/tiempo/mes-calendario";
 import { esErrorDePersistencia } from "../../../puertos/transacciones";
 import { crearDirectorioDePartes } from "../../clientes/publico";
-import { puedeEmpezarEn } from "../dominio/meses";
+import { esMesDeAbono } from "../dominio/meses";
 import type { Abono } from "../persistencia/repositorio-de-abonos";
 import { dejarConstancia, esId, exigirLaSucursal, prepararCaso, type R } from "./comun";
 import type { DependenciasDeAbonos, TxDeAbonos } from "./contrato";
@@ -54,13 +53,10 @@ async function cargar(
   const alcance = await exigirLaSucursal(tx, contexto, pedido.sucursalId);
   if (!alcance.ok) return alcance;
 
-  // Lo ya cargado se devuelve antes de volver a validar: un reintento del mes siguiente sigue siendo el mismo pedido.
+  // Lo ya cargado se devuelve antes de volver a validar: un reintento sigue siendo el mismo pedido aunque el cliente o el plan ya no estén activos.
   const existente = await tx.abonos.porId(empresaId, pedido.id);
   if (existente !== null) return repetido(existente, pedido);
 
-  const hoy = hoyEnArgentina(contexto.ahora);
-  if (!hoy.ok) throw new Error("no se puede saber qué día es en Argentina");
-  if (!puedeEmpezarEn(pedido.desdeMes, hoy.valor)) return err("MES_INVALIDO");
   const cliente = await crearDirectorioDePartes().parteParaOperacion(
     tx,
     empresaId,
@@ -84,8 +80,7 @@ async function cargar(
 }
 
 /**
- * Cargar el abono de un cliente a un plan (guard `abonos.gestionar`; la sucursal en el alcance; el cliente activo; el plan, un producto activo que se vende; desde el mes en curso hasta un año
- * adelante). Repetición (`CLAVE_DE_IDEMPOTENCIA`): el mismo pedido devuelve el ya cargado sin escribir ni auditar; el mismo id con otros datos es `CLAVE_REUTILIZADA`. Concurrencia: dos altas del
+ * Cargar el abono de un cliente a un plan (guard `abonos.gestionar`; la sucursal en el alcance; el cliente activo; el plan, un producto activo que se vende; cualquier mes, también uno pasado). Repetición (`CLAVE_DE_IDEMPOTENCIA`): el mismo pedido devuelve el ya cargado sin escribir ni auditar; el mismo id con otros datos es `CLAVE_REUTILIZADA`. Concurrencia: dos altas del
  * mismo cliente y plan que se pisen en algún mes dejan una sola (la exclusión de 0440); la otra recibe `ABONO_REPETIDO`.
  */
 export function armarDarDeAltaAbono(dependencias: DependenciasDeAbonos) {
@@ -96,7 +91,7 @@ export function armarDarDeAltaAbono(dependencias: DependenciasDeAbonos) {
     const ids = [entrada.id, entrada.sucursalId, entrada.parteId, entrada.productoId];
     if (!ids.every(esId)) return err("IDENTIFICADOR_INVALIDO");
     const mes = mesCalendarioDesdeTexto(entrada.desdeMes);
-    if (!mes.ok) return err("MES_INVALIDO");
+    if (!mes.ok || !esMesDeAbono(mes.valor)) return err("MES_INVALIDO");
     const pedido: Pedido = {
       id: entrada.id,
       sucursalId: entrada.sucursalId,

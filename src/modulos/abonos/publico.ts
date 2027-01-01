@@ -2,7 +2,7 @@
 export {
   cobraElMes,
   mesDe,
-  puedeEmpezarEn,
+  esMesDeAbono,
   ultimoMesAlDarDeBaja,
   vencimientoDeLaCuota,
   type VigenciaDeAbono,

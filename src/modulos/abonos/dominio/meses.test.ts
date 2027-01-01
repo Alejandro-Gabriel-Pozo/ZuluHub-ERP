@@ -4,7 +4,7 @@ import type { MesCalendario } from "../../../primitivas/tiempo/mes-calendario";
 import {
   cobraElMes,
   mesDe,
-  puedeEmpezarEn,
+  esMesDeAbono,
   ultimoMesAlDarDeBaja,
   vencimientoDeLaCuota,
 } from "./meses";
@@ -62,15 +62,14 @@ describe("qué meses cobra un abono", () => {
   });
 });
 
-describe("desde qué mes se puede empezar", () => {
-  const hoy = "2027-01-31" as Parameters<typeof puedeEmpezarEn>[1];
+describe("los meses que admite un abono", () => {
   it.each([
-    ["2026-12", false],
-    ["2027-01", true],
-    ["2027-02", true],
-    ["2028-01", true],
-    ["2028-02", false],
-  ])("cargando el 31/01/2027, %s → %s", (mes, puede) => {
-    expect(puedeEmpezarEn(mes as Parameters<typeof puedeEmpezarEn>[0], hoy)).toBe(puede);
+    ["1999-12", false],
+    ["2000-01", true],
+    ["2026-01", true],
+    ["2200-12", true],
+    ["2201-01", false],
+  ])("%s → %s", (mes, vale) => {
+    expect(esMesDeAbono(mes as Parameters<typeof esMesDeAbono>[0])).toBe(vale);
   });
 });

@@ -69,6 +69,13 @@ const NOMBRE_DEL_MODULO_DE_PRESUPUESTOS = {
     "Pedernal-docs 11-especificaciones/decisiones-del-dueno-2026-11.md (fila 173) y arquitectura/decisiones/registro/DEC-IDE-011.json del repositorio de código",
 } as const;
 
+/** SUPUESTO (DEC-IDE-020): el nombre del módulo «Abonos» como título del grupo en la ficha. */
+const NOMBRE_DEL_MODULO_DE_ABONOS = {
+  decidio: "por delegación del dueño (fila 173), 01/01/2027: el nombre del módulo (DEC-IDE-020)",
+  donde:
+    "Pedernal-docs 11-especificaciones/decisiones-del-dueno-2026-11.md (fila 173) y arquitectura/decisiones/registro/DEC-IDE-020.json del repositorio de código",
+} as const;
+
 const USO_DEL_ALTA = "modelo-de-roles.ts (armarElFormularioDeAlta)";
 const USO_DE_LA_FICHA = "modelo-de-roles.ts (armarLaFichaDeRol)";
 const USO_DEL_HISTORIAL = "modelo-de-roles.ts (armarElHistorialDelRol)";
@@ -90,6 +97,7 @@ const MODULOS = {
   "roles.modulo.vidriera": { usos: [USO_DE_LA_FICHA], fuente: APROBADO_POR_EL_DUENO },
   "roles.modulo.venta_sin_emision": { usos: [USO_DE_LA_FICHA], fuente: NOMBRE_APROBADO_DEL_MODULO },
   "roles.modulo.reservas": { usos: [USO_DE_LA_FICHA], fuente: NOMBRE_DEL_MODULO_DE_RESERVAS },
+  "roles.modulo.abonos": { usos: [USO_DE_LA_FICHA], fuente: NOMBRE_DEL_MODULO_DE_ABONOS },
   "roles.modulo.presupuestos": {
     usos: [USO_DE_LA_FICHA],
     fuente: NOMBRE_DEL_MODULO_DE_PRESUPUESTOS,

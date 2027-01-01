@@ -145,7 +145,7 @@ describe.skipIf(base === null)("abonos: alta y baja", () => {
     const p = await pedido();
     const probar = async (cambio: Partial<typeof p>) =>
       error(await casos.darDeAltaAbono(m.ctx(), { ...p, ...cambio }));
-    expect(await probar({ desdeMes: "2020-01" })).toBe("MES_INVALIDO");
+    expect(await probar({ desdeMes: "1999-12" })).toBe("MES_INVALIDO");
     expect(await probar({ parteId: (await pedido(otra)).parteId })).toBe("CLIENTE_INVALIDO");
     expect(await probar({ productoId: randomUUID() })).toBe("PLAN_INVALIDO");
     expect(await probar({ sucursalId: otra.sucursal })).toBe("SUCURSAL_NO_ENCONTRADA");
@@ -157,6 +157,13 @@ describe.skipIf(base === null)("abonos: alta y baja", () => {
     });
     expect(error(await cerrado.darDeAltaAbono(m.ctx(), p))).not.toBeNull();
     expect(await abonosDe(p.parteId)).toBe(0);
+  });
+
+  it("un abono puede empezar en un mes pasado; la baja corta desde el mes que sigue al de hoy", async () => {
+    const p = { ...(await pedido()), desdeMes: "2020-01" };
+    valor(await casos.darDeAltaAbono(m.ctx(), p));
+    const baja = valor(await casos.darDeBajaAbono(m.ctx(), { abonoId: p.id, versionEsperada: 1 }));
+    expect(baja.abono.hastaMes).toBe(mesDeHoy());
   });
 
   it("si la auditoría falla no queda el abono", async () => {

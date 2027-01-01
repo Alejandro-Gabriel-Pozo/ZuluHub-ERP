@@ -173,6 +173,12 @@ export const TEXTOS_DE_ROLES = {
     fuente: { decision: "DEC-IDE-010" },
   },
   // Presupuestos (P2): el título del grupo de sus permisos en la ficha de un rol, el nombre del módulo. Sin él la ficha de un rol se cae.
+  // SUPUESTO (DEC-IDE-020): el título del grupo de permisos de Abonos en la ficha de un rol.
+  "roles.modulo.abonos": {
+    porDefecto: "Abonos",
+    usos: usoDe("armarElFormularioDeRol"),
+    fuente: { decision: "DEC-IDE-020" },
+  },
   "roles.modulo.presupuestos": {
     porDefecto: "Presupuestos",
     usos: usoDe("armarElFormularioDeRol"),

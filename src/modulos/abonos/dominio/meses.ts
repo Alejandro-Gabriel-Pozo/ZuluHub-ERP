@@ -3,7 +3,6 @@ import type { FechaCivil } from "../../../primitivas/tiempo/fecha-civil";
 import {
   mesAnterior,
   mesCalendarioDesdeTexto,
-  mesSiguiente,
   type ErrorDeMesCalendario,
   type MesCalendario,
 } from "../../../primitivas/tiempo/mes-calendario";
@@ -27,21 +26,8 @@ export const mesDe = (fecha: FechaCivil): Resultado<MesCalendario, ErrorDeMesCal
 export const cobraElMes = (abono: VigenciaDeAbono, mes: MesCalendario): boolean =>
   abono.desdeMes <= mes && (abono.hastaMes === null || mes <= abono.hastaMes);
 
-/** Hasta cuántos meses adelante se puede empezar a cobrar. */
-const MESES_DE_ANTICIPACION = 12;
-
-/** ¿Un abono que se carga `hoy` puede empezar ese mes? Desde el mes en curso (no nace con meses atrasados) hasta un año adelante. */
-export function puedeEmpezarEn(desdeMes: MesCalendario, hoy: FechaCivil): boolean {
-  const actual = mesDe(hoy);
-  if (!actual.ok || desdeMes < actual.valor) return false;
-  let ultimo = actual.valor;
-  for (let i = 0; i < MESES_DE_ANTICIPACION; i += 1) {
-    const siguiente = mesSiguiente(ultimo);
-    if (!siguiente.ok) break;
-    ultimo = siguiente.valor;
-  }
-  return desdeMes <= ultimo;
-}
+/** Los meses que admite la base (0440). Empezar en un mes pasado vale: se genera y se cobra tarde (no es una regla de negocio impedirlo). */
+export const esMesDeAbono = (mes: MesCalendario): boolean => "2000-01" <= mes && mes <= "2200-12";
 
 /** El último mes a cobrar si se da de baja `hoy`: el mes en curso; un abono que todavía no empezó no cobra ninguno. */
 export function ultimoMesAlDarDeBaja(

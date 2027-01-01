@@ -4,7 +4,7 @@
   "quien": "padre",
   "tipo": "PERMISOS",
   "estado": "PENDIENTE_DE_OK",
-  "decision": "SUPUESTO: cargar y dar de baja abonos es solo del gerente (delegable en Roles); el alta empieza desde el mes en curso y hasta un año adelante.",
-  "que_cambia": "Si se corrige, cambian quién puede cargar abonos o desde qué mes se pueden cargar.",
-  "donde": "Orquestador, 01/01/2027; src/capacidades/permisos/permisos-de-abonos.ts y src/modulos/abonos/dominio/meses.ts"
+  "decision": "SUPUESTO: cargar y dar de baja abonos es de fábrica solo del gerente, delegable en Roles, con el rótulo «Cargar y dar de baja abonos».",
+  "que_cambia": "Si se corrige, cambia quién puede cargar abonos o el nombre del permiso en Roles.",
+  "donde": "Orquestador, 01/01/2027; src/capacidades/permisos/permisos-de-abonos.ts y textos-de-acciones-de-abonos.ts"
 }
