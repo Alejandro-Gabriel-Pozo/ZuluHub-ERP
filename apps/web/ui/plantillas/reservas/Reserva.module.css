@@ -251,6 +251,18 @@
   white-space: nowrap;
 }
 
+/* Lo que está a cuenta, al registrar la salida: texto corriente con su importe al lado (baja de línea si no entra). */
+.aCuenta {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--espacio-2);
+  margin: 0;
+}
+
+.aCuenta > .importe {
+  margin-left: 0;
+}
+
 /* La hoja que se abre dentro de un renglón ocupa su línea entera y puede achicarse: con letra grande no corre la pantalla. */
 .hoja {
   display: flex;

@@ -112,6 +112,9 @@ export function PantallaDeBloqueos({
                 {fila.marca === null ? null : <Insignia tono="neutro">{fila.marca}</Insignia>}
               </div>
               <p className={estilos["detalle"]}>{fila.detalle}</p>
+              {fila.terminado === null ? null : (
+                <p className={estilos["detalle"]}>{fila.terminado}</p>
+              )}
               <p className={estilos["detalle"]}>{fila.motivo}</p>
               {fila.levantar === null ? null : (
                 <div className={estilos["acciones"]}>

@@ -46,3 +46,29 @@ export function conElSaldoAlSalir(
   };
   return botones.map((b) => (b.accion === "salida" ? { ...b, saldo: conSaldo } : b));
 }
+
+/**
+ * La línea de lo facturado a cuenta que sigue pendiente (lo dice el servidor), con los textos del folio. Sin el importe (quien no ve cuentas corrientes) dice «El resto está a cuenta» solo si arriba
+ * se mostró el saldo del huésped: sin nada arriba, «el resto» no se entendería.
+ */
+export function conLoACuentaAlSalir(
+  botones: readonly BotonDeLaHabitacion[],
+  aCuenta: Readonly<{ importe: string | null }> | undefined,
+  d: DiccionarioResuelto,
+): BotonDeLaHabitacion[] {
+  if (aCuenta === undefined) return [...botones];
+  return botones.map((b) => {
+    if (b.accion !== "salida") return b;
+    const clave =
+      aCuenta.importe === null && b.saldo !== undefined
+        ? "reservas.folio.resto_a_cuenta"
+        : "reservas.folio.pendiente_a_cuenta";
+    return {
+      ...b,
+      aCuenta: {
+        texto: texto(d, clave),
+        importe: aCuenta.importe === null ? null : formatearImporte(aCuenta.importe),
+      },
+    };
+  });
+}

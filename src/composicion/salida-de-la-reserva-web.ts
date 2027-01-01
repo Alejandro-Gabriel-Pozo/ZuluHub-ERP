@@ -1,4 +1,7 @@
 import type { Respuesta } from "../capacidades/experiencia/respuesta";
+import { sumaDeImportes } from "../modulos/reservas/publico";
+import { aRespuestaDeExcepcion } from "./a-respuesta";
+import { verElFolioDeLaEstadia, type DependenciasDelFolioWeb } from "./folio-de-la-estadia-web";
 import type { ContextoOperativo } from "../contexto/contexto";
 import { parte } from "./calendario-web";
 import { leerElPedidoDeRegistrarSalida } from "./entradas-de-la-reserva";
@@ -53,4 +56,37 @@ export async function verLosSaldosAlSalir(
     if (aviso !== null) saldos[estadiaId] = aviso;
   }
   return saldos;
+}
+
+/** Lo que de una estadía está a cuenta de otro y sin cobrar. `importe`: `null` para quien no puede ver cuentas corrientes (no viaja a la pantalla). */
+export type ACuentaAlSalir = Readonly<{ importe: string | null }>;
+
+/**
+ * Las habitaciones con algo facturado a cuenta todavía pendiente, para decirlo al registrar la salida: la SUMA de sus facturas. Sale de la lectura del folio (que ya recorta por permisos). Es solo
+ * información: sin permiso de ver la cuenta o si la lectura falla, no sale y la salida se registra igual.
+ */
+export async function verLoACuentaAlSalir(
+  d: DependenciasDelFolioWeb,
+  contexto: ContextoOperativo,
+  sucursalId: string,
+  estadiaIds: readonly string[],
+): Promise<Readonly<Record<string, ACuentaAlSalir>>> {
+  const pendientes: Record<string, ACuentaAlSalir> = {};
+  // De a una: cada lectura abre su transacción.
+  for (const estadiaId of estadiaIds) {
+    try {
+      const folio = await verElFolioDeLaEstadia(d, contexto, sucursalId, estadiaId);
+      if (!folio.ok) continue;
+      const aCuenta = folio.dato.lineas.flatMap((l) => (l.tipo === "A_CUENTA" ? [l.importe] : []));
+      if (aCuenta.length > 0) {
+        pendientes[estadiaId] = { importe: sumaDeImportes(aCuenta) };
+      } else if (folio.dato.lineas.some((l) => l.tipo === "RESTO_A_CUENTA")) {
+        pendientes[estadiaId] = { importe: null };
+      }
+    } catch (excepcion) {
+      // Queda registrado; la ficha sale sin la línea.
+      aRespuestaDeExcepcion(excepcion, d.respuesta);
+    }
+  }
+  return pendientes;
 }
