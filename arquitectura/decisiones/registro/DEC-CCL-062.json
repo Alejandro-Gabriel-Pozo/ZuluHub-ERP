@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CCL-062",
+  "fecha": "2026-12-31",
+  "quien": "padre",
+  "tipo": "DINERO",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Una factura a mano o de estadía a cuenta corriente no se emite si su deuda no se podría cargar: sin cliente, sin cuenta habilitada o sin el permiso de quien emite.",
+  "que_cambia": "Textos SUPUESTO para la hoja. Sin el módulo o la carga apagada no frena. Residual: si la cuenta cambia entre emitir y cargar, la carga puede fallar igual.",
+  "donde": "src/composicion/regla-de-factura-a-cuenta.ts; src/capacidades/vocabulario/catalogo-fiscal.ts"
+}

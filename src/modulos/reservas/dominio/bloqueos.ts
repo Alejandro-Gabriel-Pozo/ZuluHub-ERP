@@ -99,6 +99,14 @@ export function bloqueaAhora(b: Tramo, ahora: Date): boolean {
   );
 }
 
+/** Cómo está, al registrar una entrada, uno de hora o sin fin: solo `EN_CURSO` la impide. */
+export type EstadoAlEntrar = "EN_CURSO" | "TERMINADO" | "PROGRAMADO";
+
+export function estadoAlEntrar(b: Tramo, hoy: string, ahora: Date): EstadoAlEntrar {
+  if (bloqueaAhora(b, ahora)) return "EN_CURSO";
+  return terminado(b, hoy, ahora) ? "TERMINADO" : "PROGRAMADO";
+}
+
 export type PedidoDeHorario = Readonly<{
   desde: unknown;
   hasta?: unknown;
