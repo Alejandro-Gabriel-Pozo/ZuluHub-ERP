@@ -28,10 +28,7 @@ describe.skipIf(base === null)("ventas: la página de pendientes se llena", () =
 
   const ctx = () => ({ ...e.gerente, ahora: fiscal.reloj.ahora() });
   const listar = async (entrada: Record<string, unknown> = {}, persona = e.gerente) =>
-    m.consultas.ticketsPendientesDeFacturar(
-      { ...persona, ahora: fiscal.reloj.ahora() },
-      entrada as never,
-    );
+    m.consultas.ticketsPendientesDeFacturar({ ...persona, ahora: fiscal.reloj.ahora() }, entrada);
 
   beforeAll(async () => {
     if (base === null) return;
