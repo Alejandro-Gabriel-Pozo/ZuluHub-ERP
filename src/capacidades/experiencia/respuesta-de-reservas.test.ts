@@ -36,6 +36,8 @@ describe("códigos públicos de Reservas", () => {
       RESERVAS_DESHACER_SIN_MOTIVO: "reservas.error.deshacer_sin_motivo",
       RESERVAS_PENALIDAD_FACTURADA: "reservas.error.penalidad_facturada",
       RESERVAS_BLOQUEO_RESERVAS_CAMBIARON: "reservas.error.bloqueo_reservas_cambiaron",
+      RESERVAS_BLOQUEO_TERMINADO: "reservas.error.bloqueo_terminado",
+      RESERVAS_BLOQUEO_HORARIO_TERMINADO: "reservas.error.bloqueo_horario_terminado",
       RESERVAS_SENAS_APAGADAS: "reservas.error.senas_apagadas",
       RESERVAS_TIPO_DE_EMPRESA_YA_EXISTE: "reservas.error.tipo_de_empresa_ya_existe",
       RESERVAS_TIPO_DE_EMPRESA_EN_LA_SUCURSAL: "reservas.error.tipo_de_empresa_en_la_sucursal",
