@@ -59,6 +59,38 @@
     "porDefecto": "Revisá los datos del cliente.",
     "largoMaximo": 160
   },
+  "error.fiscal_cuenta_sin_cliente": {
+    "porDefecto": "Para facturar a cuenta corriente elegí un cliente con cuenta, o cambiá la condición de venta.",
+    "largoMaximo": 220,
+    "usos": "pendiente",
+    "fuente": {
+      "decision": "DEC-CCL-060"
+    }
+  },
+  "error.fiscal_cuenta_sin_habilitar": {
+    "porDefecto": "Este cliente no tiene cuenta corriente. Cambiá la condición de venta o pedí que se la habilite alguien con el permiso «Administrar las cuentas corrientes».",
+    "largoMaximo": 220,
+    "usos": "pendiente",
+    "fuente": {
+      "decision": "DEC-CCL-060"
+    }
+  },
+  "error.fiscal_cuenta_suspendida": {
+    "porDefecto": "La cuenta de este cliente está suspendida. Cambiá la condición de venta o pedí que la reactive alguien con el permiso «Administrar las cuentas corrientes».",
+    "largoMaximo": 220,
+    "usos": "pendiente",
+    "fuente": {
+      "decision": "DEC-CCL-060"
+    }
+  },
+  "error.fiscal_cuenta_sin_permiso": {
+    "porDefecto": "No tenés permiso para facturar a cuenta. Cambiá la condición de venta o pedíselo a alguien con el permiso «Cargar una venta a la cuenta corriente de un cliente».",
+    "largoMaximo": 220,
+    "usos": "pendiente",
+    "fuente": {
+      "decision": "DEC-CCL-060"
+    }
+  },
   "error.fiscal_consumidor_final_sobre_el_tope": {
     "porDefecto": "Con este monto hay que identificar a quien compra. Cargá su documento y su nombre.",
     "largoMaximo": 160,

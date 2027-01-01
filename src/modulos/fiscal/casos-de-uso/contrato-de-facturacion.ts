@@ -1,3 +1,4 @@
+import type { ReglaDeFacturaACuenta } from "./factura-a-cuenta";
 import type { ReglasDeEmpresa } from "../../../capacidades/permisos/empresa";
 import type { ContextoOperativo } from "../../../contexto/contexto";
 import type { EstadoDeEmpresa } from "../../../contexto/estados";
@@ -77,6 +78,8 @@ export type TxDeFacturacion = Omit<TxDeNumeracion, "empresas" | "puntosDeVenta" 
     >;
     intentos: Pick<RepositorioDeIntentos, "registrar" | "delComprobante">;
     certificados: Pick<RepositorioDeCertificados, "vigente">;
+    /** Una factura a cuenta corriente solo se emite si su deuda se va a poder cargar. */
+    facturaACuenta: ReglaDeFacturaACuenta;
     datosFiscales: Pick<RepositorioDeDatosFiscales, "confirmadas">;
     domicilios: Pick<RepositorioDeDomicilios, "obtener">;
     /** El tope de consumidor final sin identificar (dato global de la plataforma, solo lectura): se lee SOLO al emitir una factura sin identificar. */
