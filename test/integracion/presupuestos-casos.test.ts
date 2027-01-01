@@ -7,7 +7,7 @@ import {
   type EntradaDeContenido,
 } from "../../src/modulos/presupuestos/publico";
 import type { Resultado } from "../../src/primitivas/resultado/resultado";
-import { ahoraDeLaCorrida } from "./reloj-de-la-corrida";
+import { ahoraDeLaCorrida, diaDeNegocio } from "./reloj-de-la-corrida";
 import { personaConRolPropio } from "./roles-propios-apoyo";
 import { crearBaseAparte, crearEntornoDePrueba } from "./entorno";
 import { crearCliente } from "./presupuestos-apoyo";
@@ -94,7 +94,7 @@ describe.skipIf(base === null)("presupuestos: casos de uso y consultas", () => {
   const contenido = (cambios: Partial<EntradaDeContenido> = {}): EntradaDeContenido => ({
     parteId: cliente,
     modoDePrecio: "IVA_INCLUIDO",
-    validezHasta: "2027-01-31",
+    validezHasta: diaDeNegocio(30),
     titulo: "Presupuesto de prueba",
     subtitulo: null,
     destinatario: null,
