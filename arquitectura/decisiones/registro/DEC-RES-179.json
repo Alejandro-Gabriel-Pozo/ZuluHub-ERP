@@ -4,7 +4,7 @@
   "quien": "padre",
   "tipo": "CLIENTE",
   "estado": "PENDIENTE_DE_OK",
-  "decision": "Bloquear por horas o sin fin: «Hora», «Sin fecha de fin», «Cargá las dos horas, o ninguna.», «El fin tiene que ser posterior al inicio.», «Ese horario ya terminó.» y «Hay {n} reservas en esas horas.»",
-  "que_cambia": "SUPUESTOS: los textos y el formato «31/12/2026 10:00 – 31/12/2026 16:00» de la lista. Que se pueda bloquear así es del dueño (DEC-RES-175).",
+  "decision": "Bloquear por horas o sin fin: Hora, Sin fecha de fin, Cargá las dos horas o ninguna, El fin tiene que ser posterior al inicio, Ese horario ya terminó y Hay N reservas en esas horas.",
+  "que_cambia": "SUPUESTOS: los textos y el formato de la lista, con fecha y hora de inicio y de fin. Que se pueda bloquear así es del dueño (DEC-RES-175).",
   "donde": "src/capacidades/vocabulario/textos-de-bloqueo-por-horas.ts; orquestador 01/01/2027."
 }
