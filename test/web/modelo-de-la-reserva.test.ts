@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { ofertaParaCargar } from "../../apps/web/ui/plantillas/reservas/cargar-el-recargo";
 import {
   armarLaReserva,
   type DatosDeLaReserva,
@@ -150,6 +151,21 @@ describe("armarLaReserva", () => {
       });
       expect(enLaSalida(con(tarde, si, false))?.href).toBeNull();
       expect(enLaSalida(con(tarde, null))).toBeUndefined();
+    });
+
+    it("el enlace nombra el primer permiso que falte, también los que hacen falta solo para abrir la venta", async () => {
+      const sin = (falta: string) =>
+        ofertaParaCargar((accion) =>
+          Promise.resolve(
+            accion === falta
+              ? { permitida: false, motivo: `falta ${accion}` }
+              : { permitida: true, motivo: null },
+          ),
+        );
+      for (const falta of ["estadias.cargar_consumo", "ventas.ver", "productos.ver"]) {
+        expect(await sin(falta)).toEqual({ permitida: false, motivo: `falta ${falta}` });
+      }
+      expect(await sin("ninguno")).toEqual({ permitida: true, motivo: null });
     });
 
     it("antes de su fecha la ventana dice primero que no es el día y después, a quien no puede, a quién pedirlo", () => {
