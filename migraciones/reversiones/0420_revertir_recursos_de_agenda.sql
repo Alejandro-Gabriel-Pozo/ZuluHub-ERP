@@ -38,7 +38,6 @@ $f$;
 
   DROP TABLE public.recurso_de_agenda;
   DROP FUNCTION public.recurso_de_agenda_validar();
-  REVOKE INSERT (modelo) ON public.recurso FROM pedernal_app;
   DROP INDEX public.recurso_nombre_uk;
   CREATE UNIQUE INDEX recurso_nombre_uk ON public.recurso (empresa_id, sucursal_id, nombre COLLATE sucursal_nombre_ci);
   ALTER TABLE public.recurso DROP CONSTRAINT recurso_modelo_ck;

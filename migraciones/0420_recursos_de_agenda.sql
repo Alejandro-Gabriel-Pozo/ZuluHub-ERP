@@ -4,6 +4,8 @@
 --  * `recurso.modelo` admite 'FRANJA'. El nombre es único por sucursal DENTRO de cada modelo (la mesa «1» y la habitación «1» conviven).
 --  * `recurso_de_agenda`: qué es ese recurso (PROFESIONAL o MESA), la persona del sistema que lo usa (opcional) o la mesa del salón que representa. Todo recurso FRANJA tiene la suya (al COMMIT).
 --  * Lo del hotel es SOLO de recursos NOCHE, y lo impone la base: tipo de habitación, armados, bloqueo, estadía y ocupación por noches rechazan un recurso FRANJA.
+--  * Nace cerrada: la aplicación solo lee. El alta de un recurso por franja (`modelo` y `recurso_de_agenda`) se habilita en la migración que traiga su caso de uso, con permiso y auditoría.
+--  * `modelo` no cambia (`recurso_inmutable`, 0168, y sin GRANT UPDATE sobre la columna).
 --  * Toma `recurso` en exclusiva mientras revalida el modelo y rearma el índice del nombre.
 --  * Ninguna función SECURITY DEFINER; `search_path` fijo. Reversión: `migraciones/reversiones/0420_revertir_recursos_de_agenda.sql`. FRENA (55000) si hay algún recurso FRANJA.
 
@@ -27,7 +29,6 @@ ALTER TABLE public.recurso DROP CONSTRAINT recurso_modelo_ck;
 ALTER TABLE public.recurso ADD CONSTRAINT recurso_modelo_ck CHECK (modelo IN ('NOCHE', 'FRANJA'));
 DROP INDEX public.recurso_nombre_uk;
 CREATE UNIQUE INDEX recurso_nombre_uk ON public.recurso (empresa_id, sucursal_id, modelo, nombre COLLATE sucursal_nombre_ci);
-GRANT INSERT (modelo) ON public.recurso TO pedernal_app;
 
 CREATE TABLE public.recurso_de_agenda (
   recurso_id      uuid NOT NULL,                  -- el mismo id del recurso: lo manda la app (idempotencia del alta)
@@ -129,17 +130,10 @@ CREATE TRIGGER recurso_de_agenda_sin_truncate BEFORE TRUNCATE ON public.recurso_
 
 REVOKE ALL ON public.recurso_de_agenda FROM PUBLIC;
 GRANT SELECT ON public.recurso_de_agenda TO pedernal_app;
-GRANT INSERT (recurso_id, empresa_id, sucursal_id, clase, persona_id, mesa_id, creado_por, dado_de_alta_en) ON public.recurso_de_agenda TO pedernal_app;
-GRANT UPDATE (persona_id) ON public.recurso_de_agenda TO pedernal_app;
 ALTER TABLE public.recurso_de_agenda ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.recurso_de_agenda FORCE ROW LEVEL SECURITY;
 CREATE POLICY recurso_de_agenda_app_leer ON public.recurso_de_agenda FOR SELECT TO pedernal_app
   USING (empresa_id = (SELECT app_empresa_id()));
-CREATE POLICY recurso_de_agenda_app_alta ON public.recurso_de_agenda FOR INSERT TO pedernal_app
-  WITH CHECK (empresa_id = (SELECT app_empresa_id()) AND empresa_operable(empresa_id));
-CREATE POLICY recurso_de_agenda_app_cambiar ON public.recurso_de_agenda FOR UPDATE TO pedernal_app
-  USING (empresa_id = (SELECT app_empresa_id()) AND empresa_operable(empresa_id))
-  WITH CHECK (empresa_id = (SELECT app_empresa_id()) AND empresa_operable(empresa_id));
 
 DO $$
 BEGIN

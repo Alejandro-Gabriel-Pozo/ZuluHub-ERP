@@ -159,6 +159,18 @@ describe.skipIf(base === null)("migración 0420: recursos por franja", () => {
     }
   });
 
+  it("el modelo de un recurso no cambia (ni el dueño de la base) y la aplicación no escribe nada de la agenda", async () => {
+    await expect(
+      dueno.query("update recurso set modelo = 'FRANJA' where id = $1", [habitacion]),
+    ).rejects.toMatchObject({ constraint: "recurso_inmutable" });
+    const { rows } = await dueno.query<{ n: string }>(
+      `select privilege_type || ' ' || table_name || '.' || column_name as n from information_schema.column_privileges
+        where grantee = 'pedernal_app' and privilege_type <> 'SELECT'
+          and (table_name = 'recurso_de_agenda' or (table_name = 'recurso' and column_name = 'modelo'))`,
+    );
+    expect(rows).toEqual([]);
+  });
+
   it("frena la reversión con un recurso por franja; sin él, revierte y se vuelve a aplicar", async () => {
     const reversion = await readFile(
       join(CARPETA_DE_MIGRACIONES, "reversiones/0420_revertir_recursos_de_agenda.sql"),
@@ -170,6 +182,19 @@ describe.skipIf(base === null)("migración 0420: recursos por franja", () => {
     await dueno.query("reset session_replication_role");
     await dueno.query(reversion);
     await expect(dueno.query(reversion)).rejects.toThrow(/0420 no está aplicada/);
+    // La función vuelve a ser la de 0168, que es la única definición anterior.
+    const de0168 = await readFile(
+      join(CARPETA_DE_MIGRACIONES, "0168_tipos_de_habitacion_y_habitaciones.sql"),
+      "utf8",
+    );
+    const cuerpo = /CREATE FUNCTION recurso_verificar_tipo\(\)[^$]*\$\$([\s\S]*?)\$\$;/.exec(
+      de0168,
+    )?.[1];
+    const vigente = await dueno.query<{ prosrc: string }>(
+      "select prosrc from pg_proc where proname = 'recurso_verificar_tipo'",
+    );
+    expect(cuerpo).toBeDefined();
+    expect(vigente.rows[0]?.prosrc.trim()).toBe(cuerpo?.trim());
     const { aplicadas } = await aplicarMigraciones(propia.base.dueno, CARPETA_DE_MIGRACIONES);
     expect(aplicadas).toEqual(["0420_recursos_de_agenda.sql"]);
   });
