@@ -1,7 +1,7 @@
-import { valorDePerilla } from "../capacidades/planes/derechos";
 import type { ContextoOperativo } from "../contexto/contexto";
 import type { EmpresaId } from "../primitivas/identificadores/marca";
 import { corteDeFacturas } from "./corte-de-facturas";
+import { corteDeLaCarga } from "./corte-de-la-carga";
 import type { TxDeApp } from "./conexiones";
 
 /**
@@ -9,7 +9,7 @@ import type { TxDeApp } from "./conexiones";
  * crédito (DEC-CCL-020): el BARRIDO del cron encola una tarea por factura (clave determinista) y el MANEJADOR la carga en una transacción propia con el contexto de la persona que la emitió; nada corre dentro de la autorización fiscal.
  * Nace APAGADO: cada empresa lo enciende con la perilla `cargar_facturas_a_cuenta` y fija desde cuándo con `corte_de_cargo_de_facturas` (AAAAMMDD); las facturas anteriores al corte NO se cargan solas (regularizarlas cambia saldos reales).
  */
-export { corteDeFacturas };
+export { corteDeFacturas, corteDeLaCarga };
 export const TRABAJO_CARGAR_FACTURA_A_CUENTA = "cuenta_corriente.cargar_factura";
 /** Cuántas facturas encola una empresa por pasada: el resto va en la siguiente. */
 export const FACTURAS_POR_EMPRESA_Y_PASADA = 25;
@@ -27,16 +27,6 @@ export type TxDelBarridoDeFacturas = Pick<
 
 /** El resultado del barrido de una empresa: lo encolado y, aparte y sin datos personales, lo que hoy no se puede cargar. */
 export type ResultadoDelBarridoDeFacturas = Readonly<{ encoladas: number; apagada: boolean }>;
-
-/** Desde cuándo la empresa carga las facturas a cuenta; `null`: apagada o sin fecha de corte. La misma regla para el barrido y para lo que ofrece «Emitir». */
-export function corteDeLaCarga(derechos: Parameters<typeof valorDePerilla>[0]): Date | null {
-  const encendida = valorDePerilla(derechos, "cargar_facturas_a_cuenta");
-  const corte = valorDePerilla(derechos, "corte_de_cargo_de_facturas");
-  if (encendida.tipo !== "INTERRUPTOR" || !encendida.encendida || corte.tipo !== "LIMITE") {
-    return null;
-  }
-  return corteDeFacturas(corte.limite);
-}
 
 /** El barrido de UNA empresa (ver arriba). Con la perilla apagada o sin corte no marca ni encola nada. */
 export async function barrerLasFacturasDeUnaEmpresa(

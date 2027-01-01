@@ -10,6 +10,8 @@ import { puedeMarcarNoShow, puedeRegistrarEntrada, salidaAcortada } from "../dom
 import type { Estadia } from "../persistencia/repositorio-de-estadias";
 import { dejarConstancia, ES_UUID, hoyDelPedido, prepararCaso } from "./comun";
 import { jornadaDeHoy } from "./jornada";
+import { bloquearCuentaYEstadia } from "./cuenta-en-tx";
+import { faltaCobrarDirectoEnTx } from "./falta-cobrar-directo-en-tx";
 import type { DependenciasDeReservas } from "./contrato";
 import type { ErrorDeReservas } from "./errores";
 import { estadiaBloqueada, resumenParaLaConstancia } from "./estadias";
@@ -103,27 +105,43 @@ export function armarRegistrarEntrada(dependencias: DependenciasDeReservas) {
   };
 }
 
+/** Con saldo sin cobrar, la salida pide confirmar lo que se vio. `saldo`: `null` para quien no puede ver cuentas. */
+export type SalidaConSaldo = Readonly<{ codigo: "SALIDA_CON_SALDO"; saldo: string | null }>;
+/** Lo que confirma quien no puede ver cuentas: sabe que queda un saldo, no cuánto. */
+export const SALDO_SIN_IMPORTE = "SIN_IMPORTE";
+export type EntradaDeRegistrarSalida = EntradaDeUnaEstadia &
+  /** Lo que la persona vio al confirmar «registrar la salida igual»: el importe, o `SIN_IMPORTE`. Sin saldo no hace falta. */
+  Readonly<{ saldoVisto?: string | undefined }>;
+
 export type SalidaDeRegistrarSalida = SalidaDeUnCambioDeEstado &
   Readonly<{ nochesLiberadas: number }>;
 
 /**
  * Registrar la salida (check-out) de una estadía en casa (guard `estadias.registrar_salida`; la sucursal en el alcance): pasa a FINALIZADA. Si es antes de la salida prevista (salida
  * anticipada) la estadía se acorta hasta hoy, pero siempre queda al menos la primera noche, y las noches que sobran se liberan con su motivo y su precio queda marcado como no dormido (se cobra igual), todo en la misma transacción. Repetición
- * (`YA_ESTABA`): una estadía ya finalizada devuelve `yaEstaba` sin escribir ni auditar; desde otro estado que no sea en casa, `TRANSICION_NO_PERMITIDA`. Concurrencia: la estadía se toma
- * `FOR UPDATE`; dos salidas a la vez se serializan y la segunda ve lo hecho por la primera.
+ * (`YA_ESTABA`): una estadía ya finalizada devuelve `yaEstaba` sin escribir ni auditar; desde otro estado que no sea en casa, `TRANSICION_NO_PERMITIDA`. Concurrencia: la cuenta y la estadía se
+ * toman `FOR UPDATE` (el orden del cobro); dos salidas a la vez se serializan y la segunda ve lo hecho por la primera.
+ * Con saldo sin cobrar avisa y DEJA SEGUIR (no lo traba): sin `saldoVisto` igual a lo que falta en ese momento no escribe nada y devuelve `SALIDA_CON_SALDO`; con él sale y la constancia guarda el
+ * saldo. Un cobro o un consumo simultáneo cambia lo que falta y vuelve a preguntar.
  */
 export function armarRegistrarSalida(dependencias: DependenciasDeReservas) {
   return async function registrarSalida(
     contexto: ContextoOperativo,
-    entrada: EntradaDeUnaEstadia,
-  ): Promise<R<SalidaDeRegistrarSalida>> {
+    entrada: EntradaDeRegistrarSalida,
+  ): Promise<
+    Resultado<SalidaDeRegistrarSalida, ErrorDeReservas | ErrorDePersistencia | SalidaConSaldo>
+  > {
     if (!ES_UUID.test(entrada.estadiaId)) return err("IDENTIFICADOR_INVALIDO");
     const hoy = hoyDelPedido(contexto);
     if (!hoy.ok) return hoy;
     return traducirErrores(
       await dependencias.transacciones.ejecutar(
         { contexto },
-        async (tx): Promise<R<SalidaDeRegistrarSalida>> => {
+        async (
+          tx,
+        ): Promise<
+          Resultado<SalidaDeRegistrarSalida, ErrorDeReservas | ErrorDePersistencia | SalidaConSaldo>
+        > => {
           const previo = await prepararCaso(
             tx,
             contexto,
@@ -131,12 +149,26 @@ export function armarRegistrarSalida(dependencias: DependenciasDeReservas) {
             "estadias.registrar_salida",
           );
           if (!previo.ok) return previo;
-          const actual = await estadiaBloqueada(tx, contexto, entrada.estadiaId);
-          if (!actual.ok) return actual;
-          const e = actual.valor;
+          const tomadas = await bloquearCuentaYEstadia(tx, contexto, entrada.estadiaId);
+          if (!tomadas.ok) return tomadas;
+          const { estadia: e, cuenta } = tomadas.valor;
           if (e.estado === "FINALIZADA")
             return ok({ estadia: e, yaEstaba: true, nochesLiberadas: 0 });
           if (e.estado !== "EN_CASA") return err("TRANSICION_NO_PERMITIDA");
+          const { directo: falta } = await faltaCobrarDirectoEnTx(tx, contexto, e, cuenta);
+          if (falta !== "0.00") {
+            const veCuentas = (
+              await exigirAccion(dependencias.reglas, "folios.ver", () =>
+                tx.autorizacion.delActor(contexto),
+              )
+            ).ok;
+            if (entrada.saldoVisto !== (veCuentas ? falta : SALDO_SIN_IMPORTE)) {
+              return err({
+                codigo: "SALIDA_CON_SALDO" as const,
+                saldo: veCuentas ? falta : null,
+              });
+            }
+          }
           const acortada = salidaAcortada(
             hoy.valor,
             e.entrada as FechaCivil,
@@ -190,7 +222,10 @@ export function armarRegistrarSalida(dependencias: DependenciasDeReservas) {
             entidad: "estadia",
             entidadId: e.id,
             antes: resumenParaLaConstancia(e),
-            despues: resumenParaLaConstancia(cambiada),
+            despues: {
+              ...resumenParaLaConstancia(cambiada),
+              ...(falta === "0.00" ? {} : { saldoPendiente: falta }),
+            },
           });
           return ok({ estadia: cambiada, yaEstaba: false, nochesLiberadas });
         },

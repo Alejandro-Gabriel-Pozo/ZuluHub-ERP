@@ -1,3 +1,4 @@
+import type { CobroSuperaLoDirecto, SalidaConSaldo } from "../modulos/reservas/publico";
 import {
   CODIGOS_PUBLICOS,
   errorDeCodigo,
@@ -59,6 +60,16 @@ export function traducirErrorDeReservas(error: unknown): unknown {
     if (Object.hasOwn(CON_TEXTO_PROPIO, error)) return { codigo: CON_TEXTO_PROPIO[error] };
     if (Object.hasOwn(CODIGOS_PUBLICOS, error)) return error;
     return GENERICO;
+  }
+  const cobro = error as Partial<CobroSuperaLoDirecto> | null;
+  if (cobro?.codigo === "COBRO_SUPERA_LO_DIRECTO") {
+    return { codigo: "RESERVAS_COBRO_FACTURADO_A_CUENTA", parametros: { saldo: cobro.directo } };
+  }
+  const salida = error as Partial<SalidaConSaldo> | null;
+  if (salida?.codigo === "SALIDA_CON_SALDO") {
+    return typeof salida.saldo === "string"
+      ? { codigo: "RESERVAS_SALIDA_SALDO_CAMBIO", parametros: { saldo: salida.saldo } }
+      : { codigo: "RESERVAS_SALIDA_CON_SALDO" };
   }
   return error;
 }

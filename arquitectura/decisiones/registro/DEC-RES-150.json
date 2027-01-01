@@ -1,10 +1,10 @@
 {
   "id": "DEC-RES-150",
   "fecha": "2026-12-30",
-  "quien": "sesión",
+  "quien": "dueño",
   "tipo": "DINERO",
-  "estado": "PENDIENTE_DE_OK",
+  "estado": "CONFIRMADA",
   "decision": "Al cancelar, cada tramo propone retener o dejar a favor lo no devuelto; confirmarlo lo hace recepción y cambiarlo pide permiso y motivo. De fábrica, con menos de 48 h se retiene entera.",
-  "que_cambia": "El dueño, 30/12, vía Padre: «Que quede como crédito para otra reserva, o se gestione esa información si se le puede devolver». Destino por tramo, % sobre lo depositado y redondeo: SUPUESTOS a confirmar.",
+  "que_cambia": "Dueño, 31/12/2026: «OK a tres supuestos de Reservas (DEC-RES-149/150/151)». Confirma la retención de la seña entera y sus supuestos.",
   "donde": "src/modulos/reservas/dominio/cancelacion.ts; migración 0313; DEC-RES-130 y 135; acta A-104 punto 2."
 }

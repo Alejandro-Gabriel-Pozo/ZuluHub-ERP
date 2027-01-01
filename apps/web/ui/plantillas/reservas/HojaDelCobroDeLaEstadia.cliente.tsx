@@ -11,6 +11,7 @@ import { GrupoDeOpciones } from "../../componentes/GrupoDeOpciones";
 import { Selector } from "../../componentes/Selector";
 import { AvisoDeEnvio } from "../../patrones/AvisoDeEnvio";
 import { ErrorDeRespuesta } from "../../patrones/ErrorDeRespuesta";
+import { conImportesDeLaPantalla } from "../../patrones/importes-del-rechazo";
 import { formatearImporte } from "../../patrones/formato-fiscal";
 import { RevisarSiEntro, type ResultadoDeRevisar } from "../../patrones/revisar-si-entro";
 import { useEnvioConClave } from "../../patrones/useEnvioConClave";
@@ -275,7 +276,9 @@ export function HojaDelCobroDeLaEstadia({
       <RevisarSiEntro value={revisar}>
         <AvisoDeEnvio operacion="cobro" envio={envio} />
       </RevisarSiEntro>
-      {envio.estado.tipo === "rechazado" ? <ErrorDeRespuesta error={envio.estado.rechazo} /> : null}
+      {envio.estado.tipo === "rechazado" ? (
+        <ErrorDeRespuesta error={conImportesDeLaPantalla(envio.estado.rechazo)} />
+      ) : null}
       <Boton
         ancho="completo"
         deshabilitado={

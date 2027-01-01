@@ -1,3 +1,5 @@
+import type { FacturaPasadaACuenta } from "../dominio/falta-cobrar-directo";
+import type { ContextoOperativo } from "../../../contexto/contexto";
 import type { RepositorioDeFacturasDeRetencion } from "../persistencia/repositorio-de-facturas-de-retencion";
 import type { RepositorioDeSenasFacturadas } from "../persistencia/repositorio-de-senas";
 import type { RepositorioDeFacturacionDeEstadia } from "../persistencia/repositorio-de-facturacion";
@@ -25,6 +27,14 @@ import type { RepositorioDeHabitaciones } from "../persistencia/repositorio-de-h
 import type { RepositorioDeTiposDeHabitacion } from "../persistencia/repositorio-de-tipos";
 import type { RepositorioDeTiposDeEmpresa } from "../persistencia/repositorio-de-tipos-de-empresa";
 
+/** Las facturas de esos comprobantes que suman deuda en una cuenta corriente. */
+export type LecturaDeFacturasEnCuenta = Readonly<{
+  queSumanDeuda(
+    contexto: ContextoOperativo,
+    comprobanteIds: readonly string[],
+  ): Promise<readonly FacturaPasadaACuenta[]>;
+}>;
+
 /**
  * Lo que recibe el trabajo de una transacción de Reservas (ADR-004, G5): los repositorios de los tipos de habitación, de las habitaciones, de los bloqueos y de las estadías, la lectura de estados (la empresa opera),
  * la auditoría y la autorización. La composición lo arma a partir de la conexión de la transacción; los casos de uso solo ven estas interfaces.
@@ -51,6 +61,8 @@ export type TxDeReservas = LecturaDeEstados &
     pendientesDeFacturar: RepositorioDePendientesDeFacturar;
     facturasT: RepositorioDeFacturaT;
     senasFacturadas: RepositorioDeSenasFacturadas;
+    /** De las facturas de una estadía, las que dejan deuda en una cuenta corriente (lo arma la composición: no se le cobra al huésped). */
+    facturasEnCuenta: LecturaDeFacturasEnCuenta;
     retencionesFacturadas: RepositorioDeFacturasDeRetencion;
     /** La lista de precios (módulo `tarifas`), para que el precio por tarifa lo calcule el servidor en la misma transacción (`cotizarEnTx`). */
     tarifas: TxDeTarifas["tarifas"];

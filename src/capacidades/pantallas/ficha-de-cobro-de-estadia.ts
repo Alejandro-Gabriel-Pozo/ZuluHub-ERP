@@ -66,6 +66,15 @@ export const FICHA_DE_COBRO_DE_ESTADIA = {
     "reservas.reserva.vincular_cliente": de(YA_APROBADO),
     "reservas.error.ficha_con_ese_documento": de(TEXTO_A_CONFIRMAR),
     "reservas.error.clientes_distintos": de(TEXTO_A_CONFIRMAR),
+    "reservas.error.cobro_facturado_a_cuenta": {
+      usos: ["rechazo: parte de la estadía ya está facturada a cuenta de una empresa"],
+      fuente: {
+        decidio:
+          "el dueño: avisa y deja seguir «salvo que se duplique plata»; el texto es SUPUESTO (DEC-RES-173)",
+        donde:
+          "Pedernal-docs 11-especificaciones/decisiones-del-dueno-2026-11.md y arquitectura/decisiones/registro/DEC-RES-173.json del repositorio de código",
+      },
+    },
     "ventas.venta.ver_cuenta": de(YA_APROBADO),
     "reservas.cobro.fichas_parecidas": de(DE_LAS_PARECIDAS),
     "reservas.cobro.ficha_nueva": de(DE_LAS_PARECIDAS),

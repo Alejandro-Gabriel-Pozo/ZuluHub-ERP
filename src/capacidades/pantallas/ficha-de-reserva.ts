@@ -5,6 +5,7 @@ import {
   VER_CUENTA,
 } from "./fuentes-de-la-ficha-de-reserva";
 import { BOTON_DE_DESHACER, TEXTOS_DE_LA_FICHA_DE_DESHACER } from "./partes-de-deshacer";
+import { TEXTOS_DE_LA_FICHA_DEL_SALDO_AL_SALIR } from "./partes-de-saldo-al-salir";
 import type { FichaDePantalla } from "./tipos-de-ficha-de-reservas";
 
 /**
@@ -376,6 +377,7 @@ export const FICHA_DE_RESERVA = {
     ),
     "catalogo.accion.cancelar": de(USO_DEL_MODELO, "título de la ventana de cancelar"),
     ...TEXTOS_DE_LA_FICHA_DE_DESHACER,
+    ...TEXTOS_DE_LA_FICHA_DEL_SALDO_AL_SALIR,
     "reservas.reserva.cancelar_habitacion": {
       usos: [USO_DEL_MODELO, "botón de la habitación confirmada", "botón que confirma la ventana"],
       fuente: {
