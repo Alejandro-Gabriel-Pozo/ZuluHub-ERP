@@ -241,6 +241,11 @@ export function destinoDeVolver(
   consulta: (nombre: string) => string | null,
 ): string | null {
   const patron = patronDe(ruta, PATRONES_CLASIFICADOS);
+  // A la reserva se llega también desde su factura: con ese dato, se vuelve a la factura.
+  const factura = patron === "/reservas/reserva" ? consulta("factura") : null;
+  if (factura !== null && DATO_PERMITIDO.test(factura)) {
+    return `/facturacion/comprobantes/${factura}`;
+  }
   const padre = patron === null ? undefined : VUELVE_A[patron];
   if (patron === null || padre === undefined || ESPERAN_EL_AVISO.includes(patron)) return null;
   const propias = partes(patron);
