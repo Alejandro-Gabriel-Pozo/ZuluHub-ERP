@@ -13,4 +13,9 @@ export type LineaDelFolio =
   | Readonly<{ tipo: "RESTO_A_CUENTA" }>
   | Readonly<{ tipo: "SIN_PRECIO"; noches: number }>;
 
-export type FolioDeLaEstadia = Readonly<{ cerrado: boolean; lineas: readonly LineaDelFolio[] }>;
+export type FolioDeLaEstadia = Readonly<{
+  cerrado: boolean;
+  lineas: readonly LineaDelFolio[];
+  /** Solo en una cancelada o no presentada, cerrada, que no tuvo cargos, cobros ni factura: no hay nada que dar por saldado. */
+  nuncaTuvoPlata?: true;
+}>;

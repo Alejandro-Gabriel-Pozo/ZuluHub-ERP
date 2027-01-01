@@ -33,6 +33,23 @@ export type DependenciasDelFolio = Readonly<{
   faltaCobrarDirecto?: FaltaCobrarDirecto;
 }>;
 
+async function nuncaHuboPlata(
+  tx: TxDeApp,
+  contexto: ContextoOperativo,
+  estadiaId: string,
+): Promise<boolean> {
+  const { empresaId } = contexto;
+  const estadia = await tx.estadias.porId(empresaId, estadiaId);
+  if (estadia?.estado !== "CANCELADA" && estadia?.estado !== "NO_SHOW") return false;
+  const cuenta = await tx.cuentasDeEstadia.principalDe(empresaId, estadiaId);
+  if (cuenta !== null && (await tx.cuentasDeEstadia.cargos(empresaId, cuenta.id)).length > 0) {
+    return false;
+  }
+  // Un cobro anulado o devuelto también cuenta: por esa habitación pasó plata.
+  if ((await tx.cobrosDeEstadia.deLaEstadia(empresaId, estadiaId)).length > 0) return false;
+  return (await tx.facturacionDeEstadia.comprobantesVigentes(empresaId, estadiaId)).length === 0;
+}
+
 async function lineaDe(
   tx: TxDeApp,
   contexto: ContextoOperativo,
@@ -97,7 +114,13 @@ export function crearVerElFolio(d: DependenciasDelFolio) {
           for (const motivo of motivosVisibles(estado.motivos, veCuenta)) {
             lineas.push(await lineaDe(tx, contexto, motivo, veComprobantes));
           }
-          return ok({ cerrado: estado.cerrado, lineas });
+          const sinPlata =
+            estado.cerrado && (await nuncaHuboPlata(tx, contexto, entrada.estadiaId));
+          return ok({
+            cerrado: estado.cerrado,
+            lineas,
+            ...(sinPlata ? { nuncaTuvoPlata: true as const } : {}),
+          });
         },
       );
   };

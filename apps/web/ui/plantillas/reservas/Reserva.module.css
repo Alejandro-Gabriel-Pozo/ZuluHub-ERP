@@ -316,6 +316,8 @@ a.detalle {
   padding-top: var(--espacio-3);
   border-top: 1px solid var(--color-borde);
   font-size: var(--tipo-tamano-grande);
+  /* Un nombre de empresa largo se parte; el importe no (`.importe` no se parte). */
+  overflow-wrap: anywhere;
 }
 
 /* Cuando el renglón del saldo mide menos que un importe de millones (letra muy grande en un celular angosto), el importe pasa a la letra base en vez de partirse entre sus cifras o correr la pantalla. */

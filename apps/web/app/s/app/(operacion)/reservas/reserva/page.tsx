@@ -4,6 +4,7 @@ import {
   cargarLaFichaDelTitular,
   cargarLaReserva,
   cargarLosClientesDeLaReserva,
+  cargarLosFolios,
 } from "../../../../../../servidor/reserva-de-reservas";
 import {
   cargarLoACuentaAlSalir,
@@ -135,6 +136,15 @@ export default async function PaginaDeLaReserva({
     const saldosAlSalir = await cargarLosSaldosAlSalir(contexto, enLaCasa);
     // Lo que debe quien recibió una factura a cuenta: solo se dice, no cambia lo que se confirma.
     const aCuentaAlSalir = await cargarLoACuentaAlSalir(contexto, enLaCasa);
+    // Por qué sigue abierta la cuenta de las habitaciones que ya no están.
+    const folios = ofertas.verCuenta
+      ? await cargarLosFolios(
+          contexto,
+          respuesta.dato.habitaciones
+            .filter((h) => ["FINALIZADA", "CANCELADA", "NO_SHOW"].includes(h.estado))
+            .map((h) => h.id),
+        )
+      : {};
     const haySaldoAlSalir = Object.keys(saldosAlSalir).length > 0;
     // Solo si alguna habitación tiene algo por cobrar: la oferta nombra el primer permiso que falte (DEC-PAN-138).
     let cobro = null;
@@ -151,6 +161,7 @@ export default async function PaginaDeLaReserva({
       cobro,
       saldosAlSalir,
       aCuentaAlSalir,
+      folios,
       cobroEnElPlan: enElPlan,
       productos: productos?.ok === true ? productos.dato.habitaciones : null,
       clientes,
