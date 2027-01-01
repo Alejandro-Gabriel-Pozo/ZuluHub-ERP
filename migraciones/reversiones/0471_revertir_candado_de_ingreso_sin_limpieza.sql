@@ -1,4 +1,5 @@
 -- Reversión de 0471. FRENA si alguna empresa tiene la limpieza encendida (se quedaría sin el candado). Se puede repetir.
+-- Orden inverso: primero 0471 y después 0470.
 DO $$
 BEGIN
   IF to_regprocedure('public.estadia_exigir_habitacion_lista()') IS NOT NULL THEN

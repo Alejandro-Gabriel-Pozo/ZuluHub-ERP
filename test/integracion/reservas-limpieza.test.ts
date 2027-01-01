@@ -410,6 +410,29 @@ describe.skipIf(base === null)("reservas: limpieza de habitaciones", () => {
     expect(valor(await entrar()).estadia.estado).toBe("EN_CASA");
   });
 
+  it("el candado cierra ante una duda: sin hora de entrada responde como sucia, y una estadía sin habitación no puede existir", async () => {
+    const { m } = await encendida();
+    const hab = await habitacion(m);
+    const { estadia } = await estadiaDeHoy(m, hab);
+    valor(await marcar(m.ctx(), hab, "SUCIA", 1));
+    await expect(
+      dueno.query(
+        "update estadia set estado = 'EN_CASA', entrada_registrada_en = null where id = $1",
+        [estadia],
+      ),
+    ).rejects.toMatchObject({ constraint: "estadia_habitacion_lista" });
+    // `recurso_id` es obligatoria: no hay forma de llegar a la entrada sin habitación, ni de quitársela al entrar.
+    const columna = await dueno.query<{ is_nullable: string }>(
+      "select is_nullable from information_schema.columns where table_name = 'estadia' and column_name = 'recurso_id'",
+    );
+    expect(columna.rows[0]?.is_nullable).toBe("NO");
+    await expect(
+      dueno.query("update estadia set estado = 'EN_CASA', recurso_id = null where id = $1", [
+        estadia,
+      ]),
+    ).rejects.toMatchObject({ constraint: "estadia_transicion_pura" });
+  });
+
   it("las reversiones frenan con historia y, sin ella, dejan la base como antes y se pueden repetir", async () => {
     const leer = (nombre: string) =>
       readFile(new URL(`../../migraciones/${nombre}`, import.meta.url), "utf8");

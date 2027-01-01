@@ -1,4 +1,5 @@
 -- Reversión de 0470. FRENA si hay historia de limpieza o si alguna empresa ya tocó la función: es su registro. Se puede repetir.
+-- Orden inverso: primero 0471 y después 0470.
 -- Todo en UN bloque: las tablas se bloquean ANTES de mirar.
 DO $$
 BEGIN

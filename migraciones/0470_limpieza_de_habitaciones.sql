@@ -7,6 +7,7 @@
 --  * Un bloqueo que termina (levantado o vencido) DESPUÉS del último evento deja la habitación SUCIA: se deriva al leer (`estado_de_preparacion`), sin procesos ni escrituras.
 --  * Solo las habitaciones (`recurso.modelo = 'NOCHE'`).
 --  * Ninguna función SECURITY DEFINER; `search_path` fijo. RLS activa y FORZADA; nadie recibe UPDATE, DELETE ni TRUNCATE.
+--  * Se revierte en orden inverso: 0471 ANTES que 0470.
 --  * Reversión: `migraciones/reversiones/0470_revertir_limpieza_de_habitaciones.sql`. FRENA (55000) si hay algún evento o alguna empresa ya tocó la función.
 
 DO $$
