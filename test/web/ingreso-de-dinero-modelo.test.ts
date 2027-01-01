@@ -8,8 +8,10 @@ import {
   armarElPedidoDeIngreso,
   mediosDelIngresoListado,
   nombreDelMedioDelIngreso,
+  pideDevolver,
   puedeDevolverElIngreso,
   puedeRegistrarElIngreso,
+  seGestionaAfuera,
   tieneDevoluciones,
   tieneEfectivo,
 } from "../../apps/web/ui/plantillas/caja/modelo-de-ingreso-de-dinero";
@@ -172,5 +174,38 @@ describe("modelo de devolver un ingreso", () => {
       medios: tipos.map((medioTipo) => ({ medioTipo, medioNombre: null, cuentaNombre: null })),
     };
     expect(tieneEfectivo(ingreso)).toBe(esperado);
+  });
+
+  const listado = (medioTipo: string, cambios: Record<string, unknown> = {}) => ({
+    id: "i",
+    importe: { monto: "500.00" },
+    concepto: null,
+    quienPago: null,
+    anulado: false,
+    devuelto: { monto: "0.00" },
+    medios: [{ medioTipo, medioNombre: null, cuentaNombre: null }],
+    ...cambios,
+  });
+
+  it.each([
+    ["efectivo sin dato de quién lo cargó", "EFECTIVO", {}, true],
+    ["efectivo que no cargó hoy quien mira", "EFECTIVO", { propioDeHoy: false }, true],
+    ["efectivo propio y de hoy", "EFECTIVO", { propioDeHoy: true }, false],
+    ["transferencia ajena", "TRANSFERENCIA", { propioDeHoy: false }, false],
+    ["transferencia propia", "TRANSFERENCIA", { propioDeHoy: true }, false],
+  ])("anular pide el permiso de devolver: %s", (_caso, tipo, cambios, esperado) => {
+    expect(pideDevolver(listado(tipo, cambios))).toBe(esperado);
+  });
+
+  it.each([
+    ["nada dicho", {}, false],
+    ["ni reserva ni cuenta corriente", { deReserva: false, deCuentaCorriente: false }, false],
+    ["de una reserva", { deReserva: true }, true],
+    ["de cuenta corriente", { deCuentaCorriente: true }, true],
+    ["de las dos", { deReserva: true, deCuentaCorriente: true }, true],
+    ["de reserva y no de cuenta", { deReserva: true, deCuentaCorriente: false }, true],
+    ["de cuenta y no de reserva", { deReserva: false, deCuentaCorriente: true }, true],
+  ])("lo gestiona otra pantalla: %s", (_caso, cambios, esperado) => {
+    expect(seGestionaAfuera(listado("EFECTIVO", cambios))).toBe(esperado);
   });
 });

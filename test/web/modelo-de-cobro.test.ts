@@ -23,6 +23,9 @@ import {
 import {
   avisoDeConsumoSinCobertura,
   avisoDeExistenciaNegativa,
+  avisoDeLoQueQuedaAFavor,
+  avisoDeStockAOcultos,
+  avisoDeStockNoDescontado,
   rotuloDelTicket,
   rotuloDeUnDato,
   textosDeCobrar,
@@ -820,5 +823,118 @@ describe("modelo de vender a cuenta (CC-5 B1b)", () => {
       total: importe("1000.00"),
       cobros: [],
     });
+  });
+});
+
+describe("los avisos de stock nombran hasta cinco productos y cuentan el resto", () => {
+  const CINCO = ["Uno", "Dos", "Tres", "Cuatro", "Cinco"];
+  const noDescontado = (lista: string) =>
+    `Se cobró, pero no se descontó stock de: ${lista}. Revisá el depósito «De venta» y la receta, o avisale a quien administra el stock.`;
+  const aOcultos = (lista: string) =>
+    `El stock volvió a productos ocultos: ${lista}. Podés volver a mostrarlos desde su ficha, o avisale a quien administra el catálogo.`;
+
+  it.each([
+    [["Uno"], "Uno"],
+    [CINCO, "Uno, Dos, Tres, Cuatro, Cinco"],
+    [[...CINCO, "Seis"], "Uno, Dos, Tres, Cuatro, Cinco y 1 más"],
+    [[...CINCO, "Seis", "Siete"], "Uno, Dos, Tres, Cuatro, Cinco y 2 más"],
+  ])("%j", (productos, lista) => {
+    expect(avisoDeStockNoDescontado(productos)).toBe(noDescontado(lista));
+    expect(avisoDeStockAOcultos(productos)).toBe(aOcultos(lista));
+  });
+});
+
+describe("anular una venta a cuenta con pagos: cuánto queda a favor", () => {
+  it("si queda todo lo pagado, dice ese importe", () => {
+    expect(avisoDeLoQueQuedaAFavor("$ 900,00")).toBe(
+      "El cliente ya pagó $ 900,00 de esta venta. Al anularla, ese importe queda a su favor en la cuenta.",
+    );
+  });
+
+  it("si queda menos, dice lo pagado y lo que queda, cada uno en su lugar", () => {
+    expect(avisoDeLoQueQuedaAFavor("$ 400,00", "$ 900,00")).toBe(
+      "El cliente ya pagó $ 900,00 de esta venta. Al anularla, le quedan $ 400,00 a favor: el resto ya lo usó en otra venta.",
+    );
+  });
+});
+
+describe("una cuenta en cero y una cuenta que ya existe", () => {
+  const ids = { cuentaId: "cuenta-1", ejemplarId: "ejemplar-1", lineas: new Map([["l1", "li-1"]]) };
+  const cuenta: readonly LineaDeLaVenta[] = [
+    {
+      clave: "l1",
+      productoId: "p1",
+      varianteId: null,
+      opcionIds: [],
+      cantidad: 10_000,
+      revision: 0,
+    },
+  ];
+  const CERO = { moneda: "ARS", monto: "0.00" };
+  const NADA = { falta: "0.00", sobra: "0.00", vuelto: "0.00", netoEnEfectivo: "0.00" };
+  const armar = (total: typeof CERO, sinLineas?: boolean) =>
+    pedidoDeCobro({
+      ids,
+      cajaId: "caja-1",
+      cuenta: sinLineas === true ? [] : cuenta,
+      total,
+      pagos: [],
+      medios: [],
+      vuelto: NADA,
+      sinLineas,
+    });
+
+  it("sin nada que cobrar y sin medios, está listo y no hay vuelto, falta ni sobra", () => {
+    expect(estadoDelCobro(CERO, [], [])).toStrictEqual({ filas: [], vuelto: NADA, listo: true });
+  });
+
+  it("con algo que cobrar y sin medios, no está listo", () => {
+    expect(estadoDelCobro({ moneda: "ARS", monto: "1.00" }, [], []).listo).toBe(false);
+  });
+
+  it("la cuenta que ya existe y está en cero se cierra sin líneas ni cobros", () => {
+    expect(armar(CERO, true)).toStrictEqual({
+      cuentaId: "cuenta-1",
+      ejemplarId: "ejemplar-1",
+      totalEsperado: CERO,
+      cajaId: "caja-1",
+      cobros: [],
+    });
+  });
+
+  it("sin cobros no hay pedido si hay algo que cobrar, ni si la cuenta todavía no existe", () => {
+    expect(armar({ moneda: "ARS", monto: "10.00" }, true)).toBeNull();
+    expect(armar(CERO)).toBeNull();
+    expect(armar(CERO, false)).toBeNull();
+  });
+
+  it("cobrando una cuenta que ya existe no viajan las líneas; en una venta nueva, sí", () => {
+    const pagos = [pago(EFECTIVO, "10.00")];
+    const total = { moneda: "ARS", monto: "10.00" };
+    const con = (sinLineas: boolean) =>
+      pedidoDeCobro({
+        ids,
+        cajaId: "caja-1",
+        cuenta,
+        total,
+        pagos,
+        medios: MEDIOS,
+        vuelto: { ...NADA, netoEnEfectivo: "10.00" },
+        sinLineas,
+      });
+    expect(con(true)).not.toHaveProperty("lineas");
+    expect(con(false)).toHaveProperty("lineas", [
+      { lineaId: "li-1", productoId: "p1", opcionIds: [], cantidad: "1" },
+    ]);
+  });
+
+  it("vender a cuenta manda el exceso confirmado tal cual (moneda y monto) y solo si lo hubo", () => {
+    const base = { ids, clienteId: "c-1", cuenta, total: { moneda: "ARS", monto: "10.00" } };
+    const exceso = { moneda: "ARS", monto: "3.00" };
+    expect(pedidoDeVenderACuenta({ ...base, excesoConfirmado: exceso })).toHaveProperty(
+      "excesoConfirmado",
+      exceso,
+    );
+    expect(pedidoDeVenderACuenta(base)).not.toHaveProperty("excesoConfirmado");
   });
 });
