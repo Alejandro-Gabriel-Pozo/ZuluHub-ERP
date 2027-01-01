@@ -372,19 +372,23 @@ describe.skipIf(base === null)("reserva de la web", () => {
     });
     const horario = async (ctx: ContextoOperativo) =>
       dato(await ver(r.reservaId, ctx)).habitaciones[0]?.horario;
-    expect(await horario(a_las(dia(1), "09:00"))).toEqual({
+    expect(await horario(a_las(dia(1), "13:59"))).toEqual({
       tipo: "ENTRADA_ANTICIPADA",
       hora: "14:00",
+      dia: null,
     });
+    expect(await horario(a_las(dia(1), "14:00"))).toBeNull();
     expect(await horario(a_las(dia(1), "15:00"))).toBeNull();
     // Hoy todavía no es su fecha: el rechazo dice por dónde se cambia.
     expect(codigo(await entrada(estadiaId))).toBe("RESERVAS_ENTRADA_ANTES_DE_FECHA");
     dato(await entrada(estadiaId, a_las(dia(1), "09:00")));
-    expect((await horario(a_las(dia(2), "09:00")))?.tipo).toBe("ENTRADA_ANTICIPADA");
+    expect(await horario(a_las(dia(2), "09:00"))).toBeNull();
     expect(await horario(a_las(dia(32), "10:30"))).toEqual({
       tipo: "SALIDA_TARDE",
       hora: "10:00",
+      dia: null,
     });
+    expect((await horario(a_las(dia(33), "08:00")))?.dia).toBe(dia(32));
     dato(await salida(estadiaId, a_las(dia(32), "10:30")));
     expect(await horario(a_las(dia(32), "10:31"))).toBeNull();
   });

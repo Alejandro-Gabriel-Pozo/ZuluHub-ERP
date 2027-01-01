@@ -119,7 +119,6 @@ export function PantallaDeLaReserva({
                 />
               )}
               {t.folio == null ? null : <LineasDelFolio lineas={t.folio} />}
-              {t.horario == null ? null : <p>{t.horario}</p>}
               {t.avisoDeSalida == null ? null : <p>{t.avisoDeSalida}</p>}
               {t.botones.length === 0 ? null : (
                 <AccionesDeLaHabitacion

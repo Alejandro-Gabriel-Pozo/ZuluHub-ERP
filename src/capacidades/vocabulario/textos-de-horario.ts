@@ -10,6 +10,10 @@ export const TEXTOS_DE_HORARIO = {
     "Entrada anticipada: la habitación se entrega a las {hora}.",
   ),
   "reservas.horario.salida_tarde": conHora("Salida tarde: la salida era a las {hora}."),
+  "reservas.horario.salida_tarde_de_otro_dia": {
+    ...conHora("Salida tarde: la salida era el {fecha} a las {hora}."),
+    marcadores: ["fecha", "hora"],
+  },
   "reservas.error.entrada_antes_de_fecha": {
     porDefecto: "Todavía no es el día de entrada: primero cambiá la fecha con «Reprogramar».",
     largoMaximo: 120,

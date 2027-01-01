@@ -2478,6 +2478,14 @@
     },
     "marcadores": ["hora"]
   },
+  "reservas.horario.salida_tarde_de_otro_dia": {
+    "porDefecto": "Salida tarde: la salida era el {fecha} a las {hora}.",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-200"
+    },
+    "marcadores": ["fecha", "hora"]
+  },
   "reservas.error.entrada_antes_de_fecha": {
     "porDefecto": "Todavía no es el día de entrada: primero cambiá la fecha con «Reprogramar».",
     "largoMaximo": 120,

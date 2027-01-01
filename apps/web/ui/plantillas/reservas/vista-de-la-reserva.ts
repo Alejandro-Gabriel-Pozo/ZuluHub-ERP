@@ -200,8 +200,6 @@ export type TarjetaDeLaReserva = Readonly<{
   /** «Habitación 101». */
   titulo: string;
   estado: EstadoDeLaTarjeta;
-  /** Solo en quien entró antes de hora: «Entrada anticipada: …». */
-  horario?: string | null | undefined;
   /** «Confirmada», «En la casa», «Finalizada», «Cancelada» o «No se presentó». */
   textoDelEstado: string;
   /** «Estándar Doble · Doble matrimonial»; `null` si no se pudo leer ni el tipo, ni el armado, ni la cama. */

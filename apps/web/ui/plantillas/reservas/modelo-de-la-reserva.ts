@@ -109,6 +109,8 @@ export type DatosDeLaReserva = Readonly<{
 export type ExtrasDeLaReserva = Readonly<{
   productos: DatosDeCargarReserva["habitaciones"] | null;
   clientes: readonly Readonly<{ id: string; nombre: string; activo: boolean }>[] | null;
+  /** A quién pedir «Reprogramar», para quien no puede; `null` si puede. */
+  motivoDeReprogramar?: string | null;
   /** Si puede registrar cobros; ausente: no se ofrece. */
   cobro?: OfertaDeCobro | null;
   /** El saldo sin cobrar de las habitaciones en la casa (por id de estadía); ausente: no se avisa. */
@@ -252,7 +254,14 @@ function tarjetaDe(
     extras.aCuentaAlSalir?.[e.id],
     d,
   );
-  const horario = conElHorario(botones, e.estado, e.horario, d);
+  // Antes de su fecha la entrada se rechaza: quien no puede cambiarla lee a quién pedírselo.
+  const antesDeFecha = e.estado === "CONFIRMADA" && e.entrada > datos.hoy;
+  const conHorario = conElHorario(
+    botones,
+    e.horario,
+    antesDeFecha ? (extras.motivoDeReprogramar ?? null) : null,
+    d,
+  );
   const folio = extras.folios?.[e.id];
   const cuentaDelFolio = folio === undefined ? [] : lineasDeLaFicha(folio, d);
   return {
@@ -273,9 +282,8 @@ function tarjetaDe(
       e.estado === "CANCELADA" && e.motivoDeCancelacion !== null
         ? `${texto(d, "stock.accion.motivo")}: ${e.motivoDeCancelacion}`
         : null,
-    botones: horario.botones,
+    botones: conHorario,
     avisoDeSalida: avisoAlRegistrarLaSalida(e, botones, d),
-    horario: horario.linea,
     titular:
       e.titular === datos.huesped.titular
         ? null

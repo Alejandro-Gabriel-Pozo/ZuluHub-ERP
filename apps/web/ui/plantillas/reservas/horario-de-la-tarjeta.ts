@@ -2,37 +2,44 @@ import {
   texto,
   type DiccionarioResuelto,
 } from "../../../../../src/capacidades/vocabulario/vocabulario";
+import { fechaParaMostrar } from "../../../../../src/primitivas/tiempo/fecha-para-mostrar";
+import { civil } from "./fechas-del-calendario";
 import type { BotonDeLaHabitacion } from "./vista-de-la-reserva";
 
 /** Lo que manda el servidor (`avisoDeHorario`). */
 export type HorarioDeLaEstadia = Readonly<{
   tipo: "ENTRADA_ANTICIPADA" | "SALIDA_TARDE";
   hora: string;
+  dia: string | null;
 }>;
 
 /**
- * Dónde se lee el aviso de horario, una sola vez: el de quien todavía no entró, en la ventana de «Registrar entrada»; la salida tarde, en la de «Registrar salida»; y el de quien ya entró antes de hora,
- * en la tarjeta. Avisa: no cambia ningún botón.
+ * El único lugar donde se arma el aviso de horario: la entrada anticipada va en la ventana de «Registrar entrada» y la salida tarde en la de «Registrar salida». Quien llega antes de su fecha y no puede
+ * reprogramar lee además a quién pedírselo (`motivoDeReprogramar`, DEC-PAN-138). Avisa: no cambia ningún botón.
  */
 export function conElHorario(
   botones: readonly BotonDeLaHabitacion[],
-  estado: string,
   horario: HorarioDeLaEstadia | null | undefined,
+  motivoDeReprogramar: string | null,
   d: DiccionarioResuelto,
-): Readonly<{ botones: BotonDeLaHabitacion[]; linea: string | null }> {
-  if (horario == null) return { botones: [...botones], linea: null };
-  const anticipada = horario.tipo === "ENTRADA_ANTICIPADA";
-  const aviso = texto(
-    d,
-    anticipada ? "reservas.horario.entrada_anticipada" : "reservas.horario.salida_tarde",
-    { hora: horario.hora },
-  );
-  if (anticipada && estado !== "CONFIRMADA") return { botones: [...botones], linea: aviso };
-  const accion = anticipada ? "entrada" : "salida";
-  return {
-    botones: botones.map((b) =>
-      b.accion === accion ? { ...b, avisos: [...(b.avisos ?? []), aviso] } : b,
-    ),
-    linea: null,
-  };
+): BotonDeLaHabitacion[] {
+  const avisos: Partial<Record<BotonDeLaHabitacion["accion"], string>> = {};
+  if (motivoDeReprogramar !== null) avisos.entrada = motivoDeReprogramar;
+  if (horario?.tipo === "ENTRADA_ANTICIPADA") {
+    avisos.entrada = texto(d, "reservas.horario.entrada_anticipada", { hora: horario.hora });
+  }
+  if (horario?.tipo === "SALIDA_TARDE") {
+    const { hora, dia } = horario;
+    avisos.salida =
+      dia === null
+        ? texto(d, "reservas.horario.salida_tarde", { hora })
+        : texto(d, "reservas.horario.salida_tarde_de_otro_dia", {
+            hora,
+            fecha: fechaParaMostrar(civil(dia)),
+          });
+  }
+  return botones.map((b) => {
+    const aviso = avisos[b.accion];
+    return aviso === undefined ? b : { ...b, avisos: [...(b.avisos ?? []), aviso] };
+  });
 }
