@@ -168,6 +168,90 @@ describe.skipIf(base === null)("migración 0441: cuotas de un abono (SQL directo
     });
   });
 
+  const ajustarA = (s: SesionDePrueba, deCuota: string, importe: string) =>
+    s.intentar(
+      "update cuota_de_abono set importe = $2, motivo_de_ajuste = 'Descuento', version = 2 where id = $1",
+      [deCuota, importe],
+    );
+  /** Dos pedidos a la vez: el segundo tiene que esperar al primero; devuelve lo que le pasa después. */
+  const enOrden = async (
+    primero: (s: SesionDePrueba) => Promise<Intento>,
+    segundo: (s: SesionDePrueba) => Promise<Intento>,
+  ): Promise<string | null> => {
+    let fin: string | null = null;
+    await conAppDe(propia.base, m, async (s1) => {
+      await conAppDe(propia.base, m, async (s2) => {
+        acepta(await primero(s1));
+        const pedido = segundo(s2);
+        expect(await esperarBloqueo(dueno, s2.pid)).toBe(true);
+        expect((await s1.confirmar()).ok).toBe(true);
+        fin = motivo(await pedido);
+        if (fin === null) expect((await s2.confirmar()).ok).toBe(true);
+      });
+    });
+    return fin;
+  };
+
+  it("ajuste y cobro a la vez, en los dos órdenes: el que llega segundo ve al primero", async () => {
+    const q = await cuota(await abono(), "2027-01-01");
+    const t = await ticket();
+    expect(
+      await enOrden(
+        (s) => ajustarA(s, q, "90.00"),
+        (s) => cobrar(s, q, t),
+      ),
+    ).toBe("cobro_de_cuota_ticket");
+    const otra = await cuota(await abono(), "2027-01-01");
+    const suTicket = await ticket();
+    expect(
+      await enOrden(
+        (s) => cobrar(s, otra, suTicket),
+        (s) => ajustarA(s, otra, "90.00"),
+      ),
+    ).toBe("cuota_ya_cobrada");
+  });
+
+  it("generar y dar de baja a la vez, en los dos órdenes, sin abrazo mortal", async () => {
+    const a = await abono();
+    const q = randomUUID();
+    // Primero generar: la baja espera y entra; la cuota queda generada pero ya no se puede cobrar.
+    expect(
+      await enOrden(
+        (s) => generar(s, q, a, "2027-03-01"),
+        (s) => baja(s, a, "2027-01-01"),
+      ),
+    ).toBeNull();
+    const t = await ticket();
+    await conAppDe(propia.base, m, async (s) => {
+      expect(motivo(await cobrar(s, q, t))).toBe("cuota_fuera_del_abono");
+    });
+    const b = await abono();
+    expect(
+      await enOrden(
+        (s) => baja(s, b, "2027-01-01"),
+        (s) => generar(s, randomUUID(), b, "2027-03-01"),
+      ),
+    ).toBe("cuota_fuera_del_abono");
+  });
+
+  it("solo la aplicación puede cambiar el estado de un ticket, y ella lee los cobros", async () => {
+    // El control al anular corre con los permisos de quien anula: un rol nuevo con UPDATE y sin lectura de cobros fallaría al confirmar (o, con RLS, no vería nada).
+    const { rows } = await dueno.query<{ rol: string; lee: boolean }>(
+      `select r.rolname as rol, has_table_privilege(r.oid, 'public.cobro_de_cuota', 'SELECT') as lee
+         from pg_roles r
+        where not r.rolsuper and r.rolname !~ '^pg_'
+          and r.oid <> (select relowner from pg_class where oid = 'public.ticket'::regclass)
+          and has_column_privilege(r.oid, 'public.ticket', 'estado', 'UPDATE')
+          and (r.rolname like 'pedernal%' or r.rolcanlogin = false)
+        order by 1`,
+    );
+    expect(rows).toEqual([{ rol: "pedernal_app", lee: true }]);
+    const funciones = await dueno.query(
+      "select proname from pg_proc where prosecdef and prosrc ~* 'update\\s+(public\\.)?ticket\\y'",
+    );
+    expect(funciones.rows).toEqual([]);
+  });
+
   it("el cobro y el ticket se anulan juntos o ninguno; anulado, la cuota se vuelve a cobrar", async () => {
     const q = await cuota(await abono(), "2027-01-01");
     const t = await ticket();
