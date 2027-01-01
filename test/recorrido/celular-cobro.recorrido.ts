@@ -1,3 +1,4 @@
+import { desbordeHorizontal } from "./apoyo/ancho";
 import { chromium, type Browser, type BrowserContext, type Page } from "playwright";
 import { afterAll, beforeAll, describe, expect, inject, it } from "vitest";
 import { precioDeBase, productoDeBase } from "../integracion/catalogo-apoyo";
@@ -113,8 +114,6 @@ describe.skipIf(base === null)("recorrido en celular: la pantalla de cobro", () 
     expect((campo?.x ?? 0) + (campo?.width ?? 0)).toBeLessThanOrEqual(
       (marco?.x ?? 0) + (marco?.width ?? 0),
     );
-    expect(
-      await pagina.evaluate<boolean>("document.documentElement.scrollWidth <= window.innerWidth"),
-    ).toBe(true);
+    expect(await desbordeHorizontal(pagina)).toBeLessThanOrEqual(0);
   });
 });

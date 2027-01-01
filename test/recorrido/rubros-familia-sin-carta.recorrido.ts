@@ -1,3 +1,4 @@
+import { desbordeHorizontal } from "./apoyo/ancho";
 import { chromium, type Browser, type BrowserContext, type Page } from "playwright";
 import { afterAll, beforeAll, describe, expect, inject, it } from "vitest";
 import { HOST_DEL_RECORRIDO, armarMundoDelRecorrido, type MundoDelRecorrido } from "./apoyo/mundo";
@@ -85,9 +86,7 @@ describe.skipIf(base === null)("recorrido: menú y familia sin carta (móvil)", 
     ] as const) {
       await pagina.setViewportSize({ width: ancho, height: 800 });
       await pagina.evaluate(`document.documentElement.style.fontSize = "${letra}"`);
-      expect(
-        await pagina.evaluate<boolean>("document.documentElement.scrollWidth <= window.innerWidth"),
-      ).toBe(true);
+      expect(await desbordeHorizontal(pagina)).toBeLessThanOrEqual(0);
       expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
     }
     expect(vigilante.tomar()).toEqual([]);
