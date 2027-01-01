@@ -21,4 +21,10 @@ export const TEXTOS_DE_LA_FICHA_DEL_SALDO_AL_SALIR = {
     "rechazo: el saldo cambió entre el aviso y la confirmación",
   ),
   "reservas.error.salida_con_saldo": del("el mismo rechazo, para quien no puede ver cuentas"),
+  "reservas.folio.pendiente_a_cuenta": del(
+    "lo facturado a cuenta sin cobrar, al registrar la salida",
+  ),
+  "reservas.folio.resto_a_cuenta": del(
+    "lo mismo, para quien no ve cuentas corrientes y ya vio el saldo",
+  ),
 };
