@@ -854,6 +854,46 @@ describe.skipIf(base === null)("reservas: bloqueos", () => {
       valor(await reservar(hab, 4, 6));
     });
 
+    it("los que terminaron solos se piden aparte y figuran 24 horas: no los levantados, ni los sin fin, ni los de otra empresa o sucursal", async () => {
+      const hab = await habitacion();
+      const norte = await habitacion(m, sucursalNorte);
+      const terminadoSolo = valor(await porHora(hab, 2, "10:00", 2, "16:00")).bloqueo;
+      const levantado = valor(await porHora(hab, 2, "16:00", 2, "18:00")).bloqueo;
+      const deNorte = valor(await porHora(norte, 2, "10:00", 2, "16:00")).bloqueo;
+      const sinFinal = valor(await sinFin(await habitacion(), 2)).bloqueo;
+      valor(await casos.levantarBloqueo(alas(2, "17:00")(), { bloqueoId: levantado.id }));
+      const estados = async (ctx: () => ReturnType<MundoDeReservas["ctx"]>, sucursalId?: string) =>
+        new Map(
+          valor(await consultas.listarBloqueos(ctx(), { incluirTerminados: true, sucursalId })).map(
+            (f) => [f.bloqueo.id, f.estado],
+          ),
+        );
+      const antes = await estados(alas(2, "15:59"));
+      expect(antes.get(terminadoSolo.id)).toBe("VIGENTE");
+      const alTerminar = await estados(alas(2, "17:30"));
+      expect(alTerminar.get(terminadoSolo.id)).toBe("TERMINADO");
+      expect(alTerminar.has(levantado.id)).toBe(false);
+      expect(alTerminar.get(sinFinal.id)).toBe("VIGENTE");
+      expect((await estados(alas(3, "15:59"))).has(terminadoSolo.id)).toBe(true);
+      expect((await estados(alas(3, "16:00"))).has(terminadoSolo.id)).toBe(false);
+      // Sin pedirlos, la lista es la de siempre.
+      expect(await enLaLista(terminadoSolo.id, alas(2, "17:30"))).toBe(false);
+      expect((await estados(alas(2, "17:30"), m.sucursal)).has(deNorte.id)).toBe(false);
+      expect((await estados(alas(2, "17:30"), sucursalNorte)).get(deNorte.id)).toBe("TERMINADO");
+      expect(
+        valor(await consultas.listarBloqueos(otra.ctx(), { incluirTerminados: true })).map(
+          (f) => f.bloqueo.id,
+        ),
+      ).not.toContain(terminadoSolo.id);
+      expect(
+        error(
+          await consultas.listarBloqueos(m.ctx(), {
+            incluirTerminados: "si" as unknown as boolean,
+          }),
+        ),
+      ).toBe("FILTRO_INVALIDO");
+    });
+
     it("otra empresa no lo ve ni lo levanta", async () => {
       const hab = await habitacion();
       const b = valor(await porHora(hab, 2, "10:00", 2, "16:00")).bloqueo;

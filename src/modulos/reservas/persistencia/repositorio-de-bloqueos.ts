@@ -93,6 +93,8 @@ export interface RepositorioDeBloqueos {
     incluirLevantados: boolean,
     hoy: string,
     ahora: Date,
+    /** Si se pide, además los de hora sin levantar cuyo fin cayó en `(terminadosDesde, ahora]`. */
+    terminadosDesde?: Date,
   ): Promise<readonly BloqueoDeLaLista[]>;
 }
 
@@ -242,7 +244,7 @@ export function crearRepositorioDeBloqueos(db: Kysely<ReservasDb>): RepositorioD
         .executeTakeFirst();
       return fila === undefined ? null : aBloqueo(fila);
     },
-    async listar(empresa, sucursales, incluirLevantados, hoy, ahora) {
+    async listar(empresa, sucursales, incluirLevantados, hoy, ahora, terminadosDesde) {
       if (sucursales !== null && sucursales.length === 0) return [];
       let consulta = db
         .selectFrom("bloqueo as b")
@@ -275,11 +277,22 @@ export function crearRepositorioDeBloqueos(db: Kysely<ReservasDb>): RepositorioD
       const sinTerminar = sql<boolean>`CASE WHEN b.sin_fin THEN true
         WHEN b.hora_hasta IS NULL THEN b.hasta > ${hoy}::date
         ELSE timezone(${ZONA_DE_ARGENTINA}, b.hasta + b.hora_hasta) > ${ahora} END`;
-      consulta = consulta.where((eb) =>
-        incluirLevantados
-          ? eb.or([eb("b.levantado_desde", "is not", null), sinTerminar])
-          : eb.and([eb("b.levantado_desde", "is", null), sinTerminar]),
-      );
+      consulta = consulta.where((eb) => {
+        const deLaLista = [eb.and([eb("b.levantado_desde", "is", null), sinTerminar])];
+        // Como siempre: con levantados, todos ellos (también los que ya pasaron su fin).
+        if (incluirLevantados) deLaLista.push(eb("b.levantado_desde", "is not", null));
+        if (terminadosDesde !== undefined) {
+          deLaLista.push(
+            eb.and([
+              eb("b.levantado_desde", "is", null),
+              sql<boolean>`b.hora_hasta IS NOT NULL
+                AND timezone(${ZONA_DE_ARGENTINA}, b.hasta + b.hora_hasta) > ${terminadosDesde}
+                AND timezone(${ZONA_DE_ARGENTINA}, b.hasta + b.hora_hasta) <= ${ahora}`,
+            ]),
+          );
+        }
+        return eb.or(deLaLista);
+      });
       const filas = await consulta
         .orderBy("b.desde")
         .orderBy(sql`b.hora_desde nulls first`)

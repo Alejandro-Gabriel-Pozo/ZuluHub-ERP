@@ -9,24 +9,34 @@ import { cargarEstadosDeLaEmpresa } from "../../empresas/publico";
 import { ES_UUID, hoyDelPedido } from "../casos-de-uso/comun";
 import type { DependenciasDeReservas } from "../casos-de-uso/contrato";
 import type { ErrorDeReservas } from "../casos-de-uso/errores";
+import { esPorHora, terminado } from "../dominio/bloqueos";
 import type { BloqueoDeLaLista } from "../persistencia/repositorio-de-bloqueos";
 import { DECLARACIONES_DE_CONSULTAS_DE_RESERVAS as D } from "./declaraciones";
 
 type R<S> = Resultado<S, ErrorDeReservas | ErrorDePersistencia>;
+
+const UN_DIA_EN_MS = 86_400_000;
+
+function estadoDe(b: BloqueoDeLaLista, hoy: string, ahora: Date): BloqueoParaLaLista["estado"] {
+  if (b.levantadoDesde !== null) return "LEVANTADO";
+  return esPorHora(b) && terminado(b, hoy, ahora) ? "TERMINADO" : "VIGENTE";
+}
 
 const LECTURA = { aislamiento: "read committed", soloLectura: true } as const;
 
 export type EntradaDeLaListaDeBloqueos = Readonly<{
   /** Además de los vigentes, los levantados (no se borran). */
   incluirLevantados?: boolean | undefined;
+  /** Además, los de hora que terminaron solos en las últimas 24 horas (los levantados no cuentan como terminados; uno sin fin no termina). */
+  incluirTerminados?: boolean | undefined;
   /** Solo esa sucursal (la de trabajo de la pantalla): con forma de id y en el alcance de quien mira; sin él, todas las del alcance. */
   sucursalId?: string | undefined;
 }>;
 
 export type BloqueoParaLaLista = Readonly<{
   bloqueo: BloqueoDeLaLista;
-  /** `VIGENTE`: sin levantar y sin terminar; `LEVANTADO`: se levantó (las noches ya pasadas siguen bloqueadas). */
-  estado: "VIGENTE" | "LEVANTADO";
+  /** `VIGENTE`: sin levantar y sin terminar; `LEVANTADO`: se levantó (las noches ya pasadas siguen bloqueadas); `TERMINADO`: uno de hora que llegó a su fin (solo si se piden). */
+  estado: "VIGENTE" | "LEVANTADO" | "TERMINADO";
   /** Las noches que cubre el bloqueo cargado (`hasta` − `desde`). */
   noches: number;
 }>;
@@ -52,6 +62,12 @@ export function crearConsultasDeBloqueos(dependencias: DependenciasDeReservas) {
         (typeof entrada.sucursalId !== "string" || !ES_UUID.test(entrada.sucursalId))
       ) {
         return err("IDENTIFICADOR_INVALIDO");
+      }
+      if (
+        entrada.incluirTerminados !== undefined &&
+        typeof entrada.incluirTerminados !== "boolean"
+      ) {
+        return err("FILTRO_INVALIDO");
       }
       const hoy = hoyDelPedido(contexto);
       if (!hoy.ok) return hoy;
@@ -83,12 +99,14 @@ export function crearConsultasDeBloqueos(dependencias: DependenciasDeReservas) {
             entrada.incluirLevantados === true,
             hoy.valor,
             contexto.ahora,
+            entrada.incluirTerminados === true
+              ? new Date(contexto.ahora.getTime() - UN_DIA_EN_MS)
+              : undefined,
           );
           return ok(
             filas.map((bloqueo) => ({
               bloqueo,
-              estado:
-                bloqueo.levantadoDesde === null ? ("VIGENTE" as const) : ("LEVANTADO" as const),
+              estado: estadoDe(bloqueo, hoy.valor, contexto.ahora),
               noches: bloqueo.noches,
             })),
           );
