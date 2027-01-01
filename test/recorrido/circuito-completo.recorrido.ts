@@ -20,8 +20,8 @@ import { vigilar, violacionesGravesDeAxe, type Vigilante } from "./apoyo/vigilan
 
 /**
  * EL CIRCUITO COMPLETO de una estadía, con UNA sola reserva y por las pantallas, en la app REAL construida, con navegador y base reales y en un celular: lo que cada tramo deja es lo que el
- * siguiente encuentra. Tramo 1: cargar la reserva → ponerle precio → seña → entrada → consumo a la habitación → noches a la cuenta → factura de la estadía a una empresa, a cuenta. En cada paso se mira el saldo en la pantalla y en la base. Lo que mueve plata se toca DOS veces y deja UNA sola cosa.
- * Faltan (se suman cuando se mergeen): el cobro de una parte al huésped, la salida con saldo, el folio abierto con motivo y el cobro de la empresa que lo cierra.
+ * siguiente encuentra. Tramo 1: cargar la reserva → ponerle precio → seña → entrada → consumo a la habitación → noches a la cuenta → factura de la estadía a una empresa, a cuenta. Tramo 2: cobro de una parte al huésped (solo lo que falta cobrar directo) → salida con saldo, que avisa y deja salir. En cada paso se mira el saldo en la pantalla y en la base. Lo que mueve plata se toca DOS veces y deja UNA sola cosa.
+ * Faltan (se suman cuando se mergeen): el folio abierto con motivo y el cobro de la empresa que lo cierra.
  */
 const valor = <T>(r: { ok: true; valor: T } | { ok: false; error: unknown }): T => {
   if (!r.ok) throw new Error(`se esperaba ok y fue ${JSON.stringify(r.error)}`);
@@ -441,6 +441,61 @@ describe.skipIf(base === null)("recorrido del circuito completo de una estadía"
         ),
       )
       .toBe("10800.00");
+    expect(vigilante.tomar()).toEqual([]);
+  });
+
+  it("paso 8: el huésped paga solo hasta lo que falta cobrar directo, con DOBLE toque", async () => {
+    await pagina.goto(reserva);
+    await pagina.waitForLoadState("networkidle");
+    await pagina.getByRole("link", { name: "Registrar cobro" }).click();
+    await pagina.waitForURL(/\/reservas\/cobro\?/);
+    await pagina.waitForLoadState("networkidle");
+    const cobros = () =>
+      contar("select count(*)::text as n from cobro_de_reserva where empresa_id = $1");
+    const importe = pagina.getByLabel("Importe", { exact: true });
+    // Saldo $15.800 = $10.800 de la empresa + $5.000 del huésped: más que eso no se le cobra.
+    await importe.fill("6000");
+    await pagina.getByRole("button", { name: /^Cobrar \$\s?6\.000,00$/ }).click();
+    await pagina.getByText(/Al huésped se le puede cobrar hasta \$\s?5\.000,00/).waitFor();
+    expect(await cobros()).toBe(1);
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+    await importe.fill("3000");
+    // La ventana no deja confirmar recién avisado un rechazo.
+    await pagina.waitForTimeout(700);
+    await pagina.getByRole("button", { name: /^Cobrar \$\s?3\.000,00$/ }).dblclick();
+    await pagina.waitForURL(/\/reservas\/cuenta\?/);
+    await pagina
+      .getByText(/12\.800,00/)
+      .first()
+      .waitFor();
+    expect(await cobros()).toBe(2);
+    vigilante.tomar();
+  });
+
+  it("paso 9: registrar la salida con saldo avisa cuánto queda y deja salir igual, con DOBLE toque", async () => {
+    await pagina.goto(reserva);
+    await pagina.waitForLoadState("networkidle");
+    await pagina.getByRole("button", { name: "Registrar salida" }).click();
+    const ventana = pagina.getByRole("dialog");
+    await ventana.waitFor();
+    // Lo que le falta pagar al huésped: lo de la empresa no se le pide.
+    await ventana.getByText(/Queda un saldo de \$\s?2\.000,00/).waitFor();
+    await ventana.getByRole("link", { name: "Cobrar ahora" }).waitFor();
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+    await pagina.waitForTimeout(700);
+    await ventana.getByRole("button", { name: "Registrar la salida igual" }).dblclick();
+    await ventana.waitFor({ state: "hidden" });
+    await expect
+      .poll(() => texto("select estado as v from estadia where empresa_id = $1"))
+      .toBe("FINALIZADA");
+    expect(
+      await contar(
+        "select count(*)::text as n from auditoria_empresa where empresa_id = $1 and accion = 'ESTADIA_SALIDA_REGISTRADA'",
+      ),
+    ).toBe(1);
+    expect(
+      await contar("select count(*)::text as n from cobro_de_reserva where empresa_id = $1"),
+    ).toBe(2);
     expect(vigilante.tomar()).toEqual([]);
   });
 });
