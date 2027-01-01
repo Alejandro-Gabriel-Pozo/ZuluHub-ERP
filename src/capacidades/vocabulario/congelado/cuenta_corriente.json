@@ -1308,6 +1308,71 @@
       "decision": "DEC-CCL-019"
     }
   },
+  "cuenta_corriente.sena_aplicada.nombre": {
+    "porDefecto": "Seña",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cuenta-corriente/textos-de-saldo-a-favor.ts",
+        "nombre": "textosDeSaldoAFavor"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CCL-071"
+    }
+  },
+  "cuenta_corriente.sena_aplicada.sin_vuelta": {
+    "porDefecto": "Después no vas a poder descontar esta seña de la misma factura.",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cuenta-corriente/textos-de-saldo-a-favor.ts",
+        "nombre": "textosDeSaldoAFavor"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CCL-071"
+    }
+  },
+  "cuenta_corriente.sena_aplicada.con_nota": {
+    "porDefecto": "Esta acción no está permitida: la factura tiene una nota de crédito.",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cuenta-corriente/textos-de-saldo-a-favor.ts",
+        "nombre": "textosDeSaldoAFavor"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CCL-071"
+    }
+  },
+  "cuenta_corriente.sena_aplicada.ya_cambio": {
+    "porDefecto": "Otra persona ya cambió esta seña. Revisá cómo quedó.",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "src/capacidades/experiencia/respuesta-de-reservas.ts",
+        "nombre": "CLAVES_DE_ERRORES_DE_RESERVAS"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CCL-071"
+    }
+  },
+  "cuenta_corriente.sena_aplicada.motivo_invalido": {
+    "porDefecto": "El motivo tiene que decir por qué, con palabras.",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "src/capacidades/experiencia/respuesta-de-reservas.ts",
+        "nombre": "CLAVES_DE_ERRORES_DE_RESERVAS"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CCL-071"
+    }
+  },
   "cuenta_corriente.cobrar_deuda.titulo": {
     "porDefecto": "Cobrar deuda",
     "usos": [
@@ -1731,6 +1796,34 @@
       "decision": "DEC-FIS-157"
     },
     "largoMaximo": 120
+  },
+  "ventas.error.ticket_con_devolucion": {
+    "porDefecto": "Esta venta tiene una devolución y no se puede facturar de nuevo. Si la devolución fue un error, anulala desde el ticket.",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "src/composicion/facturar-tickets-web.ts",
+        "nombre": "ticketParaEmitir"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CCL-072"
+    },
+    "largoMaximo": 160
+  },
+  "ventas.error.ticket_con_devolucion_sin_permiso": {
+    "porDefecto": "Esta venta tiene una devolución y no se puede facturar de nuevo. Si fue un error, pedile a alguien con el permiso «Devolver dinero de un cobro» que la anule.",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "src/composicion/facturar-tickets-web.ts",
+        "nombre": "ticketParaEmitir"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CCL-072"
+    },
+    "largoMaximo": 160
   },
   "cuenta_corriente.compensar.pedile_que_la_facture": {
     "porDefecto": "Pedile a alguien con el permiso «{permiso}» que la facture.",

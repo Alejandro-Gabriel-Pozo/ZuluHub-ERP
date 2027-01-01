@@ -21,6 +21,13 @@ export type TextosDeSaldoAFavor = Readonly<{
   sinElegir: string;
   salon: string;
   mostrador: string;
+  sena: string;
+  factura: string;
+  motivoDeLaSena: string;
+  sinVuelta: string;
+  conNota: string;
+  cancelar: string;
+  cerrar: string;
 }>;
 
 export function textosDeSaldoAFavor(): TextosDeSaldoAFavor {
@@ -41,5 +48,12 @@ export function textosDeSaldoAFavor(): TextosDeSaldoAFavor {
     sinElegir: texto({}, "catalogo.dato.sin_elegir"),
     salon: texto({}, "salon.texto.grupo_salon"),
     mostrador: texto({}, "navegacion.grupo.mostrador"),
+    sena: texto({}, "cuenta_corriente.sena_aplicada.nombre"),
+    factura: texto({}, "fiscal.pantalla.tipo_factura"),
+    motivoDeLaSena: texto({}, "fiscal.pantalla.anular_motivo"),
+    sinVuelta: texto({}, "cuenta_corriente.sena_aplicada.sin_vuelta"),
+    conNota: texto({}, "cuenta_corriente.sena_aplicada.con_nota"),
+    cancelar: texto({}, "catalogo.accion.cancelar"),
+    cerrar: texto({}, "salon.texto.escritorio_cerrar"),
   };
 }

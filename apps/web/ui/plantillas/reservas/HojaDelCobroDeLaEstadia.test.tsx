@@ -188,8 +188,9 @@ describe("HojaDelCobroDeLaEstadia", () => {
     }
   });
 
-  it("con saldo cero se lee el saldo y no hay nada para cobrar", async () => {
+  it("con saldo cero se lee el saldo, no se propone un importe y no hay nada para cobrar", async () => {
     await render(hoja({ saldo: "0.00" }));
+    await expect.element(page.getByLabelText("Importe", { exact: true })).toHaveValue("");
     await expect.element(page.getByText("$ 0,00", { exact: true }).first()).toBeVisible();
     await expect.element(boton()).toBeDisabled();
   });

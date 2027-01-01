@@ -2,6 +2,7 @@ import { importeDesdeTexto } from "../../../../../src/primitivas/dinero/importe"
 import { ARS } from "../../../../../src/primitivas/dinero/moneda";
 import { esImporteValido } from "../cobrar/modelo-de-cobro";
 import { formatearFecha, formatearImporte } from "../../patrones/formato-fiscal";
+import { nombreDelRenglon, type CargoDeLaHoja } from "./modelo-de-compensar";
 import { SIN_DATO } from "./modelo-de-cuenta-corriente";
 import { valorDelTicket } from "./textos-de-cobrar-a-cuenta";
 import type { TextosDeSaldoAFavor } from "./textos-de-saldo-a-favor";
@@ -33,6 +34,17 @@ export type HojaDeSaldoAFavor = Readonly<{
     importe: Importe;
     deuda: Readonly<{ fecha: string; ticket: Ticket | null }> | null;
   }>[];
+  /** Las señas aplicadas a facturas (vacío sin `cuenta_corriente.ver`). */
+  senas?: readonly SenaAplicada[];
+}>;
+
+export type SenaAplicada = Readonly<{
+  senaId: string;
+  cargoId: string;
+  importe: Importe;
+  fecha: string;
+  factura: CargoDeLaHoja["documento"];
+  conNotaDeCredito: boolean;
 }>;
 
 /** El nombre de una deuda: «1102 · Salón · 12/12/2026» si viene de un ticket; si no, su fecha; «—» si no se sabe. */
@@ -130,4 +142,29 @@ export const pedidoDeDeshacer = (
   clienteId: hoja.cliente.id,
   creditoId: aplicacion.creditoId,
   cargoId: aplicacion.cargoId,
+});
+
+/** «Seña · Factura A 0003-00012345 · 31/12/2026»: qué seña y de qué factura, para que dos no se confundan. La fecha es la de la seña. */
+export function nombreDeLaSena(sena: SenaAplicada, textos: TextosDeSaldoAFavor): string {
+  const factura = nombreDelRenglon(
+    { documento: sena.factura, fechaDeNegocio: sena.fecha },
+    {
+      salon: textos.salon,
+      mostrador: textos.mostrador,
+      factura: textos.factura,
+      valorDelTicket,
+    },
+  );
+  return `${textos.sena} · ${factura}`;
+}
+
+/** El pedido de deshacer una seña: con el importe que se vio (si cambió, el servidor rechaza) y el motivo. La clave la pone quien envía. */
+export const pedidoDeDeshacerSena = (
+  sena: SenaAplicada,
+  motivo: string,
+): Readonly<Record<string, unknown>> => ({
+  senaId: sena.senaId,
+  cargoId: sena.cargoId,
+  monto: sena.importe.monto,
+  motivo,
 });

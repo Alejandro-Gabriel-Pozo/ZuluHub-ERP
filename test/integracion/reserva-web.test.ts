@@ -336,6 +336,30 @@ describe.skipIf(base === null)("reserva de la web", () => {
     expect(h?.precio).toEqual({ noches: [], opciones: null, total: "150000.00" });
   });
 
+  it("«Registrar cobro» sale por habitación según lo que le falta al HUÉSPED, no según el saldo de la estadía", async () => {
+    const r = await reservar(2);
+    const [primera = "", segunda = ""] = r.estadiaIds;
+    // Las dos con el mismo saldo; en la segunda, todo facturado a la cuenta de otro.
+    const consultas = d.consultas();
+    const dependencias: DependenciasDeReservasWeb = {
+      ...d,
+      consultas: () => ({
+        ...consultas,
+        cuentaDeLaEstadia: async (contexto, entrada) => {
+          const leida = await consultas.cuentaDeLaEstadia(contexto, entrada);
+          if (!leida.ok) return leida;
+          const faltaCobrarDirecto = entrada.estadiaId === segunda ? "0.00" : "100.00";
+          return { ok: true, valor: { ...leida.valor, saldo: "100.00", faltaCobrarDirecto } };
+        },
+      }),
+    };
+    const v = dato(await ver(r.reservaId, a.ctx(), a.sucursal, dependencias));
+    const porCobrar = [primera, segunda].map(
+      (id) => v.habitaciones.find((h) => h.id === id)?.porCobrar,
+    );
+    expect(porCobrar).toEqual([true, false]);
+  });
+
   it("PRECIO: una habitación cancelada no lo muestra; si la lectura del precio falla, la ficha se ve igual y sin precio", async () => {
     const r = await reservar(2);
     const [primera = "", segunda = ""] = r.estadiaIds;

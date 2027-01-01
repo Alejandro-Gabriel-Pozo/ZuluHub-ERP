@@ -46,6 +46,8 @@ export interface RepositorioDeDocumentos {
   delComprobante(empresa: EmpresaId, comprobante: string): Promise<DocumentoDeTicket | null>;
   /** Los documentos VIGENTES de esos tickets (como mucho uno por ticket): una sola lectura para una página de pendientes. */
   vigentesDe(empresa: EmpresaId, tickets: readonly string[]): Promise<readonly DocumentoDeTicket[]>;
+  /** Todos los documentos (vigentes o no) de esos tickets, en una sola lectura. */
+  delTickets(empresa: EmpresaId, tickets: readonly string[]): Promise<readonly DocumentoDeTicket[]>;
   insertar(empresa: EmpresaId, alta: AltaDeDocumento): Promise<void>;
   /** `true → false`, la única transición; `false` si ya no estaba vigente (0 filas). */
   marcarNoVigente(empresa: EmpresaId, id: string, cuando: Date): Promise<boolean>;
@@ -144,6 +146,20 @@ export function crearRepositorioDeDocumentos(db: Kysely<VentasDb>): RepositorioD
         .where("empresa_id", "=", empresa)
         .where("ticket_id", "in", validos)
         .where("vigente", "=", true)
+        .execute();
+      return filas.map(aDocumento);
+    },
+
+    async delTickets(empresa, tickets) {
+      const validos = tickets.filter(esUuid);
+      if (validos.length === 0) return [];
+      const filas = await db
+        .selectFrom("documento_de_ticket")
+        .select(COLUMNAS)
+        .where("empresa_id", "=", empresa)
+        .where("ticket_id", "in", validos)
+        .orderBy("ticket_id")
+        .orderBy("intento")
         .execute();
       return filas.map(aDocumento);
     },

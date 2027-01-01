@@ -1,4 +1,4 @@
-import type { FacturaPasadaACuenta } from "../dominio/falta-cobrar-directo";
+import type { CubiertoEnElLibro, FacturaPasadaACuenta } from "../dominio/falta-cobrar-directo";
 import type { ContextoOperativo } from "../../../contexto/contexto";
 import type { RepositorioDeFacturasDeRetencion } from "../persistencia/repositorio-de-facturas-de-retencion";
 import type { RepositorioDeSenasFacturadas } from "../persistencia/repositorio-de-senas";
@@ -33,6 +33,12 @@ export type LecturaDeFacturasEnCuenta = Readonly<{
     contexto: ContextoOperativo,
     comprobanteIds: readonly string[],
   ): Promise<readonly FacturaPasadaACuenta[]>;
+  /** De las ya cargadas a la cuenta, cuánto cubre hoy cada uno de esos cobros (`CubiertoEnElLibro`). */
+  cubiertoPorLosCobros(
+    contexto: ContextoOperativo,
+    comprobanteIds: readonly string[],
+    cobros: readonly Readonly<{ cobroId: string; asientoId: string }>[],
+  ): Promise<CubiertoEnElLibro>;
 }>;
 
 /**

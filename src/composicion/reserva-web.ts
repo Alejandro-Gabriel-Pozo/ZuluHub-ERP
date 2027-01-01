@@ -214,8 +214,8 @@ export async function verLaReserva(
         ) {
           sinDocumentoConPendiente.add(e.id);
         }
-        // Saldo a favor («-…») o cero: no hay nada que cobrar.
-        if (cuenta !== null && cuenta.saldo !== "0.00" && !cuenta.saldo.startsWith("-")) {
+        // Lo facturado a cuenta lo paga otro: «Registrar cobro» sale solo si al huésped le falta algo.
+        if (cuenta !== null && cuenta.faltaCobrarDirecto !== "0.00") {
           conSaldoPorCobrar.add(e.id);
         }
       }
