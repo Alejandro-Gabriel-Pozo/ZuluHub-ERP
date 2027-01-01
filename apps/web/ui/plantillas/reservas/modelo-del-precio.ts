@@ -6,6 +6,7 @@ import {
 import { fechaParaMostrar } from "../../../../../src/primitivas/tiempo/fecha-para-mostrar";
 import { formatearImporte } from "../../patrones/formato-fiscal";
 import { civil } from "./fechas-del-calendario";
+import { RUTA_DE_TARIFAS } from "./rutas-de-reservas";
 import type { PonerPrecioDeLaTarjeta, PrecioDeLaTarjeta } from "./vista-de-la-reserva";
 
 /** Qué del precio se le ofrece a la persona en «Reserva»: «Editar» y «Quitar» una noche, «Copiar» a las que no tienen y regalar una noche. */
@@ -48,6 +49,8 @@ export function ponerDe(
   ajustar: boolean,
   ajustarCortesia: boolean,
   d: DiccionarioResuelto,
+  /** Quien puede crear la tarifa va a «Tarifas» en vez de pedírselo a otro. */
+  crearTarifa = false,
 ): PonerPrecioDeLaTarjeta | null {
   const opciones = precio.opciones ?? null;
   if (opciones === null || opciones.sinProductoPropio === true) return null;
@@ -55,16 +58,21 @@ export function ponerDe(
     texto(d, "error.sin_permiso_con_nombre", { permiso: texto(d, permiso) });
   const { tarifas, faltaParaLasTarifas: falta } = opciones;
   const aMano = ajustar && opciones.hayConcepto;
-  const faltaTarifa = texto(d, "reservas.reserva.falta_tarifa", {
-    permiso: texto(d, "roles.accion.tarifas.crear"),
-  });
+  const faltaTarifa = crearTarifa
+    ? texto(d, "reservas.reserva.sin_tarifa")
+    : texto(d, "reservas.reserva.falta_tarifa", {
+        permiso: texto(d, "roles.accion.tarifas.crear"),
+      });
   if (tarifas.length === 0 && !aMano) {
+    if (falta !== null && opciones.hayConcepto) {
+      return { tipo: "AVISO", aviso: conPermiso("roles.accion.estadias.ajustar_precio") };
+    }
     return {
       tipo: "AVISO",
-      aviso:
-        falta !== null && opciones.hayConcepto
-          ? conPermiso("roles.accion.estadias.ajustar_precio")
-          : faltaTarifa,
+      aviso: faltaTarifa,
+      ...(crearTarifa
+        ? { enlace: { texto: texto(d, "reservas.tarifas.titulo"), href: RUTA_DE_TARIFAS } }
+        : {}),
     };
   }
   // Con ventana solo se anota algo si no hay tarifa que sirva y se puede escribir: a quien usa tarifas sin poder escribirlo no se le dice «no tenés permiso» al lado de un «Guardar» que sí anda.
@@ -111,17 +119,21 @@ function ponerEnLaTarjeta(
     cortesia: boolean;
     abierta: boolean;
     finalizada?: boolean;
+    crearTarifa?: boolean;
   }>,
   d: DiccionarioResuelto,
 ): PonerPrecioDeLaTarjeta | null {
   const tarde = puede.finalizada === true;
   if (sinPrecio === 0 || !(puede.abierta || tarde)) return null;
-  const poner = ponerDe(precio, sinPrecio, puede.ajustar, puede.cortesia, d);
+  const poner = ponerDe(precio, sinPrecio, puede.ajustar, puede.cortesia, d, puede.crearTarifa);
   return tarde && poner?.tipo === "VENTANA" ? { ...poner, pideMotivo: true } : poner;
 }
 
 /** Qué se ofrece sobre el precio según el estado de la habitación y los permisos (finalizada: DEC-RES-123 y 124, sin copiar). El servidor vuelve a decidir. */
-export function loQueSePuedeConElPrecio(estado: string, ofertas: Partial<OfertasDelPrecio>) {
+export function loQueSePuedeConElPrecio(
+  estado: string,
+  ofertas: Partial<OfertasDelPrecio & { crearTarifa: boolean }>,
+) {
   const abierta = estado === "CONFIRMADA" || estado === "EN_CASA";
   const finalizada = estado === "FINALIZADA";
   const conPrecio = abierta || finalizada;
@@ -131,6 +143,7 @@ export function loQueSePuedeConElPrecio(estado: string, ofertas: Partial<Ofertas
     cortesia: conPrecio && ofertas.darCortesia === true,
     abierta,
     finalizada,
+    crearTarifa: ofertas.crearTarifa === true,
   };
 }
 
@@ -150,6 +163,7 @@ export function precioDe(
     abierta: boolean;
     /** Ya se registró la salida. */
     finalizada?: boolean;
+    crearTarifa?: boolean;
   }>,
   d: DiccionarioResuelto,
 ): PrecioDeLaTarjeta | null {

@@ -65,6 +65,25 @@ const habilitar = (accion: AccionDeFormulario = ok, puedeGuardar = true) => (
 );
 
 describe("FormularioDeHabilitarCuenta", () => {
+  it("llega con el cliente ya elegido; uno que no está entre los ofrecidos no elige ninguno", async () => {
+    const con = (clienteInicial: string) => (
+      <FormularioDeHabilitarCuenta
+        accion={ok}
+        textos={TEXTOS_DE_HABILITAR}
+        clientes={CLIENTES}
+        digitosDelPlazo={3}
+        hrefDeCancelar="/caja/cuenta-corriente"
+        puedeGuardar
+        clienteInicial={clienteInicial}
+      />
+    );
+    const elegido = await render(con("c1"));
+    await expect.element(page.getByLabelText("Cliente")).toHaveValue("c1");
+    await elegido.unmount();
+    await render(con("otro"));
+    await expect.element(page.getByLabelText("Cliente")).toHaveValue("");
+  });
+
   it("ofrece a los clientes con su CUIT, muestra la razón social del elegido y es accesible", async () => {
     await render(habilitar());
     await expect.element(page.getByLabelText("Cliente")).toBeVisible();

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   armarElFormularioDeReserva,
-  avisoDeCargarReserva,
+  avisosDeCargarReserva,
   type DatosDeCargarReserva,
 } from "../../apps/web/ui/plantillas/reservas/modelo-de-cargar-reserva";
 
@@ -13,6 +13,7 @@ const DATOS: DatosDeCargarReserva = {
   hoy: "2026-12-12",
   maximoDeHabitaciones: 20,
   faltaAsignarArmado: false,
+  sinCamas: [],
   habitaciones: [
     {
       id: "h101",
@@ -55,13 +56,39 @@ describe("armarElFormularioDeReserva", () => {
     ).toBeNull();
   });
 
-  it("si falta asignar un armado lo dice, con el texto aprobado y solo a quien puede cargar", () => {
+  const TODO = { crearReserva: true, editarHabitacion: true, editarArmado: true };
+
+  it("si falta asignar un armado lo dice, solo a quien puede cargar, con el enlace a «Habitaciones» o a quién pedírselo", () => {
     const sinArmado = { ...DATOS, habitaciones: [], faltaAsignarArmado: true };
-    expect(avisoDeCargarReserva(sinArmado, { crearReserva: true })).toBe(
-      "Ninguna habitación tiene un armado asignado.",
-    );
-    expect(avisoDeCargarReserva(sinArmado, {})).toBeNull();
-    expect(avisoDeCargarReserva(DATOS, { crearReserva: true })).toBeNull();
+    expect(avisosDeCargarReserva(sinArmado, TODO)).toEqual([
+      {
+        texto: "Ninguna habitación tiene un armado asignado.",
+        enlace: { texto: "Habitaciones", href: "/reservas/habitaciones" },
+        pedir: null,
+      },
+    ]);
+    const [aviso] = avisosDeCargarReserva(sinArmado, { crearReserva: true, editarArmado: true });
+    expect(aviso?.enlace).toBeNull();
+    expect(aviso?.pedir).toContain("Pedíselo a alguien con el permiso «");
+    expect(avisosDeCargarReserva(sinArmado, {})).toEqual([]);
+    expect(avisosDeCargarReserva(DATOS, TODO)).toEqual([]);
+  });
+
+  it("las habitaciones con armado sin camas van juntas en UN aviso, con «Armados» para quien puede editarlos", () => {
+    const sinCamas = { ...DATOS, sinCamas: ["101", "102"] };
+    expect(avisosDeCargarReserva(sinCamas, TODO)).toEqual([
+      {
+        texto: "No se pueden elegir: 101, 102. Su armado no tiene camas.",
+        enlace: { texto: "Armados", href: "/reservas/armados" },
+        pedir: null,
+      },
+    ]);
+    const [aviso] = avisosDeCargarReserva(sinCamas, {
+      crearReserva: true,
+      editarHabitacion: true,
+    });
+    expect(aviso?.enlace).toBeNull();
+    expect(aviso?.pedir).toContain("Pedíselo a alguien con el permiso «");
   });
 
   it("sin una habitación que admita algún armado activo no sale nada", () => {
