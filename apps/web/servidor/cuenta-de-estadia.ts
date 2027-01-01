@@ -18,6 +18,8 @@ import {
   type CuentaDeEstadiaParaLaPantalla,
   type DependenciasDeCuentaDeEstadiaWeb,
 } from "../../../src/composicion/cuenta-de-estadia-web";
+import { verElFolioDeLaEstadia } from "../../../src/composicion/folio-de-la-estadia-web";
+import type { FolioDeLaEstadia } from "../../../src/capacidades/experiencia/vista-del-folio";
 import { RUTA_DE_LA_CUENTA, RUTA_DE_RESERVA } from "../ui/plantillas/reservas/rutas-de-reservas";
 import type { ResultadoDeAccion } from "./acciones";
 import { conLaEmpresa } from "./con-la-empresa";
@@ -126,4 +128,19 @@ export function anularLaSenaDeLaEstadia(
       ]),
     };
   });
+}
+
+export async function cargarElFolioDeLaEstadia(
+  contexto: ContextoOperativo,
+  estadiaId: string,
+): Promise<Respuesta<FolioDeLaEstadia>> {
+  const sucursal = await sucursalDeTrabajo(contexto);
+  return sucursal.ok
+    ? verElFolioDeLaEstadia(
+        { respuesta: dependencias.respuesta, folioDeLaEstadia: web.folioDeLaEstadia },
+        contexto,
+        sucursal.dato,
+        estadiaId,
+      )
+    : sucursal;
 }

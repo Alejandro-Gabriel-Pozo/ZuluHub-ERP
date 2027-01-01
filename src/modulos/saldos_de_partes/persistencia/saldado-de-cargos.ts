@@ -41,6 +41,44 @@ export interface LecturaDeSaldado {
     origenIds: readonly string[],
     bloquear?: "bloquear",
   ): Promise<ReadonlyMap<string, SaldadoDeCargo>>;
+  /**
+   * Cuánto del cargo vigente de cada origen salió de ESOS asientos saldantes (por ejemplo, las señas de una estadía), sin mezclarlo con lo que se cobró por otro lado; un origen sin nada de ellos no figura.
+   */
+  imputadoDesde(
+    empresa: EmpresaId,
+    origenTipo: string,
+    origenIds: readonly string[],
+    saldanteIds: readonly string[],
+  ): Promise<ReadonlyMap<string, Importe>>;
+}
+
+/** El cargo vigente (A_COBRAR, orden 1) de cada origen: un solo criterio para las dos lecturas. */
+function cargosVigentes(
+  db: Kysely<SaldosDb>,
+  empresa: EmpresaId,
+  origenTipo: string,
+  ids: readonly string[],
+) {
+  return db
+    .selectFrom("asiento_de_saldo as a")
+    .innerJoin("saldo_de_asiento as s", (j) =>
+      j.onRef("s.empresa_id", "=", "a.empresa_id").onRef("s.asiento_id", "=", "a.id"),
+    )
+    .select([
+      "a.id as asiento_id",
+      sql<string>`a.origen_id::text`.as("origen_id"),
+      sql<string>`(s.tope - s.importe_imputado)::text`.as("pendiente"),
+    ])
+    .where("a.empresa_id", "=", empresa)
+    .where("a.sentido", "=", "A_COBRAR")
+    .where("a.moneda", "=", ARS)
+    .where("a.naturaleza", "=", "ORIGINAL")
+    .where("a.origen_tipo", "=", origenTipo)
+    .where(sql<boolean>`a.origen_id = any(${ids}::uuid[])`)
+    .where("a.origen_orden", "=", 1)
+    .where(sql<boolean>`a.importe > 0`)
+    .where("s.anulado", "=", false)
+    .orderBy("a.id");
 }
 
 export function crearLecturaDeSaldado(db: Kysely<SaldosDb>): LecturaDeSaldado {
@@ -48,26 +86,7 @@ export function crearLecturaDeSaldado(db: Kysely<SaldosDb>): LecturaDeSaldado {
     async deLosCargos(empresa, origenTipo, origenIds, bloquear) {
       const ids = origenIds.filter(esUuidCanonico);
       if (ids.length === 0) return new Map();
-      const consulta = db
-        .selectFrom("asiento_de_saldo as a")
-        .innerJoin("saldo_de_asiento as s", (j) =>
-          j.onRef("s.empresa_id", "=", "a.empresa_id").onRef("s.asiento_id", "=", "a.id"),
-        )
-        .select([
-          "a.id as asiento_id",
-          sql<string>`a.origen_id::text`.as("origen_id"),
-          sql<string>`(s.tope - s.importe_imputado)::text`.as("pendiente"),
-        ])
-        .where("a.empresa_id", "=", empresa)
-        .where("a.sentido", "=", "A_COBRAR")
-        .where("a.moneda", "=", ARS)
-        .where("a.naturaleza", "=", "ORIGINAL")
-        .where("a.origen_tipo", "=", origenTipo)
-        .where(sql<boolean>`a.origen_id = any(${ids}::uuid[])`)
-        .where("a.origen_orden", "=", 1)
-        .where(sql<boolean>`a.importe > 0`)
-        .where("s.anulado", "=", false)
-        .orderBy("a.id");
+      const consulta = cargosVigentes(db, empresa, origenTipo, ids);
       const cargos = await (bloquear ? consulta.forUpdate("s") : consulta).execute();
       if (cargos.length === 0) return new Map();
 
@@ -103,6 +122,33 @@ export function crearLecturaDeSaldado(db: Kysely<SaldosDb>): LecturaDeSaldado {
             }
           }
           return [c.origen_id, saldado] as const;
+        }),
+      );
+    },
+    async imputadoDesde(empresa, origenTipo, origenIds, saldanteIds) {
+      const ids = origenIds.filter(esUuidCanonico);
+      const saldantes = saldanteIds.filter(esUuidCanonico);
+      if (ids.length === 0 || saldantes.length === 0) return new Map();
+      const cargos = await cargosVigentes(db, empresa, origenTipo, ids).execute();
+      if (cargos.length === 0) return new Map();
+      const filas = await db
+        .selectFrom("saldo_de_imputacion as i")
+        .select([
+          sql<string>`i.saldado_id::text`.as("saldado_id"),
+          sql<string>`sum(i.importe)::text`.as("importe"),
+        ])
+        .where("i.empresa_id", "=", empresa)
+        .where(sql<boolean>`i.saldado_id = any(${cargos.map((c) => c.asiento_id)}::uuid[])`)
+        .where(sql<boolean>`i.saldante_id = any(${saldantes}::uuid[])`)
+        .groupBy("i.saldado_id")
+        .execute();
+      return new Map(
+        filas.flatMap((fila) => {
+          const cargo = cargos.find((c) => c.asiento_id === fila.saldado_id);
+          const importe = importeDesdeTexto(ARS, fila.importe);
+          return cargo === undefined || importe.unidades === 0n
+            ? []
+            : [[cargo.origen_id, importe] as const];
         }),
       );
     },
