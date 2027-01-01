@@ -1,3 +1,5 @@
+import { VolverALaReserva } from "../../../../../../ui/plantillas/reservas/VolverALaReserva.cliente";
+import { rutaDeLaReserva } from "../../../../../../ui/plantillas/reservas/rutas-de-reservas";
 import { errorDeCodigo } from "../../../../../../../../src/capacidades/experiencia/respuesta";
 import { FranjaDelServicioDeLaPagina } from "../../../../../../pantallas/franja-del-servicio";
 import { pantallaDeOperacion } from "../../../../../../pantallas/operacion";
@@ -36,15 +38,33 @@ import {
   verElCobroDeLaVentaAccion,
 } from "../../../acciones-de-venta-rapida";
 
+const ES_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 // `/ventas/venta-rapida`: la venta rápida del mostrador (maqueta `venta-rapida-v4.html`): armar la cuenta y cobrarla (hoja de cobro, `ui/plantillas/cobrar/`). Muestra lo que el servidor ofrece en la sucursal elegida en este
 // dispositivo (`productos.ver`, dentro del alcance de la persona); la cuenta se cotiza en el servidor (`ventas.ver`). Cuando hay más productos que los que una carga trae (`incompleta`) no se
 // muestra una lista que parezca completa: no hay texto aprobado para avisarlo, así que cierra con el genérico (SUPUESTO, DEC-0479).
-export default async function PaginaDeLaVentaRapida() {
+export default async function PaginaDeLaVentaRapida({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  // Desde la reserva llegan dos ids (`rutaDeCargarALaHabitacion`): la habitación que se elige sola y la reserva a la que se vuelve. Nunca una dirección.
+  const { estadia, reserva } = await searchParams;
   return pantallaDeOperacion({ titulo: "ventas.venta.titulo" }, async ({ contexto }) => {
+    // «Volver» a la reserva de la que se vino: también si la venta no abre.
+    const volver =
+      typeof reserva === "string" && ES_UUID.test(reserva) ? (
+        <VolverALaReserva href={rutaDeLaReserva(reserva)} />
+      ) : null;
+    const conVolver = (error: Parameters<typeof ErrorDelDetalle>[0]["error"]) => (
+      <>
+        {volver}
+        <ErrorDelDetalle error={error} />
+      </>
+    );
     const venta = await cargarLaVentaRapida(contexto);
-    if (!venta.ok) return <ErrorDelDetalle error={venta.error} />;
-    if (venta.dato.incompleta)
-      return <ErrorDelDetalle error={errorDeCodigo("VENTAS_ACCION_NO_PERMITIDA")} />;
+    if (!venta.ok) return conVolver(venta.error);
+    if (venta.dato.incompleta) return conVolver(errorDeCodigo("VENTAS_ACCION_NO_PERMITIDA"));
     // Las promociones: si la lectura falla, la venta se arma igual sin ellas (no se apaga el mostrador por una lectura caída).
     const promociones = await cargarLasPromocionesParaVender(contexto);
     // La hoja de cobro: si la lectura falla, sale cerrada (el genérico) y la venta se arma igual (nunca se asume una caja).
@@ -52,11 +72,17 @@ export default async function PaginaDeLaVentaRapida() {
     // «Vender a cuenta corriente»: solo si la persona puede cargar a cuenta (lo decide el servidor: sin el permiso, o con el módulo cerrado, la lectura sale en el genérico) y hay clientes que elegir.
     const clientes = await clientesParaVenderDeLaPagina(contexto);
     const permisoDeDevolver = await ofertaConNombreDelPermiso(contexto, "devoluciones.registrar");
-    const carga = await cargaDeLaPagina(contexto, venderLaVentaALaHabitacionAccion);
+    const leida = await cargaDeLaPagina(contexto, venderLaVentaALaHabitacionAccion);
+    // Solo se elige sola si el servidor la ofrece: es de esta sucursal y tiene el huésped en la casa.
+    const carga =
+      leida === undefined || typeof estadia !== "string"
+        ? leida
+        : { ...leida, elegidaDeEntrada: estadia };
     const sucursal = await sucursalDelPedido(contexto);
     return (
       <ProveedorDelPermisoDeDevolver permiso={permisoDeDevolver}>
         <ProveedorDeCargaALaHabitacion carga={carga}>
+          {volver}
           <FranjaDelServicioDeLaPagina contexto={contexto} conOtraAccionPrincipal />
           <VentaRapidaConRecuperacion
             quien={`${contexto.personaId ?? ""}:${sucursal.ok ? sucursal.dato.efectiva : ""}`}

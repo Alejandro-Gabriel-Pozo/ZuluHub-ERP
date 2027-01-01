@@ -1,5 +1,6 @@
 "use client";
 
+import { useOlvidarLaHabitacionElegida } from "../cobrar/useVentaSinCobro.cliente";
 import { useEffect, useMemo, useState } from "react";
 import { type Respuesta } from "../../../../../src/capacidades/experiencia/respuesta";
 import { FORMA_DEL_IMPORTE } from "../../../../../src/primitivas/dinero/forma-del-importe";
@@ -88,6 +89,7 @@ export function PantallaDeVentaRapida({
   const [busqueda, setBusqueda] = useState("");
   const [seccionId, setSeccionId] = useState<string | null>(null);
   const [cuentaAbierta, setCuentaAbierta] = useState(false);
+  const olvidarLaHabitacion = useOlvidarLaHabitacionElegida();
   const [cobrando, setCobrando] = useState(false);
   const [cuenta, setCuenta] = useState<readonly LineaDeLaVenta[]>([]);
   const [aviso, setAviso] = useState("");
@@ -179,6 +181,7 @@ export function PantallaDeVentaRapida({
           alNuevaVenta={() => {
             // La venta terminó (cobrada o anulada): cuenta vacía, sin cotización vieja y la vista de cobro cerrada.
             setCobrando(false);
+            olvidarLaHabitacion();
             setCuenta([]);
             descartarLaCotizacion();
             cero.reiniciar();
