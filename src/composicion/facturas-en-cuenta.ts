@@ -4,6 +4,7 @@ import {
   crearRepositorioDeCuentasDeClientes,
   crearRepositorioDeFacturasCargadas,
   facturaSumaDeuda,
+  ORIGEN_DEL_CARGO_DE_FACTURA,
   type CuentaDelClienteDb,
 } from "../modulos/cuenta_corriente/publico";
 import {
@@ -13,6 +14,7 @@ import {
   type FiscalDb,
 } from "../modulos/fiscal/publico";
 import type { FacturaPasadaACuenta, LecturaDeFacturasEnCuenta } from "../modulos/reservas/publico";
+import { crearLecturaDeSaldado, type SaldosDb } from "../modulos/saldos_de_partes/publico";
 import { importeATexto } from "../primitivas/dinero/importe";
 import { ARS } from "../primitivas/dinero/moneda";
 import { corteDeLaCarga } from "./corte-de-la-carga";
@@ -30,18 +32,19 @@ export function armarFacturasEnCuentaEnTx(
     lasQueSumanDeuda(
       contexto: ContextoOperativo,
       ids: readonly string[],
-    ): Promise<readonly (FacturaPasadaACuenta & Readonly<{ comprobanteId: string }>)[]>;
+    ): Promise<readonly FacturaPasadaACuenta[]>;
   }> {
   const paraCargar = crearLecturasDeFacturasParaCargar(db.withTables<FiscalDb>());
   const comprobantes = crearLecturasDeComprobantes(db.withTables<FiscalDb>());
   const cargadas = crearRepositorioDeFacturasCargadas(db.withTables<CuentaDelClienteDb>());
   const cuentas = crearRepositorioDeCuentasDeClientes(db.withTables<CuentaDelClienteDb>());
   const derechos = armarDerechosEnTx(db);
+  const saldado = crearLecturaDeSaldado(db.withTables<SaldosDb>());
   const lasQueSumanDeuda = async (contexto: ContextoOperativo, ids: readonly string[]) => {
     if (ids.length === 0) return [];
     const { empresaId } = contexto;
     const corte = corteDeLaCarga(await derechos.deLaEmpresa(contexto));
-    const facturas: (FacturaPasadaACuenta & Readonly<{ comprobanteId: string }>)[] = [];
+    const facturas: FacturaPasadaACuenta[] = [];
     for (const id of ids) {
       const factura = await paraCargar.deLaFactura(empresaId, id);
       if (factura === null || factura.aCuenta === null) continue;
@@ -76,5 +79,27 @@ export function armarFacturasEnCuentaEnTx(
     }
     return facturas;
   };
-  return { queSumanDeuda: lasQueSumanDeuda, lasQueSumanDeuda };
+  const cubiertoPorLosCobros: LecturaDeFacturasEnCuenta["cubiertoPorLosCobros"] = async (
+    { empresaId },
+    ids,
+    cobros,
+  ) => {
+    const cargadasEnElLibro = await saldado.deLosCargos(
+      empresaId,
+      ORIGEN_DEL_CARGO_DE_FACTURA,
+      ids,
+    );
+    const cubierto = new Map(
+      ids.filter((id) => cargadasEnElLibro.has(id)).map((id) => [id, new Map<string, string>()]),
+    );
+    // Cobro por cobro: hace falta saber cuál cubre, para no contarlo otra vez en una factura sin cargar.
+    for (const { cobroId, asientoId } of cobros) {
+      const suyo = await saldado.imputadoDesde(empresaId, ORIGEN_DEL_CARGO_DE_FACTURA, ids, [
+        asientoId,
+      ]);
+      for (const [id, importe] of suyo) cubierto.get(id)?.set(cobroId, importeATexto(importe));
+    }
+    return cubierto;
+  };
+  return { queSumanDeuda: lasQueSumanDeuda, lasQueSumanDeuda, cubiertoPorLosCobros };
 }
