@@ -15,7 +15,7 @@ import { CLAVES_DE_ERRORES_DE_USUARIOS } from "./respuesta-de-usuarios";
 import { CLAVES_DE_ERRORES_DE_COMPRAS } from "./respuesta-de-compras";
 import { CLAVES_DE_ERRORES_DE_RESERVAS } from "./respuesta-de-reservas";
 import { CLAVES_DE_ERRORES_DE_SALON } from "./respuesta-de-salon";
-import { CLAVES_DE_ERRORES_DE_VENTAS } from "./respuesta-de-ventas";
+import { CLAVES_DE_ERRORES_DE_VENTAS, NOMBRES_DE_PERMISO_PUBLICOS } from "./respuesta-de-ventas";
 import {
   CODIGOS_PUBLICOS,
   clasificarError,
@@ -512,5 +512,77 @@ describe("ningún texto visible de un código público parece un código ni deja
     });
     expect(textoDe({}, e.clave, e.parametros)).not.toMatch(/\{[^}]*\}/);
     expect(textoDe({}, e.clave, e.parametros)).toContain("3");
+  });
+});
+
+describe("la forma de cada parámetro público: lista de permitidos, con sus bordes", () => {
+  const conParametros = (codigo: CodigoPublico, parametros: Record<string, unknown>) =>
+    clasificarError({ codigo, parametros });
+  const generico = { tipo: "PUBLICO", codigo: "CATALOGO_ACCION_NO_PERMITIDA" };
+  const pasa = (codigo: CodigoPublico, parametros: Record<string, string>) => {
+    expect(conParametros(codigo, parametros), JSON.stringify(parametros)).toStrictEqual({
+      tipo: "PUBLICO",
+      codigo,
+      parametros,
+    });
+  };
+  const cierra = (codigo: CodigoPublico, parametros: Record<string, unknown>) => {
+    expect(conParametros(codigo, parametros), JSON.stringify(parametros)).toStrictEqual(generico);
+  };
+
+  it("el nombre de un permiso es uno de la lista; cualquier otro texto cierra", () => {
+    pasa("VENTAS_SIN_PERMISO_DE_CORTESIA", { permiso: NOMBRES_DE_PERMISO_PUBLICOS[0]! });
+    cierra("VENTAS_SIN_PERMISO_DE_CORTESIA", { permiso: "Cualquier cosa" });
+    cierra("VENTAS_SIN_PERMISO_DE_CORTESIA", { permiso: "10" });
+  });
+
+  it("«desde» y «hasta» son fechas `dd/mm/aaaa`, no importes", () => {
+    pasa("STOCK_FECHA_FUERA_DE_RANGO", { desde: "01/01/2027", hasta: "31/01/2027" });
+    cierra("STOCK_FECHA_FUERA_DE_RANGO", { desde: "10", hasta: "31/01/2027" });
+    cierra("STOCK_FECHA_FUERA_DE_RANGO", { desde: "01/01/2027", hasta: "10" });
+  });
+
+  it("el saldo: signo opcional, hasta 12 enteros y 2 decimales, sin ceros de relleno", () => {
+    for (const saldo of ["0", "5", "-5", "1.5", "12.34", "123", "-999999999999.99"]) {
+      pasa("CAJA_EFECTIVO_NEGATIVO_AVISA", { saldo });
+    }
+    for (const saldo of [
+      "x5",
+      "5x",
+      "--1",
+      "+1",
+      "01",
+      "a",
+      "1a",
+      "1.",
+      "1.234",
+      "1.ab",
+      "1000000000000",
+      5,
+    ]) {
+      cierra("CAJA_EFECTIVO_NEGATIVO_AVISA", { saldo });
+    }
+  });
+
+  it("la cantidad de stock: sin signo, hasta 14 enteros y 4 decimales", () => {
+    const fecha = "01/01/2027";
+    for (const cantidadDeStock of ["0", "5", "1.5", "123", "1.1234", "12345678901234"]) {
+      pasa("STOCK_ENTRADA_PARECIDA_AVISA", { cantidadDeStock, fecha });
+    }
+    for (const cantidadDeStock of [
+      "x5",
+      "5x",
+      "-1",
+      "01",
+      "a",
+      "1a",
+      "1.",
+      "1.12345",
+      "1.ab",
+      "123456789012345",
+      5,
+    ]) {
+      cierra("STOCK_ENTRADA_PARECIDA_AVISA", { cantidadDeStock, fecha });
+    }
   });
 });
