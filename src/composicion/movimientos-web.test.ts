@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { ContextoOperativo } from "../contexto/contexto";
+import { CONTROL_DE_LOTE_VENCIDO } from "../modulos/stock/publico";
 import { err, ok } from "../primitivas/resultado/resultado";
 import {
   ajustarElStock,
@@ -485,5 +486,42 @@ describe("registrarElMovimiento con lote (STK-E2b)", () => {
     const { d } = montar({ controlDeLote: "LOTE_Y_VENCIMIENTO" });
     const r = await opcionesParaMover(d, contexto, SUC);
     expect(r.ok && r.dato.articulos[0]?.controlDeLote).toBe("LOTE_Y_VENCIMIENTO");
+  });
+});
+
+describe("la entrada y la salida: la fecha y lo que la persona confirmó", () => {
+  const enviar = async (entrada: boolean, cambios: Record<string, unknown>) => {
+    const { d, llamadas } = montar();
+    const r = await registrarElMovimiento(d, contexto, SUC, entrada, { ...pedido, ...cambios });
+    expect(r.ok).toBe(true);
+    return llamadas[0]!.entrada as Record<string, unknown>;
+  };
+
+  it("la fecha viaja solo si la persona escribió una", async () => {
+    expect(await enviar(true, { fecha: "2026-03-09" })).toMatchObject({ fecha: "2026-03-09" });
+    expect(Object.keys(await enviar(true, { fecha: "" }))).not.toContain("fecha");
+    expect(Object.keys(await enviar(true, {}))).not.toContain("fecha");
+  });
+
+  it("confirmar la fecha pasada vale en la entrada y en la salida, y nada más", async () => {
+    for (const entrada of [true, false]) {
+      expect((await enviar(entrada, { confirmarFecha: "1" })).confirmaFechaPasada).toBe(true);
+      expect((await enviar(entrada, {})).confirmaFechaPasada).toBe(false);
+    }
+  });
+
+  it("confirmar la entrada parecida llega como confirmación de esa, no de las otras", async () => {
+    expect(await enviar(true, { confirmarParecida: "1" })).toMatchObject({
+      confirmaParecida: true,
+      confirmaFechaPasada: false,
+    });
+    expect((await enviar(true, {})).confirmaParecida).toBe(false);
+  });
+
+  it("«Cargar igual» del lote vencido manda la confirmación del control en la entrada; sin tocarlo no manda ninguna", async () => {
+    expect((await enviar(true, { confirmarVencido: "1" })).confirmaciones).toStrictEqual([
+      CONTROL_DE_LOTE_VENCIDO,
+    ]);
+    expect(Object.keys(await enviar(true, {}))).not.toContain("confirmaciones");
   });
 });

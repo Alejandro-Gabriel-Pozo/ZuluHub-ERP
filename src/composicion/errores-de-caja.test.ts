@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { err, ok } from "../primitivas/resultado/resultado";
-import { accionDeCaja, traducirErrorDeCaja } from "./errores-de-caja";
+import { CONTROL_DE_EFECTIVO_NEGATIVO } from "../modulos/caja/publico";
+import {
+  accionDeCaja,
+  confirmacionDeEfectivoNegativo,
+  traducirErrorDeCaja,
+} from "./errores-de-caja";
 import { entradaDeEstadoDeMedio } from "./entradas-de-caja";
 
 const ID = "0b0b0b0b-1111-4222-8333-444444444444";
@@ -287,5 +292,85 @@ describe("la caja que no está abierta al devolver", () => {
     ["SIN_SESION_ABIERTA", "VENTAS_CAJA_CERRADA"],
   ])("%s sale con su texto ya aprobado, no como inesperado", (interno, codigo) => {
     expect(traducirErrorDeCaja({ codigo: interno, cajaId: "c" })).toEqual({ codigo });
+  });
+});
+
+describe("los códigos que faltaban, cada uno con su código exacto", () => {
+  it.each([
+    ["FALTA_EXPLICAR_LA_DIFERENCIA", "CAJA_FALTA_EXPLICAR_LA_DIFERENCIA"],
+    ["FALTA_CONFIRMAR_EL_CONTEO", "CAJA_FALTA_CONFIRMAR_EL_CONTEO"],
+    ["CONTEO_CAMBIO", "CAJA_CONTEO_CAMBIO"],
+    ["MOVIMIENTO_DE_COMPRAS", "CAJA_SE_ANULA_EN_COMPRAS"],
+    ["PAGO_SIN_EGRESO_DE_CAJA", "CAJA_ACCION_NO_PERMITIDA"],
+    ["EGRESO_DE_CAJA_SE_PUEDE_ANULAR", "CAJA_ACCION_NO_PERMITIDA"],
+    ["EGRESO_DE_CAJA_YA_ANULADO", "CAJA_ACCION_NO_PERMITIDA"],
+    ["INGRESO_NO_COINCIDE_CON_EL_EGRESO", "CAJA_ACCION_NO_PERMITIDA"],
+  ])("%s sale como %s", (error, codigo) => {
+    expect(traducirErrorDeCaja(error)).toStrictEqual({ codigo });
+  });
+});
+
+describe("«Registrar igual»: la confirmación del efectivo en negativo", () => {
+  it("solo un `true` manda la confirmación del control; sin él no viaja nada", () => {
+    expect(confirmacionDeEfectivoNegativo(true)).toStrictEqual({
+      confirmaciones: [CONTROL_DE_EFECTIVO_NEGATIVO],
+    });
+    expect(confirmacionDeEfectivoNegativo(false)).toStrictEqual({});
+    expect(confirmacionDeEfectivoNegativo(undefined)).toStrictEqual({});
+  });
+});
+
+describe("la caja que quedaría bajo cero", () => {
+  const aviso = {
+    codigo: "CONTROL_REQUIERE_CONFIRMACION",
+    control: CONTROL_DE_EFECTIVO_NEGATIVO,
+  };
+
+  it("con el importe, avisa con él", () => {
+    const parametros = { saldo: "-10.00" };
+    expect(traducirErrorDeCaja({ ...aviso, parametros })).toStrictEqual({
+      codigo: "CAJA_EFECTIVO_NEGATIVO_AVISA",
+      parametros,
+    });
+  });
+
+  it("sin el importe (conteo ciego), avisa sin nada que lo deje deducir", () => {
+    expect(traducirErrorDeCaja(aviso)).toStrictEqual({
+      codigo: "CAJA_EFECTIVO_NEGATIVO_A_CIEGAS",
+    });
+  });
+
+  it("otro control u otro código pasan sin cambios", () => {
+    for (const error of [
+      { ...aviso, control: "caja.otro_control" },
+      { ...aviso, codigo: "OTRO_CODIGO" },
+      { control: CONTROL_DE_EFECTIVO_NEGATIVO },
+    ]) {
+      expect(traducirErrorDeCaja(error), JSON.stringify(error)).toBe(error);
+    }
+  });
+});
+
+describe("devolver más de lo que admite el ticket", () => {
+  it("sale con su código y los importes que trae", () => {
+    const parametros = { importe: "100.00" };
+    expect(traducirErrorDeCaja({ error: "DEVOLUCION_SUPERA_EL_TOPE", parametros })).toStrictEqual({
+      codigo: "CAJA_DEVOLUCION_SUPERA_EL_TOPE",
+      parametros,
+    });
+  });
+});
+
+describe("el motivo de un rechazo queda registrado como de caja", () => {
+  it("un error del dominio se registra con el módulo y su código interno", async () => {
+    const registrados: string[] = [];
+    await accionDeCaja(
+      { registrar: (d: string) => registrados.push(d), azar: () => new Uint8Array(4) },
+      { medioDePagoId: ID },
+      entradaDeEstadoDeMedio,
+      () => Promise.resolve(err("MEDIO_DUPLICADO")),
+      () => 1,
+    );
+    expect(registrados).toStrictEqual(["[rechazo] modulo=caja interno=MEDIO_DUPLICADO"]);
   });
 });
