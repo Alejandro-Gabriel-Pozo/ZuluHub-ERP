@@ -17,7 +17,6 @@ import {
   type EntradaDeFacturaDeOrigen,
 } from "../../src/modulos/fiscal/publico";
 import { cantidadDesdeTexto } from "../../src/primitivas/cantidad/cantidad";
-import { importeATexto, importeDesdeTexto } from "../../src/primitivas/dinero/importe";
 import { ARS } from "../../src/primitivas/dinero/moneda";
 import { precioUnitarioDesdeTexto } from "../../src/primitivas/dinero/precio-unitario";
 import { sucursalId } from "../../src/primitivas/identificadores/marca";
@@ -47,6 +46,10 @@ import { ahoraDeLaCorrida } from "./reloj-de-la-corrida";
 import { montarSalon, type MundoDeSalon } from "./salon-apoyo";
 import { escenarioFacturable, receptorConsumidorFinal } from "./ventas-facturar-apoyo";
 import { crearCobroDeReservas } from "../../src/composicion/cobro-de-reservas";
+import { importeATexto, importeDesdeTexto } from "../../src/primitivas/dinero/importe";
+import { crearVerElFolio } from "../../src/composicion/folio-de-la-estadia";
+import { verLosFoliosDeLasEstadias } from "../../src/composicion/folio-de-la-estadia-web";
+import { facturasACuentaPendientesEnTx } from "../../src/composicion/facturas-a-cuenta-de-la-estadia";
 import { emitirFacturaDeSena } from "../../src/composicion/factura-de-sena";
 import {
   emitirFacturaDeRetencion,
@@ -57,10 +60,16 @@ import { crearResolucionDeSenaDeReservas } from "../../src/composicion/resolucio
 import { listarEstadiasPendientes } from "../../src/composicion/estadias-pendientes-de-facturar";
 import { emitirDesdeSena, verSenaAFacturar } from "../../src/composicion/factura-de-sena-web";
 import { crearManejadorDeCargarFacturaACuenta } from "../../src/composicion/facturas-a-cuenta";
-import { crearVerElFolio } from "../../src/composicion/folio-de-la-estadia";
-import { verLosFoliosDeLasEstadias } from "../../src/composicion/folio-de-la-estadia-web";
-import { facturasACuentaPendientesEnTx } from "../../src/composicion/facturas-a-cuenta-de-la-estadia";
 import { armarConexiones, type Conexiones } from "../../src/composicion/conexiones";
+import { encolarFacturasACuenta } from "../../src/composicion/facturas-a-cuenta";
+import { TRABAJO_CARGAR_FACTURA_A_CUENTA } from "../../src/composicion/barrido-de-facturas-a-cuenta";
+import {
+  TRABAJO_APLICAR_NOTA_DE_CREDITO,
+  crearManejadorDeAplicarNotaDeCredito,
+  encolarNotasDeCredito,
+} from "../../src/composicion/notas-de-credito-a-cuenta";
+import { crearConsultasDeRevision } from "../../src/modulos/revision/publico";
+import type { EmpresaId } from "../../src/primitivas/identificadores/marca";
 import { comoEmpresa } from "./entorno";
 import { asignarPlan, crearPlanPublicado } from "./marcas-apoyo";
 import { FECHA_DE_NEGOCIO, nuevoId, valorDe } from "./ventas-apoyo";
@@ -691,6 +700,266 @@ describe.skipIf(base === null)("emitir la factura de una estadía (noches y cons
       expect(await debeLaEmpresa(p)).toEqual([[factura, parte, "2500.00"]]);
     });
 
+    /** La empresa carga sola sus facturas a la cuenta (perilla y corte, como el hotel). */
+    const CARGA_ENCENDIDA = {
+      cargar_facturas_a_cuenta: { tipo: "INTERRUPTOR", encendida: true },
+      corte_de_cargo_de_facturas: { tipo: "LIMITE", limite: 20260101 },
+    };
+    /** Todo lo que emitir escribe: nada de esto se mueve cuando se rechaza. */
+    const escrito = async (p: Preparada) =>
+      await m.filas(
+        `select (select count(*) from comprobante where empresa_id = $1)::int as comprobantes,
+                (select count(*) from facturacion_de_estadia where empresa_id = $1)::int as facturaciones,
+                (select count(*) from trabajo where empresa_id = $1)::int as trabajos`,
+        [p.e.empresa],
+      );
+    const conCarga = async () => {
+      const p = await preparar();
+      const agencia = await empresaCliente(p);
+      // El huésped habilitado trae el plan y los módulos; la agencia queda SIN cuenta.
+      await habilitar(p, await huesped(p), 30, CARGA_ENCENDIDA);
+      return { p, agencia };
+    };
+    const habilitarCuentaDe = async (p: Preparada, parteId: string, estado = "HABILITADA") => {
+      await m.dueno.query("begin");
+      await m.dueno.query("set local session_replication_role = replica");
+      await m.dueno.query(
+        `insert into cuenta_del_cliente (empresa_id, parte_id, plazo_dias, limite, estado, motivo_de_suspension, clave_idempotencia, huella, habilitada_por)
+         values ($1, $2, 30, '1000000.00', $4, case when $4 = 'HABILITADA' then null else 'prueba' end, gen_random_uuid(), repeat('a', 64), $3)`,
+        [p.e.empresa, parteId, p.e.gerente.personaId, estado],
+      );
+      await m.dueno.query("commit");
+    };
+
+    const trabajosDe = async (p: Preparada, tipo: string) =>
+      await m.filas(
+        "select clave_idempotencia as clave, estado from trabajo where empresa_id = $1 and tipo = $2 order by clave_idempotencia",
+        [p.e.empresa, tipo],
+      );
+    /** La base solo deja fallar un trabajo tomado: PENDIENTE pasa por EN_CURSO. */
+    const fallarTrabajos = async (p: Preparada, error: string | null = null) => {
+      for (const [de, a] of [
+        ["PENDIENTE", "EN_CURSO"],
+        ["EN_CURSO", "FALLIDO"],
+      ]) {
+        await m.dueno.query(
+          "update trabajo set estado = $3, ultimo_error = $4 where empresa_id = $1 and estado = $2",
+          [p.e.empresa, de, a, error],
+        );
+      }
+    };
+    const ponerCuenta = async (p: Preparada, parteId: string, estado: string) => {
+      await m.dueno.query("begin");
+      await m.dueno.query("set local session_replication_role = replica");
+      await m.dueno.query(
+        `update cuenta_del_cliente set estado = $3, motivo_de_suspension = case when $3 = 'HABILITADA' then null else 'prueba' end
+          where empresa_id = $1 and parte_id = $2`,
+        [p.e.empresa, parteId, estado],
+      );
+      await m.dueno.query("commit");
+    };
+    const barrer = (p: Preparada) =>
+      encolarFacturasACuenta(delApp(), [p.e.empresa as EmpresaId], p.alFacturar.ahora);
+    const paraRevisar = async (p: Preparada) =>
+      valorDe(
+        await crearConsultasDeRevision({
+          transacciones: m.entorno,
+          reglas: m.reglas,
+        }).paraRevisar(p.e.gerente, { sucursalId: p.e.sucursal }),
+      ).filas.filter((f) => f.tipo === "FACTURA_SIN_CARGAR");
+
+    it("la carga que quedó fallida se reintenta una vez por día y sale UNA vez en «Para revisar», solo en su empresa, hasta que se carga", async () => {
+      const { p, agencia } = await conCarga();
+      const otra = await conCarga();
+      await habilitarCuentaDe(p, agencia);
+      const factura = await emitida(p, aCuenta(p, agencia));
+      await ponerCuenta(p, agencia, "SUSPENDIDA");
+      await barrer(p);
+      expect((await cargar(p, factura)).tipo).toBe("ERROR");
+      // Mientras el trabajo sigue vivo no se reintenta ni se avisa.
+      await barrer(p);
+      expect(await trabajosDe(p, TRABAJO_CARGAR_FACTURA_A_CUENTA)).toHaveLength(1);
+      expect(await paraRevisar(p)).toEqual([]);
+      await fallarTrabajos(p, "CUENTA_SUSPENDIDA");
+      await Promise.all([barrer(p), barrer(p)]);
+      await barrer(p);
+      expect(await trabajosDe(p, TRABAJO_CARGAR_FACTURA_A_CUENTA)).toHaveLength(2);
+      // El reintento de hoy también falla: no hay otro en el mismo día ni otra fila.
+      await fallarTrabajos(p, "CUENTA_SUSPENDIDA");
+      await barrer(p);
+      expect(await trabajosDe(p, TRABAJO_CARGAR_FACTURA_A_CUENTA)).toHaveLength(2);
+      expect(await paraRevisar(p)).toEqual([
+        expect.objectContaining({
+          importe: "3000.00",
+          actorPersonaId: null,
+          detalle: "CUENTA_SUSPENDIDA",
+        }),
+      ]);
+      expect((await paraRevisar(p))[0]?.comprobante?.tipo).toMatch(/^FACTURA_/);
+      expect(await paraRevisar(otra.p)).toEqual([]);
+      await ponerCuenta(p, agencia, "HABILITADA");
+      await cargar(p, factura);
+      expect(await paraRevisar(p)).toEqual([]);
+      expect(await cargoYSena(agencia)).toHaveLength(1);
+    });
+
+    it("quien la emitió ya no puede: la fila dice el motivo y se va al anularla entera con nota de crédito, sin deber nada", async () => {
+      const { p, agencia } = await conCarga();
+      await habilitarCuentaDe(p, agencia);
+      const factura = await emitida(p, aCuenta(p, agencia));
+      await barrer(p);
+      await fallarTrabajos(p, "ACTOR_SIN_ACCESO");
+      await barrer(p);
+      expect((await paraRevisar(p)).map((f) => f.detalle)).toEqual(["ACTOR_SIN_ACCESO"]);
+      // Una nota parcial no alcanza: queda por cargar.
+      await autorizar(p, valorDe(await acreditar(p, factura, "100.00")).comprobanteId);
+      expect(await paraRevisar(p)).toHaveLength(1);
+      await autorizar(p, valorDe(await acreditar(p, factura, "2900.00")).comprobanteId);
+      expect(await paraRevisar(p)).toEqual([]);
+      expect(await cargoYSena(agencia)).toEqual([]);
+    });
+
+    it("nota de crédito sobre una factura que nunca se cargó: cuando la factura entra, la nota entra en la misma transacción y la cuenta no queda debiendo", async () => {
+      const { p, agencia } = await conCarga();
+      await habilitarCuentaDe(p, agencia);
+      const factura = await emitida(p, aCuenta(p, agencia));
+      await ponerCuenta(p, agencia, "SUSPENDIDA");
+      const nota = valorDe(await acreditar(p, factura, "3000.00")).comprobanteId as string;
+      await autorizar(p, nota);
+      const barrerNotas = () =>
+        encolarNotasDeCredito(delApp(), [p.e.empresa as EmpresaId], p.alFacturar.ahora);
+      const aplicar = () =>
+        crearManejadorDeAplicarNotaDeCredito(delApp())(
+          { empresaId: p.e.empresa, datos: { comprobanteId: nota } } as unknown as Parameters<
+            ReturnType<typeof crearManejadorDeAplicarNotaDeCredito>
+          >[0],
+          p.alFacturar.ahora,
+        );
+      await barrerNotas();
+      expect(await aplicar()).toMatchObject({ error: "FACTURA_TODAVIA_NO_CARGADA" });
+      await fallarTrabajos(p);
+      // Sin la factura cargada, la nota no se reintenta.
+      await barrerNotas();
+      expect(await trabajosDe(p, TRABAJO_APLICAR_NOTA_DE_CREDITO)).toHaveLength(1);
+      await ponerCuenta(p, agencia, "HABILITADA");
+      expect(await cargar(p, factura)).toMatchObject({ tipo: "HECHO", nota: "CARGADA" });
+      // Ya marcada: el barrido no la reencola y el trabajo repetido no escribe nada.
+      await Promise.all([barrerNotas(), barrerNotas()]);
+      expect(await trabajosDe(p, TRABAJO_APLICAR_NOTA_DE_CREDITO)).toHaveLength(1);
+      await Promise.all([aplicar(), aplicar()]);
+      expect(
+        await m.filas("select clase from asiento_de_saldo where parte_id = $1 order by clase", [
+          agencia,
+        ]),
+      ).toEqual([{ clase: "CARGO_DE_FACTURA_A_CUENTA" }, { clase: "NOTA_DE_CREDITO_DE_VENTA" }]);
+    });
+
+    it("sin cliente o con un cliente sin cuenta no se emite: cada motivo, y nada queda escrito", async () => {
+      const { p, agencia } = await conCarga();
+      const antes = await escrito(p);
+      const sinCliente = p.entrada({ condicionDeVenta: ["CUENTA_CORRIENTE"] });
+      expect(error(await emitir(p.alFacturar, sinCliente))).toBe("CUENTA_CORRIENTE_SIN_CLIENTE");
+      expect(error(await emitir(p.alFacturar, aCuenta(p, agencia)))).toBe(
+        "CUENTA_CORRIENTE_SIN_CUENTA",
+      );
+      expect(await escrito(p)).toEqual(antes);
+    });
+
+    it("con la cuenta suspendida (la carga también la rechaza) no se emite", async () => {
+      const { p, agencia } = await conCarga();
+      await habilitarCuentaDe(p, agencia, "SUSPENDIDA");
+      expect(error(await emitir(p.alFacturar, aCuenta(p, agencia)))).toBe(
+        "CUENTA_CORRIENTE_SUSPENDIDA",
+      );
+      expect(await comprobantesDe(p.e.empresa)).toBe(0);
+    });
+
+    it("quien no puede cargar a la cuenta no emite a cuenta", async () => {
+      const { p, agencia } = await conCarga();
+      await habilitarCuentaDe(p, agencia);
+      const acciones = Object.entries(PERMISOS_DE_EMPRESA)
+        .filter(
+          ([a, roles]) =>
+            (roles as readonly string[]).includes("OPERADOR") &&
+            a !== "cuenta_corriente.cargar_a_cuenta" &&
+            !a.startsWith("permisos.") &&
+            !a.startsWith("gerencia."),
+        )
+        .map(([a]) => a);
+      const sinPermiso = await personaConRolPropio(m.dueno, {
+        empresa: p.e.empresa,
+        sucursal: p.e.sucursal,
+        acciones,
+        ahora: p.alFacturar.ahora,
+      });
+      const antes = await escrito(p);
+      expect(error(await emitir(sinPermiso, aCuenta(p, agencia)))).toBe(
+        "CUENTA_CORRIENTE_SIN_PERMISO",
+      );
+      expect(await escrito(p)).toEqual(antes);
+    });
+
+    it("sin la carga a la cuenta encendida, «Cuenta Corriente» es solo la condición de venta y se emite", async () => {
+      const p = await preparar();
+      const r = await emitir(p.alFacturar, p.entrada({ condicionDeVenta: ["CUENTA_CORRIENTE"] }));
+      expect(r.ok).toBe(true);
+    });
+
+    it("habilitar la cuenta mientras se emite no deja una a medias: o se rechaza sin escribir o sale la factura", async () => {
+      const { p, agencia } = await conCarga();
+      const [r] = await Promise.all([
+        emitir(p.alFacturar, aCuenta(p, agencia)),
+        habilitarCuentaDe(p, agencia),
+      ]);
+      if (!r.ok) expect(error(r)).toBe("CUENTA_CORRIENTE_SIN_CUENTA");
+      expect(await comprobantesDe(p.e.empresa)).toBe(r.ok ? 1 : 0);
+    });
+
+    it("DOBLE TOQUE y DOS FACTURADORES con la cuenta habilitada: una sola factura", async () => {
+      const { p, agencia } = await conCarga();
+      await habilitarCuentaDe(p, agencia);
+      const entrada = aCuenta(p, agencia);
+      const otra = { ...entrada, facturacionId: randomUUID() };
+      const resultados = await Promise.all([
+        emitir(p.alFacturar, entrada),
+        emitir(p.alFacturar, entrada),
+        emitir(p.alFacturar, otra),
+      ]);
+      expect(resultados.some((x) => x.ok)).toBe(true);
+      expect(await comprobantesDe(p.e.empresa)).toBe(1);
+    });
+
+    it("A MANO rige la misma regla, con la transacción de la aplicación: sin cliente no se emite; con un cliente habilitado, sí", async () => {
+      const { p, agencia } = await conCarga();
+      const manual = crearCasosDeUsoDeFacturacion({
+        transacciones: delApp().transaccionesDeApp(),
+        reglas: m.reglas,
+        emision: {} as never,
+        reloj: { ahora: () => p.alFacturar.ahora },
+      });
+      const pedido = (receptorParteId?: string) =>
+        manual.emitirComprobanteManual(
+          p.alFacturar,
+          facturaManual(p.e, {
+            condicionDeVenta: ["CUENTA_CORRIENTE"],
+            ...(receptorParteId === undefined ? {} : { receptorParteId }),
+          }),
+        );
+      expect(error(await pedido())).toBe("CUENTA_CORRIENTE_SIN_CLIENTE");
+      expect(await comprobantesDe(p.e.empresa)).toBe(0);
+      await habilitarCuentaDe(p, agencia);
+      expect(error(await pedido(agencia))).toBeNull();
+      expect(await comprobantesDe(p.e.empresa)).toBe(1);
+    });
+
+    it("AISLAMIENTO: la cuenta habilitada de un cliente de otra empresa no sirve", async () => {
+      const { p } = await conCarga();
+      const otra = await conCarga();
+      await habilitarCuentaDe(otra.p, otra.agencia);
+      expect(error(await emitir(p.alFacturar, aCuenta(p, otra.agencia)))).not.toBeNull();
+      expect(await comprobantesDe(p.e.empresa)).toBe(0);
+    });
+
     const debeLaEmpresa = async (p: Preparada, estadiaId = p.estadiaId) =>
       valorDe(
         await delApp()
@@ -895,7 +1164,7 @@ describe.skipIf(base === null)("emitir la factura de una estadía (noches y cons
         expect(await cobrado()).toBe(1);
       });
 
-      it("con la cuenta de la empresa suspendida no suma deuda: no se descuenta; habilitada otra vez, sí", async () => {
+      it("con la cuenta de la empresa suspendida la deuda sigue siendo suya (la carga la va a asentar): no se le cobra al huésped", async () => {
         const { p, agencia, cobrar } = await conEmpresa();
         await emitida(p, aCuenta(p, agencia));
         const estado = async (valor: string) => {
@@ -911,7 +1180,8 @@ describe.skipIf(base === null)("emitir la factura de una estadía (noches y cons
           valorDe(await h.consultas.avisoDeSalida(p.e.gerente, { estadiaId: p.estadiaId }));
         expect(await aviso()).toBeNull();
         await estado("SUSPENDIDA");
-        expect(await aviso()).toEqual({ saldo: "3000.00" });
+        expect(await aviso()).toBeNull();
+        expect(await cobrar("3000.00")).toEqual(supera("0.00"));
         await estado("HABILITADA");
         expect(await cobrar("3000.00")).toEqual(supera("0.00"));
       });
@@ -925,7 +1195,6 @@ describe.skipIf(base === null)("emitir la factura de una estadía (noches y cons
         ).lineas;
 
       it.each([
-        ["con la cuenta de la empresa suspendida", "SUSPENDIDA"],
         ["sin fecha de corte", "SIN_CORTE"],
         ["sin cliente", "SIN_CLIENTE"],
       ] as const)(
@@ -945,15 +1214,6 @@ describe.skipIf(base === null)("emitir la factura de una estadía (noches y cons
               );
             }
             await emitida(p, aCuenta(p, agencia));
-            if (caso === "SUSPENDIDA") {
-              await m.dueno.query("begin");
-              await m.dueno.query("set local session_replication_role = replica");
-              await m.dueno.query(
-                "update cuenta_del_cliente set estado = 'SUSPENDIDA', motivo_de_suspension = 'Mora' where empresa_id = $1 and parte_id = $2",
-                [p.e.empresa, agencia],
-              );
-              await m.dueno.query("commit");
-            }
           }
           const antes = [{ tipo: "FALTA_COBRAR", importe: "3000.00" }];
           expect(await Promise.all([folio(p), folio(p)])).toEqual([antes, antes]);
@@ -962,302 +1222,19 @@ describe.skipIf(base === null)("emitir la factura de una estadía (noches y cons
         },
       );
 
-      it("sin fecha de corte la carga no la asienta: no se descuenta", async () => {
-        const { p, agencia, cobrar } = await conEmpresa();
-        await m.dueno.query(
-          `insert into ajuste_de_perilla (tenant_id, empresa_id, perilla, numero, valor, vigente_desde, motivo, asignado_por, creado_en)
-           select tenant_id, id, 'corte_de_cargo_de_facturas', 2, '0', $2, 'prueba', 'prueba', $2 from empresa where id = $1`,
-          [p.e.empresa, "2020-01-02T00:00:00Z"],
-        );
+      it("con la cuenta de la empresa suspendida el folio la sigue dando por deuda de la empresa, sin pedírsela al huésped", async () => {
+        const { p, agencia } = await conEmpresa();
         await emitida(p, aCuenta(p, agencia));
-        valorDe(await cobrar("3000.00"));
-      });
-
-      it("facturada entera a la empresa: cobrarle al huésped se rechaza y no escribe nada; con la nota de crédito de la factura se vuelve a poder", async () => {
-        const { p, agencia, cobrar, cobrado } = await conEmpresa();
-        const factura = await emitida(p, aCuenta(p, agencia));
-        expect(await cobrar("3000.00")).toEqual(supera("0.00"));
-        await cargar(p, factura);
-        expect(await cobrar("0.01")).toEqual(supera("0.00"));
-        expect(await cobrado()).toBe(0);
-        await autorizar(p, valorDe(await acreditar(p, factura, "100.00")).comprobanteId);
-        expect(await cobrar("100.01")).toEqual(supera("100.00"));
-        valorDe(await cobrar("100.00"));
-        expect(await cobrado()).toBe(1);
-      });
-
-      it("parte a cuenta: al huésped solo el resto; dos cobros a la vez entra uno; el doble toque no cobra dos veces", async () => {
-        const { p, agencia, cobrar, cobrado } = await conEmpresa();
-        const factura = await emitida(p, { ...aCuenta(p, agencia), importeACuenta: "2000.00" });
-        await cargar(p, factura);
-        expect(await cobrar("1000.01")).toEqual(supera("1000.00"));
-        const dos = await Promise.all([cobrar("1000.00"), cobrar("1000.00")]);
-        expect(dos.filter((r) => r.ok)).toHaveLength(1);
-        expect(await cobrado()).toBe(1);
-        const id = randomUUID();
-        const nueva = await conEmpresa();
-        await cargar(
-          nueva.p,
-          await emitida(nueva.p, { ...aCuenta(nueva.p, nueva.agencia), importeACuenta: "2000.00" }),
+        await m.dueno.query("begin");
+        await m.dueno.query("set local session_replication_role = replica");
+        await m.dueno.query(
+          "update cuenta_del_cliente set estado = 'SUSPENDIDA', motivo_de_suspension = 'Mora' where empresa_id = $1 and parte_id = $2",
+          [p.e.empresa, agencia],
         );
-        const repetido = await Promise.all([
-          nueva.cobrar("500.00", id),
-          nueva.cobrar("500.00", id),
+        await m.dueno.query("commit");
+        expect(await folio(p)).toEqual([
+          expect.objectContaining({ tipo: "A_CUENTA", importe: "3000.00" }),
         ]);
-        expect(repetido.map((r) => valorDe(r).yaEstaba).sort()).toEqual([false, true]);
-        expect(await nueva.cobrado()).toBe(1);
-      });
-    });
-
-    /** La empresa carga sola sus facturas a la cuenta (perilla y corte, como el hotel). */
-    const CARGA_ENCENDIDA = {
-      cargar_facturas_a_cuenta: { tipo: "INTERRUPTOR", encendida: true },
-      corte_de_cargo_de_facturas: { tipo: "LIMITE", limite: 20260101 },
-    };
-    /** Todo lo que emitir escribe: nada de esto se mueve cuando se rechaza. */
-    const escrito = async (p: Preparada) =>
-      await m.filas(
-        `select (select count(*) from comprobante where empresa_id = $1)::int as comprobantes,
-                (select count(*) from facturacion_de_estadia where empresa_id = $1)::int as facturaciones,
-                (select count(*) from trabajo where empresa_id = $1)::int as trabajos`,
-        [p.e.empresa],
-      );
-    const conCarga = async () => {
-      const p = await preparar();
-      const agencia = await empresaCliente(p);
-      // El huésped habilitado trae el plan y los módulos; la agencia queda SIN cuenta.
-      await habilitar(p, await huesped(p), 30, CARGA_ENCENDIDA);
-      return { p, agencia };
-    };
-    const habilitarCuentaDe = async (p: Preparada, parteId: string, estado = "HABILITADA") => {
-      await m.dueno.query("begin");
-      await m.dueno.query("set local session_replication_role = replica");
-      await m.dueno.query(
-        `insert into cuenta_del_cliente (empresa_id, parte_id, plazo_dias, limite, estado, motivo_de_suspension, clave_idempotencia, huella, habilitada_por)
-         values ($1, $2, 30, '1000000.00', $4, case when $4 = 'HABILITADA' then null else 'prueba' end, gen_random_uuid(), repeat('a', 64), $3)`,
-        [p.e.empresa, parteId, p.e.gerente.personaId, estado],
-      );
-      await m.dueno.query("commit");
-    };
-
-    it("sin cliente o con un cliente sin cuenta no se emite: cada motivo, y nada queda escrito", async () => {
-      const { p, agencia } = await conCarga();
-      const antes = await escrito(p);
-      const sinCliente = p.entrada({ condicionDeVenta: ["CUENTA_CORRIENTE"] });
-      expect(error(await emitir(p.alFacturar, sinCliente))).toBe("CUENTA_CORRIENTE_SIN_CLIENTE");
-      expect(error(await emitir(p.alFacturar, aCuenta(p, agencia)))).toBe(
-        "CUENTA_CORRIENTE_SIN_CUENTA",
-      );
-      expect(await escrito(p)).toEqual(antes);
-    });
-
-    it("con la cuenta suspendida (la carga también la rechaza) no se emite", async () => {
-      const { p, agencia } = await conCarga();
-      await habilitarCuentaDe(p, agencia, "SUSPENDIDA");
-      expect(error(await emitir(p.alFacturar, aCuenta(p, agencia)))).toBe(
-        "CUENTA_CORRIENTE_SUSPENDIDA",
-      );
-      expect(await comprobantesDe(p.e.empresa)).toBe(0);
-    });
-
-    it("quien no puede cargar a la cuenta no emite a cuenta", async () => {
-      const { p, agencia } = await conCarga();
-      await habilitarCuentaDe(p, agencia);
-      const acciones = Object.entries(PERMISOS_DE_EMPRESA)
-        .filter(
-          ([a, roles]) =>
-            (roles as readonly string[]).includes("OPERADOR") &&
-            a !== "cuenta_corriente.cargar_a_cuenta" &&
-            !a.startsWith("permisos.") &&
-            !a.startsWith("gerencia."),
-        )
-        .map(([a]) => a);
-      const sinPermiso = await personaConRolPropio(m.dueno, {
-        empresa: p.e.empresa,
-        sucursal: p.e.sucursal,
-        acciones,
-        ahora: p.alFacturar.ahora,
-      });
-      const antes = await escrito(p);
-      expect(error(await emitir(sinPermiso, aCuenta(p, agencia)))).toBe(
-        "CUENTA_CORRIENTE_SIN_PERMISO",
-      );
-      expect(await escrito(p)).toEqual(antes);
-    });
-
-    it("sin la carga a la cuenta encendida, «Cuenta Corriente» es solo la condición de venta y se emite", async () => {
-      const p = await preparar();
-      const r = await emitir(p.alFacturar, p.entrada({ condicionDeVenta: ["CUENTA_CORRIENTE"] }));
-      expect(r.ok).toBe(true);
-    });
-
-    it("habilitar la cuenta mientras se emite no deja una a medias: o se rechaza sin escribir o sale la factura", async () => {
-      const { p, agencia } = await conCarga();
-      const [r] = await Promise.all([
-        emitir(p.alFacturar, aCuenta(p, agencia)),
-        habilitarCuentaDe(p, agencia),
-      ]);
-      if (!r.ok) expect(error(r)).toBe("CUENTA_CORRIENTE_SIN_CUENTA");
-      expect(await comprobantesDe(p.e.empresa)).toBe(r.ok ? 1 : 0);
-    });
-
-    it("DOBLE TOQUE y DOS FACTURADORES con la cuenta habilitada: una sola factura", async () => {
-      const { p, agencia } = await conCarga();
-      await habilitarCuentaDe(p, agencia);
-      const entrada = aCuenta(p, agencia);
-      const otra = { ...entrada, facturacionId: randomUUID() };
-      const resultados = await Promise.all([
-        emitir(p.alFacturar, entrada),
-        emitir(p.alFacturar, entrada),
-        emitir(p.alFacturar, otra),
-      ]);
-      expect(resultados.some((x) => x.ok)).toBe(true);
-      expect(await comprobantesDe(p.e.empresa)).toBe(1);
-    });
-
-    it("A MANO rige la misma regla, con la transacción de la aplicación: sin cliente no se emite; con un cliente habilitado, sí", async () => {
-      const { p, agencia } = await conCarga();
-      const manual = crearCasosDeUsoDeFacturacion({
-        transacciones: delApp().transaccionesDeApp(),
-        reglas: m.reglas,
-        emision: {} as never,
-        reloj: { ahora: () => p.alFacturar.ahora },
-      });
-      const pedido = (receptorParteId?: string) =>
-        manual.emitirComprobanteManual(
-          p.alFacturar,
-          facturaManual(p.e, {
-            condicionDeVenta: ["CUENTA_CORRIENTE"],
-            ...(receptorParteId === undefined ? {} : { receptorParteId }),
-          }),
-        );
-      expect(error(await pedido())).toBe("CUENTA_CORRIENTE_SIN_CLIENTE");
-      expect(await comprobantesDe(p.e.empresa)).toBe(0);
-      await habilitarCuentaDe(p, agencia);
-      expect(error(await pedido(agencia))).toBeNull();
-      expect(await comprobantesDe(p.e.empresa)).toBe(1);
-    });
-
-    it("AISLAMIENTO: la cuenta habilitada de un cliente de otra empresa no sirve", async () => {
-      const { p } = await conCarga();
-      const otra = await conCarga();
-      await habilitarCuentaDe(otra.p, otra.agencia);
-      expect(error(await emitir(p.alFacturar, aCuenta(p, otra.agencia)))).not.toBeNull();
-      expect(await comprobantesDe(p.e.empresa)).toBe(0);
-    });
-
-    it("salida: lo facturado a la cuenta de una empresa no se le reclama al huésped; con una nota de crédito parcial avisa lo acreditado", async () => {
-      const p = await preparar();
-      const agencia = await empresaCliente(p);
-      await habilitar(p, agencia);
-      const aviso = async () =>
-        valorDe(await h.consultas.avisoDeSalida(p.e.gerente, { estadiaId: p.estadiaId }));
-      expect(await aviso()).toEqual({ saldo: "3000.00" });
-      const factura = await emitida(p, aCuenta(p, agencia));
-      // Todavía sin cargar en la cuenta (el trabajo no corrió): ya es deuda de la empresa.
-      expect(await aviso()).toBeNull();
-      await cargar(p, factura);
-      expect(await aviso()).toBeNull();
-      await autorizar(p, valorDe(await acreditar(p, factura, "100.00")).comprobanteId);
-      expect(await aviso()).toEqual({ saldo: "100.00" });
-      expect(await h.casos.registrarSalida(p.e.gerente, { estadiaId: p.estadiaId })).toEqual({
-        ok: false,
-        error: { codigo: "SALIDA_CON_SALDO", saldo: "100.00" },
-      });
-    });
-
-    it("salida: facturada y todavía sin cobrar, sin ser a cuenta (facturar antes de cobrar), sí avisa el saldo", async () => {
-      const p = await preparar();
-      await emitida(p, p.entrada());
-      expect(
-        valorDe(await h.consultas.avisoDeSalida(p.e.gerente, { estadiaId: p.estadiaId })),
-      ).toEqual({ saldo: "3000.00" });
-      expect(await h.casos.registrarSalida(p.e.gerente, { estadiaId: p.estadiaId })).toEqual({
-        ok: false,
-        error: { codigo: "SALIDA_CON_SALDO", saldo: "3000.00" },
-      });
-    });
-
-    describe("tope del cobro con parte facturada a la empresa (lo que paga la empresa no se cobra dos veces)", () => {
-      const conEmpresa = async () => {
-        const p = await preparar();
-        const agencia = await empresaCliente(p);
-        await habilitar(p, agencia);
-        // El plan que asigna `habilitar` no trae el cobro: se enciende para esta empresa.
-        await m.dueno.query(
-          `insert into ajuste_de_perilla (tenant_id, empresa_id, perilla, numero, valor, vigente_desde, motivo, asignado_por, creado_en)
-           select tenant_id, id, 'cobro_de_senas', 1, '1', $2, 'prueba', 'prueba', $2 from empresa where id = $1`,
-          [p.e.empresa, "2020-01-01T00:00:00Z"],
-        );
-        const caja = await m.cajaAbierta(p.e, { fondo: "0.00" });
-        const cobro = crearCobroDeReservas({
-          transacciones: m.entorno as unknown as Transacciones<TxDeApp>,
-          reglas: m.reglas,
-        });
-        const cobrar = (monto: string, id = randomUUID()) =>
-          cobro.registrarCobroDeEstadia(p.e.gerente, {
-            id,
-            estadiaId: p.estadiaId,
-            cajaId: caja.cajaId,
-            cobros: [
-              {
-                medioDePagoId: caja.medios.EFECTIVO as string,
-                cuentaDeCobroId: null,
-                importe: { moneda: "ARS", monto },
-              },
-            ],
-          });
-        const cobrado = () =>
-          m.contar("select count(*) as n from cobro_de_reserva where estadia_id = $1", [
-            p.estadiaId,
-          ]);
-        return { p, agencia, cobrar, cobrado };
-      };
-      const carga = (p: Preparada, numero: number, valor: string) =>
-        m.dueno.query(
-          `insert into ajuste_de_perilla (tenant_id, empresa_id, perilla, numero, valor, vigente_desde, motivo, asignado_por, creado_en)
-           select tenant_id, id, 'cargar_facturas_a_cuenta', $2::int, $3, $4, 'prueba', 'prueba', $4 from empresa where id = $1`,
-          [p.e.empresa, numero, valor, `2020-01-0${String(numero)}T00:00:00Z`],
-        );
-      const supera = (directo: string) => ({
-        ok: false,
-        error: { codigo: "COBRO_SUPERA_LO_DIRECTO", directo },
-      });
-
-      it("una factura «a cuenta» sin cliente no suma deuda en ninguna cuenta: no se descuenta, la salida la avisa entera y se cobra", async () => {
-        const { p, cobrar, cobrado } = await conEmpresa();
-        // Emitida con la carga apagada (así se puede sin cliente) y encendida después.
-        await carga(p, 2, "0");
-        await emitida(p, p.entrada({ condicionDeVenta: ["CUENTA_CORRIENTE"] }));
-        await carga(p, 3, "1");
-        expect(
-          valorDe(await h.consultas.avisoDeSalida(p.e.gerente, { estadiaId: p.estadiaId })),
-        ).toEqual({ saldo: "3000.00" });
-        const id = randomUUID();
-        const dos = await Promise.all([cobrar("3000.00", id), cobrar("3000.00", id)]);
-        expect(dos.map((r) => valorDe(r).yaEstaba).sort()).toEqual([false, true]);
-        expect(await cobrado()).toBe(1);
-      });
-
-      it("con la cuenta de la empresa suspendida no suma deuda: no se descuenta; habilitada otra vez, sí", async () => {
-        const { p, agencia, cobrar } = await conEmpresa();
-        await emitida(p, aCuenta(p, agencia));
-        const estado = async (valor: string) => {
-          await m.dueno.query("begin");
-          await m.dueno.query("set local session_replication_role = replica");
-          await m.dueno.query(
-            "update cuenta_del_cliente set estado = $3, motivo_de_suspension = case when $3 = 'SUSPENDIDA' then 'Mora' end where empresa_id = $1 and parte_id = $2",
-            [p.e.empresa, agencia, valor],
-          );
-          await m.dueno.query("commit");
-        };
-        const aviso = async () =>
-          valorDe(await h.consultas.avisoDeSalida(p.e.gerente, { estadiaId: p.estadiaId }));
-        expect(await aviso()).toBeNull();
-        await estado("SUSPENDIDA");
-        expect(await aviso()).toEqual({ saldo: "3000.00" });
-        await estado("HABILITADA");
-        expect(await cobrar("3000.00")).toEqual(supera("0.00"));
       });
 
       it("sin fecha de corte la carga no la asienta: no se descuenta", async () => {
