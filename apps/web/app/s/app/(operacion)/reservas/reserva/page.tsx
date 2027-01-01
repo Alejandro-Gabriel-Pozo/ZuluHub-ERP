@@ -23,6 +23,7 @@ import type { VerElReparto } from "../../../../../../ui/plantillas/reservas/vist
 import type { AccionesLigadas } from "../../../../../../ui/plantillas/reservas/AccionesDeLaHabitacion.cliente";
 import { cobroDeSenasEncendido } from "../../../../../../servidor/cobro-de-la-estadia";
 import { ofertaConNombreDelPermiso } from "../../../../../../servidor/permisos-de-la-persona";
+import { ofertaParaCargar } from "../../../../../../ui/plantillas/reservas/cargar-el-recargo";
 import { armarLaReserva } from "../../../../../../ui/plantillas/reservas/modelo-de-la-reserva";
 import { PantallaDeLaReserva } from "../../../../../../ui/plantillas/reservas/PantallaDeLaReserva";
 import type { AccionesDeModificar } from "../../../../../../ui/plantillas/reservas/VentanasDeModificarLaHabitacion.cliente";
@@ -157,7 +158,25 @@ export default async function PaginaDeLaReserva({
         cobro = await ofertaConNombreDelPermiso(contexto, "ingresos_de_dinero.registrar");
       }
     }
+    // Solo si alguna habitación es de una fecha que todavía no llegó y no se la puede cambiar (DEC-PAN-138).
+    const faltaReprogramar =
+      !ofertas.reprogramarEstadia &&
+      respuesta.dato.habitaciones.some(
+        (h) => h.estado === "CONFIRMADA" && h.entrada > respuesta.dato.hoy,
+      );
+    const motivoDeReprogramar = faltaReprogramar
+      ? (await ofertaConNombreDelPermiso(contexto, "estadias.reprogramar")).motivo
+      : null;
+    // Cargar el recargo se ofrece solo a quien entró antes o sale tarde; nombra el primer permiso que falte (DEC-PAN-138).
+    const hayRecargo = respuesta.dato.habitaciones.some(
+      (h) => h.horario?.tipo === "ENTRO_ANTES" || h.horario?.tipo === "SALIDA_TARDE",
+    );
+    const cargoALaHabitacion = hayRecargo
+      ? await ofertaParaCargar((accion) => ofertaConNombreDelPermiso(contexto, accion))
+      : null;
     const reserva = armarLaReserva(respuesta.dato, ofertas, {
+      motivoDeReprogramar,
+      cargoALaHabitacion,
       cobro,
       saldosAlSalir,
       aCuentaAlSalir,

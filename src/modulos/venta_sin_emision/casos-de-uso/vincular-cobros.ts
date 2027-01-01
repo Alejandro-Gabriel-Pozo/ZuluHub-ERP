@@ -57,6 +57,7 @@ export function armarVincularCobros(dependencias: DependenciasDeVentaSinEmision)
           if (comprobante.estado !== "REGISTRADO") return err("COMPROBANTE_NO_VIGENTE");
           const vinculados = await vincularEnLaTransaccion(
             tx,
+            contexto,
             empresaId,
             previo.valor.persona,
             comprobante,

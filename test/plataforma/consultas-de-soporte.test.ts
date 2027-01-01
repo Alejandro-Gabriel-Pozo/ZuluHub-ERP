@@ -703,6 +703,7 @@ describe("verConfiguracion", () => {
     expect(r.ok).toBe(true);
     if (!r.ok) return;
     expect(r.valor.modulos.map((m) => m.clave)).toEqual([
+      "abonos",
       "administracion",
       "caja",
       "catalogo",

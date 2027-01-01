@@ -163,7 +163,11 @@ describe("el hotel no cambia", () => {
   });
 
   it("la ficha y el alta de un producto que se vende muestran los campos de cocina y de carta", () => {
-    const ficha = armarLaFicha({
+    const ve = {
+      cocina: MODULOS_DEL_HOTEL.includes("comandas"),
+      carta: MODULOS_DEL_HOTEL.includes("vidriera"),
+    };
+    const datos = {
       id: "p",
       version: 1,
       nombre: "Milanesa",
@@ -182,7 +186,8 @@ describe("el hotel no cambia", () => {
       secciones: [],
       foto: null,
       fotoVisible: true,
-    });
+    };
+    const ficha = armarLaFicha(datos, {}, ve);
     expect({
       nombreDeCocina: ficha.nombreDeCocina?.etiqueta,
       seccion: ficha.seccion?.etiqueta,
@@ -196,8 +201,13 @@ describe("el hotel no cambia", () => {
       foto: "Dirección de la imagen",
       fotoVisible: "Mostrar en la carta",
     });
-    const alta = armarElAlta({ clases: [], unidades: [], alicuotas: [], secciones: [] });
-    expect([alta.nombreDeCocina.etiqueta, alta.seccion.etiqueta]).toEqual([
+    const alta = armarElAlta(
+      { clases: [], unidades: [], alicuotas: [], secciones: [] },
+      {},
+      false,
+      ve,
+    );
+    expect([alta.nombreDeCocina?.etiqueta, alta.seccion.etiqueta]).toEqual([
       "Nombre de cocina",
       "Sección de la carta",
     ]);
@@ -222,7 +232,7 @@ describe("el hotel no cambia", () => {
       "Agrupar en la carta",
       "Cómo se muestra en la carta",
     ]);
-    const anulaciones = textosDeAnulaciones();
+    const anulaciones = textosDeAnulaciones(MODULOS_DEL_HOTEL.includes("salon"));
     expect([anulaciones.mesaOTicket, anulaciones.numeroDeMesa(5)]).toEqual([
       "Mesa o ticket",
       "Mesa 5",

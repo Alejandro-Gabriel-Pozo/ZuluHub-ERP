@@ -10,6 +10,7 @@ import { TEXTOS_DE_TARIFAS } from "./textos-de-tarifas";
 import { TEXTOS_DEL_CALENDARIO } from "./textos-del-calendario";
 import { TEXTOS_DE_CUENTAS_ABIERTAS } from "./textos-de-cuentas-abiertas";
 import { TEXTOS_DEL_FOLIO } from "./textos-del-folio";
+import { TEXTOS_DE_HORARIO } from "./textos-de-horario";
 import { TEXTOS_DE_POLITICA_DE_CANCELACION } from "./textos-de-politica-de-cancelacion";
 
 /**
@@ -29,5 +30,6 @@ export const TEXTOS_DE_RESERVAS_POR_PANTALLA = {
   ...TEXTOS_DE_POLITICA_DE_CANCELACION,
   ...TEXTOS_DE_CUENTA_DE_ESTADIA,
   ...TEXTOS_DEL_FOLIO,
+  ...TEXTOS_DE_HORARIO,
   ...TEXTOS_DE_CUENTAS_ABIERTAS,
 } as const;
