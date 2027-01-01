@@ -1,6 +1,7 @@
 import type { Contexto } from "../contexto/contexto";
 import { facturacionSinCobrarEnTx } from "./facturacion-sin-cobrar";
 import { armarDerechosEnTx } from "./tx-de-caja";
+import { armarFacturasEnCuentaEnTx } from "./facturas-en-cuenta";
 import type { ConfiguracionDeTransacciones } from "../adaptadores/postgres/transacciones";
 import { armarAnonimizacionDePartesEnTx } from "./anonimizacion-de-partes";
 import { crearRepositoriosDeCatalogo } from "../modulos/catalogo/publico";
@@ -95,6 +96,7 @@ export type PiezasDeModulosEnTx = ReturnType<typeof crearRepositoriosDeCatalogo>
   ReturnType<typeof crearRepositoriosDeVentaSinEmision> &
   /** Reservas (PR-RES-1): los tipos de habitación y las habitaciones. */
   ReturnType<typeof crearRepositoriosDeReservas> &
+  Readonly<{ facturasEnCuenta: ReturnType<typeof armarFacturasEnCuentaEnTx> }> &
   /** Las tarifas (T2 de Reservas, 0191): la lista de precios y sus partes. */
   ReturnType<typeof crearRepositoriosDeTarifas> &
   ReturnType<typeof crearRepositoriosDePresupuestos> &
@@ -153,6 +155,7 @@ export function armarPiezasDeModulosEnTx(
     ...crearRepositoriosDeProduccion(db),
     ...crearRepositoriosDeVentaSinEmision(db),
     ...crearRepositoriosDeReservas(db),
+    facturasEnCuenta: armarFacturasEnCuentaEnTx(db),
     ...crearRepositoriosDeTarifas(db),
     // Puerto de `tarifas` implementado por `reservas` (solo al vincular sucursales).
     tiposPorSucursal: crearRepositoriosDeReservas(db).tiposDeHabitacion,

@@ -1,3 +1,5 @@
+import type { FacturaPasadaACuenta } from "../dominio/falta-cobrar-directo";
+import type { ContextoOperativo } from "../../../contexto/contexto";
 import type { RepositorioDeFacturasDeRetencion } from "../persistencia/repositorio-de-facturas-de-retencion";
 import type { RepositorioDeSenasFacturadas } from "../persistencia/repositorio-de-senas";
 import type { RepositorioDeFacturacionDeEstadia } from "../persistencia/repositorio-de-facturacion";
@@ -5,12 +7,6 @@ import type { RepositorioDeFacturaT } from "../persistencia/repositorio-de-factu
 import type { ReglasDeEmpresa } from "../../../capacidades/permisos/empresa";
 import type { RepositorioDeProductos } from "../../catalogo/publico";
 import type { TxDeClientes } from "../../clientes/publico";
-import type { LecturasDeComprobantes, LecturasDeFacturasParaCargar } from "../../fiscal/publico";
-import type {
-  RepositorioDeCuentasDeClientes,
-  RepositorioDeFacturasCargadas,
-} from "../../cuenta_corriente/publico";
-import type { LecturaDeDerechosDeUso } from "../../../puertos/derechos-de-uso";
 import type { Auditoria } from "../../../puertos/auditoria";
 import type { CargaDeAutorizacion } from "../../../puertos/autorizacion";
 import type { Transacciones } from "../../../puertos/transacciones";
@@ -30,6 +26,14 @@ import type { RepositorioDeDisponibilidad } from "../persistencia/repositorio-de
 import type { RepositorioDeHabitaciones } from "../persistencia/repositorio-de-habitaciones";
 import type { RepositorioDeTiposDeHabitacion } from "../persistencia/repositorio-de-tipos";
 import type { RepositorioDeTiposDeEmpresa } from "../persistencia/repositorio-de-tipos-de-empresa";
+
+/** Las facturas de esos comprobantes que suman deuda en una cuenta corriente. */
+export type LecturaDeFacturasEnCuenta = Readonly<{
+  queSumanDeuda(
+    contexto: ContextoOperativo,
+    comprobanteIds: readonly string[],
+  ): Promise<readonly FacturaPasadaACuenta[]>;
+}>;
 
 /**
  * Lo que recibe el trabajo de una transacción de Reservas (ADR-004, G5): los repositorios de los tipos de habitación, de las habitaciones, de los bloqueos y de las estadías, la lectura de estados (la empresa opera),
@@ -57,13 +61,8 @@ export type TxDeReservas = LecturaDeEstados &
     pendientesDeFacturar: RepositorioDePendientesDeFacturar;
     facturasT: RepositorioDeFacturaT;
     senasFacturadas: RepositorioDeSenasFacturadas;
-    /** Fiscal, de solo lectura: lo que cada factura de la estadía dejó a cuenta corriente y lo que sus notas de crédito le sacaron (lo usa la salida). */
-    lecturasDeFacturasParaCargar: Pick<LecturasDeFacturasParaCargar, "deLaFactura">;
-    lecturas: Pick<LecturasDeComprobantes, "paraVigencia" | "notasQueCitanA">;
-    /** Cuenta corriente, de solo lectura: si una factura a cuenta va a sumar deuda (`facturaSumaDeuda`). */
-    facturasCargadas: Pick<RepositorioDeFacturasCargadas, "deLaFactura">;
-    cuentasDeClientes: Pick<RepositorioDeCuentasDeClientes, "obtenerPorParte">;
-    derechos: Pick<LecturaDeDerechosDeUso, "deLaEmpresa">;
+    /** De las facturas de una estadía, las que dejan deuda en una cuenta corriente (lo arma la composición: no se le cobra al huésped). */
+    facturasEnCuenta: LecturaDeFacturasEnCuenta;
     retencionesFacturadas: RepositorioDeFacturasDeRetencion;
     /** La lista de precios (módulo `tarifas`), para que el precio por tarifa lo calcule el servidor en la misma transacción (`cotizarEnTx`). */
     tarifas: TxDeTarifas["tarifas"];

@@ -37,17 +37,7 @@ import {
   type CatalogoDb,
   type RepositorioDeProductos,
 } from "../../src/modulos/catalogo/publico";
-import {
-  crearRepositorioDeCuentasDeClientes,
-  crearRepositorioDeFacturasCargadas,
-  type CuentaDelClienteDb,
-} from "../../src/modulos/cuenta_corriente/publico";
-import { armarDerechosEnTx } from "../../src/composicion/tx-de-caja";
-import {
-  crearLecturasDeComprobantes,
-  crearLecturasDeFacturasParaCargar,
-  type FiscalDb,
-} from "../../src/modulos/fiscal/publico";
+import { armarFacturasEnCuentaEnTx } from "../../src/composicion/facturas-en-cuenta";
 import { crearRepositorioDeTenants, type TenantsDb } from "../../src/modulos/tenants/publico";
 import {
   personaId,
@@ -113,11 +103,7 @@ export function crearEntornoDeReservas(
       ...crearRepositoriosDeTarifas(db),
       tiposPorSucursal: crearRepositoriosDeReservas(db).tiposDeHabitacion,
       productos: crearRepositorioDeProductos(db.withTables<CatalogoDb>()),
-      facturasCargadas: crearRepositorioDeFacturasCargadas(db.withTables<CuentaDelClienteDb>()),
-      cuentasDeClientes: crearRepositorioDeCuentasDeClientes(db.withTables<CuentaDelClienteDb>()),
-      derechos: armarDerechosEnTx(db),
-      lecturas: crearLecturasDeComprobantes(db.withTables<FiscalDb>()),
-      lecturasDeFacturasParaCargar: crearLecturasDeFacturasParaCargar(db.withTables<FiscalDb>()),
+      facturasEnCuenta: armarFacturasEnCuentaEnTx(db),
       auditoria: crearAuditoriaDePostgres(db.withTables<AuditoriaDb>()),
       autorizacion,
     });

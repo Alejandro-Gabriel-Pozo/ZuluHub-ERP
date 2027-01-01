@@ -33,8 +33,7 @@ export {
   type ErrorAlRevertirElCargo,
   type TxDeComprobanteACuenta,
 } from "./casos-de-uso/cargar-comprobante-cargado";
-export { corteDeFacturas, facturaSumaDeuda } from "./dominio/carga-de-facturas";
-export { corteDeLaCarga } from "./casos-de-uso/corte-de-la-carga";
+export { facturaSumaDeuda } from "./dominio/carga-de-facturas";
 export { ORIGEN_DEL_CARGO_DE_COMPROBANTE_CARGADO } from "./dominio/cargo-de-comprobante-cargado";
 export {
   CLASE_DEL_CARGO_DE_FACTURA,

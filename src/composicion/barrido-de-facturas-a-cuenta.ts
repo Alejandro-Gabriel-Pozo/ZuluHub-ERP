@@ -1,6 +1,7 @@
 import type { ContextoOperativo } from "../contexto/contexto";
 import type { EmpresaId } from "../primitivas/identificadores/marca";
-import { corteDeFacturas, corteDeLaCarga } from "../modulos/cuenta_corriente/publico";
+import { corteDeFacturas } from "./corte-de-facturas";
+import { corteDeLaCarga } from "./corte-de-la-carga";
 import type { TxDeApp } from "./conexiones";
 
 /**
