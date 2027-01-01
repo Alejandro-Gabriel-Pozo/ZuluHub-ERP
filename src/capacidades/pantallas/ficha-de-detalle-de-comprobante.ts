@@ -206,6 +206,7 @@ export const FICHA_DE_DETALLE_DE_UN_COMPROBANTE = {
     "cuenta_corriente.movimiento.movimiento": t(FUENTE_16, COBERTURA),
     "compras.cuenta.saldo_a_favor": t(FUENTE_16, COBERTURA),
     "ventas.cobro.falta_cobrar": t(FUENTE_16, COBERTURA),
+    "ventas.anulaciones.a_cuenta_corriente": t(FUENTE_16, COBERTURA),
     "caja.estado.anulado": t(FUENTE_16, COBERTURA),
   },
   estadoDeLaFicha: "TERMINADA",

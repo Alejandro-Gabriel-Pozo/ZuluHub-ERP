@@ -20,8 +20,8 @@ type RenglonDeCobertura = Readonly<{
 
 export type CoberturaArmada = Readonly<{
   titulo: string;
-  /** Lo que la factura dejó en la cuenta; `null` sin permiso de ver la cuenta. */
-  cargado: string | null;
+  /** Lo que quedó a cuenta, con su nombre; `null` sin permiso de ver la cuenta. */
+  cargado: Readonly<{ rotulo: string; importe: string }> | null;
   renglones: readonly RenglonDeCobertura[];
   /** El texto de «todavía no se cobró nada», o `null`. */
   vacio: string | null;
@@ -51,7 +51,13 @@ export function armarLaCobertura(
   const saldada = /^0(\.0+)?$/.test(c.falta.monto);
   return {
     titulo: texto(d, "cuenta_corriente.factura.titulo"),
-    cargado: detalle === null ? null : formatearImporte(detalle.cargado.monto),
+    cargado:
+      detalle === null
+        ? null
+        : {
+            rotulo: texto(d, "ventas.anulaciones.a_cuenta_corriente"),
+            importe: formatearImporte(detalle.cargado.monto),
+          },
     renglones:
       detalle === null
         ? []

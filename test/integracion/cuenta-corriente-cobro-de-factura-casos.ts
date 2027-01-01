@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, inject, it } from "vitest";
 import { crearCobranzaACuenta } from "../../src/composicion/cobranza-a-cuenta";
+import { crearCompensacion } from "../../src/composicion/compensacion";
 import { crearVerComoSeCubrioLaFactura } from "../../src/composicion/cobertura-de-la-factura";
 import type { TxDeApp } from "../../src/composicion/conexiones";
 import {
@@ -13,6 +14,7 @@ import {
 import {
   crearLecturaDeSaldado,
   crearLecturaDelHistorialDeUnCargo,
+  registrarAsientoEnTx,
   type SaldosDb,
 } from "../../src/modulos/saldos_de_partes/publico";
 import { importeCero, importeDesdeTexto } from "../../src/primitivas/dinero/importe";
@@ -38,8 +40,10 @@ import { acepta } from "./fiscal-apoyo";
 import { cuitUnico, sufijoUnico } from "./unicos";
 import {
   REGLAS_DE_PRUEBA_CON_CUENTA_CORRIENTE,
+  cuentaConLinea,
   montarVentas,
   nuevaClave,
+  nuevoId,
   valorDe,
   type EscenarioDeVentas,
   type MundoDeVentas,
@@ -117,11 +121,12 @@ export function casosDelCobroDeFactura(): void {
         let numero = 0;
         let numeroDeNota = 0;
 
+        const de1000 = { total: "1000.00", neto_gravado: "826.45", iva: "173.55" };
         /** Un comprobante AUTORIZADO al cliente: por omisión, una factura B de 121,00. */
         const comprobante = async (
           n: number,
           cambios: Record<string, unknown> = {},
-          media = false,
+          media: boolean | "MIL" = false,
         ): Promise<string> => {
           const ej = viaDueno(m.dueno);
           const datos = datosDeComprobante(fiscal, {
@@ -132,16 +137,23 @@ export function casosDelCobroDeFactura(): void {
           const id = datos["id"] as string;
           const serie = serieDe(fiscal, datos["tipo_comprobante"] as string);
           await m.dueno.query("begin");
-          acepta(
-            await insertarComprobante(
-              ej,
-              datos,
-              media
-                ? [{ ...RENGLON_DE_121, precio_unitario: "60.500000", importe: "60.50" }]
-                : undefined,
-              media ? [{ alicuota: "21", total: "60.50", neto: "50.00", iva: "10.50" }] : undefined,
-            ),
-          );
+          const renglon =
+            media === "MIL" || datos["total"] === "1000.00"
+              ? {
+                  renglones: [
+                    { ...RENGLON_DE_121, precio_unitario: "1000.000000", importe: "1000.00" },
+                  ],
+                  desglose: [{ alicuota: "21", total: "1000.00", neto: "826.45", iva: "173.55" }],
+                }
+              : media
+                ? {
+                    renglones: [
+                      { ...RENGLON_DE_121, precio_unitario: "60.500000", importe: "60.50" },
+                    ],
+                    desglose: [{ alicuota: "21", total: "60.50", neto: "50.00", iva: "10.50" }],
+                  }
+                : null;
+          acepta(await insertarComprobante(ej, datos, renglon?.renglones, renglon?.desglose));
           acepta(await asegurarSerie(ej, serie));
           acepta(await reservarSerie(ej, serie, id));
           acepta(await entrarEnValidacion(ej, id, String(n)));
@@ -206,6 +218,126 @@ export function casosDelCobroDeFactura(): void {
                     devueltoEnCaja: importeCero(ARS),
                   }),
               ),
+            );
+        };
+
+        /** La factura de un ticket: el comprobante y el puntero que ventas guarda. */
+        const facturarElTicket = async (
+          ticketId: string,
+          ejemplarId: string,
+          intento = 1,
+        ): Promise<string> => {
+          const facturaId = await comprobante((numero += 1), {
+            origen_tipo: intento === 1 ? "EJEMPLAR_DE_TICKET" : "REEMISION_DE_TICKET",
+            origen_id: intento === 1 ? ejemplarId : randomUUID(),
+            ...de1000,
+          });
+          // Como la aplicación al volver a facturar: el puntero anterior deja de ser el vigente.
+          await m.dueno.query(
+            "update documento_de_ticket set vigente = false, no_vigente_en = now() where empresa_id = $1 and ticket_id = $2 and vigente",
+            [e.empresa, ticketId],
+          );
+          await m.dueno.query(
+            `insert into documento_de_ticket (empresa_id, id, ticket_id, ejemplar_id, intento, clave, comprobante_id, creado_por, creado_en)
+     values ($1, gen_random_uuid(), $2, $3, $4, gen_random_uuid(), $5, $6, now())`,
+            [e.empresa, ticketId, ejemplarId, intento, facturaId, persona],
+          );
+          return facturaId;
+        };
+        /** Un ticket de $1000 vendido a cuenta del cliente y su factura. */
+        const ticketFacturado = async () => {
+          const { cuenta } = await cuentaConLinea(m, e, e.gerente);
+          const ejemplarId = nuevoId();
+          const t = valorDe(
+            await m.casos.cerrarCuenta(e.gerente, {
+              cuentaId: cuenta,
+              ejemplarId,
+              clienteId,
+              totalEsperado: pesos("1000.00"),
+            }),
+          );
+          const facturaId = await facturarElTicket(t.ticketId, ejemplarId);
+          return { ticketId: t.ticketId, ejemplarId, facturaId };
+        };
+        /** Una nota de crédito de la factura de un ticket, por el total o por 121,00 (solo en fiscal: no se aplica a la cuenta). */
+        const notaDelTicket = (facturaId: string, total: boolean) =>
+          comprobante(
+            (numeroDeNota += 1),
+            {
+              clase: "NOTA_CREDITO",
+              tipo_comprobante: "NOTA_CREDITO_B",
+              comprobante_asociado_id: facturaId,
+              motivo: "devolución",
+              ...(total ? de1000 : {}),
+            },
+            total ? "MIL" : false,
+          );
+        /** La factura de una propina o de una corrección del ticket: no tiene puntero de venta. */
+        const otraFacturaDelTicket = (origen: "PROPINA_DE_TICKET" | "CORRECCION_DE_TICKET") =>
+          comprobante((numero += 1), { origen_tipo: origen, origen_id: randomUUID() });
+        /** El cajero cobra el ticket entero en el mostrador. */
+        const cobrarEnElMostrador = async (ticketId: string, ejemplarId: string) => {
+          const caja = await m.cajaAbierta(e, { fondo: "0.00" });
+          return m.casos.cobrar(e.gerente, {
+            claveIdempotencia: nuevaClave(),
+            ticketId,
+            ejemplarId,
+            cajaId: caja.cajaId,
+            cobros: [
+              {
+                medioDePagoId: caja.medios["EFECTIVO"] as string,
+                cuentaDeCobroId: null,
+                importe: pesos("1000.00"),
+              },
+            ],
+          });
+        };
+
+        /** La empresa le debe al mismo cliente (que además es proveedor) y compensa esa parte de la factura. Devuelve cómo anularlo. */
+        const compensar = async (cargo: string, importe: string) => {
+          await m.dueno.query(
+            "insert into parte_rol (empresa_id, parte_id, rol, activo) values ($1, $2, 'PROVEEDOR', true)",
+            [e.empresa, clienteId],
+          );
+          const nuestro = valorDe(
+            await (m.entorno as unknown as Transacciones<TxDeApp>).ejecutar(
+              { contexto: e.gerente },
+              (tx) =>
+                registrarAsientoEnTx(tx, e.gerente, {
+                  parteId: clienteId,
+                  sentido: "A_PAGAR",
+                  clase: "CARGO_DE_FACTURA_DE_COMPRA",
+                  importe: ars(importe),
+                  origen: { tipo: "pruebas.cargo", id: randomUUID(), orden: 1 },
+                  venceEl: null,
+                  clave: randomUUID(),
+                  hechoEn: e.gerente.ahora,
+                  distribucion: [{ centroDeCosto: e.sucursal, importe: ars(importe) }],
+                }),
+            ),
+          ).asientoId;
+          const casosDeCompensacion = crearCompensacion({
+            transacciones: m.entorno as unknown as Transacciones<TxDeApp>,
+            reglas: REGLAS_DE_PRUEBA_CON_CUENTA_CORRIENTE,
+          });
+          const clave = randomUUID();
+          valorDe(
+            await casosDeCompensacion.compensarCuentas(e.gerente, {
+              claveDeIdempotencia: clave,
+              parteId: clienteId,
+              importe: pesos(importe),
+              referencia: null,
+              aCobrar: [{ cargoId: cargo, importe: pesos(importe) }],
+              aPagar: [{ cargoId: nuestro, importe: pesos(importe) }],
+            }),
+          );
+          return async () =>
+            valorDe(
+              await casosDeCompensacion.anularCompensacion(e.gerente, {
+                claveDeIdempotencia: randomUUID(),
+                compensacionId: clave,
+                motivo: "Se cargó mal",
+              }),
             );
         };
 
@@ -290,6 +422,12 @@ export function casosDelCobroDeFactura(): void {
           comoSeCubrio,
           creditoAFavor,
           facturaACuenta,
+          compensar,
+          ticketFacturado,
+          facturarElTicket,
+          notaDelTicket,
+          otraFacturaDelTicket,
+          cobrarEnElMostrador,
           notaDeMedia,
           abrirCaja,
           cobrar,
@@ -486,6 +624,61 @@ export function casosDelCobroDeFactura(): void {
           ["SALDO_A_FAVOR", 4000n, false],
           ["COBRANZA", 12100n, false],
         ]);
+      });
+
+      it("FACTURA DE UN TICKET A CUENTA: muestra lo que cubrió al ticket y cuánto falta; el operador, solo lo que falta", async () => {
+        const w = await mundo();
+        const f = await w.ticketFacturado();
+        expect(await lista(w, f.facturaId)).toEqual([100000n]);
+        valorDe(await w.cobrar(await w.abrirCaja(), "400.00"));
+        expect(await lista(w, f.facturaId)).toEqual([60000n, ["COBRANZA", 40000n, true]]);
+        const c = valorDe(await w.comoSeCubrio(f.facturaId));
+        expect(c?.detalle?.movimientos[0]?.medios).toEqual(["EFECTIVO"]);
+        const operador = valorDe(await w.comoSeCubrio(f.facturaId, w.e.operador));
+        expect([operador?.falta.unidades, operador?.detalle]).toEqual([60000n, null]);
+      });
+
+      it("FACTURA ANULADA: la nota total la apaga (la deuda no queda en una factura que no vale) y al volver a facturar solo la nueva la muestra", async () => {
+        const w = await mundo();
+        const t = await w.ticketFacturado();
+        valorDe(await w.cobrar(await w.abrirCaja(), "50.00"));
+        expect(await lista(w, t.facturaId)).toEqual([95000n, ["COBRANZA", 5000n, true]]);
+        await w.notaDelTicket(t.facturaId, true);
+        expect(await w.comoSeCubrio(t.facturaId)).toEqual({ ok: true, valor: null });
+        const nueva = await w.facturarElTicket(t.ticketId, t.ejemplarId, 2);
+        expect(await lista(w, nueva)).toEqual([95000n, ["COBRANZA", 5000n, true]]);
+        expect(await w.comoSeCubrio(t.facturaId)).toEqual({ ok: true, valor: null });
+      });
+
+      it("nota PARCIAL: la factura sigue vigente y muestra el bloque; las de propina y de corrección del ticket no lo muestran", async () => {
+        const w = await mundo();
+        const t = await w.ticketFacturado();
+        await w.notaDelTicket(t.facturaId, false);
+        expect(await lista(w, t.facturaId)).toEqual([100000n]);
+        for (const origen of ["PROPINA_DE_TICKET", "CORRECCION_DE_TICKET"] as const) {
+          expect(await w.comoSeCubrio(await w.otraFacturaDelTicket(origen))).toEqual({
+            ok: true,
+            valor: null,
+          });
+        }
+      });
+
+      it("ticket a cuenta cobrado en el mostrador: la factura queda saldada y dice con qué medio", async () => {
+        const w = await mundo();
+        const t = await w.ticketFacturado();
+        valorDe(await w.cobrarEnElMostrador(t.ticketId, t.ejemplarId));
+        expect(await lista(w, t.facturaId)).toEqual([0n, ["COBRANZA", 100000n, true]]);
+        const c = valorDe(await w.comoSeCubrio(t.facturaId));
+        expect(c?.detalle?.movimientos[0]?.medios).toEqual(["EFECTIVO"]);
+      });
+
+      it("COMPENSACIÓN: aparece en la lista, baja lo que falta y, anulada, sigue a la vista sin sumar", async () => {
+        const w = await mundo();
+        const f = await w.facturaACuenta();
+        const anular = await w.compensar(f.cargo, "21.00");
+        expect(await lista(w, f.facturaId)).toEqual([10000n, ["COMPENSACION", 2100n, true]]);
+        await anular();
+        expect(await lista(w, f.facturaId)).toEqual([12100n, ["COMPENSACION", 2100n, false]]);
       });
 
       it("PERMISOS Y AISLAMIENTO: el operador ve solo lo que falta (DEC-CCL-058); otra empresa no encuentra la factura", async () => {

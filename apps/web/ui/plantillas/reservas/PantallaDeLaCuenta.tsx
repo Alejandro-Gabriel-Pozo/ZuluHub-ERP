@@ -121,9 +121,14 @@ export function PantallaDeLaCuenta({
               motivo={cuenta.sinPrecio.poner.motivo}
             />
           ) : (
-            <EnlaceDeAccion variante="secundaria" href={cuenta.sinPrecio.poner.href}>
-              {cuenta.sinPrecio.poner.texto}
-            </EnlaceDeAccion>
+            <>
+              {cuenta.sinPrecio.poner.motivo === null ? null : (
+                <p className={estilos["suave"]}>{cuenta.sinPrecio.poner.motivo}</p>
+              )}
+              <EnlaceDeAccion variante="secundaria" href={cuenta.sinPrecio.poner.href}>
+                {cuenta.sinPrecio.poner.texto}
+              </EnlaceDeAccion>
+            </>
           )}
         </div>
       )}
