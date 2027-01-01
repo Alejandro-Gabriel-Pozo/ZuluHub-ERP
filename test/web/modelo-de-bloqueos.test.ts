@@ -403,3 +403,51 @@ describe("«Bloqueos»: por horas y sin fecha de fin", () => {
     ).toEqual({ conNoches: [], soloEnHoras: [] });
   });
 });
+
+describe("«Bloqueos»: los que terminaron solos", () => {
+  const fila = (id: string, estado: "VIGENTE" | "LEVANTADO" | "TERMINADO", horaHasta: string) => ({
+    id,
+    habitacion: "Doble 3",
+    desde: "2026-12-10",
+    hasta: "2026-12-11",
+    horaDesde: "22:00",
+    horaHasta,
+    sinFin: false,
+    noches: 1,
+    motivo: id,
+    estado,
+    levantadoDesde: estado === "LEVANTADO" ? "2026-12-11" : null,
+  });
+  const armar = (...bloqueos: ReturnType<typeof fila>[]) =>
+    armarLosBloqueos({ ...DATOS, bloqueos }, BLOQUEAR_Y_LEVANTAR);
+
+  it("van al final, dicen cuándo terminaron (cruzando la medianoche también) y no ofrecen «Levantar»", () => {
+    const { filas, vacio } = armar(
+      fila("terminado", "TERMINADO", "04:00"),
+      fila("en curso", "VIGENTE", "23:00"),
+      fila("levantado", "LEVANTADO", "23:00"),
+      fila("otro terminado", "TERMINADO", "06:00"),
+    );
+    expect(filas.map((f) => f.motivo)).toEqual([
+      "en curso",
+      "levantado",
+      "terminado",
+      "otro terminado",
+    ]);
+    expect(filas.map((f) => f.terminado)).toEqual([
+      null,
+      null,
+      "El bloqueo terminó el 11/12/2026 a las 04:00.",
+      "El bloqueo terminó el 11/12/2026 a las 06:00.",
+    ]);
+    expect(filas.map((f) => f.levantar === null)).toEqual([false, true, true, true]);
+    expect(filas[2]?.detalle).toBe("10/12/2026 22:00 – 11/12/2026 04:00");
+    expect(vacio).toBeNull();
+  });
+
+  it("con solo terminados dice «No hay bloqueos vigentes.» y los muestra igual", () => {
+    const lista = armar(fila("terminado", "TERMINADO", "04:00"));
+    expect(lista.vacio).toBe("No hay bloqueos vigentes.");
+    expect(lista.filas).toHaveLength(1);
+  });
+});

@@ -326,11 +326,18 @@ describe("lo que cubrió un cobro cierra con su importe", () => {
           sucursalesDelActor: () => Promise.resolve("TODAS"),
         },
         cargosDeSaldantes: {
-          cargosDe: () => Promise.resolve(new Map([["pago", Object.keys(cargos)]])),
+          // La base los entrega en otro orden: la lista sale del más antiguo al más nuevo.
+          cargosDe: () => Promise.resolve(new Map([["pago", Object.keys(cargos).reverse()]])),
         },
         asientos: {
           obtener: (_e: string, id: string) =>
-            Promise.resolve({ ...cargos[id], origenId: `origen-${id}` }),
+            Promise.resolve({
+              ...cargos[id],
+              id,
+              origenId: `origen-${id}`,
+              venceEl: null,
+              registradoEn: new Date(id === "ticket" ? "2026-12-01" : "2026-12-02"),
+            }),
         },
         historialDeCargos: {
           delCargo: (_e: string, id: string) =>

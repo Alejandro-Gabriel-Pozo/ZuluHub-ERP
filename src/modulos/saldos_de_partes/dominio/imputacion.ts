@@ -19,7 +19,11 @@ export type ImputacionRepartida = Readonly<{ cargoId: string; importe: Importe }
 
 export type ErrorDeReparto = "IMPORTE_SUPERA_LO_ADEUDADO" | "IMPORTE_INVALIDO";
 
-function comparar(a: CargoAbierto, b: CargoAbierto): number {
+/** El orden de los cargos del más antiguo al más nuevo: el del reparto, y el de toda lista de lo que un pago cubrió. */
+export function compararPorAntiguedad(
+  a: Pick<CargoAbierto, "id" | "venceEl" | "registradoEn">,
+  b: Pick<CargoAbierto, "id" | "venceEl" | "registradoEn">,
+): number {
   if (a.venceEl !== b.venceEl) {
     // Stryker disable next-line ConditionalExpression: `null < texto` es falso, así que la comparación de abajo también devuelve 1.
     if (a.venceEl === null) return 1;
@@ -41,7 +45,7 @@ export function repartirLoMasAntiguo(
   if (importe.unidades <= 0n) return err("IMPORTE_INVALIDO");
   const reparto: ImputacionRepartida[] = [];
   let falta = importe;
-  for (const cargo of [...cargosAbiertos].sort(comparar)) {
+  for (const cargo of [...cargosAbiertos].sort(compararPorAntiguedad)) {
     if (falta.unidades === 0n) break;
     if (cargo.pendiente.moneda !== importe.moneda) return err("IMPORTE_INVALIDO");
     if (cargo.pendiente.unidades <= 0n) continue;

@@ -25,7 +25,7 @@ import { puede, type OfertasDeLaPantalla } from "./modelo-de-reservas";
 import { cobroDeLaTarjeta, enlaceALaCuenta, type OfertaDeCobro } from "./enlace-a-la-cuenta";
 import { consumosDe } from "./consumos-de-la-habitacion";
 import { avisoAlRegistrarLaSalida, cuantasNoches } from "./noches-sin-precio";
-import { conElSaldoAlSalir } from "./saldo-al-salir";
+import { conElSaldoAlSalir, conLoACuentaAlSalir } from "./saldo-al-salir";
 import { diaDespues } from "./tarjetas-de-cargar-reserva";
 import type {
   DatoDelHuesped,
@@ -111,6 +111,8 @@ export type ExtrasDeLaReserva = Readonly<{
   cobro?: OfertaDeCobro | null;
   /** El saldo sin cobrar de las habitaciones en la casa (por id de estadía); ausente: no se avisa. */
   saldosAlSalir?: Readonly<Record<string, Readonly<{ saldo: string | null }>>>;
+  /** Lo facturado a cuenta y sin cobrar de las habitaciones en la casa (por id de estadía). */
+  aCuentaAlSalir?: Readonly<Record<string, Readonly<{ importe: string | null }>>>;
   /** ¿El plan permite cobrar desde acá? */
   cobroEnElPlan?: boolean;
   /** El folio de las habitaciones finalizadas, canceladas o no presentadas (por id de estadía); ausente: no se muestra. */
@@ -235,13 +237,17 @@ function tarjetaDe(
   const cliente = e.parteId === null ? undefined : extras.clientes?.find((c) => c.id === e.parteId);
   const estado = ESTADOS[e.estado];
   const producto = [e.tipo, e.armado, e.cama].filter((x): x is string => x !== null);
-  const botones = conElSaldoAlSalir(
-    botonesDe({ ...e, hoy: datos.jornada }, ofertas, d, datos.id),
-    e,
-    datos.id,
-    extras.saldosAlSalir?.[e.id],
-    extras.cobro,
-    extras.cobroEnElPlan === true,
+  const botones = conLoACuentaAlSalir(
+    conElSaldoAlSalir(
+      botonesDe({ ...e, hoy: datos.jornada }, ofertas, d, datos.id),
+      e,
+      datos.id,
+      extras.saldosAlSalir?.[e.id],
+      extras.cobro,
+      extras.cobroEnElPlan === true,
+      d,
+    ),
+    extras.aCuentaAlSalir?.[e.id],
     d,
   );
   const folio = extras.folios?.[e.id];

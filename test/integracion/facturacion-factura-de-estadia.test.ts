@@ -52,6 +52,7 @@ import { crearVerElFolio } from "../../src/composicion/folio-de-la-estadia";
 import { REGLAS_DE_PRUEBA_CON_CUENTA_CORRIENTE } from "./ventas-apoyo";
 import { crearCobranzaACuenta } from "../../src/composicion/cobranza-a-cuenta";
 import { verLosFoliosDeLasEstadias } from "../../src/composicion/folio-de-la-estadia-web";
+import { verLoACuentaAlSalir } from "../../src/composicion/salida-de-la-reserva-web";
 import { facturasACuentaPendientesEnTx } from "../../src/composicion/facturas-a-cuenta-de-la-estadia";
 import { emitirFacturaDeSena } from "../../src/composicion/factura-de-sena";
 import {
@@ -1258,6 +1259,49 @@ describe.skipIf(base === null)("emitir la factura de una estadía (noches y cons
           }),
       );
       expect(leido).toEqual([factura, ingreso]);
+    });
+
+    it("salida: la línea a cuenta suma las facturas pendientes; sin ver cuentas corrientes va sin importe, sin ver la cuenta o si la lectura falla no sale", async () => {
+      const p = await preparar();
+      const agencia = await empresaCliente(p);
+      await habilitar(p, agencia);
+      const folio = () =>
+        crearVerElFolio({
+          transacciones: () => delApp().transaccionesDeApp(),
+          reglas: m.reglas,
+        });
+      const ver = (
+        contexto: ContextoOperativo = p.e.gerente,
+        folioDeLaEstadia: () => ReturnType<typeof crearVerElFolio> = folio,
+      ) =>
+        verLoACuentaAlSalir(
+          { respuesta: { registrar: () => undefined }, folioDeLaEstadia },
+          contexto,
+          p.e.sucursal,
+          [p.estadiaId],
+        );
+      // Sin nada a cuenta no hay línea (y nunca un «$ 0»).
+      expect(await ver()).toEqual({});
+      await emitida(p, { ...aCuenta(p, agencia), consumos: [] });
+      const noches = await ver();
+      // Debe la empresa las noches y el huésped el consumo.
+      expect(
+        valorDe(await h.consultas.avisoDeSalida(p.e.gerente, { estadiaId: p.estadiaId })),
+      ).toEqual({ saldo: "1000.00" });
+      await emitida(p, { ...aCuenta(p, agencia), noches: [] });
+      expect(noches[p.estadiaId]).toEqual({ importe: "2000.00" });
+      expect(await ver()).toEqual({ [p.estadiaId]: { importe: "3000.00" } });
+      expect(await ver(p.e.operador)).toEqual({ [p.estadiaId]: { importe: null } });
+      const sinFolios = await personaConRolPropio(m.dueno, {
+        empresa: p.e.empresa,
+        sucursal: p.e.sucursal,
+        acciones: ["estadias.ver", "estadias.registrar_salida"],
+        ahora: p.alFacturar.ahora,
+      });
+      expect(await ver(sinFolios)).toEqual({});
+      expect(
+        await ver(p.e.gerente, () => () => Promise.reject(new Error("la lectura falló"))),
+      ).toEqual({});
     });
 
     it("una factura de contado no figura", async () => {
