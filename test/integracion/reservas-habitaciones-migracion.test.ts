@@ -5,6 +5,7 @@ import pg from "pg";
 import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
 import { LARGO_MAXIMO_DEL_NOMBRE_DE_TIPO_DE_HABITACION } from "../../src/primitivas/texto/nombre-de-tipo-de-habitacion";
 import { crearBaseAparte } from "./entorno";
+import { aplicarLosRecursosDeAgenda, revertirLosRecursosDeAgenda } from "./turnos-apoyo";
 import { aplicarLosPresupuestos, revertirLosPresupuestos } from "./presupuestos-apoyo";
 import { acepta, conAppDe, crearMundo, type Mundo } from "./fiscal-apoyo";
 import { CARPETA_DE_MIGRACIONES } from "./marcas-apoyo";
@@ -627,6 +628,7 @@ describe.skipIf(base === null)(
           const deLasMarcas = (archivo: string) =>
             readFile(join(CARPETA_DE_MIGRACIONES, archivo), "utf8");
           // Las marcas de bloqueo (0314) cuelgan de los bloqueos y de las estadías: se revierten primero y se vuelven a aplicar al final.
+          await c.query(await revertirLosRecursosDeAgenda());
           await c.query(await deLasMarcas("reversiones/0315_revertir_deshacer_de_estadia.sql"));
           await c.query(await deLasMarcas("reversiones/0314_revertir_bloqueo_con_reservas.sql"));
           await c.query(await revertirLaCompartida());
@@ -662,6 +664,7 @@ describe.skipIf(base === null)(
           await c.query(await aplicarLaCompartida());
           await c.query(await deLasMarcas("0314_bloqueo_con_reservas.sql"));
           await c.query(await deLasMarcas("0315_deshacer_de_estadia.sql"));
+          await c.query(await aplicarLosRecursosDeAgenda());
         } finally {
           await c.end();
           await aparte.destruir();

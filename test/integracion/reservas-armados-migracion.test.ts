@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { aplicarLosRecursosDeAgenda, revertirLosRecursosDeAgenda } from "./turnos-apoyo";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import pg from "pg";
@@ -585,6 +586,7 @@ describe.skipIf(base === null)("migración 0175: armados y camas (SQL directo)",
           "utf8",
         );
         // Los precios por armado de las tarifas cuelgan de `armado`: se quitan antes y se vuelven a poner al final.
+        await c.query(await revertirLosRecursosDeAgenda());
         await c.query(await revertirLaCompartida());
         await c.query(await revertirLosConceptos());
         await c.query(
@@ -626,6 +628,7 @@ describe.skipIf(base === null)("migración 0175: armados y camas (SQL directo)",
         await c.query(de0178);
         await c.query(await aplicarLosConceptos());
         await c.query(await aplicarLaCompartida());
+        await c.query(await aplicarLosRecursosDeAgenda());
         expect(await foto(c)).toBe(con);
         expect(await fotoCompleta(c)).toBe(completaCon);
       } finally {
