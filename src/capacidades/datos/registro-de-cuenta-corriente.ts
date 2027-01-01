@@ -25,6 +25,7 @@ const COBRAR_LA_ESTADIA = "apps/web/ui/plantillas/reservas/HojaDelCobroDeLaEstad
 const DEVOLVER_LA_SENA = "apps/web/ui/plantillas/reservas/DevolverLaSena.cliente.tsx";
 const VENDER = "apps/web/ui/plantillas/cobrar/HojaDeVenderACuenta.cliente.tsx";
 const SALDO_A_FAVOR = "apps/web/ui/plantillas/cuenta-corriente/PantallaDeSaldoAFavor.cliente.tsx";
+const DESHACER_SENA = "apps/web/ui/plantillas/cuenta-corriente/HojaDeDeshacerLaSena.cliente.tsx";
 const ANULAR_COBRANZA =
   "apps/web/ui/plantillas/cuenta-corriente/FormularioDeAnularCobranzaACuenta.cliente.tsx";
 const COMPENSAR = "apps/web/ui/plantillas/cuenta-corriente/PantallaDeCompensar.cliente.tsx";
@@ -228,6 +229,17 @@ export const DATOS_DE_CUENTA_CORRIENTE = {
     ],
     consumidores: [SALDO_A_FAVOR],
     ponerPor: ["cuenta_corriente.aplicar_saldo_a_favor"],
+    requiere: REQUIERE_CUENTA_CORRIENTE,
+  },
+  "motivo-de-sena-deshecha": {
+    ficha: "src/primitivas/texto/motivo-de-sena-deshecha.ts",
+    propositos: [
+      PROPOSITO_DEL_SALDO(
+        "Motivo, obligatorio, por el que se deshace lo que una seña cubrió de una factura; queda en la auditoría.",
+      ),
+    ],
+    consumidores: [DESHACER_SENA],
+    ponerPor: ["cuenta_corriente.deshacer_sena_aplicada"],
     requiere: REQUIERE_CUENTA_CORRIENTE,
   },
   "motivo-de-anulacion-de-cobranza-a-cuenta": {

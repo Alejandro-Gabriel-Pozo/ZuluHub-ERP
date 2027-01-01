@@ -117,6 +117,7 @@ describe("apps/web/servidor/composicion.ts", () => {
       "imagenesExternas",
       "lecturasCompartidas",
       "lecturasDeCobrarDeuda",
+      "lecturasDeSenasAplicadas",
       "memoriaDeImagenesDelPortal",
       "memoriaDeLogos",
       "origenesDeCobros",

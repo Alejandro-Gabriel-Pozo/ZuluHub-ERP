@@ -4,13 +4,19 @@ import { ARS } from "../primitivas/dinero/moneda";
 import { instanteIsoEnArgentina } from "../primitivas/tiempo/instante-en-argentina";
 import { err, ok, type Resultado } from "../primitivas/resultado/resultado";
 import { aRespuesta, aRespuestaDeExcepcion, type DependenciasDeRespuesta } from "./a-respuesta";
-import type { crearCobranzaACuenta, crearConsultasDeLaCobranzaACuenta } from "./cobranza-a-cuenta";
+import type {
+  crearCobranzaACuenta,
+  crearConsultasDeLaCobranzaACuenta,
+  crearLecturasDeSenasAplicadas,
+} from "./cobranza-a-cuenta";
+import type { SenaAplicadaDelCliente } from "../modulos/cuenta_corriente/publico";
 import type { DeudaAbiertaParaLaPantalla } from "./cobranza-a-cuenta-web";
 import { entradaDeLaFicha } from "./entradas-de-cuenta-corriente";
 import {
   entradaDeAnularCobranzaACuenta,
   entradaDeAplicarSaldoAFavor,
   entradaDeDeshacerAplicacion,
+  entradaDeDeshacerSena,
 } from "./entradas-de-saldo-a-favor";
 import { traducirErrorDeCobrar } from "./errores-de-cobrar";
 
@@ -31,12 +37,16 @@ const MONEDA = ARS;
 export type DependenciasDeSaldoAFavorWeb = Readonly<{
   cobranza: () => Pick<
     ReturnType<typeof crearCobranzaACuenta>,
-    "aplicarSaldoAFavor" | "deshacerAplicacionDeSaldoAFavor" | "anularCobranzaACuenta"
+    | "aplicarSaldoAFavor"
+    | "deshacerAplicacionDeSaldoAFavor"
+    | "deshacerSenaAplicada"
+    | "anularCobranzaACuenta"
   >;
   consultasDeLaCobranza: () => Pick<
     ReturnType<typeof crearConsultasDeLaCobranzaACuenta>,
     "hojaParaAplicarSaldo"
   >;
+  lecturasDeSenas: () => ReturnType<typeof crearLecturasDeSenasAplicadas>;
   respuesta: DependenciasDeRespuesta;
 }>;
 
@@ -78,6 +88,8 @@ export type HojaDeSaldoAFavorParaLaPantalla = Readonly<{
   creditos: readonly SaldoAFavorParaElegir[];
   deudas: readonly DeudaAbiertaParaLaPantalla[];
   aplicaciones: readonly AplicacionParaLaPantalla[];
+  /** Las señas aplicadas a facturas: vacío para quien no ve la cuenta (DEC-CCL-058). */
+  senas: readonly SenaAplicadaDelCliente[];
 }>;
 
 /** La hoja de «Aplicar saldo a favor» de un cliente con ficha. Son LECTURAS. Uno ajeno, inexistente o mal escrito es el genérico. */
@@ -94,7 +106,13 @@ export async function hojaDelSaldoAFavor(
     if (!hoja.ok) return hoja;
     const h = hoja.valor;
     const aplicadas = new Map(h.aplicadas.map((a) => [a.cargoId, a]));
+    const senas = await d
+      .lecturasDeSenas()
+      .senasAplicadasDelCliente(contexto, { clienteId: h.cliente.id });
+    // Sin la acción de ver la cuenta esos renglones no viajan; cualquier otro rechazo corta la hoja.
+    if (!senas.ok && senas.error !== "SIN_PERMISO") return senas;
     return ok({
+      senas: senas.ok ? senas.valor : [],
       cliente: h.cliente,
       saldoAFavor: h.saldoAFavor.total,
       creditos: h.saldoAFavor.creditos.map((c) => ({
@@ -173,6 +191,37 @@ export async function deshacerLaAplicacion(
       importe: aplicacion.importe,
     });
     return r.ok ? ok({ yaExistia: r.valor.yaExistia }) : r;
+  });
+}
+
+/** Lo que la persona puede entender de un rechazo al deshacer una seña; lo demás, como siempre. */
+const RECHAZOS_DE_LA_SENA: Readonly<Record<string, Readonly<Record<string, string>>>> = {
+  SENA_NO_APLICADA: { codigo: "RESERVAS_SENA_APLICADA_CAMBIO" },
+  DESHACER_SUPERA_LO_IMPUTADO: { codigo: "RESERVAS_SENA_APLICADA_CAMBIO" },
+  FACTURA_CON_NOTA_DE_CREDITO: { codigo: "RESERVAS_SENA_APLICADA_CON_NOTA" },
+  MOTIVO_INVALIDO: { codigo: "RESERVAS_SENA_APLICADA_MOTIVO", campo: "motivo" },
+};
+
+/** Deshace lo que una seña cubre de una factura: entero, con motivo. */
+export async function deshacerLaSena(
+  d: DependenciasDeSaldoAFavorWeb,
+  contexto: ContextoOperativo,
+  crudo: unknown,
+): Promise<Respuesta<Readonly<{ yaExistia: boolean }>>> {
+  const entrada = entradaDeDeshacerSena(crudo);
+  if (!entrada.ok) return { ok: false, error: GENERICO };
+  const e = entrada.valor;
+  return conTraduccion(d, async () => {
+    const r = await d.cobranza().deshacerSenaAplicada(contexto, {
+      claveDeIdempotencia: e.claveIdempotencia,
+      senaId: e.senaId,
+      cargoId: e.cargoId,
+      importe: { moneda: MONEDA, monto: e.monto },
+      motivo: e.motivo,
+    });
+    if (r.ok) return ok({ yaExistia: r.valor.yaExistia });
+    const propio = typeof r.error === "string" ? RECHAZOS_DE_LA_SENA[r.error] : undefined;
+    return propio === undefined ? r : err(propio);
   });
 }
 

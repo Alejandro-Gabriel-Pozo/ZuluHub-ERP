@@ -69,6 +69,7 @@ import {
   DECLARACIONES_DE_CONSULTAS_DE_SALDO_INICIAL,
   DECLARACIONES_DE_CONSULTAS_DE_COBRANZA_A_CUENTA,
   DECLARACIONES_DE_LECTURAS_DE_COBRAR_DEUDA,
+  DECLARACIONES_DE_SENAS_APLICADAS,
   DECLARACIONES_DE_CONSULTAS_DE_COMPENSACION,
 } from "../modulos/cuenta_corriente/publico";
 import { DECLARACIONES_DE_CUENTA_DEL_PROVEEDOR } from "./cuenta-del-proveedor";
@@ -753,6 +754,7 @@ const DECISIONES_DE_WEB: Record<keyof ReturnType<typeof armarWeb>, Decision> = {
   cobranzaACuenta: { conGuard: DECLARACIONES_DE_COBRANZA_A_CUENTA },
   consultasDeLaCobranzaACuenta: { conGuard: DECLARACIONES_DE_CONSULTAS_DE_COBRANZA_A_CUENTA },
   lecturasDeCobrarDeuda: { conGuard: DECLARACIONES_DE_LECTURAS_DE_COBRAR_DEUDA },
+  lecturasDeSenasAplicadas: { conGuard: DECLARACIONES_DE_SENAS_APLICADAS },
   compensacion: { conGuard: DECLARACIONES_DE_COMPENSACION },
   saldoInicial: {
     conGuard: { ...DECLARACIONES_DE_SALDO_INICIAL, ...DECLARACIONES_DE_CONSULTAS_DE_SALDO_INICIAL },

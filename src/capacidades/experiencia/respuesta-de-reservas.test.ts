@@ -55,6 +55,9 @@ describe("códigos públicos de Reservas", () => {
       RESERVAS_TEMPORADA_SUPERPUESTA: "reservas.error.temporada_superpuesta",
       RESERVAS_DEMASIADAS_SUCURSALES: "reservas.error.demasiadas_sucursales",
       RESERVAS_DEMASIADOS_PRECIOS: "reservas.error.demasiados_precios",
+      RESERVAS_SENA_APLICADA_CAMBIO: "cuenta_corriente.sena_aplicada.ya_cambio",
+      RESERVAS_SENA_APLICADA_CON_NOTA: "cuenta_corriente.sena_aplicada.con_nota",
+      RESERVAS_SENA_APLICADA_MOTIVO: "cuenta_corriente.sena_aplicada.motivo_invalido",
     });
     const texto = (c: ClaveDeTexto) => CATALOGO_DE_TEXTOS[c].porDefecto;
     expect(texto("reservas.error.demasiadas_sucursales")).toBe(

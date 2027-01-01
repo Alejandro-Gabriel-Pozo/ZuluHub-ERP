@@ -3,6 +3,7 @@ import {
   leerLaHojaDelSaldoAFavor,
   puedeAplicarSaldoAFavor,
   motivoSinDeshacerAplicacion,
+  ofertaDeDeshacerSena,
   puedeDeshacerAplicacionDeSaldo,
   puedeVerLaCuenta,
 } from "../servidor/saldo-a-favor";
@@ -14,6 +15,7 @@ import { textosDeSaldoAFavor } from "../ui/plantillas/cuenta-corriente/textos-de
 import {
   aplicarSaldoAFavorAccion,
   deshacerAplicacionAccion,
+  deshacerSenaAccion,
 } from "../app/s/app/acciones-de-saldo-a-favor";
 
 // «Aplicar saldo a favor» (T1b-2b): se llega desde la ficha de la cuenta o desde «Cobrar deuda» (A-119), cada una con su dirección para que «Volver» regrese a donde se estaba. Del navegador viene solo el
@@ -39,6 +41,8 @@ export function paginaDelSaldoAFavor(parteId: string) {
           puedeAplicar={await puedeAplicarSaldoAFavor(contexto)}
           puedeDeshacer={await puedeDeshacerAplicacionDeSaldo(contexto)}
           motivoSinDeshacer={await motivoSinDeshacerAplicacion(contexto)}
+          ofertaDeDeshacerSena={await ofertaDeDeshacerSena(contexto)}
+          deshacerSena={deshacerSenaAccion}
           aplicar={aplicarSaldoAFavorAccion}
           deshacer={deshacerAplicacionAccion}
           hrefDeLaFicha={(await puedeVerLaCuenta(contexto)) ? rutaDeLaFichaDeCuenta(parteId) : null}

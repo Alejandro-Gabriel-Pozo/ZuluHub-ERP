@@ -4,6 +4,7 @@ import { crearApoyoDeLaExportacionDeCuentaCorriente } from "../../src/composicio
 import {
   crearCobranzaACuenta,
   crearConsultasDeLaCobranzaACuenta,
+  crearLecturasDeSenasAplicadas,
 } from "../../src/composicion/cobranza-a-cuenta";
 import {
   cobrarACuentaDelCliente,
@@ -78,6 +79,7 @@ describe.skipIf(base === null)(
       d = {
         cobranza: () => crearCobranzaACuenta({ transacciones, reglas }),
         consultasDeLaCobranza: () => crearConsultasDeLaCobranzaACuenta({ transacciones, reglas }),
+        lecturasDeSenas: () => crearLecturasDeSenasAplicadas({ transacciones, reglas }),
         respuesta,
       };
     });
