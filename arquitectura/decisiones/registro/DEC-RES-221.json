@@ -1,0 +1,10 @@
+{
+  "id": "DEC-RES-221",
+  "fecha": "2027-01-01",
+  "quien": "dueño",
+  "tipo": "COMERCIAL",
+  "estado": "CONFIRMADA",
+  "decision": "Agencias y comisiones: extra aparte, en un módulo propio apagado por defecto, que se engancha a cualquier reserva que venga por una agencia, de alojamiento o de turnos.",
+  "que_cambia": "Cómo se liquida es del negocio y se diseña flexible. Para después de migrar, sin construir.",
+  "donde": "Dueño 01/01/2027, acta A-127 punto 1: «Sí, me parecen bien», a tres recomendaciones del orquestador (vía Padre)."
+}
