@@ -669,8 +669,24 @@ describe.skipIf(base === null)("reservas: tipos de habitación", () => {
       "politica_de_cancelacion",
       "tramo_de_cancelacion",
       "tipo_de_habitacion_de_empresa",
+      "recurso_de_agenda",
+      "turno",
+      "ocupacion_de_franja",
     ];
     const DE_LOS_DISPARADORES = [
+      // Los de los recursos por franja y los turnos (0420, 0421).
+      "recurso_solo_por_noches",
+      "recurso_solo_por_franja",
+      "recurso_de_agenda_persona_del_contexto",
+      "recurso_de_agenda_por_franja",
+      "recurso_de_agenda_mesa_de_la_sucursal",
+      "recurso_de_agenda_inmutable",
+      "recurso_con_clase",
+      "turno_persona_del_contexto",
+      "turno_nace_reservado",
+      "turno_inmutable",
+      "ocupacion_de_franja_nace_vigente",
+      "ocupacion_de_franja_inmutable",
       // Los de los tipos de la empresa y su asignación (0234).
       "tipo_empresa_persona_del_contexto",
       "tipo_empresa_nace_activo",

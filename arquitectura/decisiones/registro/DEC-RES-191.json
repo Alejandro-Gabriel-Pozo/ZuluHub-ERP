@@ -1,0 +1,10 @@
+{
+  "id": "DEC-RES-191",
+  "fecha": "2027-01-01",
+  "quien": "sesión",
+  "tipo": "PERMISOS",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Turnos: dar y cancelar es de los tres roles en la agenda propia; la de otro profesional pide además «ver todas las agendas» (gerente y administrador).",
+  "que_cambia": "SUPUESTO: quién puede dar o cancelar turnos y en qué agenda.",
+  "donde": "src/capacidades/permisos/permisos-de-turnos.ts"
+}

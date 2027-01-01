@@ -178,6 +178,12 @@ export const TEXTOS_DE_ROLES = {
     usos: usoDe("armarElFormularioDeRol"),
     fuente: { decision: "DEC-IDE-011" },
   },
+  // Turnos: el título del grupo de sus permisos en la ficha de un rol, el nombre del módulo. Sin él la ficha de un rol se cae.
+  "roles.modulo.turnos": {
+    porDefecto: "Turnos",
+    usos: usoDe("armarElFormularioDeRol"),
+    fuente: { decision: "DEC-RES-193" },
+  },
   "roles.historial.titulo": {
     porDefecto: "Historial",
     usos: usoDe("armarElHistorialDelRol"),

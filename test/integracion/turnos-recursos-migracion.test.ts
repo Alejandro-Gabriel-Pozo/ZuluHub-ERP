@@ -171,6 +171,51 @@ describe.skipIf(base === null)("migración 0420: recursos por franja", () => {
     expect(rows).toEqual([]);
   });
 
+  /** Siembra sin disparadores (los CHECK y la exclusión siguen): acá se prueban las reglas de 0421, no el caso de uso. */
+  const sembrar = async (sentencia: string, valores: unknown[]) => {
+    await dueno.query("set session_replication_role = replica");
+    try {
+      await dueno.query(sentencia, valores);
+    } finally {
+      await dueno.query("reset session_replication_role");
+    }
+  };
+  const TURNO = `insert into turno (id, empresa_id, sucursal_id, recurso_id, inicio, fin, cliente, creado_por, dado_de_alta_en)
+    values ($1, $2, $3, $4, '2030-01-01 13:00+00', '2030-01-01 14:00+00', 'Ana', $5, now())`;
+  const OCUPACION = `insert into ocupacion_de_franja (empresa_id, sucursal_id, recurso_id, turno_id, tramo, tipo, creada_en, vigente, liberada_en, motivo_de_liberacion)
+    values ($1, $2, $3, $4, tstzrange('2030-01-01 13:00+00', '2030-01-01 14:00+00', '[)'), 'TURNO', now(), $5, $6, $7)`;
+
+  it("0421: una habitación no recibe turnos, una retenida sin vencimiento no se libera como vencida y dos vigentes no se superponen", async () => {
+    await expect(
+      dueno.query(
+        "insert into ocupacion_de_franja (empresa_id, sucursal_id, recurso_id, tramo, tipo, creada_en) values ($1,$2,$3,tstzrange(now(), now() + interval '1 hour'),'TURNO',now())",
+        [m.empresa, m.sucursal, habitacion],
+      ),
+    ).rejects.toMatchObject({ constraint: "recurso_solo_por_franja" });
+    const id = randomUUID();
+    await sembrar(TURNO, [id, m.empresa, m.sucursal, profesional, m.persona]);
+    const fila = [m.empresa, m.sucursal, profesional, id];
+    await expect(sembrar(OCUPACION, [...fila, false, new Date(), "VENCIDA"])).rejects.toMatchObject(
+      { constraint: "ocupacion_de_franja_liberacion_ck" },
+    );
+    await sembrar(OCUPACION, [...fila, true, null, null]);
+    await expect(sembrar(OCUPACION, [...fila, true, null, null])).rejects.toMatchObject({
+      constraint: "ocupacion_de_franja_sin_superposicion",
+    });
+  });
+
+  it("0421 frena la reversión con turnos cargados; sin ellos, revierte y no revierte dos veces", async () => {
+    const reversion = await readFile(
+      join(CARPETA_DE_MIGRACIONES, "reversiones/0421_revertir_turnos.sql"),
+      "utf8",
+    );
+    await expect(dueno.query(reversion)).rejects.toThrow(/hay turnos cargados/);
+    await sembrar("delete from ocupacion_de_franja", []);
+    await sembrar("delete from turno", []);
+    await dueno.query(reversion);
+    await expect(dueno.query(reversion)).rejects.toThrow(/0421 no está aplicada/);
+  });
+
   it("frena la reversión con un recurso por franja; sin él, revierte y se vuelve a aplicar", async () => {
     const reversion = await readFile(
       join(CARPETA_DE_MIGRACIONES, "reversiones/0420_revertir_recursos_de_agenda.sql"),
@@ -196,6 +241,9 @@ describe.skipIf(base === null)("migración 0420: recursos por franja", () => {
     expect(cuerpo).toBeDefined();
     expect(vigente.rows[0]?.prosrc.trim()).toBe(cuerpo?.trim());
     const { aplicadas } = await aplicarMigraciones(propia.base.dueno, CARPETA_DE_MIGRACIONES);
-    expect(aplicadas).toEqual(["0420_recursos_de_agenda.sql"]);
+    expect(aplicadas).toEqual([
+      "0420_recursos_de_agenda.sql",
+      "0421_turnos_y_ocupacion_de_franja.sql",
+    ]);
   });
 });

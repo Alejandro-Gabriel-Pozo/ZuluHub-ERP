@@ -1,0 +1,10 @@
+{
+  "id": "DEC-RES-192",
+  "fecha": "2027-01-01",
+  "quien": "sesión",
+  "tipo": "COMERCIAL",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Un turno no dura más de 24 horas.",
+  "que_cambia": "SUPUESTO: un servicio de más de un día no se puede cargar como un turno.",
+  "donde": "src/modulos/reservas/dominio/turnos.ts"
+}

@@ -5,7 +5,7 @@
 --  * F1. Dos ocupaciones VIGENTES del mismo recurso nunca se superponen, aunque las pidan dos personas a la vez (la segunda espera y recibe 23P01). El tramo es `[)`: lo que empieza cuando otro termina, entra.
 --  * F2. Cada fila tiene UN dueño (hoy `turno_id`; Mesas, Evento, Abono y la ausencia suman su columna y su `tipo`). Nace vigente y pasa UNA vez a liberada.
 --  * F3. `vence_en` (opcional): una retenida vencida se libera en la misma transacción antes de insertar (la exclusión no puede usar la hora actual); quien lee la trata como libre.
---  * F4 (diferido al COMMIT): un turno no cancelado tiene exactamente UNA ocupación vigente, con su recurso y su tramo; uno cancelado, ninguna.
+--  * F4 (diferido al COMMIT): un turno no cancelado tiene exactamente UNA ocupación vigente, con su recurso y su tramo (salvo que fuera una retenida y haya vencido); uno cancelado, ninguna.
 --  * La hora es un instante (timestamptz), minutos enteros, y la calcula la aplicación desde la hora de Argentina.
 --  * Nadie recibe DELETE. Ninguna función SECURITY DEFINER; `search_path` fijo. RLS activa y forzada. Reversión: `migraciones/reversiones/0421_revertir_turnos.sql`. FRENA (55000) si hay algún turno u ocupación.
 
@@ -34,6 +34,7 @@ CREATE TABLE public.turno (
   dado_de_alta_en timestamptz NOT NULL,                    -- el `ahora` de la aplicación
   cancelado_por   uuid,
   cancelado_en    timestamptz,
+  motivo_de_cancelacion text,                              -- opcional
   creado_en       timestamptz NOT NULL DEFAULT now(),
   actualizado_en  timestamptz NOT NULL DEFAULT now(),
   version         integer NOT NULL DEFAULT 1,
@@ -54,7 +55,9 @@ CREATE TABLE public.turno (
   CONSTRAINT turno_estado_ck CHECK (estado IN ('RESERVADO', 'CANCELADO')),
   CONSTRAINT turno_cancelado_ck CHECK (
     (estado = 'CANCELADO') = (cancelado_por IS NOT NULL) AND (cancelado_por IS NULL) = (cancelado_en IS NULL)
-  )
+    AND (motivo_de_cancelacion IS NULL OR estado = 'CANCELADO')
+  ),
+  CONSTRAINT turno_motivo_ck CHECK (motivo_de_cancelacion IS NULL OR texto_de_catalogo_valido(motivo_de_cancelacion, 200))
 );
 CREATE INDEX turno_por_recurso_idx ON public.turno (empresa_id, sucursal_id, recurso_id, inicio);
 
@@ -85,6 +88,7 @@ CREATE TABLE public.ocupacion_de_franja (
   CONSTRAINT ocupacion_de_franja_liberacion_ck CHECK (
     vigente = (liberada_en IS NULL AND motivo_de_liberacion IS NULL)
     AND (motivo_de_liberacion IS NULL OR motivo_de_liberacion IN ('TURNO_CANCELADO', 'VENCIDA'))
+    AND (motivo_de_liberacion IS DISTINCT FROM 'VENCIDA' OR coalesce(vence_en <= liberada_en, false))
   ),
   CONSTRAINT ocupacion_de_franja_sin_superposicion EXCLUDE USING gist (
     empresa_id WITH =, recurso_id WITH =, tramo WITH &&
@@ -168,6 +172,12 @@ BEGIN
   SELECT count(*), count(*) FILTER (WHERE o.recurso_id = v_actual.recurso_id AND o.tramo = tstzrange(v_actual.inicio, v_actual.fin, '[)'))
     INTO v_total, v_iguales
     FROM public.ocupacion_de_franja o WHERE o.turno_id = v_turno AND o.empresa_id = NEW.empresa_id AND o.vigente;
+  -- Una retenida que venció ya no ocupa: es la única forma de que uno sin cancelar quede sin su tramo.
+  IF v_actual.estado <> 'CANCELADO' AND v_total = 0 AND EXISTS (
+    SELECT 1 FROM public.ocupacion_de_franja o WHERE o.turno_id = v_turno AND o.empresa_id = NEW.empresa_id AND o.motivo_de_liberacion = 'VENCIDA'
+  ) THEN
+    RETURN NULL;
+  END IF;
   IF (v_actual.estado = 'CANCELADO' AND v_total <> 0) OR (v_actual.estado <> 'CANCELADO' AND (v_total <> 1 OR v_iguales <> 1)) THEN
     RAISE EXCEPTION 'un turno ocupa exactamente su tramo, y uno cancelado no ocupa nada' USING ERRCODE = '23514', CONSTRAINT = TG_NAME;
   END IF;
@@ -192,7 +202,7 @@ CREATE CONSTRAINT TRIGGER ocupacion_de_franja_con_turno AFTER INSERT OR UPDATE O
 REVOKE ALL ON public.turno, public.ocupacion_de_franja FROM PUBLIC;
 GRANT SELECT ON public.turno, public.ocupacion_de_franja TO pedernal_app;
 GRANT INSERT (id, empresa_id, sucursal_id, recurso_id, inicio, fin, cliente, telefono, creado_por, dado_de_alta_en) ON public.turno TO pedernal_app;
-GRANT UPDATE (estado, cancelado_por, cancelado_en) ON public.turno TO pedernal_app;
+GRANT UPDATE (estado, cancelado_por, cancelado_en, motivo_de_cancelacion) ON public.turno TO pedernal_app;
 GRANT INSERT (id, empresa_id, sucursal_id, recurso_id, tramo, tipo, turno_id, vence_en, creada_en) ON public.ocupacion_de_franja TO pedernal_app;
 GRANT UPDATE (vigente, liberada_en, motivo_de_liberacion) ON public.ocupacion_de_franja TO pedernal_app;
 

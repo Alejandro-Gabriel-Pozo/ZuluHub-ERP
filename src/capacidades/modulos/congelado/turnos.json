@@ -1,0 +1,22 @@
+{
+  "estado": "en_desarrollo",
+  "obligatorio": false,
+  "requiere": ["administracion"],
+  "usaSiExiste": [],
+  "datosRequeridos": [],
+  "implementadoPor": ["modulos/reservas"],
+  "acciones": {
+    "agenda.ver_todas": {
+      "capacidad": null,
+      "efecto": "LECTURA"
+    },
+    "turnos.crear": {
+      "capacidad": null,
+      "efecto": "CREA_AMPLIA"
+    },
+    "turnos.cancelar": {
+      "capacidad": null,
+      "efecto": "COMPLETA_CIERRA"
+    }
+  }
+}

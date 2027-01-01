@@ -751,7 +751,11 @@ describe.skipIf(base === null)("migración 0367: bloqueo con hora y sin fin", ()
     await expect(dueno.query(reversion)).rejects.toThrow(/0367 no está aplicada/);
 
     const { aplicadas } = await aplicarMigraciones(propia.base.dueno, CARPETA_DE_MIGRACIONES);
-    expect(aplicadas).toEqual([NOMBRE_0367, "0420_recursos_de_agenda.sql"]);
+    expect(aplicadas).toEqual([
+      NOMBRE_0367,
+      "0420_recursos_de_agenda.sql",
+      "0421_turnos_y_ocupacion_de_franja.sql",
+    ]);
     expect(await esquema()).toEqual(conLaMigracion);
     expect(await filas()).toEqual(antes);
   });

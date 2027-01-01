@@ -3587,6 +3587,45 @@
       "decision": "DEC-RES-016"
     }
   },
+  "roles.accion.agenda.ver_todas": {
+    "porDefecto": "Ver todas las agendas",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-RES-193"
+    }
+  },
+  "roles.accion.turnos.crear": {
+    "porDefecto": "Dar turnos",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-RES-193"
+    }
+  },
+  "roles.accion.turnos.cancelar": {
+    "porDefecto": "Cancelar turnos",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-RES-193"
+    }
+  },
   "roles.accion.bloqueos.ver": {
     "porDefecto": "Ver los bloqueos",
     "usos": [
@@ -4358,6 +4397,19 @@
     ],
     "fuente": {
       "decision": "DEC-IDE-011"
+    }
+  },
+  "roles.modulo.turnos": {
+    "porDefecto": "Turnos",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "armarElFormularioDeRol"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-RES-193"
     }
   },
   "roles.historial.titulo": {

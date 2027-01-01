@@ -1,4 +1,5 @@
 import { TEXTOS_DE_ACCIONES_SOBRE_LO_DE_OTROS } from "./textos-de-acciones-sobre-lo-de-otros";
+import { TEXTOS_DE_ACCIONES_DE_TURNOS } from "./textos-de-acciones-de-turnos";
 import { nombreDeAccionDeRol } from "./nombre-de-accion-de-rol";
 import { TEXTOS_DE_ACCIONES_DE_ESTADIAS } from "./textos-de-acciones-de-estadias";
 import { TEXTOS_DE_ACCIONES_DE_OTROS_MODULOS } from "./textos-de-acciones-de-otros-modulos";
@@ -340,6 +341,7 @@ export const TEXTOS_DE_ACCIONES_DE_ROLES = {
     undefined,
     FUENTE_DE_RESERVAS,
   ),
+  ...TEXTOS_DE_ACCIONES_DE_TURNOS,
   "roles.accion.bloqueos.ver": nombre("Ver los bloqueos", undefined, FUENTE_DE_BLOQUEOS),
   "roles.accion.bloqueos.crear": nombre("Bloquear habitaciones", undefined, FUENTE_DE_BLOQUEOS),
   "roles.accion.bloqueos.levantar": nombre("Levantar bloqueos", undefined, FUENTE_DE_BLOQUEOS),
