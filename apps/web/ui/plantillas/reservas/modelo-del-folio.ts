@@ -86,6 +86,22 @@ export function lineasDeLaFicha(
 }
 
 /**
+ * Los motivos de una cuenta de la lista «Cuentas abiertas». Quien no ve cuentas corrientes lee primero lo que debe el huésped, aunque sea cero, para que «El resto está a cuenta» se entienda (como en «Cuenta de la estadía»).
+ */
+export function lineasDeLosMotivos(
+  motivos: readonly LineaDelFolio[],
+  d: DiccionarioResuelto = {},
+): readonly LineaArmada[] {
+  const faltaElDirecto =
+    motivos.some((l) => l.tipo === "RESTO_A_CUENTA") &&
+    !motivos.some((l) => l.tipo === "FALTA_COBRAR");
+  const lineas: readonly LineaDelFolio[] = faltaElDirecto
+    ? [{ tipo: "FALTA_COBRAR", importe: "0.00" }, ...motivos]
+    : motivos;
+  return lineas.map((l, i) => conClave(l, i, d));
+}
+
+/**
  * El número final de «Cuenta de la estadía»: SIEMPRE lo del folio (lo que falta cobrarle al huésped; negativo, a favor; o cero), nunca cargos menos cobros: con algo a cuenta ya pagado, eso seguiría
  * reclamándole al huésped lo que pagó la empresa. Sin nada a cuenta da lo mismo.
  */

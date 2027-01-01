@@ -38,6 +38,11 @@ export interface RepositorioDeFacturacionDeEstadia {
   cargosConFactura(empresa: EmpresaId, cuentaId: string): Promise<ReadonlySet<string>>;
   /** Los comprobantes de las facturaciones de la estadía que siguen valiendo. */
   comprobantesVigentes(empresa: EmpresaId, estadiaId: string): Promise<readonly string[]>;
+  /** `comprobantesVigentes` de varias estadías en una lectura, por estadía. */
+  comprobantesVigentesDe(
+    empresa: EmpresaId,
+    estadiaIds: readonly string[],
+  ): Promise<ReadonlyMap<string, readonly string[]>>;
   insertar(empresa: EmpresaId, alta: AltaDeFacturacionDeEstadia): Promise<void>;
 }
 
@@ -85,6 +90,24 @@ export function crearRepositorioDeFacturacion(
         .where(sql<boolean>`facturacion_de_estadia_sigue_valiendo(f.empresa_id, f.id)`)
         .execute();
       return new Set(filas.map((f) => f.cargo_id));
+    },
+    async comprobantesVigentesDe(empresa, estadiaIds) {
+      const validos = estadiaIds.filter((id) => ES_UUID.test(id));
+      const porEstadia = new Map<string, string[]>();
+      if (validos.length === 0) return porEstadia;
+      const filas = await db
+        .selectFrom("facturacion_de_estadia as f")
+        .select(["f.estadia_id", "f.comprobante_id"])
+        .where("f.empresa_id", "=", empresa)
+        .where("f.estadia_id", "in", validos)
+        .where("f.comprobante_id", "is not", null)
+        .where(sql<boolean>`facturacion_de_estadia_sigue_valiendo(f.empresa_id, f.id)`)
+        .execute();
+      for (const f of filas) {
+        if (f.comprobante_id === null) continue;
+        porEstadia.set(f.estadia_id, [...(porEstadia.get(f.estadia_id) ?? []), f.comprobante_id]);
+      }
+      return porEstadia;
     },
     async comprobantesVigentes(empresa, estadiaId) {
       if (!ES_UUID.test(estadiaId)) return [];

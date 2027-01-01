@@ -2461,5 +2461,33 @@
     "fuente": {
       "decision": "DEC-RES-190"
     }
+  },
+  "reservas.cuentas_abiertas.titulo": {
+    "porDefecto": "Cuentas abiertas",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-178"
+    }
+  },
+  "reservas.cuentas_abiertas.vacio": {
+    "porDefecto": "No hay cuentas abiertas de estadías que ya salieron.",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-178"
+    }
+  },
+  "reservas.cuentas_abiertas.no_quedan": {
+    "porDefecto": "No quedan más cuentas abiertas.",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-178"
+    }
+  },
+  "reservas.cuentas_abiertas.quedan_viejas": {
+    "porDefecto": "Quedan estadías más viejas por revisar.",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-178"
+    }
   }
 }

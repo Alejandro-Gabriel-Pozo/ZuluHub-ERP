@@ -371,7 +371,7 @@ describe.skipIf(base === null)("recorrido de cargar consumos a la habitación", 
     await pagina.getByRole("button", { name: "Abrir caja" }).first().click();
     await pagina.getByLabel("Fondo inicial").fill("0");
     await pagina.getByRole("button", { name: "Abrir caja" }).last().click();
-    await pagina.getByText("Abierta").first().waitFor({ timeout: 30_000 });
+    await pagina.getByText("Abierta", { exact: true }).first().waitFor({ timeout: 30_000 });
     // De acá en adelante cobra RECEPCIÓN (operador), sin permisos de Cuenta corriente: la misma persona con otro rol, como lo dejaría un traspaso (lo cambia el dueño de la base).
     const c = mundo.mundo.dueno;
     await c.query("begin");

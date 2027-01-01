@@ -7,6 +7,7 @@ import {
 import { crearCasosDeUsoDeTarifas, crearConsultasDeTarifas } from "../modulos/tarifas/publico";
 import { crearAnulacionDeCobroDeReservas } from "./anulacion-de-cobro-de-reservas";
 import { crearCobroDeReservas } from "./cobro-de-reservas";
+import { crearVerLasCuentasAbiertas } from "./cuentas-abiertas";
 import { crearDevolucionDeCobroDeReservas } from "./devolucion-de-cobro-de-reservas";
 import { crearVerElFolio } from "./folio-de-la-estadia";
 import { perezoso } from "./perezoso";
@@ -47,6 +48,10 @@ export function armarWebDeReservas({ conexiones, reglas }: BaseDeWeb) {
     /** Por qué la cuenta de una estadía sigue abierta. */
     folioDeLaEstadia: perezoso(() =>
       crearVerElFolio({ transacciones: () => conexiones.transaccionesDeApp(), reglas }),
+    ),
+    /** «Cuentas abiertas»: las que salieron y deben algo. */
+    cuentasAbiertas: perezoso(() =>
+      crearVerLasCuentasAbiertas({ transacciones: () => conexiones.transaccionesDeApp(), reglas }),
     ),
     consultasDeReservas: perezoso(() =>
       crearConsultasDeReservas({ transacciones: conexiones.transaccionesDeApp(), reglas }),

@@ -61,6 +61,15 @@ export interface RepositorioDeCobros extends RepositorioDeResoluciones {
   porId(empresa: EmpresaId, id: string): Promise<CobroDeEstadiaLeido | null>;
   /** Los cobros de una estadía, en el orden en que se hicieron. */
   deLaEstadia(empresa: EmpresaId, estadiaId: string): Promise<readonly CobroDeEstadiaLeido[]>;
+  /** `deLaEstadia` y `devolucionesDeLaEstadia` de varias estadías en una lectura cada una, en el mismo orden. */
+  deLasEstadias(
+    empresa: EmpresaId,
+    estadiaIds: readonly string[],
+  ): Promise<readonly CobroDeEstadiaLeido[]>;
+  devolucionesDeLasEstadias(
+    empresa: EmpresaId,
+    estadiaIds: readonly string[],
+  ): Promise<readonly DevolucionDeCobro[]>;
   /** Una clave repetida choca con `cobro_de_reserva_pkey`: no se pisa. */
   insertar(empresa: EmpresaId, cobro: CobroDeEstadia): Promise<void>;
   /** La anulación con esa clave. */
@@ -208,6 +217,24 @@ export function crearRepositorioDeCobros(db: Kysely<ReservasDb>): RepositorioDeC
     async porId(empresa, id) {
       const f = await base(empresa).where("id", "=", id).executeTakeFirst();
       return f === undefined ? null : aCobro(f);
+    },
+    async deLasEstadias(empresa, estadiaIds) {
+      if (estadiaIds.length === 0) return [];
+      const filas = await base(empresa)
+        .where("estadia_id", "in", [...estadiaIds])
+        .orderBy("cobrado_en")
+        .orderBy("id")
+        .execute();
+      return filas.map(aCobro);
+    },
+    async devolucionesDeLasEstadias(empresa, estadiaIds) {
+      if (estadiaIds.length === 0) return [];
+      const filas = await devoluciones(empresa)
+        .where("estadia_id", "in", [...estadiaIds])
+        .orderBy("devuelto_en")
+        .orderBy("id")
+        .execute();
+      return filas.map(aDevolucion);
     },
     async deLaEstadia(empresa, estadiaId) {
       const filas = await base(empresa)

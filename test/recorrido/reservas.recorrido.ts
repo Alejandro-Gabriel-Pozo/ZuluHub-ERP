@@ -1400,6 +1400,27 @@ describe.skipIf(base === null)("recorrido de tipos de habitación y habitaciones
     expect(vigilante.tomar()).toEqual([]);
   });
 
+  it("«Cuentas abiertas»: desde el menú se llega a las que salieron con algo pendiente y de ahí a «Ver cuenta»", async () => {
+    await pagina.goto(`${mundo.url}/reservas/calendario`);
+    await pagina.waitForLoadState("networkidle");
+    const menu = await abrirAreaDelMenu(pagina, "Ventas");
+    await menu.getByRole("link", { name: "Cuentas abiertas", exact: true }).click();
+    await pagina.waitForURL("**/reservas/cuentas-abiertas");
+    await pagina.goto(`${mundo.url}/reservas/cuentas-abiertas`);
+    await pagina.waitForLoadState("networkidle");
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+    await pagina.getByRole("main").getByRole("link", { name: "Ver cuenta" }).first().click();
+    await pagina.waitForURL(/\/reservas\/cuenta\?estadia=/);
+    // Una dirección de página que no sirve: se dice, y la pestaña sigue ahí para volver a empezar.
+    await pagina.goto(
+      `${mundo.url}/reservas/cuentas-abiertas?despuesEntrada=ayer&despuesEstadia=1`,
+    );
+    await pagina.getByText("Esta acción no está permitida").waitFor();
+    await pagina.getByRole("main").getByRole("link", { name: "Cuentas abiertas" }).click();
+    await pagina.getByRole("main").getByRole("link", { name: "Ver cuenta" }).first().waitFor();
+    expect(vigilante.tomar()).toEqual([]);
+  });
+
   it("«Configuración»: desde Cuenta, sin el plan «Cobro de señas» no se puede encender; con el plan está encendido sin tocarlo, se apaga con DOBLE toque (UN cambio) y se vuelve a encender", async () => {
     const cambios = () =>
       contar("select count(*)::text as n from interruptor_de_empresa where empresa_id = $1", [

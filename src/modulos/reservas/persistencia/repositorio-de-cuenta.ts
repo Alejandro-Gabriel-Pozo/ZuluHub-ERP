@@ -59,6 +59,32 @@ export function crearRepositorioDeCuenta(db: Kysely<ReservasDb>): RepositorioDeC
     anuladoPorId: f.anulado_por_id,
   });
   return {
+    async principalesDe(empresa, estadiaIds) {
+      const validos = estadiaIds.filter((id) => ES_UUID.test(id));
+      if (validos.length === 0) return new Map();
+      const vinculos = await db
+        .selectFrom("vinculo_folio_estadia")
+        .select(["estadia_id", "folio_id"])
+        .where("empresa_id", "=", empresa)
+        .where("estadia_id", "in", validos)
+        .where("principal", "=", true)
+        .execute();
+      if (vinculos.length === 0) return new Map();
+      const filas = await cuentas(empresa)
+        .where(
+          "id",
+          "in",
+          vinculos.map((v) => v.folio_id),
+        )
+        .execute();
+      const porId = new Map(filas.map((f) => [f.id, aCuenta(f)]));
+      return new Map(
+        vinculos.flatMap((v) => {
+          const cuenta = porId.get(v.folio_id);
+          return cuenta === undefined ? [] : [[v.estadia_id, cuenta] as const];
+        }),
+      );
+    },
     async principalDe(empresa, estadiaId) {
       if (!ES_UUID.test(estadiaId)) return null;
       const vinculo = await db
@@ -223,6 +249,21 @@ export function crearRepositorioDeCuenta(db: Kysely<ReservasDb>): RepositorioDeC
         .orderBy("c.id")
         .execute();
       return filas.map(aCargo);
+    },
+    async sumasDeLosCargos(empresa, cuentaIds) {
+      const validos = cuentaIds.filter((id) => ES_UUID.test(id));
+      if (validos.length === 0) return new Map();
+      const filas = await db
+        .selectFrom("cargo_de_folio")
+        .select([
+          "folio_id",
+          sql<string>`coalesce(sum(importe), 0)::numeric(18,2)::text`.as("suma"),
+        ])
+        .where("empresa_id", "=", empresa)
+        .where("folio_id", "in", validos)
+        .groupBy("folio_id")
+        .execute();
+      return new Map(filas.map((f) => [f.folio_id, f.suma]));
     },
     async sumaDeLosCargos(empresa, cuentaId) {
       const f = await db

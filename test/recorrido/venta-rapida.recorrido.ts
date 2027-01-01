@@ -227,7 +227,7 @@ describe.skipIf(base === null)("recorrido de la venta rápida: de la lista al to
     await pagina.getByRole("button", { name: "Abrir caja" }).first().click();
     await pagina.getByLabel("Fondo inicial").fill("1000");
     await pagina.getByRole("button", { name: "Abrir caja" }).last().click();
-    await pagina.getByText("Abierta").first().waitFor({ timeout: 30_000 });
+    await pagina.getByText("Abierta", { exact: true }).first().waitFor({ timeout: 30_000 });
     const caja = await contexto.newPage();
     await caja.goto(`${mundo.url}/caja`);
     await caja.getByRole("button", { name: "Cerrar caja" }).click();

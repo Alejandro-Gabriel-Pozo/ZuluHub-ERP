@@ -49,7 +49,8 @@ async function nuncaHuboPlata(
   return (await tx.facturacionDeEstadia.comprobantesVigentes(empresaId, estadiaId)).length === 0;
 }
 
-async function lineaDe(
+/** El motivo ya recortado, con los nombres para mostrar. La usa también «Cuentas abiertas». */
+export async function lineaDe(
   tx: TxDeApp,
   contexto: ContextoOperativo,
   motivo: MotivoVisible,

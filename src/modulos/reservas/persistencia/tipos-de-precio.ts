@@ -90,6 +90,11 @@ export interface RepositorioDePrecio {
   ): Promise<readonly Renglon[]>;
   /** Los renglones VIGENTES de la estadía, por noche, producto y ocupación. */
   vigentes(empresa: EmpresaId, estadiaId: string): Promise<readonly Renglon[]>;
+  /** `vigentes` de varias estadías en una lectura, por estadía y en el mismo orden. */
+  vigentesDe(
+    empresa: EmpresaId,
+    estadiaIds: readonly string[],
+  ): Promise<ReadonlyMap<string, readonly Renglon[]>>;
   /** ¿La estadía tiene un renglón (vigente o anulado) con ese id? */
   existe(empresa: EmpresaId, estadiaId: string, renglonId: string): Promise<boolean>;
   /** Anula los renglones vigentes dados; devuelve cuántos anuló (menos = alguno ya no estaba vigente). */
