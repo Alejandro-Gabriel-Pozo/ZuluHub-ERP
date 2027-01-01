@@ -753,6 +753,45 @@
       "decision": "DEC-CCL-070"
     }
   },
+  "roles.accion.agenda.ver_todas": {
+    "porDefecto": "Ver todas las agendas",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-RES-193"
+    }
+  },
+  "roles.accion.turnos.crear": {
+    "porDefecto": "Dar turnos",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-RES-193"
+    }
+  },
+  "roles.accion.turnos.cancelar": {
+    "porDefecto": "Cancelar turnos",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-RES-193"
+    }
+  },
   "roles.accion.usuarios.invitar": {
     "porDefecto": "Invitar usuarios",
     "usos": [
@@ -3585,45 +3624,6 @@
     ],
     "fuente": {
       "decision": "DEC-RES-016"
-    }
-  },
-  "roles.accion.agenda.ver_todas": {
-    "porDefecto": "Ver todas las agendas",
-    "usos": [
-      {
-        "como": "FUNCION",
-        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
-        "nombre": "textoDeLaAccion"
-      }
-    ],
-    "fuente": {
-      "decision": "DEC-RES-193"
-    }
-  },
-  "roles.accion.turnos.crear": {
-    "porDefecto": "Dar turnos",
-    "usos": [
-      {
-        "como": "FUNCION",
-        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
-        "nombre": "textoDeLaAccion"
-      }
-    ],
-    "fuente": {
-      "decision": "DEC-RES-193"
-    }
-  },
-  "roles.accion.turnos.cancelar": {
-    "porDefecto": "Cancelar turnos",
-    "usos": [
-      {
-        "como": "FUNCION",
-        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
-        "nombre": "textoDeLaAccion"
-      }
-    ],
-    "fuente": {
-      "decision": "DEC-RES-193"
     }
   },
   "roles.accion.bloqueos.ver": {

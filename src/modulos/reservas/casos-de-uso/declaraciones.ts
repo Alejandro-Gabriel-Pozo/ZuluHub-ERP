@@ -1,7 +1,7 @@
 import type { DeclaracionDeCasoDeUso } from "../../../capacidades/permisos/declaracion";
+import { DECLARACIONES_DE_TURNOS } from "./declaraciones-de-turnos";
 import { PRECIO_Y_CUENTA } from "./declaraciones-de-precio-y-cuenta";
 
-const DE_LOS_TURNOS = "test/integracion/turnos.test.ts";
 const DE_LOS_TIPOS = "test/integracion/reservas-tipos-de-habitacion.test.ts";
 const DE_LAS_HABITACIONES = "test/integracion/reservas-habitaciones.test.ts";
 const DE_LOS_TIPOS_DE_EMPRESA = "test/integracion/reservas-tipos-de-empresa.test.ts";
@@ -18,26 +18,7 @@ const DEL_CLIENTE_DE_LA_RESERVA = "test/integracion/reservas-reserva-cliente.tes
  * reactivar, dar de baja, levantar un bloqueo y los cambios de estado de una estadía, por estado (`YA_ESTABA`). El `satisfies` de `casos-de-uso.ts` exige que sean EXACTAMENTE los declarados.
  */
 export const DECLARACIONES = {
-  crearTurno: {
-    accion: "turnos.crear",
-    repeticion: {
-      regla: "CLAVE_DE_IDEMPOTENCIA",
-      prueba: {
-        archivo: DE_LOS_TURNOS,
-        it: "dar un turno dos veces con el mismo id (a la vez o después) deja uno solo, una ocupación y una auditoría; con otro contenido, CLAVE_REUTILIZADA",
-      },
-    },
-  },
-  cancelarTurno: {
-    accion: "turnos.cancelar",
-    repeticion: {
-      regla: "YA_ESTABA",
-      prueba: {
-        archivo: DE_LOS_TURNOS,
-        it: "cancelar dos veces (a la vez o después): una cancela y la otra ve que ya estaba, sin escribir ni auditar de nuevo",
-      },
-    },
-  },
+  ...DECLARACIONES_DE_TURNOS,
   crearTipoDeHabitacion: {
     accion: "tipos_de_habitacion.crear",
     repeticion: {
