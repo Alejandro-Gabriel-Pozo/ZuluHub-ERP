@@ -382,6 +382,7 @@ describe.skipIf(base === null)("reserva de la web", () => {
     // Hoy todavía no es su fecha: el rechazo dice por dónde se cambia.
     expect(codigo(await entrada(estadiaId))).toBe("RESERVAS_ENTRADA_ANTES_DE_FECHA");
     dato(await entrada(estadiaId, a_las(dia(1), "09:00")));
+    expect((await horario(a_las(dia(1), "20:00")))?.tipo).toBe("ENTRO_ANTES");
     expect(await horario(a_las(dia(2), "09:00"))).toBeNull();
     expect(await horario(a_las(dia(32), "10:30"))).toEqual({
       tipo: "SALIDA_TARDE",

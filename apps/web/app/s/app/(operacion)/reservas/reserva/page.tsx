@@ -166,8 +166,26 @@ export default async function PaginaDeLaReserva({
     const motivoDeReprogramar = faltaReprogramar
       ? (await ofertaConNombreDelPermiso(contexto, "estadias.reprogramar")).motivo
       : null;
+    // Cargar el recargo se ofrece solo a quien entró antes o sale tarde; nombra el primer permiso que falte (DEC-PAN-138).
+    let cargoALaHabitacion = null;
+    if (
+      respuesta.dato.habitaciones.some(
+        (h) => h.horario?.tipo === "ENTRO_ANTES" || h.horario?.tipo === "SALIDA_TARDE",
+      )
+    ) {
+      for (const accion of [
+        "estadias.cargar_consumo",
+        "cuentas.abrir",
+        "cuentas.agregar_linea",
+        "cuentas.cerrar",
+      ] as const) {
+        cargoALaHabitacion = await ofertaConNombreDelPermiso(contexto, accion);
+        if (!cargoALaHabitacion.permitida) break;
+      }
+    }
     const reserva = armarLaReserva(respuesta.dato, ofertas, {
       motivoDeReprogramar,
+      cargoALaHabitacion,
       cobro,
       saldosAlSalir,
       aCuentaAlSalir,

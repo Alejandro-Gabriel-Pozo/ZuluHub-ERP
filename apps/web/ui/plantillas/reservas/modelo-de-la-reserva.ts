@@ -1,3 +1,4 @@
+import { cargarElRecargo } from "./cargar-el-recargo";
 import { conElHorario, type HorarioDeLaEstadia } from "./horario-de-la-tarjeta";
 import type { ClaveDeTexto } from "../../../../../src/capacidades/vocabulario/catalogo";
 import { avisoDelHuesped } from "./modelo-del-aviso-del-huesped";
@@ -109,6 +110,8 @@ export type DatosDeLaReserva = Readonly<{
 export type ExtrasDeLaReserva = Readonly<{
   productos: DatosDeCargarReserva["habitaciones"] | null;
   clientes: readonly Readonly<{ id: string; nombre: string; activo: boolean }>[] | null;
+  /** Si puede cargar un consumo a la habitación; ausente: no se ofrece. */
+  cargoALaHabitacion?: OfertaDeCobro | null;
   /** A quién pedir «Reprogramar», para quien no puede; `null` si puede. */
   motivoDeReprogramar?: string | null;
   /** Si puede registrar cobros; ausente: no se ofrece. */
@@ -262,6 +265,15 @@ function tarjetaDe(
     antesDeFecha ? { motivo: extras.motivoDeReprogramar ?? null } : null,
     d,
   );
+  const recargo = (tipo: string) =>
+    e.horario?.tipo === tipo
+      ? cargarElRecargo(e, datos.id, extras.cargoALaHabitacion, ofertas.verCuenta, d)
+      : null;
+  const tarde = recargo("SALIDA_TARDE");
+  const conRecargo =
+    tarde === null
+      ? conHorario
+      : conHorario.map((b) => (b.accion === "salida" ? { ...b, cargar: tarde } : b));
   const folio = extras.folios?.[e.id];
   const cuentaDelFolio = folio === undefined ? [] : lineasDeLaFicha(folio, d);
   return {
@@ -282,7 +294,8 @@ function tarjetaDe(
       e.estado === "CANCELADA" && e.motivoDeCancelacion !== null
         ? `${texto(d, "stock.accion.motivo")}: ${e.motivoDeCancelacion}`
         : null,
-    botones: conHorario,
+    botones: conRecargo,
+    cargar: recargo("ENTRO_ANTES"),
     avisoDeSalida: avisoAlRegistrarLaSalida(e, botones, d),
     titular:
       e.titular === datos.huesped.titular
