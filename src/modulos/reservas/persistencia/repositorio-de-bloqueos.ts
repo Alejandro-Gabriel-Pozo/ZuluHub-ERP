@@ -1,5 +1,6 @@
 import { sql, type Kysely } from "kysely";
 import type { EmpresaId } from "../../../primitivas/identificadores/marca";
+import { ZONA_DE_ARGENTINA } from "../../../primitivas/tiempo/fecha-civil-hasta-hoy";
 import type { ReservasDb } from "./esquema";
 
 export type Bloqueo = Readonly<{
@@ -8,8 +9,12 @@ export type Bloqueo = Readonly<{
   habitacionId: string;
   /** La primera noche bloqueada. */
   desde: string;
-  /** El primer día libre otra vez (la noche de ese día NO se bloquea). */
+  /** El primer día libre otra vez (la noche de ese día NO se bloquea). Sin fin, el tope del módulo. */
   hasta: string;
+  /** `HH:MM` de Argentina; `null` en uno por noches (y en el inicio opcional de uno sin fin). */
+  horaDesde: string | null;
+  horaHasta: string | null;
+  sinFin: boolean;
   motivo: string;
   creadoPor: string;
   /** Desde esta noche vuelve a estar libre; `null` si no se levantó. */
@@ -24,6 +29,9 @@ export type AltaDeBloqueo = Readonly<{
   habitacionId: string;
   desde: string;
   hasta: string;
+  horaDesde: string | null;
+  horaHasta: string | null;
+  sinFin: boolean;
   motivo: string;
   creadoPor: string;
   dadoDeAltaEn: Date;
@@ -76,12 +84,15 @@ export interface RepositorioDeBloqueos {
     desde: string,
     hasta: string,
   ): Promise<readonly NochesBloqueadas[]>;
-  /** Los bloqueos de las sucursales dadas (`null` = todas), con el nombre de la habitación. Vigentes (sin levantar y con noches por delante a `hoy`) y, si se piden, los levantados. */
+  /** El bloqueo con hora o sin fin, sin levantar, que está vigente en `ahora` en esa habitación; `null` si no hay. */
+  vigenteAhora(empresa: EmpresaId, habitacionId: string, ahora: Date): Promise<Bloqueo | null>;
+  /** Los bloqueos de las sucursales dadas (`null` = todas), con el nombre de la habitación. Vigentes (sin levantar y sin terminar: con noches por delante a `hoy`, o con un fin posterior a `ahora`) y, si se piden, los levantados. */
   listar(
     empresa: EmpresaId,
     sucursales: readonly string[] | null,
     incluirLevantados: boolean,
     hoy: string,
+    ahora: Date,
   ): Promise<readonly BloqueoDeLaLista[]>;
 }
 
@@ -91,6 +102,9 @@ const COLUMNAS = [
   "recurso_id",
   sql<string>`desde::text`.as("desde"),
   sql<string>`hasta::text`.as("hasta"),
+  sql<string | null>`to_char(hora_desde, 'HH24:MI')`.as("hora_desde"),
+  sql<string | null>`to_char(hora_hasta, 'HH24:MI')`.as("hora_hasta"),
+  "sin_fin",
   "motivo",
   "creado_por",
   sql<string | null>`levantado_desde::text`.as("levantado_desde"),
@@ -104,6 +118,9 @@ type Fila = {
   recurso_id: string;
   desde: string;
   hasta: string;
+  hora_desde: string | null;
+  hora_hasta: string | null;
+  sin_fin: boolean;
   motivo: string;
   creado_por: string;
   levantado_desde: string | null;
@@ -117,6 +134,9 @@ const aBloqueo = (f: Fila): Bloqueo => ({
   habitacionId: f.recurso_id,
   desde: f.desde,
   hasta: f.hasta,
+  horaDesde: f.hora_desde,
+  horaHasta: f.hora_hasta,
+  sinFin: f.sin_fin,
   motivo: f.motivo,
   creadoPor: f.creado_por,
   levantadoDesde: f.levantado_desde,
@@ -140,11 +160,15 @@ export function crearRepositorioDeBloqueos(db: Kysely<ReservasDb>): RepositorioD
           recurso_id: alta.habitacionId,
           desde: alta.desde,
           hasta: alta.hasta,
+          hora_desde: alta.horaDesde,
+          hora_hasta: alta.horaHasta,
+          sin_fin: alta.sinFin,
           motivo: alta.motivo,
           creado_por: alta.creadoPor,
           dado_de_alta_en: alta.dadoDeAltaEn,
         })
-        .onConflict((oc) => oc.doNothing())
+        // Solo el id repetido se ignora: dos horarios que se pisan tienen que salir como error (un `DO NOTHING` sin blanco también se tragaría esa exclusión).
+        .onConflict((oc) => oc.column("id").doNothing())
         .returning(COLUMNAS)
         .executeTakeFirst();
       return fila === undefined ? undefined : aBloqueo(fila);
@@ -205,7 +229,20 @@ export function crearRepositorioDeBloqueos(db: Kysely<ReservasDb>): RepositorioD
       `.execute(db);
       return r.rows;
     },
-    async listar(empresa, sucursales, incluirLevantados, hoy) {
+    async vigenteAhora(empresa, habitacionId, ahora) {
+      const fila = await base(empresa)
+        .where("recurso_id", "=", habitacionId)
+        .where("levantado_desde", "is", null)
+        .where((eb) => eb.or([eb("sin_fin", "=", true), eb("hora_desde", "is not", null)]))
+        .where(
+          sql<boolean>`timezone(${ZONA_DE_ARGENTINA}, desde + coalesce(hora_desde, time '00:00')) <= ${ahora}
+            AND (sin_fin OR timezone(${ZONA_DE_ARGENTINA}, hasta + hora_hasta) > ${ahora})`,
+        )
+        .orderBy("id")
+        .executeTakeFirst();
+      return fila === undefined ? null : aBloqueo(fila);
+    },
+    async listar(empresa, sucursales, incluirLevantados, hoy, ahora) {
       if (sucursales !== null && sucursales.length === 0) return [];
       let consulta = db
         .selectFrom("bloqueo as b")
@@ -221,6 +258,9 @@ export function crearRepositorioDeBloqueos(db: Kysely<ReservasDb>): RepositorioD
           "b.recurso_id as recurso_id",
           sql<string>`b.desde::text`.as("desde"),
           sql<string>`b.hasta::text`.as("hasta"),
+          sql<string | null>`to_char(b.hora_desde, 'HH24:MI')`.as("hora_desde"),
+          sql<string | null>`to_char(b.hora_hasta, 'HH24:MI')`.as("hora_hasta"),
+          "b.sin_fin as sin_fin",
           "b.motivo as motivo",
           "b.creado_por as creado_por",
           sql<string | null>`b.levantado_desde::text`.as("levantado_desde"),
@@ -231,19 +271,18 @@ export function crearRepositorioDeBloqueos(db: Kysely<ReservasDb>): RepositorioD
         ])
         .where("b.empresa_id", "=", empresa);
       if (sucursales !== null) consulta = consulta.where("b.sucursal_id", "in", sucursales);
+      // Con hora, el fin es un instante (uno de 6 horas no tiene ninguna noche por delante); por noches, el día `hasta`.
+      const sinTerminar = sql<boolean>`CASE WHEN b.sin_fin THEN true
+        WHEN b.hora_hasta IS NULL THEN b.hasta > ${hoy}::date
+        ELSE timezone(${ZONA_DE_ARGENTINA}, b.hasta + b.hora_hasta) > ${ahora} END`;
       consulta = consulta.where((eb) =>
         incluirLevantados
-          ? eb.or([
-              eb("b.levantado_desde", "is not", null),
-              eb("b.hasta", ">", sql<string>`${hoy}::date`),
-            ])
-          : eb.and([
-              eb("b.levantado_desde", "is", null),
-              eb("b.hasta", ">", sql<string>`${hoy}::date`),
-            ]),
+          ? eb.or([eb("b.levantado_desde", "is not", null), sinTerminar])
+          : eb.and([eb("b.levantado_desde", "is", null), sinTerminar]),
       );
       const filas = await consulta
         .orderBy("b.desde")
+        .orderBy(sql`b.hora_desde nulls first`)
         .orderBy(sql`lower(r.nombre)`)
         .orderBy("b.id")
         .execute();

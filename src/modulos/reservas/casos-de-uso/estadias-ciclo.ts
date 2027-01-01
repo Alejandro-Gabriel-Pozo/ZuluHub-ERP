@@ -1,3 +1,4 @@
+import { habitacionBloqueada } from "./habitaciones";
 import { exigirAccion } from "../../../capacidades/permisos/exigir";
 import type { ContextoOperativo } from "../../../contexto/contexto";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
@@ -64,6 +65,12 @@ export function armarRegistrarEntrada(dependencias: DependenciasDeReservas) {
             e.salida as FechaCivil,
           );
           if (!puede.ok) return puede;
+          // La habitación se toma FOR UPDATE (orden estadía → habitación → bloqueo): cargar un bloqueo a la vez espera, y el que ya entró se ve. Bloqueada a esta hora, no se entra (DEC-RES-175).
+          const habitacion = await habitacionBloqueada(tx, contexto, e.habitacionId);
+          if (!habitacion.ok) return habitacion;
+          if (await tx.bloqueos.vigenteAhora(contexto.empresaId, e.habitacionId, contexto.ahora)) {
+            return err("HABITACION_BLOQUEADA");
+          }
           const cambiada = await tx.estadias.registrarEntrada(contexto.empresaId, e.id, {
             por: previo.valor.persona,
             en: contexto.ahora,

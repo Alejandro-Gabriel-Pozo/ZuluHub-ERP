@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import pg from "pg";
 import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
+import { aplicarMigraciones } from "../../src/adaptadores/postgres/migraciones";
 import { crearBaseAparte } from "./entorno";
 import { acepta, conAppDe, crearMundo, type Mundo } from "./fiscal-apoyo";
 import { CARPETA_DE_MIGRACIONES } from "./marcas-apoyo";
@@ -664,3 +665,121 @@ describe.skipIf(base === null)(
     });
   },
 );
+
+const NOMBRE_0367 = "0367_bloqueo_con_hora_y_sin_fin.sql";
+/** Todo lo de `bloqueo` que 0367 toca: columnas, restricciones, índices, la función que vigila los cambios y los privilegios. */
+const ESQUEMA_DEL_BLOQUEO = `
+  select 'columna ' || a.attname || ' ' || format_type(a.atttypid, a.atttypmod) || ' ' || a.attnotnull || ' ' || coalesce(a.attacl::text, '') as linea
+    from pg_attribute a where a.attrelid = 'public.bloqueo'::regclass and a.attnum > 0 and not a.attisdropped
+  union all select 'restriccion ' || conname || ' ' || pg_get_constraintdef(oid) || ' ' || convalidated from pg_constraint where conrelid = 'public.bloqueo'::regclass
+  union all select 'indice ' || indexdef from pg_indexes where schemaname = 'public' and tablename = 'bloqueo'
+  union all select 'funcion ' || pg_get_functiondef(oid) || ' ' || coalesce(proacl::text, '') from pg_proc where proname = 'bloqueo_validar_cambio'
+  union all select 'tabla ' || coalesce(relacl::text, '') from pg_class where oid = 'public.bloqueo'::regclass
+  order by 1`;
+
+describe.skipIf(base === null)("migración 0367: bloqueo con hora y sin fin", () => {
+  let propia: Awaited<ReturnType<typeof crearBaseAparte>>;
+  let dueno: pg.Client;
+  let m: Mundo;
+
+  beforeAll(async () => {
+    propia = await crearBaseAparte(base as NonNullable<typeof base>);
+    dueno = new pg.Client({ connectionString: propia.base.dueno });
+    await dueno.connect();
+    m = await crearMundo(dueno);
+  });
+  afterAll(async () => {
+    await dueno.end();
+    await propia.destruir();
+  });
+
+  const esquema = async () =>
+    (await dueno.query<{ linea: string }>(ESQUEMA_DEL_BLOQUEO)).rows.map((f) => f.linea);
+  const archivo = (ruta: string) => readFile(join(CARPETA_DE_MIGRACIONES, ruta), "utf8");
+  /** Un bloqueo cargado salteando disparadores y claves foráneas: acá interesan las columnas, no cómo se cargó. */
+  const cargar = async (hora: string | null): Promise<string> => {
+    const id = randomUUID();
+    await dueno.query("set session_replication_role = replica");
+    await dueno.query(
+      `insert into bloqueo (id, empresa_id, sucursal_id, recurso_id, desde, hasta, motivo, creado_por, dado_de_alta_en${hora === null ? "" : ", hora_desde, hora_hasta"})
+       values ($1, $2, $3, $4, '2027-01-10', '2027-01-12', 'Pintura', $5, now()${hora === null ? "" : ", '10:00', $6"})`,
+      [id, m.empresa, m.sucursal, randomUUID(), m.persona, ...(hora === null ? [] : [hora])],
+    );
+    await dueno.query("reset session_replication_role");
+    return id;
+  };
+
+  it("frena la reversión con un bloqueo con hora; sin él, deja el esquema como antes, sin tocar los que había, y se vuelve a aplicar igual", async () => {
+    const porNoches = await cargar(null);
+    const filas = async () =>
+      (
+        await dueno.query<Record<string, unknown>>(
+          "select id, desde::text, hasta::text, motivo, version from bloqueo where id = $1",
+          [porNoches],
+        )
+      ).rows;
+    const antes = await filas();
+    const conLaMigracion = await esquema();
+    const reversion = await archivo("reversiones/0367_revertir_bloqueo_con_hora_y_sin_fin.sql");
+
+    const conHora = await cargar("16:00");
+    await expect(dueno.query(reversion)).rejects.toMatchObject({ code: "55000" });
+    expect(await esquema()).toEqual(conLaMigracion);
+    await dueno.query("set session_replication_role = replica");
+    await dueno.query("delete from bloqueo where id = $1", [conHora]);
+    await dueno.query("reset session_replication_role");
+
+    await dueno.query(reversion);
+    const sinLaMigracion = await esquema();
+    expect(sinLaMigracion.join("\n")).not.toMatch(/hora_desde|sin_fin|por_hora/);
+    // La función vuelve a ser la de 0172, y la de 0367 solo le suma las tres columnas.
+    const cuerpo = (lineas: readonly string[]) =>
+      lineas.find((l) => l.startsWith("funcion ")) as string;
+    expect(await archivo("0172_bloqueos_de_habitacion.sql")).toContain(
+      cuerpo(sinLaMigracion).split("$function$")[1]?.trim(),
+    );
+    const sinLoNuevo = cuerpo(conLaMigracion).replace(
+      /\s+OR NEW\.hora_desde IS DISTINCT FROM OLD\.hora_desde[^\n]*?OLD\.sin_fin/,
+      "",
+    );
+    expect(sinLoNuevo).toBe(cuerpo(sinLaMigracion));
+    expect(await filas()).toEqual(antes);
+    await expect(dueno.query(reversion)).rejects.toThrow(/0367 no está aplicada/);
+
+    const { aplicadas } = await aplicarMigraciones(propia.base.dueno, CARPETA_DE_MIGRACIONES);
+    expect(aplicadas).toEqual([NOMBRE_0367]);
+    expect(await esquema()).toEqual(conLaMigracion);
+    expect(await filas()).toEqual(antes);
+  });
+
+  it("«levantado desde» igual a «hasta» solo vale con hora: por noches se sigue rechazando", async () => {
+    const levantar = async (id: string) => {
+      await dueno.query("set session_replication_role = replica");
+      try {
+        await dueno.query(
+          "update bloqueo set levantado_desde = hasta, levantado_por = $2, levantado_en = now() where id = $1",
+          [id, m.persona],
+        );
+      } finally {
+        await dueno.query("reset session_replication_role");
+      }
+    };
+    await expect(levantar(await cargar(null))).rejects.toMatchObject({
+      constraint: "bloqueo_levantado_ck",
+    });
+    const conHora = await cargar("16:00");
+    await levantar(conHora);
+    await dueno.query("set session_replication_role = replica");
+    await dueno.query("delete from bloqueo where id = $1", [conHora]);
+    await dueno.query("reset session_replication_role");
+  });
+
+  it("ni el dueño de la base cambia la hora o el «sin fin» de un bloqueo cargado", async () => {
+    const id = await cargar(null);
+    for (const cambio of ["hora_desde = '08:00'", "hora_hasta = '09:00'", "sin_fin = true"]) {
+      await expect(
+        dueno.query(`update bloqueo set ${cambio} where id = $1`, [id]),
+      ).rejects.toMatchObject({ constraint: "bloqueo_inmutable" });
+    }
+  });
+});

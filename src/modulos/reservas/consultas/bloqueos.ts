@@ -25,7 +25,7 @@ export type EntradaDeLaListaDeBloqueos = Readonly<{
 
 export type BloqueoParaLaLista = Readonly<{
   bloqueo: BloqueoDeLaLista;
-  /** `VIGENTE`: sin levantar y con noches por delante; `LEVANTADO`: se levantó (las noches ya pasadas siguen bloqueadas). */
+  /** `VIGENTE`: sin levantar y sin terminar; `LEVANTADO`: se levantó (las noches ya pasadas siguen bloqueadas). */
   estado: "VIGENTE" | "LEVANTADO";
   /** Las noches que cubre el bloqueo cargado (`hasta` − `desde`). */
   noches: number;
@@ -82,6 +82,7 @@ export function crearConsultasDeBloqueos(dependencias: DependenciasDeReservas) {
             sucursales,
             entrada.incluirLevantados === true,
             hoy.valor,
+            contexto.ahora,
           );
           return ok(
             filas.map((bloqueo) => ({

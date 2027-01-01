@@ -86,6 +86,10 @@ export type ReservasDb = EsquemaDeFacturaT &
       recurso_id: string;
       desde: string;
       hasta: string;
+      /** `time` de Argentina (0367): se escribe y se lee como `HH:MM`. */
+      hora_desde: string | null;
+      hora_hasta: string | null;
+      sin_fin: Generated<boolean>;
       motivo: string;
       creado_por: string;
       dado_de_alta_en: Date;
