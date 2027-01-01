@@ -293,6 +293,23 @@ const delDia = () => [...document.querySelectorAll<HTMLElement>("button[data-del
 /** El texto se ve entero: ni cortado con puntos suspensivos ni fuera de la barra. */
 const entero = (linea: Element) => linea.scrollWidth <= linea.clientWidth;
 
+/**
+ * La grilla no se sale de la pantalla y cada barra queda dentro de su fila (con los 6 px que las inclinadas se asoman a los costados). No se mide el ancho de la PÁGINA: con letra de 34 la corre
+ * el campo «Fecha» de la navegación, que no es de los bloqueos.
+ */
+const cadaUnoEnSuLugar = (ancho: number) => {
+  const grilla = document.querySelector("[role=region]") as HTMLElement;
+  expect(grilla.getBoundingClientRect().right).toBeLessThanOrEqual(ancho);
+  for (const b of document.querySelectorAll("button[data-bloqueo]")) {
+    const barra = b.getBoundingClientRect();
+    const fila = (b.parentElement as HTMLElement).getBoundingClientRect();
+    expect(barra.top).toBeGreaterThanOrEqual(fila.top - 1);
+    expect(barra.bottom).toBeLessThanOrEqual(fila.bottom + 1);
+    expect(barra.left).toBeGreaterThanOrEqual(fila.left - 7);
+    expect(barra.right).toBeLessThanOrEqual(fila.right + 7);
+  }
+};
+
 describe("bloqueos con hora o sin fin en la grilla", () => {
   afterEach(async () => {
     document.documentElement.style.fontSize = "";
@@ -306,7 +323,7 @@ describe("bloqueos con hora o sin fin en la grilla", () => {
         await page.viewport(ancho, 844);
         document.documentElement.style.fontSize = `${String(letra)}px`;
         await render(conHoras());
-        expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(ancho);
+        cadaUnoEnSuLugar(ancho);
         expect(delDia()).toHaveLength(4);
         for (const b of delDia()) {
           for (const linea of b.querySelectorAll("[class*=linea]")) {
@@ -338,7 +355,7 @@ describe("bloqueos con hora o sin fin en la grilla", () => {
       await page.viewport(ancho, 844);
       document.documentElement.style.fontSize = `${String(letra)}px`;
       await render(conHoras({ vista: "mes" }));
-      expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(ancho);
+      cadaUnoEnSuLugar(ancho);
       for (const b of delDia()) {
         expect(getComputedStyle(b.querySelector("svg") as Element).display).not.toBe("none");
         // 3rem de columna, menos el redondeo de subpíxel de la grilla.
