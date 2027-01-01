@@ -204,6 +204,35 @@ describe.skipIf(base === null)("migración 0420: recursos por franja", () => {
     });
   });
 
+  it("0421: de una ocupación solo cambia que se libera, una vez (ni tramo, ni recurso, ni turno)", async () => {
+    // Con los disparadores puestos: acá se prueban ellos (la ocupación vigente es la del caso anterior).
+    for (const cambio of [
+      "tramo = tstzrange('2031-01-01 13:00+00', '2031-01-01 14:00+00', '[)')",
+      "recurso_id = gen_random_uuid()",
+      "turno_id = gen_random_uuid()",
+    ]) {
+      await expect(
+        dueno.query(
+          `update ocupacion_de_franja set ${cambio}, vigente = false, liberada_en = now(), motivo_de_liberacion = 'TURNO_CANCELADO' where recurso_id = $1`,
+          [profesional],
+        ),
+        cambio,
+      ).rejects.toMatchObject({ constraint: "ocupacion_de_franja_inmutable" });
+    }
+    await dueno.query("begin");
+    try {
+      const liberar =
+        "update ocupacion_de_franja set vigente = false, liberada_en = now(), motivo_de_liberacion = 'TURNO_CANCELADO' where recurso_id = $1";
+      await dueno.query(liberar, [profesional]);
+      await expect(dueno.query(liberar, [profesional])).rejects.toMatchObject({
+        constraint: "ocupacion_de_franja_inmutable",
+      });
+    } finally {
+      // Liberarla sin cancelar el turno no llega al COMMIT (la regla diferida): se deshace.
+      await dueno.query("rollback");
+    }
+  });
+
   it("0421 frena la reversión con turnos cargados; sin ellos, revierte y no revierte dos veces", async () => {
     const reversion = await readFile(
       join(CARPETA_DE_MIGRACIONES, "reversiones/0421_revertir_turnos.sql"),

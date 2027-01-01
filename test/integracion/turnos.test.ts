@@ -173,6 +173,9 @@ describe.skipIf(base === null)("turnos", () => {
     await dueno.query("reset session_replication_role");
     const r = await Promise.all([turno(pro, "18:00", "19:00"), turno(pro, "18:30", "19:30")]);
     expect(r.map(codigo).sort()).toEqual(["RECURSO_OCUPADO", null]);
+    // El vencido y el que entró: el rechazado no dejó turno.
+    expect(await contar("select count(*) as n from turno where recurso_id = $1", [pro])).toBe(2);
+    expect(await ocupaciones(pro)).toBe(1);
     expect(
       await contar(
         "select count(*) as n from ocupacion_de_franja where turno_id = $1 and motivo_de_liberacion = 'VENCIDA'",
