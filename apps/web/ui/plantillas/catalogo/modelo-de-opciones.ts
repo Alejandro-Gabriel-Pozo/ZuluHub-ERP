@@ -146,6 +146,7 @@ export function armarLasOpciones(
   o: OpcionesDeLaPantalla,
   puedeEditar: boolean,
   d: DiccionarioResuelto = {},
+  conCarta = true,
 ): OpcionesArmadas {
   const boton = (href: string, clave: Parameters<typeof texto>[1]): BotonDeNavegacion => ({
     href,
@@ -171,7 +172,9 @@ export function armarLasOpciones(
         nombre: g.nombre,
         clase: claseDe(g.clase, d),
         reglas: `${texto(d, g.esObligatorio ? "catalogo.campo.obligatorio" : "catalogo.campo.opcional")}${
-          g.seMuestraEnCarta ? "" : ` ${texto(d, "catalogo.lista.no_figura_en_la_carta")}`
+          g.seMuestraEnCarta || !conCarta
+            ? ""
+            : ` ${texto(d, "catalogo.lista.no_figura_en_la_carta")}`
         }`,
         opciones: g.opciones.map(
           (op) =>
@@ -219,7 +222,7 @@ export type GrupoArmado = Readonly<{
   obligatorio: Readonly<{ etiqueta: string; valor: boolean }>;
   varias: Readonly<{ etiqueta: string; valor: boolean }>;
   /** La casilla «No figura en la carta»: marcada si el grupo NO se muestra en la carta. */
-  fueraDeLaCarta: Readonly<{ etiqueta: string; valor: boolean }>;
+  fueraDeLaCarta: Readonly<{ etiqueta: string; valor: boolean; visible: boolean }>;
   /** «Aparece en la guía» (DEC-CAT-023): en la variante, apagada y desmarcada. */
   apareceEnLaGuia: Readonly<{ etiqueta: string; valor: boolean; apagada: boolean }>;
   /** «Qué consume» del grupo; `null` en un grupo nuevo. */
@@ -241,6 +244,7 @@ export function armarElGrupo(
   g: GrupoParaEditarDeLaPantalla,
   d: DiccionarioResuelto = {},
   esVariante = false,
+  conCarta = true,
 ): GrupoArmado {
   const guardado = g.grupo;
   const nuevo = esVariante
@@ -276,6 +280,7 @@ export function armarElGrupo(
     fueraDeLaCarta: {
       etiqueta: texto(d, "catalogo.opciones.no_figura"),
       valor: guardado === null ? false : !guardado.seMuestraEnCarta,
+      visible: conCarta,
     },
     apareceEnLaGuia: {
       etiqueta: texto(d, "catalogo.opciones.aparece_en_la_guia"),
@@ -322,7 +327,8 @@ type BloqueDeVistaPrevia = Readonly<{ titulo: string; lineas: readonly string[] 
 export const armarLaVariante = (
   g: GrupoParaEditarDeLaPantalla,
   d: DiccionarioResuelto = {},
-): GrupoArmado => armarElGrupo(g, d, true);
+  conCarta = true,
+): GrupoArmado => armarElGrupo(g, d, true, conCarta);
 
 export type CopiaArmada = Readonly<{
   id: string;

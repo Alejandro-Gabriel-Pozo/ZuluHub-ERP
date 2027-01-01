@@ -185,7 +185,11 @@ describe("«Secciones»: la fila del grupo «Carta» de Catálogo (A8)", () => {
       modulo: comprobantes.modulo,
       accion: comprobantes.accion,
     }));
-    const areas = armarElMenu(disponibles, permisos(["comprobantes.ver"], ["facturacion"]), null);
+    const areas = armarElMenu(
+      disponibles,
+      permisos(["comprobantes.ver"], ["facturacion", "vidriera"]),
+      null,
+    );
     expect(areas.map((a) => a.clave)).toEqual(["catalogo"]);
     expect(areas[0]?.grupos.map((g) => [g.clave, g.etiqueta, g.items.map((i) => i.clave)])).toEqual(
       [

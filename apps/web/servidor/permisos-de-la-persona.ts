@@ -46,11 +46,22 @@ export type PermisosLeidos = NonNullable<Awaited<ReturnType<typeof permisosDeLaP
 export async function camposDeProductoPorModulo(
   contexto: ContextoOperativo,
 ): Promise<Readonly<{ cocina: boolean; carta: boolean }>> {
+  return {
+    cocina: await seVeElModulo(contexto, "comandas"),
+    carta: await seVeElModulo(contexto, "vidriera"),
+  };
+}
+
+/** ¿La empresa tiene el módulo, activo o en solo lectura? Para dibujar o no lo que es de ese módulo. Sin permisos leídos, no (cierra). */
+export async function seVeElModulo(
+  contexto: ContextoOperativo,
+  modulo: ClaveModulo,
+): Promise<boolean> {
   const permisos = await permisosDeLaPersona(contexto);
-  const tiene = (modulo: ClaveModulo): boolean =>
+  return (
     permisos !== null &&
-    (permisos.modulos.activos.includes(modulo) || permisos.modulos.enSoloLectura.includes(modulo));
-  return { cocina: tiene("comandas"), carta: tiene("vidriera") };
+    (permisos.modulos.activos.includes(modulo) || permisos.modulos.enSoloLectura.includes(modulo))
+  );
 }
 
 /** De una acción, su módulo, el estado de construcción de ese módulo y su efecto: el catálogo es el único dueño de esos datos. */
