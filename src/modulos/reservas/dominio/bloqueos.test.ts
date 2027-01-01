@@ -148,6 +148,19 @@ describe("el pedido de un bloqueo: por noches, por horas o sin fin", () => {
     });
   });
 
+  it("con hora, lo que tiene que ser futuro es el fin: se renueva uno que arrancó hace un rato, también pasada la medianoche", () => {
+    expect(
+      horario({ ...deHoras, horaDesde: "16:00", horaHasta: "18:00" }, alas("2026-12-11T16:20")),
+    ).toMatchObject({ ok: true });
+    expect(
+      horario({ ...deHoras, desde: "2026-12-10", horaDesde: "23:00" }, alas("2026-12-11T00:20")),
+    ).toMatchObject({ ok: true, valor: { noches: 1 } });
+    expect(horario(deHoras, alas("2026-12-11T16:00"))).toEqual({
+      ok: false,
+      error: "FECHA_EN_EL_PASADO",
+    });
+  });
+
   it.each<[string, Parameters<typeof horarioDelBloqueo>[0]]>([
     ["HORA_INVALIDA", { ...deHoras, horaHasta: undefined }],
     ["HORA_INVALIDA", { ...deHoras, horaDesde: "" }],
@@ -161,7 +174,7 @@ describe("el pedido de un bloqueo: por noches, por horas o sin fin", () => {
     ["RANGO_DE_NOCHES_INVALIDO", { desde: "2200-12-31", sinFin: true }],
     ["RANGO_DE_NOCHES_INVALIDO", { ...deHoras, sinFin: "si" }],
     ["FECHA_EN_EL_PASADO", { desde: "2026-12-10", sinFin: true }],
-    ["FECHA_EN_EL_PASADO", { ...deHoras, desde: "2026-12-10" }],
+    ["FECHA_EN_EL_PASADO", { ...deHoras, desde: "2026-12-09" }],
     ["FECHA_EN_EL_PASADO", { ...deHoras, horaDesde: "08:00", horaHasta: "12:00" }],
     ["FECHA_INVALIDA", { ...deHoras, hasta: undefined }],
     ["FECHA_INVALIDA", { ...deHoras, desde: "x" }],

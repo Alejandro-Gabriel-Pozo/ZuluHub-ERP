@@ -2606,3 +2606,11 @@ Lo de la franja ya está decidido, se toma, porque nos sirve para eso. También 
 
 - Lectura de Padre (no son palabras del dueño): se construye el bloqueo con hora y sin fin, con la migración que necesita (DEC-RES-175).
 - Origen: lo transmitió el orquestador a la sesión de Mantenimiento.
+- Pregunta del orquestador (no son palabras del dueño), tres decisiones: con un bloqueo por horas o sin fin vigente no se registra la entrada; con un arreglo de 10 a 16 la noche se vende igual; si a las 6 horas no terminó se carga otro a continuación.
+- Respuesta del dueño (quien: dueño):
+
+```text
+Sí, me parecen bien tus 3 decisiones. Y si a las 6 horas no se terminó, yo creo que debería de haber un aviso, o que se levante y el problema del hotel si no lo renueva antes, el bloqueo.
+```
+
+- Lectura de Padre (no son palabras del dueño): las tres quedan confirmadas; el bloqueo termina solo y el aviso se diseña con la pantalla, sin procesos ni tablas.

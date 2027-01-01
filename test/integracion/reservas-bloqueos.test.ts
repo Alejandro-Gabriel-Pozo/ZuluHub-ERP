@@ -748,7 +748,7 @@ describe.skipIf(base === null)("reservas: bloqueos", () => {
     it("mientras dura no se registra la entrada (a las 15:59); al terminar (16:00), sí", async () => {
       const hab = await habitacion();
       const e = valor(await reservar(hab, 2, 4)).estadia;
-      valor(await porHora(hab, 2, "10:00", 2, "16:00"));
+      valor(await porHora(hab, 2, "10:00", 2, "16:00", { reservasAceptadas: [e.id] }));
       const entrar = (hora: string) => casos.registrarEntrada(alas(2, hora)(), { estadiaId: e.id });
       expect(error(await entrar("15:59"))).toBe("HABITACION_BLOQUEADA");
       expect((await filas("select estado from estadia where id = $1", [e.id]))[0]?.["estado"]).toBe(
@@ -770,6 +770,7 @@ describe.skipIf(base === null)("reservas: bloqueos", () => {
           horaDesde: "11:00",
           horaHasta: "18:00",
           motivo: "Arreglo",
+          reservasAceptadas: [e.id],
         }),
         casos.registrarEntrada(ahora(), { estadiaId: e.id }),
       ]);
@@ -808,6 +809,49 @@ describe.skipIf(base === null)("reservas: bloqueos", () => {
         });
       expect(error(await mudar("12:00"))).toBe("HABITACION_BLOQUEADA");
       valor(await mudar("18:00"));
+    });
+
+    it("sobre alguien que está o llega en esas horas pide «bloquear igual»; si ya se fue a esa hora, no", async () => {
+      const hab = await habitacion();
+      const e = valor(await reservar(hab, 2, 4)).estadia;
+      // Llega a las 14:00: de 10 a 16 la pisa, sin sacarle ninguna noche.
+      expect(error(await porHora(hab, 2, "10:00", 2, "16:00"))).toBe("RECURSO_OCUPADO");
+      expect(await cuantos(hab)).toBe(0);
+      // Antes de que llegue, o después de que se fue (10:00), no hay a quién avisar.
+      valor(await porHora(hab, 2, "08:00", 2, "14:00"));
+      valor(await porHora(hab, 4, "10:00", 4, "12:00"));
+      const b = valor(
+        await porHora(hab, 2, "14:00", 2, "16:00", { reservasAceptadas: [e.id] }),
+      ).bloqueo;
+      // No saca noches: la reserva queda como estaba.
+      expect(await ocupaciones(b.id, false)).toEqual([]);
+      expect((await filas("select estado from estadia where id = $1", [e.id]))[0]?.["estado"]).toBe(
+        "CONFIRMADA",
+      );
+    });
+
+    it("levantarlo habilita la habitación en el momento: la entrada entra enseguida", async () => {
+      const hab = await habitacion();
+      const e = valor(await reservar(hab, 1, 3)).estadia;
+      const b = valor(
+        await porHora(hab, 1, "10:00", 1, "18:00", { reservasAceptadas: [e.id] }),
+      ).bloqueo;
+      const ahora = alas(1, "12:00");
+      expect(error(await casos.registrarEntrada(ahora(), { estadiaId: e.id }))).toBe(
+        "HABITACION_BLOQUEADA",
+      );
+      valor(await casos.levantarBloqueo(ahora(), { bloqueoId: b.id }));
+      expect(valor(await casos.registrarEntrada(ahora(), { estadiaId: e.id })).yaEstaba).toBe(
+        false,
+      );
+    });
+
+    it("uno de varios días con hora, levantado a mitad, libera las noches que faltan", async () => {
+      const hab = await habitacion();
+      const b = valor(await porHora(hab, 2, "10:00", 6, "16:00")).bloqueo;
+      valor(await casos.levantarBloqueo(alas(4, "09:00")(), { bloqueoId: b.id }));
+      expect(await ocupaciones(b.id)).toEqual([{ noches: `[${dia(2)},${dia(4)})`, vigente: true }]);
+      valor(await reservar(hab, 4, 6));
     });
 
     it("otra empresa no lo ve ni lo levanta", async () => {

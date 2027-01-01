@@ -1,4 +1,4 @@
-import type { FechaCivil } from "../../../primitivas/tiempo/fecha-civil";
+import { sumarDiasCiviles, type FechaCivil } from "../../../primitivas/tiempo/fecha-civil";
 import { minutosDelDia, type HoraDelDia } from "../../../primitivas/tiempo/hora-del-dia";
 import { inicioDelDiaEnArgentina } from "../../../primitivas/tiempo/instante-en-argentina";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
@@ -76,6 +76,12 @@ type Tramo = Readonly<{
   sinFin: boolean;
 }>;
 
+/** El tramo en instantes de un bloqueo con hora o sin fin: `[inicio, fin)`, `fin` `null` si no termina. */
+export const instantesDelBloqueo = (b: Tramo): Readonly<{ inicio: Date; fin: Date | null }> => ({
+  inicio: new Date(instante(b.desde, b.horaDesde)),
+  fin: b.sinFin ? null : new Date(instante(b.hasta, b.horaHasta)),
+});
+
 /** Ya pasó su fin. Por noches, el día `hasta`; con hora, la hora exacta (a las 16:00 uno «hasta las 16:00» ya terminó); sin fin, nunca. */
 export function terminado(b: Tramo, hoy: string, ahora: Date): boolean {
   if (b.sinFin) return false;
@@ -108,7 +114,7 @@ const vacio = (v: unknown): boolean => v === undefined || v === null || v === ""
 
 /**
  * El pedido de un bloqueo, en una de sus tres formas: por noches (`nochesDelBloqueo`), con las DOS horas (puede empezar y terminar el mismo día), o sin fin (sin `hasta` ni hora de fin; la de
- * inicio es opcional). No se carga nada anterior a hoy ni un horario que ya terminó.
+ * inicio es opcional). Por noches y sin fin no se carga nada anterior a hoy; con hora, lo que no se carga es un horario que ya terminó.
  */
 export function horarioDelBloqueo(
   pedido: PedidoDeHorario,
@@ -163,7 +169,11 @@ export function horarioDelBloqueo(
     return err("RANGO_DE_NOCHES_INVALIDO");
   }
   const horario = { desde: desde.valor, hasta: hasta.valor, horaDesde, horaHasta, sinFin };
-  if (desde.valor < hoy || terminado(horario, hoy, ahora)) return err("FECHA_EN_EL_PASADO");
+  // Lo que tiene que ser futuro es el FIN: a las 16:20 se carga uno que arranca a las 16:00 (renovar a continuación). El inicio puede ser de ayer (pasada la medianoche), no de antes.
+  const ayer = sumarDiasCiviles(hoy, -1);
+  if (!ayer.ok || desde.valor < ayer.valor || terminado(horario, hoy, ahora)) {
+    return err("FECHA_EN_EL_PASADO");
+  }
   return ok({ ...horario, noches });
 }
 

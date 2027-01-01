@@ -752,6 +752,28 @@ describe.skipIf(base === null)("migración 0367: bloqueo con hora y sin fin", ()
     expect(await filas()).toEqual(antes);
   });
 
+  it("«levantado desde» igual a «hasta» solo vale con hora: por noches se sigue rechazando", async () => {
+    const levantar = async (id: string) => {
+      await dueno.query("set session_replication_role = replica");
+      try {
+        await dueno.query(
+          "update bloqueo set levantado_desde = hasta, levantado_por = $2, levantado_en = now() where id = $1",
+          [id, m.persona],
+        );
+      } finally {
+        await dueno.query("reset session_replication_role");
+      }
+    };
+    await expect(levantar(await cargar(null))).rejects.toMatchObject({
+      constraint: "bloqueo_levantado_ck",
+    });
+    const conHora = await cargar("16:00");
+    await levantar(conHora);
+    await dueno.query("set session_replication_role = replica");
+    await dueno.query("delete from bloqueo where id = $1", [conHora]);
+    await dueno.query("reset session_replication_role");
+  });
+
   it("ni el dueño de la base cambia la hora o el «sin fin» de un bloqueo cargado", async () => {
     const id = await cargar(null);
     for (const cambio of ["hora_desde = '08:00'", "hora_hasta = '09:00'", "sin_fin = true"]) {

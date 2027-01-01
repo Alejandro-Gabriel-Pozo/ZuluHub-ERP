@@ -6,7 +6,9 @@ import type { FechaCivil } from "../../../primitivas/tiempo/fecha-civil";
 import type { ErrorDePersistencia } from "../../../puertos/transacciones";
 import {
   desdeCuandoSeLevanta,
+  esPorHora,
   horarioDelBloqueo,
+  instantesDelBloqueo,
   marcarNoches,
   nochesEfectivas,
   type TramoDeNoches,
@@ -42,6 +44,11 @@ export type EntradaDeCrearBloqueo = Readonly<{
   reservasAceptadas?: readonly string[] | undefined;
 }>;
 export type SalidaDeCrearBloqueo = Readonly<{ bloqueo: Bloqueo; yaExistia: boolean }>;
+
+const tramoDe = (b: Parameters<typeof instantesDelBloqueo>[0]): [Date, Date | null] => {
+  const { inicio, fin } = instantesDelBloqueo(b);
+  return [inicio, fin];
+};
 
 /** Lo que identifica a un pedido de alta: el mismo id con otro contenido no es una repetición. */
 function mismoPedido(
@@ -140,7 +147,11 @@ export function armarCrearBloqueo(dependencias: DependenciasDeReservas) {
           const baja = habitacion.valor.inactivoDesde;
           if (baja !== null && baja <= pedido.desde) return err("HABITACION_DADA_DE_BAJA");
           const vistas = new Set((entrada.reservasAceptadas ?? []).map((v) => v.toLowerCase()));
-          if (afectadas.some((e) => !vistas.has(e.id))) {
+          // Con hora o sin fin, además, quien está (o llega) en esas horas aunque no tenga una noche adentro. Se lee con la habitación ya tomada; es un aviso de la aplicación, la base no lo impide.
+          const presentes = esPorHora(pedido)
+            ? await tx.estadias.presentesEntre(empresaId, pedido.habitacionId, ...tramoDe(pedido))
+            : [];
+          if ([...afectadas.map((e) => e.id), ...presentes].some((e) => !vistas.has(e))) {
             // Sin poder ver las estadías no hay qué aceptar: se dice qué permiso falta.
             const ve = await exigirAccion(dependencias.reglas, "estadias.ver", () =>
               tx.autorizacion.delActor(contexto),
