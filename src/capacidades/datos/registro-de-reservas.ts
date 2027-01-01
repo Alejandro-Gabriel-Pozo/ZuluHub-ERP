@@ -1,3 +1,4 @@
+import { DATOS_DE_BLOQUEOS } from "./registro-de-bloqueos";
 import type { DefinicionDeDato, Proposito } from "./tipos-de-datos";
 
 /**
@@ -8,7 +9,6 @@ import type { DefinicionDeDato, Proposito } from "./tipos-de-datos";
 const VENTANAS_DE_TIPOS = "apps/web/ui/plantillas/reservas/VentanasDeTipos.cliente.tsx";
 const VENTANAS_DE_HABITACIONES =
   "apps/web/ui/plantillas/reservas/VentanasDeHabitaciones.cliente.tsx";
-const VENTANAS_DE_BLOQUEOS = "apps/web/ui/plantillas/reservas/VentanasDeBloqueos.cliente.tsx";
 const VENTANAS_DE_ARMADOS = "apps/web/ui/plantillas/reservas/VentanasDeArmados.cliente.tsx";
 const VENTANAS_DE_CAMAS = "apps/web/ui/plantillas/reservas/VentanasDeCamas.cliente.tsx";
 const VENTANA_DE_ARMADOS_DE_LA_HABITACION =
@@ -35,7 +35,6 @@ const DE_LA_SENA = (ficha: string, para: string): DefinicionDeDato => ({
 });
 const DOMINIO = "src/modulos/reservas/dominio/habitaciones.ts";
 const DOMINIO_DE_ARMADOS = "src/modulos/reservas/dominio/armados.ts";
-const DOMINIO_DE_BLOQUEOS = "src/modulos/reservas/dominio/bloqueos.ts";
 const REQUIERE_RESERVAS = { modulo: "reservas", estadoDeEmpresa: ["ACTIVE"] } as const;
 const PONER_TIPOS = ["tipos_de_habitacion.crear", "tipos_de_habitacion.editar"] as const;
 const PONER_NOMBRE_DE_TIPO = [...PONER_TIPOS, "tipos_de_empresa.editar"] as const;
@@ -51,19 +50,6 @@ const DE_TIPOS_DE_EMPRESA = (para: string): Proposito => ({
   para,
   fuente:
     "arquitectura/decisiones/registro/DEC-RES-086.json y DEC-RES-084.json (plan B' de Tarifas; por asentar en Pedernal-docs/11-especificaciones/decisiones-del-dueno-2026-12.md); quién: Gerente y Administrador (o el rol al que se delegue)",
-});
-
-const DE_BLOQUEOS = (para: string): Proposito => ({
-  para,
-  fuente:
-    "Pedernal-docs/11-especificaciones/decisiones-del-dueno-2026-12.md (decisión del dueño del 12/12/2026 sobre los bloqueos de habitación, DEC-RES-032) y la maqueta «Reservas del hotel v6»; quién: Gerente, Administrador y Operador (o el rol al que el gerente delegue)",
-});
-const PONER_BLOQUEOS = ["bloqueos.crear"] as const;
-
-const DE_HORAS = (para: string): Proposito => ({
-  para,
-  fuente:
-    "arquitectura/decisiones/autorizaciones-del-dueno.md, acta A-125 (dueño, 31/12/2026, DEC-RES-175): bloqueos con hora o sin fin; quién: quien puede bloquear",
 });
 
 const DE_ARMADOS = (para: string): Proposito => ({
@@ -236,61 +222,7 @@ export const DATOS_DE_RESERVAS = {
     ponerPor: ["habitaciones.dar_de_baja"],
     requiere: REQUIERE_RESERVAS,
   },
-  "habitacion-del-bloqueo": {
-    ficha: DOMINIO_DE_BLOQUEOS,
-    propositos: [DE_BLOQUEOS("La habitación que se bloquea (de las que hoy se ofrecen).")],
-    consumidores: [VENTANAS_DE_BLOQUEOS],
-    ponerPor: PONER_BLOQUEOS,
-    requiere: REQUIERE_RESERVAS,
-  },
-  "fecha-desde-del-bloqueo": {
-    ficha: DOMINIO_DE_BLOQUEOS,
-    propositos: [DE_BLOQUEOS("La primera noche bloqueada (desde hoy).")],
-    consumidores: [VENTANAS_DE_BLOQUEOS],
-    ponerPor: PONER_BLOQUEOS,
-    requiere: REQUIERE_RESERVAS,
-  },
-  "fecha-hasta-del-bloqueo": {
-    ficha: DOMINIO_DE_BLOQUEOS,
-    propositos: [
-      DE_BLOQUEOS(
-        "El día en que la habitación vuelve a estar libre (el de salida): la noche de ese día no se bloquea.",
-      ),
-    ],
-    consumidores: [VENTANAS_DE_BLOQUEOS],
-    ponerPor: PONER_BLOQUEOS,
-    requiere: REQUIERE_RESERVAS,
-  },
-  "hora-desde-del-bloqueo": {
-    ficha: DOMINIO_DE_BLOQUEOS,
-    propositos: [DE_HORAS("La hora en que empieza el bloqueo (de Argentina); opcional.")],
-    consumidores: [VENTANAS_DE_BLOQUEOS],
-    ponerPor: PONER_BLOQUEOS,
-    requiere: REQUIERE_RESERVAS,
-  },
-  "hora-hasta-del-bloqueo": {
-    ficha: DOMINIO_DE_BLOQUEOS,
-    propositos: [
-      DE_HORAS("La hora en que termina el bloqueo (de Argentina): va con la de inicio, o ninguna."),
-    ],
-    consumidores: [VENTANAS_DE_BLOQUEOS],
-    ponerPor: PONER_BLOQUEOS,
-    requiere: REQUIERE_RESERVAS,
-  },
-  "bloqueo-sin-fecha-de-fin": {
-    ficha: DOMINIO_DE_BLOQUEOS,
-    propositos: [DE_HORAS("Si el bloqueo dura hasta que alguien lo levante.")],
-    consumidores: [VENTANAS_DE_BLOQUEOS],
-    ponerPor: PONER_BLOQUEOS,
-    requiere: REQUIERE_RESERVAS,
-  },
-  "motivo-del-bloqueo": {
-    ficha: "src/primitivas/texto/motivo-de-bloqueo.ts",
-    propositos: [DE_BLOQUEOS("Por qué se bloquea la habitación: obligatorio, de 1 a 200 letras.")],
-    consumidores: [VENTANAS_DE_BLOQUEOS],
-    ponerPor: PONER_BLOQUEOS,
-    requiere: REQUIERE_RESERVAS,
-  },
+  ...DATOS_DE_BLOQUEOS,
   "nombre-del-armado": {
     ficha: "src/primitivas/texto/nombre-de-armado.ts",
     propositos: [
