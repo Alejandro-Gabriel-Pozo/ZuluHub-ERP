@@ -238,7 +238,7 @@ describe.skipIf(base === null)("factura del alojamiento de una estadía", () => 
     expect(await delOrigen(p.e, entrada.origen.id)).toHaveLength(1);
   });
 
-  it("la estadía exige período y los demás orígenes no lo admiten: ORIGEN_INVALIDO sin escribir", async () => {
+  it("la estadía exige período, y sin período no se puede pedir «productos y servicios»: ORIGEN_INVALIDO sin escribir", async () => {
     const p = await preparar();
     const conPeriodo = deEstadia(p.e);
     const sinPeriodo: EntradaDeFacturaDeOrigen = {
@@ -251,10 +251,13 @@ describe.skipIf(base === null)("factura del alojamiento de una estadía", () => 
       condicionDeVenta: conPeriodo.condicionDeVenta,
       totalEsperado: conPeriodo.totalEsperado,
     };
-    const ticketConPeriodo = deEstadia(p.e, {
+    // Un ticket sí admite período desde 0426 (venta de servicios: `ventas-facturar-servicios.test.ts`), pero no la mezcla sin él.
+    const ticketMezclaSinPeriodo: EntradaDeFacturaDeOrigen = {
+      ...sinPeriodo,
       origen: { tipo: "EJEMPLAR_DE_TICKET", id: randomUUID() },
-    });
-    for (const entrada of [sinPeriodo, ticketConPeriodo]) {
+      incluyeProductos: true,
+    };
+    for (const entrada of [sinPeriodo, ticketMezclaSinPeriodo]) {
       expect(await p.casos.emitirFacturaDeOrigen(p.como(), entrada)).toEqual({
         ok: false,
         error: "ORIGEN_INVALIDO",
