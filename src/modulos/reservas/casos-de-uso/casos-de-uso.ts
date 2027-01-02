@@ -1,12 +1,11 @@
 import { armarCancelarTurno, armarCrearTurno } from "./turnos";
+import { armarCrearReservaDeMesa, armarEditarReservaDeMesa } from "./reservas-de-mesa";
 import {
   armarCancelarReservaDeMesa,
-  armarConfigurarReservasDeMesa,
-  armarCrearReservaDeMesa,
   armarDeshacerReservaDeMesa,
-  armarEditarReservaDeMesa,
   armarMarcarNoVinoReservaDeMesa,
-} from "./reservas-de-mesa";
+} from "./reservas-de-mesa-estados";
+import { armarConfigurarReservasDeMesa } from "./configuracion-de-reservas-de-mesa";
 import { armarDeshacerCambioDeEstadia } from "./estadias-deshacer";
 import { armarCrearBloqueo, armarLevantarBloqueo } from "./bloqueos";
 import {
