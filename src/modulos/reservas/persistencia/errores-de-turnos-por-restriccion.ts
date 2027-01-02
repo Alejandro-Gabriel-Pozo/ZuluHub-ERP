@@ -74,4 +74,8 @@ export const ERRORES_DE_TURNOS_POR_RESTRICCION = {
   profesional_de_servicio_inmutable: "NO_TRADUCIDA",
   turno_servicio_fkey: "NO_TRADUCIDA",
   turno_profesional_del_servicio_fkey: "PROFESIONAL_NO_ATIENDE",
+  servicio_de_turno_producto_fkey: "PRODUCTO_NO_VENDIBLE",
+  servicio_de_turno_producto_vendible: "PRODUCTO_NO_VENDIBLE",
+  turno_ausente_por_fkey: "NO_TRADUCIDA",
+  turno_ausente_ck: "NO_TRADUCIDA",
 } as const;

@@ -4,6 +4,7 @@ import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
 import { CATALOGO_DE_MODULOS } from "../../src/capacidades/modulos/catalogo";
 import { PERMISOS_DE_EMPRESA } from "../../src/capacidades/permisos/empresa";
 import { sumarDiasCiviles } from "../../src/primitivas/tiempo/fecha-civil";
+import { productoDeBase } from "./catalogo-apoyo";
 import { crearBaseAparte, crearEntornoDePrueba } from "./entorno";
 import { hoyDeNegocio } from "./reloj-de-la-corrida";
 import {
@@ -14,6 +15,7 @@ import {
   sumarPersonaDeReservas,
   type MundoDeReservas,
 } from "./reservas-apoyo";
+import { quitarVerTodasAlOperador } from "./turnos-apoyo";
 
 /**
  * Servicios de turno (0422) con una base real: cargarlos y cambiarlos deja rastro, «cualquiera» reparte parejo y nunca da dos veces al mismo, y repetir no duplica ni mueve el reparto.
@@ -228,6 +230,7 @@ describe.skipIf(base === null)("servicios de turno", () => {
   });
 
   it("los libres son los que atienden, siguen y no tienen nada; el operador solo ve su agenda", async () => {
+    await quitarVerTodasAlOperador(dueno);
     const consultas = armarConsultasDeReservas(entorno, REGLAS);
     const { id, pros } = await servicioCon(2);
     const mio = await profesional(operador().personaId);
@@ -252,6 +255,18 @@ describe.skipIf(base === null)("servicios de turno", () => {
     expect(await libres()).toEqual([pros[1], mio]);
     expect(await libres(operador)).toEqual([mio]);
     expect(codigo(await casos.crearServicioDeTurno(operador(), alta()))).toBe("SIN_PERMISO");
+  });
+
+  it("el servicio apunta a un producto vendible de la empresa, o a ninguno", async () => {
+    const vendible = await productoDeBase(dueno, m.empresa, { clase: "VENDIBLE" });
+    const insumo = await productoDeBase(dueno, m.empresa, { clase: "INSUMO" });
+    const cargar = (productoId: string | null) =>
+      casos.crearServicioDeTurno(m.ctx(), alta(randomUUID(), { productoId }));
+    const bien = await cargar(vendible);
+    expect(bien.ok && bien.valor.servicio.productoId).toBe(vendible);
+    expect(codigo(await cargar(null))).toBeNull();
+    expect(codigo(await cargar(insumo))).toBe("PRODUCTO_NO_VENDIBLE");
+    expect(codigo(await cargar(randomUUID()))).toBe("PRODUCTO_NO_VENDIBLE");
   });
 
   it("una duración o una seña que no valen no entran", async () => {

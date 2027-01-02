@@ -12,7 +12,7 @@ BEGIN
     RAISE EXCEPTION 'hay servicios o turnos cargados: 0422 no se revierte sin decisión del dueño' USING ERRCODE = '55000';
   END IF;
   ALTER TABLE public.turno DROP COLUMN servicio_id;  -- se lleva sus dos claves y su permiso
-  -- turno_validar vuelve a ser la de 0421 (copiada entera).
+  -- Las dos funciones del turno y sus restricciones vuelven a ser las de 0421.
   CREATE OR REPLACE FUNCTION public.turno_validar() RETURNS trigger LANGUAGE plpgsql
   SET search_path = pg_catalog, public, pg_temp AS
 $f$
@@ -36,6 +36,49 @@ BEGIN
   RETURN NEW;
 END
 $f$;
+  CREATE OR REPLACE FUNCTION public.turno_verificar_ocupacion() RETURNS trigger LANGUAGE plpgsql
+  SET search_path = pg_catalog, public, pg_temp AS
+$f$
+DECLARE
+  v_turno uuid;
+  v_actual public.turno%ROWTYPE;
+  v_total integer;
+  v_iguales integer;
+BEGIN
+  IF TG_TABLE_NAME = 'turno' THEN
+    v_turno := NEW.id;
+  ELSE
+    v_turno := NEW.turno_id;
+  END IF;
+  IF v_turno IS NULL THEN
+    RETURN NULL;
+  END IF;
+  -- Se lee lo de ahora, no la fila del evento (disparador diferido).
+  SELECT * INTO v_actual FROM public.turno WHERE id = v_turno AND empresa_id = NEW.empresa_id;
+  SELECT count(*), count(*) FILTER (WHERE o.recurso_id = v_actual.recurso_id AND o.tramo = tstzrange(v_actual.inicio, v_actual.fin, '[)'))
+    INTO v_total, v_iguales
+    FROM public.ocupacion_de_franja o WHERE o.turno_id = v_turno AND o.empresa_id = NEW.empresa_id AND o.vigente;
+  -- Una retenida que venció ya no ocupa: es la única forma de que uno sin cancelar quede sin su tramo.
+  IF v_actual.estado <> 'CANCELADO' AND v_total = 0 AND EXISTS (
+    SELECT 1 FROM public.ocupacion_de_franja o WHERE o.turno_id = v_turno AND o.empresa_id = NEW.empresa_id AND o.motivo_de_liberacion = 'VENCIDA'
+  ) THEN
+    RETURN NULL;
+  END IF;
+  IF (v_actual.estado = 'CANCELADO' AND v_total <> 0) OR (v_actual.estado <> 'CANCELADO' AND (v_total <> 1 OR v_iguales <> 1)) THEN
+    RAISE EXCEPTION 'un turno ocupa exactamente su tramo, y uno cancelado no ocupa nada' USING ERRCODE = '23514', CONSTRAINT = TG_NAME;
+  END IF;
+  RETURN NULL;
+END
+$f$;
+  ALTER TABLE public.turno DROP CONSTRAINT turno_ausente_ck, DROP COLUMN ausente_por, DROP COLUMN ausente_en;
+  ALTER TABLE public.turno DROP CONSTRAINT turno_estado_ck;
+  ALTER TABLE public.turno ADD CONSTRAINT turno_estado_ck CHECK (estado IN ('RESERVADO', 'CANCELADO'));
+  ALTER TABLE public.ocupacion_de_franja DROP CONSTRAINT ocupacion_de_franja_liberacion_ck;
+  ALTER TABLE public.ocupacion_de_franja ADD CONSTRAINT ocupacion_de_franja_liberacion_ck CHECK (
+    vigente = (liberada_en IS NULL AND motivo_de_liberacion IS NULL)
+    AND (motivo_de_liberacion IS NULL OR motivo_de_liberacion IN ('TURNO_CANCELADO', 'VENCIDA'))
+    AND (motivo_de_liberacion IS DISTINCT FROM 'VENCIDA' OR coalesce(vence_en <= liberada_en, false))
+  );
   DROP TABLE public.profesional_de_servicio;
   DROP TABLE public.servicio_de_turno;
   DROP FUNCTION public.profesional_de_servicio_validar();

@@ -10,6 +10,8 @@ export type ServicioDeTurno = Readonly<{
   sucursalId: string;
   nombre: string;
   duracionMinutos: number;
+  /** El producto del catálogo del que salen el precio y el IVA; `null`: no se cobra por el sistema. */
+  productoId: string | null;
   sena: SenaDeServicio;
   activo: boolean;
   version: number;
@@ -27,7 +29,7 @@ export type ProfesionalDeServicio = Readonly<{
 
 export type DatosDeServicio = Pick<
   ServicioDeTurno,
-  "nombre" | "duracionMinutos" | "sena" | "activo"
+  "nombre" | "duracionMinutos" | "productoId" | "sena" | "activo"
 >;
 
 export type Firma = Readonly<{ por: string; en: Date }>;
@@ -84,6 +86,7 @@ const COLUMNAS = [
   "sucursal_id",
   "nombre",
   "duracion_minutos",
+  "producto_id",
   "sena_fija",
   "sena_porcentaje",
   "activo",
@@ -95,6 +98,7 @@ type Fila = Readonly<{
   sucursal_id: string;
   nombre: string;
   duracion_minutos: number;
+  producto_id: string | null;
   sena_fija: string | null;
   sena_porcentaje: number | null;
   activo: boolean;
@@ -106,6 +110,7 @@ const aServicio = (f: Fila): ServicioDeTurno => ({
   sucursalId: f.sucursal_id,
   nombre: f.nombre,
   duracionMinutos: f.duracion_minutos,
+  productoId: f.producto_id,
   sena:
     f.sena_fija !== null
       ? { tipo: "FIJA", importe: f.sena_fija }
@@ -141,6 +146,7 @@ export function crearRepositorioDeServicios(db: Kysely<ReservasDb>): Repositorio
           sucursal_id: a.sucursalId,
           nombre: a.nombre,
           duracion_minutos: a.duracionMinutos,
+          producto_id: a.productoId,
           ...columnasDeSena(a.sena),
           creado_por: firma.por,
           dado_de_alta_en: firma.en,
@@ -156,6 +162,7 @@ export function crearRepositorioDeServicios(db: Kysely<ReservasDb>): Repositorio
         .set({
           nombre: datos.nombre,
           duracion_minutos: datos.duracionMinutos,
+          producto_id: datos.productoId,
           ...columnasDeSena(datos.sena),
           activo: datos.activo,
           cambiado_por: firma.por,

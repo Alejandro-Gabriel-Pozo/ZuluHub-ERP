@@ -21,7 +21,7 @@ export type Turno = Readonly<{
   fin: Date;
   cliente: string;
   telefono: string | null;
-  estado: "RESERVADO" | "CANCELADO";
+  estado: "RESERVADO" | "CANCELADO" | "AUSENTE";
   version: number;
 }>;
 
@@ -52,6 +52,12 @@ export interface RepositorioDeTurnos {
     id: string,
     datos: Readonly<{ por: string; en: Date; motivo: string | null }>,
   ): Promise<Turno | null>;
+  /** «No vino»: `null` si ya no estaba reservado. */
+  ausentar(
+    empresa: EmpresaId,
+    id: string,
+    datos: Readonly<{ por: string; en: Date }>,
+  ): Promise<Turno | null>;
   /** Libera las retenidas vencidas a `ahora` que pisan ese tramo: la exclusión de la base no puede mirar la hora. */
   liberarVencidas(
     empresa: EmpresaId,
@@ -61,7 +67,12 @@ export interface RepositorioDeTurnos {
     ahora: Date,
   ): Promise<void>;
   ocupar(empresa: EmpresaId, ocupacion: NuevaOcupacion): Promise<void>;
-  liberarDelTurno(empresa: EmpresaId, turnoId: string, en: Date): Promise<number>;
+  liberarDelTurno(
+    empresa: EmpresaId,
+    turnoId: string,
+    en: Date,
+    motivo: "TURNO_CANCELADO" | "TURNO_AUSENTE",
+  ): Promise<number>;
 }
 
 const COLUMNAS = [
@@ -177,6 +188,17 @@ export function crearRepositorioDeTurnos(db: Kysely<ReservasDb>): RepositorioDeT
         .executeTakeFirst();
       return f === undefined ? null : aTurno(f);
     },
+    async ausentar(empresa, id, datos) {
+      const f = await db
+        .updateTable("turno")
+        .set({ estado: "AUSENTE", ausente_por: datos.por, ausente_en: datos.en })
+        .where("empresa_id", "=", empresa)
+        .where("id", "=", id)
+        .where("estado", "=", "RESERVADO")
+        .returning(COLUMNAS)
+        .executeTakeFirst();
+      return f === undefined ? null : aTurno(f);
+    },
     async liberarVencidas(empresa, recursoId, inicio, fin, ahora) {
       await sql`
         UPDATE ocupacion_de_franja SET vigente = false, liberada_en = ${ahora}, motivo_de_liberacion = 'VENCIDA'
@@ -191,10 +213,10 @@ export function crearRepositorioDeTurnos(db: Kysely<ReservasDb>): RepositorioDeT
                 'TURNO', ${o.turnoId}, ${o.venceEn ?? null}, ${o.creadaEn})
       `.execute(db);
     },
-    async liberarDelTurno(empresa, turnoId, en) {
+    async liberarDelTurno(empresa, turnoId, en, motivo) {
       const r = await db
         .updateTable("ocupacion_de_franja")
-        .set({ vigente: false, liberada_en: en, motivo_de_liberacion: "TURNO_CANCELADO" })
+        .set({ vigente: false, liberada_en: en, motivo_de_liberacion: motivo })
         .where("empresa_id", "=", empresa)
         .where("turno_id", "=", turnoId)
         .where("vigente", "=", true)

@@ -2,7 +2,7 @@
   "formato": 1,
   "acciones": {
     "abonos.gestionar": ["GERENTE"],
-    "agenda.ver_todas": ["ADMINISTRADOR", "GERENTE"],
+    "agenda.ver_todas": ["ADMINISTRADOR", "GERENTE", "OPERADOR"],
     "armados.crear": ["ADMINISTRADOR", "GERENTE"],
     "armados.desactivar": ["ADMINISTRADOR", "GERENTE"],
     "armados.editar": ["ADMINISTRADOR", "GERENTE"],

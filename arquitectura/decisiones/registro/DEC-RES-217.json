@@ -1,0 +1,10 @@
+{
+  "id": "DEC-RES-217",
+  "fecha": "2027-01-02",
+  "quien": "padre",
+  "tipo": "PERMISOS",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Turnos: el operador tiene de fábrica «Ver todas las agendas», porque quien atiende no tiene agenda propia.",
+  "que_cambia": "SUPUESTO del orquestador: recepción ve y da turnos en la agenda de cualquier profesional.",
+  "donde": "src/capacidades/permisos/permisos-de-turnos.ts"
+}

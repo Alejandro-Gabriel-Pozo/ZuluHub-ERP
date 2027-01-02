@@ -1,4 +1,4 @@
-import type { Generated } from "kysely";
+import type { ColumnType, Generated } from "kysely";
 
 /** Las tablas de 0421 y 0422; `esquema.ts` las junta en `ReservasDb`. */
 export type EsquemaDeTurnos = {
@@ -15,6 +15,8 @@ export type EsquemaDeTurnos = {
     estado: Generated<string>;
     creado_por: string;
     dado_de_alta_en: Date;
+    ausente_por: ColumnType<string | null, never, string | null>;
+    ausente_en: ColumnType<Date | null, never, Date | null>;
     cancelado_por: string | null;
     cancelado_en: Date | null;
     motivo_de_cancelacion: string | null;
@@ -43,6 +45,7 @@ export type EsquemaDeTurnos = {
     sucursal_id: string;
     nombre: string;
     duracion_minutos: number;
+    producto_id: string | null;
     sena_fija: string | null;
     sena_porcentaje: number | null;
     moneda: Generated<string>;

@@ -298,7 +298,8 @@ describe.skipIf(base === null)("migración 0420: recursos por franja", () => {
     const c = new pg.Client({ connectionString: antes.base.dueno });
     await c.connect();
     try {
-      const definicion = "select pg_get_functiondef('public.turno_validar()'::regprocedure) as d";
+      const definicion = `select pg_get_functiondef('public.turno_validar()'::regprocedure) || pg_get_functiondef('public.turno_verificar_ocupacion()'::regprocedure)
+        || (select string_agg(pg_get_constraintdef(oid), ' ' order by conname) from pg_constraint where conname in ('turno_estado_ck', 'ocupacion_de_franja_liberacion_ck')) as d`;
       const esperada = (await c.query<{ d: string }>(definicion)).rows[0]?.d;
       expect(esperada).toContain("turno_inmutable");
       expect((await dueno.query<{ d: string }>(definicion)).rows[0]?.d).toBe(esperada);

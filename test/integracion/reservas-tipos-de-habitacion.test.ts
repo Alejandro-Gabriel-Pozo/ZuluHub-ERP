@@ -691,6 +691,7 @@ describe.skipIf(base === null)("reservas: tipos de habitación", () => {
       "ocupacion_de_franja_inmutable",
       "servicio_de_turno_persona_del_contexto",
       "servicio_de_turno_inmutable",
+      "servicio_de_turno_producto_vendible",
       "profesional_de_servicio_persona_del_contexto",
       "profesional_de_servicio_nace_con_su_alta",
       "profesional_de_servicio_solo_profesional",

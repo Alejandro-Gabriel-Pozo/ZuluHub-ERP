@@ -1189,6 +1189,9 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
             (c) => `pedernal_app:profesional_de_servicio.${c}`,
           ),
           "pedernal_app:recurso_de_agenda.persona_id", // 0425: vincular el usuario
+          "pedernal_app:servicio_de_turno.producto_id", // 0422
+          "pedernal_app:turno.ausente_por", // 0422: «no vino»
+          "pedernal_app:turno.ausente_en",
           // 0173: la estadía cambia de estado con su rastro, se corrige y se reprograma; nunca su identidad (empresa, sucursal, quién la cargó, moneda)
           ...[
             "recurso_id",
@@ -3366,6 +3369,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
             "moneda",
             "creado_por",
             "dado_de_alta_en",
+            "producto_id",
           ].map((c) => `servicio_de_turno.${c}`),
           ...[
             "empresa_id",

@@ -1,5 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
+import type pg from "pg";
 import { CARPETA_DE_MIGRACIONES } from "./marcas-apoyo";
 
 const leer = (...nombres: string[]): Promise<string> =>
@@ -22,3 +23,12 @@ export const aplicarLosRecursosDeAgenda = (): Promise<string> =>
     "0422_servicios_de_turno.sql",
     "0425_alta_de_profesionales.sql",
   );
+
+/** Una versión nueva de la plantilla del operador sin «Ver todas las agendas» (cada prueba usa su propia base). */
+export const quitarVerTodasAlOperador = async (dueno: pg.Client): Promise<void> => {
+  await dueno.query(
+    `insert into version_de_plantilla (clave, numero, acciones, autor)
+     select clave, numero + 1, array_remove(acciones, 'agenda.ver_todas'), 'prueba'
+       from version_de_plantilla where clave = 'OPERADOR' order by numero desc limit 1`,
+  );
+};

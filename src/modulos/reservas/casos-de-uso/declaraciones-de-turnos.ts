@@ -77,4 +77,14 @@ export const DECLARACIONES_DE_TURNOS = {
       },
     },
   },
+  marcarTurnoAusente: {
+    accion: "turnos.cancelar",
+    repeticion: {
+      regla: "YA_ESTABA",
+      prueba: {
+        archivo: DE_LOS_TURNOS,
+        it: "«no vino»: libera la franja, deja rastro, no se repite y contra una cancelación gana uno solo",
+      },
+    },
+  },
 } as const satisfies Record<string, DeclaracionDeCasoDeUso>;

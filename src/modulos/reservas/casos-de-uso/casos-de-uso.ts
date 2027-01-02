@@ -1,4 +1,4 @@
-import { armarCancelarTurno, armarCrearTurno } from "./turnos";
+import { armarCancelarTurno, armarCrearTurno, armarMarcarTurnoAusente } from "./turnos";
 import {
   armarAsignarProfesionalAlServicio,
   armarCambiarServicioDeTurno,
@@ -87,6 +87,7 @@ export function crearCasosDeUsoDeReservas(dependencias: DependenciasDeReservas) 
     crearReserva: armarCrearReserva(dependencias),
     crearTurno: armarCrearTurno(dependencias),
     cancelarTurno: armarCancelarTurno(dependencias),
+    marcarTurnoAusente: armarMarcarTurnoAusente(dependencias),
     crearServicioDeTurno: armarCrearServicioDeTurno(dependencias),
     cambiarServicioDeTurno: armarCambiarServicioDeTurno(dependencias),
     asignarProfesionalAlServicio: armarAsignarProfesionalAlServicio(dependencias),

@@ -14,6 +14,7 @@ import {
   sumarPersonaDeReservas,
   type MundoDeReservas,
 } from "./reservas-apoyo";
+import { quitarVerTodasAlOperador } from "./turnos-apoyo";
 
 /**
  * Turnos (0421) con una base real y los roles reales: dos turnos del mismo profesional no se superponen, repetir no duplica, cancelar libera, cada persona toca su agenda y nada cruza de empresa.
@@ -62,6 +63,9 @@ describe.skipIf(base === null)("turnos", () => {
     await entornoBase.cerrar();
     await propia.destruir();
   });
+
+  /** El operador de fábrica ve todas las agendas (DEC-RES-217): acá se le saca, como haría un rol propio. */
+  const sinVerTodas = () => quitarVerTodasAlOperador(dueno);
 
   /** Un servicio de 30 minutos que atienden esos profesionales (y solo esos). */
   const servicioCon = async (profesionales: readonly string[], minutos = 30, mundo = m) => {
@@ -228,7 +232,38 @@ describe.skipIf(base === null)("turnos", () => {
     }
   });
 
+  it("«no vino»: libera la franja, deja rastro, no se repite y contra una cancelación gana uno solo", async () => {
+    const pro = await profesional();
+    const id = randomUUID();
+    await turno(pro, "07:00", "07:30", { id });
+    const marcar = (ahora: Date) => casos.marcarTurnoAusente(m.ctx(ahora), { turnoId: id });
+    expect(codigo(await marcar(new Date()))).toBe("TURNO_NO_EMPEZO");
+    // Después de la hora del turno.
+    const despues = new Date(`${dia(3)}T12:00:00-03:00`);
+    const dos = await Promise.all([marcar(despues), marcar(despues)]);
+    expect(dos.map((r) => (r.ok ? r.valor.yaEstaba : r.error)).sort()).toEqual([false, true]);
+    expect(await ocupaciones(pro)).toBe(0);
+    expect(await auditorias("TURNO_AUSENTE", id)).toBe(1);
+    expect(codigo(await casos.cancelarTurno(m.ctx(despues), { turnoId: id }))).toBe(
+      "TURNO_MARCADO_AUSENTE",
+    );
+    for (let i = 0; i < 6; i++) {
+      const otro = await profesional();
+      const t = randomUUID();
+      await turno(otro, "07:00", "07:30", { id: t });
+      const [c, a] = await Promise.all([
+        casos.cancelarTurno(m.ctx(despues), { turnoId: t }),
+        casos.marcarTurnoAusente(m.ctx(despues), { turnoId: t }),
+      ]);
+      expect([codigo(c), codigo(a)]).toEqual(
+        c.ok ? [null, "TURNO_CANCELADO"] : ["TURNO_MARCADO_AUSENTE", null],
+      );
+      expect(await ocupaciones(otro)).toBe(0);
+    }
+  });
+
   it("cada persona toca su agenda; la ajena pide «ver todas las agendas»", async () => {
+    await sinVerTodas();
     const propio = await profesional(m, operador().personaId);
     const ajeno = await profesional();
     expect(codigo(await turno(propio, "09:00", "09:30", {}, operador))).toBeNull();

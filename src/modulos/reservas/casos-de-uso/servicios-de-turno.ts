@@ -16,16 +16,21 @@ import { traducirErrores } from "./traducir";
 type R<S> = Resultado<S, ErrorDeReservas | ErrorDePersistencia>;
 
 type Campos = Readonly<{
+  /** El producto del catálogo que se cobra; sin él, el servicio no se cobra por el sistema (DEC-RES-218). */
+  productoId?: string | null | undefined;
   nombre: string;
   duracionMinutos: number;
   sena?: SenaDeServicio | undefined;
 }>;
 
-function leerCampos(
-  campos: Campos,
-): Resultado<
-  Readonly<{ nombre: string; duracionMinutos: number; sena: SenaDeServicio }>,
-  "NOMBRE_INVALIDO" | "DURACION_INVALIDA" | "SENA_DE_SERVICIO_INVALIDA"
+function leerCampos(campos: Campos): Resultado<
+  Readonly<{
+    nombre: string;
+    duracionMinutos: number;
+    productoId: string | null;
+    sena: SenaDeServicio;
+  }>,
+  "NOMBRE_INVALIDO" | "DURACION_INVALIDA" | "SENA_DE_SERVICIO_INVALIDA" | "IDENTIFICADOR_INVALIDO"
 > {
   const nombre = nombreDeServicioDeTurnoDesdeTexto(campos.nombre);
   if (!nombre.ok) return err("NOMBRE_INVALIDO");
@@ -33,15 +38,28 @@ function leerCampos(
   if (!duracion.ok) return duracion;
   const sena = senaDeServicio(campos.sena);
   if (!sena.ok) return sena;
-  return ok({ nombre: nombre.valor, duracionMinutos: duracion.valor, sena: sena.valor });
+  const productoId =
+    campos.productoId === undefined || campos.productoId === null || campos.productoId === ""
+      ? null
+      : campos.productoId.toLowerCase();
+  if (productoId !== null && !ES_UUID.test(productoId)) return err("IDENTIFICADOR_INVALIDO");
+  return ok({
+    nombre: nombre.valor,
+    duracionMinutos: duracion.valor,
+    productoId,
+    sena: sena.valor,
+  });
 }
 
 const mismaSena = (a: SenaDeServicio, b: SenaDeServicio): boolean =>
   JSON.stringify(a) === JSON.stringify(b);
 
-const foto = (s: Pick<ServicioDeTurno, "nombre" | "duracionMinutos" | "sena" | "activo">) => ({
+const foto = (
+  s: Pick<ServicioDeTurno, "nombre" | "duracionMinutos" | "productoId" | "sena" | "activo">,
+) => ({
   nombre: s.nombre,
   duracionMinutos: s.duracionMinutos,
+  productoId: s.productoId,
   sena: s.sena,
   activo: s.activo,
 });
@@ -87,6 +105,7 @@ export function armarCrearServicioDeTurno(dependencias: DependenciasDeReservas) 
               servicio.sucursalId === entrada.sucursalId.toLowerCase() &&
               servicio.nombre === campos.valor.nombre &&
               servicio.duracionMinutos === campos.valor.duracionMinutos &&
+              servicio.productoId === campos.valor.productoId &&
               mismaSena(servicio.sena, campos.valor.sena);
             return igual ? ok({ servicio, yaEstaba: true }) : err("CLAVE_REUTILIZADA");
           }
@@ -99,7 +118,7 @@ export function armarCrearServicioDeTurno(dependencias: DependenciasDeReservas) 
           return ok({ servicio, yaEstaba: false });
         },
       ),
-      ["SERVICIO_YA_EXISTE", "SUCURSAL_NO_ENCONTRADA"],
+      ["SERVICIO_YA_EXISTE", "SUCURSAL_NO_ENCONTRADA", "PRODUCTO_NO_VENDIBLE"],
     );
   };
 }
@@ -131,6 +150,7 @@ export function armarCambiarServicioDeTurno(dependencias: DependenciasDeReservas
           if (
             antes.nombre === datos.nombre &&
             antes.duracionMinutos === datos.duracionMinutos &&
+            antes.productoId === datos.productoId &&
             antes.activo === datos.activo &&
             mismaSena(antes.sena, datos.sena)
           ) {
@@ -154,7 +174,7 @@ export function armarCambiarServicioDeTurno(dependencias: DependenciasDeReservas
           return ok({ servicio, yaEstaba: false });
         },
       ),
-      ["SERVICIO_YA_EXISTE"],
+      ["SERVICIO_YA_EXISTE", "PRODUCTO_NO_VENDIBLE"],
     );
   };
 }

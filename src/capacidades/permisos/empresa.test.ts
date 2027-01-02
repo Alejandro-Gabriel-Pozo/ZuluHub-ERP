@@ -385,6 +385,7 @@ const DEL_ADMINISTRADOR_DE_SALON_Y_COMANDAS = [
 ] as const;
 
 const DEL_OPERADOR = [
+  "agenda.ver_todas",
   "turnos.cancelar",
   "turnos.crear",
   ...DEL_OPERADOR_DE_EMPRESA,
@@ -460,7 +461,6 @@ const DE_PRESUPUESTOS = [
 
 const DEL_ADMINISTRADOR = [
   ...DEL_OPERADOR,
-  "agenda.ver_todas",
   "turnos.configurar",
   "modulos.ver",
   "motivos.administrar",
