@@ -646,7 +646,7 @@ describe.skipIf(base === null)("migración 0028: ventas", () => {
       // de cada tabla el que frena.
       const todas = await intentoDelDueno(
         dueno,
-        `truncate ${[...TABLAS, "documento_de_ticket", "ticket_de_comprobante_cargado", "cargo_de_folio", "cargo_facturado", "noche_en_factura_t", "recurso_de_agenda", ...TABLAS_DE_SALON_Y_COMANDAS].join(", ")}`,
+        `truncate ${[...TABLAS, "documento_de_ticket", "ticket_de_comprobante_cargado", "cargo_de_folio", "cargo_facturado", "noche_en_factura_t", "cobro_de_cuota", "recurso_de_agenda", ...TABLAS_DE_SALON_Y_COMANDAS].join(", ")}`,
       );
       denegado(todas);
       if (!todas.ok) expect(todas.mensaje).toMatch(/no admite borrados|solo inserción/);
@@ -2684,6 +2684,12 @@ describe.skipIf(base === null)("migración 0028: ventas", () => {
       "reversiones",
       "0254_revertir_consumos_a_la_habitacion.sql",
     );
+    // 0441 (cuotas: clave foránea y disparador sobre el ticket) antes que 0254.
+    const rutaDe0441 = join(
+      CARPETA_DE_MIGRACIONES,
+      "reversiones",
+      "0441_revertir_cuotas_de_abono.sql",
+    );
     // 0364 (nombres internos sobre esa columna) antes que 0254.
     const rutaDe0364 = join(
       CARPETA_DE_MIGRACIONES,
@@ -2778,6 +2784,7 @@ describe.skipIf(base === null)("migración 0028: ventas", () => {
         await c.query("set local pedernal.confirmar_reversion = 'SI'");
         await c.query(await readFile(rutaDe0260, "utf8"));
         await c.query(await readFile(rutaDe0261, "utf8"));
+        await c.query(await readFile(rutaDe0441, "utf8"));
         await c.query(await readFile(rutaDe0364, "utf8"));
         await c.query(await readFile(rutaDe0254, "utf8"));
         await c.query(await readFile(rutaDe0249, "utf8"));
@@ -2823,6 +2830,7 @@ describe.skipIf(base === null)("migración 0028: ventas", () => {
         await c.query("begin");
         await c.query(await readFile(rutaDe0260, "utf8"));
         await c.query(await readFile(rutaDe0261, "utf8"));
+        await c.query(await readFile(rutaDe0441, "utf8"));
         await c.query(await readFile(rutaDe0364, "utf8"));
         await c.query(await readFile(rutaDe0254, "utf8"));
         await c.query(await readFile(rutaDe0249, "utf8"));
