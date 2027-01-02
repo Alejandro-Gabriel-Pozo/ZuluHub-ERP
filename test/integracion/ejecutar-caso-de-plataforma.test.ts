@@ -547,8 +547,8 @@ describe.skipIf(base === null)("ejecutar un caso de plataforma desde un archivo"
 
     it.each([
       ["nombre inválido", { nombre: "<b>" }, "El nombre del perfil no sirve"],
-      ["módulo que no existe", { modulos: ["cocheras"] }, "Ese módulo no existe"],
-      ["número que no había", { numeroEsperado: 4 }, "Otra persona cambió esto"],
+      ["módulo que no existe", { modulos: ["cocheras"] }, "cocheras"],
+      ["número que no había", { numeroEsperado: 4 }, "Todavía no hay ninguna versión"],
     ])("publicar con %s", async (_caso, cambios, mensaje) => {
       const antes = await perfiles();
       const r = await correr("publicarPerfilDeRubro", publicar(cambios));
@@ -569,6 +569,11 @@ describe.skipIf(base === null)("ejecutar un caso de plataforma desde un archivo"
       expect((await correr("publicarPerfilDeRubro", archivo)).codigo).toBe(0);
       expect((await correr("publicarPerfilDeRubro", archivo)).codigo).toBe(0);
       expect((await perfiles()).publicados).toBe(antes.publicados + 1);
+
+      const viejo = await correr("publicarPerfilDeRubro", publicar({ numeroEsperado: 7 }));
+      expect(viejo.texto).toContain("El número vigente es 1");
+      const otra = await correr("publicarPerfilDeRubro", publicar({ numeroEsperado: 1 }));
+      expect(otra.texto).toContain("alcanzaAEmpresas: 0");
 
       const sinPublicar = await correr("asignarPerfilesDeEmpresa", {
         claveDeIdempotencia: claveAlAzar(),
