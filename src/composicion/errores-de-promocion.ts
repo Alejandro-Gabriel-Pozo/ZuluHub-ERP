@@ -27,7 +27,8 @@ export type ErrorPublicoDePromocion = Readonly<{
   codigo:
     | "CATALOGO_PROMOCION_PLATO_INVALIDO"
     | "CATALOGO_PROMOCION_LUGAR_INVALIDO"
-    | "CATALOGO_PROMOCION_CON_SERVICIO";
+    | "CATALOGO_PROMOCION_CON_SERVICIO"
+    | "CATALOGO_PROMOCION_SOLO_SERVICIOS";
   parametros: Readonly<Record<string, string>>;
 }>;
 
@@ -46,6 +47,9 @@ export function errorDeContenidoDePromocion(
   if (posicion < 1 || posicion > componentes.length) return null;
   const lugar = String(posicion);
   // Un servicio no entra en una promoción: se dice el motivo, no «el lugar no está completo».
+  if (error["causa"] === "SOLO_SERVICIOS") {
+    return { codigo: "CATALOGO_PROMOCION_SOLO_SERVICIOS", parametros: { lugar } };
+  }
   if (error["causa"] === "ES_SERVICIO") {
     return { codigo: "CATALOGO_PROMOCION_CON_SERVICIO", parametros: { lugar } };
   }

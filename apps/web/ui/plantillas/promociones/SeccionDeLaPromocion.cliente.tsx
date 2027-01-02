@@ -232,8 +232,13 @@ export function SeccionDeLaPromocion({
           <Icono clave="desplegar" tamano="medio" decorativo />
         </button>
       </div>
-      {s.entera && carta.seccionesConServicios?.includes(seccion.id) === true ? (
-        <p className={estilos["suave"]}>{textos.sinLosServicios}</p>
+      {/* Con solo servicios no se avisa acá: al guardar sale «tiene solo servicios». */}
+      {s.entera &&
+      platos.length > 0 &&
+      carta.seccionesConServicios?.includes(seccion.id) === true ? (
+        <p className={`${estilos["suave"] ?? ""} ${estilos["avisoDeSeccion"] ?? ""}`}>
+          {textos.sinLosServicios}
+        </p>
       ) : null}
       {abierta || fallaAca ? (
         <div className={estilos["cuerpo"]}>

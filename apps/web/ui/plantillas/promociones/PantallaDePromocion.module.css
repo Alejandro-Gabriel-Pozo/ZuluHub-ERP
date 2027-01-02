@@ -158,6 +158,12 @@
   color: var(--color-texto-suave);
 }
 
+/* El aviso de la sección: con el mismo margen que el resto del recuadro. */
+.avisoDeSeccion {
+  margin: 0;
+  padding: 0 var(--espacio-3) var(--espacio-2);
+}
+
 .configuracion {
   display: flex;
   flex-direction: column;

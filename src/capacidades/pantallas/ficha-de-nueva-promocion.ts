@@ -88,6 +88,10 @@ export const FICHA_DE_NUEVA_PROMOCION = {
       usos: [USO_DE_LA_SECCION + " (insignia)", USO_DEL_RESUMEN],
       fuente: DEL_DUENO,
     },
+    "catalogo.promocion.error_solo_servicios": {
+      usos: [USO_DE_LA_PANTALLA + " (aviso bajo «Así queda»; la pantalla pone el nombre)"],
+      fuente: DE_LOS_ERRORES,
+    },
     "catalogo.promocion.seccion_con_servicios": {
       usos: [USO_DE_LA_SECCION + " (aviso de la sección entera)"],
       fuente: DE_LOS_ERRORES,
