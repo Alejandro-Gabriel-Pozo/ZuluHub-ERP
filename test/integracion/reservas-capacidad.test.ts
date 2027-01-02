@@ -215,7 +215,8 @@ describe.skipIf(base === null)("reservas: capacidad y recomendación de tipo", (
         menores: 0,
       }),
     );
-    const retener = (venceEnHoras: number) =>
+    /** `creadaHace`: la base libera lo vencido contra la `creada_en` de la fila nueva, como con el «ahora» del pedido. */
+    const retener = (venceEnHoras: number, creadaHace: number) =>
       dueno.query(
         `insert into ocupacion_de_agenda (empresa_id, sucursal_id, recurso_id, noches, consulta_id, vence_en, creada_en)
          values ($1, $2, $3, daterange($4::date, $5::date), $6, $7, $8)`,
@@ -227,7 +228,7 @@ describe.skipIf(base === null)("reservas: capacidad y recomendación de tipo", (
           dia(3),
           consultaId,
           new Date(ahoraDeLaCorrida().getTime() + venceEnHoras * 3_600_000),
-          new Date(ahoraDeLaCorrida().getTime() - 7_200_000),
+          new Date(ahoraDeLaCorrida().getTime() - creadaHace * 3_600_000),
         ],
       );
     const recomendados = async () =>
@@ -241,10 +242,10 @@ describe.skipIf(base === null)("reservas: capacidad y recomendación de tipo", (
         }),
       ).tipos?.map((t) => t.tipoId);
 
-    await retener(-1);
+    await retener(-1, 2);
     expect(await recomendados()).toEqual([triple]);
     // La vencida la libera la base al entrar la vigente.
-    await retener(5);
+    await retener(5, 0);
     expect(await recomendados()).toEqual([]);
   });
 });

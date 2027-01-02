@@ -2932,7 +2932,7 @@
     }
   },
   "reservas.error.consulta_mensaje": {
-    "porDefecto": "Revisá el mensaje: no admite emojis ni signos como = @ * _",
+    "porDefecto": "Revisá el mensaje: no admite emojis ni = @ * _, y no empieza con + ni -",
     "largoMaximo": 120,
     "usos": ["DE_FICHA"],
     "fuente": {
