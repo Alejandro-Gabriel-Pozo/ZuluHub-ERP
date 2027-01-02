@@ -270,6 +270,22 @@ describe.skipIf(base === null)("recorrido del sitio de la empresa", () => {
     await pagina.getByText("«Texto» tiene 1501 letras; el máximo es 1500.").waitFor();
     expect(await pagina.getByRole("button", { name: "Guardar" }).isDisabled()).toBe(true);
     await capturar(pagina, "21-demasiado-largo");
+    // Justo en el tope se guarda entero, también por la app real.
+    for (const largo of ["a".repeat(1500), "🌲".repeat(1500)]) {
+      await campoDeTexto.fill(largo);
+      await esperarLaAccion(pagina, () => pagina.getByRole("button", { name: "Guardar" }).click());
+      await expect
+        .poll(
+          async () =>
+            (
+              await mundo.mundo.dueno.query<{ texto: string }>(
+                "select texto from sitio_de_empresa where empresa_id = $1",
+                [mundo.empresa],
+              )
+            ).rows[0]?.texto,
+        )
+        .toBe(largo);
+    }
     // El mail, las comillas, las viñetas y los emojis van y vuelven: se guardan y se leen igual afuera.
     const libre =
       "Escribinos: hola@posada.com\n“Volver” — siempre\n- Desayuno\n• Pileta… 🌲👨‍👩‍👧 1️⃣\n+54 299 123456";

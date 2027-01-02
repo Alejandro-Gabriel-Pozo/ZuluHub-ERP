@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
+import { guardarElSitio } from "../../src/composicion/sitio-web";
 import type { BaseDePruebas } from "./global";
 import { valorDe } from "./catalogo-apoyo";
 import { empresaConPortal, montarPortal, nuevoId, type Montaje } from "./portal-apoyo";
@@ -44,6 +45,34 @@ describe.skipIf(base === null)("el sitio de la empresa (0481)", () => {
     expect(await sitios(m.e.empresa)).toHaveLength(1);
     expect(await c.auditoria(m.e.empresa, "SITIO_CREADO")).toHaveLength(1);
   });
+
+  it.each([
+    ["1500 letras", "a".repeat(1500), "a".repeat(1500)],
+    ["1500 emojis", "🌲".repeat(1500), "🌲".repeat(1500)],
+    [
+      "1500 letras y renglones al final, como las manda el navegador",
+      `${"a".repeat(1500)}${"\r\n".repeat(20)}`,
+      "a".repeat(1500),
+    ],
+  ])(
+    "por la entrada de la pantalla se guardan y se releen %s",
+    async (_caso, escrito, esperado) => {
+      const m = await empresaConPortal(c);
+      const dependencias = {
+        casosDeUso: () => c.casos,
+        consultas: () => c.consultas,
+        respuesta: { registrar: () => undefined },
+      };
+      const respuesta = await guardarElSitio(dependencias, m.e.gerente, {
+        sitioId: nuevoId(),
+        versionEsperada: null,
+        encabezado: "Posada",
+        texto: escrito,
+      });
+      expect(respuesta).toMatchObject({ ok: true });
+      expect((await sitios(m.e.empresa))[0]?.texto).toBe(esperado);
+    },
+  );
 
   it("S-2: editar deja el antes y el después en la auditoría, con quién, y sin la versión vigente se rechaza", async () => {
     const m = await alta();

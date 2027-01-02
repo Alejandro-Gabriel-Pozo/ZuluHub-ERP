@@ -2,6 +2,7 @@ import { z } from "zod";
 import { errorDeCodigo, type Respuesta } from "../capacidades/experiencia/respuesta";
 import type { CodigoDeCatalogo } from "../capacidades/experiencia/respuesta-de-catalogo";
 import type { ContextoOperativo } from "../contexto/contexto";
+import { LARGO_MAXIMO_EN_EL_SITIO } from "../primitivas/texto/datos-de-sitio";
 import type {
   CasosDeUsoDePortal,
   ConsultasDePortal,
@@ -27,12 +28,18 @@ export type DependenciasDeSitioWeb = Readonly<{
   respuesta: DependenciasDeRespuesta;
 }>;
 
+/**
+ * La cota de FORMA del texto, holgada a propósito: acá se cuenta como el navegador (un emoji son dos o más, y cada salto llega como dos) y todavía sin recortar. El
+ * tope exacto, en caracteres, lo decide el dominio.
+ */
+const TEXTO_LARGO = z.string().max(LARGO_MAXIMO_EN_EL_SITIO.texto * 8);
+
 const GUARDAR = z.object({
   sitioId: identificador,
   versionEsperada: entero.nullable(),
   encabezado: texto,
   tituloDeSucursales: texto.optional(),
-  texto: texto.optional(),
+  texto: TEXTO_LARGO.optional(),
 });
 const PUBLICAR = z.object({ publicado: z.boolean(), versionEsperada: entero });
 const ALOJAMIENTO = z.object({ mostrar: z.boolean(), versionEsperada: entero });
