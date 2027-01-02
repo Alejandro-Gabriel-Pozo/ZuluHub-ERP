@@ -1,6 +1,9 @@
 import { avisoDelPermisoQueFalta } from "../../../../../../servidor/aviso-del-permiso-que-falta";
 import { pantallaDeOperacion } from "../../../../../../pantallas/operacion";
-import { ofertaDelPortal } from "../../../../../../servidor/ofertas-de-vidriera";
+import {
+  ofertaDelPortal,
+  tieneReservasActivas,
+} from "../../../../../../servidor/ofertas-de-vidriera";
 import { cargarElSitio, nuevaClaveDeSitio } from "../../../../../../servidor/sitio";
 import { ErrorDelDetalle } from "../../../../../../ui/patrones/ErrorDelDetalle";
 import { Texto } from "../../../../../../ui/primitivas/Texto";
@@ -30,7 +33,12 @@ export default async function PaginaDelSitio() {
     const puede = (await ofertaDelPortal(contexto)).guardar;
     return (
       <PantallaDeSitio
-        sitio={armarElSitio(respuesta.dato, puede, RUTA_DEL_PORTAL)}
+        sitio={armarElSitio(
+          respuesta.dato,
+          puede,
+          RUTA_DEL_PORTAL,
+          await tieneReservasActivas(contexto),
+        )}
         avisoDePermiso={
           puede ? null : avisoDelPermisoQueFalta([], ["vidrieras.administrar_portal"])
         }

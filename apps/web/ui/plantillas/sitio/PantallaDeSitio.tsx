@@ -5,6 +5,7 @@ import { Boton } from "../../componentes/Boton.cliente";
 import { EnlaceDeAccion } from "../../componentes/EnlaceDeAccion";
 import { Pila } from "../../primitivas/Pila";
 import { Texto } from "../../primitivas/Texto";
+import { SeguirLosCambios, SoloSiEstaGuardado } from "./CambiosSinGuardar.cliente";
 import { FormularioDeSitio } from "./FormularioDeSitio.cliente";
 import type { SitioArmado } from "./modelo-de-sitio";
 import estilos from "./PantallaDeSitio.module.css";
@@ -28,56 +29,68 @@ export function PantallaDeSitio({
   /** Qué permiso falta para cambiar algo, o `null` si lo tiene. */
   avisoDePermiso: string | null;
 }>) {
-  const { estado, tarjetas } = sitio;
+  const { estado, tarjetas, alojamiento } = sitio;
+  const publicar =
+    accionDePublicar !== null && sitio.puedeAdministrar ? (
+      <FormularioDeAccion accion={accionDePublicar}>
+        <BotonDeEnvio>{estado.boton}</BotonDeEnvio>
+      </FormularioDeAccion>
+    ) : (
+      <Boton deshabilitado>{estado.boton}</Boton>
+    );
   return (
-    <Pila separacion={4}>
-      {avisoDePermiso === null ? null : <Texto>{avisoDePermiso}</Texto>}
-      <Pila separacion={2}>
-        <Texto como="h2" variante="subtitulo">
-          {estado.rotulo}
-        </Texto>
-        {estado.direccion === null ? null : (
-          <Pila separacion={1}>
-            <Texto>{estado.direccion.etiqueta}</Texto>
-            <a
-              className={estilos["direccion"]}
-              href={estado.direccion.href}
-              target="_blank"
-              rel="noopener"
-            >
-              {estado.direccion.href}
-            </a>
+    <SeguirLosCambios>
+      <Pila separacion={4}>
+        {avisoDePermiso === null ? null : <Texto>{avisoDePermiso}</Texto>}
+        <Pila separacion={2}>
+          <Texto como="h2" variante="subtitulo">
+            {estado.rotulo}
+          </Texto>
+          {estado.direccion === null ? null : (
+            <Pila separacion={1}>
+              <Texto>{estado.direccion.etiqueta}</Texto>
+              <a
+                className={estilos["direccion"]}
+                href={estado.direccion.href}
+                target="_blank"
+                rel="noopener"
+              >
+                {estado.direccion.href}
+              </a>
+            </Pila>
+          )}
+          {estado.sinDireccion === null ? null : <Texto>{estado.sinDireccion}</Texto>}
+          {estado.faltaTitulo === null ? null : <Texto>{estado.faltaTitulo}</Texto>}
+          {estado.publicado || accionDePublicar === null || !sitio.puedeAdministrar ? (
+            publicar
+          ) : (
+            <SoloSiEstaGuardado rotulo={estado.boton} aviso={sitio.formulario.sinGuardar}>
+              {publicar}
+            </SoloSiEstaGuardado>
+          )}
+        </Pila>
+        <FormularioDeSitio
+          formulario={sitio.formulario}
+          puedeAdministrar={sitio.puedeAdministrar}
+          accion={accionDeGuardar}
+        />
+        {alojamiento === null ? null : (
+          <Pila separacion={2}>
+            {alojamiento.sinNada === null ? null : <Texto>{alojamiento.sinNada}</Texto>}
+            {accionDeAlojamiento !== null && sitio.puedeAdministrar ? (
+              <FormularioDeAccion accion={accionDeAlojamiento}>
+                <BotonDeEnvio>{alojamiento.boton}</BotonDeEnvio>
+              </FormularioDeAccion>
+            ) : (
+              <Boton deshabilitado>{alojamiento.boton}</Boton>
+            )}
           </Pila>
         )}
-        {estado.sinDireccion === null ? null : <Texto>{estado.sinDireccion}</Texto>}
-        {estado.faltaTitulo === null ? null : <Texto>{estado.faltaTitulo}</Texto>}
-        {accionDePublicar !== null && sitio.puedeAdministrar ? (
-          <FormularioDeAccion accion={accionDePublicar}>
-            <BotonDeEnvio>{estado.boton}</BotonDeEnvio>
-          </FormularioDeAccion>
-        ) : (
-          <Boton deshabilitado>{estado.boton}</Boton>
-        )}
+        <Pila separacion={1}>
+          <Texto>{tarjetas.texto}</Texto>
+          <EnlaceDeAccion href={tarjetas.enlace.href}>{tarjetas.enlace.texto}</EnlaceDeAccion>
+        </Pila>
       </Pila>
-      <FormularioDeSitio
-        formulario={sitio.formulario}
-        puedeAdministrar={sitio.puedeAdministrar}
-        accion={accionDeGuardar}
-      />
-      <Pila separacion={2}>
-        {sitio.alojamiento.sinNada === null ? null : <Texto>{sitio.alojamiento.sinNada}</Texto>}
-        {accionDeAlojamiento !== null && sitio.puedeAdministrar ? (
-          <FormularioDeAccion accion={accionDeAlojamiento}>
-            <BotonDeEnvio>{sitio.alojamiento.boton}</BotonDeEnvio>
-          </FormularioDeAccion>
-        ) : (
-          <Boton deshabilitado>{sitio.alojamiento.boton}</Boton>
-        )}
-      </Pila>
-      <Pila separacion={1}>
-        <Texto>{tarjetas.texto}</Texto>
-        <EnlaceDeAccion href={tarjetas.enlace.href}>{tarjetas.enlace.texto}</EnlaceDeAccion>
-      </Pila>
-    </Pila>
+    </SeguirLosCambios>
   );
 }

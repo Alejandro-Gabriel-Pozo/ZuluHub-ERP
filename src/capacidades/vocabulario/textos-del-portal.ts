@@ -209,6 +209,24 @@ export const TEXTOS_DEL_PORTAL = {
     usos: ["DE_FICHA"],
     fuente: DEL_SITIO,
   },
+  // Decir qué signo no se puede usar (DEC-PAN-138) y no publicar a ciegas lo que falta guardar. SUPUESTOS (DEC-DOM-004).
+  "sitio.no_se_puede_usar": {
+    porDefecto: "No se puede usar: {signo}",
+    marcadores: ["signo"],
+    usos: ["DE_FICHA"],
+    fuente: DEL_SITIO,
+  },
+  "sitio.no_puede_empezar": {
+    porDefecto: "Un renglón no puede empezar con «{signo}».",
+    marcadores: ["signo"],
+    usos: ["DE_FICHA"],
+    fuente: DEL_SITIO,
+  },
+  "sitio.sin_guardar": {
+    porDefecto: "Para publicar, primero guardá los cambios.",
+    usos: ["DE_FICHA"],
+    fuente: DEL_SITIO,
+  },
   // El alojamiento en el sitio (0483). SUPUESTOS (DEC-DOM-004).
   "sitio.mostrar_alojamiento": {
     porDefecto: "Mostrar tipos de habitación",

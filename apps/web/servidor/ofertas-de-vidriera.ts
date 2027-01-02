@@ -42,3 +42,9 @@ export async function ofertaDelPortal(contexto: ContextoOperativo): Promise<Ofer
     guardar: permisos !== null && ofertaDe("vidrieras.administrar_portal", permisos).permitida,
   };
 }
+
+/** ¿La empresa tiene Reservas activo? La misma condición con la que el sitio público muestra los tipos de habitación; sin permisos legibles, `false`. Chequeo: `test/web/sitio-reservas.test.ts`. */
+export async function tieneReservasActivas(contexto: ContextoOperativo): Promise<boolean> {
+  const permisos = await permisosDeLaPersona(contexto);
+  return permisos?.modulos.activos.includes("reservas") === true;
+}

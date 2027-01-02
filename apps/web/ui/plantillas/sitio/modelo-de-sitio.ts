@@ -19,16 +19,44 @@ export type SitioDeLaPantalla = Readonly<{
   hayAlojamiento: boolean;
 }>;
 
-type ContenidoEscrito = Readonly<{
+export type ContenidoEscrito = Readonly<{
   encabezado: string;
   tituloDeSucursales: string;
   texto: string;
 }>;
 
+/**
+ * Lo escrito cuando la página vuelve con algo guardado distinto de lo que se estaba mirando. Campo por campo: el que la persona no tocó toma lo nuevo (guardar no puede
+ * devolver lo viejo por encima de lo que escribió otra); el que tocó se conserva, y si además cambió lo guardado, `chocan` avisa antes de que lo pise.
+ * `comoSeGuarda` es la forma en que el servidor dejaría lo escrito: así, el propio guardado (que recorta y normaliza) no se toma por un cambio ajeno.
+ */
+export function juntarConLoGuardado(
+  base: ContenidoEscrito,
+  escrito: ContenidoEscrito,
+  guardado: ContenidoEscrito,
+  comoSeGuarda: Readonly<Record<keyof ContenidoEscrito, (valor: string) => string>>,
+): Readonly<{ escrito: ContenidoEscrito; chocan: boolean }> {
+  let chocan = false;
+  const campo = (clave: keyof ContenidoEscrito): string => {
+    const mio = escrito[clave];
+    if (mio === base[clave] || comoSeGuarda[clave](mio) === guardado[clave]) return guardado[clave];
+    if (guardado[clave] !== base[clave]) chocan = true;
+    return mio;
+  };
+  const juntado = {
+    encabezado: campo("encabezado"),
+    tituloDeSucursales: campo("tituloDeSucursales"),
+    texto: campo("texto"),
+  };
+  return { escrito: juntado, chocan };
+}
+
 export function armarElSitio(
   dato: SitioDeLaPantalla,
   puedeAdministrar: boolean,
   rutaDelPortal: string,
+  /** Sin Reservas activo no hay tipos de habitación que mostrar: la parte no sale. */
+  conReservas: boolean,
   d: DiccionarioResuelto = {},
 ) {
   const { sitio, host, tarjetasVisibles, hayAlojamiento } = dato;
@@ -49,15 +77,17 @@ export function armarElSitio(
       faltaTitulo: sitio === null ? texto(d, "sitio.falta_titulo") : null,
       boton: texto(d, publicado ? "sitio.despublicar" : "sitio.publicar"),
     },
-    alojamiento: {
-      boton: texto(
-        d,
-        sitio?.mostrarAlojamiento === true
-          ? "sitio.ocultar_alojamiento"
-          : "sitio.mostrar_alojamiento",
-      ),
-      sinNada: hayAlojamiento ? null : texto(d, "sitio.sin_alojamiento"),
-    },
+    alojamiento: conReservas
+      ? {
+          boton: texto(
+            d,
+            sitio?.mostrarAlojamiento === true
+              ? "sitio.ocultar_alojamiento"
+              : "sitio.mostrar_alojamiento",
+          ),
+          sinNada: hayAlojamiento ? null : texto(d, "sitio.sin_alojamiento"),
+        }
+      : null,
     formulario: {
       guardado,
       encabezado: texto(d, "sitio.campo.encabezado"),
@@ -66,6 +96,10 @@ export function armarElSitio(
       /** Con los marcadores `{usados}` y `{maximo}`: los completa el campo mientras se escribe. */
       contador: texto(d, "sitio.contador", { usados: "{usados}", maximo: "{maximo}" }),
       noSirve: texto(d, "sitio.no_sirve"),
+      /** Con el marcador `{signo}`: lo completa el campo. */
+      noSePuedeUsar: texto(d, "sitio.no_se_puede_usar", { signo: "{signo}" }),
+      noPuedeEmpezar: texto(d, "sitio.no_puede_empezar", { signo: "{signo}" }),
+      sinGuardar: texto(d, "sitio.sin_guardar"),
       otroGuardo: texto(d, "sitio.otro_guardo"),
       guardadoPorOtro: texto(d, "sitio.guardado_por_otro"),
       guardar: texto(d, "catalogo.accion.guardar"),

@@ -338,6 +338,29 @@
       "decision": "DEC-DOM-004"
     }
   },
+  "sitio.no_se_puede_usar": {
+    "porDefecto": "No se puede usar: {signo}",
+    "marcadores": ["signo"],
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-DOM-004"
+    }
+  },
+  "sitio.no_puede_empezar": {
+    "porDefecto": "Un renglón no puede empezar con «{signo}».",
+    "marcadores": ["signo"],
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-DOM-004"
+    }
+  },
+  "sitio.sin_guardar": {
+    "porDefecto": "Para publicar, primero guardá los cambios.",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-DOM-004"
+    }
+  },
   "sitio.mostrar_alojamiento": {
     "porDefecto": "Mostrar tipos de habitación",
     "usos": ["DE_FICHA"],

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   encabezadoDelSitioDesdeTexto,
   textoDelSitioDesdeTexto,
+  signoRechazadoEnElSitio,
   tituloDeLasSucursalesDesdeTexto,
 } from "./datos-de-sitio";
 
@@ -37,5 +38,17 @@ describe("textos del sitio", () => {
       error: "DEMASIADO_LARGO",
     });
     expect(textoDelSitioDesdeTexto(" \n ")).toEqual({ ok: false, error: "VACIO" });
+  });
+});
+
+describe("qué signo se rechaza", () => {
+  it.each([
+    ["hola@posada.com", { signo: "@", alEmpezar: false }],
+    ["uno\n- dos", { signo: "-", alEmpezar: true }],
+    ["• uno", { signo: "•", alEmpezar: false }],
+    ["Vení 🌲", { signo: "🌲", alEmpezar: false }],
+    ["Todo bien, «acá».", null],
+  ])("%s", (texto, esperado) => {
+    expect(signoRechazadoEnElSitio(texto)).toEqual(esperado);
   });
 });

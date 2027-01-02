@@ -1,6 +1,10 @@
 import { largoEnCaracteres } from "../contacto/una-linea";
 import { err, ok, type Resultado } from "../resultado/resultado";
-import { textoDeUnaLineaDesdeTexto, type MotivoDeTextoInvalido } from "./texto-de-una-linea";
+import {
+  soloCaracteresPermitidosDeCatalogo,
+  textoDeUnaLineaDesdeTexto,
+  type MotivoDeTextoInvalido,
+} from "./texto-de-una-linea";
 
 /**
  * FICHAS DEL DATO: LOS TEXTOS DEL SITIO DE LA EMPRESA (migración 0481; SUPUESTO, DEC-DOM-003). El encabezado y el título de las sucursales van de 1 a 60; el texto, hasta 1500
@@ -41,4 +45,29 @@ export function textoDelSitioDesdeTexto(texto: string): Resultado<string, Motivo
   const canonico = lineas.join("\n");
   if (canonico === "") return err("VACIO");
   return largoEnCaracteres(canonico) > maximo ? err("DEMASIADO_LARGO") : ok(canonico);
+}
+
+/** Qué signo hace rechazar un texto del sitio, para poder nombrarlo (DEC-PAN-138). */
+export type SignoRechazado = Readonly<{ signo: string; alEmpezar: boolean }>;
+
+/** Letras, números, signos y símbolos: lo único que se puede nombrar en un aviso. */
+const SE_VE = /^[\p{L}\p{N}\p{P}\p{S}]$/u;
+
+/**
+ * El primer signo que no pasa, línea por línea y con la MISMA lista que valida: sirve solo para decir cuál es; quien decide si el texto vale son las funciones de arriba.
+ * `null` si el problema es otro (largo, vacío) o si es un carácter que no se ve y no se puede nombrar.
+ */
+export function signoRechazadoEnElSitio(texto: string): SignoRechazado | null {
+  for (const cruda of texto.normalize("NFC").split(/\r\n?|\n/)) {
+    const renglon = cruda.trim();
+    for (const signo of renglon) {
+      if (SE_VE.test(signo) && !soloCaracteresPermitidosDeCatalogo(signo))
+        return { signo, alEmpezar: false };
+    }
+    // Con todos sus signos permitidos y aun así rechazado: lo que no va es con qué empieza. La regla la dice la validación, no se repite acá.
+    const leido = linea(renglon, Number.MAX_SAFE_INTEGER);
+    if (!leido.ok && leido.error === "CARACTER_PROHIBIDO")
+      return { signo: renglon.charAt(0), alEmpezar: true };
+  }
+  return null;
 }

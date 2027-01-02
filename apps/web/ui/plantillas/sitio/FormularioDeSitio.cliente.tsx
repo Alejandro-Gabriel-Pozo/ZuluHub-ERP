@@ -4,6 +4,7 @@ import { useActionState, useState } from "react";
 import type { ErrorPublico } from "../../../../../src/capacidades/experiencia/respuesta";
 import {
   encabezadoDelSitioDesdeTexto,
+  signoRechazadoEnElSitio,
   textoDelSitioDesdeTexto,
   tituloDeLasSucursalesDesdeTexto,
 } from "../../../../../src/primitivas/texto/datos-de-sitio";
@@ -18,16 +19,35 @@ import type { AccionDeFormulario } from "../../patrones/FormularioDeAccion.clien
 import { sinReiniciar } from "../../patrones/sin-reinicio";
 import { Pila } from "../../primitivas/Pila";
 import { Texto } from "../../primitivas/Texto";
-import type { SitioArmado } from "./modelo-de-sitio";
+import { juntarConLoGuardado, type ContenidoEscrito, type SitioArmado } from "./modelo-de-sitio";
+import { useAvisarSiHayCambios } from "./CambiosSinGuardar.cliente";
 
 const SIN_ERROR: Readonly<{ error: ErrorPublico | null }> = { error: null };
 
 /** `maxLength` del navegador para el texto; la regla (y el contador) son de la primitiva. */
 const LARGO_DEL_TEXTO = 1500;
 
+/** Lo escrito tal como lo dejaría el servidor; si no vale, se compara recortado. */
+const como =
+  (leer: (valor: string) => { ok: true; valor: string } | { ok: false }) =>
+  (valor: string): string => {
+    const leido = leer(valor);
+    return leido.ok ? leido.valor : valor.trim();
+  };
+const COMO_SE_GUARDA = {
+  encabezado: como(encabezadoDelSitioDesdeTexto),
+  tituloDeSucursales: como(tituloDeLasSucursalesDesdeTexto),
+  texto: como(textoDelSitioDesdeTexto),
+};
+
+const iguales = (a: ContenidoEscrito, b: ContenidoEscrito): boolean =>
+  a.encabezado === b.encabezado &&
+  a.tituloDeSucursales === b.tituloDeSucursales &&
+  a.texto === b.texto;
+
 /**
- * El contenido del sitio. Lo escrito vive acá: si otra persona guardó antes, la página vuelve con lo suyo y su versión, se muestra al lado y lo escrito NO se borra; volver
- * a guardar es una decisión con lo otro a la vista. Lo mal escrito se avisa antes (la misma regla del servidor, que vuelve a decidir).
+ * El contenido del sitio. Lo escrito vive acá y recuerda de qué contenido partió: si la página vuelve con algo distinto (otra persona guardó, aunque el botón tocado haya
+ * sido el de publicar), lo que no se tocó toma lo nuevo y lo escrito NO se borra; si los dos cambiaron lo mismo, lo guardado se muestra al lado antes de volver a guardar.
  */
 export function FormularioDeSitio({
   formulario,
@@ -38,24 +58,44 @@ export function FormularioDeSitio({
   puedeAdministrar: boolean;
   accion: AccionDeFormulario;
 }>) {
-  const [encabezado, setEncabezado] = useState(formulario.guardado.encabezado);
-  const [tituloDeSucursales, setTitulo] = useState(formulario.guardado.tituloDeSucursales);
-  const [texto, setTexto] = useState(formulario.guardado.texto);
+  const { guardado } = formulario;
+  const [estado, setEstado] = useState({ base: guardado, escrito: guardado, chocan: false });
+  // Ajuste durante el dibujo (no en un efecto): así nunca se ve, ni se puede enviar, lo viejo junto a la versión nueva.
+  if (!iguales(estado.base, guardado)) {
+    const juntado = juntarConLoGuardado(estado.base, estado.escrito, guardado, COMO_SE_GUARDA);
+    setEstado({ base: guardado, ...juntado });
+  }
+  const { encabezado, tituloDeSucursales, texto } = estado.escrito;
+  const escribir = (campo: keyof ContenidoEscrito) => (valor: string) => {
+    setEstado((e) => ({ ...e, escrito: { ...e.escrito, [campo]: valor } }));
+  };
   const [resultado, enviar, enviando] = useActionState(accion, SIN_ERROR);
   const error = resultado.error;
+  // Comparado como lo guardaría el servidor: un espacio de más no es un cambio pendiente.
+  const hayCambios = !iguales(
+    {
+      encabezado: COMO_SE_GUARDA.encabezado(encabezado),
+      tituloDeSucursales: COMO_SE_GUARDA.tituloDeSucursales(tituloDeSucursales),
+      texto: COMO_SE_GUARDA.texto(texto),
+    },
+    guardado,
+  );
+  useAvisarSiHayCambios(hayCambios);
 
+  const porQueNoSirve = (valor: string): string => {
+    const rechazado = signoRechazadoEnElSitio(valor);
+    if (rechazado === null) return formulario.noSirve;
+    const frase = rechazado.alEmpezar ? formulario.noPuedeEmpezar : formulario.noSePuedeUsar;
+    return frase.replace("{signo}", () => rechazado.signo);
+  };
   const malEncabezado = encabezado.trim() !== "" && !encabezadoDelSitioDesdeTexto(encabezado).ok;
   const malTitulo =
     tituloDeSucursales.trim() !== "" && !tituloDeLasSucursalesDesdeTexto(tituloDeSucursales).ok;
   const malTexto = texto.trim() !== "" && !textoDelSitioDesdeTexto(texto).ok;
   const sePuede =
     puedeAdministrar && encabezado.trim() !== "" && !malEncabezado && !malTitulo && !malTexto;
-  const guardado = formulario.guardado;
-  const pisaria =
-    error?.codigo === "FISCAL_VERSION_DESACTUALIZADA" &&
-    (guardado.encabezado !== encabezado ||
-      guardado.tituloDeSucursales !== tituloDeSucursales ||
-      guardado.texto !== texto);
+  const versionVieja = error?.codigo === "FISCAL_VERSION_DESACTUALIZADA";
+  const pisaria = hayCambios && (versionVieja || estado.chocan);
   const contador = formulario.contador
     .replace("{usados}", String(texto.length))
     .replace("{maximo}", String(LARGO_DEL_TEXTO));
@@ -69,9 +109,9 @@ export function FormularioDeSitio({
             etiqueta={formulario.encabezado}
             nombre="encabezado"
             valor={encabezado}
-            alCambiar={setEncabezado}
+            alCambiar={escribir("encabezado")}
             autoComplete="off"
-            error={malEncabezado ? formulario.noSirve : undefined}
+            error={malEncabezado ? porQueNoSirve(encabezado) : undefined}
             deshabilitado={!puedeAdministrar}
           />
           <Campo
@@ -79,9 +119,9 @@ export function FormularioDeSitio({
             etiqueta={formulario.tituloDeSucursales}
             nombre="tituloDeSucursales"
             valor={tituloDeSucursales}
-            alCambiar={setTitulo}
+            alCambiar={escribir("tituloDeSucursales")}
             autoComplete="off"
-            error={malTitulo ? formulario.noSirve : undefined}
+            error={malTitulo ? porQueNoSirve(tituloDeSucursales) : undefined}
             deshabilitado={!puedeAdministrar}
           />
           <AreaDeTexto
@@ -89,21 +129,21 @@ export function FormularioDeSitio({
             etiqueta={formulario.texto}
             nombre="texto"
             valor={texto}
-            alCambiar={setTexto}
+            alCambiar={escribir("texto")}
             filas={10}
             largoMaximo={LARGO_DEL_TEXTO}
             ayuda={contador}
-            error={malTexto ? formulario.noSirve : undefined}
+            error={malTexto ? porQueNoSirve(texto) : undefined}
             deshabilitado={!puedeAdministrar}
           />
           {/* El aviso común de versión manda a actualizar la pantalla, y acá eso borraría lo escrito: dice su propia salida. */}
-          {error === null ? null : error.codigo === "FISCAL_VERSION_DESACTUALIZADA" ? (
+          {versionVieja || estado.chocan ? (
             pisaria ? (
               <Aviso tono="peligro">
                 <Texto>{formulario.otroGuardo}</Texto>
               </Aviso>
             ) : null
-          ) : (
+          ) : error === null ? null : (
             <ErrorDeRespuesta error={error} />
           )}
           {pisaria ? (

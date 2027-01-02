@@ -246,9 +246,19 @@ describe.skipIf(base === null)("recorrido del sitio de la empresa", () => {
     expect(await apagado.pagina.content()).not.toContain("Posada del Río");
     await capturar(apagado.pagina, "2-apagado-neutra");
 
-    await esperarLaAccion(pagina, () =>
-      pagina.getByRole("button", { name: "Publicar el sitio" }).click(),
-    );
+    // Con algo sin guardar no se publica (saldría lo anterior): lo dice y apaga el botón.
+    const publicar = pagina.getByRole("button", { name: "Publicar el sitio" });
+    await pagina.getByLabel("Título del sitio").fill("Posada del Río, sin guardar");
+    await pagina.getByText("Para publicar, primero guardá los cambios.").waitFor();
+    expect(await publicar.isDisabled()).toBe(true);
+    await capturar(pagina, "14-sin-guardar-no-publica");
+    await pagina.getByLabel("Título del sitio").fill("Posada del Río");
+    await pagina.getByLabel("Título del sitio").fill("hola@posada.com");
+    await pagina.getByText("No se puede usar: @").waitFor();
+    await capturar(pagina, "15-signo-que-no-sirve");
+    await pagina.getByLabel("Título del sitio").fill("Posada del Río");
+
+    await esperarLaAccion(pagina, () => publicar.click());
     await pagina.getByText("Publicado", { exact: true }).waitFor();
     await capturar(pagina, "3-editor-publicado");
 
@@ -321,6 +331,39 @@ describe.skipIf(base === null)("recorrido del sitio de la empresa", () => {
       )
       .toBe("Posada de la Costa");
     await pagina.reload();
+
+    // Lo de otra persona no se pisa aunque esta pantalla haya quedado vieja y lo primero que se toque sea otro botón.
+    await otra.reload();
+    const textoDeB = "Lo escribió otra persona, y tiene que quedar.";
+    await otra.getByLabel("Texto", { exact: true }).fill(textoDeB);
+    await esperarLaAccion(otra, () => otra.getByRole("button", { name: "Guardar" }).click());
+    await esperarLaAccion(pagina, () =>
+      pagina.getByRole("button", { name: "Dejar de mostrar tipos de habitación" }).click(),
+    );
+    await expect
+      .poll(() => pagina.getByLabel("Texto", { exact: true }).inputValue())
+      .toBe(textoDeB);
+    await pagina.getByLabel("Título del sitio").fill("Posada del Sur");
+    await esperarLaAccion(pagina, () => pagina.getByRole("button", { name: "Guardar" }).click());
+    await expect
+      .poll(
+        async () =>
+          (
+            await mundo.mundo.dueno.query<{ titulo: string; texto: string }>(
+              "select titulo, texto from sitio_de_empresa where empresa_id = $1",
+              [mundo.empresa],
+            )
+          ).rows[0],
+      )
+      .toEqual({ titulo: "Posada del Sur", texto: textoDeB });
+    await esperarLaAccion(pagina, () =>
+      pagina.getByRole("button", { name: "Mostrar tipos de habitación" }).click(),
+    );
+    await esperarLaAccion(pagina, () => pagina.getByRole("button", { name: "Guardar" }).click());
+    await pagina
+      .getByLabel("Texto", { exact: true })
+      .fill("Tres lugares, una misma manera de recibir.\n\nCiudad, costa y montaña.");
+    await esperarLaAccion(pagina, () => pagina.getByRole("button", { name: "Guardar" }).click());
 
     const sinJs = await visitar(urlA, 390, false);
     await sinJs.pagina.getByText("Ciudad, costa y montaña.").waitFor();
