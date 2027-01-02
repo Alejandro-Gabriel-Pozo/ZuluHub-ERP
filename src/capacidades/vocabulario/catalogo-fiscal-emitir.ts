@@ -1,3 +1,5 @@
+import { TEXTOS_DE_CONCEPTO_A_MANO } from "./textos-de-concepto-a-mano";
+
 /**
  * Los textos de «Emitir una factura» (8B, por pasos; prefijo `fiscal.pantalla.emitir_*`) y el «+ Emitir» del Listado. Viven aparte de
  * `catalogo-fiscal-pantallas.ts` para que ninguno pase del tope de líneas; `catalogo.ts` los incluye y `catalogo.test.ts` los revisa
@@ -23,6 +25,7 @@
  *   SUPUESTO (DEC-0049)   = del ingeniero, sin fuente: el dueño no lo aprobó ni figura en un documento. Va en las preguntas pendientes del PR (hoy ninguno).
  */
 export const TEXTOS_DE_FISCAL_EMITIR = {
+  ...TEXTOS_DE_CONCEPTO_A_MANO,
   // PROTO-8B (figura en el prototipo aprobado, artboard «8 · Emitir una factura», columna «B · Por pasos»): el encabezado «Emitir factura»; CONTRATO, pantalla 3: el botón final «Emitir factura» (el mismo texto).
   "fiscal.pantalla.emitir_titulo": { porDefecto: "Emitir factura" },
   // PROTO-8B (figura en el prototipo aprobado; no cambiar «Revisar»): el tercer paso, «3 Revisar» (los pasos 1 y 2 son «Cliente» y «Renglones», que ya existen).

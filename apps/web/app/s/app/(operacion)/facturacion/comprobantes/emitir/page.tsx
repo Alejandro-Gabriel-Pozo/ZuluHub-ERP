@@ -1,3 +1,4 @@
+import { hoyEnArgentina } from "../../../../../../../pantallas/entrada-del-listado";
 import { pantallaDeOperacion } from "../../../../../../../pantallas/operacion";
 import {
   discriminaIvaParaEmitir,
@@ -40,6 +41,7 @@ export default async function PaginaDeEmitirFactura() {
         discriminaIva={discrimina.dato.discriminaIva}
         puntosDeVenta={puntos.dato.items}
         emitir={emitirFacturaAccion}
+        hoy={hoyEnArgentina(new Date())}
         directorio={
           seCargan
             ? {

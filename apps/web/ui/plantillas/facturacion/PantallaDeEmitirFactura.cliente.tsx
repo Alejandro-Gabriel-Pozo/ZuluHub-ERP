@@ -2,13 +2,8 @@
 
 import { SucursalDelTotal } from "../../patrones/SucursalDelArmazon.cliente";
 import { useEffect, useRef, useState } from "react";
-import {
-  texto,
-  type DiccionarioResuelto,
-} from "../../../../../src/capacidades/vocabulario/vocabulario";
-import { Aviso } from "../../componentes/Aviso";
+import type { DiccionarioResuelto } from "../../../../../src/capacidades/vocabulario/vocabulario";
 import { Boton } from "../../componentes/Boton.cliente";
-import { Texto } from "../../primitivas/Texto";
 import estilos from "./PantallaDeEmitirFactura.module.css";
 import { ErrorDelDetalle } from "../../patrones/ErrorDelDetalle";
 import {
@@ -48,6 +43,8 @@ import {
   type CamposConError,
 } from "./PasosDeEmision";
 import { useEnvioDeLaEmision, type EmitirLaFactura } from "./useEnvioDeLaEmision.cliente";
+import { useConceptoDeLaFactura } from "./useConceptoDeLaFactura.cliente";
+import { AvisoDeEnvioIncierto } from "./AvisoDeEnvioIncierto";
 
 export type PropsDePantallaDeEmitirFactura = Readonly<{
   /** Si la empresa discrimina IVA: se pide la alícuota de cada renglón. Lo lee el servidor (`discriminaIvaAlEmitir`); la letra no se muestra (D-26). */
@@ -57,6 +54,8 @@ export type PropsDePantallaDeEmitirFactura = Readonly<{
   /** La acción del servidor que emite la factura (la página pasa `emitirFacturaAccion`). */
   emitir: EmitirLaFactura;
   directorio: DirectorioParaLaCuenta | null;
+  /** El día de hoy en Argentina, del servidor: sin él no se ofrece el concepto. */
+  hoy?: string;
   /** Adónde va al terminar (por defecto, al detalle del comprobante) y, para las pruebas, la espera entre verificaciones. */
   irA?: (ruta: string) => void;
   esperaEntreVerificacionesMs?: number;
@@ -79,6 +78,7 @@ export function PantallaDeEmitirFactura({
   puntosDeVenta,
   emitir,
   directorio,
+  hoy,
   irA = irAPorDefecto,
   esperaEntreVerificacionesMs,
   diccionario = {},
@@ -105,8 +105,7 @@ export function PantallaDeEmitirFactura({
   });
 
   const { estado } = envio;
-  // El campo del cliente que el servidor rechazó (dueño, 2026-11-06, Q21): se marca y la pantalla vuelve al paso del cliente.
-  // Cualquier edición reinicia el envío (`editado`), y con eso se va el rechazo y vuelve el paso elegido.
+  // El campo del cliente que el servidor rechazó (dueño, 2026-11-06, Q21): se marca y la pantalla vuelve al paso del cliente. Cualquier edición reinicia el envío (`editado`), y con eso se va el rechazo y vuelve el paso elegido.
   const campoRechazado = estado.tipo === "rechazado" ? (estado.rechazo.campo ?? null) : null;
   // El servidor pidió identificar a quien compra (el total llega al tope): aparecen los campos (tipo «DNI») y el aviso aprobado va debajo, sin perder lo escrito.
   const avisoDelTope =
@@ -130,7 +129,17 @@ export function PantallaDeEmitirFactura({
     campoRechazado === "receptor.condicionIva",
     campoRechazado === "condicionDeVenta",
   ].some(Boolean);
-  const paso: 1 | 2 | 3 = rechazoDelCliente ? 1 : pasoElegido;
+  const conQue = useConceptoDeLaFactura({
+    hoy,
+    rechazo: estado.tipo === "rechazado" ? estado.rechazo : null,
+    diccionario,
+    alCambiar: () => {
+      // Al corregir, la persona se queda en los renglones (el rechazo que la trajo acá se va con la edición).
+      if (conQue.rechazadoPorElServidor) setPaso(2);
+      editado();
+    },
+  });
+  const paso: 1 | 2 | 3 = rechazoDelCliente ? 1 : conQue.rechazadoPorElServidor ? 2 : pasoElegido;
   function cambioElTotal(): void {
     if (!identificadoPorElTope) return;
     setCliente(clienteInicial);
@@ -170,13 +179,12 @@ export function PantallaDeEmitirFactura({
     seccion.current?.focus();
   }, [paso]);
 
-  // Con un campo del cliente marcado (rechazo del servidor o «Siguiente» bloqueado) el foco va al primero y su aviso se anuncia al
-  // enfocarlo (`aria-describedby` de `CajaDeCampo`, el mismo mecanismo que los errores de Datos fiscales y Puntos de venta, D-67). Previene dejar el foco en un botón sin decir qué corregir.
+  // Con un campo del cliente marcado (rechazo del servidor o «Siguiente» bloqueado) el foco va al primero y su aviso se anuncia al enfocarlo (`aria-describedby` de `CajaDeCampo`, el mismo mecanismo que los errores de Datos fiscales y Puntos de venta, D-67). Previene dejar el foco en un botón sin decir qué corregir.
   useEffect(() => {
-    if (rechazoDelCliente || bloqueos > 0) {
+    if (rechazoDelCliente || conQue.rechazadoPorElServidor || bloqueos > 0) {
       seccion.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
     }
-  }, [rechazoDelCliente, bloqueos]);
+  }, [rechazoDelCliente, conQue.rechazadoPorElServidor, bloqueos]);
 
   /** Cualquier cambio de lo escrito descarta el resultado anterior (un rechazo): el próximo toque es otro intento. */
   function editado(): void {
@@ -211,6 +219,7 @@ export function PantallaDeEmitirFactura({
         discriminaIva,
         condicionDeVenta,
         aCuenta.pedido,
+        conQue.pedido,
       ),
     );
   }
@@ -275,6 +284,7 @@ export function PantallaDeEmitirFactura({
           />
         ) : null}
         {paso === 1 ? aCuenta.cliente : null}
+        {paso === 2 ? conQue.campos : null}
         {paso === 2 ? (
           <PasoDeLosRenglones
             vista={vistaDeLosRenglones(diccionario, discriminaIva)}
@@ -318,30 +328,19 @@ export function PantallaDeEmitirFactura({
                 valor: condicionDeVentaVisible(diccionario, condicionDeVenta),
               }}
             />
+            {conQue.resumen}
             {aCuenta.importe}
             {/* Dueño, 2026-11-03, cuestionario “Emitir”, «Errores»: el error del servidor se ve en el paso final y se vuelve con «Volver». Lo cambió el dueño el 2026-11-06 (Q21): si el servidor dice qué campo del cliente falló, se vuelve a ese paso y se lo marca; el aviso queda para los errores sin campo. */}
             {estado.tipo === "rechazado" ? (
               <ErrorDelDetalle error={estado.rechazo} diccionario={diccionario} />
             ) : null}
             {incierto ? (
-              <Aviso
-                tono="aviso"
-                accion={
-                  envio.enCurso ? undefined : (
-                    <Boton ancho="completo" variante="secundaria" alTocar={envio.enviar}>
-                      {texto(diccionario, "estado.reintentar")}
-                    </Boton>
-                  )
-                }
-              >
-                <Texto>{texto(diccionario, "conexion.verificando")}</Texto>
-                {inesperado === null ? null : <Texto>{texto(diccionario, inesperado.clave)}</Texto>}
-                {inesperado?.referencia === undefined ? null : (
-                  <Texto>
-                    {texto(diccionario, "error.referencia", { referencia: inesperado.referencia })}
-                  </Texto>
-                )}
-              </Aviso>
+              <AvisoDeEnvioIncierto
+                enCurso={envio.enCurso}
+                alReintentar={envio.enviar}
+                inesperado={inesperado}
+                diccionario={diccionario}
+              />
             ) : null}
           </>
         ) : null}
@@ -386,7 +385,8 @@ export function PantallaDeEmitirFactura({
                 deshabilitado={paso === 2 && calculo === null}
                 alTocar={() => {
                   if (paso === 1) seguirDelCliente();
-                  else irAlPaso(3);
+                  else if (conQue.validar()) irAlPaso(3);
+                  else setBloqueos((n) => n + 1);
                 }}
               >
                 {pasos.botones.siguiente}
