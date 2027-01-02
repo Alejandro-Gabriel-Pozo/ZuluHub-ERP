@@ -12,6 +12,7 @@ export type TablasDeCatalogoQueLeeStock = {
     nombre: string;
     nombre_clave: string;
     clase_de_uso: string;
+    tipo: string;
     unidad_base_id: string;
     dimension: string;
     activo: boolean;
@@ -39,6 +40,7 @@ export const COLUMNAS_DE_CATALOGO_QUE_LEE_STOCK = {
     "nombre",
     "nombre_clave",
     "clase_de_uso",
+    "tipo",
     "unidad_base_id",
     "dimension",
     "activo",

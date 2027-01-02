@@ -55,7 +55,7 @@ export interface LecturasDeTicket {
 export function crearLecturasDeTicket(db: Kysely<VentasDb>): LecturasDeTicket {
   async function renglonesDe(empresa: EmpresaId, ejemplar: string): Promise<RenglonParaFacturar[]> {
     const filas = await sql<Fila>`
-      select l.id as linea_cuenta_id, l.descripcion, l.variante_nombre, el.cantidad::text as cantidad, l.unidad_de_venta, um.simbolo as unidad_simbolo,
+      select l.id as linea_cuenta_id, l.descripcion, l.variante_nombre, el.cantidad::text as cantidad, l.unidad_de_venta, um.simbolo as unidad_simbolo, coalesce(p.tipo = 'SERVICIO', false) as es_servicio,
              l.precio_unitario::text as precio_unitario, l.alicuota, el.importe::text as importe, p.codigo as codigo,
              l.periodo_desde::text as periodo_desde, l.periodo_hasta::text as periodo_hasta, l.encuadre,
              coalesce((select json_agg(json_build_object('grupo', o.nombre_de_grupo, 'nombre', o.nombre, 'recargo', o.recargo::text)
@@ -72,6 +72,7 @@ export function crearLecturasDeTicket(db: Kysely<VentasDb>): LecturasDeTicket {
       descripcion: texto(f["descripcion"]),
       varianteNombre: f["variante_nombre"] === null ? null : texto(f["variante_nombre"]),
       opciones: f["opciones"] as RenglonParaFacturar["opciones"],
+      esServicio: f["es_servicio"] === true,
       cantidad: texto(f["cantidad"]),
       unidadDeVenta: texto(f["unidad_de_venta"]),
       unidadSimbolo: texto(f["unidad_simbolo"]),

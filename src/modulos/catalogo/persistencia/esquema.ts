@@ -251,6 +251,7 @@ export const ERRORES_DE_CATALOGO_POR_RESTRICCION: Readonly<Record<string, string
   producto_codigo_de_barras_ck: "CODIGO_DE_BARRAS_INVALIDO",
   producto_foto_ck: "FOTO_DE_PRODUCTO_INVALIDA", // 0179: defensa en profundidad; la ficha ya valida las partes antes de escribir
   producto_tipo_ck: "NO_TRADUCIDA",
+  producto_servicio_clase_ck: "CLASE_INVALIDA", // 0426: un servicio es siempre vendible
   producto_clase_de_uso_ck: "CLASE_INVALIDA",
   producto_paso_ck: "FORMA_DE_VENTA_INVALIDA",
   producto_paso_cota_ck: "FORMA_DE_VENTA_INVALIDA",
