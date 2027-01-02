@@ -26,6 +26,12 @@ import { crearConsultaDePoliticaDeCancelacion } from "./politica-de-cancelacion"
 import { crearConsultasDeLaReserva } from "./reservas";
 import { crearConsultasDeDisponibilidad } from "./disponibilidad";
 import { DECLARACIONES_DE_CONSULTAS_DE_RESERVAS as D } from "./declaraciones";
+import {
+  armarAgendaDeMesas,
+  armarConfiguracionDeReservasDeMesa,
+  armarMesasDeUnHorario,
+  armarReservaProximaDeLaMesa,
+} from "./reservas-de-mesa";
 import { vigenteYProxima } from "../dominio/vigencia";
 
 type R<S> = Resultado<S, ErrorDeReservas | ErrorDePersistencia>;
@@ -255,6 +261,10 @@ export function crearConsultasDeReservas(dependencias: DependenciasDeReservas) {
     ...crearConsultasDeLaReserva(dependencias),
     ...crearConsultasDeDisponibilidad(dependencias),
     profesionalesLibres: armarProfesionalesLibres(dependencias),
+    agendaDeMesas: armarAgendaDeMesas(dependencias),
+    mesasDeUnHorario: armarMesasDeUnHorario(dependencias),
+    configuracionDeReservasDeMesa: armarConfiguracionDeReservasDeMesa(dependencias),
+    reservaProximaDeLaMesa: armarReservaProximaDeLaMesa(dependencias),
   } satisfies Record<keyof typeof D, unknown>;
 }
 

@@ -8,6 +8,7 @@ import { dejarConstancia, ES_UUID, exigirLaSucursal, hoyDelPedido, prepararCaso 
 import type { DependenciasDeReservas } from "./contrato";
 import { liberarFranjasEnTx } from "./franjas-en-tx";
 import {
+  conInicio,
   leerDatos,
   mesaDeSuAlcance,
   mismosDatos,
@@ -62,7 +63,9 @@ export function armarCrearReservaDeMesa(dependencias: DependenciasDeReservas) {
             if (r === null) return null;
             const alcance = await exigirLaSucursal(tx, contexto, r.sucursalId);
             if (!alcance.ok) return alcance;
-            return mismosDatos(r, datos.valor)
+            const pedida = await conInicio(tx, r.sucursalId, datos.valor);
+            if (!pedida.ok) return pedida;
+            return mismosDatos(r, pedida.valor)
               ? ok(await salidaConAvisos(tx, contexto, r, true))
               : err("CLAVE_REUTILIZADA");
           };
@@ -71,9 +74,11 @@ export function armarCrearReservaDeMesa(dependencias: DependenciasDeReservas) {
           const mesa = await mesaDeSuAlcance(tx, contexto, datos.valor.mesaId);
           if (!mesa.ok) return mesa;
           const sucursalId = mesa.valor.sucursalId;
+          const pedido = await conInicio(tx, sucursalId, datos.valor);
+          if (!pedido.ok) return pedido;
           const configuracion = await tx.reservasDeMesa.configuracion(empresaId, sucursalId);
           const tramo = tramoDeLaReserva(
-            datos.valor.inicio,
+            pedido.valor.inicio,
             configuracion?.duracionMinutos ?? DURACION_POR_DEFECTO_DE_UNA_MESA_EN_MINUTOS,
             contexto.ahora,
           );
@@ -90,7 +95,7 @@ export function armarCrearReservaDeMesa(dependencias: DependenciasDeReservas) {
           const escrito = await tx.reservasDeMesa.insertar(empresaId, {
             id,
             sucursalId,
-            ...datos.valor,
+            ...pedido.valor,
             fin: tramo.valor.fin,
             ...autoria,
           });
@@ -150,20 +155,22 @@ export function armarEditarReservaDeMesa(dependencias: DependenciasDeReservas) {
           if (!actual.ok) return actual;
           const antes = actual.valor;
           if (antes.estado !== "CONFIRMADA") return err("RESERVA_DE_MESA_NO_EDITABLE");
-          if (mismosDatos(antes, datos.valor)) {
+          const pedido = await conInicio(tx, antes.sucursalId, datos.valor);
+          if (!pedido.ok) return pedido;
+          if (mismosDatos(antes, pedido.valor)) {
             return ok(await salidaConAvisos(tx, contexto, antes, true));
           }
           if (antes.version !== entrada.version) return err("VERSION_DESACTUALIZADA");
           const cambiaElLugar =
             antes.mesaId !== datos.valor.mesaId ||
-            antes.inicio.getTime() !== datos.valor.inicio.getTime();
+            antes.inicio.getTime() !== pedido.valor.inicio.getTime();
           let fin = antes.fin;
           if (cambiaElLugar) {
             const mesa = await mesaDeSuAlcance(tx, contexto, datos.valor.mesaId);
             if (!mesa.ok) return mesa;
             if (mesa.valor.sucursalId !== antes.sucursalId) return err("MESA_NO_ENCONTRADA");
             const minutos = (antes.fin.getTime() - antes.inicio.getTime()) / 60_000;
-            const tramo = tramoDeLaReserva(datos.valor.inicio, minutos, contexto.ahora);
+            const tramo = tramoDeLaReserva(pedido.valor.inicio, minutos, contexto.ahora);
             if (!tramo.ok) return tramo;
             fin = tramo.valor.fin;
             const hoy = hoyDelPedido(contexto);
@@ -191,7 +198,7 @@ export function armarEditarReservaDeMesa(dependencias: DependenciasDeReservas) {
             );
           }
           const despues = await tx.reservasDeMesa.cambiar(empresaId, antes.id, {
-            ...datos.valor,
+            ...pedido.valor,
             fin,
           });
           if (cambiaElLugar) await ocupar(tx, contexto, despues);

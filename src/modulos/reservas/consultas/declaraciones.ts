@@ -34,6 +34,11 @@ export const DECLARACIONES_DE_CONSULTAS_DE_RESERVAS = {
   listarArmados: { accion: "armados.ver" },
   listarCamas: { accion: "camas.ver" },
   profesionalesLibres: { accion: "turnos.crear" },
+  // Reserva de mesa (DEC-RES-233): la agenda y el aviso los ve quien ve las mesas; lo demás, quien reserva.
+  agendaDeMesas: { accion: "mesas.ver" },
+  reservaProximaDeLaMesa: { accion: "mesas.ver" },
+  mesasDeUnHorario: { accion: "salon.reservar_mesa" },
+  configuracionDeReservasDeMesa: { accion: "salon.reservar_mesa" },
   armadosDeLasHabitaciones: { accion: "habitaciones.ver" },
   disponibilidad: { accion: "habitaciones.ver" },
   /** El aviso por capacidad y la recomendación de tipo: lo mismo que ya ve quien mira la disponibilidad. */

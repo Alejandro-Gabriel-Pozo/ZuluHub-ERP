@@ -154,8 +154,12 @@ describe.skipIf(base === null)("reservas de mesa", () => {
   it("«no vino» libera la mesa y repetirlo no escribe de nuevo", async () => {
     const r = await reservar(await mesa());
     const pedido = { reservaId: r.id, version: r.version };
-    const primero = await casos.marcarNoVinoReservaDeMesa(m.ctx(), pedido);
-    const segundo = await casos.marcarNoVinoReservaDeMesa(m.ctx(), pedido);
+    // Antes de la hora no se puede decir que no vino.
+    expect(error(await casos.marcarNoVinoReservaDeMesa(m.ctx(), pedido))).toBe(
+      "RESERVA_DE_MESA_TODAVIA_NO_EMPEZO",
+    );
+    const primero = await casos.marcarNoVinoReservaDeMesa(m.ctx(r.inicio), pedido);
+    const segundo = await casos.marcarNoVinoReservaDeMesa(m.ctx(r.inicio), pedido);
     expect([primero.ok && primero.valor.yaEstaba, segundo.ok && segundo.valor.yaEstaba]).toEqual([
       false,
       true,

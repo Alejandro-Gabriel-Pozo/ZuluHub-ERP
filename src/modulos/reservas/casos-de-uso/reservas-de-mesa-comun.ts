@@ -11,6 +11,7 @@ import { ES_UUID, exigirLaSucursal } from "./comun";
 import type { TxDeReservas } from "./contrato";
 import type { ErrorDeReservas } from "./errores";
 import { liberarFranjasEnTx, ocuparFranjasEnTx } from "./franjas-en-tx";
+import { corteDeLaSucursal } from "./jornada";
 
 /** Lo que comparten los casos de uso de la reserva de mesa: leer la entrada, la mesa en alcance, los avisos, la constancia y la ocupación. */
 
@@ -34,11 +35,14 @@ export type SalidaDeReservaDeMesa = Readonly<{
   avisos: readonly AvisoDeReservaDeMesa[];
   /** Los comensales cargados que coinciden en ese horario en la sucursal, contando esta reserva. */
   comensalesEnElHorario: number;
+  /** El tope que rige en la sucursal (`null`: sin tope). */
+  topeDeComensales: number | null;
 }>;
 
 export type Leidos = Readonly<{
   mesaId: string;
-  inicio: Date;
+  fecha: string;
+  hora: string;
   comensales: number | null;
   titular: string;
   telefono: string | null;
@@ -58,15 +62,30 @@ export function leerDatos(
   if (entrada.comensales !== null && !comensalesDeCuenta(entrada.comensales).ok) {
     return err("COMENSALES_INVALIDOS");
   }
+  // La forma se valida antes de leer nada; el instante depende del corte de la sucursal (`conInicio`).
   const inicio = inicioDeLaReserva(entrada.fecha, entrada.hora);
   if (!inicio.ok) return inicio;
   return ok({
     mesaId: entrada.mesaId.toLowerCase(),
-    inicio: inicio.valor,
+    fecha: entrada.fecha,
+    hora: entrada.hora,
     comensales: entrada.comensales,
     titular: titular.valor,
     telefono: telefono === null ? null : telefono.valor,
   });
+}
+
+export type Pedidos = Omit<Leidos, "fecha" | "hora"> & Readonly<{ inicio: Date }>;
+
+/** Los datos con el instante en que empiezan, según la jornada de esa sucursal. */
+export async function conInicio(
+  tx: TxDeReservas,
+  sucursalId: string,
+  leidos: Leidos,
+): Promise<Resultado<Pedidos, "FECHA_INVALIDA" | "HORA_INVALIDA">> {
+  const { fecha, hora, ...resto } = leidos;
+  const inicio = inicioDeLaReserva(fecha, hora, await corteDeLaSucursal(tx, sucursalId));
+  return inicio.ok ? ok({ ...resto, inicio: inicio.valor }) : inicio;
 }
 
 /** La mesa del salón, activa y de una sucursal del alcance de quien actúa. */
@@ -103,7 +122,7 @@ export async function salidaConAvisos(
     avisos.push("SUPERA_LAS_SILLAS");
   }
   if (tope !== null && total > tope) avisos.push("SUPERA_EL_TOPE");
-  return { reserva, yaEstaba, avisos, comensalesEnElHorario: total };
+  return { reserva, yaEstaba, avisos, comensalesEnElHorario: total, topeDeComensales: tope };
 }
 
 export const paraLaConstancia = (r: ReservaDeMesa) => ({
@@ -117,12 +136,23 @@ export const paraLaConstancia = (r: ReservaDeMesa) => ({
   estado: r.estado,
 });
 
-export const mismosDatos = (r: ReservaDeMesa, d: Leidos): boolean =>
+export const mismosDatos = (r: ReservaDeMesa, d: Pedidos): boolean =>
   r.mesaId === d.mesaId &&
   r.inicio.getTime() === d.inicio.getTime() &&
   r.comensales === d.comensales &&
   r.titular === d.titular &&
   r.telefono === d.telefono;
+
+/** `true` mientras la cuenta de esa reserva siga abierta EN ESA MESA (si se cerró o se mudó, la mesa quedó libre). */
+export async function sigueEnLaMesa(
+  tx: TxDeReservas,
+  contexto: ContextoOperativo,
+  cuentaId: string,
+  mesaId: string,
+): Promise<boolean> {
+  const cuenta = await cuentaPorId(tx, contexto.empresaId, cuentaId);
+  return cuenta?.estado === "ABIERTA" && cuenta.ancla?.id === mesaId;
+}
 
 /**
  * Una mesa cuya cuenta ya se cerró queda libre aunque no haya terminado el horario reservado: se libera recién cuando alguien quiere ocuparla (como una retenida vencida), en la misma transacción.
@@ -135,8 +165,7 @@ async function liberarLasYaCerradas(
 ): Promise<void> {
   const { empresaId } = contexto;
   for (const s of await tx.reservasDeMesa.sentadasQueOcupan(empresaId, r.mesaId, r.inicio, r.fin)) {
-    const cuenta = await cuentaPorId(tx, empresaId, s.cuentaId);
-    if (cuenta?.estado === "ABIERTA") continue;
+    if (await sigueEnLaMesa(tx, contexto, s.cuentaId, r.mesaId)) continue;
     await liberarFranjasEnTx(
       tx,
       empresaId,
