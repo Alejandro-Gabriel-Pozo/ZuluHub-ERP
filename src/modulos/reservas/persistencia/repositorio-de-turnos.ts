@@ -15,12 +15,13 @@ export type RecursoDeAgenda = Readonly<{
 export type Turno = Readonly<{
   id: string;
   sucursalId: string;
+  servicioId: string;
   recursoId: string;
   inicio: Date;
   fin: Date;
   cliente: string;
   telefono: string | null;
-  estado: "RESERVADO" | "CANCELADO";
+  estado: "RESERVADO" | "CANCELADO" | "AUSENTE";
   version: number;
 }>;
 
@@ -60,12 +61,18 @@ export interface RepositorioDeTurnos {
     ahora: Date,
   ): Promise<void>;
   ocupar(empresa: EmpresaId, ocupacion: NuevaOcupacion): Promise<void>;
-  liberarDelTurno(empresa: EmpresaId, turnoId: string, en: Date): Promise<number>;
+  liberarDelTurno(
+    empresa: EmpresaId,
+    turnoId: string,
+    en: Date,
+    motivo: "TURNO_CANCELADO" | "TURNO_AUSENTE",
+  ): Promise<number>;
 }
 
 const COLUMNAS = [
   "id",
   "sucursal_id",
+  "servicio_id",
   "recurso_id",
   "inicio",
   "fin",
@@ -78,6 +85,7 @@ const COLUMNAS = [
 type FilaDeTurno = Readonly<{
   id: string;
   sucursal_id: string;
+  servicio_id: string;
   recurso_id: string;
   inicio: Date;
   fin: Date;
@@ -90,6 +98,7 @@ type FilaDeTurno = Readonly<{
 const aTurno = (f: FilaDeTurno): Turno => ({
   id: f.id,
   sucursalId: f.sucursal_id,
+  servicioId: f.servicio_id,
   recursoId: f.recurso_id,
   inicio: f.inicio,
   fin: f.fin,
@@ -143,6 +152,7 @@ export function crearRepositorioDeTurnos(db: Kysely<ReservasDb>): RepositorioDeT
           id: a.id,
           empresa_id: empresa,
           sucursal_id: a.sucursalId,
+          servicio_id: a.servicioId,
           recurso_id: a.recursoId,
           inicio: a.inicio,
           fin: a.fin,
@@ -151,7 +161,8 @@ export function crearRepositorioDeTurnos(db: Kysely<ReservasDb>): RepositorioDeT
           creado_por: a.creadoPor,
           dado_de_alta_en: a.dadoDeAltaEn,
         })
-        .onConflict((oc) => oc.column("id").doNothing())
+        // Sin decir cuál: la perdedora de dos altas a la vez puede chocar primero con cualquiera de los índices únicos.
+        .onConflict((oc) => oc.doNothing())
         .returning("id")
         .executeTakeFirst();
       return f !== undefined;
@@ -186,10 +197,10 @@ export function crearRepositorioDeTurnos(db: Kysely<ReservasDb>): RepositorioDeT
                 'TURNO', ${o.turnoId}, ${o.venceEn ?? null}, ${o.creadaEn})
       `.execute(db);
     },
-    async liberarDelTurno(empresa, turnoId, en) {
+    async liberarDelTurno(empresa, turnoId, en, motivo) {
       const r = await db
         .updateTable("ocupacion_de_franja")
-        .set({ vigente: false, liberada_en: en, motivo_de_liberacion: "TURNO_CANCELADO" })
+        .set({ vigente: false, liberada_en: en, motivo_de_liberacion: motivo })
         .where("empresa_id", "=", empresa)
         .where("turno_id", "=", turnoId)
         .where("vigente", "=", true)

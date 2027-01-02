@@ -1,13 +1,9 @@
-import type { FechaCivil } from "../../../primitivas/tiempo/fecha-civil";
 import { minutosDelDia } from "../../../primitivas/tiempo/hora-del-dia";
 import { inicioDelDiaEnArgentina } from "../../../primitivas/tiempo/instante-en-argentina";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import { fechaDelModulo, horaDelModulo } from "./habitaciones";
 
-/** Las reglas puras de un turno. Sin reloj, sin azar y sin I/O: el «ahora» entra como dato. La base repite la duración máxima y los minutos enteros (`turno_tramo_ck`, 0421). */
-
-/** SUPUESTO (DEC-RES-211): un turno no dura más de un día. */
-export const MAXIMO_DE_HORAS_DE_UN_TURNO = 24;
+/** Las reglas puras de un turno. Sin reloj, sin azar y sin I/O: el «ahora» entra como dato. */
 
 export type TramoDelTurno = Readonly<{ inicio: Date; fin: Date }>;
 
@@ -16,39 +12,22 @@ export type PedidoDeTramo = Readonly<{
   fecha: unknown;
   /** `HH:MM`. */
   horaDesde: unknown;
-  /** `AAAA-MM-DD` del final; sin dato, el mismo día. */
-  fechaFin?: unknown;
-  horaHasta: unknown;
 }>;
 
-const instante = (fecha: FechaCivil, minutos: number): Date =>
-  new Date(inicioDelDiaEnArgentina(fecha).getTime() + minutos * 60_000);
-
-/** El tramo `[inicio, fin)` en instantes. No se carga uno que ya terminó. */
+/** El tramo `[inicio, fin)` en instantes: el fin es el inicio más la duración del servicio (DEC-RES-216). No se carga uno que ya terminó. */
 export function tramoDelTurno(
   pedido: PedidoDeTramo,
+  duracionMinutos: number,
   ahora: Date,
-): Resultado<
-  TramoDelTurno,
-  "FECHA_INVALIDA" | "HORA_INVALIDA" | "RANGO_DE_NOCHES_INVALIDO" | "FECHA_EN_EL_PASADO"
-> {
-  const desde = fechaDelModulo(pedido.fecha);
-  if (!desde.ok) return desde;
-  const hasta =
-    pedido.fechaFin === undefined || pedido.fechaFin === ""
-      ? desde
-      : fechaDelModulo(pedido.fechaFin);
-  if (!hasta.ok) return hasta;
-  const horaDesde = horaDelModulo(pedido.horaDesde);
-  if (!horaDesde.ok) return horaDesde;
-  const horaHasta = horaDelModulo(pedido.horaHasta);
-  if (!horaHasta.ok) return horaHasta;
-  const inicio = instante(desde.valor, minutosDelDia(horaDesde.valor));
-  const fin = instante(hasta.valor, minutosDelDia(horaHasta.valor));
-  const duracion = fin.getTime() - inicio.getTime();
-  if (duracion <= 0 || duracion > MAXIMO_DE_HORAS_DE_UN_TURNO * 3_600_000) {
-    return err("RANGO_DE_NOCHES_INVALIDO");
-  }
+): Resultado<TramoDelTurno, "FECHA_INVALIDA" | "HORA_INVALIDA" | "FECHA_EN_EL_PASADO"> {
+  const dia = fechaDelModulo(pedido.fecha);
+  if (!dia.ok) return dia;
+  const hora = horaDelModulo(pedido.horaDesde);
+  if (!hora.ok) return hora;
+  const inicio = new Date(
+    inicioDelDiaEnArgentina(dia.valor).getTime() + minutosDelDia(hora.valor) * 60_000,
+  );
+  const fin = new Date(inicio.getTime() + duracionMinutos * 60_000);
   if (fin.getTime() <= ahora.getTime()) return err("FECHA_EN_EL_PASADO");
   return ok({ inicio, fin });
 }

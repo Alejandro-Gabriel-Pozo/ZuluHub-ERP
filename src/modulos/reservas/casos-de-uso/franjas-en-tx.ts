@@ -45,6 +45,7 @@ export async function liberarFranjasEnTx(
   empresaId: EmpresaId,
   dueno: DuenoDeFranja,
   ahora: Date,
+  motivo: "TURNO_CANCELADO" | "TURNO_AUSENTE" = "TURNO_CANCELADO",
 ): Promise<number> {
-  return tx.turnos.liberarDelTurno(empresaId, dueno.turnoId, ahora);
+  return tx.turnos.liberarDelTurno(empresaId, dueno.turnoId, ahora, motivo);
 }

@@ -1,0 +1,10 @@
+{
+  "id": "DEC-RES-213",
+  "fecha": "2027-01-01",
+  "quien": "padre",
+  "tipo": "COMERCIAL",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "«Cualquiera»: el libre que hace más que no recibe; después orden e id. Cancelar no devuelve el lugar; elegir a mano lo manda al final; sin «ver todas las agendas», solo la agenda propia.",
+  "que_cambia": "SUPUESTO en el detalle. Dueño: «Me parece que cal es mejor propone vos».",
+  "donde": "src/modulos/reservas/dominio/servicios-de-turno.ts"
+}
