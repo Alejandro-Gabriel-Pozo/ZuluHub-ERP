@@ -112,6 +112,17 @@ describe("el rechazo de contenido de una promoción", () => {
 });
 
 describe("un servicio en una promoción", () => {
+  it("una sección de solo servicios lo dice así", () => {
+    expect(
+      errorDeContenidoDePromocion(
+        { codigo: "COMPONENTE_INVALIDO", posicion: 1, causa: "SOLO_SERVICIOS" },
+        [{ tipo: "ELECCION_EN_SECCION" }] as unknown as Parameters<
+          typeof errorDeContenidoDePromocion
+        >[1],
+      ),
+    ).toEqual({ codigo: "CATALOGO_PROMOCION_SOLO_SERVICIOS", parametros: { lugar: "1" } });
+  });
+
   it("dice el motivo y el lugar, no «no está completo»", () => {
     expect(
       errorDeContenidoDePromocion(
