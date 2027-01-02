@@ -74,6 +74,8 @@ a.fila:focus-visible {
   display: flex;
   flex-direction: column;
   gap: var(--espacio-1);
+  /* Con letra muy grande, una palabra sola (el nombre de un módulo o de una acción) puede no entrar: se parte en vez de correr la página. */
+  overflow-wrap: anywhere;
 }
 
 /* Los módulos van uno debajo del otro; los permisos de cada uno, en tantas columnas como entren (tres en la computadora). El título del módulo ocupa el renglón entero. */

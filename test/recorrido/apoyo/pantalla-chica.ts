@@ -4,7 +4,7 @@ import type { Page } from "playwright";
 /**
  * Las reglas de pantalla chica de un recorrido (dueño, 05/12/2026: pisos táctiles 48 px en operación y 44 px en administración, celular = 430 px de ancho o menos,
  * y las reglas entran una semana «solo midiendo» antes de fallar el CI; DEC-PAN-001 a DEC-PAN-003). Se miran en el navegador real, sobre el estado final de la pantalla:
- *  - R-SCROLL: la página no se desplaza hacia el costado (`scrollWidth` no pasa de `innerWidth`).
+ *  - R-SCROLL: la página no se desplaza hacia el costado (`scrollWidth` no pasa de `clientWidth`).
  *  - R-TACTIL: todo botón, enlace que no va dentro de un texto, selector, campo y `role=button|tab|menuitem` mide al menos `--objetivo-minimo` (el de su superficie) en ancho y en alto; una casilla o
  *    un botón de opción se mide por su rótulo.
  *  - R-SUPERPOSICION: dos hermanos visibles de una fila o lista (en flujo, no en línea) no se pisan más de 2 px en ancho y en alto.
@@ -60,8 +60,8 @@ const SCRIPT_DE_LA_AUDITORIA = `(() => {
     return e.visibility === "visible" && e.display !== "none";
   };
 
-  if (document.documentElement.scrollWidth > window.innerWidth) {
-    anotar("R-SCROLL", "documento", "el contenido mide " + document.documentElement.scrollWidth + " px y la ventana " + window.innerWidth + " px");
+  if (document.documentElement.scrollWidth > document.documentElement.clientWidth) {
+    anotar("R-SCROLL", "documento", "el contenido mide " + document.documentElement.scrollWidth + " px y la pantalla " + document.documentElement.clientWidth + " px");
   }
 
   const raiz = parseFloat(getComputedStyle(document.documentElement).fontSize);

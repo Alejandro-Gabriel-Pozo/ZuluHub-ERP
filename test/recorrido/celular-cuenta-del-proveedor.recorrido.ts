@@ -1,3 +1,4 @@
+import { desbordeHorizontal } from "./apoyo/ancho";
 import { randomUUID } from "node:crypto";
 import { chromium, type Browser, type BrowserContext, type Page } from "playwright";
 import { afterAll, beforeAll, describe, expect, inject, it } from "vitest";
@@ -105,9 +106,7 @@ describe.skipIf(base === null)("celular: estado de cuenta del proveedor", () => 
       .locator(":scope > div");
     expect(await lineas.count()).toBeGreaterThan(0);
     // Sin desborde horizontal de la página.
-    expect(
-      await pagina.evaluate<boolean>("document.documentElement.scrollWidth <= window.innerWidth"),
-    ).toBe(true);
+    expect(await desbordeHorizontal(pagina)).toBeLessThanOrEqual(0);
     for (let n = 0; n < (await lineas.count()); n++) {
       const marco = await lineas.nth(n).boundingBox();
       expect(marco).not.toBeNull();

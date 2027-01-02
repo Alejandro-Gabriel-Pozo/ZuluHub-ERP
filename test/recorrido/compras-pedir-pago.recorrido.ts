@@ -195,7 +195,7 @@ describe.skipIf(base === null)("recorrido de «Pedir el pago»", () => {
       const sobra = await pagina.evaluate<number>(`(() => {
         document.documentElement.style.fontSize = "${letra}";
         document.body.style.fontFamily = "${fuente}";
-        return document.documentElement.scrollWidth - window.innerWidth;
+        return document.documentElement.scrollWidth - document.documentElement.clientWidth;
       })()`);
       expect(sobra, `${letra} ${fuente}`).toBeLessThanOrEqual(0);
     }
@@ -521,7 +521,7 @@ describe.skipIf(base === null)("recorrido de «Pedir el pago»", () => {
       await pagina.setViewportSize({ width: ancho, height: 800 });
       const sobra = await pagina.evaluate<number>(`(() => {
         document.documentElement.style.fontSize = "${letra}";
-        return document.documentElement.scrollWidth - window.innerWidth;
+        return document.documentElement.scrollWidth - document.documentElement.clientWidth;
       })()`);
       expect(sobra, `${String(ancho)} ${letra}`).toBeLessThanOrEqual(0);
     }
