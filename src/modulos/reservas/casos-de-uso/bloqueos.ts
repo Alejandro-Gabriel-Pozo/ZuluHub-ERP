@@ -146,7 +146,7 @@ export function armarCrearBloqueo(dependencias: DependenciasDeReservas) {
           if (repetido !== null) return repetido;
           const baja = habitacion.valor.inactivoDesde;
           if (baja !== null && baja <= pedido.desde) return err("HABITACION_DADA_DE_BAJA");
-          // SUPUESTO (DEC-RES-224): un bloqueo no pisa una retención viva; primero se libera o se elige otra habitación.
+          // SUPUESTO (DEC-RES-229): un bloqueo no pisa una retención viva; primero se libera o se elige otra habitación.
           if (
             sacaNoches &&
             (await tx.consultas.hayRetencionViva(

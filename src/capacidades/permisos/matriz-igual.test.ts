@@ -282,7 +282,7 @@ const MATRIZ_CONGELADA: readonly (readonly [string, readonly RolDeEmpresa[]])[] 
   ["bloqueos.ver", ["GERENTE", "ADMINISTRADOR", "OPERADOR"]],
   ["bloqueos.crear", ["GERENTE", "ADMINISTRADOR", "OPERADOR"]],
   ["bloqueos.levantar", ["GERENTE", "ADMINISTRADOR"]],
-  ["consultas.ver", ["GERENTE", "ADMINISTRADOR", "OPERADOR"]], // DEC-RES-223
+  ["consultas.ver", ["GERENTE", "ADMINISTRADOR", "OPERADOR"]], // DEC-RES-228
   ["consultas.atender", ["GERENTE", "ADMINISTRADOR", "OPERADOR"]],
   ["estadias.ver", ["GERENTE", "ADMINISTRADOR", "OPERADOR"]],
   ["estadias.crear", ["GERENTE", "ADMINISTRADOR", "OPERADOR"]],

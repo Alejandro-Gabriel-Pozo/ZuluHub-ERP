@@ -789,7 +789,7 @@
       }
     ],
     "fuente": {
-      "decision": "DEC-RES-223"
+      "decision": "DEC-RES-228"
     }
   },
   "roles.accion.consultas.atender": {
@@ -802,7 +802,7 @@
       }
     ],
     "fuente": {
-      "decision": "DEC-RES-223"
+      "decision": "DEC-RES-228"
     }
   },
   "roles.accion.agenda.ver_todas": {
@@ -4448,7 +4448,7 @@
       }
     ],
     "fuente": {
-      "decision": "DEC-RES-223"
+      "decision": "DEC-RES-228"
     }
   },
   "roles.modulo.abonos": {

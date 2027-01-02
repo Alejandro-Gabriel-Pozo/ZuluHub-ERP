@@ -16,7 +16,7 @@ import { FICHA_NUEVA, type EleccionDeFicha } from "./ficha-del-huesped";
 type R<S> = Resultado<S, ErrorDeReservas | ErrorDePersistencia>;
 
 /**
- * Las fichas de cliente que se parecen a quien consultó (DEC-RES-225): la MISMA regla para avisarlas y para aceptar la
+ * Las fichas de cliente que se parecen a quien consultó (DEC-RES-230): la MISMA regla para avisarlas y para aceptar la
  * elegida. Sin permiso para ver clientes no hay cómo avisar, así que se rechaza.
  */
 export async function fichasParecidasDeConsultaEnTx(

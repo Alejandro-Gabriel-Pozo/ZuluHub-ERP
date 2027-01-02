@@ -21,7 +21,7 @@ export type EntradaDeRetenerHabitacion = Readonly<{
   id: string;
   consultaId: string;
   habitacionId: string;
-  /** Entre 1 y 168; sin dato, 24 (DEC-RES-224). */
+  /** Entre 1 y 168; sin dato, 24 (DEC-RES-229). */
   horas?: number | undefined;
 }>;
 export type SalidaDeRetenerHabitacion = Readonly<{ retencion: Retencion; yaExistia: boolean }>;
@@ -53,7 +53,7 @@ export function armarRetenerHabitacion(dependencias: DependenciasDeReservas) {
         async (tx): Promise<R<SalidaDeRetenerHabitacion>> => {
           const previo = await prepararCaso(tx, contexto, dependencias.reglas, "consultas.atender");
           if (!previo.ok) return previo;
-          // Saca una habitación de la venta: pide además poder cargar reservas (DEC-RES-223).
+          // Saca una habitación de la venta: pide además poder cargar reservas (DEC-RES-228).
           const reserva = await prepararCaso(tx, contexto, dependencias.reglas, "estadias.crear");
           if (!reserva.ok) return reserva;
           const consulta = await tx.consultas.bloquear(empresaId, consultaId);

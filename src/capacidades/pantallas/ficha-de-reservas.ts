@@ -356,7 +356,7 @@ export const FICHA_DE_BLOQUEOS = {
     },
     "reservas.error.habitacion_retenida": {
       usos: [`${USO_DEL_SERVIDOR} (habitación retenida por una consulta)`],
-      fuente: { decidio: "padre", donde: "DEC-RES-224" },
+      fuente: { decidio: "padre", donde: "DEC-RES-229" },
     },
     ...TEXTOS_DE_LA_FICHA_DE_BLOQUEO_CON_RESERVAS,
     ...TEXTOS_DE_LA_FICHA_DE_BLOQUEO_POR_HORAS,

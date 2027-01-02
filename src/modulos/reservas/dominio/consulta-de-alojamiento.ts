@@ -15,7 +15,7 @@ import { nochesDeLaEstadia, personasDeLaEstadia } from "./estadias";
 export const ESTADOS_DE_CONSULTA = ["NUEVA", "EN_SEGUIMIENTO", "RESERVADA", "DESCARTADA"] as const;
 export type EstadoDeConsulta = (typeof ESTADOS_DE_CONSULTA)[number];
 
-/** La misma tabla que el disparador `consulta_validar` (0490). SUPUESTO (DEC-RES-224): una descartada se puede retomar. */
+/** La misma tabla que el disparador `consulta_validar` (0490). SUPUESTO (DEC-RES-229): una descartada se puede retomar. */
 const TRANSICIONES: Readonly<Record<EstadoDeConsulta, readonly EstadoDeConsulta[]>> = {
   NUEVA: ["EN_SEGUIMIENTO", "RESERVADA", "DESCARTADA"],
   EN_SEGUIMIENTO: ["RESERVADA", "DESCARTADA"],
@@ -112,7 +112,7 @@ export function datosDeConsulta(
   });
 }
 
-/** SUPUESTO (DEC-RES-224): si quien retiene no elige otro, la habitación queda retenida un día. */
+/** SUPUESTO (DEC-RES-229): si quien retiene no elige otro, la habitación queda retenida un día. */
 export const HORAS_DE_RETENCION_SUPUESTAS = 24;
 
 /** El mismo tope que impone la base (0491): una semana. */
