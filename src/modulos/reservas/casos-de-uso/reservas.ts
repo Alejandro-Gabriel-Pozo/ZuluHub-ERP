@@ -25,9 +25,9 @@ import {
 import {
   esElMismoPedidoDeEstadia,
   leerLosDatosDeLaEstadia,
-  resumenParaLaConstancia,
   type EntradaDeCrearEstadia,
 } from "./estadias";
+import { resumenConCapacidad } from "./constancia-de-estadia";
 import { habitacionBloqueada } from "./habitaciones";
 import { traducirErrores } from "./traducir";
 
@@ -252,7 +252,10 @@ export function armarCrearReserva(dependencias: DependenciasDeReservas) {
               accion: "ESTADIA_CREADA",
               entidad: "estadia",
               entidadId: creada.id,
-              despues: { ...resumenParaLaConstancia(creada), reservaId: reserva.id },
+              despues: {
+                ...(await resumenConCapacidad(tx, contexto, creada)),
+                reservaId: reserva.id,
+              },
             });
             if (p.precio !== null) {
               const pactado = await pactarEnTx(

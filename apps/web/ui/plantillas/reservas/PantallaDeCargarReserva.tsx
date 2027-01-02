@@ -1,3 +1,4 @@
+import type { ConsultarElConsejo } from "./modelo-del-consejo";
 import type { ReactNode } from "react";
 import { Aviso } from "../../componentes/Aviso";
 import { EnlaceDeAccion } from "../../componentes/EnlaceDeAccion";
@@ -17,12 +18,14 @@ export function PantallaDeCargarReserva({
   formulario,
   accion,
   avisarSiYaSeAlojo,
+  consultarElConsejo,
   error,
   avisos = [],
 }: Readonly<{
   formulario: FormularioDeReservaArmado | null;
   accion: AccionDeFormulario;
   avisarSiYaSeAlojo: (pedido: PedidoDelAviso) => Promise<boolean>;
+  consultarElConsejo?: ConsultarElConsejo | undefined;
   error?: ReactNode;
   /** Qué falta para poder cargar (ya resuelto), con su salida. */
   avisos?: readonly AvisoDeCargarReserva[];
@@ -51,6 +54,7 @@ export function PantallaDeCargarReserva({
           formulario={formulario}
           accion={accion}
           avisarSiYaSeAlojo={avisarSiYaSeAlojo}
+          consultarElConsejo={consultarElConsejo}
         />
       )}
     </div>

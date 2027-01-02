@@ -19,6 +19,7 @@ import {
   resolverArmadoYCama,
   type PedidoDeArmado,
 } from "./armado-de-la-estadia";
+import { resumenConCapacidad } from "./constancia-de-estadia";
 import { dejarConstancia, ES_UUID, exigirLaSucursal, prepararCaso } from "./comun";
 import type { DependenciasDeReservas, TxDeReservas } from "./contrato";
 import { datosDe, mismosDatos } from "./datos-de-la-estadia";
@@ -98,22 +99,6 @@ export function leerLosDatosDeLaEstadia(
     importePactado: importe.valor,
     nota,
   });
-}
-
-/** Lo que cambia entre dos estados de la estadía, sin datos de contacto (la constancia guarda identificadores, fechas, estados e importes). */
-export function resumenParaLaConstancia(e: Estadia) {
-  return {
-    sucursalId: e.sucursalId,
-    habitacionId: e.habitacionId,
-    entrada: e.entrada,
-    salida: e.salida,
-    estado: e.estado,
-    adultos: e.adultos,
-    menores: e.menores,
-    importePactado: e.importePactado,
-    armadoId: e.armadoId,
-    camaId: e.camaId,
-  };
 }
 
 /** La estadía tomada `FOR UPDATE` y con su sucursal en el alcance de quien actúa. */
@@ -267,7 +252,7 @@ export function armarCrearEstadia(dependencias: DependenciasDeReservas) {
             accion: "ESTADIA_CREADA",
             entidad: "estadia",
             entidadId: creada.id,
-            despues: resumenParaLaConstancia(creada),
+            despues: await resumenConCapacidad(tx, contexto, creada),
           });
           if (precio.valor !== null) {
             const pactado = await pactarEnTx(
@@ -368,8 +353,8 @@ export function armarEditarEstadia(dependencias: DependenciasDeReservas) {
             accion: "ESTADIA_EDITADA",
             entidad: "estadia",
             entidadId: e.id,
-            antes: resumenParaLaConstancia(e),
-            despues: resumenParaLaConstancia(cambiada),
+            antes: await resumenConCapacidad(tx, contexto, e),
+            despues: await resumenConCapacidad(tx, contexto, cambiada),
           });
           const vigente = await conLaFichaDelDocumento(
             tx,

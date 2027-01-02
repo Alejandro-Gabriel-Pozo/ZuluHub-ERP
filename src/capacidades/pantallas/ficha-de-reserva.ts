@@ -7,6 +7,7 @@ import {
 import { BOTON_DE_DESHACER, TEXTOS_DE_LA_FICHA_DE_DESHACER } from "./partes-de-deshacer";
 import { ARCHIVOS_DEL_FOLIO, TEXTOS_DE_LA_FICHA_DEL_FOLIO } from "./partes-de-folio";
 import { TEXTOS_DE_LA_FICHA_DEL_SALDO_AL_SALIR } from "./partes-de-saldo-al-salir";
+import { TEXTOS_DEL_CONSEJO_EN_RESERVA } from "./partes-de-consejo-de-grupo";
 import type { FichaDePantalla } from "./tipos-de-ficha-de-reservas";
 
 /**
@@ -26,12 +27,6 @@ import type { FichaDePantalla } from "./tipos-de-ficha-de-reservas";
  * Previene: un botón o un texto que nadie aprobó, y una ruta que se mueve sin que la ficha lo note.
  */
 
-const DE_LOS_MENSAJES_CON_SALIDA = {
-  decidio:
-    "por delegación del dueño (fila 173 de decisiones-del-dueno-2026-11.md), 31/12/2026: ningún mensaje deja sin salida (DEC-RES-171)",
-  donde:
-    "Pedernal-docs 11-especificaciones/decisiones-del-dueno-2026-11.md (fila 173) y arquitectura/decisiones/registro/DEC-RES-171.json del repositorio de código",
-} as const;
 const MAQUETA_V1 = {
   decidio:
     "el dueño, 13/12/2026: la maqueta «Reserva» v1 de Reservas y sus textos, sin dinero, sin editar ni reprogramar y con la cancelación por habitación (DEC-RES-046)",
@@ -340,10 +335,7 @@ export const FICHA_DE_RESERVA = {
     "reservas.reserva.tambien_a_mano": deLaHoja9("nota de la ventana"),
     "reservas.reserva.total_sin_precio": deLaHoja9("campo del total a mano"),
     "reservas.reserva.cero_es_cortesia": deLaHoja9("total en $ 0"),
-    "reservas.reserva.sin_tarifa": {
-      usos: ["sin tarifa que sirva, a quien puede crearla"],
-      fuente: DE_LOS_MENSAJES_CON_SALIDA,
-    },
+    ...TEXTOS_DEL_CONSEJO_EN_RESERVA,
     "reservas.reserva.falta_tarifa": deLaHoja9("motivo, sin tarifa que sirva"),
     "reservas.tarifas.titulo": { usos: [USO_DE_PONER, "rótulo del selector"], fuente: PRECIO },
     "roles.accion.estadias.ajustar_precio": deLaHoja9("nombre del permiso en la nota"),

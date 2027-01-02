@@ -40,6 +40,8 @@ export const DECLARACIONES_DE_CONSULTAS_DE_RESERVAS = {
   profesionalesLibres: { accion: "turnos.crear" },
   armadosDeLasHabitaciones: { accion: "habitaciones.ver" },
   disponibilidad: { accion: "habitaciones.ver" },
+  /** El aviso por capacidad y la recomendación de tipo: lo mismo que ya ve quien mira la disponibilidad. */
+  tiposParaElGrupo: { accion: "habitaciones.ver" },
   /** El aviso de «Cargar reserva» (DEC-RES-045): el permiso de la pantalla, el mismo que «Guardar» (DEC-RES-039). */
   huespedYaSeAlojo: { accion: "estadias.crear" },
 } as const satisfies Record<string, DeclaracionDeCaso>;

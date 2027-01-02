@@ -7,7 +7,11 @@ import {
   avisosDeCargarReserva,
 } from "../../../../../../ui/plantillas/reservas/modelo-de-cargar-reserva";
 import { PantallaDeCargarReserva } from "../../../../../../ui/plantillas/reservas/PantallaDeCargarReserva";
-import { crearReservaAccion, huespedYaSeAlojoAccion } from "../../../acciones-de-reservas";
+import {
+  consejoDelGrupoAccion,
+  crearReservaAccion,
+  huespedYaSeAlojoAccion,
+} from "../../../acciones-de-reservas";
 
 // `/reservas/cargar-reserva` (maqueta v1 del dueño, DEC-RES-043): carga UNA reserva con varias habitaciones de la sucursal con la que se trabaja, todo o nada. La empresa, la persona y la sucursal las pone
 // el servidor; sin sucursal no se carga nada. El permiso de las lecturas (`habitaciones.ver`, `tipos_de_habitacion.ver`, `armados.ver`) y el módulo los deciden ellas; «Guardar» sale solo con `estadias.crear`.
@@ -31,6 +35,7 @@ export default async function PaginaDeCargarReserva() {
         avisos={avisos}
         accion={crearReservaAccion.bind(null, reservaId, estadiaIds)}
         avisarSiYaSeAlojo={huespedYaSeAlojoAccion}
+        consultarElConsejo={consejoDelGrupoAccion}
         error={respuesta.ok ? null : <ErrorDelDetalle error={respuesta.error} />}
       />
     );

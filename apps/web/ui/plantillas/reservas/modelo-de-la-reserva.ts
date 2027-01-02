@@ -1,3 +1,4 @@
+import { textosDelConsejo } from "./modelo-de-cargar-reserva";
 import { cargarElRecargo } from "./cargar-el-recargo";
 import { conElHorario, type HorarioDeLaEstadia } from "./horario-de-la-tarjeta";
 import type { ClaveDeTexto } from "../../../../../src/capacidades/vocabulario/catalogo";
@@ -16,6 +17,7 @@ import {
   type DatosDeCargarReserva,
 } from "./modelo-de-cargar-reserva";
 import {
+  avisoDePrecioAlEditar,
   loQueSePuedeConElPrecio,
   precioDe,
   type OfertasDelPrecio,
@@ -204,6 +206,10 @@ function modificarDe(
   return {
     editar: edita
       ? {
+          habitacionId: e.habitacionId,
+          entrada: e.entrada,
+          salida: e.salida,
+          avisoDePrecio: avisoDePrecioAlEditar(e.precio, ofertas.ajustarPrecio, d),
           titular: e.titular,
           telefono: e.telefono ?? "",
           email: e.email ?? "",
@@ -316,6 +322,7 @@ function tarjetaDe(
 
 function textosDeModificar(d: DiccionarioResuelto): TextosDeModificar {
   return {
+    consejo: textosDelConsejo(d),
     editar: texto(d, "catalogo.accion.editar"),
     reprogramar: texto(d, "reservas.reserva.reprogramar"),
     cambiarProducto: texto(d, "reservas.reserva.cambiar_producto"),

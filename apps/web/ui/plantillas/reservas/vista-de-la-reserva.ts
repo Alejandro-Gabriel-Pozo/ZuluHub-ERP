@@ -3,6 +3,7 @@
  * y lo consumen `PantallaDeLaReserva.tsx` y `AccionesDeLaHabitacion.cliente.tsx`. Este archivo no importa el vocabulario: el navegador lo carga entero. Las pruebas están en
  * `test/web/modelo-de-la-reserva.test.ts`.
  */
+import type { TextosDelConsejo } from "./modelo-del-consejo";
 import type { ErrorPublico } from "../../../../../src/capacidades/experiencia/respuesta";
 import type { LineaArmada } from "./modelo-del-folio";
 
@@ -74,6 +75,12 @@ type ProductoDeLaHabitacion = Readonly<{
  */
 export type ModificarLaHabitacion = Readonly<{
   editar: Readonly<{
+    /** Para el aviso por capacidad. */
+    habitacionId: string;
+    entrada: string;
+    salida: string;
+    /** El aviso de que el precio pactado no cambia, con su salida; `null` si no hay precio pactado. */
+    avisoDePrecio: string | null;
     titular: string;
     telefono: string;
     email: string;
@@ -242,6 +249,7 @@ export type TarjetaDeLaReserva = Readonly<{
 
 /** Los textos de las ventanas de modificar una habitación, ya resueltos una vez. `noche`, `noches` y `vincularConfirmar` traen sus marcadores (`{n}`, `{nombre}`). */
 export type TextosDeModificar = Readonly<{
+  consejo: TextosDelConsejo;
   editar: string;
   reprogramar: string;
   cambiarProducto: string;

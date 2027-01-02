@@ -1,3 +1,4 @@
+import type { ConsultarElConsejo } from "./modelo-del-consejo";
 import { Aviso } from "../../componentes/Aviso";
 import type { AccionDeFormulario } from "../../patrones/FormularioDeAccion.cliente";
 import { EnlaceDeAccion } from "../../componentes/EnlaceDeAccion";
@@ -29,6 +30,7 @@ export function PantallaDeLaReserva({
   motivoDeConsumos,
   motivoDeCompletar,
   modificar = {},
+  consultarElConsejo,
   precios = {},
   poner = {},
   repartos = {},
@@ -44,6 +46,7 @@ export function PantallaDeLaReserva({
   motivoDeCompletar?: string | null | undefined;
   /** Por estadía, las acciones de modificar ya ligadas con la estadía y la versión que se ve (DEC-RES-049). */
   modificar?: Readonly<Record<string, AccionesDeModificar>>;
+  consultarElConsejo?: ConsultarElConsejo | undefined;
   /** Por estadía y noche, las acciones del precio ya ligadas. */
   precios?: Readonly<Record<string, Readonly<Record<string, AccionesDeLaNoche>>>>;
   /** Por estadía, «Poner precio» ya ligada. */
@@ -170,6 +173,7 @@ export function PantallaDeLaReserva({
                     titulo={t.titulo}
                     modificar={t.modificar}
                     acciones={modificar[t.id] ?? {}}
+                    consultarElConsejo={consultarElConsejo}
                     textos={reserva.modificar}
                   />
                 </div>

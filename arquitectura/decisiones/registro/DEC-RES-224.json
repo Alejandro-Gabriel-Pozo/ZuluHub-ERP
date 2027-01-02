@@ -1,0 +1,10 @@
+{
+  "id": "DEC-RES-224",
+  "fecha": "2027-01-02",
+  "quien": "padre",
+  "tipo": "CLIENTE",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Textos nuevos del aviso por capacidad, la recomendación de tipo, el aviso al editar personas y «no hay precio de tarifa para esa cantidad de adultos».",
+  "que_cambia": "Son textos SUPUESTOS hasta que el dueño los apruebe; cambiarlos es el catálogo, sin migración.",
+  "donde": "src/capacidades/vocabulario/textos-de-cargar-reserva.ts."
+}

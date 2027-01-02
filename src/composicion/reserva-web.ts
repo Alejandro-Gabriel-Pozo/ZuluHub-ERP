@@ -115,6 +115,7 @@ export type HabitacionDeLaReserva = Readonly<{
       hayConcepto: boolean;
       /** Finalizada que nunca tuvo precio: no se ofrece cargarlo. */
       sinProductoPropio?: boolean | undefined;
+      sinPrecioParaAdultos?: number | undefined;
     }> | null;
   }> | null;
 }>;
