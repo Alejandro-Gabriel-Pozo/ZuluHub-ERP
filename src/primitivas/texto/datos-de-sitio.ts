@@ -28,7 +28,8 @@ export function tituloDeLasSucursalesDesdeTexto(
 /**
  * Lo que el TEXTO del sitio (solo él: los títulos no) suma a la lista del catálogo (SUPUESTO, DEC-DOM-004): el mail, la comilla que ponen solos los teléfonos, las
  * viñetas, los puntos suspensivos de una tecla y los emojis. Comillas rectas, `’ “ ”` y las rayas `- – —` ya están en la del catálogo. Sigue siendo lista de permitidos: `<`, `>`, los de control y los
- * invisibles no entran. El texto nunca se interpreta como marcado. La base la copia en `texto_de_parrafos_valido` (0481) y una prueba las compara.
+ * invisibles no entran; la tabulación que llega al pegar se vuelve un espacio.
+ * Un renglón puede empezar con `+` (un teléfono): este texto no sale en ninguna planilla. Quien lo sume a una exportación tiene que neutralizar ahí el primer signo. El texto nunca se interpreta como marcado. La base la copia en `texto_de_parrafos_valido` (0481) y una prueba las compara.
  */
 const SIGNOS_DEL_TEXTO_LIBRE = /[@‘•◦▪·…]/gu;
 /** Un emoji entero: bandera, tecla (1️⃣), o pictograma con tono y sus uniones. El unidor y el selector solo pasan como parte de uno: un resto suelto no entra. */
@@ -37,21 +38,24 @@ const EMOJIS = new RegExp(
   String.raw`\p{Regional_Indicator}{2}|[0-9#*]\uFE0F\u20E3|${PIEZA}(?:\u200D${PIEZA})*`,
   "gu",
 );
-const ESPACIOS = /\p{Zs}+/gu;
+/** Los espacios de cualquier tipo y la tabulación: se juntan en uno solo. */
+const ESPACIOS = /[\p{Zs}\t]+/gu;
+
+const SOLO_ESPACIOS = /\p{Zs}+/gu;
 
 /** Lo que queda de un renglón al sacarle lo que el texto libre suma: eso tiene que pasar la lista del catálogo. */
 const sinLoSumado = (renglon: string): string =>
   renglon.replace(EMOJIS, "").replace(SIGNOS_DEL_TEXTO_LIBRE, "");
 
-/** `+`, o `-` pegado a lo que sigue, se leen como fórmula en una hoja de cálculo; «- » es un renglón de lista. */
-const empiezaComoFormula = (renglon: string): boolean =>
-  renglon.charAt(0) === "+" || (renglon.charAt(0) === "-" && !renglon.startsWith("- "));
+/** Un guion pegado a lo que sigue no es un renglón de lista: «- » sí. */
+const guionSinEspacio = (renglon: string): boolean =>
+  renglon.charAt(0) === "-" && !renglon.startsWith("- ");
 
 function renglonDelTexto(cruda: string): Resultado<string, MotivoDeTextoInvalido> {
   const renglon = cruda.trim().normalize("NFC").replace(ESPACIOS, " ");
   const resto = sinLoSumado(renglon);
   if (resto !== "" && !soloCaracteresPermitidosDeCatalogo(resto)) return err("CARACTER_PROHIBIDO");
-  return empiezaComoFormula(renglon) ? err("CARACTER_PROHIBIDO") : ok(renglon);
+  return guionSinEspacio(renglon) ? err("CARACTER_PROHIBIDO") : ok(renglon);
 }
 
 /**
@@ -95,7 +99,9 @@ export function signoRechazadoEnElSitio(
   campo: "TEXTO" | "TITULO",
 ): SignoRechazado | null {
   for (const cruda of texto.normalize("NFC").split(/\r\n?|\n/)) {
-    const renglon = cruda.trim().replace(ESPACIOS, " ");
+    const recortado = cruda.trim();
+    const renglon =
+      campo === "TEXTO" ? recortado.replace(ESPACIOS, " ") : recortado.replace(SOLO_ESPACIOS, " ");
     for (const signo of campo === "TEXTO" ? sinLoSumado(renglon) : renglon) {
       if (!soloCaracteresPermitidosDeCatalogo(signo))
         return { signo: SE_VE.test(signo) ? signo : null, alEmpezar: false };

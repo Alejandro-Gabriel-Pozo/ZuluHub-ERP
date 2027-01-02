@@ -54,7 +54,14 @@ describe("el texto libre del sitio", () => {
     expect(textoDelSitioDesdeTexto(texto)).toEqual({ ok: true, valor: texto });
   });
 
-  it.each(["<b>hola</b>", "a > b", "uni\u200Ddor suelto", "bi\u202Edi", "+54", "-5"])(
+  it("la tabulación pegada queda en un espacio y un teléfono puede abrir el renglón", () => {
+    expect(textoDelSitioDesdeTexto("tab\t\t ulado\n+54 299 123456\n-\tWifi")).toEqual({
+      ok: true,
+      valor: "tab ulado\n+54 299 123456\n- Wifi",
+    });
+  });
+
+  it.each(["<b>hola</b>", "a > b", "uni\u200Ddor suelto", "bi\u202Edi", "a\u000Bb", "-5"])(
     "no entra: %j",
     (texto) => {
       expect(textoDelSitioDesdeTexto(texto).ok).toBe(false);
@@ -90,6 +97,8 @@ describe("qué signo se rechaza", () => {
     ["TEXTO", "raro\u200Bcero", { signo: null, alEmpezar: false }],
     ["TEXTO", "fin 👨\u200D", { signo: null, alEmpezar: false }],
     ["TITULO", "raro\u200Bcero", { signo: null, alEmpezar: false }],
+    ["TITULO", "tab\tulado", { signo: null, alEmpezar: false }],
+    ["TEXTO", "tab\tulado\n+54", null],
   ] as const)("%s: %s", (campo, texto, esperado) => {
     expect(signoRechazadoEnElSitio(texto, campo)).toEqual(esperado);
   });

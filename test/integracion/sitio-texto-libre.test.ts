@@ -37,9 +37,10 @@ describe.skipIf(base === null)("el texto del sitio en la aplicación y en la bas
     const textos = [
       "hola@posada.com “acá” ‘allá’ — – -",
       "- Uno\n• Dos\n\n◦ Tres",
+      "+54 299 123456",
       "👨‍👩‍👧 👋🏽 ❤️ 🇦🇷 🌲 ☎️ ✔️ 1️⃣ …",
     ];
-    expect(textos.map((t) => textoDelSitioDesdeTexto(t).ok)).toEqual([true, true, true]);
+    expect(textos.map((t) => textoDelSitioDesdeTexto(t).ok)).toEqual(textos.map(() => true));
     expect(await rechazados(textos)).toEqual([]);
   });
 
@@ -49,8 +50,6 @@ describe.skipIf(base === null)("el texto del sitio en la aplicación y en la bas
       "a > b",
       "uni\u200Dor",
       "bi\u202Edi",
-      "tab\tulado",
-      "+54",
       "-5",
       "a = b",
       "a\u200B",

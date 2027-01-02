@@ -266,8 +266,10 @@ describe.skipIf(base === null)("recorrido del sitio de la empresa", () => {
     await pagina.getByText("Hay un carácter invisible en «Texto»").waitFor();
     await capturar(pagina, "18-caracter-invisible");
     // El mail, las comillas, las viñetas y los emojis van y vuelven: se guardan y se leen igual afuera.
-    const libre = "Escribinos: hola@posada.com\n“Volver” — siempre\n- Desayuno\n• Pileta… 🌲👨‍👩‍👧 1️⃣";
-    await campoDeTexto.fill(libre);
+    const libre =
+      "Escribinos: hola@posada.com\n“Volver” — siempre\n- Desayuno\n• Pileta… 🌲👨‍👩‍👧 1️⃣\n+54 299 123456";
+    // La tabulación que llega al pegar no molesta: se guarda como un espacio.
+    await campoDeTexto.fill(libre.replace("hola@", "\thola@").replace(": \t", ":\t"));
     await esperarLaAccion(pagina, () => pagina.getByRole("button", { name: "Guardar" }).click());
     await expect
       .poll(

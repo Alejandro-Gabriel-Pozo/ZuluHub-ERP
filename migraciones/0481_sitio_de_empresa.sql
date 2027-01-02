@@ -14,7 +14,7 @@ END
 $$;
 
 -- Texto de varios párrafos, por lista de permitidos (copia de `textoDelSitioDesdeTexto`). Suma a la lista de catálogo, solo para este texto, `@ ‘ • ◦ ▪ · …`, los emojis
--- enteros (SUPUESTO, DEC-DOM-004) y el renglón que empieza con «- ». Se admiten líneas en blanco sueltas, nunca al principio ni al final.
+-- enteros (SUPUESTO, DEC-DOM-004) y los renglones que empiezan con «- » o «+». Se admiten líneas en blanco sueltas, nunca al principio ni al final.
 CREATE FUNCTION texto_de_parrafos_valido(t text, p_maximo integer) RETURNS boolean LANGUAGE sql IMMUTABLE
   SET search_path = pg_catalog, public, pg_temp AS
 $$
@@ -30,7 +30,7 @@ $$
                  '', 'g') AS sin_emojis) AS r
          WHERE l.linea <> '' AND NOT (
            l.linea = btrim(l.linea)
-           AND left(l.linea, 1) <> '+' AND (left(l.linea, 1) <> '-' OR left(l.linea, 2) = '- ')
+           AND (left(l.linea, 1) <> '-' OR left(l.linea, 2) = '- ')
            AND r.sin_emojis ~ '^[A-Za-zÀ-ÖØ-öø-ÿŠšŒœŽžŸ0-9 .,&/()°+:;"#ºª’“”–—«»®™¿¡?!%$@‘•◦▪·…'' -]*$'
          )
       )
