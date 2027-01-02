@@ -1,3 +1,4 @@
+import { desbordeHorizontal } from "./apoyo/ancho";
 import { chromium, type Browser } from "playwright";
 import { afterAll, beforeAll, describe, expect, inject, it } from "vitest";
 import { precioDeBase, productoDeBase } from "../integracion/catalogo-apoyo";
@@ -145,9 +146,7 @@ describe.skipIf(base === null)("recorrido del Libro de la carta", () => {
     await pagina.goto(direccion());
     await pagina.getByText("Deslizá para ver el menú").waitFor();
     expect(await pagina.locator('[data-redes="no"]').count()).toBe(1);
-    expect(await pagina.evaluate("document.documentElement.scrollWidth <= window.innerWidth")).toBe(
-      true,
-    );
+    expect(await desbordeHorizontal(pagina)).toBeLessThanOrEqual(0);
     await ctx.close();
   });
 

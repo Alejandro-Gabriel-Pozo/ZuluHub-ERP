@@ -24,4 +24,14 @@ export const DECLARACIONES = {
       },
     },
   },
+  generarCuotasDelMes: {
+    accion: "abonos.gestionar",
+    repeticion: {
+      regla: "YA_ESTABA",
+      prueba: {
+        archivo: PRUEBA,
+        it: "generar dos veces el mismo mes no duplica cuotas ni auditorías, y conserva el importe aunque el precio cambie",
+      },
+    },
+  },
 } as const satisfies Record<string, DeclaracionDeCasoDeUso>;
