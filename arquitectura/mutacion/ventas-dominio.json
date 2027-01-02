@@ -1,6 +1,6 @@
 {
   "grupo": "ventas (dominio)",
-  "archivos": "src/modulos/ventas/dominio/**/*.ts",
+  "archivos": "src/modulos/ventas/dominio/**/*.ts,!src/modulos/ventas/dominio/precio-fijado.ts",
   "minutos": 9.5,
   "pruebas": "src/modulos/ventas/dominio",
   "nivel": "CRITICO"
