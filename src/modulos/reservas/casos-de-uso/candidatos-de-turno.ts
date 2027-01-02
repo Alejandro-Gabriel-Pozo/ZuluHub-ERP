@@ -16,14 +16,22 @@ const UN_DIA = 86_400_000;
 
 /** Quién puede recibir un turno: una sola regla para «cualquiera» y para la lista de libres. */
 
-/** Solo la agenda propia, salvo con `agenda.ver_todas` (el rechazo dice que falta ese permiso). */
+/** La agenda propia: la del profesional que es este usuario. */
+export const esSuAgenda = (
+  contexto: ContextoOperativo,
+  recurso: Readonly<{ personaId: string | null }>,
+): boolean => recurso.personaId !== null && recurso.personaId === contexto.personaId;
+
+/**
+ * QUIÉN VE Y TOCA QUÉ AGENDA, en un solo lugar (alta, cancelación, «no vino», mover y las lecturas): solo la propia, salvo con `agenda.ver_todas` (el rechazo dice que falta ese permiso).
+ */
 export async function exigirSuAgenda(
   tx: TxDeReservas,
   contexto: ContextoOperativo,
   dependencias: DependenciasDeReservas,
   recurso: Readonly<{ personaId: string | null }>,
 ): Promise<Resultado<null, ErrorDeReservas | ErrorDePersistencia>> {
-  if (recurso.personaId !== null && recurso.personaId === contexto.personaId) return ok(null);
+  if (esSuAgenda(contexto, recurso)) return ok(null);
   const puede = await exigirAccion(dependencias.reglas, "agenda.ver_todas", () =>
     tx.autorizacion.delActor(contexto),
   );

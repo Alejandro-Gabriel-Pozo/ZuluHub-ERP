@@ -14,7 +14,6 @@ import {
   sumarPersonaDeReservas,
   type MundoDeReservas,
 } from "./reservas-apoyo";
-import { quitarVerTodasAlOperador } from "./turnos-apoyo";
 
 /**
  * Turnos (0421) con una base real y los roles reales: dos turnos del mismo profesional no se superponen, repetir no duplica, cancelar libera, cada persona toca su agenda y nada cruza de empresa.
@@ -63,9 +62,6 @@ describe.skipIf(base === null)("turnos", () => {
     await entornoBase.cerrar();
     await propia.destruir();
   });
-
-  /** El operador de fábrica ve todas las agendas (DEC-RES-217): acá se le saca, como haría un rol propio. */
-  const sinVerTodas = () => quitarVerTodasAlOperador(dueno);
 
   /** Un servicio de 30 minutos que atienden esos profesionales (y solo esos). */
   const servicioCon = async (profesionales: readonly string[], minutos = 30, mundo = m) => {
@@ -289,7 +285,7 @@ describe.skipIf(base === null)("turnos", () => {
     expect(await ocupaciones(pro)).toBe(2);
     expect(await auditorias("TURNO_CANCELADO", corrido.id)).toBe(0);
     // Alguien toma la hora nueva en ese momento: entra uno solo, y si no es el movido, el anterior sigue.
-    let actual = corrido.id;
+    let actual: string = corrido.id;
     for (let i = 0; i < 8; i++) {
       const hora = `${String(15 + i).padStart(2, "0")}:00`;
       const mover = pedido(actual, hora);
@@ -301,6 +297,16 @@ describe.skipIf(base === null)("turnos", () => {
       if (movido.ok) actual = mover.id;
       else expect(await estado(actual)).toBe("RESERVADO");
     }
+    // Dos personas mueven dos turnos distintos a la misma hora libre: entra uno y el otro queda donde estaba.
+    const segundo = randomUUID();
+    await turno(pro, "11:00", "11:30", { id: segundo });
+    const [primero, otroMovido] = await Promise.all([
+      casos.moverTurno(m.ctx(), pedido(actual, "23:00")),
+      casos.moverTurno(m.ctx(), pedido(segundo, "23:00")),
+    ]);
+    expect([primero.ok, otroMovido.ok].filter(Boolean)).toHaveLength(1);
+    expect(await estado(primero.ok ? segundo : actual)).toBe("RESERVADO");
+    if (primero.ok) actual = primero.valor.turno.id;
     expect(codigo(await casos.moverTurno(otra.ctx(), pedido(actual, "23:00")))).not.toBeNull();
     expect(await estado(actual)).toBe("RESERVADO");
   });
@@ -336,7 +342,6 @@ describe.skipIf(base === null)("turnos", () => {
   });
 
   it("cada persona toca su agenda; la ajena pide «ver todas las agendas»", async () => {
-    await sinVerTodas();
     const propio = await profesional(m, operador().personaId);
     const ajeno = await profesional();
     expect(codigo(await turno(propio, "09:00", "09:30", {}, operador))).toBeNull();

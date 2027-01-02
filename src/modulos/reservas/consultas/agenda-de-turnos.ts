@@ -3,17 +3,22 @@ import type { ContextoOperativo } from "../../../contexto/contexto";
 import { fechaCivilDesdeTexto } from "../../../primitivas/tiempo/fecha-civil";
 import { horaDelDiaDesdeTexto } from "../../../primitivas/tiempo/hora-del-dia";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
-import {
-  inicioDelDiaEnArgentina,
-  instanteIsoEnArgentina,
-} from "../../../primitivas/tiempo/instante-en-argentina";
+import { inicioDelDiaEnArgentina } from "../../../primitivas/tiempo/instante-en-argentina";
 import type { ErrorDePersistencia } from "../../../puertos/transacciones";
 import type {
   ProfesionalDeLaLista,
   ServicioDeLaLista,
   TurnoDeLaAgenda,
 } from "../persistencia/repositorio-de-agenda";
-import { proximaHoraLibreDelDia } from "../casos-de-uso/candidatos-de-turno";
+import {
+  esSuAgenda,
+  exigirSuAgenda,
+  proximaHoraLibreDelDia,
+} from "../casos-de-uso/candidatos-de-turno";
+import {
+  usuariosParaElegir,
+  type UsuarioParaProfesional,
+} from "../casos-de-uso/usuarios-para-profesional";
 import { ES_UUID, exigirLaSucursal, prepararCaso } from "../casos-de-uso/comun";
 import type { DependenciasDeReservas, TxDeReservas } from "../casos-de-uso/contrato";
 import type { ErrorDeReservas } from "../casos-de-uso/errores";
@@ -44,21 +49,7 @@ export type EntradaDeProximaHoraLibre = Readonly<{
   recursoId?: string | undefined;
 }>;
 
-/** Un usuario de la empresa: el id y el nombre para mostrar (`null` si no tiene). Ni correo ni rol. */
-export type UsuarioParaProfesional = Readonly<{ personaId: string; nombre: string | null }>;
-
 const UN_DIA = 86_400_000;
-
-async function veTodasLasAgendas(
-  tx: TxDeReservas,
-  contexto: ContextoOperativo,
-  dependencias: DependenciasDeReservas,
-): Promise<boolean> {
-  const puede = await exigirAccion(dependencias.reglas, "agenda.ver_todas", () =>
-    tx.autorizacion.delActor(contexto),
-  );
-  return puede.ok;
-}
 
 /** Las lecturas de las pantallas de Turnos. Solo leen; todas filtran por la empresa del contexto y por una sucursal del alcance. */
 export function crearConsultasDeTurnos(dependencias: DependenciasDeReservas) {
@@ -95,12 +86,13 @@ export function crearConsultasDeTurnos(dependencias: DependenciasDeReservas) {
           empiezanAntesDe: new Date(desde.getTime() + UN_DIA),
           conAusentes: true,
         });
-        const veTodas = await veTodasLasAgendas(tx, contexto, dependencias);
+        // La agenda de nadie solo la ve quien ve todas: preguntar por ella es preguntar por el permiso.
+        const veTodas = (await exigirSuAgenda(tx, contexto, dependencias, { personaId: null })).ok;
         const esProfesional = (
           await tx.agendaDeTurnos.profesionales(contexto.empresaId, entrada.sucursalId)
         ).some((p) => p.personaId !== null && p.personaId === contexto.personaId);
         return ok({
-          turnos: veTodas ? turnos : turnos.filter((t) => t.personaId === contexto.personaId),
+          turnos: veTodas ? turnos : turnos.filter((t) => esSuAgenda(contexto, t)),
           veTodas,
           esProfesional,
         });
@@ -145,19 +137,14 @@ export function crearConsultasDeTurnos(dependencias: DependenciasDeReservas) {
             D.usuariosParaProfesional.accion,
           );
           if (!previo.ok) return previo;
-          const miembros = await tx.membresias.listarConEmail(contexto.empresaId);
+          const conCorreo = await exigirAccion(dependencias.reglas, "usuarios.ver", () =>
+            tx.autorizacion.delActor(contexto),
+          );
           return ok(
-            miembros
-              .filter(({ membresia }) => membresia.activo)
-              .map(({ membresia, nombreParaMostrar }) => ({
-                personaId: membresia.personaId,
-                nombre: nombreParaMostrar,
-              }))
-              .sort(
-                (a, b) =>
-                  (a.nombre ?? "").localeCompare(b.nombre ?? "", "es") ||
-                  a.personaId.localeCompare(b.personaId),
-              ),
+            usuariosParaElegir(
+              await tx.membresias.listarConEmail(contexto.empresaId),
+              conCorreo.ok,
+            ),
           );
         },
       ),

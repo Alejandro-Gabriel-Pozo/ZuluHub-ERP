@@ -1,0 +1,10 @@
+{
+  "id": "DEC-RES-225",
+  "fecha": "2027-01-02",
+  "quien": "padre",
+  "tipo": "PERMISOS",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Para vincular un profesional, quien configura Turnos ve los nombres de los usuarios de su empresa; el correo, solo si el nombre se repite o falta y ya puede verlo en «Usuarios».",
+  "que_cambia": "SUPUESTO: qué datos de otros usuarios se ven al elegir quién es un profesional.",
+  "donde": "src/modulos/reservas/casos-de-uso/usuarios-para-profesional.ts"
+}

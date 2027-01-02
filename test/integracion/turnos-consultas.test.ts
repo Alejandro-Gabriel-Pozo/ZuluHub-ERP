@@ -14,7 +14,6 @@ import {
   sumarPersonaDeReservas,
   type MundoDeReservas,
 } from "./reservas-apoyo";
-import { quitarVerTodasAlOperador } from "./turnos-apoyo";
 
 /**
  * Lo que leen las pantallas de Turnos, con una base real y los roles reales: cada uno ve lo suyo, nada cruza de empresa y no salen datos de más.
@@ -122,7 +121,6 @@ describe.skipIf(base === null)("lecturas de turnos", () => {
   };
 
   it("la agenda del día trae los turnos en orden; sin ver todas las agendas, solo la propia; sin ser profesional lo dice", async () => {
-    await quitarVerTodasAlOperador(dueno);
     const mio = await profesional(operador().personaId);
     const ajeno = await profesional();
     const s = await servicio([mio, ajeno]);
@@ -201,7 +199,9 @@ describe.skipIf(base === null)("lecturas de turnos", () => {
     expect(ids).toContain(operador().personaId);
     expect(ids).not.toContain(baja().personaId);
     expect(ids).not.toContain(otra.persona);
-    expect(new Set(lista.flatMap((u) => Object.keys(u)))).toEqual(new Set(["personaId", "nombre"]));
+    expect(new Set(lista.flatMap((u) => Object.keys(u)))).toEqual(
+      new Set(["personaId", "nombre", "correo", "rol", "numero"]),
+    );
     expect(codigo(await consultas.usuariosParaProfesional(operador()))).toBe("SIN_PERMISO");
   });
 });

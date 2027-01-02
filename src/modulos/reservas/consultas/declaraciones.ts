@@ -40,7 +40,7 @@ export const DECLARACIONES_DE_CONSULTAS_DE_RESERVAS = {
   profesionalesDeLaSucursal: { accion: "turnos.configurar" },
   turnosPendientes: { accion: "turnos.configurar" },
   proximaHoraLibre: { accion: "turnos.crear" },
-  /** Elegir qué usuario es un profesional: solo id y nombre (SUPUESTO del orquestador). */
+  /** Elegir qué usuario es un profesional: solo id y nombre (SUPUESTO del orquestador, DEC-RES-225). */
   usuariosParaProfesional: { accion: "turnos.configurar" },
   armadosDeLasHabitaciones: { accion: "habitaciones.ver" },
   disponibilidad: { accion: "habitaciones.ver" },

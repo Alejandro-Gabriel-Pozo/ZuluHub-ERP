@@ -15,7 +15,6 @@ import {
   sumarPersonaDeReservas,
   type MundoDeReservas,
 } from "./reservas-apoyo";
-import { quitarVerTodasAlOperador } from "./turnos-apoyo";
 
 /**
  * Servicios de turno (0422) con una base real: cargarlos y cambiarlos deja rastro, «cualquiera» reparte parejo y nunca da dos veces al mismo, y repetir no duplica ni mueve el reparto.
@@ -256,7 +255,6 @@ describe.skipIf(base === null)("servicios de turno", () => {
   });
 
   it("los libres son los que atienden, siguen y no tienen nada; el operador solo ve su agenda", async () => {
-    await quitarVerTodasAlOperador(dueno);
     const consultas = armarConsultasDeReservas(entorno, REGLAS);
     const { id, pros } = await servicioCon(2);
     const mio = await profesional(operador().personaId);
