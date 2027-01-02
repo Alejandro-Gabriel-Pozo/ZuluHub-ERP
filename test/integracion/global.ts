@@ -37,6 +37,8 @@ export type BaseDePruebas = Readonly<{
   publico: string;
   /** El rol de la landing (captación): escribe solo la solicitud que su contexto firmado (claim `c`) nombra. */
   captacion: string;
+  /** El formulario público de consulta de alojamiento (0490): solo deja consultas, con contexto firmado de su empresa. */
+  formulario: string;
   /** Clave de firma del contexto de ESTA corrida (kid 1), instalada en la base con `dueno`. */
   clave: ClaveDeContexto;
 }>;
@@ -63,6 +65,7 @@ const ROLES = [
   "autenticacion",
   "publico",
   "captacion",
+  "formulario",
 ] as const;
 
 function conBase(url: string, base: string): string {
@@ -139,6 +142,7 @@ export default async function setup(project: TestProject): Promise<() => Promise
     autenticacion: url("autenticacion"),
     publico: url("publico"),
     captacion: url("captacion"),
+    formulario: url("formulario"),
     clave: claveDeContexto,
   });
 

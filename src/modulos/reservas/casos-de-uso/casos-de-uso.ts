@@ -47,6 +47,12 @@ import {
   armarEditarTipoDeEmpresa,
 } from "./tipos-de-empresa";
 
+import {
+  armarCargarConsulta,
+  armarDescartarConsulta,
+  armarSeguirConsulta,
+} from "./consultas-de-alojamiento";
+
 /**
  * Los casos de uso de los tipos de habitación, las habitaciones, los bloqueos y las estadías, listos para que la composición los ofrezca. El `satisfies` exige que sean EXACTAMENTE los que declara
  * `DECLARACIONES` (qué acción exige cada uno y cómo se repite): uno nuevo sin declarar, o una declaración sin caso de uso, no compila.
@@ -79,6 +85,9 @@ export function crearCasosDeUsoDeReservas(dependencias: DependenciasDeReservas) 
     cancelarEstadia: armarCancelarEstadia(dependencias),
     marcarNoShow: armarMarcarNoShow(dependencias),
     crearReserva: armarCrearReserva(dependencias),
+    cargarConsulta: armarCargarConsulta(dependencias),
+    seguirConsulta: armarSeguirConsulta(dependencias),
+    descartarConsulta: armarDescartarConsulta(dependencias),
     crearTurno: armarCrearTurno(dependencias),
     cancelarTurno: armarCancelarTurno(dependencias),
     crearArmado: armarCrearArmado(dependencias),

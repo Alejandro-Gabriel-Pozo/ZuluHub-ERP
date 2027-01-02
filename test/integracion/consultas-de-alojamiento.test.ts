@@ -1,0 +1,366 @@
+import { randomUUID } from "node:crypto";
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
+import pg from "pg";
+import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
+import { firmarCarga } from "../../src/adaptadores/postgres/contexto-firmado";
+import { sumarDiasCiviles } from "../../src/primitivas/tiempo/fecha-civil";
+import { crearBaseAparte, crearEntornoDePrueba } from "./entorno";
+import { CARPETA_DE_MIGRACIONES } from "./marcas-apoyo";
+import { hoyDeNegocio } from "./reloj-de-la-corrida";
+import {
+  armarCasosDeReservas,
+  armarConsultasDeReservas,
+  crearEntornoDeReservas,
+  crearMundoDeReservas,
+  sumarPersonaDeReservas,
+  type MundoDeReservas,
+} from "./reservas-apoyo";
+import { SesionDePrueba } from "./sesiones";
+
+/**
+ * Consultas de alojamiento (0490) con una base real y los roles reales: repetir no duplica, dos personas a la vez no se
+ * pisan, nada cruza de empresa y el rol del formulario público solo puede dejar consultas en su empresa.
+ */
+const base = inject("baseDePruebas");
+vi.setConfig({ testTimeout: 60_000 });
+
+const dia = (n: number): string => {
+  const r = sumarDiasCiviles(hoyDeNegocio(), n);
+  if (!r.ok) throw new Error(r.error);
+  return r.valor;
+};
+
+describe.skipIf(base === null)("consultas de alojamiento", () => {
+  let propia: Awaited<ReturnType<typeof crearBaseAparte>>;
+  let entornoBase: ReturnType<typeof crearEntornoDePrueba>;
+  let entorno: ReturnType<typeof crearEntornoDeReservas>;
+  let dueno: pg.Client;
+  let casos: ReturnType<typeof armarCasosDeReservas>;
+  let consultas: ReturnType<typeof armarConsultasDeReservas>;
+  let m: MundoDeReservas;
+  let otra: MundoDeReservas;
+
+  beforeAll(async () => {
+    propia = await crearBaseAparte(base as NonNullable<typeof base>);
+    entornoBase = crearEntornoDePrueba(propia.base, 4);
+    entorno = crearEntornoDeReservas(propia.base, 8);
+    casos = armarCasosDeReservas(entorno);
+    consultas = armarConsultasDeReservas(entorno);
+    dueno = new pg.Client({ connectionString: propia.base.dueno });
+    await dueno.connect();
+    m = await crearMundoDeReservas(entornoBase, dueno);
+    otra = await crearMundoDeReservas(entornoBase, dueno);
+  });
+  afterAll(async () => {
+    await dueno.end();
+    await entorno.cerrar();
+    await entornoBase.cerrar();
+    await propia.destruir();
+  });
+
+  const pedido = (extra: Record<string, unknown> = {}) => ({
+    id: randomUUID(),
+    sucursalId: m.sucursal,
+    nombre: "Ana Pérez",
+    telefono: "299 123",
+    entrada: dia(3),
+    salida: dia(5),
+    adultos: 2,
+    menores: 0,
+    ...extra,
+  });
+  const cargar = async (extra: Record<string, unknown> = {}) => {
+    const p = pedido(extra);
+    const r = await casos.cargarConsulta(m.ctx(), p);
+    if (!r.ok) throw new Error(JSON.stringify(r.error));
+    return p.id;
+  };
+  const codigo = (r: { ok: true } | { ok: false; error: unknown }) => (r.ok ? null : r.error);
+  const contar = async (sql: string, p: unknown[]) =>
+    Number((await dueno.query<{ n: string }>(sql, p)).rows[0]?.n);
+  const auditorias = (accion: string, id: string) =>
+    contar("select count(*) as n from auditoria_empresa where accion = $1 and entidad_id = $2", [
+      accion,
+      id,
+    ]);
+
+  it("cargar dos veces con el mismo id (a la vez o después) deja una sola consulta y una auditoría; con otro contenido, CLAVE_REUTILIZADA", async () => {
+    const p = pedido();
+    const pedir = (extra = {}) => casos.cargarConsulta(m.ctx(), { ...p, ...extra });
+    const dos = await Promise.all([pedir(), pedir()]);
+    expect(dos.map((r) => (r.ok ? r.valor.yaExistia : r.error)).sort()).toEqual([false, true]);
+    const otraVez = await pedir();
+    expect(otraVez.ok && otraVez.valor.yaExistia).toBe(true);
+    expect(codigo(await pedir({ adultos: 3 }))).toBe("CLAVE_REUTILIZADA");
+    expect(await contar("select count(*) as n from consulta where id = $1", [p.id])).toBe(1);
+    expect(await auditorias("CONSULTA_CARGADA", p.id)).toBe(1);
+  });
+
+  it("la auditoría no guarda datos de la persona", async () => {
+    const id = await cargar({ nombre: "Rosa Quiroga", email: "rosa@ejemplo.test" });
+    const filas = await dueno.query<{ despues: Record<string, unknown> }>(
+      "select despues from auditoria_empresa where entidad_id = $1",
+      [id],
+    );
+    expect(Object.keys(filas.rows[0]?.despues ?? {}).sort()).toEqual([
+      "adultos",
+      "entrada",
+      "estado",
+      "menores",
+      "salida",
+      "sucursalId",
+    ]);
+  });
+
+  it("pasar a seguimiento dos veces (a la vez o después): una cambia y la otra ve que ya estaba, sin auditar de nuevo", async () => {
+    const id = await cargar();
+    const seguir = () => casos.seguirConsulta(m.ctx(), { consultaId: id });
+    const dos = await Promise.all([seguir(), seguir()]);
+    expect(dos.map((r) => (r.ok ? r.valor.yaEstaba : r.error)).sort()).toEqual([false, true]);
+    expect(await auditorias("CONSULTA_EN_SEGUIMIENTO", id)).toBe(1);
+  });
+
+  it("descartar dos veces (a la vez o después): una descarta y la otra ve que ya estaba, sin auditar de nuevo", async () => {
+    const id = await cargar();
+    const descartar = () =>
+      casos.descartarConsulta(m.ctx(), { consultaId: id, motivo: "Sin lugar" });
+    const dos = await Promise.all([descartar(), descartar()]);
+    expect(dos.map((r) => (r.ok ? r.valor.yaEstaba : r.error)).sort()).toEqual([false, true]);
+    expect(await auditorias("CONSULTA_DESCARTADA", id)).toBe(1);
+    const retomada = await casos.seguirConsulta(m.ctx(), { consultaId: id });
+    expect(retomada.ok && retomada.valor.consulta.motivoDeDescarte).toBeNull();
+  });
+
+  it("la bandeja muestra las abiertas de la sucursal y filtra por estado", async () => {
+    const abierta = await cargar();
+    const descartada = await cargar();
+    await casos.descartarConsulta(m.ctx(), { consultaId: descartada });
+    const ids = async (estados?: string[]) => {
+      const r = await consultas.listarConsultas(m.ctx(), { sucursalId: m.sucursal, estados });
+      if (!r.ok) throw new Error(JSON.stringify(r.error));
+      return r.valor.map((c) => c.id);
+    };
+    expect(await ids()).toContain(abierta);
+    expect(await ids()).not.toContain(descartada);
+    expect(await ids(["DESCARTADA"])).toContain(descartada);
+    expect(codigo(await consultas.listarConsultas(m.ctx(), { estados: ["OTRA"] }))).toBe(
+      "FILTRO_INVALIDO",
+    );
+  });
+
+  it("entre empresas no se ve ni se toca nada, ni se puede reutilizar su id", async () => {
+    const id = await cargar();
+    expect(codigo(await consultas.verConsulta(otra.ctx(), { consultaId: id }))).toBe(
+      "CONSULTA_NO_ENCONTRADA",
+    );
+    expect(codigo(await casos.descartarConsulta(otra.ctx(), { consultaId: id }))).toBe(
+      "CONSULTA_NO_ENCONTRADA",
+    );
+    const ajena = await casos.cargarConsulta(otra.ctx(), {
+      ...pedido({ id }),
+      sucursalId: otra.sucursal,
+    });
+    expect(codigo(ajena)).toBe("CLAVE_REUTILIZADA");
+    const enSucursalAjena = await casos.cargarConsulta(otra.ctx(), pedido());
+    expect(enSucursalAjena.ok).toBe(false);
+  });
+
+  it("el operador solo atiende las de su sucursal", async () => {
+    const operador = await sumarPersonaDeReservas(dueno, m, "OPERADOR");
+    const id = await cargar();
+    const r = await casos.seguirConsulta(operador(), { consultaId: id });
+    expect(r).toMatchObject({ ok: true });
+  });
+
+  describe("el rol del formulario público", () => {
+    const token = (empresa: string) =>
+      firmarCarga((base as NonNullable<typeof base>).clave, {
+        u: "pedernal_formulario",
+        e: empresa,
+        t: null,
+        p: null,
+        i: null,
+        x: Math.floor(Date.now() / 1000) + 300,
+        a: null,
+        s: null,
+      });
+    const abrir = (empresa: string | null = m.empresa) =>
+      SesionDePrueba.abrirConToken(
+        propia.base,
+        "pedernal_formulario",
+        empresa === null ? null : token(empresa),
+      );
+    const alta = (
+      s: SesionDePrueba,
+      mundo: MundoDeReservas,
+      extra: Record<string, unknown> = {},
+    ) => {
+      const fila: Record<string, unknown> = {
+        id: randomUUID(),
+        empresa_id: mundo.empresa,
+        sucursal_id: mundo.sucursal,
+        origen: "FORMULARIO",
+        nombre: "Ana Pérez",
+        telefono: "299 123",
+        entrada: dia(3),
+        salida: dia(5),
+        adultos: 2,
+        recibida_en: new Date(),
+        ...extra,
+      };
+      const columnas = Object.keys(fila);
+      return s.intentar(
+        `insert into consulta (${columnas.join(", ")}) values (${columnas.map((_, i) => `$${i + 1}`).join(", ")})`,
+        Object.values(fila),
+      );
+    };
+    const en = async <T>(empresa: string | null, trabajo: (s: SesionDePrueba) => Promise<T>) => {
+      const s = await abrir(empresa);
+      try {
+        return await trabajo(s);
+      } finally {
+        await s.cerrar();
+      }
+    };
+    const rechazada = { ok: false, codigo: "42501" };
+
+    it("deja una consulta y su constancia en su empresa, y nada más", async () => {
+      await en(m.empresa, async (s) => {
+        const id = randomUUID();
+        expect(await alta(s, m, { id })).toMatchObject({ ok: true, filas: 1 });
+        const constancia = (accion: string) =>
+          s.intentar(
+            "insert into auditoria_empresa (empresa_id, accion, entidad, entidad_id) values ($1, $2, 'consulta', $3)",
+            [m.empresa, accion, id],
+          );
+        expect(await constancia("consulta.recibida")).toMatchObject({ ok: true });
+        expect(await constancia("CONSULTA_CARGADA")).toMatchObject(rechazada);
+        for (const sentencia of [
+          "select 1 from consulta",
+          "update consulta set estado = 'DESCARTADA'",
+          "delete from consulta",
+          "select 1 from auditoria_empresa",
+          "select 1 from parte",
+          "select razon_social from empresa",
+        ]) {
+          expect(await s.intentar(sentencia), sentencia).toMatchObject(rechazada);
+        }
+      });
+    });
+
+    it("no entra a otra empresa, ni como mostrador, ni sin contexto", async () => {
+      await en(m.empresa, async (s) => {
+        expect(await alta(s, otra)).toMatchObject(rechazada);
+        expect(await alta(s, m, { origen: "MOSTRADOR" })).toMatchObject({ ok: false });
+      });
+      await en(null, async (s) => {
+        expect(await alta(s, m)).toMatchObject({ ok: false });
+      });
+    });
+
+    it("una empresa suspendida no recibe consultas aunque falle el servidor", async () => {
+      await dueno.query("update empresa set estado = 'SUSPENDED', motivo_estado = 'prueba' where id = $1", [otra.empresa]);
+      try {
+        await en(otra.empresa, async (s) => {
+          expect(await alta(s, otra)).toMatchObject(rechazada);
+        });
+      } finally {
+        await dueno.query("update empresa set estado = 'ACTIVE', motivo_estado = null where id = $1", [otra.empresa]);
+      }
+    });
+
+    it("el contador de abuso solo sube de a uno y es de su empresa", async () => {
+      await en(m.empresa, async (s) => {
+        const sumar = (empresa: string) =>
+          s.intentar(
+            `insert into limite_de_consulta as l (empresa_id, clave, ventana, ventana_inicio, cuenta)
+             values ($1, 'global:consultas', 'HORA', date_trunc('hour', now()), 1)
+             on conflict (empresa_id, clave, ventana, ventana_inicio) do update set cuenta = l.cuenta + 1 returning cuenta`,
+            [empresa],
+          );
+        expect(await sumar(m.empresa)).toMatchObject({ rows: [{ cuenta: 1 }] });
+        expect(await sumar(m.empresa)).toMatchObject({ rows: [{ cuenta: 2 }] });
+        expect(await s.intentar("update limite_de_consulta set cuenta = 1")).toMatchObject({
+          ok: false,
+          restriccion: "limite_de_consulta_solo_sube",
+        });
+        expect(await sumar(otra.empresa)).toMatchObject(rechazada);
+      });
+    });
+  });
+
+  it("anonimizada: sin datos ni motivo, y no cambia más", async () => {
+    const id = await cargar();
+    await casos.descartarConsulta(m.ctx(), { consultaId: id, motivo: "Llamó su hermana" });
+    const anonimizar = (motivo: string) =>
+      dueno.query(
+        `update consulta set nombre = 'Anonimizada', telefono = null, email = null, mensaje = null,
+           motivo_de_descarte = ${motivo}, anonimizada_en = now() where id = $1`,
+        [id],
+      );
+    await expect(anonimizar("motivo_de_descarte")).rejects.toMatchObject({
+      constraint: "consulta_anonimizada_ck",
+    });
+    await anonimizar("null");
+    await expect(
+      dueno.query("update consulta set estado = 'EN_SEGUIMIENTO' where id = $1", [id]),
+    ).rejects.toMatchObject({ constraint: "consulta_anonimizada_cerrada" });
+  });
+
+  it("0490 fuerza RLS, no da DELETE de consultas a nadie y no agrega funciones SECURITY DEFINER", async () => {
+    const tablas = await dueno.query<{ relname: string; f: boolean }>(
+      "select relname, relrowsecurity and relforcerowsecurity as f from pg_class where relname in ('consulta', 'limite_de_consulta') and relkind = 'r' order by 1",
+    );
+    expect(tablas.rows).toEqual([
+      { relname: "consulta", f: true },
+      { relname: "limite_de_consulta", f: true },
+    ]);
+    const borran = await dueno.query(
+      "select grantee from information_schema.role_table_grants where table_name = 'consulta' and privilege_type in ('DELETE', 'TRUNCATE') and grantee like 'pedernal\\_%'",
+    );
+    expect(borran.rows).toEqual([]);
+    expect(
+      await contar(
+        "select count(*) as n from pg_proc where prosecdef and proname like any (array['consulta%', 'limite_de_consulta%'])",
+        [],
+      ),
+    ).toBe(0);
+  });
+
+  it("la reversión frena con datos; sin datos deja todo como estaba y se vuelve a aplicar igual", async () => {
+    const aparte = await crearBaseAparte(base as NonNullable<typeof base>);
+    const c = new pg.Client({ connectionString: aparte.base.dueno });
+    await c.connect();
+    try {
+      const leer = (archivo: string) => readFile(join(CARPETA_DE_MIGRACIONES, archivo), "utf8");
+      const reversion = await leer("reversiones/0490_revertir_consultas_de_alojamiento.sql");
+      const foto = async () =>
+        JSON.stringify(
+          (
+            await c.query(`
+              select 'tabla' as q, relname || ':' || coalesce(relacl::text, '') as v from pg_class where relnamespace = 'public'::regnamespace and relkind = 'r'
+              union all select 'columna', c.relname || '.' || a.attname || ':' || a.attacl::text from pg_attribute a join pg_class c on c.oid = a.attrelid where c.relnamespace = 'public'::regnamespace and a.attacl is not null
+              union all select 'politica', tablename || '.' || policyname from pg_policies where schemaname = 'public'
+              union all select 'funcion', proname || ':' || coalesce(proacl::text, '') from pg_proc where pronamespace = 'public'::regnamespace
+              union all select 'esquema', coalesce(nspacl::text, '') from pg_namespace where nspname = 'public'
+              order by 1, 2`)
+          ).rows,
+        );
+      const con = await foto();
+      await c.query(reversion);
+      expect(await foto()).not.toMatch(/pedernal_formulario|consulta_app|limite_de_consulta/);
+      await c.query(await leer("0490_consultas_de_alojamiento.sql"));
+      expect(await foto()).toBe(con);
+      await c.query("set session_replication_role = replica");
+      await c.query(
+        `insert into consulta (empresa_id, sucursal_id, origen, nombre, telefono, entrada, salida, adultos, recibida_en)
+         values (gen_random_uuid(), gen_random_uuid(), 'FORMULARIO', 'Ana', '1', current_date, current_date + 1, 1, now())`,
+      );
+      await expect(c.query(reversion)).rejects.toMatchObject({ code: "55000" });
+    } finally {
+      await c.end();
+      await aparte.destruir();
+    }
+  });
+});

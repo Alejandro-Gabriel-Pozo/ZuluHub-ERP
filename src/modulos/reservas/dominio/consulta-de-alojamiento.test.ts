@@ -8,7 +8,7 @@ import {
   transicionDeConsultaPermitida,
   vencimientoSupuesto,
   type PedidoDeConsulta,
-} from "./consultas";
+} from "./consulta-de-alojamiento";
 
 function fecha(texto: string): FechaCivil {
   const f = fechaCivilDesdeTexto(texto);

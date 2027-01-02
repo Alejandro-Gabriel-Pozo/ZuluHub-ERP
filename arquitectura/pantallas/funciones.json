@@ -3163,6 +3163,36 @@
       "tramo": "Turnos PR3: pantallas de agenda (plan con diseño antes de construir).",
       "vence": "2027-03-30"
     },
+    "reservas.cargarConsulta": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "La pantalla de consultas va con su plan a Diseño 2.",
+      "tramo": "Brief 3: bandeja y ficha de consulta.",
+      "vence": "2027-03-30"
+    },
+    "reservas.descartarConsulta": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "La pantalla de consultas va con su plan a Diseño 2.",
+      "tramo": "Brief 3: bandeja y ficha de consulta.",
+      "vence": "2027-03-30"
+    },
+    "reservas.listarConsultas": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "La pantalla de consultas va con su plan a Diseño 2.",
+      "tramo": "Brief 3: bandeja y ficha de consulta.",
+      "vence": "2027-03-30"
+    },
+    "reservas.seguirConsulta": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "La pantalla de consultas va con su plan a Diseño 2.",
+      "tramo": "Brief 3: bandeja y ficha de consulta.",
+      "vence": "2027-03-30"
+    },
+    "reservas.verConsulta": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "La pantalla de consultas va con su plan a Diseño 2.",
+      "tramo": "Brief 3: bandeja y ficha de consulta.",
+      "vence": "2027-03-30"
+    },
     "reservas.crearBloqueo": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/reservas/bloqueos"

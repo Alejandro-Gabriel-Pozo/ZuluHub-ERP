@@ -605,6 +605,7 @@ export async function crearBaseAparte(
     autenticacion: conBase(base.autenticacion),
     publico: conBase(base.publico),
     captacion: conBase(base.captacion),
+    formulario: conBase(base.formulario),
     clave: base.clave,
   };
   if (opciones.migrar !== false) {

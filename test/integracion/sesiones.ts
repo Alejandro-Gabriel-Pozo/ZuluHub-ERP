@@ -24,6 +24,8 @@ const URL_POR_ROL = {
   pedernal_publico: "publico",
   /** La landing: su contexto lleva el claim `c` (ver `captacion-apoyo.ts`); se abre con `abrirConToken`. */
   pedernal_captacion: "captacion",
+  /** El formulario público de consulta (0490): se abre con `abrirConToken` y un contexto que nombra solo la empresa. */
+  pedernal_formulario: "formulario",
 } as const;
 
 export class SesionDePrueba {

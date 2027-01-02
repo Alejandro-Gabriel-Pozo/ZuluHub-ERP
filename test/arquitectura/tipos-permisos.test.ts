@@ -69,6 +69,8 @@ describe("tipos cerrados derivados del catálogo", () => {
       | "agenda.ver_todas"
       | "turnos.crear"
       | "turnos.cancelar"
+      | "consultas.ver"
+      | "consultas.atender"
       | "presupuestos.ver"
       | "presupuestos.preparar"
       | "presupuestos.ajustar_precio"

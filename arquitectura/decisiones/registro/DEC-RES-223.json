@@ -1,0 +1,10 @@
+{
+  "id": "DEC-RES-223",
+  "fecha": "2027-01-02",
+  "quien": "padre",
+  "tipo": "PERMISOS",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Consultas de alojamiento: los tres roles las ven y las atienden (cargar, seguir, descartar). Retener una habitación y reservar piden además «Crear estadías».",
+  "que_cambia": "SUPUESTO: quién ve y atiende las consultas, y los nombres «Ver las consultas» y «Atender consultas».",
+  "donde": "src/capacidades/permisos/permisos-de-reservas.ts"
+}

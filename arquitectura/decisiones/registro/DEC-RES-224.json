@@ -1,0 +1,10 @@
+{
+  "id": "DEC-RES-224",
+  "fecha": "2027-01-02",
+  "quien": "padre",
+  "tipo": "CLIENTE",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Una consulta pasa de nueva a en seguimiento, reservada o descartada (y una descartada se retoma). Registrarla no retiene habitación: la retiene el personal, 24 horas salvo que elija otra cosa.",
+  "que_cambia": "SUPUESTO: estados de la consulta y cuánto dura por defecto una habitación retenida.",
+  "donde": "src/modulos/reservas/dominio/consulta-de-alojamiento.ts"
+}

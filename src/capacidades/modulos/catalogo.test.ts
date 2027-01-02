@@ -444,6 +444,8 @@ describe("el catálogo comercial de módulos", () => {
           "bloqueos.crear": { capacidad: null, efecto: "CREA_AMPLIA" },
           "bloqueos.levantar": { capacidad: null, efecto: "CREA_AMPLIA" },
           "estadias.ver": { capacidad: null, efecto: "LECTURA" },
+          "consultas.ver": { capacidad: null, efecto: "LECTURA" },
+          "consultas.atender": { capacidad: null, efecto: "CREA_AMPLIA" },
           "estadias.crear": { capacidad: null, efecto: "CREA_AMPLIA" },
           "estadias.editar": { capacidad: null, efecto: "CREA_AMPLIA" },
           "estadias.reprogramar": { capacidad: null, efecto: "CREA_AMPLIA" },
@@ -581,7 +583,9 @@ describe("el catálogo comercial de módulos", () => {
         1 +
         1 +
         3 +
-        1,
+        1 +
+        // Las 2 de consultas de alojamiento (DEC-RES-223).
+        2,
     );
     expect(new Set(todas).size).toBe(todas.length);
   });
@@ -729,6 +733,7 @@ const EFECTOS_DE_EMPRESA = {
     "comprobantes.ver",
     "comprobantes_de_proveedor.ver",
     "conciliaciones.ver",
+    "consultas.ver",
     "costos.ver",
     "cuenta_corriente.consultar_al_vender",
     "cuenta_corriente.ver",
@@ -799,6 +804,7 @@ const EFECTOS_DE_EMPRESA = {
     "comprobantes.emitir_manual",
     "comprobantes_de_proveedor.pagar",
     "comprobantes_de_proveedor.registrar",
+    "consultas.atender",
     "conteos.abrir",
     "cortesias.dar",
     "cuenta_corriente.administrar",

@@ -1,0 +1,11 @@
+{
+  "id": "DEC-RES-225",
+  "fecha": "2027-01-02",
+  "quien": "padre",
+  "tipo": "SIN_DECISION",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "La bandeja de consultas trae las 200 más nuevas de lo filtrado.",
+  "que_cambia": "Nada del negocio: cuántas filas trae una pantalla.",
+  "donde": "src/modulos/reservas/consultas/consultas-de-alojamiento.ts",
+  "motivo": "Tope técnico de lectura, sin efecto en datos ni permisos."
+}

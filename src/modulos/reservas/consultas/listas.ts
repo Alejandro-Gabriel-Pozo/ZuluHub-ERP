@@ -14,6 +14,7 @@ import type { CapacidadVigente, TipoDeHabitacion } from "../persistencia/reposit
 import type { TipoDeEmpresa } from "../persistencia/repositorio-de-tipos-de-empresa";
 import { crearConsultasDeArmados } from "./armados";
 import { crearConsultasDeBloqueos } from "./bloqueos";
+import { crearConsultasDeAlojamiento } from "./consultas-de-alojamiento";
 import { crearConsultasDeEstadias } from "./estadias";
 import { crearConsultasDePrecio } from "./precio";
 import { crearConsultasDeCuenta } from "./cuenta";
@@ -242,6 +243,7 @@ export function crearConsultasDeReservas(dependencias: DependenciasDeReservas) {
       });
     },
     ...crearConsultasDeBloqueos(dependencias),
+    ...crearConsultasDeAlojamiento(dependencias),
     ...crearConsultasDeEstadias(dependencias),
     ...crearConsultasDePrecio(dependencias),
     ...crearConsultasDeCuenta(dependencias),
