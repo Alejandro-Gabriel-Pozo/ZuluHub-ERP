@@ -4,7 +4,7 @@
   "quien": "padre",
   "tipo": "CLIENTE",
   "estado": "PENDIENTE_DE_OK",
-  "decision": "El alta ofrece «Es un servicio» (solo con Turnos activo y en «Producto vendible»), avisa antes de guardar que no se puede cambiar y cómo corregirlo, y la ficha de un servicio muestra «Tipo: Servicio».",
+  "decision": "Servicio en pantalla: la casilla va solo con Turnos, avisa que no se cambia y cómo corregirlo, la ficha dice «Tipo: Servicio» y las promociones no lo ofrecen (con motivo si llega).",
   "que_cambia": "SUPUESTO en los textos. Cambiarlos cuesta un renglón cada uno.",
   "donde": "src/capacidades/vocabulario/textos-de-producto-servicio.ts"
 }

@@ -11,6 +11,7 @@ import {
   guardarLaPromocion,
   verLaPromocion,
   verLasPromociones,
+  sinServicios,
   type DependenciasDePromocionesWeb,
   type PromocionParaEditar,
   type PromocionParaLaLista,
@@ -46,7 +47,10 @@ export async function cargarParaArmarLaPromocion(
   if (venta.dato.incompleta) {
     return { ok: false, error: errorDeCodigo("CATALOGO_ACCION_NO_PERMITIDA") };
   }
-  return { ok: true, dato: { secciones: venta.dato.secciones, productos: venta.dato.productos } };
+  return {
+    ok: true,
+    dato: { secciones: venta.dato.secciones, productos: sinServicios(venta.dato.productos) },
+  };
 }
 
 /** Lo que devuelve la acción: el error ya traducido o que quedó guardada. */

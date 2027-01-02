@@ -110,3 +110,14 @@ describe("el rechazo de contenido de una promoción", () => {
     expect(JSON.stringify(r)).not.toContain(B);
   });
 });
+
+describe("un servicio en una promoción", () => {
+  it("dice el motivo y el lugar, no «no está completo»", () => {
+    expect(
+      errorDeContenidoDePromocion(
+        { codigo: "COMPONENTE_INVALIDO", posicion: 1, causa: "ES_SERVICIO" },
+        [{ tipo: "FIJO" }] as unknown as Parameters<typeof errorDeContenidoDePromocion>[1],
+      ),
+    ).toEqual({ codigo: "CATALOGO_PROMOCION_CON_SERVICIO", parametros: { lugar: "1" } });
+  });
+});

@@ -106,6 +106,10 @@ export const FICHA_DE_NUEVA_PROMOCION = {
       usos: [USO_DE_LA_PANTALLA + " (aviso bajo «Así queda»; la pantalla pone el nombre)"],
       fuente: DE_LOS_ERRORES,
     },
+    "catalogo.promocion.error_servicio": {
+      usos: [USO_DE_LA_PANTALLA + " (aviso bajo «Así queda»; la pantalla pone el nombre)"],
+      fuente: DE_LOS_ERRORES,
+    },
     "catalogo.promocion.error_desactualizada": {
       usos: [
         "promociones-web.ts (código CATALOGO_PROMOCION_DESACTUALIZADA; lo muestra «Editar», PR-C)",

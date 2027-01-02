@@ -22,4 +22,11 @@ export const TEXTOS_DE_PRODUCTO_SERVICIO = {
     usos: [{ como: "DATO", dato: "tipo-de-producto" }],
     fuente: { decision: "DEC-CAT-104" },
   },
+  "catalogo.promocion.error_servicio": {
+    porDefecto: "«{lugar}» lleva un servicio. Un servicio no entra en una promoción: sacalo.",
+    marcadores: ["lugar"],
+    largoMaximo: 120,
+    usos: ["DE_FICHA"],
+    fuente: { decision: "DEC-CAT-104" },
+  },
 } as const;

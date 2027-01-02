@@ -134,6 +134,8 @@ export type ProductoParaElCombo = Readonly<{
   productoId: ProductoId;
   /** `true` si es otro combo (clase CONJUNTO): un combo no lleva combos. */
   esConjunto: boolean;
+  /** Un servicio (0426): no entra en un combo; ausente, es un bien. */
+  esServicio?: boolean;
   activo: boolean;
   /** Clase que vende, con alícuota y sin «falta completar» (`se_vende`). */
   seVende: boolean;
@@ -152,6 +154,7 @@ export type CausaDeComponenteInvalido =
   | "INACTIVO"
   | "NO_SE_VENDE"
   | "ES_CONJUNTO"
+  | "ES_SERVICIO"
   | "TIENE_VARIANTE"
   | "OPCION_NO_ES_TAMANO"
   /** La sección del lugar a elegir no existe o está desactivada (la mira el caso de uso en la base). */
@@ -160,6 +163,7 @@ export type CausaDeComponenteInvalido =
 export type CausaDeCandidatoInvalido =
   | "NO_EXISTE"
   | "ES_CONJUNTO"
+  | "ES_SERVICIO"
   | "NO_SE_VENDE"
   | "NO_ES_DE_LA_SECCION"
   | "MEDIDA_NO_FIJADA"
@@ -203,6 +207,7 @@ export function validarLugarFijo(
     err({ codigo: "COMPONENTE_INVALIDO" as const, posicion, causa });
   if (producto === null) return falla("NO_EXISTE");
   if (producto.esConjunto) return falla("ES_CONJUNTO");
+  if (producto.esServicio === true) return falla("ES_SERVICIO");
   if (!producto.activo) return falla("INACTIVO");
   if (!producto.seVende) return falla("NO_SE_VENDE");
   if (varianteOpcionId === null) {
@@ -229,6 +234,7 @@ export function validarPlatoDeLista(
     err({ codigo: "CANDIDATO_INVALIDO" as const, posicion, productoId, causa });
   if (producto === null) return falla("NO_EXISTE");
   if (producto.esConjunto) return falla("ES_CONJUNTO");
+  if (producto.esServicio === true) return falla("ES_SERVICIO");
   if (!producto.seVende) return falla("NO_SE_VENDE");
   if (seccion !== null && producto.seccionDeCartaId !== seccion) {
     return falla("NO_ES_DE_LA_SECCION");

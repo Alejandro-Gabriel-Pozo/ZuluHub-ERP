@@ -229,3 +229,8 @@ export async function guardarLaPromocion(
     return aRespuestaDeExcepcion(excepcion, d.respuesta);
   }
 }
+
+/** Lo que se ofrece para armar una promoción: un servicio (0426) no entra en una; el servidor vuelve a rechazarlo al guardar. */
+export const sinServicios = <P extends Readonly<{ esServicio?: true }>>(
+  productos: readonly P[],
+): P[] => productos.filter((p) => p.esServicio !== true);
