@@ -55,6 +55,7 @@ export function armarElSitio(
       /** Con los marcadores `{usados}` y `{maximo}`: los completa el campo mientras se escribe. */
       contador: texto(d, "sitio.contador", { usados: "{usados}", maximo: "{maximo}" }),
       noSirve: texto(d, "sitio.no_sirve"),
+      otroGuardo: texto(d, "sitio.otro_guardo"),
       guardadoPorOtro: texto(d, "sitio.guardado_por_otro"),
       guardar: texto(d, "catalogo.accion.guardar"),
     },

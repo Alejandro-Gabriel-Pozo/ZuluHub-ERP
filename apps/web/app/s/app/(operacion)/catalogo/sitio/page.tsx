@@ -1,7 +1,9 @@
+import { avisoDelPermisoQueFalta } from "../../../../../../servidor/aviso-del-permiso-que-falta";
 import { pantallaDeOperacion } from "../../../../../../pantallas/operacion";
 import { ofertaDelPortal } from "../../../../../../servidor/ofertas-de-vidriera";
 import { cargarElSitio, nuevaClaveDeSitio } from "../../../../../../servidor/sitio";
 import { ErrorDelDetalle } from "../../../../../../ui/patrones/ErrorDelDetalle";
+import { Texto } from "../../../../../../ui/primitivas/Texto";
 import { RUTA_DEL_PORTAL } from "../../../../../../ui/plantillas/portal/modelo-de-portal";
 import { armarElSitio } from "../../../../../../ui/plantillas/sitio/modelo-de-sitio";
 import { PantallaDeSitio } from "../../../../../../ui/plantillas/sitio/PantallaDeSitio";
@@ -12,12 +14,22 @@ import { guardarElSitioAccion, publicarElSitioAccion } from "../../../acciones-d
 export default async function PaginaDelSitio() {
   return pantallaDeOperacion({ titulo: "sitio.titulo" }, async ({ contexto }) => {
     const respuesta = await cargarElSitio(contexto);
-    if (!respuesta.ok) return <ErrorDelDetalle error={respuesta.error} />;
+    // Entrando por la dirección sin poder mirar, se dice qué permiso falta y a quién pedirlo.
+    if (!respuesta.ok) {
+      return respuesta.error.codigo === "SIN_PERMISO" ? (
+        <Texto>{avisoDelPermisoQueFalta([], ["vidrieras.ver"])}</Texto>
+      ) : (
+        <ErrorDelDetalle error={respuesta.error} />
+      );
+    }
     const { sitio } = respuesta.dato;
     const puede = (await ofertaDelPortal(contexto)).guardar;
     return (
       <PantallaDeSitio
         sitio={armarElSitio(respuesta.dato, puede, RUTA_DEL_PORTAL)}
+        avisoDePermiso={
+          puede ? null : avisoDelPermisoQueFalta([], ["vidrieras.administrar_portal"])
+        }
         accionDeGuardar={guardarElSitioAccion.bind(null, {
           sitioId: sitio === null ? nuevaClaveDeSitio() : sitio.id,
           versionEsperada: sitio === null ? null : sitio.version,

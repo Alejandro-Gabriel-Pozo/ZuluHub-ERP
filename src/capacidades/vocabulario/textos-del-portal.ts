@@ -186,6 +186,12 @@ export const TEXTOS_DEL_PORTAL = {
     usos: ["DE_FICHA"],
     fuente: DEL_SITIO,
   },
+  "sitio.otro_guardo": {
+    porDefecto:
+      "Otra persona guardó antes. Lo que escribiste sigue acá: mirá lo guardado y tocá Guardar para reemplazarlo.",
+    usos: ["DE_FICHA"],
+    fuente: DEL_SITIO,
+  },
   "sitio.guardado_por_otro": {
     porDefecto: "Lo que está guardado ahora",
     usos: ["DE_FICHA"],

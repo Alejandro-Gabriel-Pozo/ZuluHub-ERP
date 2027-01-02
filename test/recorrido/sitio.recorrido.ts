@@ -1,4 +1,4 @@
-import { randomBytes } from "node:crypto";
+import { randomBytes, randomUUID } from "node:crypto";
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { chromium, type Browser, type Page } from "playwright";
@@ -14,6 +14,7 @@ import {
   levantarProveedorDeImagenesSimulado,
   type ProveedorDeImagenesSimulado,
 } from "./apoyo/proveedor-de-imagenes-simulado";
+import { violacionesGravesDeAxe } from "./apoyo/vigilante";
 
 /**
  * EL SITIO DE LA EMPRESA de punta a punta en la app REAL: el gerente entra por el menú («Sitio»), carga título y texto, guarda con doble toque (un sitio, una auditoría),
@@ -54,6 +55,53 @@ describe.skipIf(base === null)("recorrido del sitio de la empresa", () => {
     const pagina = await contexto.newPage();
     const respuesta = await pagina.goto(url);
     return { pagina, estado: respuesta?.status() };
+  };
+  /** 390 y 360 con letra de 16, 28 y 34: sin corrimiento lateral (medido contra el ancho pedido) y sin violaciones graves de axe. */
+  const medir = async (pagina: Page, donde: string): Promise<void> => {
+    for (const ancho of [390, 360]) {
+      for (const letra of [16, 28, 34]) {
+        await pagina.setViewportSize({ width: ancho, height: 800 });
+        await pagina.evaluate(`document.documentElement.style.fontSize = "${String(letra)}px"`);
+        expect(
+          await pagina.evaluate("document.documentElement.scrollWidth"),
+          `${donde} ${String(ancho)}px, letra ${String(letra)}`,
+        ).toBeLessThanOrEqual(ancho);
+        expect(await violacionesGravesDeAxe(pagina), `${donde} ${String(letra)}`).toEqual([]);
+        if (ancho === 360 && letra === 28) await capturar(pagina, `${donde}-360-letra-28`);
+      }
+    }
+    await pagina.evaluate(`document.documentElement.style.fontSize = ""`);
+    await pagina.setViewportSize({ width: 390, height: 844 });
+  };
+  /** La persona del recorrido pasa a un rol propio con exactamente esas acciones. */
+  const conRolPropio = async (nombre: string, acciones: readonly string[]): Promise<void> => {
+    const c = mundo.mundo.dueno;
+    const { persona_id: persona } = (
+      await c.query<{ persona_id: string }>(
+        "select persona_id from membresia where empresa_id = $1 limit 1",
+        [mundo.empresa],
+      )
+    ).rows[0] as { persona_id: string };
+    const rol = randomUUID();
+    await c.query("begin");
+    await c.query("set local session_replication_role = replica");
+    await c.query(
+      "insert into rol_de_empresa (id, empresa_id, nombre, nombre_clave) values ($1, $2, $3, lower($3))",
+      [rol, mundo.empresa, nombre],
+    );
+    await c.query(
+      "insert into version_de_rol (empresa_id, rol_id, numero, acciones, creado_por, creado_en) values ($1, $2, 1, $3::text[], $4, now())",
+      [mundo.empresa, rol, acciones, persona],
+    );
+    await c.query(
+      "insert into asignacion_sucursal (empresa_id, persona_id, sucursal_id) select $1, $2, id from sucursal where empresa_id = $1 on conflict do nothing",
+      [mundo.empresa, persona],
+    );
+    await c.query(
+      "update membresia set rol = 'PROPIO', rol_propio_id = $3 where empresa_id = $1 and persona_id = $2",
+      [mundo.empresa, persona, rol],
+    );
+    await c.query("commit");
   };
   const contar = async (consulta: string): Promise<number> =>
     (await mundo.mundo.dueno.query(consulta, [mundo.empresa])).rowCount ?? 0;
@@ -205,6 +253,35 @@ describe.skipIf(base === null)("recorrido del sitio de la empresa", () => {
       await capturar(sitio, nombre);
     }
 
+    const publico = await visitar(urlA, 390);
+    await medir(publico.pagina, "sitio");
+    await medir(pagina, "editor");
+
+    // Dos personas: la segunda pestaña guarda sobre lo viejo, conserva lo escrito, ve lo que quedó y puede volver a guardar sin recargar.
+    const otra = await contexto.newPage();
+    await otra.goto(pagina.url());
+    await pagina.getByLabel("Título del sitio").fill("Posada del Río y del Cerro");
+    await esperarLaAccion(pagina, () => pagina.getByRole("button", { name: "Guardar" }).click());
+    await otra.getByLabel("Título del sitio").fill("Posada de la Costa");
+    await esperarLaAccion(otra, () => otra.getByRole("button", { name: "Guardar" }).click());
+    await otra.getByText("Lo que está guardado ahora").waitFor();
+    await otra.getByText("Posada del Río y del Cerro", { exact: true }).waitFor();
+    expect(await otra.getByLabel("Título del sitio").inputValue()).toBe("Posada de la Costa");
+    await capturar(otra, "8-dos-personas-aviso");
+    await esperarLaAccion(otra, () => otra.getByRole("button", { name: "Guardar" }).click());
+    await expect
+      .poll(
+        async () =>
+          (
+            await mundo.mundo.dueno.query<{ titulo: string }>(
+              "select titulo from sitio_de_empresa where empresa_id = $1",
+              [mundo.empresa],
+            )
+          ).rows[0]?.titulo,
+      )
+      .toBe("Posada de la Costa");
+    await pagina.reload();
+
     const sinJs = await visitar(urlA, 390, false);
     await sinJs.pagina.getByText("Ciudad, costa y montaña.").waitFor();
 
@@ -221,5 +298,25 @@ describe.skipIf(base === null)("recorrido del sitio de la empresa", () => {
     );
     await pagina.getByText("No publicado", { exact: true }).waitFor();
     expect((await visitar(urlA, 390)).estado).toBe(404);
+
+    // Con «ver» y sin «administrar»: se mira todo apagado y dice qué permiso pedir.
+    await conRolPropio("Mira", ["permisos.ver_propios", "vidrieras.ver"]);
+    await pagina.reload();
+    await pagina.getByText("Administrar el portal de la empresa").waitFor();
+    expect(await pagina.getByRole("button", { name: "Guardar" }).isDisabled()).toBe(true);
+    expect(await pagina.getByRole("button", { name: "Publicar el sitio" }).isDisabled()).toBe(true);
+    expect(await pagina.getByLabel("Título del sitio").isDisabled()).toBe(true);
+    await capturar(pagina, "9-solo-mirar");
+
+    // Sin «ver»: la entrada no está en el menú y, por la dirección, dice qué permiso falta.
+    await conRolPropio("Sin vidriera", ["permisos.ver_propios"]);
+    await pagina.goto(`${mundo.url}/`);
+    const sinPermiso = await abrirElMenuLateral(pagina);
+    expect(await sinPermiso.locator('a[href="/catalogo/sitio"]').count()).toBe(0);
+    await capturar(pagina, "10-menu-sin-permiso");
+    await pagina.goto(`${mundo.url}/catalogo/sitio`);
+    await pagina.getByText("No tenés permiso para hacer esto", { exact: false }).waitFor();
+    expect(await pagina.getByLabel("Título del sitio").count()).toBe(0);
+    await capturar(pagina, "11-direccion-sin-permiso");
   });
 });

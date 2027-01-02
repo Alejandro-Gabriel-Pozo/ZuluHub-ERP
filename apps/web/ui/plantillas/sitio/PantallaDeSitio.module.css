@@ -1,0 +1,8 @@
+/* La dirección es larga: corta de renglón en cualquier punto, con alto para tocarla. */
+.direccion {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--objetivo-minimo);
+  color: var(--color-texto);
+  overflow-wrap: anywhere;
+}

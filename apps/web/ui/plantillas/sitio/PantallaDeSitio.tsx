@@ -7,6 +7,7 @@ import { Pila } from "../../primitivas/Pila";
 import { Texto } from "../../primitivas/Texto";
 import { FormularioDeSitio } from "./FormularioDeSitio.cliente";
 import type { SitioArmado } from "./modelo-de-sitio";
+import estilos from "./PantallaDeSitio.module.css";
 
 /**
  * «Sitio» de la empresa: primero si está publicado y, si no se ve, por qué; después el contenido y de dónde salen las tarjetas. El estado sale de lo GUARDADO, nunca de
@@ -16,15 +17,19 @@ export function PantallaDeSitio({
   sitio,
   accionDeGuardar,
   accionDePublicar,
+  avisoDePermiso,
 }: Readonly<{
   sitio: SitioArmado;
   accionDeGuardar: AccionDeFormulario;
   /** `null` mientras no haya un sitio guardado. */
   accionDePublicar: AccionDeFormulario | null;
+  /** Qué permiso falta para cambiar algo, o `null` si lo tiene. */
+  avisoDePermiso: string | null;
 }>) {
   const { estado, tarjetas } = sitio;
   return (
     <Pila separacion={4}>
+      {avisoDePermiso === null ? null : <Texto>{avisoDePermiso}</Texto>}
       <Pila separacion={2}>
         <Texto como="h2" variante="subtitulo">
           {estado.rotulo}
@@ -32,9 +37,14 @@ export function PantallaDeSitio({
         {estado.direccion === null ? null : (
           <Pila separacion={1}>
             <Texto>{estado.direccion.etiqueta}</Texto>
-            <EnlaceDeAccion href={estado.direccion.href} variante="secundaria" pestanaNueva>
+            <a
+              className={estilos["direccion"]}
+              href={estado.direccion.href}
+              target="_blank"
+              rel="noopener"
+            >
               {estado.direccion.href}
-            </EnlaceDeAccion>
+            </a>
           </Pila>
         )}
         {estado.sinDireccion === null ? null : <Texto>{estado.sinDireccion}</Texto>}

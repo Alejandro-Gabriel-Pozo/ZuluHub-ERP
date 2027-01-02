@@ -8,6 +8,7 @@ import {
   tituloDeLasSucursalesDesdeTexto,
 } from "../../../../../src/primitivas/texto/datos-de-sitio";
 import { AreaDeTexto } from "../../componentes/AreaDeTexto";
+import { Aviso } from "../../componentes/Aviso";
 import { Boton } from "../../componentes/Boton.cliente";
 import { Campo } from "../../componentes/Campo";
 import { BotonDeEnvio } from "../../patrones/BotonDeEnvio.cliente";
@@ -95,7 +96,16 @@ export function FormularioDeSitio({
             error={malTexto ? formulario.noSirve : undefined}
             deshabilitado={!puedeAdministrar}
           />
-          {error === null ? null : <ErrorDeRespuesta error={error} />}
+          {/* El aviso común de versión manda a actualizar la pantalla, y acá eso borraría lo escrito: dice su propia salida. */}
+          {error === null ? null : error.codigo === "FISCAL_VERSION_DESACTUALIZADA" ? (
+            pisaria ? (
+              <Aviso tono="peligro">
+                <Texto>{formulario.otroGuardo}</Texto>
+              </Aviso>
+            ) : null
+          ) : (
+            <ErrorDeRespuesta error={error} />
+          )}
           {pisaria ? (
             <Pila separacion={1}>
               <Texto como="h3" variante="subtitulo">

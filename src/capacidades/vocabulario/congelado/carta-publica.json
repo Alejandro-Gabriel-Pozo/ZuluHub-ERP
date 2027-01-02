@@ -309,6 +309,13 @@
       "decision": "DEC-DOM-004"
     }
   },
+  "sitio.otro_guardo": {
+    "porDefecto": "Otra persona guardó antes. Lo que escribiste sigue acá: mirá lo guardado y tocá Guardar para reemplazarlo.",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-DOM-004"
+    }
+  },
   "sitio.guardado_por_otro": {
     "porDefecto": "Lo que está guardado ahora",
     "usos": ["DE_FICHA"],
