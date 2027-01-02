@@ -58,6 +58,7 @@ export function encabezado(
   cy += cabecera(p, h, x, cy, ancho);
   cy += correspondeA(p, h, x, cy, ancho);
   cy += receptor(p, h, x, cy, ancho);
+  cy += periodoDeServicio(p, h, x, cy, ancho);
   return cy + mm(3) - y;
 }
 
@@ -166,6 +167,22 @@ function receptor(p: Pincel, h: HojaParaElPdf, x: number, y: number, ancho: numb
     cy += alto + (i + 2 < h.receptor.length ? mm(0.8) : 0);
   }
   const total = cy - y + RELLENO;
+  p.recuadro(x, y, ancho, total, GROSOR);
+  return total;
+}
+
+/** El período facturado y el vencimiento del pago en una línea antes de los renglones, como en la hoja A4 de la pantalla. */
+function periodoDeServicio(
+  p: Pincel,
+  h: HojaParaElPdf,
+  x: number,
+  y: number,
+  ancho: number,
+): number {
+  if (h.servicio === undefined || h.servicio.length === 0) return 0;
+  const linea = h.servicio.map((f) => `${f.rotulo} ${f.valor}`).join("    ");
+  const alto = p.texto(linea, x + RELLENO, y + RELLENO, ancho - 2 * RELLENO, { tam: TAM });
+  const total = alto + 2 * RELLENO;
   p.recuadro(x, y, ancho, total, GROSOR);
   return total;
 }
