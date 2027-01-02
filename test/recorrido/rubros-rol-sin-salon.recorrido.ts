@@ -1,3 +1,4 @@
+import { desbordeHorizontal } from "./apoyo/ancho";
 import { chromium, type Browser, type BrowserContext, type Page } from "playwright";
 import { afterAll, beforeAll, describe, expect, inject, it } from "vitest";
 import { HOST_DEL_RECORRIDO, armarMundoDelRecorrido, type MundoDelRecorrido } from "./apoyo/mundo";
@@ -96,13 +97,12 @@ describe.skipIf(base === null)("recorrido: rol sin salón (móvil)", () => {
       [390, "16px"],
       [360, "16px"],
       [360, "28px"],
+      [360, "34px"],
       [390, "34px"],
     ] as const) {
       await pagina.setViewportSize({ width: ancho, height: 800 });
       await pagina.evaluate(`document.documentElement.style.fontSize = "${letra}"`);
-      expect(
-        await pagina.evaluate<number>("document.documentElement.scrollWidth"),
-      ).toBeLessThanOrEqual(ancho);
+      expect(await desbordeHorizontal(pagina)).toBeLessThanOrEqual(0);
       expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
     }
     expect(vigilante.tomar()).toEqual([]);

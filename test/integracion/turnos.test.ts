@@ -6,7 +6,7 @@ import { PERMISOS_DE_EMPRESA } from "../../src/capacidades/permisos/empresa";
 import type { ContextoOperativo } from "../../src/contexto/contexto";
 import { sumarDiasCiviles } from "../../src/primitivas/tiempo/fecha-civil";
 import { crearBaseAparte, crearEntornoDePrueba } from "./entorno";
-import { hoyDeNegocio } from "./reloj-de-la-corrida";
+import { ahoraDeLaCorrida, hoyDeNegocio } from "./reloj-de-la-corrida";
 import {
   armarCasosDeReservas,
   crearEntornoDeReservas,
@@ -197,27 +197,35 @@ describe.skipIf(base === null)("turnos", () => {
   });
 
   it("una retenida vencida no frena: se libera en la misma transacción, aun con dos pedidos a la vez", async () => {
-    const pro = await profesional();
-    const id = randomUUID();
-    await turno(pro, "18:00", "19:00", { id });
-    // La retenida se fabrica a mano: ningún caso de uso las crea todavía.
-    await dueno.query("set session_replication_role = replica");
-    await dueno.query(
-      "update ocupacion_de_franja set vence_en = now() - interval '1 minute' where turno_id = $1",
-      [id],
-    );
-    await dueno.query("reset session_replication_role");
-    const r = await Promise.all([turno(pro, "18:00", "19:00"), turno(pro, "18:30", "19:30")]);
-    expect(r.map(codigo).sort()).toEqual(["RECURSO_OCUPADO", null]);
-    // El vencido y el que entró: el rechazado no dejó turno.
-    expect(await contar("select count(*) as n from turno where recurso_id = $1", [pro])).toBe(2);
-    expect(await ocupaciones(pro)).toBe(1);
-    expect(
-      await contar(
-        "select count(*) as n from ocupacion_de_franja where turno_id = $1 and motivo_de_liberacion = 'VENCIDA'",
-        [id],
-      ),
-    ).toBe(1);
+    // 20 vueltas; en las pares el «ahora» va 1 h atrás del de la base, como lo deja el reloj de la corrida cerca de la medianoche.
+    for (let i = 0; i < 20; i++) {
+      const ahora = new Date(ahoraDeLaCorrida().getTime() - (i % 2 === 0 ? 3_600_000 : 0));
+      const ctx = () => m.ctx(ahora);
+      const pro = await profesional();
+      const id = randomUUID();
+      await turno(pro, "18:00", "19:00", { id }, ctx);
+      // La retenida se fabrica a mano (ningún caso de uso las crea todavía) y vence respecto del «ahora» de los pedidos, no del `now()` de la base.
+      await dueno.query("set session_replication_role = replica");
+      await dueno.query("update ocupacion_de_franja set vence_en = $2 where turno_id = $1", [
+        id,
+        new Date(ahora.getTime() - 60_000),
+      ]);
+      await dueno.query("reset session_replication_role");
+      const r = await Promise.all([
+        turno(pro, "18:00", "19:00", {}, ctx),
+        turno(pro, "18:30", "19:30", {}, ctx),
+      ]);
+      expect(r.map(codigo).sort()).toEqual(["RECURSO_OCUPADO", null]);
+      // El vencido y el que entró: el rechazado no dejó turno.
+      expect(await contar("select count(*) as n from turno where recurso_id = $1", [pro])).toBe(2);
+      expect(await ocupaciones(pro)).toBe(1);
+      expect(
+        await contar(
+          "select count(*) as n from ocupacion_de_franja where turno_id = $1 and motivo_de_liberacion = 'VENCIDA'",
+          [id],
+        ),
+      ).toBe(1);
+    }
   });
 
   it("cada persona toca su agenda; la ajena pide «ver todas las agendas»", async () => {

@@ -15,6 +15,8 @@ export type TxDeAbonos = LecturaDeEstados &
     partes: RepositoriosDeClientes["partes"];
     /** El plan del abono es un producto del catálogo. */
     productos: LecturasDeCatalogo["productos"];
+    /** El precio vigente del plan en la sucursal (el mismo lector que usa la venta). */
+    precios: Pick<LecturasDeCatalogo["precios"], "vigente">;
     auditoria: Auditoria;
     /** Quién es el actor, qué módulos tiene la empresa y a qué sucursales llega, leído dentro de la transacción (sin caché). */
     autorizacion: CargaDeAutorizacion;

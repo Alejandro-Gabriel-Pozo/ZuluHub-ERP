@@ -1,0 +1,10 @@
+{
+  "id": "DEC-RES-195",
+  "fecha": "2027-01-01",
+  "quien": "padre",
+  "tipo": "DINERO",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "SUPUESTO: la cuota queda al precio del plan del momento en que se genera; se ajusta a mano con permiso. El corte de jornada de la sucursal no cambia el mes de la cuota.",
+  "que_cambia": "Si se corrige, cambia con qué precio se calcula la cuota al generarla.",
+  "donde": "Orquestador, 01/01/2027; src/modulos/abonos/casos-de-uso/generar.ts"
+}

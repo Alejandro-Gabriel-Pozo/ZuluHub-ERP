@@ -557,6 +557,8 @@ describe("el repositorio real", () => {
         .map((g) => g.id)
         .sort(),
     ).toEqual([
+      // El importe de una cuota de abono (01/01/2027): precio del plan redondeado a centavos; 100 %.
+      "abonos-el-importe-de-una-cuota",
       // El libro de la caja fuerte (E1a, 22/12/2026): saldo, signo y piso de cero; dinero puro, 100 %.
       "caja-caja-fuerte",
       // El efecto de un cobro en la caja según su estado: dinero puro, 100 %.
