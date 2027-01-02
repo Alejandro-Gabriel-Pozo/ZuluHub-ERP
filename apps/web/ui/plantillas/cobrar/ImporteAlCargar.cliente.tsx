@@ -42,10 +42,11 @@ type Cotizada = Readonly<{ para: string; respuesta: Respuesta<CotizacionDeLaVent
 function useCotizacion(
   pedido: Readonly<Record<string, unknown>> | null,
   cotizar: CambioDeImporte["cotizar"] | undefined,
-): Respuesta<CotizacionDeLaVenta> | null {
+): Readonly<{ respuesta: Respuesta<CotizacionDeLaVenta> | null; sinRespuesta: boolean }> {
   const para = pedido === null ? null : JSON.stringify(pedido);
   const [cotizada, setCotizada] = useState<Cotizada | null>(null);
   const [intento, setIntento] = useState(0);
+  const [fallida, setFallida] = useState<string | null>(null);
   useEffect(() => {
     if (para === null || cotizar === undefined) return;
     let vigente = true;
@@ -55,11 +56,14 @@ function useCotizacion(
     };
     cotizar(JSON.parse(para))
       .then((respuesta) => {
-        if (vigente) setCotizada({ para, respuesta });
+        if (!vigente) return;
+        setFallida(null);
+        setCotizada({ para, respuesta });
       })
-      // Sin respuesta no hay error que mostrar (no es un rechazo): se vuelve a pedir, y mientras tanto no hay total.
+      // Sin respuesta no es un rechazo: se vuelve a pedir, y mientras tanto no hay total y se dice que no hubo conexión.
       .catch(() => {
         if (!vigente) return;
+        setFallida(para);
         espera = setTimeout(otraVez, ESPERA_PARA_VOLVER_A_COTIZAR_MS);
         window.addEventListener("online", otraVez, { once: true });
       });
@@ -70,13 +74,16 @@ function useCotizacion(
     };
   }, [para, cotizar, intento]);
   // Gana la última: una respuesta de otro importe no se muestra.
-  return cotizada !== null && cotizada.para === para ? cotizada.respuesta : null;
+  const respuesta = cotizada !== null && cotizada.para === para ? cotizada.respuesta : null;
+  return { respuesta, sinRespuesta: respuesta === null && para !== null && fallida === para };
 }
 
 export type ImporteAlCargar = Readonly<{
   /** El total de lo escrito, dicho por el servidor; `null` mientras falte o haya un importe que no vale (no se puede cargar). */
   total: Importe | null;
   error: ErrorPublico | null;
+  /** El servidor no contestó la cotización que falta (se está volviendo a pedir). */
+  sinRespuesta: boolean;
   /** El mismo pedido con los importes cambiados y su total; sin cambios, tal cual. */
   aplicar: (pedido: Readonly<Record<string, unknown>>) => Readonly<Record<string, unknown>> | null;
   campos: readonly Readonly<{
@@ -96,7 +103,7 @@ export function useImporteAlCargar(
   cambio: CambioDeImporte | undefined,
 ): ImporteAlCargar {
   const [escritos, setEscritos] = useState<ReadonlyMap<string, string>>(new Map());
-  const deLista = useCotizacion(
+  const { respuesta: deLista, sinRespuesta: sinLista } = useCotizacion(
     cambio === undefined || cuenta.length === 0 ? null : pedidoDeCotizacion(cuenta),
     cambio?.cotizar,
   );
@@ -122,7 +129,7 @@ export function useImporteAlCargar(
     lineas.map((l, n) =>
       cambiados[n] === undefined ? l : { ...l, importeCambiado: cambiados[n] },
     );
-  const conLoEscrito = useCotizacion(
+  const { respuesta: conLoEscrito, sinRespuesta: sinLoEscrito } = useCotizacion(
     hayCambios && validos ? { lineas: conCambios(pedidoDeCotizacion(cuenta).lineas) } : null,
     cambio?.cotizar,
   );
@@ -133,6 +140,7 @@ export function useImporteAlCargar(
       : null;
 
   return {
+    sinRespuesta: sinLista || (hayCambios && sinLoEscrito),
     total: vigente,
     error:
       deLista?.ok === false

@@ -147,6 +147,7 @@ describe.skipIf(base === null)("migración 0440: abonos (SQL directo)", () => {
       const existe = async () =>
         (await c.query<{ t: string | null }>("select to_regclass('public.abono')::text as t"))
           .rows[0]?.t;
+      await c.query(await leer("reversiones/0441_revertir_cuotas_de_abono.sql"));
       await c.query(reversion);
       expect(await existe()).toBeNull();
       await c.query(reversion).then(

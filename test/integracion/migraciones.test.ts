@@ -286,6 +286,7 @@ describe.skipIf(base === null)("migraciones", () => {
         "0420_recursos_de_agenda.sql",
         "0421_turnos_y_ocupacion_de_franja.sql",
         "0440_abonos.sql",
+        "0441_cuotas_de_abono.sql",
         "0450_perfil_por_empresa.sql",
       ]);
       const segunda = await aplicarMigraciones(aparte.base.dueno, CARPETA_REAL);
@@ -554,6 +555,7 @@ describe.skipIf(base === null)("migraciones", () => {
           "0420_recursos_de_agenda.sql",
           "0421_turnos_y_ocupacion_de_franja.sql",
           "0440_abonos.sql",
+          "0441_cuotas_de_abono.sql",
           "0450_perfil_por_empresa.sql",
         ],
       });
@@ -929,6 +931,7 @@ describe.skipIf(base === null)("migraciones", () => {
         "0420_recursos_de_agenda.sql",
         "0421_turnos_y_ocupacion_de_franja.sql",
         "0440_abonos.sql",
+        "0441_cuotas_de_abono.sql",
         "0450_perfil_por_empresa.sql",
       ]);
     } finally {

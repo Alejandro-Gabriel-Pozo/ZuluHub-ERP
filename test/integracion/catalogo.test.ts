@@ -349,6 +349,8 @@ const TABLAS_DE_NEGOCIO = [
   "turno", // 0421
   "ocupacion_de_franja", // 0421
   "abono", // 0440
+  "cuota_de_abono", // 0441
+  "cobro_de_cuota",
   "ocupacion_de_agenda", // 0172
   "estadia", // 0173
   "deshacer_de_estadia", // 0315
@@ -601,6 +603,8 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
       expect(porRol("pedernal_app")).toEqual(
         [
           "abono:SELECT", // 0440
+          "cobro_de_cuota:SELECT", // 0441
+          "cuota_de_abono:SELECT",
           "acceso_arca:SELECT", // 0009
           "asignacion_sucursal:SELECT",
           "auditoria_empresa:SELECT",
@@ -1146,6 +1150,11 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "pedernal_app:categoria_de_recurso.tipo_de_empresa_id",
           // 0237: la app solo vincula o desvincula la tarifa (la compartida no se edita)
           "pedernal_app:tarifa.compartida_id",
+          // 0441: la cuota solo se ajusta; su cobro solo se anula
+          ...["importe", "motivo_de_ajuste", "version"].map(
+            (c) => `pedernal_app:cuota_de_abono.${c}`,
+          ),
+          ...["anulado_por", "anulado_en"].map((c) => `pedernal_app:cobro_de_cuota.${c}`),
           // 0440: el abono solo se da de baja (lo demás no cambia)
           ...["hasta_mes", "baja_por", "baja_en", "version"].map((c) => `pedernal_app:abono.${c}`),
           // 0172: Reservas (bloqueos); el bloqueo solo se levanta y su ocupación solo se libera (el resto no se cambia)
@@ -3273,6 +3282,20 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
             "porcentaje_que_devuelve",
             "destino_de_lo_no_devuelto",
           ].map((c) => `tramo_de_cancelacion.${c}`),
+          // 0441: cuotas (nacen sin ajuste) y sus cobros (nacen vigentes)
+          ...[
+            "id",
+            "empresa_id",
+            "sucursal_id",
+            "abono_id",
+            "mes",
+            "importe",
+            "generada_por",
+            "generada_en",
+          ].map((c) => `cuota_de_abono.${c}`),
+          ...["id", "empresa_id", "cuota_id", "ticket_id", "cobrado_por", "cobrado_en"].map(
+            (c) => `cobro_de_cuota.${c}`,
+          ),
           // 0440: abonos (nacen vigentes: sin baja ni versión)
           ...[
             "id",
