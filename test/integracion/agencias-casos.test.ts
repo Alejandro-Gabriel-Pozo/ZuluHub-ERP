@@ -24,10 +24,14 @@ import { crearRepositorioDeEmpresas, type EmpresasDb } from "../../src/modulos/e
 import { crearRepositoriosDeReservas } from "../../src/modulos/reservas/publico";
 import { crearRepositorioDeTenants, type TenantsDb } from "../../src/modulos/tenants/publico";
 import type { Resultado } from "../../src/primitivas/resultado/resultado";
+import { sumarDiasCiviles } from "../../src/primitivas/tiempo/fecha-civil";
+import { productoDeBase } from "./catalogo-apoyo";
 import { crearBaseAparte, crearEntornoDePrueba } from "./entorno";
 import { crearPlanPublicado } from "./marcas-apoyo";
+import { ahoraDeLaCorrida, hoyDeNegocio } from "./reloj-de-la-corrida";
 import { acepta, conAppDe } from "./fiscal-apoyo";
 import { crearCliente } from "./presupuestos-apoyo";
+import { nombreUnico } from "./unicos";
 import {
   armarCasosDeReservas,
   crearEntornoDeReservas,
@@ -268,6 +272,139 @@ describe.skipIf(base === null)("agencias y comisiones", () => {
       error(await casos.liquidar(m.ctx(), { ...pedido, importe: "140.00", motivo: "Acordado" })),
     ).toBe("CLAVE_REUTILIZADA");
     expect(await auditorias("COMISION_DE_AGENCIA_LIQUIDADA", pedido.id)).toBe(1);
+  });
+
+  const pactado = (estadiaId: string, importe: string) =>
+    dueno.query("update estadia set importe_pactado = $2 where id = $1", [estadiaId, importe]);
+  const renglones = (liquidacionId: string) =>
+    dueno
+      .query<{ base: string; comision: string }>(
+        "select base::text, comision_calculada::text as comision from renglon_de_liquidacion_de_agencia where liquidacion_id = $1 order by comision_calculada desc",
+        [liquidacionId],
+      )
+      .then((r) => r.rows);
+
+  const salir = (estadiaId: string) =>
+    conAppDe(
+      propia.base,
+      { empresa: m.empresa, persona: m.persona, sucursal: m.sucursal },
+      async (sesion) => {
+        const completo = {
+          empresa: m.empresa,
+          persona: m.persona,
+          sucursal: m.sucursal,
+          tenant: m.tenant,
+          cuit: "",
+          emisor: "",
+        };
+        await cerrarEstadia(sesion, completo, estadiaId, "FINALIZADA");
+        acepta(await sesion.confirmar());
+      },
+    );
+
+  it("tres habitaciones con restos: los renglones suman exactamente el total redondeado una sola vez", async () => {
+    const a = await agencia();
+    const estadias: string[] = [];
+    for (let i = 0; i < 3; i += 1) {
+      const estadia = await habitacion();
+      await pactado(estadia, "100.05");
+      await salir(estadia);
+      valor(await poner(a.id, estadia));
+      estadias.push(estadia);
+    }
+    // 3 × 10,005 = 30,015 → 30,02. Redondeando por habitación daría 30,03.
+    const pedido = liquidacion(a.id, estadias, "30.02");
+    expect(valor(await casos.liquidar(m.ctx(), pedido)).liquidacion.importe).toBe("30.02");
+    expect(await renglones(pedido.id)).toEqual([
+      { base: "100.05", comision: "10.01" },
+      { base: "100.05", comision: "10.01" },
+      { base: "100.05", comision: "10.00" },
+    ]);
+  });
+
+  /** Una habitación que salió con precio por noche pactado y después quitado entero: le quedan renglones, ninguno vigente. */
+  const conRenglonesAnulados = async (suelto: string): Promise<string> => {
+    const reservas = crearEntornoDeReservas(propia.base, 4);
+    try {
+      const deReservas = armarCasosDeReservas(reservas);
+      const dia = (desplazamiento: number): string =>
+        valor(sumarDiasCiviles(hoyDeNegocio(), desplazamiento));
+      const tipo = valor(
+        await deReservas.crearTipoDeHabitacion(m.ctx(), {
+          id: randomUUID(),
+          sucursalId: m.sucursal,
+          nombre: nombreUnico("Tipo"),
+          encuadre: "HOSPEDAJE",
+          capacidad: {
+            maximoAdultos: 2,
+            maximoMenores: 0,
+            plazas: 2,
+            plazasEnCamaCompartida: 0,
+            maximoCamasExtra: 0,
+            maximoCunas: 0,
+          },
+        }),
+      ).tipo.id;
+      const cuarto = valor(
+        await deReservas.crearHabitacion(m.ctx(), {
+          id: randomUUID(),
+          sucursalId: m.sucursal,
+          nombre: nombreUnico("Hab"),
+          tipoId: tipo,
+        }),
+      ).habitacion.id;
+      const estadia = valor(
+        await deReservas.crearEstadia(m.ctx(), {
+          id: randomUUID(),
+          habitacionId: cuarto,
+          entrada: dia(0),
+          salida: dia(2),
+          titular: "Ana Pérez",
+          adultos: 2,
+          menores: 0,
+        }),
+      ).estadia.id;
+      const { renglones: puestos } = valor(
+        await deReservas.pactarPrecio(m.ctx(), {
+          id: randomUUID(),
+          estadiaId: estadia,
+          productoId: await productoDeBase(dueno, m.empresa, {
+            nombre: nombreUnico("Alojamiento"),
+          }),
+          total: "200",
+        }),
+      );
+      valor(
+        await deReservas.quitarRenglones(m.ctx(), {
+          id: randomUUID(),
+          estadiaId: estadia,
+          renglonIds: puestos.map((r) => r.id),
+          motivo: "Se cargó de más",
+        }),
+      );
+      await pactado(estadia, suelto);
+      valor(await deReservas.registrarEntrada(m.ctx(), { estadiaId: estadia }));
+      const despues = m.ctx(new Date(ahoraDeLaCorrida().getTime() + 2 * 86_400_000));
+      valor(await salirIgual(deReservas, despues, estadia));
+      return estadia;
+    } finally {
+      await reservas.cerrar();
+    }
+  };
+
+  it("con todos los renglones anulados la base es el importe suelto, no cero", async () => {
+    const a = await agencia();
+    const estadia = await conRenglonesAnulados("1500.00");
+    expect(
+      await contar(
+        "select count(*) as n from renglon_pactado where estadia_id = $1 and estado <> 'VIGENTE'",
+        [estadia],
+      ),
+    ).toBeGreaterThan(0);
+    valor(await poner(a.id, estadia));
+    const pedido = liquidacion(a.id, [estadia]);
+    expect(valor(await casos.liquidar(m.ctx(), pedido)).liquidacion.importe).toBe("150.00");
+    expect(await renglones(pedido.id)).toEqual([{ base: "1500.00", comision: "150.00" }]);
   });
 
   it("dos liquidaciones a la vez de la misma habitación registran una sola", async () => {
