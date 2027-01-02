@@ -121,6 +121,8 @@ export type FiltroDePendientes = Readonly<{
 }>;
 
 export type RenglonParaFacturar = Readonly<{
+  /** El producto del renglón es un servicio (0426; el tipo no se puede cambiar): define el concepto de la factura. */
+  esServicio: boolean;
   lineaCuentaId: string;
   descripcion: string;
   varianteNombre: string | null;

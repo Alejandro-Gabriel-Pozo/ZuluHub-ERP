@@ -68,7 +68,7 @@ export {
   type ErrorDeComprobanteNuevo,
   type RenglonAFacturar,
 } from "../dominio/comprobante-nuevo";
-export type { Ambiente } from "../dominio/comprobante-nuevo";
+export type { Ambiente, PeriodoDeServicio } from "../dominio/comprobante-nuevo";
 // Aditivo (presupuestos, P1): el cálculo de renglones y sus tipos, para cotizar con la MISMA cuenta que después se factura.
 export {
   MODOS_DE_PRECIO,

@@ -69,6 +69,7 @@ export function aProducto(fila: Selectable<CatalogoDb["producto"]>): Producto {
       "foto",
     ),
     fotoVisible: fila.foto_visible,
+    tipo: fila.tipo as Producto["tipo"],
     claseDeUso: claseDeUso(fila.clase_de_uso),
     unidadBaseId: fila.unidad_base_id,
     unidadDeVentaId: fila.unidad_de_venta_id,

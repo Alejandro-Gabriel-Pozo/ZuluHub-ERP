@@ -7,7 +7,7 @@ import {
 } from "../dominio/factura-de-ticket";
 import { ticketId, type TicketId } from "../dominio/identificadores";
 import { periodoDeLaFactura } from "../dominio/periodo-de-servicio";
-import { renglonesDeLaFactura } from "../dominio/renglones-de-la-factura";
+import { renglonesDeLaFactura, servicioDelTicket } from "../dominio/renglones-de-la-factura";
 import { consultarComprobanteDelTicket } from "./comprobante-vigente-del-ticket";
 import { exigirAlcance, exigirUuid, prepararComando, traducir } from "./comun";
 import { exigirSinDevolucionParaRefacturar } from "./devolucion-que-impide-refacturar";
@@ -167,6 +167,7 @@ async function emitir(
     renglones: renglonesDeLaFactura(datos.renglones, facturador.largoMaximoDeLaDescripcion),
     totalEsperado: datos.total,
     periodoDeServicio: periodo.valor,
+    servicioDelTicket: servicioDelTicket(datos.renglones, datos.ticket.fechaNegocio),
     clienteParteId: actual.cargadoAParteId,
     sinElClientePropuesto: entrada.sinElClientePropuesto === true,
   });
