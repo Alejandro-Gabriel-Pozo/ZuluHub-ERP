@@ -108,7 +108,7 @@ describe.skipIf(base === null)("reservas de mesa", () => {
 
   it("dos reservas a la vez de la misma mesa y horario: una sola entra y la otra no deja nada", async () => {
     const id = await mesa();
-    const pedidos = [alta(id), alta(id, { hora: "22:00", titular: "Beto" })];
+    const pedidos = [alta(id), alta(id, { titular: "Beto" })];
     const r = await Promise.all(pedidos.map((p) => casos.crearReservaDeMesa(m.ctx(), p)));
     expect(r.filter((x) => x.ok)).toHaveLength(1);
     expect(r.map(error).filter((e) => e !== null)).toEqual(["RECURSO_OCUPADO"]);
@@ -345,6 +345,7 @@ describe.skipIf(base === null)("reservas de mesa", () => {
     expect(error(await casos.crearReservaDeMesa(m.ctx(), alta(inactiva)))).toBe("MESA_INACTIVA");
   });
 
+  // El «no vino» de turnos todavía no tiene caso de uso acá (llega con el PR 2 de B+E): los turnos se liberan a mano.
   it("liberar deja el motivo de cada dueño: turno cancelado (por omisión), turno ausente y mesa cancelada", async () => {
     /** Un turno con su ocupación, sembrado sin disparadores: acá se prueba solo la liberación. */
     const turno = async (hora: string) => {
