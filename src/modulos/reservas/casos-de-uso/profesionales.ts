@@ -80,8 +80,17 @@ export function armarCrearProfesional(dependencias: DependenciasDeReservas) {
             creadoPor: previo.valor.persona,
             dadoDeAltaEn: contexto.ahora,
           });
-          // El id ya es de un recurso que no es un profesional que se vea (una habitación, o de otra empresa).
-          if (!escrito) return (await yaCargado()) ?? err("CLAVE_REUTILIZADA");
+          // No escribió: el mismo pedido ya entró, chocó el nombre, o el id es de otro recurso (una habitación, o de otra empresa).
+          if (!escrito) {
+            const hecho = await yaCargado();
+            if (hecho !== null) return hecho;
+            const repetido = await tx.profesionales.existeElNombre(
+              empresaId,
+              pedido.sucursalId,
+              pedido.nombre,
+            );
+            return err(repetido ? "PROFESIONAL_YA_EXISTE" : "CLAVE_REUTILIZADA");
+          }
           await dejarConstancia(tx, contexto, previo.valor.persona, {
             accion: "PROFESIONAL_CREADO",
             entidad: "recurso_de_agenda",

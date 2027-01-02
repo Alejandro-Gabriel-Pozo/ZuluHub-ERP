@@ -167,7 +167,8 @@ export function crearRepositorioDeTurnos(db: Kysely<ReservasDb>): RepositorioDeT
           creado_por: a.creadoPor,
           dado_de_alta_en: a.dadoDeAltaEn,
         })
-        .onConflict((oc) => oc.column("id").doNothing())
+        // Sin decir cuál: la perdedora de dos altas a la vez puede chocar primero con cualquiera de los índices únicos.
+        .onConflict((oc) => oc.doNothing())
         .returning("id")
         .executeTakeFirst();
       return f !== undefined;

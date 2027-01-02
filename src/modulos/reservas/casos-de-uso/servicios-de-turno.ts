@@ -98,8 +98,15 @@ export function armarCrearServicioDeTurno(dependencias: DependenciasDeReservas) 
             { por: previo.valor.persona, en: contexto.ahora },
           );
           const servicio = await tx.serviciosDeTurno.porId(empresaId, entrada.id);
-          // Sin verlo, el id es de otra empresa.
-          if (servicio === null) return err("CLAVE_REUTILIZADA");
+          // Sin ese id a la vista: chocó el nombre o, si no, el id es de otra empresa.
+          if (servicio === null) {
+            const repetido = await tx.serviciosDeTurno.existeElNombre(
+              empresaId,
+              entrada.sucursalId,
+              campos.valor.nombre,
+            );
+            return err(repetido ? "SERVICIO_YA_EXISTE" : "CLAVE_REUTILIZADA");
+          }
           if (!escrito) {
             const igual =
               servicio.sucursalId === entrada.sucursalId.toLowerCase() &&

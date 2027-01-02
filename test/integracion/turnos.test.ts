@@ -162,6 +162,21 @@ describe.skipIf(base === null)("turnos", () => {
     expect(await auditorias("TURNO_CREADO", id)).toBe(1);
   });
 
+  it("el mismo turno a la vez, 40 veces: siempre uno lo da y el otro lo ve dado", async () => {
+    const pro = await profesional();
+    for (let i = 0; i < 40; i++) {
+      const id = randomUUID();
+      const hora = `${String(Math.floor(i / 2)).padStart(2, "0")}:${i % 2 === 0 ? "00" : "30"}`;
+      const hasta = `${hora.slice(0, 3)}${String(Number(hora.slice(3)) + 29).padStart(2, "0")}`;
+      const pedir = () => turno(pro, hora, hasta, { id, fecha: dia(5) });
+      const r = await Promise.all([pedir(), pedir()]);
+      expect([i, r.map((x) => (x.ok ? String(x.valor.yaExistia) : x.error)).sort()]).toEqual([
+        i,
+        ["false", "true"],
+      ]);
+    }
+  });
+
   it("dos turnos que se pisan a la vez: entra uno; el que empieza cuando termina otro, entra", async () => {
     const pro = await profesional();
     const r = await Promise.all([turno(pro, "10:00", "11:00"), turno(pro, "10:30", "11:30")]);

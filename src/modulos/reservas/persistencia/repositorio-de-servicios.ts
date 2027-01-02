@@ -36,12 +36,14 @@ export type Firma = Readonly<{ por: string; en: Date }>;
 
 export interface RepositorioDeServicios {
   porId(empresa: EmpresaId, id: string): Promise<ServicioDeTurno | null>;
-  /** `false` si ya hay un servicio con ese id (no escribe). */
+  /** `false` si choca con algo único (su id o su nombre): no escribe, y quien llama mira cuál fue. */
   insertar(
     empresa: EmpresaId,
     alta: Omit<ServicioDeTurno, "activo" | "version">,
     firma: Firma,
   ): Promise<boolean>;
+  /** ¿Hay en la sucursal un servicio con ese nombre, sin distinguir mayúsculas? */
+  existeElNombre(empresa: EmpresaId, sucursalId: string, nombre: string): Promise<boolean>;
   /** `null` si la versión ya no es esa. */
   cambiar(
     empresa: EmpresaId,
@@ -151,10 +153,18 @@ export function crearRepositorioDeServicios(db: Kysely<ReservasDb>): Repositorio
           creado_por: firma.por,
           dado_de_alta_en: firma.en,
         })
-        .onConflict((oc) => oc.column("id").doNothing())
+        // Sin decir cuál: la perdedora de dos altas a la vez puede chocar primero con cualquiera de los índices únicos.
+        .onConflict((oc) => oc.doNothing())
         .returning("id")
         .executeTakeFirst();
       return f !== undefined;
+    },
+    async existeElNombre(empresa, sucursalId, nombre) {
+      const r = await sql`
+        SELECT 1 FROM servicio_de_turno
+         WHERE empresa_id = ${empresa} AND sucursal_id = ${sucursalId} AND nombre COLLATE sucursal_nombre_ci = ${nombre}
+      `.execute(db);
+      return r.rows.length > 0;
     },
     async cambiar(empresa, id, version, datos, firma) {
       const f = await db
@@ -217,6 +227,8 @@ export function crearRepositorioDeServicios(db: Kysely<ReservasDb>): Repositorio
           creado_por: firma.por,
           dado_de_alta_en: firma.en,
         })
+        // Dos iguales a la vez: la segunda no escribe (la base hace reintentar y entonces la ve).
+        .onConflict((oc) => oc.doNothing())
         .execute();
     },
     async cambiarAsignacion(empresa, servicioId, recursoId, datos, firma) {

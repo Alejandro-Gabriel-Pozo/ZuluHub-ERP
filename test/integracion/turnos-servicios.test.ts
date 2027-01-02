@@ -137,6 +137,32 @@ describe.skipIf(base === null)("servicios de turno", () => {
     ).toBe("SERVICIO_YA_EXISTE");
   });
 
+  /**
+   * La carrera repetida: el índice del nombre se revisa junto con el del id, y el que pierde puede chocar primero con cualquiera. Las dos respuestas tienen que ser «hecho» y «ya estaba», nunca un error.
+   */
+  it("la misma alta a la vez, 40 veces: siempre una la hace y la otra la ve hecha (servicio, profesional y asignación)", async () => {
+    const dos = async (pedir: () => Promise<{ ok: boolean; error?: unknown; valor?: unknown }>) => {
+      const r = await Promise.all([pedir(), pedir()]);
+      return r
+        .map((x) => (x.ok ? String((x.valor as { yaEstaba: boolean }).yaEstaba) : x.error))
+        .sort();
+    };
+    for (let i = 0; i < 40; i++) {
+      const id = randomUUID();
+      const servicio = alta(id);
+      expect([i, await dos(() => casos.crearServicioDeTurno(m.ctx(), servicio))]).toEqual([
+        i,
+        ["false", "true"],
+      ]);
+      const pro = { id: randomUUID(), sucursalId: m.sucursal, nombre: `Pro ${id.slice(9, 18)}` };
+      expect([i, await dos(() => casos.crearProfesional(m.ctx(), pro))]).toEqual([
+        i,
+        ["false", "true"],
+      ]);
+      expect([i, await dos(() => asignar(id, pro.id, 1))]).toEqual([i, ["false", "true"]]);
+    }
+  });
+
   it("cambiar un servicio deja antes y después en la auditoría, y pedir lo que ya tiene no escribe", async () => {
     const { id } = await servicioCon(0);
     const cambiar = (versionEsperada: number, duracionMinutos: number, activo = true) =>

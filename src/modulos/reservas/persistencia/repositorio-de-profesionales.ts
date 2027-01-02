@@ -23,6 +23,8 @@ export interface RepositorioDeProfesionales {
     alta: Omit<Profesional, "bajaDesde" | "version"> &
       Readonly<{ creadoPor: string; dadoDeAltaEn: Date }>,
   ): Promise<boolean>;
+  /** ¿Hay en la sucursal otro recurso por franja con ese nombre, sin distinguir mayúsculas? */
+  existeElNombre(empresa: EmpresaId, sucursalId: string, nombre: string): Promise<boolean>;
   /** Nombre y baja (del recurso). `false` si la versión ya no es esa. */
   cambiar(
     empresa: EmpresaId,
@@ -83,7 +85,8 @@ export function crearRepositorioDeProfesionales(
           creado_por: a.creadoPor,
           dado_de_alta_en: a.dadoDeAltaEn,
         })
-        .onConflict((oc) => oc.column("id").doNothing())
+        // Sin decir cuál: la perdedora de dos altas a la vez puede chocar primero con cualquiera de los índices únicos.
+        .onConflict((oc) => oc.doNothing())
         .returning("id")
         .executeTakeFirst();
       if (escrito === undefined) return false;
@@ -100,6 +103,14 @@ export function crearRepositorioDeProfesionales(
         })
         .execute();
       return true;
+    },
+    async existeElNombre(empresa, sucursalId, nombre) {
+      const r = await sql`
+        SELECT 1 FROM recurso
+         WHERE empresa_id = ${empresa} AND sucursal_id = ${sucursalId} AND modelo = 'FRANJA'
+           AND nombre COLLATE sucursal_nombre_ci = ${nombre}
+      `.execute(db);
+      return r.rows.length > 0;
     },
     async cambiar(empresa, id, version, datos) {
       const f = await db
