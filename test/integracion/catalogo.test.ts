@@ -350,6 +350,9 @@ const TABLAS_DE_NEGOCIO = [
   "ocupacion_de_franja", // 0421
   "servicio_de_turno", // 0422
   "profesional_de_servicio", // 0422
+  "reserva_de_mesa", // 0430
+  "reserva_de_mesa_estado", // 0430
+  "configuracion_de_reserva_de_mesa", // 0431
   "abono", // 0440
   "cuota_de_abono", // 0441
   "cobro_de_cuota",
@@ -809,6 +812,9 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "ocupacion_de_franja:SELECT", // 0421
           "servicio_de_turno:SELECT", // 0422
           "profesional_de_servicio:SELECT", // 0422
+          "reserva_de_mesa:SELECT", // 0430
+          "reserva_de_mesa_estado:SELECT", // 0430
+          "configuracion_de_reserva_de_mesa:SELECT", // 0431
           "ocupacion_de_agenda:SELECT", // 0172
           "estadia:SELECT", // 0173
           "deshacer_de_estadia:SELECT", // 0315
@@ -1192,6 +1198,20 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "pedernal_app:servicio_de_turno.producto_id", // 0422
           "pedernal_app:turno.ausente_por", // 0422: «no vino»
           "pedernal_app:turno.ausente_en",
+          // 0430 y 0431: la reserva de mesa nunca cambia su identidad; su historial no se cambia
+          ...[
+            "estado",
+            "recurso_id",
+            "inicio",
+            "fin",
+            "comensales",
+            "titular",
+            "telefono",
+            "cuenta_id",
+          ].map((c) => `pedernal_app:reserva_de_mesa.${c}`),
+          ...["duracion_minutos", "tope_de_comensales", "actualizada_por", "actualizada_en"].map(
+            (c) => `pedernal_app:configuracion_de_reserva_de_mesa.${c}`,
+          ),
           // 0173: la estadía cambia de estado con su rastro, se corrige y se reprograma; nunca su identidad (empresa, sucursal, quién la cargó, moneda)
           ...[
             "recurso_id",
@@ -3343,6 +3363,41 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
             "hora_hasta",
             "sin_fin",
           ].map((c) => `bloqueo.${c}`),
+          // 0430 y 0431: la reserva de mesa, su historial y su configuración; y el alta de la mesa como recurso por franja
+          ...[
+            "id",
+            "empresa_id",
+            "sucursal_id",
+            "recurso_id",
+            "inicio",
+            "fin",
+            "comensales",
+            "titular",
+            "telefono",
+            "creado_por",
+            "dado_de_alta_en",
+          ].map((c) => `reserva_de_mesa.${c}`),
+          ...[
+            "id",
+            "empresa_id",
+            "sucursal_id",
+            "reserva_de_mesa_id",
+            "version_de_reserva",
+            "estado",
+            "motivo",
+            "hecho_por",
+            "hecho_en",
+          ].map((c) => `reserva_de_mesa_estado.${c}`),
+          ...[
+            "empresa_id",
+            "sucursal_id",
+            "duracion_minutos",
+            "tope_de_comensales",
+            "actualizada_por",
+            "actualizada_en",
+          ].map((c) => `configuracion_de_reserva_de_mesa.${c}`),
+          "recurso_de_agenda.mesa_id", // 0431
+          "ocupacion_de_franja.reserva_de_mesa_id",
           // 0421: turnos y su ocupación de franja
           ...[
             "id",

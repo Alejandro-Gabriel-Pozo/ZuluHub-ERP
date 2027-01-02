@@ -37,7 +37,7 @@ export const MODULOS_DE_SALON_Y_COMANDAS = {
     requiere: ["ventas", "comandas"],
     usaSiExiste: [],
     datosRequeridos: [],
-    implementadoPor: ["modulos/salon"],
+    implementadoPor: ["modulos/salon", "modulos/reservas"],
     acciones: {
       "mesas.ver": { capacidad: null, efecto: "LECTURA" },
       "mesas.crear": { capacidad: null, efecto: "CREA_AMPLIA" },
@@ -48,6 +48,10 @@ export const MODULOS_DE_SALON_Y_COMANDAS = {
       "salon.unir": { capacidad: null, efecto: "COMPLETA_CIERRA" },
       "salon.dividir": { capacidad: null, efecto: "COMPLETA_CIERRA" },
       "salon.cerrar_sin_consumo": { capacidad: null, efecto: "COMPLETA_CIERRA" },
+      // Reserva de mesa (0430, 0431): el código vive en `modulos/reservas`, que es dueño de la ocupación por franja.
+      "salon.reservar_mesa": { capacidad: null, efecto: "CREA_AMPLIA" },
+      "salon.cancelar_reserva_de_mesa": { capacidad: null, efecto: "COMPLETA_CIERRA" },
+      "salon.configurar_reservas_de_mesa": { capacidad: null, efecto: "CREA_AMPLIA" },
     },
   },
 } as const;

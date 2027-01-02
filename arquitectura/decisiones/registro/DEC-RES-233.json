@@ -1,0 +1,10 @@
+{
+  "id": "DEC-RES-233",
+  "fecha": "2027-01-02",
+  "quien": "padre",
+  "tipo": "PERMISOS",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "La agenda y el aviso del salón los ve quien tiene «Ver las mesas»; el teléfono, solo quien tiene «Reservar mesas». Sin pantallas para clientes hasta que estén «Sentar» y el aviso.",
+  "que_cambia": "SUPUESTO: quién ve las reservas y el teléfono; cuándo se abren las pantallas.",
+  "donde": "pantallas de reserva de mesa (sin construir)"
+}

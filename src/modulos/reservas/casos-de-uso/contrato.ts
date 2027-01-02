@@ -6,6 +6,7 @@ import type { RepositorioDeFacturacionDeEstadia } from "../persistencia/reposito
 import type { RepositorioDeFacturaT } from "../persistencia/repositorio-de-factura-t";
 import type { ReglasDeEmpresa } from "../../../capacidades/permisos/empresa";
 import type { RepositorioDeProductos } from "../../catalogo/publico";
+import type { RepositorioDeCuentas } from "../../ventas/publico";
 import type { TxDeClientes } from "../../clientes/publico";
 import type { Auditoria } from "../../../puertos/auditoria";
 import type { CargaDeAutorizacion } from "../../../puertos/autorizacion";
@@ -25,6 +26,8 @@ import type { TiposPorSucursal, TxDeTarifas } from "../../tarifas/publico";
 import type { RepositorioDeProfesionales } from "../persistencia/repositorio-de-profesionales";
 import type { RepositorioDeServicios } from "../persistencia/repositorio-de-servicios";
 import type { RepositorioDeTurnos } from "../persistencia/repositorio-de-turnos";
+import type { RepositorioDeReservasDeMesa } from "../persistencia/repositorio-de-reservas-de-mesa";
+import type { TxDeSalon } from "../../salon/publico";
 import type { RepositorioDeDisponibilidad } from "../persistencia/repositorio-de-disponibilidad";
 import type { RepositorioDeHabitaciones } from "../persistencia/repositorio-de-habitaciones";
 import type { RepositorioDeTiposDeHabitacion } from "../persistencia/repositorio-de-tipos";
@@ -61,6 +64,11 @@ export type TxDeReservas = LecturaDeEstados &
     turnos: RepositorioDeTurnos;
     serviciosDeTurno: RepositorioDeServicios;
     profesionales: RepositorioDeProfesionales;
+    reservasDeMesa: RepositorioDeReservasDeMesa;
+    /** Las mesas del salón (solo para leer la que se reserva). */
+    mesas: Pick<TxDeSalon["mesas"], "obtener">;
+    /** Las cuentas de ventas (solo para leer si la de una reserva sentada sigue abierta). */
+    cuentas: Pick<RepositorioDeCuentas, "obtener">;
     renglonesPactados: RepositorioDePrecio;
     cuentasDeEstadia: RepositorioDeCuenta;
     cobrosDeEstadia: RepositorioDeCobros;
