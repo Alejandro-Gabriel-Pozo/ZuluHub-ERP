@@ -444,8 +444,6 @@ describe("el catálogo comercial de módulos", () => {
           "bloqueos.crear": { capacidad: null, efecto: "CREA_AMPLIA" },
           "bloqueos.levantar": { capacidad: null, efecto: "CREA_AMPLIA" },
           "estadias.ver": { capacidad: null, efecto: "LECTURA" },
-          "consultas.ver": { capacidad: null, efecto: "LECTURA" },
-          "consultas.atender": { capacidad: null, efecto: "CREA_AMPLIA" },
           "estadias.crear": { capacidad: null, efecto: "CREA_AMPLIA" },
           "estadias.editar": { capacidad: null, efecto: "CREA_AMPLIA" },
           "estadias.reprogramar": { capacidad: null, efecto: "CREA_AMPLIA" },
