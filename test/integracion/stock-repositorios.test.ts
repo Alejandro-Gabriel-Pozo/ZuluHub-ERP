@@ -1607,6 +1607,7 @@ describe.skipIf(base === null)("stock: repositorios de la persistencia", () => {
         nombre: "Harina fina",
         nombreClave: "harina fina",
         claseDeUso: "MATERIA_PRIMA",
+        tipo: "BIEN",
         activo: true,
         unidadBaseId: "KILOGRAMO",
         dimension: "MASA",

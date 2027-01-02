@@ -24,6 +24,7 @@ const PRODUCTO = {
   descripcionEnCarta: "Con papas",
   codigo: "MIL-1",
   codigoDeBarras: null,
+  tipo: "BIEN",
   claseDeUso: "VENDIBLE",
   unidadBaseId: "UNIDAD",
   unidadDeVentaId: "UNIDAD",
@@ -279,6 +280,21 @@ describe("verLaFichaDeProducto", () => {
     for (const claseDeUso of ["MATERIA_PRIMA", "INSUMO", "REVENTA"]) {
       expect(await caso({ claseDeUso })).toBe(false);
     }
+  });
+
+  it("un servicio (0426) no ofrece stock propio ni cambiar de clase", async () => {
+    const { d } = montar({
+      ver: () =>
+        ok({
+          producto: { ...PRODUCTO, tipo: "SERVICIO" },
+          seccion: null,
+          grupos: [],
+          preciosVigentes: [],
+          historial: [],
+        }),
+    });
+    const r = await verLaFichaDeProducto(d, contexto, ID);
+    expect(r).toMatchObject({ ok: true, dato: { admiteStockPropio: false, claseAlCambiar: null } });
   });
 
   it("claseAlCambiar: vendible y reventa activos se ofrecen la otra; las demás clases y el desactivado, ninguna (una sola regla: claseAlQueSeCambia)", async () => {
