@@ -369,14 +369,14 @@ const DEL_OPERADOR_DE_SALON_Y_COMANDAS = [
   "mesas.ver",
   "salon.cambiar_mesa",
   "salon.dividir",
+  "salon.reservar_mesa",
+  "salon.cancelar_reserva_de_mesa",
   "salon.unir",
 ] as const;
 
 /** E7: armar el plano de mesas y las impresoras es del gerente y el administrador. */
 const DEL_ADMINISTRADOR_DE_SALON_Y_COMANDAS = [
   "salon.cerrar_sin_consumo",
-  "salon.reservar_mesa",
-  "salon.cancelar_reserva_de_mesa",
   "salon.configurar_reservas_de_mesa",
   "impresoras.crear",
   "impresoras.desactivar",

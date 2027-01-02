@@ -14,6 +14,7 @@ import {
   sumarPersonaDeReservas,
   type MundoDeReservas,
 } from "./reservas-apoyo";
+import { personaConRolPropio } from "./roles-propios-apoyo";
 
 /**
  * Reserva de mesa (0430, 0431) con una base real y los roles reales: dos reservas de la misma mesa no se superponen, repetir no duplica, cancelar libera, deshacer no pisa a otro, todo cambio deja auditoría,
@@ -193,6 +194,27 @@ describe.skipIf(base === null)("reservas de mesa", () => {
     }
   });
 
+  it("deshacer pide el permiso de cancelar: quien solo cancela puede volver atrás y quien solo reserva no deshace", async () => {
+    const solo = (accion: string) =>
+      personaConRolPropio(dueno, {
+        empresa: m.empresa,
+        sucursal: m.sucursal,
+        acciones: [accion],
+        ahora: m.ctx().ahora,
+      });
+    const cancela = await solo("salon.cancelar_reserva_de_mesa");
+    const reserva = await solo("salon.reservar_mesa");
+    const r = await reservar(await mesa());
+    const baja = await casos.cancelarReservaDeMesa(cancela, {
+      reservaId: r.id,
+      version: r.version,
+    });
+    if (!baja.ok) throw new Error(baja.error as string);
+    const pedido = { reservaId: r.id, version: baja.valor.reserva.version };
+    expect(error(await casos.deshacerReservaDeMesa(reserva, pedido))).toBe("SIN_PERMISO");
+    expect(error(await casos.deshacerReservaDeMesa(cancela, pedido))).toBeNull();
+  });
+
   it("un deshacer viejo no pisa una cancelación posterior", async () => {
     const r = await reservar(await mesa());
     const c1 = await casos.cancelarReservaDeMesa(m.ctx(), { reservaId: r.id, version: r.version });
@@ -301,10 +323,18 @@ describe.skipIf(base === null)("reservas de mesa", () => {
     expect(Number.parseInt(rows[0]?.d ?? "", 10)).toBe(DURACION_POR_DEFECTO_DE_UNA_MESA_EN_MINUTOS);
   });
 
-  it("permisos y aislamiento: un operador no reserva y otra empresa no ve ni toca la mesa ni la reserva", async () => {
+  it("permisos y aislamiento: un operador reserva pero no configura y otra empresa no ve ni toca la mesa ni la reserva", async () => {
     const id = await mesa();
-    expect(error(await casos.crearReservaDeMesa(operador(), alta(id)))).toBe("SIN_PERMISO");
-    const r = await reservar(id);
+    const delOperador = await casos.crearReservaDeMesa(operador(), alta(id));
+    if (!delOperador.ok) throw new Error(delOperador.error as string);
+    const r = delOperador.valor.reserva;
+    const configurar = await casos.configurarReservasDeMesa(operador(), {
+      sucursalId: m.sucursal,
+      duracionMinutos: 60,
+      topeDeComensales: null,
+      version: null,
+    });
+    expect(error(configurar)).toBe("SIN_PERMISO");
     expect(error(await casos.crearReservaDeMesa(otra.ctx(), alta(id)))).toBe("MESA_NO_ENCONTRADA");
     expect(
       error(await casos.cancelarReservaDeMesa(otra.ctx(), { reservaId: r.id, version: r.version })),

@@ -4,7 +4,7 @@
   "quien": "padre",
   "tipo": "PERMISOS",
   "estado": "PENDIENTE_DE_OK",
-  "decision": "Reservar, cancelar y configurar las reservas de mesa son permisos propios del Salón, de gerente y administrador (delegables). No usan los de Turnos.",
-  "que_cambia": "SUPUESTO: quién puede tomar una reserva; un operador no, salvo que se le delegue.",
+  "decision": "Mesas: gerente, administrador y operador reservan y cancelan («deshacer» pide el de cancelar); configurar es de gerente y administrador. Permisos propios del Salón, delegables.",
+  "que_cambia": "SUPUESTO: ¿quien atiende el teléfono puede dar turnos y reservar mesas de fábrica? (una sola pregunta).",
   "donde": "src/capacidades/permisos/permisos-de-salon.ts"
 }

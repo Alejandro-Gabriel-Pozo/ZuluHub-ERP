@@ -45,7 +45,7 @@ export const DECLARACIONES_DE_RESERVAS_DE_MESA = {
     },
   },
   deshacerReservaDeMesa: {
-    accion: "salon.reservar_mesa",
+    accion: "salon.cancelar_reserva_de_mesa",
     repeticion: {
       regla: "YA_ESTABA",
       prueba: {

@@ -22,7 +22,7 @@ export type EntradaDeCambiarEstadoDeReservaDeMesa = Readonly<{
 }>;
 
 type PasoDeEstado = Readonly<{
-  accion: "salon.reservar_mesa" | "salon.cancelar_reserva_de_mesa";
+  accion: "salon.cancelar_reserva_de_mesa";
   desde: readonly EstadoDeReservaDeMesa[];
   hasta: EstadoDeReservaDeMesa;
   constancia: string;
@@ -112,10 +112,10 @@ export const armarMarcarNoVinoReservaDeMesa = (dependencias: DependenciasDeReser
     constancia: "RESERVA_DE_MESA_SIN_PRESENTARSE",
   });
 
-/** Deshacer una cancelación o un «no vino»: vuelve a ocupar la mesa; si ya la tomaron, `RECURSO_OCUPADO` y no cambia nada. */
+/** Deshacer una cancelación o un «no vino» (mismo permiso que cancelar, DEC-RES-231: quien se equivoca puede volver atrás): vuelve a ocupar la mesa; si ya la tomaron, `RECURSO_OCUPADO` y no cambia nada. */
 export const armarDeshacerReservaDeMesa = (dependencias: DependenciasDeReservas) =>
   armarPasoDeEstado(dependencias, {
-    accion: "salon.reservar_mesa",
+    accion: "salon.cancelar_reserva_de_mesa",
     desde: ["CANCELADA", "NO_VINO"],
     hasta: "CONFIRMADA",
     constancia: "RESERVA_DE_MESA_RECUPERADA",
