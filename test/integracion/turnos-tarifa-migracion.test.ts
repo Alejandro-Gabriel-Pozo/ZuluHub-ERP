@@ -241,6 +241,21 @@ describe.skipIf(base === null)("migración 0442: tarifa de turnos (SQL directo)"
       expect((await s.confirmar()).ok).toBe(true);
     });
     const compartida = randomUUID();
+    // La aplicación sí puede escribir `compartida_id` (0237): el CHECK la frena también en el UPDATE.
+    const deLaApp = randomUUID();
+    await conAppDe(propia.base, m, async (s) => {
+      acepta(
+        await s.intentar(
+          "insert into tarifa_compartida (id, empresa_id, creada_en, creada_por) values ($1, $2, $3, $4)",
+          [deLaApp, m.empresa, AHORA, m.persona],
+        ),
+      );
+      expect(
+        restriccion(
+          await s.intentar("update tarifa set compartida_id = $1 where id = $2", [deLaApp, t]),
+        ),
+      ).toBe("tarifa_turnos_sin_compartir_ck");
+    });
     await dueno.query("begin");
     try {
       await dueno.query("set local session_replication_role = replica");
