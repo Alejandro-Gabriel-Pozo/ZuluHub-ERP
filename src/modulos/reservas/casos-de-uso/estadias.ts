@@ -19,6 +19,7 @@ import {
   resolverArmadoYCama,
   type PedidoDeArmado,
 } from "./armado-de-la-estadia";
+import { excesoDeLaEstadiaEnTx } from "./capacidad-en-tx";
 import { dejarConstancia, ES_UUID, exigirLaSucursal, prepararCaso } from "./comun";
 import type { DependenciasDeReservas, TxDeReservas } from "./contrato";
 import { datosDe, mismosDatos } from "./datos-de-la-estadia";
@@ -98,6 +99,19 @@ export function leerLosDatosDeLaEstadia(
     importePactado: importe.valor,
     nota,
   });
+}
+
+/** La constancia de una estadía cargada o corregida: su resumen y, si el grupo no entra en el tipo, el aviso con la capacidad que lo excedió (queda registrado, no bloquea). */
+export async function resumenConCapacidad(
+  tx: TxDeReservas,
+  contexto: ContextoOperativo,
+  e: Estadia,
+) {
+  const exceso = await excesoDeLaEstadiaEnTx(tx, contexto.empresaId, e);
+  return {
+    ...resumenParaLaConstancia(e),
+    ...(exceso === null ? {} : { excesoDeCapacidad: exceso }),
+  };
 }
 
 /** Lo que cambia entre dos estados de la estadía, sin datos de contacto (la constancia guarda identificadores, fechas, estados e importes). */
@@ -267,7 +281,7 @@ export function armarCrearEstadia(dependencias: DependenciasDeReservas) {
             accion: "ESTADIA_CREADA",
             entidad: "estadia",
             entidadId: creada.id,
-            despues: resumenParaLaConstancia(creada),
+            despues: await resumenConCapacidad(tx, contexto, creada),
           });
           if (precio.valor !== null) {
             const pactado = await pactarEnTx(
@@ -368,8 +382,8 @@ export function armarEditarEstadia(dependencias: DependenciasDeReservas) {
             accion: "ESTADIA_EDITADA",
             entidad: "estadia",
             entidadId: e.id,
-            antes: resumenParaLaConstancia(e),
-            despues: resumenParaLaConstancia(cambiada),
+            antes: await resumenConCapacidad(tx, contexto, e),
+            despues: await resumenConCapacidad(tx, contexto, cambiada),
           });
           const vigente = await conLaFichaDelDocumento(
             tx,

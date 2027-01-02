@@ -3081,6 +3081,12 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/reservas/reserva"
     },
+    "reservas.tiposParaElGrupo": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "La pantalla va en este mismo tramo, con su plan a Diseño 2.",
+      "tramo": "Reservas: aviso por capacidad y recomendación de tipo.",
+      "vence": "2027-02-01"
+    },
     "reservas.volverAPermitirConsumos": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/reservas/reserva"
