@@ -779,6 +779,32 @@
       "decision": "DEC-CCL-070"
     }
   },
+  "roles.accion.consultas.ver": {
+    "porDefecto": "Ver las consultas",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-RES-223"
+    }
+  },
+  "roles.accion.consultas.atender": {
+    "porDefecto": "Atender consultas",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-RES-223"
+    }
+  },
   "roles.accion.agenda.ver_todas": {
     "porDefecto": "Ver todas las agendas",
     "usos": [
@@ -3689,32 +3715,6 @@
     ],
     "fuente": {
       "decision": "DEC-RES-033"
-    }
-  },
-  "roles.accion.consultas.ver": {
-    "porDefecto": "Ver las consultas",
-    "usos": [
-      {
-        "como": "FUNCION",
-        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
-        "nombre": "textoDeLaAccion"
-      }
-    ],
-    "fuente": {
-      "decision": "DEC-RES-223"
-    }
-  },
-  "roles.accion.consultas.atender": {
-    "porDefecto": "Atender consultas",
-    "usos": [
-      {
-        "como": "FUNCION",
-        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
-        "nombre": "textoDeLaAccion"
-      }
-    ],
-    "fuente": {
-      "decision": "DEC-RES-223"
     }
   },
   "roles.accion.tarifas.ver": {

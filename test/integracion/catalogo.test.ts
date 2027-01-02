@@ -75,6 +75,9 @@ const TABLAS_DE_NEGOCIO = [
   // Alta por solicitud (migración de captación)
   "solicitud_de_alta",
   "limite_de_captacion",
+  // Consultas de alojamiento (0490)
+  "consulta",
+  "limite_de_consulta",
   // Facturación (0009_facturacion)
   "comprobante",
   "comprobante_linea",
@@ -603,6 +606,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
       expect(porRol("pedernal_app")).toEqual(
         [
           "abono:SELECT", // 0440
+          "consulta:SELECT", // 0490
           "cobro_de_cuota:SELECT", // 0441
           "cuota_de_abono:SELECT",
           "acceso_arca:SELECT", // 0009
@@ -995,6 +999,18 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
         [
           // 0009: el acceso a ARCA guarda el ticket cifrado; el certificado se carga, se reemplaza y se descarta;
           // el comprobante solo mueve su estado; el ambiente del punto de venta (QF2).
+          // 0490: la consulta cambia de estado, se vincula y se anonimiza; lo que se consultó no se reescribe.
+          ...[
+            "estado",
+            "motivo_de_descarte",
+            "parte_id",
+            "reserva_id",
+            "nombre",
+            "telefono",
+            "email",
+            "mensaje",
+            "anonimizada_en",
+          ].map((c) => `pedernal_app:consulta.${c}`),
           ...[
             "credencial_cifrada",
             "credencial_nonce",
@@ -2601,6 +2617,23 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
         [
           ...auditoriaDeEmpresa,
           // 0290: motivos por empresa (ni `activo` ni `fijo` ni `version` se cargan a mano)
+          // 0490: la consulta nace NUEVA (ni `estado` ni `version` se cargan a mano; `para_revisar` es del formulario)
+          ...[
+            "id",
+            "empresa_id",
+            "sucursal_id",
+            "origen",
+            "nombre",
+            "telefono",
+            "email",
+            "entrada",
+            "salida",
+            "adultos",
+            "menores",
+            "mensaje",
+            "creada_por",
+            "recibida_en",
+          ].map((c) => `consulta.${c}`),
           ...["id", "empresa_id", "lista", "tipo", "texto", "orden", "creado_por"].map(
             (c) => `motivo.${c}`,
           ),

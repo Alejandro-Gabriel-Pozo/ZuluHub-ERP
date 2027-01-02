@@ -9,8 +9,11 @@ import { cargarEstadosDeLaEmpresa } from "../../empresas/publico";
 import { ES_UUID } from "../casos-de-uso/comun";
 import type { DependenciasDeReservas, TxDeReservas } from "../casos-de-uso/contrato";
 import type { ErrorDeReservas } from "../casos-de-uso/errores";
-import { ESTADOS_DE_CONSULTA, type EstadoDeConsulta } from "../dominio/consulta-de-alojamiento";
-import type { ConsultaDeAlojamiento } from "../persistencia/repositorio-de-consultas";
+import {
+  ESTADOS_DE_CONSULTA,
+  type ConsultaDeAlojamiento,
+  type EstadoDeConsulta,
+} from "../persistencia/repositorio-de-consultas";
 import { DECLARACIONES_DE_CONSULTAS_DE_RESERVAS as D } from "./declaraciones";
 
 type R<S> = Resultado<S, ErrorDeReservas | ErrorDePersistencia>;

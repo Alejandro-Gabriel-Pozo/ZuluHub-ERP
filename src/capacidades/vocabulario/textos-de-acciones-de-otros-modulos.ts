@@ -9,6 +9,7 @@ import { TEXTOS_DE_ACCIONES_DE_NOMBRE_PARA_MOSTRAR } from "./textos-de-acciones-
 import { TEXTOS_DE_ACCIONES_DE_ABONOS } from "./textos-de-acciones-de-abonos";
 import { TEXTOS_DE_ACCIONES_DE_PRESUPUESTOS } from "./textos-de-acciones-de-presupuestos";
 import { TEXTOS_DE_ACCIONES_DE_FACTURA_T } from "./textos-de-acciones-de-factura-t";
+import { TEXTOS_DE_ACCIONES_DE_CONSULTAS } from "./textos-de-acciones-de-consultas";
 import { TEXTOS_DE_ACCIONES_DE_TURNOS } from "./textos-de-acciones-de-turnos";
 import { TEXTOS_DE_ACCIONES_DE_SENA } from "./textos-de-acciones-de-sena";
 import { TEXTOS_DEL_PERMISO_DE_FACTURAR_IMPAGAS } from "./textos-de-facturar-a-cuenta";
@@ -31,5 +32,6 @@ export const TEXTOS_DE_ACCIONES_DE_OTROS_MODULOS = {
   ...TEXTOS_DE_ACCIONES_DE_NOMBRE_PARA_MOSTRAR,
   ...TEXTOS_DE_ACCIONES_DEL_CONTEO_CIEGO,
   ...TEXTOS_DE_ACCIONES_DE_SENA,
+  ...TEXTOS_DE_ACCIONES_DE_CONSULTAS,
   ...TEXTOS_DE_ACCIONES_DE_TURNOS,
 } as const;

@@ -260,13 +260,19 @@ describe.skipIf(base === null)("consultas de alojamiento", () => {
     });
 
     it("una empresa suspendida no recibe consultas aunque falle el servidor", async () => {
-      await dueno.query("update empresa set estado = 'SUSPENDED', motivo_estado = 'prueba' where id = $1", [otra.empresa]);
+      await dueno.query(
+        "update empresa set estado = 'SUSPENDED', motivo_estado = 'prueba' where id = $1",
+        [otra.empresa],
+      );
       try {
         await en(otra.empresa, async (s) => {
           expect(await alta(s, otra)).toMatchObject(rechazada);
         });
       } finally {
-        await dueno.query("update empresa set estado = 'ACTIVE', motivo_estado = null where id = $1", [otra.empresa]);
+        await dueno.query(
+          "update empresa set estado = 'ACTIVE', motivo_estado = null where id = $1",
+          [otra.empresa],
+        );
       }
     });
 

@@ -633,6 +633,7 @@ describe.skipIf(base === null)("reservas: tipos de habitación", () => {
 
   describe("el mapa de restricciones y el espejo con la base", () => {
     const TABLAS = [
+      "consulta", // 0490
       "categoria_de_recurso",
       "capacidad_de_categoria",
       "recurso",

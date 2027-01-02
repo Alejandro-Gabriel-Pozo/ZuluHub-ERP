@@ -1,8 +1,14 @@
 import { sql, type Kysely } from "kysely";
 import type { EmpresaId } from "../../../primitivas/identificadores/marca";
 import type { FechaCivil } from "../../../primitivas/tiempo/fecha-civil";
-import type { DatosDeConsulta, EstadoDeConsulta } from "../dominio/consulta-de-alojamiento";
+import {
+  ESTADOS_DE_CONSULTA,
+  type DatosDeConsulta,
+  type EstadoDeConsulta,
+} from "../dominio/consulta-de-alojamiento";
 import type { ReservasDb } from "./esquema";
+
+export { ESTADOS_DE_CONSULTA, type EstadoDeConsulta };
 
 /** Las consultas de alojamiento (0490). Todo filtra por empresa; no se borran. */
 
