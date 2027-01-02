@@ -1210,6 +1210,50 @@ describe.skipIf(base === null)("tarifas: casos de uso y consultas", () => {
     });
   });
 
+  describe("carreras al agregar un concepto (30 vueltas)", () => {
+    const pedidoDe = (t: Readonly<{ id: string; version: number }>, conceptoId: string) => ({
+      id: conceptoId,
+      tarifaId: t.id,
+      versionEsperada: t.version,
+      productoId: suplemento,
+      rol: "ADICIONAL",
+      cobro: "POR_PERSONA_ADULTA",
+      incluido: false,
+    });
+
+    const vigentes = (tarifaId: string) =>
+      contar("select count(*) as n from concepto_de_tarifa where tarifa_id = $1 and vigente", [
+        tarifaId,
+      ]);
+
+    it("el mismo pedido dos veces a la vez: los dos reciben el mismo concepto y queda uno solo", async () => {
+      for (let vuelta = 0; vuelta < 30; vuelta += 1) {
+        const t = valor(await crear()).tarifa;
+        const pedido = pedidoDe(t, id());
+        const [a, b] = await Promise.all([
+          casos.agregarConcepto(m.ctx(), pedido),
+          casos.agregarConcepto(m.ctx(), pedido),
+        ]);
+        expect([valor(a).yaExistia, valor(b).yaExistia].sort()).toEqual([false, true]);
+        expect(await vigentes(t.id)).toBe(2);
+        expect(await auditorias("CONCEPTO_DE_TARIFA_AGREGADO", pedido.id)).toBe(1);
+      }
+    });
+
+    it("el mismo producto con dos ids a la vez: entra uno, el otro VERSION_DESACTUALIZADA", async () => {
+      for (let vuelta = 0; vuelta < 30; vuelta += 1) {
+        const t = valor(await crear()).tarifa;
+        const resultados = await Promise.all([
+          casos.agregarConcepto(m.ctx(), pedidoDe(t, id())),
+          casos.agregarConcepto(m.ctx(), pedidoDe(t, id())),
+        ]);
+        expect(resultados.filter((r) => r.ok)).toHaveLength(1);
+        expect(resultados.map(error).filter((e) => e !== null)).toEqual(["VERSION_DESACTUALIZADA"]);
+        expect(await vigentes(t.id)).toBe(2);
+      }
+    });
+  });
+
   describe("atomicidad y aislamiento", () => {
     it("si la auditoría falla no queda nada escrito (ni la tarifa, ni los valores, ni la versión)", async () => {
       const { tarifa, periodo, categoria } = await armado();
