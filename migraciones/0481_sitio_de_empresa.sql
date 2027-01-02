@@ -19,7 +19,7 @@ CREATE FUNCTION texto_de_parrafos_valido(t text, p_maximo integer) RETURNS boole
 $$
   SELECT CASE
     WHEN t IS NULL OR p_maximo IS NULL OR char_length(t) NOT BETWEEN 1 AND p_maximo THEN false
-    ELSE t !~ E'^\n|\n$|\n\n\n'
+    ELSE t = btrim(t, E'\n') AND strpos(t, E'\n\n\n') = 0
       AND NOT EXISTS (
         SELECT 1 FROM regexp_split_to_table(t, E'\n') AS l(linea)
          WHERE l.linea <> '' AND NOT public.texto_de_catalogo_valido(l.linea, p_maximo)

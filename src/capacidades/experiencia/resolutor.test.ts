@@ -97,10 +97,15 @@ describe("crearResolutorDePuerta: resolución", () => {
     expect(r.tipo === "RESUELTA" && r.puerta.host).toBe("app.a.test");
   });
 
-  it("un host desconocido es DESCONOCIDO y se preguntó por las tres superficies, en orden", async () => {
+  it("un host desconocido es DESCONOCIDO y se preguntó por las cuatro superficies, en orden", async () => {
     const { resolver, consultas, lecturas } = armar();
     expect(await resolver("otro.test")).toEqual({ tipo: "DESCONOCIDO" });
-    expect(consultas).toEqual(["otro.test|APP", "otro.test|LANDING", "otro.test|CARTA"]);
+    expect(consultas).toEqual([
+      "otro.test|APP",
+      "otro.test|LANDING",
+      "otro.test|CARTA",
+      "otro.test|SITIO",
+    ]);
     expect(lecturas).toEqual([]);
   });
 
@@ -219,7 +224,7 @@ describe("crearResolutorDePuerta: caché", () => {
     const { resolver, consultas } = armar();
     await resolver("otro.test");
     await resolver("otro.test");
-    expect(consultas).toHaveLength(3);
+    expect(consultas).toHaveLength(4);
   });
 
   it("no se mezcla nada entre hosts: cada uno conserva su marca, aunque estén en caché", async () => {

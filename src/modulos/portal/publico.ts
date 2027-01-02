@@ -61,6 +61,12 @@ export {
   type RepositorioDeSitios,
   type SitioDb,
 } from "./persistencia/repositorio-de-sitios";
+export { armarSitioPublicado, type SitioLeido } from "./dominio/sitio-publicado";
+export {
+  crearLecturaPublicaDeSitios,
+  type LecturaPublicaDeSitios,
+  type PublicoDeSitioDb,
+} from "./persistencia/lector-publico-de-sitio";
 export { armarPortalPublicado } from "./dominio/portal-publicado";
 export {
   crearLecturaPublicaDePortales,

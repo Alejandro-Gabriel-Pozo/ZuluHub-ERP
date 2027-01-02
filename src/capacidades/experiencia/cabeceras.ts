@@ -10,7 +10,7 @@
  * Con qué cara responde la puerta. `NEUTRA` es la de todo host que no se sirve; `SISTEMA` la de las rutas de
  * sistema (el cron y la salud), que responden en cualquier host y nunca se indexan.
  */
-export type SuperficieDeRespuesta = "APP" | "LANDING" | "CARTA" | "NEUTRA" | "SISTEMA";
+export type SuperficieDeRespuesta = "APP" | "LANDING" | "CARTA" | "SITIO" | "NEUTRA" | "SISTEMA";
 
 /** Un nonce en base64 de al menos 16 bytes (22 caracteres): nada que pueda cortar la política con `;`. */
 const NONCE_VALIDO = /^[A-Za-z0-9+/]{22,}={0,2}$/;
@@ -102,7 +102,8 @@ export const esIndexable = (
   tabla: TablaDeCartaIndexable = CARTA_INDEXABLE_SEGUN_DUENIO,
 ): boolean => {
   if (!produccion) return false;
-  if (superficie === "LANDING") return true;
+  // El sitio de una empresa se indexa como la landing (SUPUESTO, DEC-DOM-003); apagado o sin contenido responde 404, que no se indexa.
+  if (superficie === "LANDING" || superficie === "SITIO") return true;
   return superficie === "CARTA" && duenio !== null && tabla[duenio] === true;
 };
 

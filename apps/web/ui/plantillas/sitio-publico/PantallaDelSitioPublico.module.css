@@ -1,0 +1,87 @@
+.pagina {
+  min-height: 100vh;
+  background: var(--color-fondo);
+  color: var(--color-texto);
+}
+
+.encabezado {
+  padding: var(--espacio-5) var(--espacio-4);
+  background: var(--color-superficie);
+  text-align: center;
+}
+
+.titulo {
+  margin: 0;
+  font-size: var(--tipo-tamano-titulo);
+  overflow-wrap: anywhere;
+}
+
+.contenido {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-4);
+  max-width: 64rem;
+  margin: 0 auto;
+  padding: var(--espacio-4);
+}
+
+/* Los renglones que el negocio escribió se respetan. */
+.parrafo {
+  margin: 0;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.sucursales {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-3);
+}
+
+.subtitulo {
+  margin: 0;
+  font-size: var(--tipo-tamano-grande);
+  overflow-wrap: anywhere;
+}
+
+.tarjetas {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+  gap: var(--espacio-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tarjeta {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-1);
+  min-width: 0;
+  padding: var(--espacio-3);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-base);
+  background: var(--color-superficie-elevada);
+}
+
+.foto {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: var(--radio-chico);
+}
+
+.nombre {
+  margin: 0;
+  font-size: var(--tipo-tamano-grande);
+  font-weight: var(--tipo-peso-fuerte);
+  overflow-wrap: anywhere;
+}
+
+.enlace {
+  display: inline-flex;
+  align-items: center;
+  min-height: 3rem;
+  color: var(--color-texto);
+  overflow-wrap: anywhere;
+}

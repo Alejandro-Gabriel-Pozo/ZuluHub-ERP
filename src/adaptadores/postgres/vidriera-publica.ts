@@ -2,6 +2,8 @@ import { codigoDeCartaDesdeTexto } from "../../primitivas/texto/datos-de-carta-p
 import { tieneFormaDeNombreDeDireccion } from "../../primitivas/texto/nombre-de-direccion-de-carta";
 import {
   crearLecturaPublicaDePortales,
+  crearLecturaPublicaDeSitios,
+  type LecturaPublicaDeSitios,
   type LecturaPublicaDePortales,
 } from "../../modulos/portal/publico";
 import type { ClaveModulo, DefinicionDeModulo } from "../../capacidades/modulos/catalogo";
@@ -48,10 +50,14 @@ export type TxPublicaDeCarta = Readonly<{
   modulos: LecturaDeModulosActivados;
 }>;
 
-/** Todo lo que lee la puerta pública: marcas (resolución de host) y cartas. */
+/** Todo lo que lee la puerta pública: marcas (resolución de host), cartas, portales, sitios y pedidos de pago. */
 export type TxPublicaCompleta = TxPublica &
   TxPublicaDeCarta &
-  Readonly<{ portales: LecturaPublicaDePortales; pedidosDePago: LecturaPublicaDePedidos }>;
+  Readonly<{
+    portales: LecturaPublicaDePortales;
+    sitios: LecturaPublicaDeSitios;
+    pedidosDePago: LecturaPublicaDePedidos;
+  }>;
 
 export const armarTxPublica = (db: Kysely<SinTablas>): TxPublicaCompleta => ({
   marcas: crearLecturaPublicaDeMarcas(db.withTables<PublicoDb>()),
@@ -59,6 +65,7 @@ export const armarTxPublica = (db: Kysely<SinTablas>): TxPublicaCompleta => ({
   planes: crearLecturaDePlanes(db.withTables<PlanesDb>()),
   modulos: crearLecturaDeModulosActivados(db.withTables<PlanesDb>()),
   portales: crearLecturaPublicaDePortales(db),
+  sitios: crearLecturaPublicaDeSitios(db),
   pedidosDePago: crearLecturaPublicaDePedidos(db),
 });
 

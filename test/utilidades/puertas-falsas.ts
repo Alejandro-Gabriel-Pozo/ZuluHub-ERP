@@ -74,7 +74,7 @@ export type PuertaFalsa = Readonly<{
   resolucion: ResolucionDeHost;
   consultarHost: (
     host: string,
-    superficie: "APP" | "LANDING" | "CARTA",
+    superficie: "APP" | "LANDING" | "CARTA" | "SITIO",
   ) => ReturnType<ResolucionDeHost["porHost"]>;
   leerMarca: (marcaId: string) => Promise<MarcaPublica | null>;
   /** Cuántas veces se consultó la base (por host y superficie) y se leyó una marca. */

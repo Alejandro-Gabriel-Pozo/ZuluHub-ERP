@@ -60,13 +60,14 @@ export const RUTA_NEUTRA = "/s/neutra";
  * (`apps/plataforma`), y un host de consola en esta es un host desconocido. `CARTA` está contemplada
  * (reescribe a `/s/carta/…`), pero su pantalla la trae el tramo de la carta, no este.
  */
-export const SUPERFICIES_SERVIBLES = ["APP", "LANDING", "CARTA"] as const;
+export const SUPERFICIES_SERVIBLES = ["APP", "LANDING", "CARTA", "SITIO"] as const;
 export type SuperficieServible = (typeof SUPERFICIES_SERVIBLES)[number];
 
 export const RUTA_INTERNA_DE: Readonly<Record<SuperficieServible, string>> = Object.freeze({
   APP: "/s/app",
   LANDING: "/s/landing",
   CARTA: "/s/carta",
+  SITIO: "/s/sitio",
 });
 
 /** Lo único público de una marca que se pinta: su nombre, su tema ya validado y su aplicación. */

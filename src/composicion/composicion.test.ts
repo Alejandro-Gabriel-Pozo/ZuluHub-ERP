@@ -179,6 +179,11 @@ const PEDIDOS: { nombre: string; pedir: (c: Conexiones) => unknown; nombra: stri
     nombra: "PEDERNAL_DB_PUBLICO",
   },
   {
+    nombre: "web.sitioPublico",
+    pedir: (c) => armarWeb(c).sitioPublico(),
+    nombra: "PEDERNAL_DB_PUBLICO",
+  },
+  {
     nombre: "web.portalPublico",
     pedir: (c) => armarWeb(c).portalPublico(),
     nombra: "PEDERNAL_DB_PUBLICO",
@@ -782,6 +787,9 @@ const DECISIONES_DE_WEB: Record<keyof ReturnType<typeof armarWeb>, Decision> = {
   configuracionPublicaDeHost: { sinGuard: "puerta pública: sin sesión, solo lectura" },
   portalPublico: {
     sinGuard: "puerta pública: sin sesión, solo lectura (el portal de la vidriera por su código)",
+  },
+  sitioPublico: {
+    sinGuard: "puerta pública: sin sesión, solo lectura (el sitio de la empresa dueña del host)",
   },
   vidrieraPublica: { sinGuard: "puerta pública: sin sesión, solo lectura (la carta en línea)" },
   hostPublicoDeLaCarta: {

@@ -128,6 +128,7 @@ describe("apps/web/servidor/composicion.ts", () => {
       "resolucionDeHost",
       "resolucionDeSenaDeReservas",
       "saldoInicial",
+      "sitioPublico",
       "transaccionesDeCatalogo",
       "vidrieraPublica",
     ]);

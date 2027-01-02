@@ -59,6 +59,11 @@ export const TEXTOS_DEL_PORTAL = {
         archivo: "apps/web/servidor/portal-publico.ts",
         nombre: "portalParaLaPantalla",
       },
+      {
+        como: "FUNCION",
+        archivo: "apps/web/servidor/sitio-publico.ts",
+        nombre: "sitioParaLaPantalla",
+      },
     ],
     fuente: FUENTE,
   },

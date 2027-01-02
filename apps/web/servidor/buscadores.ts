@@ -15,6 +15,7 @@ import { puertaEsIndexable, puertaOpcional } from "./pedido";
 import { codigoDelPortalDeLaRaiz, rutaPublicaDelPortal } from "./portal-publico";
 import { rutaPublicaDeLaCarta } from "../../../src/capacidades/experiencia/vidriera/ruta-publica";
 import { cartasDeLaRaiz } from "./vidriera";
+import { sitioDeLaPuerta } from "./sitio-publico";
 
 /**
  * `robots.txt` y `sitemap.xml` de cada host (DEC-CAT-050). El host se resuelve OTRA VEZ acá (S2: nunca un dato del cliente) y la decisión es la única regla (`puertaEsIndexable`, la misma de
@@ -26,12 +27,17 @@ const SIN_CACHE = { "Cache-Control": "private, no-store" } as const;
 /** El `robots.txt` del host del pedido para esa superficie. Solo el host de carta publica mapa. */
 export async function respuestaDeRobots(superficie: SuperficieServible): Promise<Response> {
   const puerta = await puertaOpcional(superficie);
+  // El sitio apagado (o que no se sirve) queda cerrado aunque el host esté activo.
+  const cerrado =
+    puerta === null || (superficie === "SITIO" && (await sitioDeLaPuerta(puerta)) === null);
   const texto =
-    puerta === null
+    puerta === null || cerrado
       ? ROBOTS_CERRADO
       : textoDeRobots(
           puertaEsIndexable(puerta),
-          superficie === "CARTA" ? direccionCanonica(puerta.host, RUTA_DEL_MAPA_DEL_SITIO) : null,
+          superficie === "CARTA" || superficie === "SITIO"
+            ? direccionCanonica(puerta.host, RUTA_DEL_MAPA_DEL_SITIO)
+            : null,
         );
   return new Response(texto, {
     status: 200,
@@ -71,6 +77,18 @@ export async function respuestaDelMapa(): Promise<Response> {
     ...cartas.map((c) => direccionCanonica(puerta.host, rutaPublicaDeLaCarta(c))),
   ];
   return new Response(xmlDelMapa(direcciones), {
+    status: 200,
+    headers: { ...SIN_CACHE, "Content-Type": "application/xml; charset=utf-8" },
+  });
+}
+
+/** El `sitemap.xml` de un host de sitio: solo su inicio, y solo si el sitio se sirve y el host se indexa. */
+export async function respuestaDelMapaDelSitio(): Promise<Response> {
+  const puerta = await puertaOpcional("SITIO");
+  if (puerta === null || !puertaEsIndexable(puerta) || (await sitioDeLaPuerta(puerta)) === null) {
+    return new Response(null, { status: 404, headers: SIN_CACHE });
+  }
+  return new Response(xmlDelMapa([direccionCanonica(puerta.host, "/")]), {
     status: 200,
     headers: { ...SIN_CACHE, "Content-Type": "application/xml; charset=utf-8" },
   });

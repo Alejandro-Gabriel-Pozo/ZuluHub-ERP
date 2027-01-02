@@ -120,8 +120,13 @@ describe("constantes de la puerta", () => {
     expect(PREFIJO_DE_ENCABEZADO_INTERNO).toBe("x-pd-");
     expect(ENCABEZADO_DE_NONCE).toBe("x-pd-nonce");
     expect(RUTA_NEUTRA).toBe("/s/neutra");
-    expect(SUPERFICIES_SERVIBLES).toEqual(["APP", "LANDING", "CARTA"]);
-    expect(RUTA_INTERNA_DE).toEqual({ APP: "/s/app", LANDING: "/s/landing", CARTA: "/s/carta" });
+    expect(SUPERFICIES_SERVIBLES).toEqual(["APP", "LANDING", "CARTA", "SITIO"]);
+    expect(RUTA_INTERNA_DE).toEqual({
+      APP: "/s/app",
+      LANDING: "/s/landing",
+      CARTA: "/s/carta",
+      SITIO: "/s/sitio",
+    });
     expect(Object.isFrozen(RUTA_INTERNA_DE)).toBe(true);
     expect(HOST_DESCONOCIDO).toEqual({ tipo: "DESCONOCIDO" });
     expect(HOST_NO_DISPONIBLE).toEqual({ tipo: "NO_DISPONIBLE" });

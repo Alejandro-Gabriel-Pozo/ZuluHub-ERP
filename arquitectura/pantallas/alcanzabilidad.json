@@ -33,6 +33,14 @@
       "motivo": "Páginas del sitio de presentación: se llega desde afuera por su dirección."
     },
     {
+      "ruta": "web:/s/sitio",
+      "motivo": "Sitio de una empresa en su dominio propio: se llega desde afuera por la dirección del sitio."
+    },
+    {
+      "ruta": "web:/s/sitio/[...ruta]",
+      "motivo": "Rutas que el sitio de una empresa no tiene: se llega desde afuera por su dirección."
+    },
+    {
       "ruta": "web:/s/neutra",
       "motivo": "Superficie neutra de un dominio sin empresa: se llega por la dirección, sin enlace previo."
     }
