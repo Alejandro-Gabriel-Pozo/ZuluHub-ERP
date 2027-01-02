@@ -41,7 +41,7 @@ describe("leerElPedidoDeAlta", () => {
         faltaCompletar: true,
         id: "otro",
       }),
-    ).toEqual({ ok: true, valor: { ...COMPLETO, seControlaElStock: false } });
+    ).toEqual({ ok: true, valor: { ...COMPLETO, seControlaElStock: false, esServicio: false } });
   });
 
   it.each(Object.keys(COMPLETO))("sin %s no tiene la forma pedida", (campo) => {

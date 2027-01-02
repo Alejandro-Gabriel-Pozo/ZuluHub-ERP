@@ -141,6 +141,7 @@ describe("verLaFichaDeProducto", () => {
         porcionesPermitidas: [2, 4, 8],
         admiteStockPropio: true,
         claseAlCambiar: "REVENTA",
+        esServicio: false,
         nombreDeCocina: "MILA",
         codigo: "MIL-1",
         codigoDeBarras: null,
