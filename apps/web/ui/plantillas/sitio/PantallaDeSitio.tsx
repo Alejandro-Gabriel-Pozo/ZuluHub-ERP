@@ -1,11 +1,9 @@
 import type { AccionDeFormulario } from "../../patrones/FormularioDeAccion.cliente";
-import { FormularioDeAccion } from "../../patrones/FormularioDeAccion.cliente";
-import { BotonDeEnvio } from "../../patrones/BotonDeEnvio.cliente";
 import { Boton } from "../../componentes/Boton.cliente";
 import { EnlaceDeAccion } from "../../componentes/EnlaceDeAccion";
 import { Pila } from "../../primitivas/Pila";
 import { Texto } from "../../primitivas/Texto";
-import { SeguirLosCambios, SoloSiEstaGuardado } from "./CambiosSinGuardar.cliente";
+import { BotonDelSitio, SeguirLosCambios, SoloSiEstaGuardado } from "./CambiosSinGuardar.cliente";
 import { FormularioDeSitio } from "./FormularioDeSitio.cliente";
 import type { SitioArmado } from "./modelo-de-sitio";
 import estilos from "./PantallaDeSitio.module.css";
@@ -20,6 +18,7 @@ export function PantallaDeSitio({
   accionDePublicar,
   accionDeAlojamiento,
   avisoDePermiso,
+  version,
 }: Readonly<{
   sitio: SitioArmado;
   accionDeGuardar: AccionDeFormulario;
@@ -28,13 +27,20 @@ export function PantallaDeSitio({
   accionDeAlojamiento: AccionDeFormulario | null;
   /** Qué permiso falta para cambiar algo, o `null` si lo tiene. */
   avisoDePermiso: string | null;
+  /** La versión guardada; 0 mientras no haya un sitio. */
+  version: number;
 }>) {
   const { estado, tarjetas, alojamiento } = sitio;
   const publicar =
     accionDePublicar !== null && sitio.puedeAdministrar ? (
-      <FormularioDeAccion accion={accionDePublicar}>
-        <BotonDeEnvio>{estado.boton}</BotonDeEnvio>
-      </FormularioDeAccion>
+      <BotonDelSitio
+        boton="publicar"
+        accion={accionDePublicar}
+        version={version}
+        otroCambio={sitio.formulario.otroCambio}
+      >
+        {estado.boton}
+      </BotonDelSitio>
     ) : (
       <Boton deshabilitado>{estado.boton}</Boton>
     );
@@ -78,9 +84,14 @@ export function PantallaDeSitio({
           <Pila separacion={2}>
             {alojamiento.sinNada === null ? null : <Texto>{alojamiento.sinNada}</Texto>}
             {accionDeAlojamiento !== null && sitio.puedeAdministrar ? (
-              <FormularioDeAccion accion={accionDeAlojamiento}>
-                <BotonDeEnvio>{alojamiento.boton}</BotonDeEnvio>
-              </FormularioDeAccion>
+              <BotonDelSitio
+                boton="alojamiento"
+                accion={accionDeAlojamiento}
+                version={version}
+                otroCambio={sitio.formulario.otroCambio}
+              >
+                {alojamiento.boton}
+              </BotonDelSitio>
             ) : (
               <Boton deshabilitado>{alojamiento.boton}</Boton>
             )}

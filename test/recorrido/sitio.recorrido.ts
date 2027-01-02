@@ -375,9 +375,40 @@ describe.skipIf(base === null)("recorrido del sitio de la empresa", () => {
     await esperarLaAccion(pagina, () =>
       pagina.getByRole("button", { name: "Dejar de mostrar tipos de habitación" }).click(),
     );
+    // Un solo aviso, con salida, y sin mandar a actualizar (eso borraría lo escrito); no se cambió nada.
+    await pagina.getByText("Otra persona cambió el sitio y no se hizo nada.").waitFor();
+    expect(await pagina.getByText("Actualizá la pantalla", { exact: false }).count()).toBe(0);
+    expect(
+      await contar("select 1 from sitio_de_empresa where empresa_id = $1 and mostrar_alojamiento"),
+    ).toBe(1);
+    await capturar(pagina, "19-choque-desde-otro-boton");
     await expect
       .poll(() => pagina.getByLabel("Texto", { exact: true }).inputValue())
       .toBe(textoDeB);
+    // Con un borrador propio que choca: el mismo y único aviso junto al botón, lo guardado al lado y el borrador intacto.
+    await otra.reload();
+    await otra.getByLabel("Título del sitio").fill("Posada de B");
+    await pagina.getByLabel("Título del sitio").fill("Posada de A");
+    await esperarLaAccion(otra, () => otra.getByRole("button", { name: "Guardar" }).click());
+    await esperarLaAccion(pagina, () =>
+      pagina.getByRole("button", { name: "Dejar de mostrar tipos de habitación" }).click(),
+    );
+    await pagina.getByText("Lo que está guardado ahora").waitFor();
+    await pagina.getByText("Posada de B", { exact: true }).waitFor();
+    expect(await pagina.locator("main").getByRole("alert").count()).toBe(1);
+    expect(await pagina.getByLabel("Título del sitio").inputValue()).toBe("Posada de A");
+    await capturar(pagina, "20-choque-con-borrador");
+    // Volver a tocar, ya con lo nuevo a la vista, sí lo hace y el aviso se va.
+    await esperarLaAccion(pagina, () =>
+      pagina.getByRole("button", { name: "Dejar de mostrar tipos de habitación" }).click(),
+    );
+    await pagina.getByRole("button", { name: "Mostrar tipos de habitación" }).waitFor();
+    await expect
+      .poll(() => pagina.getByText("Otra persona cambió el sitio y no se hizo nada.").count())
+      .toBe(0);
+    await esperarLaAccion(pagina, () =>
+      pagina.getByRole("button", { name: "Mostrar tipos de habitación" }).click(),
+    );
     await pagina.getByLabel("Título del sitio").fill("Posada del Sur");
     await esperarLaAccion(pagina, () => pagina.getByRole("button", { name: "Guardar" }).click());
     await expect
@@ -391,10 +422,6 @@ describe.skipIf(base === null)("recorrido del sitio de la empresa", () => {
           ).rows[0],
       )
       .toEqual({ titulo: "Posada del Sur", texto: textoDeB });
-    await esperarLaAccion(pagina, () =>
-      pagina.getByRole("button", { name: "Mostrar tipos de habitación" }).click(),
-    );
-    await esperarLaAccion(pagina, () => pagina.getByRole("button", { name: "Guardar" }).click());
     await pagina
       .getByLabel("Texto", { exact: true })
       .fill("Tres lugares, una misma manera de recibir.\n\nCiudad, costa y montaña.");

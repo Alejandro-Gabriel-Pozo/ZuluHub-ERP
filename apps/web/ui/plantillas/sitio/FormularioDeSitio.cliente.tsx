@@ -81,7 +81,7 @@ export function FormularioDeSitio({
     },
     guardado,
   );
-  useAvisarSiHayCambios(hayCambios);
+  const botonAvisa = useAvisarSiHayCambios(hayCambios);
 
   const porQueNoSirve = (valor: string, campo: "TEXTO" | "TITULO", rotulo: string): string => {
     const rechazado = signoRechazadoEnElSitio(valor, campo);
@@ -150,7 +150,7 @@ export function FormularioDeSitio({
           />
           {/* El aviso común de versión manda a actualizar la pantalla, y acá eso borraría lo escrito: dice su propia salida. */}
           {versionVieja || estado.chocan ? (
-            pisaria ? (
+            pisaria && !botonAvisa ? (
               <Aviso tono="peligro">
                 <Texto>{formulario.otroGuardo}</Texto>
               </Aviso>

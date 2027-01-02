@@ -42,6 +42,7 @@ export default async function PaginaDelSitio() {
         avisoDePermiso={
           puede ? null : avisoDelPermisoQueFalta([], ["vidrieras.administrar_portal"])
         }
+        version={sitio?.version ?? 0}
         accionDeGuardar={guardarElSitioAccion.bind(null, {
           sitioId: sitio === null ? nuevaClaveDeSitio() : sitio.id,
           versionEsperada: sitio === null ? null : sitio.version,

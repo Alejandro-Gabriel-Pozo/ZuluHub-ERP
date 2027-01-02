@@ -316,6 +316,13 @@
       "decision": "DEC-DOM-004"
     }
   },
+  "sitio.otro_cambio": {
+    "porDefecto": "Otra persona cambió el sitio y no se hizo nada. Revisá y volvé a tocar.",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-DOM-004"
+    }
+  },
   "sitio.guardado_por_otro": {
     "porDefecto": "Lo que está guardado ahora",
     "usos": ["DE_FICHA"],

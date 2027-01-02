@@ -104,6 +104,7 @@ export function armarElSitio(
       faltaEspacio: texto(d, "sitio.falta_espacio"),
       sinGuardar: texto(d, "sitio.sin_guardar"),
       otroGuardo: texto(d, "sitio.otro_guardo"),
+      otroCambio: texto(d, "sitio.otro_cambio"),
       guardadoPorOtro: texto(d, "sitio.guardado_por_otro"),
       guardar: texto(d, "catalogo.accion.guardar"),
     },

@@ -191,6 +191,12 @@ export const TEXTOS_DEL_PORTAL = {
     usos: ["DE_FICHA"],
     fuente: DEL_SITIO,
   },
+  // Otra persona cambió el sitio y se tocó publicar o mostrar tipos. SUPUESTO (DEC-DOM-004).
+  "sitio.otro_cambio": {
+    porDefecto: "Otra persona cambió el sitio y no se hizo nada. Revisá y volvé a tocar.",
+    usos: ["DE_FICHA"],
+    fuente: DEL_SITIO,
+  },
   "sitio.guardado_por_otro": {
     porDefecto: "Lo que está guardado ahora",
     usos: ["DE_FICHA"],
