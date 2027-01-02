@@ -1,8 +1,10 @@
 import { randomUUID } from "node:crypto";
-import { readFile } from "node:fs/promises";
+import { cp, mkdtemp, readdir, readFile, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import pg from "pg";
 import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
+import { aplicarMigraciones } from "../../src/adaptadores/postgres/migraciones";
 import { sumarDiasCiviles } from "../../src/primitivas/tiempo/fecha-civil";
 import { crearBaseAparte, crearEntornoDePrueba } from "./entorno";
 import { CARPETA_DE_MIGRACIONES } from "./marcas-apoyo";
@@ -278,19 +280,26 @@ describe.skipIf(base === null)("migración 0420: recursos por franja", () => {
     await sembrar("delete from servicio_de_turno", []);
     await dueno.query(reversion);
     await expect(dueno.query(reversion)).rejects.toThrow(/0422 no está aplicada/);
-    // La función del turno vuelve a ser la de 0421.
-    const de0421 = await readFile(
-      join(CARPETA_DE_MIGRACIONES, "0421_turnos_y_ocupacion_de_franja.sql"),
-      "utf8",
-    );
-    const cuerpo = /CREATE FUNCTION public\.turno_validar\(\)[^$]*\$\$([\s\S]*?)\$\$;/.exec(
-      de0421,
-    )?.[1];
-    const vigente = await dueno.query<{ prosrc: string }>(
-      "select prosrc from pg_proc where proname = 'turno_validar'",
-    );
-    expect(cuerpo).toBeDefined();
-    expect(vigente.rows[0]?.prosrc.trim()).toBe(cuerpo?.trim());
+    // `turno_validar` vuelve a quedar igual que como la deja 0421: se compara con una base migrada solo hasta ahí.
+    const hasta0421 = await mkdtemp(join(tmpdir(), "hasta-0421-"));
+    await cp(CARPETA_DE_MIGRACIONES, hasta0421, { recursive: true });
+    for (const n of await readdir(hasta0421)) {
+      if (/^\d{4}_.*\.sql$/.test(n) && n > "0421_z") await rm(join(hasta0421, n));
+    }
+    const antes = await crearBaseAparte(base as NonNullable<typeof base>, { migrar: false });
+    await aplicarMigraciones(antes.base.dueno, hasta0421);
+    const c = new pg.Client({ connectionString: antes.base.dueno });
+    await c.connect();
+    try {
+      const definicion = "select pg_get_functiondef('public.turno_validar()'::regprocedure) as d";
+      const esperada = (await c.query<{ d: string }>(definicion)).rows[0]?.d;
+      expect(esperada).toContain("turno_inmutable");
+      expect((await dueno.query<{ d: string }>(definicion)).rows[0]?.d).toBe(esperada);
+    } finally {
+      await c.end();
+      await antes.destruir();
+      await rm(hasta0421, { recursive: true, force: true });
+    }
   });
 
   it("0421 frena la reversión con turnos cargados; sin ellos, revierte y no revierte dos veces", async () => {

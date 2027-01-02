@@ -41,7 +41,7 @@ CREATE TABLE public.servicio_de_turno (
   CONSTRAINT servicio_de_turno_creado_por_fkey FOREIGN KEY (creado_por) REFERENCES public.persona (id),
   CONSTRAINT servicio_de_turno_cambiado_por_fkey FOREIGN KEY (cambiado_por) REFERENCES public.persona (id),
   CONSTRAINT servicio_de_turno_nombre_ck CHECK (texto_de_catalogo_valido(nombre, 80)),
-  CONSTRAINT servicio_de_turno_duracion_ck CHECK (duracion_minutos > 0),
+  CONSTRAINT servicio_de_turno_duracion_ck CHECK (duracion_minutos BETWEEN 1 AND 1440),
   CONSTRAINT servicio_de_turno_sena_ck CHECK (
     num_nonnulls(sena_fija, sena_porcentaje) <= 1
     AND (sena_fija IS NULL OR sena_fija > 0)
