@@ -44,8 +44,16 @@ describe("publicar una versión de un perfil", () => {
     ["código con texto atrás", { codigo: "barberia!" }, "CODIGO_DE_PERFIL_INVALIDO"],
     ["nombre fuera de la lista", { nombre: "<b>" }, "NOMBRE_DE_PERFIL_INVALIDO"],
     ["motivo vacío", { motivo: "   " }, "MOTIVO_OBLIGATORIO"],
-    ["módulo que no existe", { modulos: ["ventas", "cocheras"] }, "MODULO_DESCONOCIDO"],
-    ["número que no había", { numeroEsperado: 1 }, "VERSION_DESACTUALIZADA"],
+    [
+      "módulo que no existe",
+      { modulos: ["ventas", "cocheras"] },
+      { codigo: "MODULO_DESCONOCIDO", modulo: "cocheras" },
+    ],
+    [
+      "número que no había",
+      { numeroEsperado: 1 },
+      { codigo: "VERSION_DESACTUALIZADA", vigente: null },
+    ],
   ] as const)("rechaza: %s", (_caso, cambios, error) => {
     expect(publicar(cambios)).toEqual({ ok: false, error });
   });
@@ -53,7 +61,7 @@ describe("publicar una versión de un perfil", () => {
   it("con una versión publicada, quien no la vio no publica encima", () => {
     expect(publicar({ numeroEsperado: null }, { numero: 1 })).toEqual({
       ok: false,
-      error: "VERSION_DESACTUALIZADA",
+      error: { codigo: "VERSION_DESACTUALIZADA", vigente: 1 },
     });
   });
 });
@@ -89,7 +97,11 @@ describe("asignar los perfiles de una empresa", () => {
     ["repetidos", { perfiles: ["a1", "a1"] }, "PERFILES_REPETIDOS"],
     ["demasiados", { perfiles: ["a1", "a2", "a3", "a4", "a5", "a6"] }, "DEMASIADOS_PERFILES"],
     ["uno que no existe", { perfiles: ["a1", "zz"] }, "PERFIL_NO_ENCONTRADO"],
-    ["número que no había", { numeroEsperado: 1 }, "VERSION_DESACTUALIZADA"],
+    [
+      "número que no había",
+      { numeroEsperado: 1 },
+      { codigo: "VERSION_DESACTUALIZADA", vigente: null },
+    ],
   ] as const)("rechaza: %s", (_caso, cambios, error) => {
     expect(asignar(cambios)).toEqual({ ok: false, error });
   });
