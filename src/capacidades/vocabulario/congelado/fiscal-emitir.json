@@ -117,7 +117,7 @@
     }
   },
   "fiscal.concepto.revisar_anio": {
-    "porDefecto": "Revisá el año de la fecha.",
+    "porDefecto": "Revisá el año de la fecha: tiene que estar entre 2000 y 2200.",
     "largoMaximo": 120,
     "usos": [
       {

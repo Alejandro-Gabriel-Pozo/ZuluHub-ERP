@@ -1,4 +1,4 @@
-import { anioDeServicioAdmitido } from "../../../../../src/primitivas/tiempo/anio-de-servicio";
+import { anioDeServicioAdmitido } from "../../../../../src/primitivas/tiempo/fecha-civil";
 
 /**
  * El concepto de la factura a mano (WSFE 1, 2 o 3; dueño, A-111 C17: «Sumar servicios a la factura a mano») y, con servicios, el período y el

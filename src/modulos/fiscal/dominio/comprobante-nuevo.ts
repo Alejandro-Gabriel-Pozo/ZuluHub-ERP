@@ -1,4 +1,4 @@
-import { anioDeServicioAdmitido } from "../../../primitivas/tiempo/anio-de-servicio";
+import { anioDeServicioAdmitido } from "../../../primitivas/tiempo/fecha-civil";
 import type { Cantidad } from "../../../primitivas/cantidad/cantidad";
 import type { Porcentaje } from "../../../primitivas/cantidad/porcentaje";
 import type { Importe } from "../../../primitivas/dinero/importe";

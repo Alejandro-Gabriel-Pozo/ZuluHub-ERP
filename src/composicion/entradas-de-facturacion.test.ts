@@ -53,6 +53,15 @@ const factura = (cambios: Record<string, unknown> = {}) => ({
 const mal = (resultado: { ok: boolean }) => resultado as { ok: false; error: unknown };
 
 describe("entradaDeFactura", () => {
+  it("una fecha de servicio con año de cinco cifras no se lee (tipeo)", () => {
+    const servicio = {
+      desde: "2026-12-01",
+      hasta: "2026-12-01",
+      vencimientoDePago: "20266-12-01",
+    };
+    expect(entradaDeFactura(factura({ concepto: "SERVICIOS", servicio })).ok).toBe(false);
+  });
+
   it("convierte el pedido: texto a cantidad y precio, ids con marca, y nada más", () => {
     const r = entradaDeFactura(factura());
     expect(r.ok).toBe(true);

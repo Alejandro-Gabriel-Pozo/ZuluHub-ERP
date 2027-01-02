@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-react";
 import { page, userEvent } from "vitest/browser";
-import { ANCHOS_Y_LETRAS, conAnchoYLetra } from "../../pruebas/anchos-de-avisos";
+import { ANCHOS_Y_LETRAS, conAnchoYLetra, sinDesborde } from "../../pruebas/anchos-de-avisos";
 import { violacionesDeAccesibilidad } from "../../pruebas/ayudas";
 import {
   alPaso2,
@@ -88,8 +88,9 @@ describe("concepto de la factura a mano", () => {
     ["Desde", "", "Completá las fechas del período."],
     ["Desde", "2027-01-03", "«Desde» no puede ser posterior a «Hasta»."],
     [VENCE, "2027-01-01", "El vencimiento de pago no puede ser anterior a hoy."],
-    ["Desde", "0026-12-01", "Revisá el año de la fecha."],
-    [VENCE, "9999-01-01", "Revisá el año de la fecha."],
+    ["Desde", "0026-12-01", "Revisá el año de la fecha: tiene que estar entre 2000 y 2200."],
+    ["Desde", "1999-12-31", "Revisá el año de la fecha: tiene que estar entre 2000 y 2200."],
+    [VENCE, "2201-01-01", "Revisá el año de la fecha: tiene que estar entre 2000 y 2200."],
   ])("«%s» = «%s» frena en «Siguiente» con su motivo", async (rotulo, valor, motivo) => {
     await render(enArmazon({ hoy: HOY }));
     await conServicios();
@@ -128,19 +129,18 @@ describe("concepto de la factura a mano", () => {
     await vi.waitFor(() => expect(pedidos).toHaveLength(2));
   });
 
-  // Se miden los campos NUEVOS: la pantalla ya desbordaba antes con letra 28 y 34 en «Siguiente» (hallazgo aparte, no es de este cambio).
   it.each(ANCHOS_Y_LETRAS)(
-    "los campos del concepto entran a %i px con letra %i",
+    "con servicios no se desborda a %i px con letra %i",
     async (ancho, letra) => {
       await conAnchoYLetra(ancho, letra, async () => {
         await render(enArmazon({ hoy: HOY }));
         await alPaso2();
         await userEvent.selectOptions(campo("Concepto"), "SERVICIOS");
-        for (const rotulo of ["Concepto", "Desde", "Hasta", VENCE]) {
-          const caja = campo(rotulo).element().getBoundingClientRect();
-          expect(caja.left).toBeGreaterThanOrEqual(0);
-          expect(caja.right).toBeLessThanOrEqual(ancho);
-        }
+        await renglon();
+        sinDesborde(ancho);
+        await userEvent.click(boton("Siguiente"));
+        await expect.element(boton("Emitir factura")).toBeVisible();
+        sinDesborde(ancho);
       });
     },
   );
