@@ -9,6 +9,7 @@ import {
   crearTransaccionesPublicas,
   type TransaccionesPublicasDePostgres,
 } from "../../src/adaptadores/postgres/transacciones-publicas";
+import { crearLecturaDeHostsPropios, type HostsPropiosDb } from "../../src/modulos/marcas/publico";
 import {
   crearCasosDeUsoDePortal,
   crearConsultasDePortal,
@@ -55,6 +56,7 @@ export async function montarPortal(
           ...tx,
           portales: crearRepositorioDePortales(tx.db.withTables<PortalDb>()),
           sitios: crearRepositorioDeSitios(tx.db.withTables<SitioDb>()),
+          hostsPropios: crearLecturaDeHostsPropios(tx.db.withTables<HostsPropiosDb>()),
         }),
       ),
   };

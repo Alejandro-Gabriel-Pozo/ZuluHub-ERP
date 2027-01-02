@@ -325,7 +325,7 @@ export function crearLecturaDeMarcaParaMail(db: Kysely<MarcasParaMailDb>): Lectu
  * empresa nunca es canónico: `dominio_canonico_ck`), así que nunca devuelve el de la marca por el propio. Sin contexto, o con otro, no hay filas (falla cerrado). `null` si no hay.
  */
 export interface LecturaDeHostsPropios {
-  activoDe(superficie: "APP" | "CARTA"): Promise<Host | null>;
+  activoDe(superficie: "APP" | "CARTA" | "SITIO"): Promise<Host | null>;
   /**
    * El host ACTIVO y CANÓNICO de la CARTA de UNA marca (el host compartido por sus empresas, p. ej. `carta.<hotel>`): el que el alta registra para la marca. La app lo ve por la política
    * `dominio_app_leer` (0007: activo y canónico, de cualquier marca), así que se pide SIEMPRE con la marca (`marca_id`, columna que el rol puede leer): nunca el de otra. `null` si no hay.

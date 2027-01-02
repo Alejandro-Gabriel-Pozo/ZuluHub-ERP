@@ -1,0 +1,10 @@
+{
+  "id": "DEC-DOM-004",
+  "fecha": "2027-01-02",
+  "quien": "padre",
+  "tipo": "COMERCIAL",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "SUPUESTO: «Sitio» edita título, título de sucursales y texto; publicar es aparte y nace apagado; depende del módulo vidriera; las sucursales son las tarjetas visibles del portal.",
+  "que_cambia": "Alternativa: una lista de sucursales propia del sitio, o un módulo aparte.",
+  "donde": "arquitectura/operaciones/sitio-de-la-empresa.md"
+}

@@ -2077,26 +2077,20 @@
       "ruta": "web:/s/app/catalogo/portal"
     },
     "portal.guardarSitio": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "El editor «Sitio» se construye cuando Diseño 2 apruebe la pantalla.",
-      "tramo": "Brief «Landing corporativa y portal», tramo T2.",
-      "vence": "2027-02-28"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/catalogo/sitio"
     },
     "portal.publicarSitio": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "El editor «Sitio» se construye cuando Diseño 2 apruebe la pantalla.",
-      "tramo": "Brief «Landing corporativa y portal», tramo T2.",
-      "vence": "2027-02-28"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/catalogo/sitio"
     },
     "portal.verPortalDeLaVidriera": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/catalogo/portal"
     },
     "portal.verSitio": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "El editor «Sitio» se construye cuando Diseño 2 apruebe la pantalla.",
-      "tramo": "Brief «Landing corporativa y portal», tramo T2.",
-      "vence": "2027-02-28"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/catalogo/sitio"
     },
     "presupuestos.anularPresupuesto": {
       "estado": "CON_PANTALLA",

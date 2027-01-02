@@ -195,6 +195,134 @@
       "decision": "DEC-CAT-055"
     }
   },
+  "sitio.titulo": {
+    "porDefecto": "Sitio",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-DOM-004"
+    }
+  },
+  "sitio.campo.encabezado": {
+    "porDefecto": "Título del sitio",
+    "usos": [
+      {
+        "como": "DATO",
+        "dato": "titulo-del-sitio"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-DOM-004"
+    }
+  },
+  "sitio.campo.titulo_de_sucursales": {
+    "porDefecto": "Título de las sucursales",
+    "usos": [
+      {
+        "como": "DATO",
+        "dato": "titulo-de-las-sucursales-del-sitio"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-DOM-004"
+    }
+  },
+  "sitio.campo.texto": {
+    "porDefecto": "Texto",
+    "usos": [
+      {
+        "como": "DATO",
+        "dato": "texto-del-sitio"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-DOM-004"
+    }
+  },
+  "sitio.contador": {
+    "porDefecto": "{usados} de {maximo}",
+    "marcadores": ["usados", "maximo"],
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-DOM-004"
+    }
+  },
+  "sitio.publicar": {
+    "porDefecto": "Publicar el sitio",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-DOM-004"
+    }
+  },
+  "sitio.despublicar": {
+    "porDefecto": "Dejar de publicar",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-DOM-004"
+    }
+  },
+  "sitio.publicado": {
+    "porDefecto": "Publicado",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-DOM-004"
+    }
+  },
+  "sitio.no_publicado": {
+    "porDefecto": "No publicado",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-DOM-004"
+    }
+  },
+  "sitio.direccion": {
+    "porDefecto": "Dirección del sitio",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-DOM-004"
+    }
+  },
+  "sitio.sin_direccion": {
+    "porDefecto": "Todavía no se ve: falta la dirección del sitio. Pedísela a Pedernal.",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-DOM-004"
+    }
+  },
+  "sitio.falta_titulo": {
+    "porDefecto": "Para publicar, primero guardá el título del sitio.",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-DOM-004"
+    }
+  },
+  "sitio.tarjetas": {
+    "porDefecto": "Las tarjetas se cambian en Portal.",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-DOM-004"
+    }
+  },
+  "sitio.sin_tarjetas": {
+    "porDefecto": "Todavía no hay tarjetas: se cargan en Portal.",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-DOM-004"
+    }
+  },
+  "sitio.guardado_por_otro": {
+    "porDefecto": "Lo que está guardado ahora",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-DOM-004"
+    }
+  },
+  "sitio.no_sirve": {
+    "porDefecto": "Hay un signo que no se puede usar o el texto es demasiado largo.",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-DOM-004"
+    }
+  },
   "catalogo.carta.no_ofrecer": {
     "porDefecto": "No ofrecer hoy",
     "usos": [

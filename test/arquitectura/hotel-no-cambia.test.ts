@@ -128,6 +128,7 @@ describe("el hotel no cambia", () => {
       "Catálogo | Carta | Familias | /catalogo/familias",
       "Catálogo | Carta | Carta en línea | /catalogo/carta-en-linea",
       "Catálogo | Carta | Portal | /catalogo/portal",
+      "Catálogo | Carta | Sitio | /catalogo/sitio",
       "Catálogo | - | Stock | /stock/existencias",
       "Catálogo | - | Producción | /catalogo/produccion",
       "Catálogo | - | Recetas | /catalogo/recetas",

@@ -9,6 +9,7 @@ export {
   crearConsultasDePortal,
   type ConsultasDePortal,
   type PortalParaAdministrar,
+  type SitioParaAdministrar,
   type SucursalDelPortal,
   type TxDeConsultasDePortal,
 } from "./consultas/consultas";

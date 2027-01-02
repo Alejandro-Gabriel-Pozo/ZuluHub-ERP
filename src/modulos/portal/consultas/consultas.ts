@@ -4,6 +4,7 @@ import type { MotivoDeRechazo } from "../../../capacidades/permisos/guard";
 import type { ContextoOperativo } from "../../../contexto/contexto";
 import { empresaId } from "../../../primitivas/identificadores/marca";
 import type { RepositorioDeCartas, RepositorioDeCuentasDeImagen } from "../../catalogo/publico";
+import type { LecturaDeHostsPropios } from "../../marcas/publico";
 import type { RepositorioDeSucursales } from "../../empresas/publico";
 import { ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import type { ErrorDePersistencia, Transacciones } from "../../../puertos/transacciones";
@@ -18,6 +19,8 @@ export type TxDeConsultasDePortal = Readonly<{
   autorizacion: CargaDeAutorizacion;
   portales: Pick<RepositorioDePortales, "delaEmpresa">;
   sitios: Pick<RepositorioDeSitios, "delaEmpresa">;
+  /** El host de sitio ACTIVO de la empresa del contexto (política `dominio_app_leer_propio`, 0095). */
+  hostsPropios: Pick<LecturaDeHostsPropios, "activoDe">;
   /** Las sucursales de la empresa y la carta de cada una: lo que el editor del portal necesita para ofrecer su tarjeta o su zona. */
   sucursales: Pick<RepositorioDeSucursales, "listar">;
   cartasPublicas: Pick<RepositorioDeCartas, "deLaSucursal">;
@@ -45,16 +48,22 @@ export type PortalParaAdministrar = Readonly<{
   cuentasDeImagen: readonly string[];
 }>;
 
+export type SitioParaAdministrar = Readonly<{
+  sitio: Sitio | null;
+  host: string | null;
+  tarjetasVisibles: number;
+}>;
+
 /**
  * Las consultas del portal, de solo lectura: piden `vidrieras.ver` (los tres roles: el operador solo ve; guardar exige `vidrieras.administrar_portal` y alcance total).
  * Lo de otra empresa no se ve nunca: el repositorio filtra por la empresa del contexto y la base por RLS.
  */
 export function crearConsultasDePortal(d: DependenciasDeConsultasDePortal) {
   return {
-    /** El sitio de la empresa del contexto (o `null` si todavía no lo guardó). */
+    /** El sitio de la empresa del contexto (`sitio` en `null` si todavía no lo guardó), su dirección y cuántas tarjetas del portal mostraría. */
     verSitio(
       contexto: ContextoOperativo,
-    ): Promise<Resultado<Sitio | null, MotivoDeRechazo | ErrorDePersistencia>> {
+    ): Promise<Resultado<SitioParaAdministrar, MotivoDeRechazo | ErrorDePersistencia>> {
       return d.transacciones.ejecutar(
         { contexto, aislamiento: "read committed", soloLectura: true },
         async (tx) => {
@@ -64,7 +73,13 @@ export function crearConsultasDePortal(d: DependenciasDeConsultasDePortal) {
             () => tx.autorizacion.delActor(contexto),
           );
           if (!permiso.ok) return permiso;
-          return ok(await tx.sitios.delaEmpresa(empresaId(contexto.empresaId)));
+          const empresa = empresaId(contexto.empresaId);
+          const portal = await tx.portales.delaEmpresa(empresa);
+          return ok({
+            sitio: await tx.sitios.delaEmpresa(empresa),
+            host: await tx.hostsPropios.activoDe("SITIO"),
+            tarjetasVisibles: portal?.tarjetas.filter((t) => t.visible).length ?? 0,
+          });
         },
       );
     },

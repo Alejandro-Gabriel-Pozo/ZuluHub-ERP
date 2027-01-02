@@ -112,13 +112,16 @@ describe.skipIf(base === null)("el sitio de la empresa (0481)", () => {
     expect(await sitios(m.e.empresa)).toMatchObject([
       { titulo: "Posada del Río", publicado: false, version: 1 },
     ]);
-    expect(valorDe(await c.consultas.verSitio(m.e.operador))).toMatchObject({ id: m.id });
+    expect(valorDe(await c.consultas.verSitio(m.e.operador))).toMatchObject({
+      sitio: { id: m.id },
+      host: null,
+    });
   });
 
   it("S-6: una empresa no ve ni pisa el sitio de otra, tampoco con su id", async () => {
     const a = await alta();
     const b = await empresaConPortal(c);
-    expect(valorDe(await c.consultas.verSitio(b.e.gerente))).toBeNull();
+    expect(valorDe(await c.consultas.verSitio(b.e.gerente))).toMatchObject({ sitio: null });
     expect(
       await c.casos.guardarSitio(b.e.gerente, { ...contenido, id: a.id, encabezado: "Ajeno" }),
     ).toEqual({ ok: false, error: "ID_REUTILIZADO" });

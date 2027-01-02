@@ -1,4 +1,3 @@
-import { randomBytes } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
 import {
   armarTxPublicaDeSitio,
@@ -21,6 +20,7 @@ import {
   nuevoId,
   type Montaje,
 } from "./portal-apoyo";
+import { sufijoUnico } from "./unicos";
 
 /**
  * La lectura PÚBLICA del sitio con el rol real y el adaptador de la aplicación: solo el host de la empresa, solo publicado, las tarjetas que sirven para algo, y el
@@ -114,7 +114,7 @@ describe.skipIf(base === null)("lectura pública del sitio (0482)", () => {
     expect(sin?.tarjetas.map((t) => [t.nombre, t.carta])).toEqual([
       ["Posada con carta centro", null],
     ]);
-    const host = `carta-${randomBytes(6).toString("hex")}.example.com`;
+    const host = `carta-${sufijoUnico()}.example.com`.toLowerCase();
     const dominio = await crearDominioDeEmpresa(c.dueno, m.e.empresa, {
       host,
       superficie: "CARTA",
@@ -131,7 +131,10 @@ describe.skipIf(base === null)("lectura pública del sitio (0482)", () => {
       m.e.empresa,
     ]);
     expect((await sitioPublico.delHost(hostDe(m.e.empresa)))?.tarjetas).toEqual([]);
-    await c.dueno.query("update empresa set estado = 'SUSPENDED', motivo_estado = 'prueba' where id = $1", [m.e.empresa]);
+    await c.dueno.query(
+      "update empresa set estado = 'SUSPENDED', motivo_estado = 'prueba' where id = $1",
+      [m.e.empresa],
+    );
     expect(await sitioPublico.delHost(hostDe(m.e.empresa))).toBeNull();
   });
 });

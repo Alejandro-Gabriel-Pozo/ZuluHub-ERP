@@ -24,7 +24,26 @@ const COLOR = (donde: string): DefinicionDeDato => ({
   requiere: REQUIERE,
 });
 
+const EDITOR_DEL_SITIO = "apps/web/ui/plantillas/sitio/FormularioDeSitio.cliente.tsx";
+const FUENTE_DEL_SITIO = "arquitectura/operaciones/sitio-de-la-empresa.md (DEC-DOM-004)";
+const DATO_DEL_SITIO = (para: string): DefinicionDeDato => ({
+  ficha: "src/primitivas/texto/datos-de-sitio.ts",
+  propositos: [{ para, fuente: FUENTE_DEL_SITIO }],
+  consumidores: [EDITOR_DEL_SITIO],
+  ponerPor: PONER_POR,
+  requiere: REQUIERE,
+});
+
 export const DATOS_DE_PORTAL = {
+  "titulo-del-sitio": DATO_DEL_SITIO(
+    "Título del sitio de la empresa: una línea, obligatorio, con el largo que fija su primitiva; es el encabezado de la página.",
+  ),
+  "titulo-de-las-sucursales-del-sitio": DATO_DEL_SITIO(
+    "Título de la grilla de sucursales del sitio: una línea y opcional, con el largo que fija su primitiva.",
+  ),
+  "texto-del-sitio": DATO_DEL_SITIO(
+    "Texto del sitio de la empresa: párrafos de texto simple, opcional, con el largo que fija su primitiva.",
+  ),
   "variante-del-portal": {
     ficha: "src/modulos/portal/dominio/portal.ts",
     propositos: [

@@ -4,6 +4,7 @@
  * «Quitar», «Dirección de la imagen», «La dirección no sirve», «Guardar». Fuente: el inventario aceptado por delegación del orquestador (fila 173), `DEC-CAT-008`.
  */
 const FUENTE = { decision: "DEC-CAT-008" } as const;
+const DEL_SITIO = { decision: "DEC-DOM-004" } as const;
 
 export const TEXTOS_DEL_PORTAL = {
   "portal.titulo": { porDefecto: "Portal", usos: ["DE_FICHA"], fuente: FUENTE },
@@ -112,5 +113,87 @@ export const TEXTOS_DEL_PORTAL = {
       },
     ],
     fuente: { decision: "DEC-CAT-055" },
+  },
+  // El sitio de la empresa (0481). SUPUESTOS del orquestador (DEC-DOM-004).
+  "sitio.titulo": {
+    porDefecto: "Sitio",
+    usos: ["DE_FICHA"],
+    fuente: DEL_SITIO,
+  },
+  "sitio.campo.encabezado": {
+    porDefecto: "Título del sitio",
+    usos: [{ como: "DATO", dato: "titulo-del-sitio" }],
+    fuente: DEL_SITIO,
+  },
+  "sitio.campo.titulo_de_sucursales": {
+    porDefecto: "Título de las sucursales",
+    usos: [{ como: "DATO", dato: "titulo-de-las-sucursales-del-sitio" }],
+    fuente: DEL_SITIO,
+  },
+  "sitio.campo.texto": {
+    porDefecto: "Texto",
+    usos: [{ como: "DATO", dato: "texto-del-sitio" }],
+    fuente: DEL_SITIO,
+  },
+  "sitio.contador": {
+    porDefecto: "{usados} de {maximo}",
+    marcadores: ["usados", "maximo"],
+    usos: ["DE_FICHA"],
+    fuente: DEL_SITIO,
+  },
+  "sitio.publicar": {
+    porDefecto: "Publicar el sitio",
+    usos: ["DE_FICHA"],
+    fuente: DEL_SITIO,
+  },
+  "sitio.despublicar": {
+    porDefecto: "Dejar de publicar",
+    usos: ["DE_FICHA"],
+    fuente: DEL_SITIO,
+  },
+  "sitio.publicado": {
+    porDefecto: "Publicado",
+    usos: ["DE_FICHA"],
+    fuente: DEL_SITIO,
+  },
+  "sitio.no_publicado": {
+    porDefecto: "No publicado",
+    usos: ["DE_FICHA"],
+    fuente: DEL_SITIO,
+  },
+  "sitio.direccion": {
+    porDefecto: "Dirección del sitio",
+    usos: ["DE_FICHA"],
+    fuente: DEL_SITIO,
+  },
+  "sitio.sin_direccion": {
+    porDefecto: "Todavía no se ve: falta la dirección del sitio. Pedísela a Pedernal.",
+    usos: ["DE_FICHA"],
+    fuente: DEL_SITIO,
+  },
+  "sitio.falta_titulo": {
+    porDefecto: "Para publicar, primero guardá el título del sitio.",
+    usos: ["DE_FICHA"],
+    fuente: DEL_SITIO,
+  },
+  "sitio.tarjetas": {
+    porDefecto: "Las tarjetas se cambian en Portal.",
+    usos: ["DE_FICHA"],
+    fuente: DEL_SITIO,
+  },
+  "sitio.sin_tarjetas": {
+    porDefecto: "Todavía no hay tarjetas: se cargan en Portal.",
+    usos: ["DE_FICHA"],
+    fuente: DEL_SITIO,
+  },
+  "sitio.guardado_por_otro": {
+    porDefecto: "Lo que está guardado ahora",
+    usos: ["DE_FICHA"],
+    fuente: DEL_SITIO,
+  },
+  "sitio.no_sirve": {
+    porDefecto: "Hay un signo que no se puede usar o el texto es demasiado largo.",
+    usos: ["DE_FICHA"],
+    fuente: DEL_SITIO,
   },
 } as const;

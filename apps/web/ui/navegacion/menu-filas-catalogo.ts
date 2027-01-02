@@ -6,6 +6,7 @@ import { RUTA_DE_SECCIONES } from "../plantillas/catalogo/modelo-de-secciones";
 import { RUTA_DE_PROMOCIONES } from "../plantillas/promociones/modelo-de-lista-de-promociones";
 import { RUTA_DE_PRODUCCION } from "../plantillas/produccion/filtros-de-ordenes";
 import { RUTA_DEL_PORTAL } from "../plantillas/portal/modelo-de-portal";
+import { RUTA_DEL_SITIO } from "../plantillas/sitio/modelo-de-sitio";
 import { RUTA_DE_RECETAS } from "../plantillas/recetas/filtros-de-recetas";
 import { RUTAS_DE_STOCK } from "../plantillas/stock/rutas-de-stock";
 
@@ -106,6 +107,19 @@ export const FILAS_DE_CATALOGO = [
     perilla: "vidriera_por_qr",
     href: RUTA_DEL_PORTAL,
     etiqueta: "portal.titulo",
+    departamento: null,
+  },
+  // «Sitio» de la empresa (SUPUESTO, DEC-DOM-004): junto a «Portal», con su mismo módulo y perilla (el sitio depende de la vidriera).
+  {
+    tipo: "pantalla",
+    clave: "sitio",
+    area: "catalogo",
+    grupo: "carta",
+    modulo: "vidriera",
+    accion: "vidrieras.ver",
+    perilla: "vidriera_por_qr",
+    href: RUTA_DEL_SITIO,
+    etiqueta: "sitio.titulo",
     departamento: null,
   },
   {

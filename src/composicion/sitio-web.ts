@@ -1,0 +1,92 @@
+import { z } from "zod";
+import { errorDeCodigo, type Respuesta } from "../capacidades/experiencia/respuesta";
+import type { ContextoOperativo } from "../contexto/contexto";
+import type {
+  CasosDeUsoDePortal,
+  ConsultasDePortal,
+  ErrorDeSitio,
+  SitioParaAdministrar,
+} from "../modulos/portal/publico";
+import { aRespuestaDeExcepcion, errorAPublico, type DependenciasDeRespuesta } from "./a-respuesta";
+import { entero, identificador, leer, texto } from "./entradas-de-facturacion-lectura";
+import { traducirErrorDeCatalogo } from "./errores-de-catalogo";
+
+/**
+ * El sitio de la empresa para la pantalla «Sitio»: ver, guardar y publicar. Sin reglas de negocio: el permiso, la validez y la versión los decide el caso de uso.
+ *  - La empresa y la persona las pone el servidor; el pedido no las trae.
+ *  - La versión vieja sale con el aviso ya aprobado «Los datos cambiaron mientras los mirabas…»; el resto, como en el portal (genérico o `SIN_PERMISO`).
+ */
+export type DependenciasDeSitioWeb = Readonly<{
+  casosDeUso: () => Pick<CasosDeUsoDePortal, "guardarSitio" | "publicarSitio">;
+  consultas: () => Pick<ConsultasDePortal, "verSitio">;
+  respuesta: DependenciasDeRespuesta;
+}>;
+
+const GUARDAR = z.object({
+  sitioId: identificador,
+  versionEsperada: entero.nullable(),
+  encabezado: texto,
+  tituloDeSucursales: texto.optional(),
+  texto: texto.optional(),
+});
+const PUBLICAR = z.object({ publicado: z.boolean(), versionEsperada: entero });
+
+const NO_ES_UN_PEDIDO = {
+  ok: false,
+  error: errorDeCodigo("CATALOGO_ACCION_NO_PERMITIDA"),
+} as const;
+
+async function responder<T>(
+  d: DependenciasDeSitioWeb,
+  trabajo: () => Promise<{ ok: true; valor: T } | { ok: false; error: ErrorDeSitio }>,
+): Promise<Respuesta<T>> {
+  try {
+    const r = await trabajo();
+    if (r.ok) return { ok: true, dato: r.valor };
+    return {
+      ok: false,
+      error:
+        r.error === "VERSION_DESACTUALIZADA"
+          ? errorDeCodigo("FISCAL_VERSION_DESACTUALIZADA")
+          : errorAPublico(traducirErrorDeCatalogo(r.error), d.respuesta),
+    };
+  } catch (excepcion) {
+    return aRespuestaDeExcepcion(excepcion, d.respuesta);
+  }
+}
+
+export function verElSitio(
+  d: DependenciasDeSitioWeb,
+  contexto: ContextoOperativo,
+): Promise<Respuesta<SitioParaAdministrar>> {
+  return responder(d, () => d.consultas().verSitio(contexto));
+}
+
+export function guardarElSitio(
+  d: DependenciasDeSitioWeb,
+  contexto: ContextoOperativo,
+  crudo: unknown,
+) {
+  const pedido = leer(GUARDAR, crudo);
+  if (!pedido.ok) return Promise.resolve(NO_ES_UN_PEDIDO);
+  const { sitioId, versionEsperada, ...contenido } = pedido.valor;
+  return responder(d, () =>
+    d.casosDeUso().guardarSitio(contexto, {
+      id: sitioId,
+      encabezado: contenido.encabezado,
+      tituloDeSucursales: contenido.tituloDeSucursales ?? null,
+      texto: contenido.texto ?? null,
+      ...(versionEsperada === null ? {} : { versionEsperada }),
+    }),
+  );
+}
+
+export function publicarElSitio(
+  d: DependenciasDeSitioWeb,
+  contexto: ContextoOperativo,
+  crudo: unknown,
+) {
+  const pedido = leer(PUBLICAR, crudo);
+  if (!pedido.ok) return Promise.resolve(NO_ES_UN_PEDIDO);
+  return responder(d, () => d.casosDeUso().publicarSitio(contexto, pedido.valor));
+}
