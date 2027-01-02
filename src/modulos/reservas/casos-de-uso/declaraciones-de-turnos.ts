@@ -1,8 +1,9 @@
 import type { DeclaracionDeCasoDeUso } from "../../../capacidades/permisos/declaracion";
 
 const DE_LOS_TURNOS = "test/integracion/turnos.test.ts";
+const DE_LOS_SERVICIOS = "test/integracion/turnos-servicios.test.ts";
 
-/** Lo que declaran «dar» y «cancelar turno»; `declaraciones.ts` lo junta. */
+/** Lo que declaran los turnos y sus servicios; `declaraciones.ts` lo junta. */
 export const DECLARACIONES_DE_TURNOS = {
   crearTurno: {
     accion: "turnos.crear",
@@ -21,6 +22,36 @@ export const DECLARACIONES_DE_TURNOS = {
       prueba: {
         archivo: DE_LOS_TURNOS,
         it: "cancelar dos veces (a la vez o después): una cancela y la otra ve que ya estaba, sin escribir ni auditar de nuevo",
+      },
+    },
+  },
+  crearServicioDeTurno: {
+    accion: "turnos.configurar",
+    repeticion: {
+      regla: "CLAVE_DE_IDEMPOTENCIA",
+      prueba: {
+        archivo: DE_LOS_SERVICIOS,
+        it: "cargar el mismo servicio dos veces (a la vez o después) deja uno y una auditoría; con otro contenido, CLAVE_REUTILIZADA",
+      },
+    },
+  },
+  cambiarServicioDeTurno: {
+    accion: "turnos.configurar",
+    repeticion: {
+      regla: "SIN_CAMBIOS",
+      prueba: {
+        archivo: DE_LOS_SERVICIOS,
+        it: "cambiar un servicio deja antes y después en la auditoría, y pedir lo que ya tiene no escribe",
+      },
+    },
+  },
+  asignarProfesionalAlServicio: {
+    accion: "turnos.configurar",
+    repeticion: {
+      regla: "SIN_CAMBIOS",
+      prueba: {
+        archivo: DE_LOS_SERVICIOS,
+        it: "asignar dos veces lo mismo deja una fila y una auditoría; cambiarla guarda antes y después",
       },
     },
   },

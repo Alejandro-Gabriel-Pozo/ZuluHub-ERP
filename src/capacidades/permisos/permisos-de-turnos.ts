@@ -6,6 +6,8 @@ import { PERMISOS_DE_RESERVAS } from "./permisos-de-reservas";
  */
 export const PERMISOS_DE_TURNOS = {
   "agenda.ver_todas": ["GERENTE", "ADMINISTRADOR"],
+  // Servicios y quién los atiende (SUPUESTO de la sesión, DEC-RES-215).
+  "turnos.configurar": ["GERENTE", "ADMINISTRADOR"],
   "turnos.crear": ["GERENTE", "ADMINISTRADOR", "OPERADOR"],
   "turnos.cancelar": ["GERENTE", "ADMINISTRADOR", "OPERADOR"],
 } as const;

@@ -672,6 +672,8 @@ describe.skipIf(base === null)("reservas: tipos de habitación", () => {
       "recurso_de_agenda",
       "turno",
       "ocupacion_de_franja",
+      "servicio_de_turno",
+      "profesional_de_servicio",
     ];
     const DE_LOS_DISPARADORES = [
       // Los de los recursos por franja y los turnos (0420, 0421).
@@ -687,6 +689,12 @@ describe.skipIf(base === null)("reservas: tipos de habitación", () => {
       "turno_inmutable",
       "ocupacion_de_franja_nace_vigente",
       "ocupacion_de_franja_inmutable",
+      "servicio_de_turno_persona_del_contexto",
+      "servicio_de_turno_inmutable",
+      "profesional_de_servicio_persona_del_contexto",
+      "profesional_de_servicio_nace_con_su_alta",
+      "profesional_de_servicio_solo_profesional",
+      "profesional_de_servicio_inmutable",
       // Los de los tipos de la empresa y su asignación (0234).
       "tipo_empresa_persona_del_contexto",
       "tipo_empresa_nace_activo",

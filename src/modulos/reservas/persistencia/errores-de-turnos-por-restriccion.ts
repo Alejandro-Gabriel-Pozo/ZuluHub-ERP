@@ -1,6 +1,6 @@
-/** Las restricciones y disparadores de 0420 y 0421; `errores-por-restriccion.ts` las junta. */
+/** Las restricciones y disparadores de 0420, 0421 y 0422; `errores-por-restriccion.ts` las junta. */
 export const ERRORES_DE_TURNOS_POR_RESTRICCION = {
-  // Recursos por franja, turnos y su ocupación (0420 y 0421).
+  // Recursos por franja, turnos y su ocupación (0420, 0421 y 0422).
   recurso_solo_por_noches: "NO_TRADUCIDA",
   recurso_solo_por_franja: "NO_TRADUCIDA",
   recurso_con_clase: "NO_TRADUCIDA",
@@ -46,4 +46,32 @@ export const ERRORES_DE_TURNOS_POR_RESTRICCION = {
   ocupacion_de_franja_nace_vigente: "NO_TRADUCIDA",
   ocupacion_de_franja_inmutable: "NO_TRADUCIDA",
   ocupacion_de_franja_con_turno: "NO_TRADUCIDA",
+  servicio_de_turno_pkey: "NO_TRADUCIDA",
+  servicio_de_turno_id_empresa_sucursal_uk: "NO_TRADUCIDA",
+  servicio_de_turno_empresa_fkey: "NO_TRADUCIDA",
+  servicio_de_turno_sucursal_fkey: "SUCURSAL_NO_ENCONTRADA",
+  servicio_de_turno_creado_por_fkey: "NO_TRADUCIDA",
+  servicio_de_turno_cambiado_por_fkey: "NO_TRADUCIDA",
+  servicio_de_turno_nombre_ck: "NOMBRE_INVALIDO",
+  servicio_de_turno_duracion_ck: "DURACION_INVALIDA",
+  servicio_de_turno_sena_ck: "SENA_DE_SERVICIO_INVALIDA",
+  servicio_de_turno_moneda_ck: "NO_TRADUCIDA",
+  servicio_de_turno_cambio_ck: "NO_TRADUCIDA",
+  servicio_de_turno_nombre_uk: "SERVICIO_YA_EXISTE",
+  servicio_de_turno_persona_del_contexto: "NO_TRADUCIDA",
+  servicio_de_turno_inmutable: "NO_TRADUCIDA",
+  profesional_de_servicio_pkey: "NO_TRADUCIDA",
+  profesional_de_servicio_empresa_fkey: "NO_TRADUCIDA",
+  profesional_de_servicio_servicio_fkey: "NO_TRADUCIDA",
+  profesional_de_servicio_recurso_fkey: "NO_TRADUCIDA",
+  profesional_de_servicio_creado_por_fkey: "NO_TRADUCIDA",
+  profesional_de_servicio_cambiado_por_fkey: "NO_TRADUCIDA",
+  profesional_de_servicio_orden_ck: "ORDEN_INVALIDO",
+  profesional_de_servicio_cambio_ck: "NO_TRADUCIDA",
+  profesional_de_servicio_persona_del_contexto: "NO_TRADUCIDA",
+  profesional_de_servicio_nace_con_su_alta: "NO_TRADUCIDA",
+  profesional_de_servicio_solo_profesional: "NO_TRADUCIDA",
+  profesional_de_servicio_inmutable: "NO_TRADUCIDA",
+  turno_servicio_fkey: "NO_TRADUCIDA",
+  turno_profesional_del_servicio_fkey: "PROFESIONAL_NO_ATIENDE",
 } as const;

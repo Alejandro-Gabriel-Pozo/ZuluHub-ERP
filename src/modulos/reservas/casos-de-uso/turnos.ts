@@ -1,14 +1,15 @@
-import { exigirAccion } from "../../../capacidades/permisos/exigir";
 import type { ContextoOperativo } from "../../../contexto/contexto";
 import { telefonoDesdeTexto } from "../../../primitivas/contacto/telefono";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import { motivoDeCancelacionDesdeTexto } from "../../../primitivas/texto/motivo-de-cancelacion-de-estadia";
 import { titularDeEstadiaDesdeTexto } from "../../../primitivas/texto/titular-de-estadia";
 import type { ErrorDePersistencia } from "../../../puertos/transacciones";
+import { enOrdenDeReparto } from "../dominio/servicios-de-turno";
 import { tramoDelTurno } from "../dominio/turnos";
 import type { RecursoDeAgenda, Turno } from "../persistencia/repositorio-de-turnos";
-import { dejarConstancia, ES_UUID, exigirLaSucursal, hoyDelPedido, prepararCaso } from "./comun";
+import { dejarConstancia, ES_UUID, exigirLaSucursal, prepararCaso } from "./comun";
 import type { DependenciasDeReservas, TxDeReservas } from "./contrato";
+import { candidatosDelServicio, exigirSuAgenda } from "./candidatos-de-turno";
 import type { ErrorDeReservas } from "./errores";
 import { liberarFranjasEnTx, ocuparFranjasEnTx } from "./franjas-en-tx";
 import { traducirErrores } from "./traducir";
@@ -18,30 +19,18 @@ type R<S> = Resultado<S, ErrorDeReservas | ErrorDePersistencia>;
 export type EntradaDeCrearTurno = Readonly<{
   /** Lo genera la pantalla por intento: es el id del turno y la clave de idempotencia del alta. */
   id: string;
-  /** El profesional. */
-  recursoId: string;
+  servicioId: string;
+  /** El profesional elegido; sin dato, «cualquiera disponible». */
+  recursoId?: string | undefined;
   fecha: string;
   horaDesde: string;
-  fechaFin?: string | undefined;
-  horaHasta: string;
   cliente: string;
   telefono?: string | undefined;
 }>;
 export type SalidaDeCrearTurno = Readonly<{ turno: Turno; yaExistia: boolean }>;
 
-/** Solo la agenda propia, salvo con `agenda.ver_todas` (el rechazo dice que falta ese permiso). */
-async function exigirSuAgenda(
-  tx: TxDeReservas,
-  contexto: ContextoOperativo,
-  dependencias: DependenciasDeReservas,
-  recurso: RecursoDeAgenda,
-): Promise<R<null>> {
-  if (recurso.personaId !== null && recurso.personaId === contexto.personaId) return ok(null);
-  const puede = await exigirAccion(dependencias.reglas, "agenda.ver_todas", () =>
-    tx.autorizacion.delActor(contexto),
-  );
-  return puede.ok ? ok(null) : puede;
-}
+/** Cuántas veces se vuelve a intentar «cualquiera» si alguien tomó al elegido en el medio. */
+const INTENTOS_DE_REPARTO = 5;
 
 /** El recurso de un profesional, de una sucursal del alcance y de una agenda que esta persona puede tocar. */
 async function profesionalDeSuAlcance(
@@ -59,9 +48,11 @@ async function profesionalDeSuAlcance(
 }
 
 /**
- * Dar un turno (guard `turnos.crear`; la sucursal del profesional en el alcance; la agenda ajena exige además `agenda.ver_todas`). El turno y su ocupación entran juntos y con la constancia.
- * Concurrencia: la base no deja dos ocupaciones vigentes del mismo profesional que se superpongan; el segundo recibe `RECURSO_OCUPADO` y no se guarda nada (nunca se decide leyendo).
- * Repetición (`CLAVE_DE_IDEMPOTENCIA`): el mismo pedido devuelve el turno ya dado sin escribir; el mismo id con otro contenido es `CLAVE_REUTILIZADA`.
+ * Dar un turno (guard `turnos.crear`; la sucursal del servicio en el alcance; la agenda ajena exige además `agenda.ver_todas`). El fin es el inicio más la duración del servicio. El turno, su ocupación,
+ * el reparto y la constancia entran juntos.
+ * «Cualquiera» (DEC-RES-213): entre quienes atienden el servicio y están libres (y cuya agenda esta persona puede tocar), el que hace más que no recibe un turno. Sin nadie, `SIN_PROFESIONAL_LIBRE`.
+ * Concurrencia: la base no deja dos ocupaciones vigentes que se superpongan; con profesional elegido el segundo recibe `RECURSO_OCUPADO`, y con «cualquiera» se vuelve a elegir sobre lo ya guardado.
+ * Repetición (`CLAVE_DE_IDEMPOTENCIA`): el mismo pedido devuelve el turno ya dado sin escribir ni mover el reparto; el mismo id con otro contenido es `CLAVE_REUTILIZADA`.
  */
 export function armarCrearTurno(dependencias: DependenciasDeReservas) {
   return async function crearTurno(
@@ -69,7 +60,15 @@ export function armarCrearTurno(dependencias: DependenciasDeReservas) {
     entrada: EntradaDeCrearTurno,
   ): Promise<R<SalidaDeCrearTurno>> {
     const { empresaId } = contexto;
-    if (!ES_UUID.test(entrada.id) || !ES_UUID.test(entrada.recursoId)) {
+    const elegido =
+      entrada.recursoId === undefined || entrada.recursoId === ""
+        ? null
+        : entrada.recursoId.toLowerCase();
+    if (
+      !ES_UUID.test(entrada.id) ||
+      !ES_UUID.test(entrada.servicioId) ||
+      (elegido !== null && !ES_UUID.test(elegido))
+    ) {
       return err("IDENTIFICADOR_INVALIDO");
     }
     const cliente = titularDeEstadiaDesdeTexto(entrada.cliente);
@@ -79,84 +78,143 @@ export function armarCrearTurno(dependencias: DependenciasDeReservas) {
         ? null
         : telefonoDesdeTexto(entrada.telefono);
     if (telefono !== null && !telefono.ok) return err("CONTACTO_INVALIDO");
-    const tramo = tramoDelTurno(entrada, contexto.ahora);
-    if (!tramo.ok) return tramo;
-    const pedido = {
-      recursoId: entrada.recursoId.toLowerCase(),
+    const contacto = {
       cliente: cliente.valor,
       telefono: telefono === null ? null : telefono.valor,
-      ...tramo.valor,
     };
-    return traducirErrores(
-      await dependencias.transacciones.ejecutar(
-        { contexto },
-        async (tx): Promise<R<SalidaDeCrearTurno>> => {
-          const previo = await prepararCaso(tx, contexto, dependencias.reglas, "turnos.crear");
-          if (!previo.ok) return previo;
-          const recurso = await profesionalDeSuAlcance(
-            tx,
-            contexto,
-            dependencias,
-            pedido.recursoId,
-          );
-          if (!recurso.ok) return recurso;
-          const yaDado = async (): Promise<R<SalidaDeCrearTurno> | null> => {
-            const t = await tx.turnos.porId(empresaId, entrada.id);
-            if (t === null) return null;
-            const igual =
-              t.recursoId === pedido.recursoId &&
-              t.inicio.getTime() === pedido.inicio.getTime() &&
-              t.fin.getTime() === pedido.fin.getTime() &&
-              t.cliente === pedido.cliente &&
-              t.telefono === pedido.telefono;
-            return igual ? ok({ turno: t, yaExistia: true }) : err("CLAVE_REUTILIZADA");
-          };
-          const repetido = await yaDado();
-          if (repetido !== null) return repetido;
-          const hoy = hoyDelPedido(contexto);
-          if (!hoy.ok) return hoy;
-          const baja = recurso.valor.inactivoDesde;
-          if (baja !== null && baja <= entrada.fecha) return err("RECURSO_DADO_DE_BAJA");
-          const escrito = await tx.turnos.insertar(empresaId, {
-            id: entrada.id,
-            sucursalId: recurso.valor.sucursalId,
-            ...pedido,
-            creadoPor: previo.valor.persona,
-            dadoDeAltaEn: contexto.ahora,
-          });
-          // No escribió: otra alta con ese id ganó (se lee lo hecho) o el id es de otra empresa (no se ve).
-          if (!escrito) return (await yaDado()) ?? err("CLAVE_REUTILIZADA");
-          await ocuparFranjasEnTx(tx, empresaId, {
-            dueno: { tipo: "TURNO", turnoId: entrada.id },
-            franjas: [
-              {
-                sucursalId: recurso.valor.sucursalId,
-                recursoId: pedido.recursoId,
-                inicio: pedido.inicio,
-                fin: pedido.fin,
-              },
-            ],
-            ahora: contexto.ahora,
-          });
-          await dejarConstancia(tx, contexto, previo.valor.persona, {
-            accion: "TURNO_CREADO",
-            entidad: "turno",
-            entidadId: entrada.id,
-            despues: {
-              sucursalId: recurso.valor.sucursalId,
-              recursoId: pedido.recursoId,
-              inicio: pedido.inicio.toISOString(),
-              fin: pedido.fin.toISOString(),
-            },
-          });
-          const turno = await tx.turnos.porId(empresaId, entrada.id);
-          if (turno === null) throw new Error("el turno recién cargado no se lee");
-          return ok({ turno, yaExistia: false });
+
+    const intento = async (tx: TxDeReservas): Promise<R<SalidaDeCrearTurno>> => {
+      const previo = await prepararCaso(tx, contexto, dependencias.reglas, "turnos.crear");
+      if (!previo.ok) return previo;
+      const servicio = await tx.serviciosDeTurno.porId(empresaId, entrada.servicioId);
+      if (servicio === null) return err("SERVICIO_NO_ENCONTRADO");
+      const alcance = await exigirLaSucursal(tx, contexto, servicio.sucursalId);
+      if (!alcance.ok) return alcance;
+
+      const yaDado = async (): Promise<R<SalidaDeCrearTurno> | null> => {
+        const t = await tx.turnos.porId(empresaId, entrada.id);
+        if (t === null) return null;
+        const recurso = await profesionalDeSuAlcance(tx, contexto, dependencias, t.recursoId);
+        if (!recurso.ok) return recurso;
+        // El fin no se compara: la duración del servicio pudo cambiar después. Con «cualquiera», tampoco el profesional.
+        const pedido = tramoDelTurno(entrada, 1, new Date(0));
+        const igual =
+          t.servicioId === servicio.id &&
+          (elegido === null || t.recursoId === elegido) &&
+          pedido.ok &&
+          t.inicio.getTime() === pedido.valor.inicio.getTime() &&
+          t.cliente === contacto.cliente &&
+          t.telefono === contacto.telefono;
+        return igual ? ok({ turno: t, yaExistia: true }) : err("CLAVE_REUTILIZADA");
+      };
+      const repetido = await yaDado();
+      if (repetido !== null) return repetido;
+
+      if (!servicio.activo) return err("SERVICIO_DADO_DE_BAJA");
+      const tramo = tramoDelTurno(entrada, servicio.duracionMinutos, contexto.ahora);
+      if (!tramo.ok) return tramo;
+
+      const profesional = await elegirProfesional(tx, contexto, dependencias, {
+        servicioId: servicio.id,
+        elegido,
+        fecha: entrada.fecha,
+        tramo: tramo.valor,
+      });
+      if (!profesional.ok) return profesional;
+      const recursoId = profesional.valor;
+      await tx.turnos.liberarVencidas(
+        empresaId,
+        recursoId,
+        tramo.valor.inicio,
+        tramo.valor.fin,
+        contexto.ahora,
+      );
+      const escrito = await tx.turnos.insertar(empresaId, {
+        id: entrada.id,
+        sucursalId: servicio.sucursalId,
+        servicioId: servicio.id,
+        recursoId,
+        ...contacto,
+        ...tramo.valor,
+        creadoPor: previo.valor.persona,
+        dadoDeAltaEn: contexto.ahora,
+      });
+      // No escribió: otra alta con ese id ganó (se lee lo hecho) o el id es de otra empresa (no se ve).
+      if (!escrito) return (await yaDado()) ?? err("CLAVE_REUTILIZADA");
+      await ocuparFranjasEnTx(tx, empresaId, {
+        dueno: { tipo: "TURNO", turnoId: entrada.id },
+        franjas: [{ sucursalId: servicio.sucursalId, recursoId, ...tramo.valor }],
+        ahora: contexto.ahora,
+      });
+      await tx.serviciosDeTurno.marcarAsignacion(empresaId, servicio.id, recursoId, {
+        por: previo.valor.persona,
+        en: contexto.ahora,
+      });
+      await dejarConstancia(tx, contexto, previo.valor.persona, {
+        accion: "TURNO_CREADO",
+        entidad: "turno",
+        entidadId: entrada.id,
+        despues: {
+          sucursalId: servicio.sucursalId,
+          servicioId: servicio.id,
+          recursoId,
+          cualquiera: elegido === null,
+          inicio: tramo.valor.inicio.toISOString(),
+          fin: tramo.valor.fin.toISOString(),
         },
-      ),
-      ["RECURSO_OCUPADO"],
-    );
+      });
+      const turno = await tx.turnos.porId(empresaId, entrada.id);
+      if (turno === null) throw new Error("el turno recién cargado no se lee");
+      return ok({ turno, yaExistia: false });
+    };
+
+    const ejecutar = async () =>
+      traducirErrores(await dependencias.transacciones.ejecutar({ contexto }, intento), [
+        "RECURSO_OCUPADO",
+      ]);
+    let resultado = await ejecutar();
+    for (let i = 1; i < INTENTOS_DE_REPARTO && elegido === null; i++) {
+      if (resultado.ok || resultado.error !== "RECURSO_OCUPADO") break;
+      resultado = await ejecutar();
+    }
+    return resultado;
   };
+}
+
+/** El profesional del turno: el elegido (si atiende el servicio y no está de baja) o, con «cualquiera», el que toca entre los libres. */
+async function elegirProfesional(
+  tx: TxDeReservas,
+  contexto: ContextoOperativo,
+  dependencias: DependenciasDeReservas,
+  pedido: Readonly<{
+    servicioId: string;
+    elegido: string | null;
+    fecha: string;
+    tramo: Readonly<{ inicio: Date; fin: Date }>;
+  }>,
+): Promise<R<string>> {
+  const { servicioId, elegido, fecha, tramo } = pedido;
+  if (elegido !== null) {
+    const recurso = await profesionalDeSuAlcance(tx, contexto, dependencias, elegido);
+    if (!recurso.ok) return recurso;
+    const baja = recurso.valor.inactivoDesde;
+    if (baja !== null && baja <= fecha) return err("RECURSO_DADO_DE_BAJA");
+    const atiende = (await tx.serviciosDeTurno.profesionales(contexto.empresaId, servicioId)).some(
+      (p) => p.recursoId === elegido && p.activo,
+    );
+    return atiende ? ok(elegido) : err("PROFESIONAL_NO_ATIENDE");
+  }
+  const { candidatos, sinPermiso } = await candidatosDelServicio(
+    tx,
+    contexto,
+    dependencias,
+    servicioId,
+    fecha,
+    tramo,
+  );
+  const primero = enOrdenDeReparto(candidatos)[0];
+  if (primero !== undefined) return ok(primero.recursoId);
+  return err(sinPermiso ? "SIN_PERMISO" : "SIN_PROFESIONAL_LIBRE");
 }
 
 export type EntradaDeCancelarTurno = Readonly<{ turnoId: string; motivo?: string | undefined }>;

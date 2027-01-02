@@ -72,7 +72,9 @@ type Constancia = Readonly<{
     | "reserva"
     | "pacto_de_precio"
     | "folio"
-    | "turno";
+    | "turno"
+    | "servicio_de_turno"
+    | "profesional_de_servicio";
   entidadId: string;
   antes?: Readonly<Record<string, Dato>>;
   despues?: Readonly<Record<string, Dato>>;

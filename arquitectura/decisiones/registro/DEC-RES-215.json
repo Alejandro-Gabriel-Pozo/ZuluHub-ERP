@@ -1,0 +1,10 @@
+{
+  "id": "DEC-RES-215",
+  "fecha": "2027-01-02",
+  "quien": "sesión",
+  "tipo": "PERMISOS",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Cargar servicios de turno y decir quién los atiende es de gerente y administrador (permiso «Configurar los servicios de turnos», delegable).",
+  "que_cambia": "SUPUESTO: quién puede cambiar servicios, duración y seña sugerida.",
+  "donde": "src/capacidades/permisos/permisos-de-turnos.ts"
+}
