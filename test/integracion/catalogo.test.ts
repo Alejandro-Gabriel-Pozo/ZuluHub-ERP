@@ -346,6 +346,8 @@ const TABLAS_DE_NEGOCIO = [
   "tramo_de_cancelacion", // 0313
   "bloqueo", // 0172
   "recurso_de_agenda", // 0420
+  "turno", // 0421
+  "ocupacion_de_franja", // 0421
   "abono", // 0440
   "cuota_de_abono", // 0441
   "cobro_de_cuota",
@@ -803,6 +805,8 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "tramo_de_cancelacion:SELECT", // 0313
           "bloqueo:SELECT", // 0172
           "recurso_de_agenda:SELECT", // 0420
+          "turno:SELECT", // 0421
+          "ocupacion_de_franja:SELECT", // 0421
           "ocupacion_de_agenda:SELECT", // 0172
           "estadia:SELECT", // 0173
           "deshacer_de_estadia:SELECT", // 0315
@@ -1165,6 +1169,13 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           ),
           ...["vigente", "liberada_en", "motivo_de_liberacion"].map(
             (c) => `pedernal_app:ocupacion_de_agenda.${c}`,
+          ),
+          // 0421: el turno solo se cancela (con quién y cuándo) y su ocupación solo se libera
+          ...["estado", "cancelado_por", "cancelado_en", "motivo_de_cancelacion"].map(
+            (c) => `pedernal_app:turno.${c}`,
+          ),
+          ...["vigente", "liberada_en", "motivo_de_liberacion"].map(
+            (c) => `pedernal_app:ocupacion_de_franja.${c}`,
           ),
           // 0173: la estadía cambia de estado con su rastro, se corrige y se reprograma; nunca su identidad (empresa, sucursal, quién la cargó, moneda)
           ...[
@@ -3321,6 +3332,30 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
             "hora_hasta",
             "sin_fin",
           ].map((c) => `bloqueo.${c}`),
+          // 0421: turnos y su ocupación de franja
+          ...[
+            "id",
+            "empresa_id",
+            "sucursal_id",
+            "recurso_id",
+            "inicio",
+            "fin",
+            "cliente",
+            "telefono",
+            "creado_por",
+            "dado_de_alta_en",
+          ].map((c) => `turno.${c}`),
+          ...[
+            "id",
+            "empresa_id",
+            "sucursal_id",
+            "recurso_id",
+            "tramo",
+            "tipo",
+            "turno_id",
+            "vence_en",
+            "creada_en",
+          ].map((c) => `ocupacion_de_franja.${c}`),
           ...[
             "id",
             "empresa_id",

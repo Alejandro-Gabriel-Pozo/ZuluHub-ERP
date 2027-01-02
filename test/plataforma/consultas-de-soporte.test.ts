@@ -718,6 +718,7 @@ describe("verConfiguracion", () => {
       "reservas",
       "salon",
       "stock",
+      "turnos",
       "venta_sin_emision",
       "ventas",
       "vidriera",

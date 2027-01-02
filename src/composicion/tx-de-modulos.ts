@@ -14,6 +14,7 @@ import { armarFacturasEnCuentaEnTx } from "./facturas-en-cuenta";
 import type { ConfiguracionDeTransacciones } from "../adaptadores/postgres/transacciones";
 import { armarAnonimizacionDePartesEnTx } from "./anonimizacion-de-partes";
 import { crearRepositoriosDeCatalogo } from "../modulos/catalogo/publico";
+import { crearRepositoriosDeAbonos } from "../modulos/abonos/publico";
 import {
   crearRepositorioDeInterruptores,
   type EmpresasDb,
@@ -112,6 +113,7 @@ export type PiezasDeModulosEnTx = ReturnType<typeof crearRepositoriosDeCatalogo>
   /** Las tarifas (T2 de Reservas, 0191): la lista de precios y sus partes. */
   ReturnType<typeof crearRepositoriosDeTarifas> &
   ReturnType<typeof crearRepositoriosDePresupuestos> &
+  ReturnType<typeof crearRepositoriosDeAbonos> &
   /** El membrete del PDF de un presupuesto (P4b): lee razón social, CUIT, domicilio, contacto y logo de donde vive cada uno. */
   Readonly<{ membreteDePresupuesto: LecturaDelMembrete }> &
   /** Lo que impide anonimizar una parte (saldo distinto de cero) y las copias que se vacían (`clientes`): sobre la misma conexión. */
@@ -177,6 +179,7 @@ export function armarPiezasDeModulosEnTx(
     // Puerto de `tarifas` implementado por `reservas` (solo al vincular sucursales).
     tiposPorSucursal: crearRepositoriosDeReservas(db).tiposDeHabitacion,
     ...crearRepositoriosDePresupuestos(db),
+    ...crearRepositoriosDeAbonos(db),
     membreteDePresupuesto: armarMembreteDePresupuesto(db, catalogo),
     ...armarAnonimizacionDePartesEnTx(db, armarLecturasDeLaVentaSaldada(db)),
     ...piezasDelLibro(db),

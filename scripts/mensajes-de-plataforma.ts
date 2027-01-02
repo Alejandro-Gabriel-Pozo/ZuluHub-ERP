@@ -112,6 +112,17 @@ export const MENSAJES_DE_MOTIVO: Readonly<Record<string, string>> = {
   ES_REQUERIDO_POR: "Otro módulo activo necesita a este: desactivá primero ese.",
   EMPRESA_NO_ENCONTRADA: "No se encontró la empresa indicada.",
   MARCA_NO_ENCONTRADA: "No se encontró la marca indicada.",
+  CODIGO_DE_PERFIL_INVALIDO:
+    "El código del perfil no sirve: minúsculas, dígitos y guion bajo, de 2 a 40 caracteres, y empieza con letra.",
+  NOMBRE_DE_PERFIL_INVALIDO:
+    "El nombre del perfil no sirve: letras, números, espacio y + & -, hasta 60 caracteres.",
+  PERFIL_NO_ENCONTRADO: "Uno de los perfiles de la lista no está publicado.",
+  PERFILES_REPETIDOS: "La lista tiene un perfil repetido.",
+  DEMASIADOS_PERFILES: "Una empresa combina hasta 5 perfiles.",
+  CLAVE_DE_TEXTO_DESCONOCIDA: "El vocabulario nombra un texto que no existe en el catálogo.",
+  TEXTO_INVALIDO:
+    "Hay un reemplazo de texto que no sirve (vacío, demasiado largo o con caracteres no permitidos).",
+  MARCADORES_DISTINTOS: "Un reemplazo no conserva los mismos {marcadores} que el texto original.",
   MARCA_RETIRADA: "La marca está retirada y no admite cambios.",
   TEMA_INVALIDO: "Hay un color del tema que no sirve (se espera #rrggbb).",
   CONTRASTE_INSUFICIENTE: "Hay una combinación de colores con poco contraste para leer.",

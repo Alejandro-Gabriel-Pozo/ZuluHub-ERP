@@ -159,6 +159,25 @@ export const ERRORES_DE_PLANES_POR_RESTRICCION = {
   modulo_de_empresa_pkey: "NO_TRADUCIDA",
   modulo_de_empresa_empresa_id_fkey: "EMPRESA_NO_ENCONTRADA",
   modulo_de_empresa_modulo_ck: "NO_TRADUCIDA",
+  perfil_de_rubro_pkey: "NO_TRADUCIDA",
+  perfil_de_rubro_codigo_ck: "CODIGO_DE_PERFIL_INVALIDO",
+  perfil_de_rubro_numero_ck: "NO_TRADUCIDA",
+  perfil_de_rubro_nombre_ck: "NOMBRE_DE_PERFIL_INVALIDO",
+  perfil_de_rubro_vocabulario_ck: "NO_TRADUCIDA",
+  perfil_de_rubro_modulos_ck: "NO_TRADUCIDA",
+  perfil_de_rubro_motivo_ck: "MOTIVO_OBLIGATORIO",
+  perfil_de_rubro_creado_por_ck: "NO_TRADUCIDA",
+  perfil_de_rubro_numero_uk: "VERSION_DESACTUALIZADA",
+  perfil_de_rubro_numero_invalido: "VERSION_DESACTUALIZADA", // lo lanza un disparador
+  perfil_de_empresa_pkey: "NO_TRADUCIDA",
+  perfil_de_empresa_empresa_id_fkey: "EMPRESA_NO_ENCONTRADA",
+  perfil_de_empresa_numero_ck: "NO_TRADUCIDA",
+  perfil_de_empresa_perfiles_ck: "NO_TRADUCIDA",
+  perfil_de_empresa_motivo_ck: "MOTIVO_OBLIGATORIO",
+  perfil_de_empresa_asignado_por_ck: "NO_TRADUCIDA",
+  perfil_de_empresa_numero_uk: "VERSION_DESACTUALIZADA",
+  perfil_de_empresa_numero_invalido: "VERSION_DESACTUALIZADA", // lo lanza un disparador
+  perfil_de_empresa_perfil_inexistente: "PERFIL_NO_ENCONTRADO", // lo lanza un disparador
 } as const satisfies Readonly<Record<string, string>>;
 
 /** Los nombres que lanzan los disparadores de las tablas de planes con `ERRCODE '23514'`. */
@@ -176,6 +195,9 @@ export const RESTRICCIONES_DE_DISPARADORES_DE_PLANES = [
   "ajuste_de_perilla_numero_invalido",
   "politica_de_cambio_de_plan_version_invalida",
   "cambio_de_plan_origen_invalido",
+  "perfil_de_rubro_numero_invalido",
+  "perfil_de_empresa_numero_invalido",
+  "perfil_de_empresa_perfil_inexistente",
 ] as const satisfies readonly (keyof typeof ERRORES_DE_PLANES_POR_RESTRICCION)[];
 
 type Mapa = typeof ERRORES_DE_PLANES_POR_RESTRICCION;

@@ -1,6 +1,8 @@
 {
   "formato": 1,
   "acciones": {
+    "abonos.gestionar": ["GERENTE"],
+    "agenda.ver_todas": ["ADMINISTRADOR", "GERENTE"],
     "armados.crear": ["ADMINISTRADOR", "GERENTE"],
     "armados.desactivar": ["ADMINISTRADOR", "GERENTE"],
     "armados.editar": ["ADMINISTRADOR", "GERENTE"],
@@ -276,6 +278,8 @@
     "transformaciones.cancelar": ["ADMINISTRADOR", "GERENTE"],
     "transformaciones.cerrar": ["ADMINISTRADOR", "GERENTE"],
     "transformaciones.ver": ["ADMINISTRADOR", "GERENTE", "OPERADOR"],
+    "turnos.cancelar": ["ADMINISTRADOR", "GERENTE", "OPERADOR"],
+    "turnos.crear": ["ADMINISTRADOR", "GERENTE", "OPERADOR"],
     "usuarios.apagar": ["ADMINISTRADOR", "GERENTE"],
     "usuarios.asignar_rol": ["GERENTE"],
     "usuarios.asignar_sucursales": ["ADMINISTRADOR", "GERENTE"],

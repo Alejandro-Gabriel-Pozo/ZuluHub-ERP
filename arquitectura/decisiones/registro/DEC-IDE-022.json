@@ -1,0 +1,10 @@
+{
+  "id": "DEC-IDE-022",
+  "fecha": "2027-01-01",
+  "quien": "padre",
+  "tipo": "CLIENTE",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Título «Turnos» del grupo de permisos de ese módulo en la ficha de un rol de la pantalla Roles.",
+  "que_cambia": "SUPUESTO: qué dice el encabezado del grupo en la ficha de un rol (clave roles.modulo.turnos); el mismo nombre en la consola. No cambia permisos, dinero ni texto fiscal.",
+  "donde": "Mensaje de Padre del 01/01/2027, por delegación (fila 173)"
+}

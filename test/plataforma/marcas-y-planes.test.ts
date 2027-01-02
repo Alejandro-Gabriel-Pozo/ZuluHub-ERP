@@ -1,3 +1,5 @@
+import { OPERACION_ASIGNAR_PERFILES } from "../../src/plataforma/casos-de-uso/asignar-perfiles-de-empresa";
+import { OPERACION_PUBLICAR_PERFIL_DE_RUBRO } from "../../src/plataforma/casos-de-uso/publicar-perfil-de-rubro";
 import { describe, expect, it } from "vitest";
 import type { CasosDeUsoDeMarcasYPlanes } from "../../src/plataforma/casos-de-uso/marcas-y-planes";
 import { OPERACION_AJUSTAR_PERILLA } from "../../src/plataforma/casos-de-uso/ajustar-perilla";
@@ -165,6 +167,38 @@ const CASOS: readonly Caso[] = [
     repetido: { numero: 5 },
   },
   {
+    nombre: "publicarPerfilDeRubro",
+    operacion: OPERACION_PUBLICAR_PERFIL_DE_RUBRO,
+    llamar: (c, claveDeIdempotencia, cambios = {}) =>
+      c.publicarPerfilDeRubro(CONTEXTO, {
+        claveDeIdempotencia,
+        codigo: "barberia",
+        nombre: "Barbería",
+        vocabulario: {},
+        modulos: ["caja"],
+        motivo: "alta",
+        numeroEsperado: null,
+        ...cambios,
+      }),
+    guardado: { numero: 2 },
+    repetido: { numero: 2 },
+  },
+  {
+    nombre: "asignarPerfilesDeEmpresa",
+    operacion: OPERACION_ASIGNAR_PERFILES,
+    llamar: (c, claveDeIdempotencia, cambios = {}) =>
+      c.asignarPerfilesDeEmpresa(CONTEXTO, {
+        claveDeIdempotencia,
+        empresaId: id(1),
+        perfiles: ["barberia"],
+        motivo: "alta",
+        numeroEsperado: null,
+        ...cambios,
+      }),
+    guardado: { numero: 3 },
+    repetido: { numero: 3 },
+  },
+  {
     nombre: "activarModuloDeEmpresa",
     operacion: OPERACION_ACTIVAR_MODULO_DE_EMPRESA,
     llamar: (c, claveDeIdempotencia, cambios = {}) =>
@@ -286,6 +320,10 @@ describe("la forma de la entrada se valida DESPUÉS del guard y ANTES de tocar n
     ["ajustarPerilla", { vigenteDesde: new Date("x") }, "VIGENCIA_INVALIDA"],
     ["ajustarPerilla", { numeroEsperado: 0 }, "NUMERO_ESPERADO_INVALIDO"],
     ["activarModuloDeEmpresa", { empresaId: "x" }, "ID_INVALIDO"],
+    ["publicarPerfilDeRubro", { numeroEsperado: 0 }, "NUMERO_ESPERADO_INVALIDO"],
+    ["publicarPerfilDeRubro", { motivo: "x".repeat(501) }, "MOTIVO_DEMASIADO_LARGO"],
+    ["asignarPerfilesDeEmpresa", { empresaId: "x" }, "ID_INVALIDO"],
+    ["asignarPerfilesDeEmpresa", { numeroEsperado: 0 }, "NUMERO_ESPERADO_INVALIDO"],
     ["desactivarModuloDeEmpresa", { empresaId: "x" }, "ID_INVALIDO"],
     ["definirPoliticaDeCambioDePlan", { versionEsperada: 0 }, "VERSION_ESPERADA_INVALIDA"],
     ["definirPoliticaDeCambioDePlan", { diasDeArrepentimiento: 366 }, "DIAS_DE_POLITICA_INVALIDOS"],
@@ -370,6 +408,8 @@ describe("la repetición de la clave devuelve lo guardado, marcado, sin tocar na
       asignarPlan: { motivo: "otro motivo" },
       migrarTenantsDeVersion: {},
       ajustarPerilla: { motivo: "otro motivo" },
+      publicarPerfilDeRubro: { motivo: "otro motivo" },
+      asignarPerfilesDeEmpresa: { motivo: "otro motivo" },
       activarModuloDeEmpresa: { modulo: "ventas" },
       desactivarModuloDeEmpresa: { modulo: "ventas" },
       definirPoliticaDeCambioDePlan: { motivo: "otro motivo" },

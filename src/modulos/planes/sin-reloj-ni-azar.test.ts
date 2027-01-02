@@ -22,6 +22,7 @@ describe("el dominio de planes no usa reloj ni aleatoriedad", () => {
       "ajuste.ts",
       "asignacion.ts",
       "nombre-de-perfil.ts",
+      "perfiles.ts",
       "politica-de-cambio.ts",
     ]);
   });

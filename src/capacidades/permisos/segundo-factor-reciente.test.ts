@@ -36,6 +36,8 @@ const EXIGEN = [
   "marcas.confirmar_version", // confirmar versión de marca
   "modulos_de_empresa.activar", // activar módulo de empresa
   "modulos_de_empresa.desactivar", // desactivar módulo de empresa
+  "perfiles.asignar", // asignar perfiles de rubro a una empresa (criterio del ingeniero: cambia las palabras que ve)
+  "perfiles.publicar", // publicar un perfil de rubro (criterio del ingeniero: lo ven todas las empresas que lo tienen)
   "perillas.ajustar", // ajustar perilla
   "personas.reactivar", // reactivar persona
   "personas.suspender", // suspender persona
@@ -74,7 +76,7 @@ const TODAS = Object.keys(CATALOGO_DE_PLATAFORMA.plataforma.acciones) as ClaveAc
 
 describe("el catálogo declara el indicador en TODAS las acciones", () => {
   it("cada acción del catálogo tiene `segundoFactorReciente` declarado (true o false), ninguna sin declarar", () => {
-    expect(TODAS.length).toBe(41);
+    expect(TODAS.length).toBe(43);
     for (const accion of TODAS) {
       const definicion = CATALOGO_DE_PLATAFORMA.plataforma.acciones[accion] as Record<
         string,
@@ -90,8 +92,8 @@ describe("el catálogo declara el indicador en TODAS las acciones", () => {
     expect(new Set([...EXIGEN, ...NO_EXIGEN]).size).toBe(TODAS.length);
   });
 
-  it("las que lo exigen son EXACTAMENTE las 19 que dijo el dueño más `listas.editar` (criterio del ingeniero), las 2 de la política de cambio de plan (H-14a) y la del tope de consumidor final, ni una más ni una menos", () => {
-    expect(EXIGEN).toHaveLength(23);
+  it("las que lo exigen son EXACTAMENTE las 19 que dijo el dueño más `listas.editar` (criterio del ingeniero), las 2 de la política de cambio de plan (H-14a) la del tope de consumidor final y las 2 de perfiles de rubro, ni una más ni una menos", () => {
+    expect(EXIGEN).toHaveLength(25);
     expect(accionesConSegundoFactorReciente()).toEqual([...EXIGEN].sort());
   });
 
