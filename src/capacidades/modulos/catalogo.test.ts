@@ -496,6 +496,7 @@ describe("el catálogo comercial de módulos", () => {
         implementadoPor: ["modulos/reservas"],
         acciones: {
           "agenda.ver_todas": { capacidad: null, efecto: "LECTURA" },
+          "turnos.configurar": { capacidad: null, efecto: "CREA_AMPLIA" },
           "turnos.crear": { capacidad: null, efecto: "CREA_AMPLIA" },
           "turnos.cancelar": { capacidad: null, efecto: "COMPLETA_CIERRA" },
         },
@@ -584,6 +585,7 @@ describe("el catálogo comercial de módulos", () => {
         1 +
         1 +
         3 +
+        1 +
         1 +
         // Y 3 de reserva de mesa (DEC-RES-231).
         3,
@@ -919,6 +921,7 @@ const EFECTOS_DE_EMPRESA = {
     "tipos_de_habitacion.editar",
     "tipos_de_habitacion.reactivar",
     "transformaciones.abrir",
+    "turnos.configurar",
     "turnos.crear",
     "usuarios.asignar_rol",
     "usuarios.asignar_sucursales",

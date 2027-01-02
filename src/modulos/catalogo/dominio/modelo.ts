@@ -14,6 +14,8 @@ import type {
  * Lo que el catálogo lee de la base, ya traducido. Los decimales (precio, recargo, paso, factor) viajan como TEXTO exacto, nunca como
  * `number` (ADR-006). `version` es el control de versión optimista de la fila; `versionDeOpciones` el del conjunto de opciones.
  */
+export type TipoDeProducto = "BIEN" | "SERVICIO";
+
 export type Producto = Readonly<{
   id: ProductoId;
   empresaId: EmpresaId;
@@ -26,6 +28,8 @@ export type Producto = Readonly<{
   foto: PartesDeDireccion | null;
   /** Si la foto se muestra en la carta; aparte del «Ocultar» del producto. Sin foto no tiene efecto. */
   fotoVisible: boolean;
+  /** Bien o servicio (0426); se fija al crear y no cambia. Un servicio es solo vendible, sin stock ni combo. */
+  tipo: TipoDeProducto;
   claseDeUso: ClaseDeUso;
   unidadBaseId: string;
   unidadDeVentaId: string;

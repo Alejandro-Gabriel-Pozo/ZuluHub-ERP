@@ -73,6 +73,9 @@ type Constancia = Readonly<{
     | "pacto_de_precio"
     | "folio"
     | "turno"
+    | "servicio_de_turno"
+    | "profesional_de_servicio"
+    | "recurso_de_agenda"
     | "mesa"
     | "reserva_de_mesa"
     | "configuracion_de_reserva_de_mesa";

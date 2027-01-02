@@ -1,8 +1,10 @@
 import { randomUUID } from "node:crypto";
-import { readFile } from "node:fs/promises";
+import { cp, mkdtemp, readdir, readFile, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import pg from "pg";
 import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
+import { aplicarMigraciones } from "../../src/adaptadores/postgres/migraciones";
 import { sumarDiasCiviles } from "../../src/primitivas/tiempo/fecha-civil";
 import { crearBaseAparte, crearEntornoDePrueba } from "./entorno";
 import { CARPETA_DE_MIGRACIONES } from "./marcas-apoyo";
@@ -159,14 +161,14 @@ describe.skipIf(base === null)("migración 0420: recursos por franja", () => {
     }
   });
 
-  it("el modelo de un recurso no cambia (ni el dueño de la base) y de la agenda la aplicación solo da altas", async () => {
+  it("el modelo de un recurso no cambia (ni el dueño de la base) y de la mesa de la agenda la aplicación solo da altas", async () => {
     await expect(
       dueno.query("update recurso set modelo = 'FRANJA' where id = $1", [habitacion]),
     ).rejects.toMatchObject({ constraint: "recurso_inmutable" });
     const { rows } = await dueno.query<{ n: string }>(
       `select privilege_type || ' ' || table_name || '.' || column_name as n from information_schema.column_privileges
         where grantee = 'pedernal_app' and privilege_type <> 'SELECT'
-          and (table_name = 'recurso_de_agenda' or (table_name = 'recurso' and column_name = 'modelo'))`,
+          and table_name = 'recurso_de_agenda' and (column_name = 'mesa_id' or privilege_type = 'DELETE')`,
     );
     // 0431 abre el alta, no el cambio (las reglas de esa alta: `reservas-de-mesa.test.ts`).
     expect(rows.map((r) => r.n.split(" ")[0])).toEqual(rows.map(() => "INSERT"));
@@ -181,8 +183,22 @@ describe.skipIf(base === null)("migración 0420: recursos por franja", () => {
       await dueno.query("reset session_replication_role");
     }
   };
-  const TURNO = `insert into turno (id, empresa_id, sucursal_id, recurso_id, inicio, fin, cliente, creado_por, dado_de_alta_en)
-    values ($1, $2, $3, $4, '2030-01-01 13:00+00', '2030-01-01 14:00+00', 'Ana', $5, now())`;
+  const SERVICIO = randomUUID();
+  const TURNO = `insert into turno (id, empresa_id, sucursal_id, recurso_id, inicio, fin, cliente, creado_por, dado_de_alta_en, servicio_id)
+    values ($1, $2, $3, $4, '2030-01-01 13:00+00', '2030-01-01 14:00+00', 'Ana', $5, now(), '${SERVICIO}')`;
+  /** El servicio y quién lo atiende (0422), para poder sembrar turnos. */
+  const sembrarElServicio = async () => {
+    await sembrar(
+      `insert into servicio_de_turno (id, empresa_id, sucursal_id, nombre, duracion_minutos, creado_por, dado_de_alta_en)
+       values ($1, $2, $3, 'Corte', 60, $4, now())`,
+      [SERVICIO, m.empresa, m.sucursal, m.persona],
+    );
+    await sembrar(
+      `insert into profesional_de_servicio (empresa_id, sucursal_id, servicio_id, recurso_id, orden, ultima_asignacion_en, creado_por, dado_de_alta_en)
+       values ($1, $2, $3, $4, 1, now(), $5, now())`,
+      [m.empresa, m.sucursal, SERVICIO, profesional, m.persona],
+    );
+  };
   const OCUPACION = `insert into ocupacion_de_franja (empresa_id, sucursal_id, recurso_id, turno_id, tramo, tipo, creada_en, vigente, liberada_en, motivo_de_liberacion)
     values ($1, $2, $3, $4, tstzrange('2030-01-01 13:00+00', '2030-01-01 14:00+00', '[)'), 'TURNO', now(), $5, $6, $7)`;
 
@@ -194,6 +210,7 @@ describe.skipIf(base === null)("migración 0420: recursos por franja", () => {
       ),
     ).rejects.toMatchObject({ constraint: "recurso_solo_por_franja" });
     const id = randomUUID();
+    await sembrarElServicio();
     await sembrar(TURNO, [id, m.empresa, m.sucursal, profesional, m.persona]);
     const fila = [m.empresa, m.sucursal, profesional, id];
     await expect(sembrar(OCUPACION, [...fila, false, new Date(), "VENCIDA"])).rejects.toMatchObject(
@@ -234,10 +251,78 @@ describe.skipIf(base === null)("migración 0420: recursos por franja", () => {
     }
   });
 
+  it("0422: cada tabla con RLS forzada, sin DELETE para la aplicación, sin SECURITY DEFINER; frena la reversión con datos", async () => {
+    const tablas = ["servicio_de_turno", "profesional_de_servicio", "turno", "ocupacion_de_franja"];
+    const rls = await dueno.query<{ n: string }>(
+      "select relname as n from pg_class where relname = any($1) and relrowsecurity and relforcerowsecurity",
+      [tablas],
+    );
+    expect(rls.rows.map((r) => r.n).sort()).toEqual([...tablas].sort());
+    const borrar = await dueno.query(
+      `select 1 from information_schema.role_table_grants where grantee = 'pedernal_app'
+        and table_name = any($1) and privilege_type in ('DELETE', 'TRUNCATE')`,
+      [tablas],
+    );
+    expect(borrar.rowCount).toBe(0);
+    const definer = await dueno.query(
+      `select 1 from pg_trigger t join pg_proc p on p.oid = t.tgfoid
+        where t.tgrelid = any($1::regclass[]) and p.prosecdef`,
+      [tablas],
+    );
+    expect(definer.rowCount).toBe(0);
+    // Las reversiones van de la última a la primera: 0431, 0430 y 0425 antes.
+    for (const n of [
+      "0431_revertir_configuracion_y_mesas_reservables",
+      "0430_revertir_reserva_de_mesa",
+      "0425_revertir_alta_de_profesionales",
+    ]) {
+      await dueno.query(
+        await readFile(join(CARPETA_DE_MIGRACIONES, `reversiones/${n}.sql`), "utf8"),
+      );
+    }
+    const reversion = await readFile(
+      join(CARPETA_DE_MIGRACIONES, "reversiones/0422_revertir_servicios_de_turno.sql"),
+      "utf8",
+    );
+    await expect(dueno.query(reversion)).rejects.toThrow(/hay servicios o turnos cargados/);
+    await sembrar("delete from ocupacion_de_franja", []);
+    await sembrar("delete from turno", []);
+    await sembrar("delete from profesional_de_servicio", []);
+    await sembrar("delete from servicio_de_turno", []);
+    await dueno.query(reversion);
+    await expect(dueno.query(reversion)).rejects.toThrow(/0422 no está aplicada/);
+    // `turno_validar` vuelve a quedar igual que como la deja 0421: se compara con una base migrada solo hasta ahí.
+    const hasta0421 = await mkdtemp(join(tmpdir(), "hasta-0421-"));
+    await cp(CARPETA_DE_MIGRACIONES, hasta0421, { recursive: true });
+    for (const n of await readdir(hasta0421)) {
+      if (/^\d{4}_.*\.sql$/.test(n) && n > "0421_z") await rm(join(hasta0421, n));
+    }
+    const antes = await crearBaseAparte(base as NonNullable<typeof base>, { migrar: false });
+    await aplicarMigraciones(antes.base.dueno, hasta0421);
+    const c = new pg.Client({ connectionString: antes.base.dueno });
+    await c.connect();
+    try {
+      const definicion = `select pg_get_functiondef('public.turno_validar()'::regprocedure) || pg_get_functiondef('public.turno_verificar_ocupacion()'::regprocedure)
+        || (select string_agg(pg_get_constraintdef(oid), ' ' order by conname) from pg_constraint where conname in ('turno_estado_ck', 'ocupacion_de_franja_liberacion_ck')) as d`;
+      const esperada = (await c.query<{ d: string }>(definicion)).rows[0]?.d;
+      expect(esperada).toContain("turno_inmutable");
+      expect((await dueno.query<{ d: string }>(definicion)).rows[0]?.d).toBe(esperada);
+    } finally {
+      await c.end();
+      await antes.destruir();
+      await rm(hasta0421, { recursive: true, force: true });
+    }
+  });
+
   it("0421 frena la reversión con turnos cargados; sin ellos, revierte y no revierte dos veces", async () => {
     const reversion = await readFile(
       join(CARPETA_DE_MIGRACIONES, "reversiones/0421_revertir_turnos_y_ocupacion_de_franja.sql"),
       "utf8",
+    );
+    await sembrar(
+      `insert into turno (id, empresa_id, sucursal_id, recurso_id, inicio, fin, cliente, creado_por, dado_de_alta_en)
+       values (gen_random_uuid(), $1, $2, $3, '2030-02-01 13:00+00', '2030-02-01 14:00+00', 'Ana', $4, now())`,
+      [m.empresa, m.sucursal, profesional, m.persona],
     );
     await expect(dueno.query(reversion)).rejects.toThrow(/hay turnos cargados/);
     await sembrar("delete from ocupacion_de_franja", []);
@@ -275,6 +360,10 @@ describe.skipIf(base === null)("migración 0420: recursos por franja", () => {
     expect(aplicadas).toEqual([
       "0420_recursos_de_agenda.sql",
       "0421_turnos_y_ocupacion_de_franja.sql",
+      "0422_servicios_de_turno.sql",
+      "0425_alta_de_profesionales.sql",
+      "0430_reserva_de_mesa.sql",
+      "0431_configuracion_y_mesas_reservables.sql",
     ]);
   });
 });

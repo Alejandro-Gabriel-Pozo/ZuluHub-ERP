@@ -348,6 +348,8 @@ const TABLAS_DE_NEGOCIO = [
   "recurso_de_agenda", // 0420
   "turno", // 0421
   "ocupacion_de_franja", // 0421
+  "servicio_de_turno", // 0422
+  "profesional_de_servicio", // 0422
   "reserva_de_mesa", // 0430
   "reserva_de_mesa_estado", // 0430
   "configuracion_de_reserva_de_mesa", // 0431
@@ -808,6 +810,8 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "recurso_de_agenda:SELECT", // 0420
           "turno:SELECT", // 0421
           "ocupacion_de_franja:SELECT", // 0421
+          "servicio_de_turno:SELECT", // 0422
+          "profesional_de_servicio:SELECT", // 0422
           "reserva_de_mesa:SELECT", // 0430
           "reserva_de_mesa_estado:SELECT", // 0430
           "configuracion_de_reserva_de_mesa:SELECT", // 0431
@@ -1177,6 +1181,23 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           ...["vigente", "liberada_en", "motivo_de_liberacion"].map(
             (c) => `pedernal_app:ocupacion_de_franja.${c}`,
           ),
+          // 0422: el servicio se edita y se apaga; la asignación, su orden, su estado y el reparto
+          ...[
+            "nombre",
+            "duracion_minutos",
+            "sena_fija",
+            "sena_porcentaje",
+            "activo",
+            "cambiado_por",
+            "cambiado_en",
+          ].map((c) => `pedernal_app:servicio_de_turno.${c}`),
+          ...["orden", "ultima_asignacion_en", "activo", "cambiado_por", "cambiado_en"].map(
+            (c) => `pedernal_app:profesional_de_servicio.${c}`,
+          ),
+          "pedernal_app:recurso_de_agenda.persona_id", // 0425: vincular el usuario
+          "pedernal_app:servicio_de_turno.producto_id", // 0422
+          "pedernal_app:turno.ausente_por", // 0422: «no vino»
+          "pedernal_app:turno.ausente_en",
           // 0430 y 0431: la reserva de mesa nunca cambia su identidad; su historial no se cambia
           ...[
             "estado",
@@ -3375,16 +3396,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
             "actualizada_por",
             "actualizada_en",
           ].map((c) => `configuracion_de_reserva_de_mesa.${c}`),
-          "recurso.modelo",
-          ...[
-            "recurso_id",
-            "empresa_id",
-            "sucursal_id",
-            "clase",
-            "mesa_id",
-            "creado_por",
-            "dado_de_alta_en",
-          ].map((c) => `recurso_de_agenda.${c}`),
+          "recurso_de_agenda.mesa_id", // 0431
           "ocupacion_de_franja.reserva_de_mesa_id",
           // 0421: turnos y su ocupación de franja
           ...[
@@ -3398,7 +3410,43 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
             "telefono",
             "creado_por",
             "dado_de_alta_en",
+            "servicio_id", // 0422
           ].map((c) => `turno.${c}`),
+          // 0422: servicios de turno y quién los atiende
+          ...[
+            "id",
+            "empresa_id",
+            "sucursal_id",
+            "nombre",
+            "duracion_minutos",
+            "sena_fija",
+            "sena_porcentaje",
+            "moneda",
+            "creado_por",
+            "dado_de_alta_en",
+            "producto_id",
+          ].map((c) => `servicio_de_turno.${c}`),
+          ...[
+            "empresa_id",
+            "sucursal_id",
+            "servicio_id",
+            "recurso_id",
+            "orden",
+            "ultima_asignacion_en",
+            "creado_por",
+            "dado_de_alta_en",
+          ].map((c) => `profesional_de_servicio.${c}`),
+          // 0425: alta de profesionales (las habitaciones siguen sin nombrar `modelo`)
+          "recurso.modelo",
+          ...[
+            "recurso_id",
+            "empresa_id",
+            "sucursal_id",
+            "clase",
+            "persona_id",
+            "creado_por",
+            "dado_de_alta_en",
+          ].map((c) => `recurso_de_agenda.${c}`),
           ...[
             "id",
             "empresa_id",

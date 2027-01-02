@@ -6,7 +6,7 @@ import { PERMISOS_DE_EMPRESA } from "../../src/capacidades/permisos/empresa";
 import type { ContextoOperativo } from "../../src/contexto/contexto";
 import { sumarDiasCiviles } from "../../src/primitivas/tiempo/fecha-civil";
 import { crearBaseAparte, crearEntornoDePrueba } from "./entorno";
-import { hoyDeNegocio } from "./reloj-de-la-corrida";
+import { ahoraDeLaCorrida, hoyDeNegocio } from "./reloj-de-la-corrida";
 import {
   armarCasosDeReservas,
   crearEntornoDeReservas,
@@ -63,6 +63,40 @@ describe.skipIf(base === null)("turnos", () => {
     await propia.destruir();
   });
 
+  /** Un servicio de 30 minutos que atienden esos profesionales (y solo esos). */
+  const servicioCon = async (profesionales: readonly string[], minutos = 30, mundo = m) => {
+    const id = randomUUID();
+    const creado = await casos.crearServicioDeTurno(mundo.ctx(), {
+      id,
+      sucursalId: mundo.sucursal,
+      nombre: `Corte ${id.slice(0, 8)}`,
+      duracionMinutos: minutos,
+    });
+    if (!creado.ok) throw new Error(JSON.stringify(creado.error));
+    for (const [i, recursoId] of profesionales.entries()) {
+      const r = await casos.asignarProfesionalAlServicio(mundo.ctx(), {
+        servicioId: id,
+        recursoId,
+        orden: i + 1,
+        activo: true,
+      });
+      if (!r.ok) throw new Error(JSON.stringify(r.error));
+    }
+    return id;
+  };
+  /** El servicio de cada duración de un profesional se carga una vez. */
+  const servicios = new Map<string, Promise<string>>();
+  const servicioDe = (recursoId: string, minutos: number, mundo = m) => {
+    const clave = `${recursoId}:${minutos}`;
+    const ya = servicios.get(clave) ?? servicioCon([recursoId], minutos, mundo);
+    servicios.set(clave, ya);
+    return ya;
+  };
+  const minutos = (desde: string, hasta: string) => {
+    const m2 = (h: string) => Number(h.slice(0, 2)) * 60 + Number(h.slice(3));
+    return Math.max(1, m2(hasta) - m2(desde));
+  };
+
   /** Un profesional (todavía no hay caso de uso que lo cargue: se siembra sin disparadores). */
   const profesional = async (mundo = m, persona: string | null = null): Promise<string> => {
     const id = randomUUID();
@@ -80,19 +114,21 @@ describe.skipIf(base === null)("turnos", () => {
     await dueno.query("reset session_replication_role");
     return id;
   };
-  const turno = (
+  /** Un turno de ese profesional de `horaDesde` a `horaHasta` (el servicio que dura eso). */
+  const turno = async (
     recursoId: string,
     horaDesde: string,
     horaHasta: string,
     extra: Partial<Parameters<typeof casos.crearTurno>[1]> = {},
     ctx: () => ContextoOperativo = m.ctx,
+    mundo = m,
   ) =>
     casos.crearTurno(ctx(), {
       id: randomUUID(),
+      servicioId: await servicioDe(recursoId, minutos(horaDesde, horaHasta), mundo),
       recursoId,
       fecha: dia(3),
       horaDesde,
-      horaHasta,
       cliente: "Ana Pérez",
       ...extra,
     });
@@ -120,6 +156,21 @@ describe.skipIf(base === null)("turnos", () => {
     expect(codigo(await pedir("11:00"))).toBe("CLAVE_REUTILIZADA");
     expect(await ocupaciones(pro)).toBe(1);
     expect(await auditorias("TURNO_CREADO", id)).toBe(1);
+  });
+
+  it("el mismo turno a la vez, 40 veces: siempre uno lo da y el otro lo ve dado", async () => {
+    const pro = await profesional();
+    for (let i = 0; i < 40; i++) {
+      const id = randomUUID();
+      const hora = `${String(Math.floor(i / 2)).padStart(2, "0")}:${i % 2 === 0 ? "00" : "30"}`;
+      const hasta = `${hora.slice(0, 3)}${String(Number(hora.slice(3)) + 29).padStart(2, "0")}`;
+      const pedir = () => turno(pro, hora, hasta, { id, fecha: dia(5) });
+      const r = await Promise.all([pedir(), pedir()]);
+      expect([i, r.map((x) => (x.ok ? String(x.valor.yaExistia) : x.error)).sort()]).toEqual([
+        i,
+        ["false", "true"],
+      ]);
+    }
   });
 
   it("dos turnos que se pisan a la vez: entra uno; el que empieza cuando termina otro, entra", async () => {
@@ -161,27 +212,35 @@ describe.skipIf(base === null)("turnos", () => {
   });
 
   it("una retenida vencida no frena: se libera en la misma transacción, aun con dos pedidos a la vez", async () => {
-    const pro = await profesional();
-    const id = randomUUID();
-    await turno(pro, "18:00", "19:00", { id });
-    // La retenida se fabrica a mano: ningún caso de uso las crea todavía.
-    await dueno.query("set session_replication_role = replica");
-    await dueno.query(
-      "update ocupacion_de_franja set vence_en = now() - interval '1 minute' where turno_id = $1",
-      [id],
-    );
-    await dueno.query("reset session_replication_role");
-    const r = await Promise.all([turno(pro, "18:00", "19:00"), turno(pro, "18:30", "19:30")]);
-    expect(r.map(codigo).sort()).toEqual(["RECURSO_OCUPADO", null]);
-    // El vencido y el que entró: el rechazado no dejó turno.
-    expect(await contar("select count(*) as n from turno where recurso_id = $1", [pro])).toBe(2);
-    expect(await ocupaciones(pro)).toBe(1);
-    expect(
-      await contar(
-        "select count(*) as n from ocupacion_de_franja where turno_id = $1 and motivo_de_liberacion = 'VENCIDA'",
-        [id],
-      ),
-    ).toBe(1);
+    // 20 vueltas; en las pares el «ahora» va 1 h atrás del de la base, como lo deja el reloj de la corrida cerca de la medianoche.
+    for (let i = 0; i < 20; i++) {
+      const ahora = new Date(ahoraDeLaCorrida().getTime() - (i % 2 === 0 ? 3_600_000 : 0));
+      const ctx = () => m.ctx(ahora);
+      const pro = await profesional();
+      const id = randomUUID();
+      await turno(pro, "18:00", "19:00", { id }, ctx);
+      // La retenida se fabrica a mano (ningún caso de uso las crea todavía) y vence respecto del «ahora» de los pedidos, no del `now()` de la base.
+      await dueno.query("set session_replication_role = replica");
+      await dueno.query("update ocupacion_de_franja set vence_en = $2 where turno_id = $1", [
+        id,
+        new Date(ahora.getTime() - 60_000),
+      ]);
+      await dueno.query("reset session_replication_role");
+      const r = await Promise.all([
+        turno(pro, "18:00", "19:00", {}, ctx),
+        turno(pro, "18:30", "19:30", {}, ctx),
+      ]);
+      expect(r.map(codigo).sort()).toEqual(["RECURSO_OCUPADO", null]);
+      // El vencido y el que entró: el rechazado no dejó turno.
+      expect(await contar("select count(*) as n from turno where recurso_id = $1", [pro])).toBe(2);
+      expect(await ocupaciones(pro)).toBe(1);
+      expect(
+        await contar(
+          "select count(*) as n from ocupacion_de_franja where turno_id = $1 and motivo_de_liberacion = 'VENCIDA'",
+          [id],
+        ),
+      ).toBe(1);
+    }
   });
 
   it("cada persona toca su agenda; la ajena pide «ver todas las agendas»", async () => {
@@ -198,29 +257,29 @@ describe.skipIf(base === null)("turnos", () => {
     const pro = await profesional();
     const id = randomUUID();
     await turno(pro, "20:00", "20:30", { id });
-    expect(codigo(await turno(pro, "21:00", "21:30", {}, otra.ctx))).toBe("RECURSO_NO_ENCONTRADO");
+    expect(codigo(await turno(pro, "21:00", "21:30", {}, otra.ctx))).toBe("SERVICIO_NO_ENCONTRADO");
     expect(codigo(await casos.cancelarTurno(otra.ctx(), { turnoId: id }))).toBe(
       "TURNO_NO_ENCONTRADO",
     );
     const suyo = await profesional(otra);
-    expect(codigo(await turno(suyo, "21:00", "21:30", { id }, otra.ctx))).toBe("CLAVE_REUTILIZADA");
+    expect(codigo(await turno(suyo, "21:00", "21:30", { id }, otra.ctx, otra))).toBe(
+      "CLAVE_REUTILIZADA",
+    );
   });
 
   it("lo que no tiene forma de turno no entra", async () => {
     const pro = await profesional();
     const malos = [
-      turno(pro, "10:00", "10:00"),
       turno(pro, "10:00", "11:00", { fecha: dia(-1) }),
-      turno(pro, "25:00", "26:00"),
-      turno(pro, "10:00", "11:00", { fechaFin: dia(6) }),
+      turno(pro, "10:00", "11:00", { horaDesde: "25:00" }),
       turno(pro, "10:00", "11:00", { cliente: "" }),
+      turno(pro, "10:00", "11:00", { servicioId: randomUUID() }),
     ];
     expect((await Promise.all(malos)).map(codigo)).toEqual([
-      "RANGO_DE_NOCHES_INVALIDO",
       "FECHA_EN_EL_PASADO",
       "HORA_INVALIDA",
-      "RANGO_DE_NOCHES_INVALIDO",
       "TITULAR_INVALIDO",
+      "SERVICIO_NO_ENCONTRADO",
     ]);
     expect(await ocupaciones(pro)).toBe(0);
   });

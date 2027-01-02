@@ -831,6 +831,19 @@
       "decision": "DEC-RES-212"
     }
   },
+  "roles.accion.turnos.configurar": {
+    "porDefecto": "Configurar los servicios de turnos",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-RES-215"
+    }
+  },
   "roles.accion.turnos.crear": {
     "porDefecto": "Dar turnos",
     "usos": [

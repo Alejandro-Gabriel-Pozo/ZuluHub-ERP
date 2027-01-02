@@ -1,3 +1,4 @@
+import { desbordeHorizontal } from "./apoyo/ancho";
 import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { chromium, type Browser, type BrowserContext, type Page } from "playwright";
@@ -47,9 +48,7 @@ describe.skipIf(base === null)("recorrido de compras: Libro IVA Compras", () => 
     ] as const) {
       await pagina.setViewportSize({ width: ancho, height: 800 });
       await pagina.evaluate(`document.documentElement.style.fontSize = "${letra}"`);
-      expect(
-        await pagina.evaluate<boolean>("document.documentElement.scrollWidth <= window.innerWidth"),
-      ).toBe(true);
+      expect(await desbordeHorizontal(pagina)).toBeLessThanOrEqual(0);
       await sinViolacionesDeAxe();
     }
     await pagina.evaluate(`document.documentElement.style.fontSize = ""`);

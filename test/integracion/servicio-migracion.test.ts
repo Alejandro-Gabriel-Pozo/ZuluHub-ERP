@@ -272,11 +272,12 @@ describe.skipIf(base === null)("migración 0119: el servicio de la sucursal (SQL
       const tablas = await c.query(
         `select table_name from information_schema.tables where table_schema = 'public' and table_name = 'servicio_de_sucursal'`,
       );
+      // Los de 0422 son del servicio de TURNO (otra cosa): no entran en esta foto.
       const columnas = await c.query(
-        `select table_name, column_name from information_schema.columns where table_schema = 'public' and column_name = 'servicio_id' order by 1`,
+        `select table_name, column_name from information_schema.columns where table_schema = 'public' and column_name = 'servicio_id' and table_name not in ('turno', 'profesional_de_servicio') order by 1`,
       );
       const funciones = await c.query(
-        `select p.proname from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname like 'servicio\\_%' order by 1`,
+        `select p.proname from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname like 'servicio\\_%' and p.proname <> 'servicio_de_turno_validar' order by 1`,
       );
       return JSON.stringify([tablas.rows, columnas.rows, funciones.rows]);
     };

@@ -9,11 +9,8 @@ BEGIN
     RAISE EXCEPTION 'hay mesas reservables o configuración cargada: 0431 no se revierte sin decisión del dueño' USING ERRCODE = '55000';
   END IF;
   DROP POLICY recurso_de_agenda_app_alta_mesa ON public.recurso_de_agenda;
-  -- Los GRANT compartidos se retiran solo si nadie más da de alta recursos por franja.
-  IF NOT EXISTS (SELECT 1 FROM pg_policy WHERE polrelid = 'public.recurso_de_agenda'::regclass AND polcmd = 'a') THEN
-    REVOKE INSERT (recurso_id, empresa_id, sucursal_id, clase, mesa_id, creado_por, dado_de_alta_en) ON public.recurso_de_agenda FROM pedernal_app;
-    REVOKE INSERT (modelo) ON public.recurso FROM pedernal_app;
-  END IF;
+  -- Lo de 0425 queda.
+  REVOKE INSERT (mesa_id) ON public.recurso_de_agenda FROM pedernal_app;
   DROP TABLE public.configuracion_de_reserva_de_mesa;
   DELETE FROM public.migracion WHERE nombre = '0431_configuracion_y_mesas_reservables.sql';
 END

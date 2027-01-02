@@ -1,4 +1,4 @@
--- FRENA (55000) si hay reservas de mesa u ocupaciones de mesa. Deja CHECK y función como 0421.
+-- FRENA (55000) si hay reservas de mesa u ocupaciones de mesa. Deja CHECK y función como 0422.
 DO $reversion$
 BEGIN
   IF to_regclass('public.reserva_de_mesa') IS NULL THEN RAISE EXCEPTION '0430 no está aplicada' USING ERRCODE = '55000'; END IF;
@@ -35,7 +35,7 @@ $f$;
     ADD CONSTRAINT ocupacion_de_franja_dueno_ck CHECK (num_nonnulls(turno_id) = 1 AND (tipo = 'TURNO') = (turno_id IS NOT NULL)),
     ADD CONSTRAINT ocupacion_de_franja_liberacion_ck CHECK (
       vigente = (liberada_en IS NULL AND motivo_de_liberacion IS NULL)
-      AND (motivo_de_liberacion IS NULL OR motivo_de_liberacion IN ('TURNO_CANCELADO', 'VENCIDA'))
+      AND (motivo_de_liberacion IS NULL OR motivo_de_liberacion IN ('TURNO_CANCELADO', 'TURNO_AUSENTE', 'VENCIDA'))
       AND (motivo_de_liberacion IS DISTINCT FROM 'VENCIDA' OR coalesce(vence_en <= liberada_en, false)));
   DROP TABLE public.reserva_de_mesa_estado;
   DROP TABLE public.reserva_de_mesa;

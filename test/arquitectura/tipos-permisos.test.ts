@@ -67,6 +67,7 @@ describe("tipos cerrados derivados del catálogo", () => {
       | "sesiones_caja.cancelar_cierre_de_otros"
       | "cobros.corregir_medio_de_otros"
       | "agenda.ver_todas"
+      | "turnos.configurar"
       | "turnos.crear"
       | "turnos.cancelar"
       | "presupuestos.ver"

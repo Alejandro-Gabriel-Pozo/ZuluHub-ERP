@@ -13,6 +13,8 @@ export type ProductoParaStock = Readonly<{
   /** El nombre comparado sin distinguir mayúsculas (la base lo guarda; sirve para ordenar y buscar). */
   nombreClave: string;
   claseDeUso: ClaseDeUso;
+  /** Un servicio (0426) no tiene stock propio. */
+  tipo: "BIEN" | "SERVICIO";
   activo: boolean;
   /** La unidad base: inmutable, y la unidad de stock del artículo. */
   unidadBaseId: string;

@@ -1,13 +1,12 @@
 -- 0431_configuracion_y_mesas_reservables: la configuración de reservas por sucursal (duración y tope de comensales) y el alta de una mesa como recurso por franja.
 --
 --  * `configuracion_de_reserva_de_mesa`: una fila por sucursal. Sin fila rigen 90 minutos (el mismo valor que el DEFAULT) y sin tope. El tope solo AVISA.
---  * El GRANT de `recurso.modelo` no abre otro recurso que los que ya frena la base: el CHECK admite NOCHE y FRANJA; una habitación (NOCHE) exige su tipo al COMMIT, igual que antes
---    (`recurso_con_tipo`); un FRANJA exige su fila de agenda (`recurso_con_clase`) y la única política de alta de la aplicación sobre la agenda es la de clase MESA.
+--  * Sobre 0425 (que da `recurso.modelo` y las columnas de la agenda): suma solo `mesa_id` y la política de alta de clase MESA. Una fila MESA no tiene nada que cambiar (sin política de UPDATE).
 --  * Ninguna función SECURITY DEFINER. Reversión: `migraciones/reversiones/0431_revertir_configuracion_y_mesas_reservables.sql`. FRENA (55000) con configuración o mesas dadas de alta.
 
 DO $$
 BEGIN
-  IF to_regclass('public.reserva_de_mesa') IS NULL THEN RAISE EXCEPTION '0431 requiere 0430 aplicada antes' USING ERRCODE = '55000'; END IF;
+  IF to_regclass('public.reserva_de_mesa') IS NULL OR NOT has_column_privilege('pedernal_app', 'public.recurso_de_agenda', 'clase', 'INSERT') THEN RAISE EXCEPTION '0431 requiere 0425 y 0430 aplicadas antes' USING ERRCODE = '55000'; END IF;
 END
 $$;
 
@@ -44,8 +43,7 @@ CREATE POLICY configuracion_de_reserva_de_mesa_app_cambiar ON public.configuraci
   USING (empresa_id = (SELECT app_empresa_id()) AND empresa_operable(empresa_id))
   WITH CHECK (empresa_id = (SELECT app_empresa_id()) AND empresa_operable(empresa_id) AND actualizada_por = (SELECT app_persona_id()));
 
--- Alta de la mesa como recurso reservable (0420 la dejó solo lectura). Los GRANT son repetibles; B+E habilita PROFESIONAL con su propia política.
-GRANT INSERT (modelo) ON public.recurso TO pedernal_app;
-GRANT INSERT (recurso_id, empresa_id, sucursal_id, clase, mesa_id, creado_por, dado_de_alta_en) ON public.recurso_de_agenda TO pedernal_app;
+-- Alta de la mesa como recurso reservable, encima de 0425.
+GRANT INSERT (mesa_id) ON public.recurso_de_agenda TO pedernal_app;
 CREATE POLICY recurso_de_agenda_app_alta_mesa ON public.recurso_de_agenda FOR INSERT TO pedernal_app
   WITH CHECK (empresa_id = (SELECT app_empresa_id()) AND empresa_operable(empresa_id) AND clase = 'MESA');

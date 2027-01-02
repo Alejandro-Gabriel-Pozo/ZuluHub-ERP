@@ -156,7 +156,7 @@ const CERRADOS_HASTA_LA_PANTALLA: readonly string[] = ["abonos", "presupuestos",
 const ACCIONES_PEDIDAS_DENTRO_DEL_CASO: Readonly<Record<string, string>> = {
   "variantes.editar": "src/modulos/catalogo/casos-de-uso/editar-opciones.ts",
   // La piden «dar» y «cancelar turno» cuando la agenda no es la propia.
-  "agenda.ver_todas": "src/modulos/reservas/casos-de-uso/turnos.ts",
+  "agenda.ver_todas": "src/modulos/reservas/casos-de-uso/candidatos-de-turno.ts",
   // Solo se pide cuando lo que se factura es una venta a cuenta impaga (A-78, cita 3).
   "comprobantes.emitir_ventas_impagas":
     "src/modulos/ventas/casos-de-uso/permiso-de-facturar-sin-cobrar.ts",

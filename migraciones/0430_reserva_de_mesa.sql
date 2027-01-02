@@ -8,8 +8,9 @@
 
 DO $$
 BEGIN
-  IF to_regclass('public.ocupacion_de_franja') IS NULL OR to_regclass('public.recurso_de_agenda') IS NULL OR to_regclass('public.cuenta_consumo') IS NULL THEN
-    RAISE EXCEPTION '0430 requiere 0028, 0420 y 0421 aplicadas antes' USING ERRCODE = '55000';
+  IF to_regclass('public.ocupacion_de_franja') IS NULL OR to_regclass('public.recurso_de_agenda') IS NULL OR to_regclass('public.cuenta_consumo') IS NULL
+     OR to_regclass('public.servicio_de_turno') IS NULL THEN
+    RAISE EXCEPTION '0430 requiere 0028, 0420, 0421 y 0422 aplicadas antes' USING ERRCODE = '55000';
   END IF;
   IF to_regclass('public.reserva_de_mesa') IS NOT NULL THEN
     RAISE EXCEPTION 'reserva_de_mesa ya existe' USING ERRCODE = '55000';
@@ -83,7 +84,7 @@ ALTER TABLE public.ocupacion_de_franja
     AND (tipo = 'TURNO') = (turno_id IS NOT NULL) AND (tipo = 'MESA') = (reserva_de_mesa_id IS NOT NULL)),
   ADD CONSTRAINT ocupacion_de_franja_liberacion_ck CHECK (
     vigente = (liberada_en IS NULL AND motivo_de_liberacion IS NULL)
-    AND (motivo_de_liberacion IS NULL OR motivo_de_liberacion IN ('TURNO_CANCELADO', 'VENCIDA', 'MESA_CANCELADA', 'MESA_NO_VINO', 'MESA_CAMBIADA', 'MESA_CERRADA'))
+    AND (motivo_de_liberacion IS NULL OR motivo_de_liberacion IN ('TURNO_CANCELADO', 'TURNO_AUSENTE', 'VENCIDA', 'MESA_CANCELADA', 'MESA_NO_VINO', 'MESA_CAMBIADA', 'MESA_CERRADA'))
     AND (motivo_de_liberacion IS DISTINCT FROM 'VENCIDA' OR coalesce(vence_en <= liberada_en, false)));
 CREATE INDEX ocupacion_de_franja_por_mesa_idx ON public.ocupacion_de_franja (empresa_id, reserva_de_mesa_id) WHERE reserva_de_mesa_id IS NOT NULL;
 

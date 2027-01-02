@@ -1,4 +1,14 @@
 import { armarCancelarTurno, armarCrearTurno } from "./turnos";
+import {
+  armarAsignarProfesionalAlServicio,
+  armarCambiarServicioDeTurno,
+  armarCrearServicioDeTurno,
+} from "./servicios-de-turno";
+import {
+  armarCambiarProfesional,
+  armarCrearProfesional,
+  armarVincularUsuarioDeProfesional,
+} from "./profesionales";
 import { armarCrearReservaDeMesa, armarEditarReservaDeMesa } from "./reservas-de-mesa";
 import {
   armarCancelarReservaDeMesa,
@@ -88,6 +98,12 @@ export function crearCasosDeUsoDeReservas(dependencias: DependenciasDeReservas) 
     crearReserva: armarCrearReserva(dependencias),
     crearTurno: armarCrearTurno(dependencias),
     cancelarTurno: armarCancelarTurno(dependencias),
+    crearServicioDeTurno: armarCrearServicioDeTurno(dependencias),
+    cambiarServicioDeTurno: armarCambiarServicioDeTurno(dependencias),
+    asignarProfesionalAlServicio: armarAsignarProfesionalAlServicio(dependencias),
+    crearProfesional: armarCrearProfesional(dependencias),
+    cambiarProfesional: armarCambiarProfesional(dependencias),
+    vincularUsuarioDeProfesional: armarVincularUsuarioDeProfesional(dependencias),
     crearReservaDeMesa: armarCrearReservaDeMesa(dependencias),
     editarReservaDeMesa: armarEditarReservaDeMesa(dependencias),
     cancelarReservaDeMesa: armarCancelarReservaDeMesa(dependencias),

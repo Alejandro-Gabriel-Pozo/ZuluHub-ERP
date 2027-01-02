@@ -95,6 +95,13 @@ export const TIPOS_DE_ORIGEN_DE_FACTURA_DE_ORIGEN = [
 
 export type TipoDeOrigenDeFacturaDeOrigen = (typeof TIPOS_DE_ORIGEN_DE_FACTURA_DE_ORIGEN)[number];
 
+/**
+ * Los orígenes que pueden ser productos o servicio según lo que se venda (0426: la venta de un ticket y su reemisión): lo dice quien factura con
+ * el período de servicio. En estos el vencimiento de pago es el día en que se emite, así que no es parte de lo pedido.
+ */
+export const admiteServicioOpcional = (tipo: string): boolean =>
+  tipo === "EJEMPLAR_DE_TICKET" || tipo === "REEMISION_DE_TICKET";
+
 export function esTipoDeOrigen(texto: string): texto is TipoDeOrigen {
   return (TIPOS_DE_ORIGEN as readonly string[]).includes(texto);
 }

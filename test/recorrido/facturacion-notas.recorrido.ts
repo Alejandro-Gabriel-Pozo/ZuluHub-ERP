@@ -240,9 +240,9 @@ describe.skipIf(base === null)(
       await pagina.evaluate('document.documentElement.style.fontSize = "28px"');
       const entraEntero = async () => {
         const fallas = await pagina.evaluate(`[
-          ...(document.documentElement.scrollWidth > window.innerWidth ? ["la página desborda"] : []),
+          ...(document.documentElement.scrollWidth > document.documentElement.clientWidth ? ["la página desborda"] : []),
           ...[...document.querySelectorAll("main button, main a[href]")]
-            .filter((el) => el.getBoundingClientRect().right > window.innerWidth || el.scrollWidth > el.clientWidth)
+            .filter((el) => el.getBoundingClientRect().right > document.documentElement.clientWidth || el.scrollWidth > el.clientWidth)
             .map((el) => el.textContent),
           ...[...document.querySelectorAll("main p > span:first-child")]
             .filter((el) => !el.textContent.startsWith("$"))

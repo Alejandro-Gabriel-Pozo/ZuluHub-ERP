@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { sql } from "kysely";
 import pg from "pg";
 import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
+import { liberarFranjasEnTx } from "../../src/modulos/reservas/publico";
 import { DURACION_POR_DEFECTO_DE_UNA_MESA_EN_MINUTOS } from "../../src/modulos/reservas/dominio/reservas-de-mesa";
 import { ok } from "../../src/primitivas/resultado/resultado";
 import { sumarDiasCiviles } from "../../src/primitivas/tiempo/fecha-civil";
@@ -344,12 +345,63 @@ describe.skipIf(base === null)("reservas de mesa", () => {
     expect(error(await casos.crearReservaDeMesa(m.ctx(), alta(inactiva)))).toBe("MESA_INACTIVA");
   });
 
+  it("liberar deja el motivo de cada dueño: turno cancelado (por omisión), turno ausente y mesa cancelada", async () => {
+    /** Un turno con su ocupación, sembrado sin disparadores: acá se prueba solo la liberación. */
+    const turno = async (hora: string) => {
+      const ids = { turno: randomUUID(), recurso: randomUUID() };
+      await dueno.query("set session_replication_role = replica");
+      await dueno.query(
+        `insert into turno (id, empresa_id, sucursal_id, recurso_id, servicio_id, inicio, fin, cliente, creado_por, dado_de_alta_en)
+         values ($1,$2,$3,$4,gen_random_uuid(),$5::timestamptz,$5::timestamptz + interval '30 minutes','Ana',$6,now())`,
+        [ids.turno, m.empresa, m.sucursal, ids.recurso, `${dia(20)} ${hora}+00`, m.persona],
+      );
+      await dueno.query(
+        `insert into ocupacion_de_franja (empresa_id, sucursal_id, recurso_id, turno_id, tramo, tipo, creada_en)
+         select empresa_id, sucursal_id, recurso_id, id, tstzrange(inicio, fin, '[)'), 'TURNO', now() from turno where id = $1`,
+        [ids.turno],
+      );
+      await dueno.query("reset session_replication_role");
+      return ids.turno;
+    };
+    const liberar = async (turnoId: string, estado: "CANCELADO" | "AUSENTE") => {
+      const r = await entorno.ejecutar({ contexto: m.ctx() }, async (tx) => {
+        await (
+          estado === "AUSENTE"
+            ? sql`UPDATE turno SET estado = 'AUSENTE', ausente_por = ${m.persona}, ausente_en = now() WHERE id = ${turnoId}`
+            : sql`UPDATE turno SET estado = 'CANCELADO', cancelado_por = ${m.persona}, cancelado_en = now() WHERE id = ${turnoId}`
+        ).execute(tx.db);
+        const dueno2 = { tipo: "TURNO", turnoId } as const;
+        return ok(
+          estado === "AUSENTE"
+            ? await liberarFranjasEnTx(tx, m.empresa, dueno2, new Date(), "TURNO_AUSENTE")
+            : await liberarFranjasEnTx(tx, m.empresa, dueno2, new Date()),
+        );
+      });
+      expect(r).toEqual({ ok: true, valor: 1 });
+    };
+    const [cancelado, ausente] = [await turno("10:00"), await turno("12:00")];
+    await liberar(cancelado, "CANCELADO");
+    await liberar(ausente, "AUSENTE");
+    const reserva = await reservar(await mesa());
+    await casos.cancelarReservaDeMesa(m.ctx(), { reservaId: reserva.id, version: reserva.version });
+    const { rows } = await dueno.query<{ motivo: string }>(
+      `select motivo_de_liberacion as motivo from ocupacion_de_franja
+        where coalesce(turno_id, reserva_de_mesa_id) = any($1::uuid[]) order by 1`,
+      [[cancelado, ausente, reserva.id]],
+    );
+    expect(rows.map((f) => f.motivo)).toEqual([
+      "MESA_CANCELADA",
+      "TURNO_AUSENTE",
+      "TURNO_CANCELADO",
+    ]);
+  });
+
   /** Lo que 0431 abrió (`GRANT INSERT (modelo)`), probado con el rol real de la aplicación. */
   it.each([
     ["un modelo que no existe", "OTRO", "recurso_modelo_ck", null],
     ["una habitación sin su tipo", "NOCHE", "recurso_con_tipo", null],
     ["un recurso por franja sin decir qué es", "FRANJA", "recurso_con_clase", null],
-    ["un profesional", "FRANJA", null, "PROFESIONAL"],
+    ["una mesa sin decir cuál", "FRANJA", "recurso_de_agenda_clase_ck", "MESA"],
   ])("la aplicación no puede dar de alta %s", async (_que, modelo, restriccion, clase) => {
     const id = randomUUID();
     // La transacción de la aplicación, con su rol y su contexto firmado: lo mismo que usa un caso de uso.
@@ -369,9 +421,7 @@ describe.skipIf(base === null)("reservas de mesa", () => {
       });
     const r = await intento();
     expect(r.ok).toBe(false);
-    expect(r.ok ? null : r.error).toMatchObject(
-      restriccion === null ? { tipo: "AccesoDenegado" } : { restriccion },
-    );
+    expect(r.ok ? null : r.error).toMatchObject({ restriccion });
     const { rows } = await dueno.query("select 1 from recurso where id = $1", [id]);
     expect(rows).toEqual([]);
   });

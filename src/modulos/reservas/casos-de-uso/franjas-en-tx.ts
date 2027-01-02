@@ -57,6 +57,11 @@ export async function liberarFranjasEnTx(
   empresaId: EmpresaId,
   dueno: DuenoALiberar,
   ahora: Date,
+  motivo: "TURNO_CANCELADO" | "TURNO_AUSENTE" = "TURNO_CANCELADO",
 ): Promise<number> {
-  return tx.turnos.liberarDelDueno(empresaId, dueno, ahora);
+  return tx.turnos.liberarDelDueno(
+    empresaId,
+    dueno.tipo === "TURNO" ? { ...dueno, motivo } : dueno,
+    ahora,
+  );
 }

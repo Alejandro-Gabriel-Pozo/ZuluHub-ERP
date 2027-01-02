@@ -13,6 +13,7 @@ export const MODULO_DE_TURNOS = {
   implementadoPor: ["modulos/reservas"],
   acciones: {
     "agenda.ver_todas": { capacidad: null, efecto: "LECTURA" },
+    "turnos.configurar": { capacidad: null, efecto: "CREA_AMPLIA" },
     "turnos.crear": { capacidad: null, efecto: "CREA_AMPLIA" },
     "turnos.cancelar": { capacidad: null, efecto: "COMPLETA_CIERRA" },
   },

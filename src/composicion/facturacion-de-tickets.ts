@@ -7,6 +7,8 @@ import { importeDesdeTexto } from "../primitivas/dinero/importe";
 import { ARS } from "../primitivas/dinero/moneda";
 import { precioUnitarioDesdeTexto } from "../primitivas/dinero/precio-unitario";
 import { sucursalId } from "../primitivas/identificadores/marca";
+import { fechaCivilDesdeTexto } from "../primitivas/tiempo/fecha-civil";
+import { hoyEnArgentina } from "../primitivas/tiempo/fecha-civil-hasta-hoy";
 import { err, ok, type Resultado } from "../primitivas/resultado/resultado";
 import {
   CODIGOS_DE_ALICUOTA,
@@ -17,6 +19,7 @@ import {
   emitirFacturaDeOrigenEnTx,
   vigenciaDeComprobantesEnTx,
   type EntradaDeFacturaDeOrigen,
+  type PeriodoDeServicio,
   type RenglonDeOrigen,
 } from "../modulos/fiscal/publico";
 import type {
@@ -75,8 +78,23 @@ export function aRenglonDeOrigen(
   }
 }
 
+/**
+ * El período de servicio de un ticket con servicios (0426): desde y hasta son el día del ticket; el vencimiento de pago es el día en que se
+ * emite (ARCA no admite uno anterior a la fecha del comprobante) y por eso no entra a la huella (`huellaDeLaFacturaDeOrigen`).
+ */
+function servicioDeFiscal(
+  servicio: NonNullable<EntradaDeFacturaDeTicket["servicioDelTicket"]>,
+  ahora: Date,
+): Resultado<PeriodoDeServicio, "DATO_DE_FACTURA_INVALIDO"> {
+  const fecha = fechaCivilDesdeTexto(servicio.fecha);
+  const hoy = hoyEnArgentina(ahora);
+  if (!fecha.ok || !hoy.ok) return err("DATO_DE_FACTURA_INVALIDO");
+  return ok({ desde: fecha.valor, hasta: fecha.valor, vencimientoDePago: hoy.valor });
+}
+
 function aEntradaDeFiscal(
   entrada: EntradaDeFacturaDeTicket,
+  ahora: Date,
 ): Resultado<EntradaDeFacturaDeOrigen, ErrorDelFacturador> {
   const receptor = receptorDeEntrada(entrada.receptor);
   if (!receptor.ok) return err({ codigo: "RECEPTOR_INVALIDO" });
@@ -93,7 +111,15 @@ function aEntradaDeFiscal(
     if (error instanceof ErrorDeValor) return err("DATO_DE_FACTURA_INVALIDO");
     throw error;
   }
+  let servicio: Readonly<{ servicio: PeriodoDeServicio; incluyeProductos: boolean }> | null = null;
+  if (entrada.servicioDelTicket !== null) {
+    const periodo = servicioDeFiscal(entrada.servicioDelTicket, ahora);
+    if (!periodo.ok) return periodo;
+    const { incluyeProductos } = entrada.servicioDelTicket;
+    servicio = { servicio: periodo.valor, incluyeProductos };
+  }
   return ok({
+    ...(servicio ?? {}),
     origen: entrada.origen,
     comprobanteId: entrada.comprobanteId,
     puntoDeVentaId: puntoDeVentaId(entrada.puntoDeVentaId),
@@ -115,7 +141,7 @@ export function crearFacturadorDeTickets(reglas: ReglasDeEmpresa): FacturadorDeT
   return {
     largoMaximoDeLaDescripcion: LIMITES_DE_COMPROBANTE.descripcion,
     async emitirEnTx(tx, contexto, entrada) {
-      const deFiscal = aEntradaDeFiscal(entrada);
+      const deFiscal = aEntradaDeFiscal(entrada, contexto.ahora);
       if (!deFiscal.ok) return deFiscal;
       const cliente = await clientePropuestoEnTx(
         comoTxDeApp(tx),

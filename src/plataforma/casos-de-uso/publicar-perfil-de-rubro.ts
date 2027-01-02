@@ -37,7 +37,8 @@ export type EntradaDePublicarPerfilDeRubro = Readonly<{
   numeroEsperado: number | null;
 }>;
 
-export type SalidaDePublicarPerfilDeRubro = Readonly<{ numero: number }>;
+/** `alcanzaAEmpresas`: a cuántas empresas les cambian las palabras con esta versión. */
+export type SalidaDePublicarPerfilDeRubro = Readonly<{ numero: number; alcanzaAEmpresas: number }>;
 
 const MOTIVOS_QUE_ADMITE = [
   "CODIGO_DE_PERFIL_INVALIDO",
@@ -140,7 +141,11 @@ export function armarPublicarPerfilDeRubro(dependencias: DependenciasDeMarcasYPl
             motivo: decision.valor.motivo,
           },
         } as const;
-        return ok({ salida: { numero: publicada.numero }, constancias: [constancia] });
+        const alcanzaAEmpresas = await tx.planes.empresasConElPerfil(pedido.codigo);
+        return ok({
+          salida: { numero: publicada.numero, alcanzaAEmpresas },
+          constancias: [constancia],
+        });
       },
       comoRepeticion: (guardado) => guardado,
     });

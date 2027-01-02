@@ -22,7 +22,7 @@ import {
 } from "./comun";
 import type { DependenciasDePresupuestos, TxDePresupuestos } from "./contrato";
 import { DECLARACIONES } from "./declaraciones";
-import { traducirSucursal } from "./traducir";
+import { traducirReemplazo, traducirSucursal } from "./traducir";
 
 export type EntradaDeCrearPresupuesto = Readonly<{
   /** Lo genera la pantalla por intento: es el id del presupuesto y la clave de idempotencia del alta. */
@@ -164,47 +164,49 @@ export function armarReemplazarPresupuesto(dependencias: DependenciasDePresupues
     if (!motivo.ok) return err("TEXTO_INVALIDO");
     const pedido = pedidoDe(entrada, entrada.reemplazaA);
     if (!pedido.ok) return pedido;
-    return traducirSucursal(
-      await dependencias.transacciones.ejecutar(
-        { contexto },
-        async (tx): Promise<R<SalidaDeAlta>> => {
-          const previo = await prepararCaso(
-            tx,
-            contexto,
-            dependencias.reglas,
-            accionesDeCaso(DECLARACIONES.reemplazarPresupuesto),
-          );
-          if (!previo.ok) return previo;
-          const alcance = await exigirLaSucursal(tx, contexto, pedido.valor.sucursalId);
-          if (!alcance.ok) return alcance;
-          const repetido = await yaCargado(tx, contexto, pedido.valor);
-          if (repetido !== null) return repetido;
-          const actual = await presupuestoBloqueado(tx, contexto, entrada.reemplazaA);
-          if (!actual.ok) return actual;
-          const anterior = actual.valor;
-          if (anterior.estado !== "ENVIADO" && anterior.estado !== "ACEPTADO") {
-            return err("ESTADO_NO_LO_PERMITE");
-          }
-          if (anterior.version !== entrada.versionEsperada) return err("VERSION_DESACTUALIZADA");
-          const anulado = await tx.presupuestos.cambiarEstado(contexto.empresaId, anterior, {
-            estado: "ANULADO",
-            motivo: motivo.valor,
-            persona: previo.valor.persona,
-            ahora: contexto.ahora,
-          });
-          if (anulado === null) return err("VERSION_DESACTUALIZADA");
-          await dejarConstancia(
-            tx,
-            contexto,
-            previo.valor.persona,
-            "PRESUPUESTO_ANULADO",
-            anulado,
-            {
-              estado: anterior.estado,
-            },
-          );
-          return escribir(tx, contexto, previo.valor.persona, pedido.valor);
-        },
+    return traducirReemplazo(
+      traducirSucursal(
+        await dependencias.transacciones.ejecutar(
+          { contexto },
+          async (tx): Promise<R<SalidaDeAlta>> => {
+            const previo = await prepararCaso(
+              tx,
+              contexto,
+              dependencias.reglas,
+              accionesDeCaso(DECLARACIONES.reemplazarPresupuesto),
+            );
+            if (!previo.ok) return previo;
+            const alcance = await exigirLaSucursal(tx, contexto, pedido.valor.sucursalId);
+            if (!alcance.ok) return alcance;
+            const repetido = await yaCargado(tx, contexto, pedido.valor);
+            if (repetido !== null) return repetido;
+            const actual = await presupuestoBloqueado(tx, contexto, entrada.reemplazaA);
+            if (!actual.ok) return actual;
+            const anterior = actual.valor;
+            if (anterior.estado !== "ENVIADO" && anterior.estado !== "ACEPTADO") {
+              return err("ESTADO_NO_LO_PERMITE");
+            }
+            if (anterior.version !== entrada.versionEsperada) return err("VERSION_DESACTUALIZADA");
+            const anulado = await tx.presupuestos.cambiarEstado(contexto.empresaId, anterior, {
+              estado: "ANULADO",
+              motivo: motivo.valor,
+              persona: previo.valor.persona,
+              ahora: contexto.ahora,
+            });
+            if (anulado === null) return err("VERSION_DESACTUALIZADA");
+            await dejarConstancia(
+              tx,
+              contexto,
+              previo.valor.persona,
+              "PRESUPUESTO_ANULADO",
+              anulado,
+              {
+                estado: anterior.estado,
+              },
+            );
+            return escribir(tx, contexto, previo.valor.persona, pedido.valor);
+          },
+        ),
       ),
     );
   };
