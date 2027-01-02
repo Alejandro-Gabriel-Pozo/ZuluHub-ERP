@@ -108,14 +108,20 @@ export const aplicarLaNocheSinCargo = () => leer(MIGRACION_DE_LA_NOCHE_SIN_CARGO
 export const revertirLosIncluidosCopiados = () => leer(REVERSION_DE_INCLUIDOS);
 export const aplicarLosIncluidosCopiados = () => leer(MIGRACION_DE_INCLUIDOS);
 
+/** Las agencias (0510 a 0512) cuelgan de la estadía y de sus renglones: son lo primero que se quita y lo último que se vuelve a poner. */
+const revertirLasAgencias = async () =>
+  `${await leer("reversiones/0512_revertir_liquidaciones_de_agencia.sql")}\n${await leer("reversiones/0511_revertir_agencia_en_reservas.sql")}\n${await leer("reversiones/0510_revertir_agencias.sql")}`;
+const aplicarLasAgencias = async () =>
+  `${await leer("0510_agencias.sql")}\n${await leer("0511_agencia_en_reservas.sql")}\n${await leer("0512_liquidaciones_de_agencia.sql")}`;
+
 /**
  * Cuelgan de la estadía y de las tarifas: las pruebas de reversión de lo anterior los quitan primero y los vuelven a poner al final. Los conceptos de tarifa (que amplían restricciones de los
  * renglones y cuelgan de los armados) se quitan antes que ellos y se vuelven a poner después.
  */
 export const revertirLosRenglones = async () =>
-  `${await revertirElCobro()}\n${await leer(REVERSION_DE_LA_NOCHE_SIN_CARGO)}\n${await revertirLosIncluidosCopiados()}\n${await leer(REVERSION_DE_CONCEPTOS)}\n${await revertirLaCuenta()}\n${await leer(REVERSION_DE_RENGLONES)}`;
+  `${await revertirLasAgencias()}\n${await revertirElCobro()}\n${await leer(REVERSION_DE_LA_NOCHE_SIN_CARGO)}\n${await revertirLosIncluidosCopiados()}\n${await leer(REVERSION_DE_CONCEPTOS)}\n${await revertirLaCuenta()}\n${await leer(REVERSION_DE_RENGLONES)}`;
 export const aplicarLosRenglones = async () =>
-  `${await leer(MIGRACION_DE_RENGLONES)}\n${await aplicarLaCuenta()}\n${await leer(MIGRACION_DE_CONCEPTOS)}\n${await aplicarLosIncluidosCopiados()}\n${await leer(MIGRACION_DE_LA_NOCHE_SIN_CARGO)}\n${await leer(MIGRACION_DEL_COBRO)}\n${await leer(MIGRACION_DE_LA_ANULACION)}\n${await aplicarLaSena()}\n${await leer(MIGRACION_DE_LA_DEVOLUCION)}\n${await leer(MIGRACION_DEL_PAGO)}\n${await leer(MIGRACION_DE_LA_RESOLUCION)}\n${await leer(MIGRACION_DE_LA_PENALIDAD)}\n${await leer(MIGRACION_DEL_TIPO_VENDIDO)}\n${await leer(MIGRACION_DE_LOS_NOMBRES)}\n${await leer(MIGRACION_DE_LA_NOTA_DE_SENA)}`;
+  `${await leer(MIGRACION_DE_RENGLONES)}\n${await aplicarLaCuenta()}\n${await leer(MIGRACION_DE_CONCEPTOS)}\n${await aplicarLosIncluidosCopiados()}\n${await leer(MIGRACION_DE_LA_NOCHE_SIN_CARGO)}\n${await leer(MIGRACION_DEL_COBRO)}\n${await leer(MIGRACION_DE_LA_ANULACION)}\n${await aplicarLaSena()}\n${await leer(MIGRACION_DE_LA_DEVOLUCION)}\n${await leer(MIGRACION_DEL_PAGO)}\n${await leer(MIGRACION_DE_LA_RESOLUCION)}\n${await leer(MIGRACION_DE_LA_PENALIDAD)}\n${await leer(MIGRACION_DEL_TIPO_VENDIDO)}\n${await leer(MIGRACION_DE_LOS_NOMBRES)}\n${await leer(MIGRACION_DE_LA_NOTA_DE_SENA)}\n${await aplicarLasAgencias()}`;
 
 /** La cuenta de la estadía cuelga de los renglones: se quita antes y se pone después. */
 // Los consumos a la habitación (0254), las noches facturadas (0301) y la factura T (0302) cuelgan de la cuenta: se quitan antes y se vuelven a poner después.

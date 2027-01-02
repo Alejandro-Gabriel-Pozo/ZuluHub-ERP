@@ -18,7 +18,7 @@ END
 $$;
 
 DROP TABLE public.agencia_en_reserva;
-DROP FUNCTION public.agencia_en_reserva_validar();
+DROP FUNCTION public.agencia_asignacion_validar();
 
 DO $$
 BEGIN

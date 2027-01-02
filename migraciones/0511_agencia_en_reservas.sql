@@ -39,7 +39,7 @@ CREATE TABLE agencia_en_reserva (
 CREATE UNIQUE INDEX agencia_en_reserva_estadia_uk ON agencia_en_reserva (empresa_id, estadia_id) WHERE quitada_en IS NULL;
 CREATE INDEX agencia_en_reserva_por_agencia_idx ON agencia_en_reserva (empresa_id, agencia_id, sucursal_id) WHERE quitada_en IS NULL;
 
-CREATE FUNCTION agencia_en_reserva_validar() RETURNS trigger LANGUAGE plpgsql SET search_path = pg_catalog, public, pg_temp AS
+CREATE FUNCTION agencia_asignacion_validar() RETURNS trigger LANGUAGE plpgsql SET search_path = pg_catalog, public, pg_temp AS
 $$
 DECLARE
   v_estado text;
@@ -78,7 +78,7 @@ BEGIN
 END
 $$;
 
-CREATE TRIGGER agencia_en_reserva_validar BEFORE INSERT OR UPDATE ON agencia_en_reserva FOR EACH ROW EXECUTE FUNCTION agencia_en_reserva_validar();
+CREATE TRIGGER agencia_asignacion_validar BEFORE INSERT OR UPDATE ON agencia_en_reserva FOR EACH ROW EXECUTE FUNCTION agencia_asignacion_validar();
 CREATE TRIGGER agencia_en_reserva_sin_borrado BEFORE DELETE ON agencia_en_reserva FOR EACH ROW EXECUTE FUNCTION sin_borrado();
 CREATE TRIGGER agencia_en_reserva_sin_truncate BEFORE TRUNCATE ON agencia_en_reserva FOR EACH STATEMENT EXECUTE FUNCTION sin_borrado();
 
