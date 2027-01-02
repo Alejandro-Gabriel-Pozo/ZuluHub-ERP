@@ -84,8 +84,8 @@ describe.skipIf(base === null)("abonos: cobrar una cuota", () => {
     const e = await m.escenario();
     const persona = e.gerente.personaId as string;
     const parteId = await crearCliente(m.dueno, {
-      empresa: e.empresa as never,
-      persona: persona as never,
+      empresa: e.empresa,
+      persona: persona,
     });
     const plan = await m.productoVendible(e.empresa, "500");
     const abonoId = randomUUID();
@@ -223,7 +223,7 @@ describe.skipIf(base === null)("abonos: cobrar una cuota", () => {
   it("sin el puerto de abonos no se puede anular el ticket de una cuota: error de negocio y todo queda como estaba", async () => {
     const c = await conCuota();
     const venta = valorDe(await cobro.cobrarCuota(c.e.gerente, pedido(c)));
-    const sinPuerto = crearCasosDeUsoDeVentas({ transacciones: m.entorno as never, reglas });
+    const sinPuerto = crearCasosDeUsoDeVentas({ transacciones: m.entorno, reglas });
     const conPuerto = ventas;
     ventas = sinPuerto;
     try {
