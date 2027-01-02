@@ -71,11 +71,16 @@
 
 .encabezado {
   display: flex;
+  /* Con letra grande, si la palabra más larga del título no entra al lado de «Volver», el título baja en vez de ensanchar la pantalla. */
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--espacio-3);
 }
 
 .titulo {
+  flex: 1 1 min-content;
+  min-width: 0;
+  overflow-wrap: break-word;
   margin: 0;
   font-size: var(--tipo-tamano-medio);
 }

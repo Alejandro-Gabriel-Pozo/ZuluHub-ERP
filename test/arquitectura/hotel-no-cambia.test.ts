@@ -253,6 +253,7 @@ describe("el hotel no cambia", () => {
         })),
       {},
       { editar: true },
+      new Set(MODULOS_DEL_HOTEL),
     );
     expect(ficha.queHace.grupos.map((g) => g.nombre)).toEqual([
       "Administración",

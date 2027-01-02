@@ -49,6 +49,12 @@ a.fila:focus-visible {
   grid-area: estado;
 }
 
+/* Un `fieldset` no se achica por debajo de su contenido salvo que se le diga: con letra grande corría la página de costado. */
+.grupo,
+.modulos > fieldset {
+  min-width: 0;
+}
+
 .grupo {
   display: flex;
   flex-direction: column;
@@ -89,7 +95,7 @@ a.fila:focus-visible {
   overflow-wrap: anywhere;
 }
 
-.modulos label > span + span {
+.modulos label span + span {
   white-space: normal;
 }
 

@@ -246,6 +246,19 @@
       "decision": "DEC-RES-104"
     }
   },
+  "roles.accion.estadias.cambiar_importe_al_cargar": {
+    "porDefecto": "Cambiar el importe al cargar a la habitación",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-RES-202"
+    }
+  },
   "roles.accion.consumos.anular": {
     "porDefecto": "Anular un consumo cargado a una habitación",
     "usos": [

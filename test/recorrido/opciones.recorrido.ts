@@ -76,7 +76,8 @@ describe.skipIf(base === null)(
       if (base === null) return;
       mundo = await armarMundoDelRecorrido(base, {
         // «stock» activo: el aviso de «sin artículo ni receta» (DEC-STK-026) es del módulo de stock y sin él no hay nada que avisar.
-        modulosAdicionales: ["catalogo", "stock"],
+        // «vidriera» activa: sin ella no hay «Aparece en la guía».
+        modulosAdicionales: ["catalogo", "stock", "vidriera"],
         activarModulosEnDesarrollo: true,
       });
       const c = mundo.mundo.dueno;
