@@ -16,6 +16,7 @@ import { Pila } from "../../primitivas/Pila";
 import estilos from "./CargarReserva.module.css";
 import type { FormularioDeReservaArmado } from "./modelo-de-cargar-reserva";
 import { decidirElAviso, type PedidoDelAviso } from "./modelo-del-aviso-de-huesped";
+import type { ConsultarElConsejo } from "./modelo-del-consejo";
 import reservas from "./Reservas.module.css";
 import {
   cambiarCampo,
@@ -38,11 +39,13 @@ export function FormularioDeCargarReserva({
   formulario,
   accion,
   avisarSiYaSeAlojo,
+  consultarElConsejo,
 }: Readonly<{
   formulario: FormularioDeReservaArmado;
   accion: AccionDeFormulario;
   /** La consulta del aviso «ya se alojó antes» (DEC-RES-045): un sí o un no; el servidor decide con la empresa de la sesión. */
   avisarSiYaSeAlojo: (pedido: PedidoDelAviso) => Promise<boolean>;
+  consultarElConsejo?: ConsultarElConsejo | undefined;
 }>) {
   const { textos, habitaciones, hoy, maximoDeHabitaciones } = formulario;
   const router = useRouter();
@@ -181,6 +184,12 @@ export function FormularioDeCargarReserva({
                 textos={textos}
                 hoy={hoy}
                 conQuitar={tarjetas.length > 1}
+                consultarElConsejo={consultarElConsejo}
+                otras={tarjetas.filter((t) => t.clave !== tarjeta.clave)}
+                alElegir={(o) => {
+                  cambiar(tarjeta.clave, "habitacionId", o.habitacionId);
+                  cambiar(tarjeta.clave, "armadoId", o.armadoId);
+                }}
                 alCambiar={(campo, valor) => cambiar(tarjeta.clave, campo, valor)}
                 alQuitar={() => {
                   setTarjetas((previas) => previas.filter((t) => t.clave !== tarjeta.clave));
@@ -188,7 +197,7 @@ export function FormularioDeCargarReserva({
                 }}
               />
             ))}
-            <div ref={agregar}>
+            <div ref={agregar} className={estilos["agregar"]}>
               {tarjetas.length >= maximoDeHabitaciones ? null : (
                 <Boton
                   variante="secundaria"

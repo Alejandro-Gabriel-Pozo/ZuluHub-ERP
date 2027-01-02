@@ -29,6 +29,7 @@ import { PantallaDeLaReserva } from "../../../../../../ui/plantillas/reservas/Pa
 import type { AccionesDeModificar } from "../../../../../../ui/plantillas/reservas/VentanasDeModificarLaHabitacion.cliente";
 import {
   cambiarProductoDeLaHabitacionAccion,
+  consejoDelGrupoAccion,
   cancelarEstadiaAccion,
   editarHabitacionDeLaReservaAccion,
   marcarNoShowAccion,
@@ -255,6 +256,7 @@ export default async function PaginaDeLaReserva({
         motivoDeConsumos={motivoDeConsumos}
         motivoDeCompletar={motivoDeCompletar}
         modificar={modificar}
+        consultarElConsejo={consejoDelGrupoAccion}
         precios={precios}
         poner={poner}
         repartos={repartos}

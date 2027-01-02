@@ -35,6 +35,7 @@ export type PrecioLeido = Readonly<{
     }>[];
     hayConcepto: boolean;
     sinProductoPropio?: boolean | undefined;
+    sinPrecioParaAdultos?: number | undefined;
   }> | null;
 }>;
 
@@ -42,6 +43,20 @@ export type PrecioLeido = Readonly<{
  * Qué se ofrece para las noches sin precio. Sin opciones leídas, nada. Si no hay con qué (ni una tarifa ni precio a mano), se dice quién lo resuelve (DEC-PAN-138) nombrando un permiso que ALCANCE:
  * «Ajustar el precio pactado» basta solo para escribirlo a mano; el de tarifa no (pide además verlas). Sin concepto de dónde tomarlo, o viendo las tarifas y que ninguna sirva, hace falta una tarifa.
  */
+/** Con precio pactado, cambiar las personas no lo cambia: se avisa y se dice quién lo puede corregir. */
+export function avisoDePrecioAlEditar(
+  precio: PrecioLeido | null,
+  ajustar: boolean | undefined,
+  d: DiccionarioResuelto,
+): string | null {
+  if (!(precio?.noches.some((n) => n.total !== null) ?? false)) return null;
+  return ajustar === true
+    ? texto(d, "reservas.consejo.precio_no_cambia")
+    : texto(d, "reservas.consejo.precio_no_cambia_sin_permiso", {
+        permiso: texto(d, "roles.accion.estadias.ajustar_precio"),
+      });
+}
+
 /** Si «Poner precio» se ofrece (ventana) o qué falta para poder (aviso). La usa también «Cuenta de la estadía». */
 export function ponerDe(
   precio: PrecioLeido,
@@ -58,19 +73,33 @@ export function ponerDe(
     texto(d, "error.sin_permiso_con_nombre", { permiso: texto(d, permiso) });
   const { tarifas, faltaParaLasTarifas: falta } = opciones;
   const aMano = ajustar && opciones.hayConcepto;
-  const faltaTarifa = crearTarifa
-    ? texto(d, "reservas.reserva.sin_tarifa")
-    : texto(d, "reservas.reserva.falta_tarifa", {
-        permiso: texto(d, "roles.accion.tarifas.crear"),
-      });
+  // Más adultos que los del tipo: no hay precio de tarifa para esa cantidad (cargar otra tarifa no lo resuelve): se escribe a mano.
+  const paraAdultos = opciones.sinPrecioParaAdultos;
+  const sinPrecioPorAdultos =
+    paraAdultos === undefined
+      ? null
+      : texto(d, "reservas.consejo.sin_precio_para_adultos", { n: String(paraAdultos) });
+  const faltaTarifa =
+    sinPrecioPorAdultos ??
+    (crearTarifa
+      ? texto(d, "reservas.reserva.sin_tarifa")
+      : texto(d, "reservas.reserva.falta_tarifa", {
+          permiso: texto(d, "roles.accion.tarifas.crear"),
+        }));
   if (tarifas.length === 0 && !aMano) {
+    if (sinPrecioPorAdultos !== null && opciones.hayConcepto) {
+      return {
+        tipo: "AVISO",
+        aviso: `${sinPrecioPorAdultos} ${conPermiso("roles.accion.estadias.ajustar_precio")}`,
+      };
+    }
     if (falta !== null && opciones.hayConcepto) {
       return { tipo: "AVISO", aviso: conPermiso("roles.accion.estadias.ajustar_precio") };
     }
     return {
       tipo: "AVISO",
       aviso: faltaTarifa,
-      ...(crearTarifa
+      ...(crearTarifa && sinPrecioPorAdultos === null
         ? { enlace: { texto: texto(d, "reservas.tarifas.titulo"), href: RUTA_DE_TARIFAS } }
         : {}),
     };

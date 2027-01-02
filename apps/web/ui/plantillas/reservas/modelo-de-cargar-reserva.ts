@@ -1,3 +1,4 @@
+import type { TextosDelConsejo } from "./modelo-del-consejo";
 import type { ClaveDeTexto } from "../../../../../src/capacidades/vocabulario/catalogo";
 import {
   texto,
@@ -70,6 +71,7 @@ export type TextosDeCargarReserva = Readonly<{
   huespedYaSeAlojo: string;
   /** La opción vacía del tipo de documento y de la cama. */
   sinElegir: string;
+  consejo: TextosDelConsejo;
 }>;
 
 export type FormularioDeReservaArmado = Readonly<{
@@ -117,6 +119,28 @@ function textosDeCargarReserva(d: DiccionarioResuelto): TextosDeCargarReserva {
     cancelar: texto(d, "catalogo.accion.cancelar"),
     huespedYaSeAlojo: texto(d, "reservas.cargar_reserva.huesped_ya_se_alojo"),
     sinElegir: texto(d, "fiscal.pantalla.listado_sin_documento"),
+    consejo: textosDelConsejo(d),
+  };
+}
+
+/** Los textos del aviso por capacidad, ya resueltos; los usan «Cargar reserva» y «Editar». */
+export function textosDelConsejo(d: DiccionarioResuelto = {}): TextosDelConsejo {
+  return {
+    admite: texto(d, "reservas.consejo.admite"),
+    salidaAlCargar: texto(d, "reservas.consejo.salida_al_cargar"),
+    salidaAlEditar: texto(d, "reservas.consejo.salida_al_editar"),
+    varias: texto(d, "reservas.consejo.varias"),
+    noAlcanzan: texto(d, "reservas.consejo.no_alcanzan"),
+    repartir: texto(d, "reservas.consejo.repartir"),
+    recomendado: texto(d, "reservas.consejo.recomendado"),
+    otros: texto(d, "reservas.consejo.otros"),
+    elegir: texto(d, "reservas.consejo.elegir"),
+    adulto: texto(d, "reservas.capacidad.resumen.adulto"),
+    adultos: texto(d, "reservas.capacidad.resumen.adultos"),
+    menor: texto(d, "reservas.capacidad.resumen.menor"),
+    menores: texto(d, "reservas.capacidad.resumen.menores"),
+    plaza: texto(d, "reservas.capacidad.resumen.plaza"),
+    plazas: texto(d, "reservas.capacidad.resumen.plazas"),
   };
 }
 

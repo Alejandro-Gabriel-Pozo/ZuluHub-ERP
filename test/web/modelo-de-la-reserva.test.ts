@@ -887,3 +887,28 @@ describe("lo facturado a cuenta al registrar la salida", () => {
     expect(solo?.saldo).toBeUndefined();
   });
 });
+
+describe("el aviso al editar personas con precio pactado", () => {
+  const conPrecio = (total: string | null): DatosDeLaReserva => ({
+    ...DATOS,
+    habitaciones: [
+      habitacion({
+        precio: {
+          noches: [{ noche: "2026-12-12", total, regalable: false, conceptos: [] }],
+          total,
+        },
+      }),
+    ],
+  });
+  const aviso = (datos: DatosDeLaReserva, ajustarPrecio: boolean) =>
+    armarLaReserva(datos, { ...TODAS, ajustarPrecio }).habitaciones.tarjetas[0]?.modificar.editar
+      ?.avisoDePrecio;
+
+  it("solo con precio pactado, y dice cómo corregirlo según el permiso", () => {
+    expect(aviso(conPrecio(null), true)).toBeNull();
+    expect(aviso(conPrecio("100.00"), true)).toBe(
+      "El precio pactado no cambia al guardar. Podés dejarlo así o corregirlo en el precio de la habitación.",
+    );
+    expect(aviso(conPrecio("100.00"), false)).toContain("«Ajustar el precio pactado»");
+  });
+});

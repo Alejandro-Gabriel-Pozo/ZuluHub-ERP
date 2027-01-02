@@ -1,11 +1,15 @@
 "use client";
 
+import { Aviso } from "../../componentes/Aviso";
 import { useState } from "react";
 import { Campo } from "../../componentes/Campo";
 import { CampoDeDocumento } from "../../componentes/CampoDeDocumento";
 import { Selector } from "../../componentes/Selector";
 import type { AccionDeFormulario } from "../../patrones/FormularioDeAccion.cliente";
 import estilos from "./CargarReserva.module.css";
+import { capacidadParaMostrar, type ConsultarElConsejo } from "./modelo-del-consejo";
+import { useConsejoDelGrupo } from "./useConsejoDelGrupo";
+import estilosDeCarga from "./CargarReserva.module.css";
 import reservas from "./Reservas.module.css";
 import { diaDespues, nochesEntre, tipoParaElFormato } from "./tarjetas-de-cargar-reserva";
 import { VentanaDeReservas } from "./VentanaDeReservas.cliente";
@@ -37,7 +41,12 @@ function VentanaDeEditar({
   accion,
   textos,
   valores,
-}: Comunes & Readonly<{ valores: NonNullable<ModificarLaHabitacion["editar"]> }>) {
+  consultarElConsejo,
+}: Comunes &
+  Readonly<{
+    valores: NonNullable<ModificarLaHabitacion["editar"]>;
+    consultarElConsejo?: ConsultarElConsejo | undefined;
+  }>) {
   const [titular, setTitular] = useState(valores.titular);
   const [telefono, setTelefono] = useState(valores.telefono);
   const [email, setEmail] = useState(valores.email);
@@ -45,6 +54,18 @@ function VentanaDeEditar({
   const [documentoNumero, setDocumentoNumero] = useState(valores.documentoNumero);
   const [adultos, setAdultos] = useState(valores.adultos);
   const [menores, setMenores] = useState(valores.menores);
+  const consejo = useConsejoDelGrupo(
+    {
+      habitacionId: valores.habitacionId,
+      entrada: valores.entrada,
+      salida: valores.salida,
+      adultos,
+      menores,
+    },
+    consultarElConsejo,
+  );
+  const exceso = consejo?.exceso ?? null;
+  const cambioElGrupo = adultos !== valores.adultos || menores !== valores.menores;
   return (
     <VentanaDeReservas
       abrir={textos.editar}
@@ -120,6 +141,21 @@ function VentanaDeEditar({
           valor={menores}
           alCambiar={setMenores}
         />
+      </div>
+      <div className={estilosDeCarga["consejo"]}>
+        {exceso === null ? null : (
+          <Aviso tono="aviso">
+            {`${textos.consejo.admite
+              .replace("{tipo}", exceso.nombre)
+              .replace(
+                "{capacidad}",
+                capacidadParaMostrar(exceso, textos.consejo),
+              )} ${textos.consejo.salidaAlEditar}`}
+          </Aviso>
+        )}
+        {valores.avisoDePrecio === null || !cambioElGrupo ? null : (
+          <Aviso tono="aviso">{valores.avisoDePrecio}</Aviso>
+        )}
       </div>
     </VentanaDeReservas>
   );
@@ -267,7 +303,9 @@ export function BotonesDeModificar({
   modificar,
   acciones,
   textos,
+  consultarElConsejo,
 }: Readonly<{
+  consultarElConsejo?: ConsultarElConsejo | undefined;
   titulo: string;
   modificar: ModificarLaHabitacion;
   acciones: AccionesDeModificar;
@@ -278,7 +316,12 @@ export function BotonesDeModificar({
   return (
     <>
       {editar === null || acciones.editar === undefined ? null : (
-        <VentanaDeEditar {...comunes} accion={acciones.editar} valores={editar} />
+        <VentanaDeEditar
+          {...comunes}
+          accion={acciones.editar}
+          valores={editar}
+          consultarElConsejo={consultarElConsejo}
+        />
       )}
       {reprogramar === null || acciones.reprogramar === undefined ? null : (
         <VentanaDeReprogramar {...comunes} accion={acciones.reprogramar} valores={reprogramar} />

@@ -1,11 +1,18 @@
 "use client";
 
-import { useId } from "react";
+import { useId, useRef } from "react";
 import { Aviso } from "../../componentes/Aviso";
 import { Boton } from "../../componentes/Boton.cliente";
 import { Campo } from "../../componentes/Campo";
 import { Selector } from "../../componentes/Selector";
 import estilos from "./CargarReserva.module.css";
+import { ConsejoDeLaTarjeta } from "./ConsejoDeLaTarjeta.cliente";
+import {
+  armarElConsejo,
+  type ConsultarElConsejo,
+  type OpcionAconsejada,
+} from "./modelo-del-consejo";
+import { useConsejoDelGrupo } from "./useConsejoDelGrupo";
 import type { TextosDeCargarReserva } from "./modelo-de-cargar-reserva";
 import reservas from "./Reservas.module.css";
 import {
@@ -30,6 +37,9 @@ export function TarjetaDeHabitacion({
   textos,
   hoy,
   conQuitar,
+  consultarElConsejo,
+  otras = [],
+  alElegir,
   alCambiar,
   alQuitar,
 }: Readonly<{
@@ -41,17 +51,25 @@ export function TarjetaDeHabitacion({
   /** La primera noche que se ofrece. */
   hoy: string;
   conQuitar: boolean;
+  /** El consejo por capacidad; sin la consulta, la tarjeta es la de siempre. */
+  consultarElConsejo?: ConsultarElConsejo | undefined;
+  /** Las demás tarjetas: sus habitaciones no se ofrecen para las mismas noches. */
+  otras?: readonly Tarjeta[];
+  alElegir?: ((opcion: OpcionAconsejada) => void) | undefined;
   alCambiar: (campo: CampoDeLaTarjeta, valor: string) => void;
   alQuitar: () => void;
 }>) {
   const idDelTitulo = useId();
+  const raiz = useRef<HTMLDivElement>(null);
   const habitacion = habitaciones.find((h) => h.id === tarjeta.habitacionId);
   const productos = habitacion?.productos ?? [];
   const camas = productos.find((p) => p.id === tarjeta.armadoId)?.camas ?? [];
   const noches = nochesEntre(tarjeta.entrada, tarjeta.salida);
   const exceso = excesoDeOcupantes(tarjeta, habitaciones);
+  const consejo = useConsejoDelGrupo(tarjeta, consultarElConsejo);
+  const vista = armarElConsejo(consejo, tarjeta, otras, habitaciones, textos.consejo);
   return (
-    <div role="group" aria-labelledby={idDelTitulo} className={estilos["tarjeta"]}>
+    <div ref={raiz} role="group" aria-labelledby={idDelTitulo} className={estilos["tarjeta"]}>
       <div className={estilos["cabecera"]}>
         <p id={idDelTitulo} className={estilos["titulo"]}>
           {textos.habitacionN.replace("{n}", String(posicion + 1))}
@@ -137,7 +155,22 @@ export function TarjetaDeHabitacion({
           alCambiar={(v) => alCambiar("menores", v)}
         />
       </div>
-      {exceso === null ? null : (
+      {/* Un solo aviso: si excede el tipo, el consejo reemplaza al de las plazas del armado. */}
+      {vista !== null && alElegir !== undefined ? (
+        <ConsejoDeLaTarjeta
+          vista={vista}
+          textos={textos.consejo}
+          alElegir={(opcion) => {
+            alElegir(opcion);
+            // El botón tocado desaparece: el foco pasa a «Habitación», que dice qué quedó elegido.
+            raiz.current
+              ?.querySelector<HTMLSelectElement>(
+                `select[name="${nombreDeCampo(posicion, "habitacionId")}"]`,
+              )
+              ?.focus();
+          }}
+        />
+      ) : exceso === null ? null : (
         <Aviso tono="aviso">
           {textos.ocupantes
             .replace("{n}", String(exceso.ocupantes))
