@@ -101,6 +101,12 @@ export function armarElSitio(
       noPuedeEmpezar: texto(d, "sitio.no_puede_empezar", { signo: "{signo}" }),
       /** Con el marcador `{campo}`. */
       invisible: texto(d, "sitio.caracter_invisible", { campo: "{campo}" }),
+      /** Con `{campo}`, `{n}` y `{maximo}`. */
+      demasiadoLargo: texto(d, "sitio.demasiado_largo", {
+        campo: "{campo}",
+        n: "{n}",
+        maximo: "{maximo}",
+      }),
       faltaEspacio: texto(d, "sitio.falta_espacio"),
       sinGuardar: texto(d, "sitio.sin_guardar"),
       otroGuardo: texto(d, "sitio.otro_guardo"),

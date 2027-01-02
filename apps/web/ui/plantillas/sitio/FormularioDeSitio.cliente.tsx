@@ -5,6 +5,7 @@ import type { ErrorPublico } from "../../../../../src/capacidades/experiencia/re
 import { largoEnCaracteres } from "../../../../../src/primitivas/contacto/una-linea";
 import {
   encabezadoDelSitioDesdeTexto,
+  LARGO_MAXIMO_EN_EL_SITIO,
   signoRechazadoEnElSitio,
   textoDelSitioDesdeTexto,
   tituloDeLasSucursalesDesdeTexto,
@@ -24,9 +25,6 @@ import { juntarConLoGuardado, type ContenidoEscrito, type SitioArmado } from "./
 import { useAvisarSiHayCambios } from "./CambiosSinGuardar.cliente";
 
 const SIN_ERROR: Readonly<{ error: ErrorPublico | null }> = { error: null };
-
-/** El tope del texto, en caracteres; la regla es de la primitiva. */
-const LARGO_DEL_TEXTO = 1500;
 
 /** Lo escrito tal como lo dejaría el servidor; si no vale, se compara recortado. */
 const como =
@@ -85,7 +83,15 @@ export function FormularioDeSitio({
 
   const porQueNoSirve = (valor: string, campo: "TEXTO" | "TITULO", rotulo: string): string => {
     const rechazado = signoRechazadoEnElSitio(valor, campo);
-    if (rechazado === null) return formulario.noSirve;
+    if (rechazado === null) {
+      const maximo = LARGO_MAXIMO_EN_EL_SITIO[campo === "TEXTO" ? "texto" : "titulo"];
+      const largo = largoEnCaracteres(valor);
+      if (largo <= maximo) return formulario.noSirve;
+      return formulario.demasiadoLargo
+        .replace("{campo}", () => rotulo)
+        .replace("{n}", String(largo))
+        .replace("{maximo}", String(maximo));
+    }
     if (rechazado.signo === null) return formulario.invisible.replace("{campo}", () => rotulo);
     if (campo === "TEXTO" && rechazado.alEmpezar && rechazado.signo === "-")
       return formulario.faltaEspacio;
@@ -103,7 +109,7 @@ export function FormularioDeSitio({
   const pisaria = hayCambios && (versionVieja || estado.chocan);
   const contador = formulario.contador
     .replace("{usados}", String(largoEnCaracteres(texto)))
-    .replace("{maximo}", String(LARGO_DEL_TEXTO));
+    .replace("{maximo}", String(LARGO_MAXIMO_EN_EL_SITIO.texto));
 
   return (
     <form action={enviar} onReset={sinReiniciar}>
@@ -143,7 +149,7 @@ export function FormularioDeSitio({
             alCambiar={escribir("texto")}
             filas={10}
             // El navegador cuenta un emoji como dos: su tope es holgado y el exacto lo dice la validación.
-            largoMaximo={LARGO_DEL_TEXTO * 2}
+            largoMaximo={LARGO_MAXIMO_EN_EL_SITIO.texto * 2}
             ayuda={contador}
             error={malTexto ? porQueNoSirve(texto, "TEXTO", formulario.texto) : undefined}
             deshabilitado={!puedeAdministrar}

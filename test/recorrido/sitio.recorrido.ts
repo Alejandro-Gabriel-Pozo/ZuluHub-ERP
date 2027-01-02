@@ -265,6 +265,11 @@ describe.skipIf(base === null)("recorrido del sitio de la empresa", () => {
     await campoDeTexto.fill("raro\u200Bcero");
     await pagina.getByText("Hay un carácter invisible en «Texto»").waitFor();
     await capturar(pagina, "18-caracter-invisible");
+    // Pasado de largo dice cuánto, no «signo o largo».
+    await campoDeTexto.fill("a".repeat(1501));
+    await pagina.getByText("«Texto» tiene 1501 letras; el máximo es 1500.").waitFor();
+    expect(await pagina.getByRole("button", { name: "Guardar" }).isDisabled()).toBe(true);
+    await capturar(pagina, "21-demasiado-largo");
     // El mail, las comillas, las viñetas y los emojis van y vuelven: se guardan y se leen igual afuera.
     const libre =
       "Escribinos: hola@posada.com\n“Volver” — siempre\n- Desayuno\n• Pileta… 🌲👨‍👩‍👧 1️⃣\n+54 299 123456";

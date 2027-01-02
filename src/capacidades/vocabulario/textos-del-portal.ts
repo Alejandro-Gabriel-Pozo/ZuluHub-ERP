@@ -211,7 +211,7 @@ export const TEXTOS_DEL_PORTAL = {
     fuente: DEL_SITIO,
   },
   "sitio.no_sirve": {
-    porDefecto: "Hay un signo que no se puede usar o el texto es demasiado largo.",
+    porDefecto: "Hay un signo que no se puede usar.",
     usos: ["DE_FICHA"],
     fuente: DEL_SITIO,
   },
@@ -231,6 +231,12 @@ export const TEXTOS_DEL_PORTAL = {
   "sitio.caracter_invisible": {
     porDefecto: "Hay un carácter invisible en «{campo}»: borrá esa parte y escribila.",
     marcadores: ["campo"],
+    usos: ["DE_FICHA"],
+    fuente: DEL_SITIO,
+  },
+  "sitio.demasiado_largo": {
+    porDefecto: "«{campo}» tiene {n} letras; el máximo es {maximo}.",
+    marcadores: ["campo", "n", "maximo"],
     usos: ["DE_FICHA"],
     fuente: DEL_SITIO,
   },

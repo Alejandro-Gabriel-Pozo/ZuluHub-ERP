@@ -10,19 +10,21 @@ import {
  * FICHAS DEL DATO: LOS TEXTOS DEL SITIO DE LA EMPRESA (migración 0481; SUPUESTO, DEC-DOM-003). El encabezado y el título de las sucursales van de 1 a 60; el texto, hasta 1500
  * contando los saltos de línea. La base los copia en los CHECK de `sitio_de_empresa` y una prueba falla si difieren. Costo de revertir: cambiar el número y el CHECK.
  */
+export const LARGO_MAXIMO_EN_EL_SITIO = { titulo: 60, texto: 1500 } as const;
+
 const linea = (texto: string, maximo: number) =>
   textoDeUnaLineaDesdeTexto(texto, { maximo, exigirUnaLetra: false, conSignosDeCatalogo: true });
 
 export function encabezadoDelSitioDesdeTexto(
   texto: string,
 ): Resultado<string, MotivoDeTextoInvalido> {
-  return linea(texto, 60);
+  return linea(texto, LARGO_MAXIMO_EN_EL_SITIO.titulo);
 }
 
 export function tituloDeLasSucursalesDesdeTexto(
   texto: string,
 ): Resultado<string, MotivoDeTextoInvalido> {
-  return linea(texto, 60);
+  return linea(texto, LARGO_MAXIMO_EN_EL_SITIO.titulo);
 }
 
 /**
@@ -63,7 +65,7 @@ function renglonDelTexto(cruda: string): Resultado<string, MotivoDeTextoInvalido
  * por carácter, como la base (un emoji simple es uno).
  */
 export function textoDelSitioDesdeTexto(texto: string): Resultado<string, MotivoDeTextoInvalido> {
-  const maximo = 1500;
+  const maximo = LARGO_MAXIMO_EN_EL_SITIO.texto;
   const lineas: string[] = [];
   for (const cruda of texto.replace(/\r\n?/g, "\n").split("\n")) {
     if (cruda.trim() === "") {
