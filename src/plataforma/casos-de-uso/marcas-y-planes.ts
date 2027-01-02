@@ -1,5 +1,13 @@
 import type { DeclaracionDeAccionDePlataforma } from "../consultas/declaraciones";
 import { DECLARACION_DE_AJUSTAR_PERILLA, armarAjustarPerilla } from "./ajustar-perilla";
+import {
+  DECLARACION_DE_ASIGNAR_PERFILES_DE_EMPRESA,
+  armarAsignarPerfilesDeEmpresa,
+} from "./asignar-perfiles-de-empresa";
+import {
+  DECLARACION_DE_PUBLICAR_PERFIL_DE_RUBRO,
+  armarPublicarPerfilDeRubro,
+} from "./publicar-perfil-de-rubro";
 import { DECLARACION_DE_ASIGNAR_PLAN, armarAsignarPlan } from "./asignar-plan";
 import {
   DECLARACION_DE_CONFIRMAR_VERSION_DE_MARCA,
@@ -54,6 +62,8 @@ export const DECLARACIONES_DE_MARCAS_Y_PLANES = {
   definirPoliticaDeCambioDePlan: DECLARACION_DE_DEFINIR_POLITICA_DE_CAMBIO_DE_PLAN,
   arrepentirCambioDePlan: DECLARACION_DE_ARREPENTIR_CAMBIO_DE_PLAN,
   ajustarPerilla: DECLARACION_DE_AJUSTAR_PERILLA,
+  publicarPerfilDeRubro: DECLARACION_DE_PUBLICAR_PERFIL_DE_RUBRO,
+  asignarPerfilesDeEmpresa: DECLARACION_DE_ASIGNAR_PERFILES_DE_EMPRESA,
   activarModuloDeEmpresa: DECLARACION_DE_ACTIVAR_MODULO_DE_EMPRESA,
   desactivarModuloDeEmpresa: DECLARACION_DE_DESACTIVAR_MODULO_DE_EMPRESA,
 } as const satisfies Record<string, DeclaracionDeAccionDePlataforma>;
@@ -75,6 +85,8 @@ export function crearCasosDeUsoDeMarcasYPlanes(dependencias: DependenciasDeMarca
     definirPoliticaDeCambioDePlan: armarDefinirPoliticaDeCambioDePlan(dependencias),
     arrepentirCambioDePlan: armarArrepentirCambioDePlan(dependencias),
     ajustarPerilla: armarAjustarPerilla(dependencias),
+    publicarPerfilDeRubro: armarPublicarPerfilDeRubro(dependencias),
+    asignarPerfilesDeEmpresa: armarAsignarPerfilesDeEmpresa(dependencias),
     activarModuloDeEmpresa: armarActivarModuloDeEmpresa(dependencias),
     desactivarModuloDeEmpresa: armarDesactivarModuloDeEmpresa(dependencias),
   } satisfies Record<keyof typeof DECLARACIONES_DE_MARCAS_Y_PLANES, unknown>;

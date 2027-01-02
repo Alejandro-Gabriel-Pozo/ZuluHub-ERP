@@ -39,7 +39,7 @@ const DE_SOPORTE = [
   "trabajos.ver_fallidos",
 ] as const;
 
-/** Lo que solo hace ADMIN: dar de alta, cancelar, suspender y reactivar (8, H5), marcas y planes (12) y los 3 pasos de dominios de M4a. */
+/** Lo que solo hace ADMIN: dar de alta, cancelar, suspender y reactivar (8, H5), marcas y planes (14) y los 3 pasos de dominios de M4a. */
 const SOLO_DE_ADMIN = [
   "altas.cancelar",
   "empresas.alta",
@@ -60,6 +60,8 @@ const SOLO_DE_ADMIN = [
   "marcas.editar_borrador",
   "modulos_de_empresa.activar",
   "modulos_de_empresa.desactivar",
+  "perfiles.asignar",
+  "perfiles.publicar",
   "perillas.ajustar",
   "planes.arrepentir",
   "planes.asignar",
@@ -103,7 +105,7 @@ const ACCIONES_DE_H5 = [
   "personas.reactivar",
 ] as const;
 
-/** Las 14 acciones nuevas de plataforma de «marcas, productos y planes» (§C), en su orden original. */
+/** Las 16 acciones nuevas de plataforma de «marcas, productos y planes» (§C), en su orden original. */
 const ACCIONES_DE_MARCAS_Y_PLANES = [
   "marcas.ver",
   "planes.ver",
@@ -119,6 +121,8 @@ const ACCIONES_DE_MARCAS_Y_PLANES = [
   "politica_de_plan.definir",
   "planes.arrepentir",
   "perillas.ajustar",
+  "perfiles.publicar",
+  "perfiles.asignar",
   "modulos_de_empresa.activar",
   "modulos_de_empresa.desactivar",
 ] as const;
@@ -287,6 +291,16 @@ describe("el catálogo de plataforma", () => {
             efecto: "CREA_AMPLIA",
             segundoFactorReciente: true,
           },
+          "perfiles.publicar": {
+            capacidad: null,
+            efecto: "CREA_AMPLIA",
+            segundoFactorReciente: true,
+          },
+          "perfiles.asignar": {
+            capacidad: null,
+            efecto: "CREA_AMPLIA",
+            segundoFactorReciente: true,
+          },
           "modulos_de_empresa.activar": {
             capacidad: null,
             efecto: "CREA_AMPLIA",
@@ -316,10 +330,10 @@ describe("el catálogo de plataforma", () => {
     ]);
   });
 
-  it("las acciones son las 41: 14 que hacen los dos roles y 27 que solo hace ADMIN", () => {
-    expect(TODAS).toHaveLength(41);
+  it("las acciones son las 43: 14 que hacen los dos roles y 29 que solo hace ADMIN", () => {
+    expect(TODAS).toHaveLength(43);
     expect(DE_SOPORTE).toHaveLength(14);
-    expect(SOLO_DE_ADMIN).toHaveLength(27);
+    expect(SOLO_DE_ADMIN).toHaveLength(29);
   });
 
   it("las 16 de marcas y planes se agregaron juntas tras las 18 de H5, sin reordenarlas, y las 3 de M4a van justo después de dominios.retirar", () => {
@@ -375,7 +389,7 @@ describe("la matriz rol → acciones de plataforma (F3)", () => {
     ).toEqual([]);
   });
 
-  it("marcas y planes (§C) y los dominios de M4a: SOPORTE solo ve; ADMIN hace las 17; SOPORTE tiene 14 en total (las 10 de H5 más marcas.ver, planes.ver, listas.ver y dominios.ver)", () => {
+  it("marcas y planes (§C) y los dominios de M4a: SOPORTE solo ve; ADMIN hace las 19; SOPORTE tiene 14 en total (las 10 de H5 más marcas.ver, planes.ver, listas.ver y dominios.ver)", () => {
     const tabla = tablaDePermisosDePlataforma(PERMISOS_DE_PLATAFORMA);
     for (const accion of [...ACCIONES_DE_MARCAS_Y_PLANES, ...ACCIONES_DE_DOMINIOS_DE_M4A]) {
       const soloVer = accion === "marcas.ver" || accion === "planes.ver";
@@ -388,13 +402,13 @@ describe("la matriz rol → acciones de plataforma (F3)", () => {
     expect(
       tabla.SOPORTE.filter((a) => (ACCIONES_DE_H5 as readonly string[]).includes(a)),
     ).toHaveLength(10);
-    expect(tabla.ADMIN).toHaveLength(41);
+    expect(tabla.ADMIN).toHaveLength(43);
   });
 
   it("piso jerárquico: lo que puede SOPORTE lo puede ADMIN", () => {
     const tabla = tablaDePermisosDePlataforma(PERMISOS_DE_PLATAFORMA);
     for (const accion of tabla.SOPORTE) expect(tabla.ADMIN).toContain(accion);
-    expect(tabla.ADMIN).toHaveLength(41);
+    expect(tabla.ADMIN).toHaveLength(43);
   });
 
   it("cada acción del catálogo tiene su fila en la matriz, y no hay filas de más", () => {
@@ -540,6 +554,8 @@ const EFECTOS_DE_PLATAFORMA = {
     "marcas.crear",
     "marcas.editar_borrador",
     "modulos_de_empresa.activar",
+    "perfiles.asignar",
+    "perfiles.publicar",
     "perillas.ajustar",
     "personas.reactivar",
     "planes.arrepentir",
@@ -580,7 +596,7 @@ describe("el efecto de cada acción de plataforma", () => {
     }).toEqual(EFECTOS_DE_PLATAFORMA);
   });
 
-  it("las 41 acciones tienen exactamente un efecto, y ninguna queda sin clasificar", () => {
+  it("las 43 acciones tienen exactamente un efecto, y ninguna queda sin clasificar", () => {
     const clasificadas = Object.values(EFECTOS_DE_PLATAFORMA).flat().sort();
     expect(clasificadas).toEqual(TODAS.slice().sort());
   });

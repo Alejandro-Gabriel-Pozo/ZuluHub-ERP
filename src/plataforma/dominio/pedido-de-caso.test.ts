@@ -204,6 +204,42 @@ const VALIDOS: Record<NombreDeCaso, { json: unknown; entrada: unknown }> = {
       reemplazaProgramada: false,
     },
   },
+  publicarPerfilDeRubro: {
+    json: {
+      claveDeIdempotencia: CLAVE,
+      codigo: "barberia",
+      nombre: "Barbería",
+      vocabulario: {},
+      modulos: ["ventas"],
+      motivo: "alta",
+      numeroEsperado: null,
+    },
+    entrada: {
+      claveDeIdempotencia: CLAVE,
+      codigo: "barberia",
+      nombre: "Barbería",
+      vocabulario: {},
+      modulos: ["ventas"],
+      motivo: "alta",
+      numeroEsperado: null,
+    },
+  },
+  asignarPerfilesDeEmpresa: {
+    json: {
+      claveDeIdempotencia: CLAVE,
+      empresaId: ID_A,
+      perfiles: ["barberia"],
+      motivo: "alta",
+      numeroEsperado: 1,
+    },
+    entrada: {
+      claveDeIdempotencia: CLAVE,
+      empresaId: ID_A,
+      perfiles: ["barberia"],
+      motivo: "alta",
+      numeroEsperado: 1,
+    },
+  },
   reenviarInvitacionDelAlta: {
     json: { claveDeIdempotencia: CLAVE, empresaId: ID_A },
     entrada: { claveDeIdempotencia: CLAVE, empresaId: ID_A },
@@ -229,6 +265,8 @@ const con = (caso: NombreDeCaso, cambios: Record<string, unknown>): Record<strin
 describe("la lista cerrada de casos", () => {
   it("son exactamente estos, en este orden", () => {
     expect(CASOS_DE_PLATAFORMA).toEqual([
+      "publicarPerfilDeRubro",
+      "asignarPerfilesDeEmpresa",
       "crearMarca",
       "guardarBorradorDeMarca",
       "confirmarVersionDeMarca",

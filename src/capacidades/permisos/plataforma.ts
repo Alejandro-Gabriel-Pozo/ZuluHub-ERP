@@ -158,6 +158,9 @@ export const CATALOGO_DE_PLATAFORMA = {
       },
       "planes.arrepentir": { capacidad: null, efecto: "CREA_AMPLIA", segundoFactorReciente: true },
       "perillas.ajustar": { capacidad: null, efecto: "CREA_AMPLIA", segundoFactorReciente: true },
+      // Perfiles de rubro (0450): publicar cambia las palabras de toda empresa que lo tenga; asignar, las de una.
+      "perfiles.publicar": { capacidad: null, efecto: "CREA_AMPLIA", segundoFactorReciente: true },
+      "perfiles.asignar": { capacidad: null, efecto: "CREA_AMPLIA", segundoFactorReciente: true },
       "modulos_de_empresa.activar": {
         capacidad: null,
         efecto: "CREA_AMPLIA",
@@ -245,6 +248,8 @@ export const PERMISOS_DE_PLATAFORMA = {
   "politica_de_plan.definir": ["ADMIN"],
   "planes.arrepentir": ["ADMIN"],
   "perillas.ajustar": ["ADMIN"],
+  "perfiles.publicar": ["ADMIN"],
+  "perfiles.asignar": ["ADMIN"],
   "modulos_de_empresa.activar": ["ADMIN"],
   "modulos_de_empresa.desactivar": ["ADMIN"],
   // Listas del sistema (e3 §3.7). SUPUESTO (DEC-0055) de la especificación (pregunta Q16 pendiente): SOPORTE ve, solo ADMIN edita. Una fila.
