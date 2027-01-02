@@ -3,6 +3,8 @@ import type { DeclaracionDeCasoDeUso } from "../../../capacidades/permisos/decla
 const DE_LOS_TURNOS = "test/integracion/turnos.test.ts";
 const DE_LOS_SERVICIOS = "test/integracion/turnos-servicios.test.ts";
 
+const DE_LOS_PROFESIONALES = "test/integracion/turnos-profesionales.test.ts";
+
 /** Lo que declaran los turnos y sus servicios; `declaraciones.ts` lo junta. */
 export const DECLARACIONES_DE_TURNOS = {
   crearTurno: {
@@ -52,6 +54,26 @@ export const DECLARACIONES_DE_TURNOS = {
       prueba: {
         archivo: DE_LOS_SERVICIOS,
         it: "asignar dos veces lo mismo deja una fila y una auditoría; cambiarla guarda antes y después",
+      },
+    },
+  },
+  crearProfesional: {
+    accion: "turnos.configurar",
+    repeticion: {
+      regla: "CLAVE_DE_IDEMPOTENCIA",
+      prueba: {
+        archivo: DE_LOS_PROFESIONALES,
+        it: "cargar el mismo profesional dos veces (a la vez o después) deja uno y una auditoría; con otro contenido, CLAVE_REUTILIZADA",
+      },
+    },
+  },
+  vincularUsuarioDeProfesional: {
+    accion: "turnos.configurar",
+    repeticion: {
+      regla: "SIN_CAMBIOS",
+      prueba: {
+        archivo: DE_LOS_PROFESIONALES,
+        it: "vincular el usuario deja antes y después, repetirlo no escribe, y un usuario no es dos profesionales de la sucursal",
       },
     },
   },

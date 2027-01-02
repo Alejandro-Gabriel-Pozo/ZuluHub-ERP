@@ -161,14 +161,14 @@ describe.skipIf(base === null)("migración 0420: recursos por franja", () => {
     }
   });
 
-  it("el modelo de un recurso no cambia (ni el dueño de la base) y la aplicación no escribe nada de la agenda", async () => {
+  it("el modelo de un recurso no cambia (ni el dueño de la base) y la aplicación no escribe la mesa de la agenda ni borra", async () => {
     await expect(
       dueno.query("update recurso set modelo = 'FRANJA' where id = $1", [habitacion]),
     ).rejects.toMatchObject({ constraint: "recurso_inmutable" });
     const { rows } = await dueno.query<{ n: string }>(
       `select privilege_type || ' ' || table_name || '.' || column_name as n from information_schema.column_privileges
         where grantee = 'pedernal_app' and privilege_type <> 'SELECT'
-          and (table_name = 'recurso_de_agenda' or (table_name = 'recurso' and column_name = 'modelo'))`,
+          and table_name = 'recurso_de_agenda' and (column_name = 'mesa_id' or privilege_type = 'DELETE')`,
     );
     expect(rows).toEqual([]);
   });
@@ -269,6 +269,13 @@ describe.skipIf(base === null)("migración 0420: recursos por franja", () => {
       [tablas],
     );
     expect(definer.rowCount).toBe(0);
+    // Las reversiones van de la última a la primera: 0425 antes.
+    await dueno.query(
+      await readFile(
+        join(CARPETA_DE_MIGRACIONES, "reversiones/0425_revertir_alta_de_profesionales.sql"),
+        "utf8",
+      ),
+    );
     const reversion = await readFile(
       join(CARPETA_DE_MIGRACIONES, "reversiones/0422_revertir_servicios_de_turno.sql"),
       "utf8",
@@ -349,6 +356,7 @@ describe.skipIf(base === null)("migración 0420: recursos por franja", () => {
       "0420_recursos_de_agenda.sql",
       "0421_turnos_y_ocupacion_de_franja.sql",
       "0422_servicios_de_turno.sql",
+      "0425_alta_de_profesionales.sql",
     ]);
   });
 });

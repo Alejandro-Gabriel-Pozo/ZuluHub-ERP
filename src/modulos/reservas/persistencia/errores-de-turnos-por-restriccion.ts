@@ -1,17 +1,17 @@
-/** Las restricciones y disparadores de 0420, 0421 y 0422; `errores-por-restriccion.ts` las junta. */
+/** Las restricciones y disparadores de 0420 a 0425; `errores-por-restriccion.ts` las junta. */
 export const ERRORES_DE_TURNOS_POR_RESTRICCION = {
-  // Recursos por franja, turnos y su ocupación (0420, 0421 y 0422).
+  // Recursos por franja, turnos y su ocupación (0420 a 0425).
   recurso_solo_por_noches: "NO_TRADUCIDA",
   recurso_solo_por_franja: "NO_TRADUCIDA",
   recurso_con_clase: "NO_TRADUCIDA",
   recurso_de_agenda_pkey: "NO_TRADUCIDA",
   recurso_de_agenda_empresa_fkey: "NO_TRADUCIDA",
   recurso_de_agenda_recurso_fkey: "NO_TRADUCIDA",
-  recurso_de_agenda_persona_fkey: "NO_TRADUCIDA",
+  recurso_de_agenda_persona_fkey: "PERSONA_NO_ENCONTRADA",
   recurso_de_agenda_mesa_fkey: "NO_TRADUCIDA",
   recurso_de_agenda_creado_por_fkey: "NO_TRADUCIDA",
   recurso_de_agenda_clase_ck: "NO_TRADUCIDA",
-  recurso_de_agenda_persona_uk: "NO_TRADUCIDA",
+  recurso_de_agenda_persona_uk: "PERSONA_YA_ES_PROFESIONAL",
   recurso_de_agenda_mesa_uk: "NO_TRADUCIDA",
   recurso_de_agenda_persona_del_contexto: "NO_TRADUCIDA",
   recurso_de_agenda_por_franja: "NO_TRADUCIDA",

@@ -71,4 +71,16 @@ export type EsquemaDeTurnos = {
     actualizado_en: Generated<Date>;
     version: Generated<number>;
   };
+  recurso_de_agenda: {
+    recurso_id: string;
+    empresa_id: string;
+    sucursal_id: string;
+    clase: string;
+    persona_id: string | null;
+    creado_por: string;
+    dado_de_alta_en: Date;
+    creado_en: Generated<Date>;
+    actualizado_en: Generated<Date>;
+    version: Generated<number>;
+  };
 };

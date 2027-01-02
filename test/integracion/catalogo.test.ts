@@ -1188,6 +1188,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           ...["orden", "ultima_asignacion_en", "activo", "cambiado_por", "cambiado_en"].map(
             (c) => `pedernal_app:profesional_de_servicio.${c}`,
           ),
+          "pedernal_app:recurso_de_agenda.persona_id", // 0425: vincular el usuario
           // 0173: la estadía cambia de estado con su rastro, se corrige y se reprograma; nunca su identidad (empresa, sucursal, quién la cargó, moneda)
           ...[
             "recurso_id",
@@ -3376,6 +3377,17 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
             "creado_por",
             "dado_de_alta_en",
           ].map((c) => `profesional_de_servicio.${c}`),
+          // 0425: alta de profesionales (las habitaciones siguen sin nombrar `modelo`)
+          "recurso.modelo",
+          ...[
+            "recurso_id",
+            "empresa_id",
+            "sucursal_id",
+            "clase",
+            "persona_id",
+            "creado_por",
+            "dado_de_alta_en",
+          ].map((c) => `recurso_de_agenda.${c}`),
           ...[
             "id",
             "empresa_id",

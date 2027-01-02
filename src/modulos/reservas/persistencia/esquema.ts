@@ -1,5 +1,5 @@
 import type { EsquemaDeTurnos } from "./esquema-de-turnos";
-import type { Generated } from "kysely";
+import type { ColumnType, Generated } from "kysely";
 import type { EsquemaDeCobros } from "./esquema-de-cobros";
 import type { EsquemaDeDeshacer } from "./esquema-de-deshacer";
 import type { EsquemaDeFacturaT } from "./esquema-de-factura-t";
@@ -60,8 +60,8 @@ export type ReservasDb = EsquemaDeFacturaT &
       sucursal_id: string;
       modelo: Generated<string>;
       nombre: string;
-      hora_entrada: string;
-      hora_salida: string;
+      hora_entrada: ColumnType<string, string | undefined, string>;
+      hora_salida: ColumnType<string, string | undefined, string>;
       activo_desde: string;
       inactivo_desde: string | null;
       creado_por: string;

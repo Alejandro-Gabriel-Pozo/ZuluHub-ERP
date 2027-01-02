@@ -5,6 +5,10 @@ import {
 import { crearRepositorioDeSenas, type RepositorioDeSenasFacturadas } from "./repositorio-de-senas";
 import type { Kysely } from "kysely";
 import {
+  crearRepositorioDeProfesionales,
+  type RepositorioDeProfesionales,
+} from "./repositorio-de-profesionales";
+import {
   crearRepositorioDeServicios,
   type RepositorioDeServicios,
 } from "./repositorio-de-servicios";
@@ -62,6 +66,7 @@ export type RepositoriosDeReservas = Readonly<{
   disponibilidad: RepositorioDeDisponibilidad;
   turnos: RepositorioDeTurnos;
   serviciosDeTurno: RepositorioDeServicios;
+  profesionales: RepositorioDeProfesionales;
   renglonesPactados: RepositorioDePrecio;
   cuentasDeEstadia: RepositorioDeCuenta;
   cobrosDeEstadia: RepositorioDeCobros;
@@ -90,6 +95,7 @@ export function crearRepositoriosDeReservas(db: {
     disponibilidad: crearRepositorioDeDisponibilidad(tablas),
     turnos: crearRepositorioDeTurnos(tablas),
     serviciosDeTurno: crearRepositorioDeServicios(tablas),
+    profesionales: crearRepositorioDeProfesionales(tablas),
     renglonesPactados: crearRepositorioDePrecio(tablas),
     cuentasDeEstadia: crearRepositorioDeCuenta(tablas),
     cobrosDeEstadia: crearRepositorioDeCobros(tablas),
