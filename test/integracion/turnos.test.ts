@@ -247,6 +247,64 @@ describe.skipIf(base === null)("turnos", () => {
     }
   });
 
+  it("mover un turno cancela el anterior y da el nuevo en un paso; repetido (a la vez o después) no duplica; si no entra, el anterior queda como estaba", async () => {
+    const pro = await profesional();
+    const anterior = randomUUID();
+    await turno(pro, "13:00", "13:30", { id: anterior });
+    const servicioId = await servicioDe(pro, 30);
+    const pedido = (turnoId: string, horaDesde: string, id = randomUUID()) => ({
+      turnoId,
+      id,
+      servicioId,
+      recursoId: pro,
+      fecha: dia(3),
+      horaDesde,
+      cliente: "Ana Pérez",
+    });
+    const estado = async (id: string) =>
+      (await dueno.query<{ estado: string }>("select estado from turno where id = $1", [id]))
+        .rows[0]?.estado;
+    // Quince minutos más tarde con el mismo profesional: no choca consigo mismo. Dos veces a la vez: uno solo.
+    const corrido = pedido(anterior, "13:15");
+    const dos = await Promise.all([
+      casos.moverTurno(m.ctx(), corrido),
+      casos.moverTurno(m.ctx(), corrido),
+    ]);
+    expect(dos.map((r) => (r.ok ? r.valor.yaEstaba : r.error)).sort()).toEqual([false, true]);
+    const repetido = await casos.moverTurno(m.ctx(), corrido);
+    expect(repetido.ok && repetido.valor.yaEstaba).toBe(true);
+    expect(await estado(anterior)).toBe("CANCELADO");
+    expect(await ocupaciones(pro)).toBe(1);
+    expect(await auditorias("TURNO_CANCELADO", anterior)).toBe(1);
+    expect(await auditorias("TURNO_CREADO", corrido.id)).toBe(1);
+    expect(codigo(await casos.moverTurno(m.ctx(), pedido(anterior, "15:00")))).toBe(
+      "TURNO_CANCELADO",
+    );
+    // La hora nueva está ocupada: no se cancela nada.
+    await turno(pro, "14:00", "14:30");
+    expect(codigo(await casos.moverTurno(m.ctx(), pedido(corrido.id, "14:00")))).toBe(
+      "RECURSO_OCUPADO",
+    );
+    expect(await estado(corrido.id)).toBe("RESERVADO");
+    expect(await ocupaciones(pro)).toBe(2);
+    expect(await auditorias("TURNO_CANCELADO", corrido.id)).toBe(0);
+    // Alguien toma la hora nueva en ese momento: entra uno solo, y si no es el movido, el anterior sigue.
+    let actual = corrido.id;
+    for (let i = 0; i < 8; i++) {
+      const hora = `${String(15 + i).padStart(2, "0")}:00`;
+      const mover = pedido(actual, hora);
+      const [movido, otroTurno] = await Promise.all([
+        casos.moverTurno(m.ctx(), mover),
+        turno(pro, hora, `${hora.slice(0, 2)}:30`),
+      ]);
+      expect([movido.ok, otroTurno.ok].filter(Boolean)).toHaveLength(1);
+      if (movido.ok) actual = mover.id;
+      else expect(await estado(actual)).toBe("RESERVADO");
+    }
+    expect(codigo(await casos.moverTurno(otra.ctx(), pedido(actual, "23:00")))).not.toBeNull();
+    expect(await estado(actual)).toBe("RESERVADO");
+  });
+
   it("«no vino»: libera la franja, deja rastro, no se repite y contra una cancelación gana uno solo", async () => {
     const pro = await profesional();
     const id = randomUUID();

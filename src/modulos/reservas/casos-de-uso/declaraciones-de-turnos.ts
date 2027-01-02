@@ -17,6 +17,16 @@ export const DECLARACIONES_DE_TURNOS = {
       },
     },
   },
+  moverTurno: {
+    accion: "turnos.crear",
+    repeticion: {
+      regla: "CLAVE_DE_IDEMPOTENCIA",
+      prueba: {
+        archivo: DE_LOS_TURNOS,
+        it: "mover un turno cancela el anterior y da el nuevo en un paso; repetido (a la vez o después) no duplica; si no entra, el anterior queda como estaba",
+      },
+    },
+  },
   cancelarTurno: {
     accion: "turnos.cancelar",
     repeticion: {
@@ -64,16 +74,6 @@ export const DECLARACIONES_DE_TURNOS = {
       prueba: {
         archivo: DE_LOS_PROFESIONALES,
         it: "cargar el mismo profesional dos veces (a la vez o después) deja uno y una auditoría; con otro contenido, CLAVE_REUTILIZADA",
-      },
-    },
-  },
-  vincularUsuarioDeProfesional: {
-    accion: "turnos.configurar",
-    repeticion: {
-      regla: "SIN_CAMBIOS",
-      prueba: {
-        archivo: DE_LOS_PROFESIONALES,
-        it: "vincular el usuario deja antes y después, repetirlo no escribe, y un usuario no es dos profesionales de la sucursal",
       },
     },
   },

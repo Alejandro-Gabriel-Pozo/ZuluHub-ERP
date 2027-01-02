@@ -112,62 +112,20 @@ export function armarCrearProfesional(dependencias: DependenciasDeReservas) {
   };
 }
 
-export type EntradaDeVincularUsuario = Readonly<{
-  recursoId: string;
-  /** `null`: sin usuario. */
-  personaId: string | null;
-}>;
-
-/** Decir qué usuario es ese profesional (guard `turnos.configurar`): decide qué agenda es «la propia». Es «dejarlo así»: repetirlo no escribe ni audita. */
-export function armarVincularUsuarioDeProfesional(dependencias: DependenciasDeReservas) {
-  return async function vincularUsuarioDeProfesional(
-    contexto: ContextoOperativo,
-    entrada: EntradaDeVincularUsuario,
-  ): Promise<R<SalidaDeProfesional>> {
-    const { empresaId } = contexto;
-    const personaId = usuario(entrada.personaId);
-    if (!ES_UUID.test(entrada.recursoId) || (personaId !== null && !ES_UUID.test(personaId))) {
-      return err("IDENTIFICADOR_INVALIDO");
-    }
-    return traducirErrores(
-      await dependencias.transacciones.ejecutar(
-        { contexto },
-        async (tx): Promise<R<SalidaDeProfesional>> => {
-          const previo = await prepararCaso(tx, contexto, dependencias.reglas, "turnos.configurar");
-          if (!previo.ok) return previo;
-          const antes = await tx.profesionales.porId(empresaId, entrada.recursoId);
-          if (antes === null) return err("RECURSO_NO_ENCONTRADO");
-          const alcance = await exigirLaSucursal(tx, contexto, antes.sucursalId);
-          if (!alcance.ok) return alcance;
-          if (antes.personaId === personaId) return ok({ profesional: antes, yaEstaba: true });
-          await tx.profesionales.vincularUsuario(empresaId, antes.id, personaId);
-          await dejarConstancia(tx, contexto, previo.valor.persona, {
-            accion: "PROFESIONAL_VINCULADO",
-            entidad: "recurso_de_agenda",
-            entidadId: antes.id,
-            antes: { personaId: antes.personaId },
-            despues: { personaId },
-          });
-          return ok({ profesional: { ...antes, personaId }, yaEstaba: false });
-        },
-      ),
-      ["PERSONA_YA_ES_PROFESIONAL", "PERSONA_NO_ENCONTRADA"],
-    );
-  };
-}
-
 export type EntradaDeCambiarProfesional = Readonly<{
   recursoId: string;
   versionEsperada: number;
   nombre: string;
   /** `AAAA-MM-DD` desde cuando ya no atiende (hoy o después, y posterior a su alta); `null`: atiende. */
   bajaDesde: string | null;
+  /** El usuario que es este profesional (decide qué agenda es «la propia»); `null`: sin usuario. */
+  personaId: string | null;
 }>;
 export type SalidaDeCambiarProfesional = SalidaDeProfesional &
   Readonly<{ turnosPendientes: number }>;
 
 /**
- * Renombrar, dar de baja o reactivar un profesional (guard `turnos.configurar`). Con la versión esperada; pedir lo que ya tiene no escribe. La baja NO cancela los turnos ya dados: devuelve
+ * Renombrar, vincular su usuario, dar de baja o reactivar un profesional, todo en un guardado (guard `turnos.configurar`). Con la versión esperada; pedir lo que ya tiene no escribe. La baja NO cancela los turnos ya dados: devuelve
  * cuántos le quedan (DEC-RES-215). Desde ese día no recibe turnos nuevos.
  */
 export function armarCambiarProfesional(dependencias: DependenciasDeReservas) {
@@ -176,7 +134,10 @@ export function armarCambiarProfesional(dependencias: DependenciasDeReservas) {
     entrada: EntradaDeCambiarProfesional,
   ): Promise<R<SalidaDeCambiarProfesional>> {
     const { empresaId } = contexto;
-    if (!ES_UUID.test(entrada.recursoId)) return err("IDENTIFICADOR_INVALIDO");
+    const personaId = usuario(entrada.personaId);
+    if (!ES_UUID.test(entrada.recursoId) || (personaId !== null && !ES_UUID.test(personaId))) {
+      return err("IDENTIFICADOR_INVALIDO");
+    }
     const nombre = nombreDeProfesionalDesdeTexto(entrada.nombre);
     if (!nombre.ok) return err("NOMBRE_INVALIDO");
     const baja =
@@ -197,7 +158,11 @@ export function armarCambiarProfesional(dependencias: DependenciasDeReservas) {
           if (!alcance.ok) return alcance;
           const pendientes = () =>
             tx.profesionales.turnosPendientes(empresaId, antes.id, contexto.ahora);
-          if (antes.nombre === nombre.valor && antes.bajaDesde === bajaDesde) {
+          if (
+            antes.nombre === nombre.valor &&
+            antes.bajaDesde === bajaDesde &&
+            antes.personaId === personaId
+          ) {
             return ok({ profesional: antes, yaEstaba: true, turnosPendientes: await pendientes() });
           }
           if (bajaDesde !== null && bajaDesde !== antes.bajaDesde) {
@@ -214,6 +179,9 @@ export function armarCambiarProfesional(dependencias: DependenciasDeReservas) {
             { nombre: nombre.valor, bajaDesde },
           );
           if (!escrito) return err("VERSION_DESACTUALIZADA");
+          if (personaId !== antes.personaId) {
+            await tx.profesionales.vincularUsuario(empresaId, antes.id, personaId);
+          }
           const profesional = await tx.profesionales.porId(empresaId, antes.id);
           if (profesional === null) throw new Error("el profesional cambiado no se lee");
           const turnosPendientes = await pendientes();
@@ -221,13 +189,21 @@ export function armarCambiarProfesional(dependencias: DependenciasDeReservas) {
             accion: "PROFESIONAL_CAMBIADO",
             entidad: "recurso_de_agenda",
             entidadId: antes.id,
-            antes: { nombre: antes.nombre, bajaDesde: antes.bajaDesde },
-            despues: { nombre: profesional.nombre, bajaDesde: profesional.bajaDesde },
+            antes: {
+              nombre: antes.nombre,
+              bajaDesde: antes.bajaDesde,
+              personaId: antes.personaId,
+            },
+            despues: {
+              nombre: profesional.nombre,
+              bajaDesde: profesional.bajaDesde,
+              personaId: profesional.personaId,
+            },
           });
           return ok({ profesional, yaEstaba: false, turnosPendientes });
         },
       ),
-      ["HABITACION_YA_EXISTE"],
+      ["HABITACION_YA_EXISTE", "PERSONA_YA_ES_PROFESIONAL", "PERSONA_NO_ENCONTRADA"],
     );
     return conLosNombresDeAca<SalidaDeCambiarProfesional>(resultado);
   };

@@ -139,24 +139,37 @@ describe.skipIf(base === null)("profesionales de turnos (0425)", () => {
     await casos.crearProfesional(m.ctx(), uno);
     await casos.crearProfesional(m.ctx(), dos);
     const persona = operador().personaId as string;
-    const vincular = (recursoId: string, personaId: string | null) =>
-      casos.vincularUsuarioDeProfesional(m.ctx(), { recursoId, personaId });
-    expect(codigo(await vincular(uno.id, persona))).toBeNull();
-    const repetido = await vincular(uno.id, persona);
+    // Nombre y usuario van en el mismo guardado, con la versión que se leyó.
+    const vincular = (
+      pedido: ReturnType<typeof alta>,
+      versionEsperada: number,
+      personaId: string | null,
+      ctx = m.ctx,
+    ) =>
+      casos.cambiarProfesional(ctx(), {
+        recursoId: pedido.id,
+        versionEsperada,
+        nombre: pedido.nombre,
+        bajaDesde: null,
+        personaId,
+      });
+    const hecho = await vincular(uno, 1, persona);
+    expect(codigo(hecho)).toBeNull();
+    const repetido = await vincular(uno, 1, persona);
     expect(repetido.ok && repetido.valor.yaEstaba).toBe(true);
-    const rastro = await auditorias("PROFESIONAL_VINCULADO", uno.id);
-    expect(rastro).toEqual([{ antes: { personaId: null }, despues: { personaId: persona } }]);
-    expect(codigo(await vincular(dos.id, persona))).toBe("PERSONA_YA_ES_PROFESIONAL");
+    const rastro = await auditorias("PROFESIONAL_CAMBIADO", uno.id);
+    expect(rastro).toEqual([
+      {
+        antes: { nombre: uno.nombre, bajaDesde: null, personaId: null },
+        despues: { nombre: uno.nombre, bajaDesde: null, personaId: persona },
+      },
+    ]);
+    // Otra persona que leyó la versión vieja no pisa el usuario sin enterarse.
+    expect(codigo(await vincular(uno, 1, null))).toBe("VERSION_DESACTUALIZADA");
+    expect(codigo(await vincular(dos, 1, persona))).toBe("PERSONA_YA_ES_PROFESIONAL");
     // La persona de otra empresa no es de esta: la clave compuesta a la membresía lo impide.
-    expect(codigo(await vincular(dos.id, otra.persona))).toBe("PERSONA_NO_ENCONTRADA");
-    expect(
-      codigo(
-        await casos.vincularUsuarioDeProfesional(otra.ctx(), {
-          recursoId: uno.id,
-          personaId: null,
-        }),
-      ),
-    ).toBe("RECURSO_NO_ENCONTRADO");
+    expect(codigo(await vincular(dos, 1, otra.persona))).toBe("PERSONA_NO_ENCONTRADA");
+    expect(codigo(await vincular(uno, 2, null, otra.ctx))).toBe("RECURSO_NO_ENCONTRADO");
   });
 
   it("renombrar y dar de baja dejan antes y después, no cancelan sus turnos y desde ese día no recibe más", async () => {
@@ -192,6 +205,7 @@ describe.skipIf(base === null)("profesionales de turnos (0425)", () => {
         versionEsperada,
         nombre,
         bajaDesde,
+        personaId: null,
       });
     const version = creado.valor.profesional.version;
     expect(codigo(await cambiar(version, "Sol Nueva", dia(0)))).toBe("FECHA_EN_EL_PASADO");
@@ -203,8 +217,8 @@ describe.skipIf(base === null)("profesionales de turnos (0425)", () => {
     const rastro = await auditorias("PROFESIONAL_CAMBIADO", pedido.id);
     expect(rastro).toEqual([
       {
-        antes: { nombre: pedido.nombre, bajaDesde: null },
-        despues: { nombre: "Sol Nueva", bajaDesde: dia(2) },
+        antes: { nombre: pedido.nombre, bajaDesde: null, personaId: null },
+        despues: { nombre: "Sol Nueva", bajaDesde: dia(2), personaId: null },
       },
     ]);
     expect(codigo(await turno(dia(3), "11:00"))).toBe("RECURSO_DADO_DE_BAJA");
@@ -216,6 +230,7 @@ describe.skipIf(base === null)("profesionales de turnos (0425)", () => {
           versionEsperada: 1,
           nombre: "X y",
           bajaDesde: null,
+          personaId: null,
         }),
       ),
     ).toBe("SIN_PERMISO");
@@ -245,6 +260,7 @@ describe.skipIf(base === null)("profesionales de turnos (0425)", () => {
           versionEsperada: creado.valor.profesional.version,
           nombre: pedido.nombre,
           bajaDesde: dia(2),
+          personaId: null,
         }),
         casos.crearTurno(m.ctx(), {
           id: randomUUID(),
