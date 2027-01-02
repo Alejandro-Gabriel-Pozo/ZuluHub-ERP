@@ -1,7 +1,13 @@
 import { describe, expect, it } from "vitest";
 import type { FechaCivil } from "../../../primitivas/tiempo/fecha-civil";
 import type { MesCalendario } from "../../../primitivas/tiempo/mes-calendario";
-import { cobraElMes, mesDe, ultimoMesAlDarDeBaja, vencimientoDeLaCuota } from "./meses";
+import {
+  cobraElMes,
+  mesDe,
+  esMesDeAbono,
+  ultimoMesAlDarDeBaja,
+  vencimientoDeLaCuota,
+} from "./meses";
 
 /** Los meses de un abono (DEC-RES-193). Previene: cobrar un mes de más o de menos en el corte de mes o de año. */
 const mes = (m: string) => m as MesCalendario;
@@ -53,5 +59,17 @@ describe("qué meses cobra un abono", () => {
 
   it("vence el 10 del mes", () => {
     expect(vencimientoDeLaCuota(mes("2027-02"))).toBe("2027-02-10");
+  });
+});
+
+describe("los meses que admite un abono", () => {
+  it.each([
+    ["1999-12", false],
+    ["2000-01", true],
+    ["2026-01", true],
+    ["2200-12", true],
+    ["2201-01", false],
+  ])("%s → %s", (mes, vale) => {
+    expect(esMesDeAbono(mes as Parameters<typeof esMesDeAbono>[0])).toBe(vale);
   });
 });

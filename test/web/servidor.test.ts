@@ -49,6 +49,7 @@ describe("apps/web/servidor/composicion.ts", () => {
       "autenticacion",
       "barridoDeAutenticacion",
       "cargaDeFacturas",
+      "casosDeUsoDeAbonos",
       "casosDeUsoDeCaja",
       "casosDeUsoDeCarta",
       "casosDeUsoDeCatalogo",

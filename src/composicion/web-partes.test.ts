@@ -11,6 +11,7 @@ import { armarWebDeComandas } from "./web-de-comandas";
 import { armarWebDeCompras } from "./web-de-compras";
 import { armarWebDeVentaSinEmision } from "./web-de-venta_sin_emision";
 import { armarWebDePresupuestos } from "./web-de-presupuestos";
+import { armarWebDeAbonos } from "./web-de-abonos";
 import { armarWebDeReservas } from "./web-de-reservas";
 import { armarWebDeCuentaCorriente } from "./web-de-cuenta_corriente";
 import { armarWebDeEmpresas } from "./web-de-empresas";
@@ -42,6 +43,7 @@ const CLAVES_DE_INFRAESTRUCTURA = [
 const CLAVES_DE_WEB = [
   "autenticacion",
   "barridoDeAutenticacion",
+  "casosDeUsoDeAbonos",
   "casosDeUsoDeCaja",
   "casosDeUsoDeCarta",
   "casosDeUsoDeCatalogo",
@@ -211,7 +213,7 @@ describe("armarWeb por partes: las mismas claves que antes", () => {
   it("la lista de claves de Web es exactamente la de antes de partir el archivo", () => {
     const web = armarWeb(conexionesQueLanzan());
     expect(Object.keys(web).sort()).toEqual([...CLAVES_DE_WEB].sort());
-    expect(CLAVES_DE_WEB).toHaveLength(85);
+    expect(CLAVES_DE_WEB).toHaveLength(86);
   });
 
   it("cada entrada de Web se pide como función (no hay valores sueltos)", () => {
@@ -241,6 +243,7 @@ describe("ninguna clave repetida entre partes", () => {
       ventaSinEmision: Object.keys(armarWebDeVentaSinEmision(base)),
       reservas: Object.keys(armarWebDeReservas(base)),
       presupuestos: Object.keys(armarWebDePresupuestos(base)),
+      abonos: Object.keys(armarWebDeAbonos(base)),
       cuentaCorriente: Object.keys(armarWebDeCuentaCorriente(base)),
       identidad: Object.keys(armarWebDeIdentidad(base)),
       fiscal: Object.keys(armarWebDeFiscal(base)),
@@ -282,6 +285,7 @@ describe("armar no lee nada", () => {
       armarWebDeVentaSinEmision,
       armarWebDeReservas,
       armarWebDePresupuestos,
+      armarWebDeAbonos,
       armarWebDeCuentaCorriente,
       armarWebDeIdentidad,
       armarWebDeFiscal,

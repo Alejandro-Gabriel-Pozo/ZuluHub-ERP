@@ -426,6 +426,7 @@ const SOLO_DEL_GERENTE_DE_ROLES = [
 ] as const;
 
 const SOLO_DEL_GERENTE = [
+  "abonos.gestionar",
   "gerencia.cancelar_traspaso",
   "gerencia.proponer_traspaso",
   "sucursales.desactivar",
@@ -508,9 +509,9 @@ describe("la matriz rol → acciones (roles fijos, decisión 18)", () => {
     });
   });
 
-  it("hay 311 acciones (3 de turnos, 1 de cambiar el importe al cargar a la habitación, 1 de deshacer una seña aplicada, 1 de configurar ventas, 1 de facturar ventas a cuenta impagas, 2 de «Para revisar», 1 de deshacer lo ajeno, 1 de configurar la caja, 1 de «Para revisar», 1 de bajar la caja del día a Excel, 1 de bajar el stock a Excel, 1 de cuenta ya mostrada, 2 de cortesías de ventas, 1 de quitar la factura T, 8 de presupuestos, 3 de la caja fuerte, 53 de reservas (1 de encender el cobro de señas, 1 de anular un consumo de habitación, 1 de cambiar el destino de la seña, 1 del cobro de la seña, 1 de «no se presentó» antes de hora): 10 del PR-1 de Reservas, 1 de la lista de tipos de la empresa, 3 de bloqueos, 8 de estadías, 3 del precio pactado, 3 de la cuenta de la estadía, 2 de consumos a la habitación, 10 de armados y camas y 5 de tarifas): 41 de empresa (5 de roles propios y su asignación, 1 de motivos), configuración fiscal y facturación, 47 de catálogo, carta y stock (34 de T0, 1 de CE0, 6 de lotes de E6 y 1 de los avisos de cobertura de consumo), 45 de caja, cierre y ventas (una de PR-S2, una de PR-E1, tres del servicio, una de C2 y tres sobre lo de otra persona), 50 de clientes y compras (una de tolerancias de las diferencias, una de rubros de gasto de GS-1, una de ver los rubros de GS-CAJA, tres de gastos de GS-2 una de GS-3 y una de la cuenta del proveedor de CP-5 y una de la cuenta bancaria del proveedor de 0281) y 17 de salón y comandas (una de cerrar una cuenta sin consumo) y 12 de cuenta corriente (una del saldo inicial) (2 de CC-1, 2 de CC-2, 1 de CC-5, 4 de T1b y 1 de compensar de C)", () => {
+  it("hay 312 acciones (3 de turnos, 1 de cargar y dar de baja abonos, 1 de cambiar el importe al cargar a la habitación, 1 de deshacer una seña aplicada, 1 de configurar ventas, 1 de facturar ventas a cuenta impagas, 2 de «Para revisar», 1 de deshacer lo ajeno, 1 de configurar la caja, 1 de «Para revisar», 1 de bajar la caja del día a Excel, 1 de bajar el stock a Excel, 1 de cuenta ya mostrada, 2 de cortesías de ventas, 1 de quitar la factura T, 8 de presupuestos, 3 de la caja fuerte, 53 de reservas (1 de encender el cobro de señas, 1 de anular un consumo de habitación, 1 de cambiar el destino de la seña, 1 del cobro de la seña, 1 de «no se presentó» antes de hora): 10 del PR-1 de Reservas, 1 de la lista de tipos de la empresa, 3 de bloqueos, 8 de estadías, 3 del precio pactado, 3 de la cuenta de la estadía, 2 de consumos a la habitación, 10 de armados y camas y 5 de tarifas): 41 de empresa (5 de roles propios y su asignación, 1 de motivos), configuración fiscal y facturación, 47 de catálogo, carta y stock (34 de T0, 1 de CE0, 6 de lotes de E6 y 1 de los avisos de cobertura de consumo), 45 de caja, cierre y ventas (una de PR-S2, una de PR-E1, tres del servicio, una de C2 y tres sobre lo de otra persona), 50 de clientes y compras (una de tolerancias de las diferencias, una de rubros de gasto de GS-1, una de ver los rubros de GS-CAJA, tres de gastos de GS-2 una de GS-3 y una de la cuenta del proveedor de CP-5 y una de la cuenta bancaria del proveedor de 0281) y 17 de salón y comandas (una de cerrar una cuenta sin consumo) y 12 de cuenta corriente (una del saldo inicial) (2 de CC-1, 2 de CC-2, 1 de CC-5, 4 de T1b y 1 de compensar de C)", () => {
     const todas = Object.keys(PERMISOS_DE_EMPRESA);
-    expect(todas).toHaveLength(311);
+    expect(todas).toHaveLength(312);
     const porPrefijo = (prefijo: string) => todas.filter((a) => a.startsWith(`${prefijo}.`)).length;
     expect(porPrefijo("presupuestos")).toBe(8);
     expect([
