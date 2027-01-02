@@ -8,6 +8,7 @@ import { sucursalDelPedido } from "../../../../../../../servidor/sucursal-elegid
 import { ErrorDelDetalle } from "../../../../../../../ui/patrones/ErrorDelDetalle";
 import { PorQueNoPuedo } from "../../../../../../../ui/patrones/PorQueNoPuedo";
 import { RUTA_DE_CLIENTES } from "../../../../../../../ui/plantillas/clientes/modelo-de-directorio";
+import { opcionesDeFichas } from "../../../../../../../ui/plantillas/consultas/etiqueta-de-ficha";
 import { armarConsulta } from "../../../../../../../ui/plantillas/consultas/armar-consulta";
 import { PantallaDeLaConsulta } from "../../../../../../../ui/plantillas/consultas/PantallaDeLaConsulta";
 import { textosDeConsultas } from "../../../../../../../ui/plantillas/consultas/textos-de-consultas";
@@ -59,12 +60,10 @@ export default async function PaginaDeLaConsulta({
                   accion: crearClienteDeConsultaAccion.bind(null, c.id),
                   motivoSinPermiso: atender.permitida ? verClientes.motivo : atender.motivo,
                   motivoSinCrear: crearClientes.permitida ? null : crearClientes.motivo,
-                  parecidas: (parecidas?.ok === true ? parecidas.dato : []).map((f) => ({
-                    parteId: f.parteId,
-                    etiqueta: `${f.nombre} (${porQueSeParece(f)})`,
-                    // Dos que se leen igual no se pueden elegir: sería vincular a cualquiera.
-                    indistinguible: f.indistinguible,
-                  })),
+                  parecidas: opcionesDeFichas(
+                    parecidas?.ok === true ? parecidas.dato : [],
+                    porQueSeParece,
+                  ),
                 },
         }}
         textos={textosDeConsultas()}

@@ -98,6 +98,12 @@ export interface DirectorioDePartes {
     empresa: EmpresaId,
     datos: Readonly<{ nombre: string; telefono: string | null; email: string | null }>,
   ): Promise<readonly ClienteParecido[]>;
+  /** Cuándo se dio de alta cada ficha: lo que distingue a dos que se leen igual sin mostrar más datos de la persona. */
+  fechasDeAlta(
+    tx: Pick<TxDeClientes, "partes">,
+    empresa: EmpresaId,
+    parteIds: readonly string[],
+  ): Promise<ReadonlyMap<string, Date>>;
   /** Los contactos de la ficha de una parte de la empresa, o `null` si no existe o está anonimizada. Solo lee: no exige permiso, que es de quien llama. */
   contactosDe(
     tx: Pick<TxDeClientes, "partes">,
@@ -196,6 +202,9 @@ export function crearDirectorioDePartes(): DirectorioDePartes {
         coincide,
         ...(distinciones[i] as Distincion),
       }));
+    },
+    async fechasDeAlta(tx, empresa, parteIds) {
+      return tx.partes.altasDe(empresa, parteIds.filter(esUuid));
     },
     async contactosDe(tx, empresa, parteId, cambiadosDesde) {
       if (!esUuid(parteId)) return null;

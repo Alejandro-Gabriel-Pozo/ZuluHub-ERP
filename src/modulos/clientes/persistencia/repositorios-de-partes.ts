@@ -124,6 +124,8 @@ export interface RepositorioDePartes {
     buscados: DatosParaBuscarDuplicados,
     excluirId: string | null,
   ): Promise<Parte[]>;
+  /** Cuándo se dio de alta cada una (las que son de la empresa). */
+  altasDe(empresa: EmpresaId, partes: readonly string[]): Promise<ReadonlyMap<string, Date>>;
   /** Los roles guardados (activos o no) de varias partes. */
   rolesDe(empresa: EmpresaId, partes: readonly string[]): Promise<RolGuardadoDeParte[]>;
   insertarRol(empresa: EmpresaId, parteId: string, rol: RolDeParte): Promise<void>;
@@ -303,6 +305,16 @@ export function crearRepositorioDePartes(db: Kysely<ClientesDb>): RepositorioDeP
       });
       const filas = await consulta.orderBy("nombre_busqueda").orderBy("id").limit(20).execute();
       return filas.map(aParte);
+    },
+    async altasDe(empresa, ids) {
+      if (ids.length === 0) return new Map();
+      const filas = await db
+        .selectFrom("parte")
+        .select(["id", "creado_en"])
+        .where("empresa_id", "=", empresa)
+        .where("id", "in", [...ids])
+        .execute();
+      return new Map(filas.map((f) => [f.id, f.creado_en]));
     },
     async rolesDe(empresa, ids) {
       if (ids.length === 0) return [];

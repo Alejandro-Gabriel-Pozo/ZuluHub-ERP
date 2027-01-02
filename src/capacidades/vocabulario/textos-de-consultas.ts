@@ -37,6 +37,7 @@ export const TEXTOS_DE_CONSULTAS = {
   "reservas.consultas.cerrar": texto("Cerrar"),
   "reservas.consultas.crear_cliente": texto("Crear cliente"),
   "reservas.consultas.ver_cliente": texto("Ver cliente"),
+  "reservas.consultas.ficha_alta": { ...texto("alta {fecha}"), marcadores: ["fecha"] },
   "reservas.consultas.elegir_sucursal": texto("Elegí una sucursal para cargar la consulta"),
   "reservas.error.consulta_cambio": texto("Otra persona cambió esta consulta. Volvé a abrirla"),
   "reservas.error.consulta_contacto": texto("Cargá un teléfono o un correo válido"),
