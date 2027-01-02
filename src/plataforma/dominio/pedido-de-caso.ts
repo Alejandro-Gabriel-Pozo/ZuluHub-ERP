@@ -8,6 +8,7 @@ import {
   validarVersionVista,
   validarVigencia,
 } from "./formas-de-entrada";
+import { FORMAS_DE_PERFILES, opc, req } from "./formas-de-caso-de-perfiles";
 import { claveDeIdempotenciaValida, uuidDesdeTexto } from "./soporte/consulta";
 
 /**
@@ -19,10 +20,8 @@ import { claveDeIdempotenciaValida, uuidDesdeTexto } from "./soporte/consulta";
 // ---- La lista cerrada ----
 
 /** Los casos que se pueden ejecutar desde un archivo y la forma de su entrada (tipo de cada campo y si puede faltar); un campo que no figura se rechaza (`NO_SE_ESPERABA`). */
-const req = <T extends string>(tipo: T) => ({ tipo, opcional: false }) as const;
-const opc = <T extends string>(tipo: T) => ({ tipo, opcional: true }) as const;
-
 const FORMAS = {
+  ...FORMAS_DE_PERFILES,
   crearMarca: {
     claveDeIdempotencia: req("clave"),
     codigo: req("texto"),

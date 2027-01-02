@@ -5,6 +5,7 @@ import { crearPlanesYVersiones } from "./planes-y-versiones";
 import { crearAsignacionesDePlanes } from "./asignaciones-de-planes";
 import { crearAjustesYModulosDePlanes } from "./ajustes-y-modulos-de-planes";
 import { crearPoliticaDeCambioDePlanes } from "./politica-de-cambio";
+import { crearPerfilesDePlanes } from "./perfiles-de-planes";
 
 /**
  * Repositorio de planes, asignaciones, ajustes y módulos de empresa para la PLATAFORMA (ADR-005, ADR-009;
@@ -46,5 +47,6 @@ export function crearRepositorioDePlanes(db: Kysely<PlanesDePlataformaDb>): Repo
     ...crearAsignacionesDePlanes(db),
     ...crearAjustesYModulosDePlanes(db),
     ...crearPoliticaDeCambioDePlanes(db),
+    ...crearPerfilesDePlanes(db),
   };
 }

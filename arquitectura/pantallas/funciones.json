@@ -1865,6 +1865,12 @@
       "estado": "CON_PANTALLA",
       "ruta": "plataforma:/empresas/[id]/plan"
     },
+    "plataforma.asignarPerfilesDeEmpresa": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Se ejecuta con el guion de plataforma desde un archivo; la consola todavía no tiene pantalla de perfiles.",
+      "tramo": "perfiles por empresa (0450)",
+      "vence": "2027-03-25"
+    },
     "plataforma.asignarPlan": {
       "estado": "CON_PANTALLA",
       "ruta": "plataforma:/dominios"
@@ -2010,6 +2016,12 @@
     "plataforma.planDelTenant": {
       "estado": "CON_PANTALLA",
       "ruta": "plataforma:/empresas/[id]/plan"
+    },
+    "plataforma.publicarPerfilDeRubro": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Se ejecuta con el guion de plataforma desde un archivo; la consola todavía no tiene pantalla de perfiles.",
+      "tramo": "perfiles por empresa (0450)",
+      "vence": "2027-03-25"
     },
     "plataforma.publicarVersionDePlan": {
       "estado": "CON_PANTALLA",

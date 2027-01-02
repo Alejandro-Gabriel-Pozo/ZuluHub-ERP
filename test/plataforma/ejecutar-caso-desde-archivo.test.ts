@@ -403,6 +403,8 @@ describe("armarCasosDeLaLista: cada nombre corre su caso", () => {
         "activarModuloDeEmpresa",
         "desactivarModuloDeEmpresa",
         "ajustarPerilla",
+        "publicarPerfilDeRubro",
+        "asignarPerfilesDeEmpresa",
       ]),
     casosDeUsoDeDominios: () =>
       espia("dominios", [
@@ -432,6 +434,8 @@ describe("armarCasosDeLaLista: cada nombre corre su caso", () => {
     activarModuloDeEmpresa: "marcasYPlanes.activarModuloDeEmpresa",
     desactivarModuloDeEmpresa: "marcasYPlanes.desactivarModuloDeEmpresa",
     ajustarPerilla: "marcasYPlanes.ajustarPerilla",
+    publicarPerfilDeRubro: "marcasYPlanes.publicarPerfilDeRubro",
+    asignarPerfilesDeEmpresa: "marcasYPlanes.asignarPerfilesDeEmpresa",
     reenviarInvitacionDelAlta: "altas.reenviarInvitacionDelAlta",
   };
 

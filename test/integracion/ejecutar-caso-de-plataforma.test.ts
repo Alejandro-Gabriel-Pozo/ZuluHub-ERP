@@ -528,4 +528,58 @@ describe.skipIf(base === null)("ejecutar un caso de plataforma desde un archivo"
       expect(r.stderr).toContain("PEDERNAL_DB_PLATAFORMA falta");
     });
   });
+  describe("perfiles de rubro: lo que NO sale bien se dice y no escribe nada", () => {
+    const perfiles = async () => ({
+      ...(await huella()),
+      publicados: await n("select count(*)::int as n from perfil_de_rubro"),
+      asignados: await n("select count(*)::int as n from perfil_de_empresa"),
+    });
+    const publicar = (cambios: Record<string, unknown> = {}) => ({
+      claveDeIdempotencia: claveAlAzar(),
+      codigo: "barberia",
+      nombre: "Barbería",
+      vocabulario: {},
+      modulos: [],
+      motivo: "alta",
+      numeroEsperado: null,
+      ...cambios,
+    });
+
+    it.each([
+      ["nombre inválido", { nombre: "<b>" }, "El nombre del perfil no sirve"],
+      ["módulo que no existe", { modulos: ["cocheras"] }, "Ese módulo no existe"],
+      ["número que no había", { numeroEsperado: 4 }, "Otra persona cambió esto"],
+    ])("publicar con %s", async (_caso, cambios, mensaje) => {
+      const antes = await perfiles();
+      const r = await correr("publicarPerfilDeRubro", publicar(cambios));
+      expect(r.codigo).toBe(1);
+      expect(r.texto).toContain(mensaje);
+      expect(r.texto).toContain("RECHAZADO (no se cambió nada)");
+      expect(await perfiles()).toEqual(antes);
+    });
+
+    it("SOPORTE no puede; asignar un perfil sin publicar se rechaza; el mismo archivo dos veces no duplica", async () => {
+      const soporte = await crearAdminDeBase(dueno, { rol: "SOPORTE" });
+      const antes = await perfiles();
+      const sinPermiso = await correr("publicarPerfilDeRubro", publicar(), soporte.email);
+      expect(sinPermiso.codigo).toBe(1);
+      expect(await perfiles()).toEqual(antes);
+
+      const archivo = publicar();
+      expect((await correr("publicarPerfilDeRubro", archivo)).codigo).toBe(0);
+      expect((await correr("publicarPerfilDeRubro", archivo)).codigo).toBe(0);
+      expect((await perfiles()).publicados).toBe(antes.publicados + 1);
+
+      const sinPublicar = await correr("asignarPerfilesDeEmpresa", {
+        claveDeIdempotencia: claveAlAzar(),
+        empresaId: "00000000-0000-4000-8000-00000000dead",
+        perfiles: ["no_existe"],
+        motivo: "alta",
+        numeroEsperado: null,
+      });
+      expect(sinPublicar.codigo).toBe(1);
+      expect(sinPublicar.texto).toContain("No se encontró la empresa indicada.");
+      expect((await perfiles()).asignados).toBe(antes.asignados);
+    });
+  });
 });
