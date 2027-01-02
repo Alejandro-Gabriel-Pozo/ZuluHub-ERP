@@ -186,6 +186,8 @@ export interface RepositorioDePlanes {
       motivo: string;
     }>,
   ): Promise<Readonly<{ id: string; numero: number }>>;
+  /** Cuántas empresas tienen hoy ese perfil (según la última asignación de cada una). */
+  empresasConElPerfil(codigo: string): Promise<number>;
   /** De esos códigos, los que tienen al menos una versión publicada. */
   codigosDePerfilPublicados(codigos: readonly string[]): Promise<ReadonlySet<string>>;
   ultimaAsignacionDePerfiles(

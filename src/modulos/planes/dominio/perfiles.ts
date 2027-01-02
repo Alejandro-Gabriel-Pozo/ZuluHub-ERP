@@ -12,12 +12,17 @@ export const MAXIMO_DE_PERFILES_POR_EMPRESA = 5;
 
 const CODIGO = /^[a-z][a-z0-9_]{1,39}$/;
 
+/** Quien decidió sobre un número viejo recibe el vigente (`null`: no hay ninguno), para no tener que adivinarlo. */
+type Desactualizada = Readonly<{ codigo: "VERSION_DESACTUALIZADA"; vigente: number | null }>;
+const desactualizada = (actual: Readonly<{ numero: number }> | null) =>
+  err({ codigo: "VERSION_DESACTUALIZADA", vigente: actual?.numero ?? null } as const);
+
 export type ErrorAlDecidirPublicacion =
   | "CODIGO_DE_PERFIL_INVALIDO"
   | "NOMBRE_DE_PERFIL_INVALIDO"
   | "MOTIVO_OBLIGATORIO"
-  | "MODULO_DESCONOCIDO"
-  | "VERSION_DESACTUALIZADA";
+  | Readonly<{ codigo: "MODULO_DESCONOCIDO"; modulo: string }>
+  | Desactualizada;
 
 export type PublicacionDePerfil = Readonly<{
   codigo: string;
@@ -41,10 +46,11 @@ export function decidirPublicacionDePerfil(
   if (!nombre.ok) return err("NOMBRE_DE_PERFIL_INVALIDO");
   const motivo = pedido.motivo.trim();
   if (motivo === "") return err("MOTIVO_OBLIGATORIO");
-  if (pedido.modulos.some((modulo) => !modulosDelSistema.has(modulo))) {
-    return err("MODULO_DESCONOCIDO");
+  const desconocido = pedido.modulos.find((modulo) => !modulosDelSistema.has(modulo));
+  if (desconocido !== undefined) {
+    return err({ codigo: "MODULO_DESCONOCIDO", modulo: desconocido } as const);
   }
-  if ((actual?.numero ?? null) !== pedido.numeroEsperado) return err("VERSION_DESACTUALIZADA");
+  if ((actual?.numero ?? null) !== pedido.numeroEsperado) return desactualizada(actual);
   return ok({
     numero: (actual?.numero ?? 0) + 1,
     modulos: [...new Set(pedido.modulos)].sort(),
@@ -57,7 +63,7 @@ export type ErrorAlDecidirAsignacion =
   | "PERFILES_REPETIDOS"
   | "DEMASIADOS_PERFILES"
   | "PERFIL_NO_ENCONTRADO"
-  | "VERSION_DESACTUALIZADA";
+  | Desactualizada;
 
 export type AsignacionDePerfiles = Readonly<{
   /** En orden: si dos perfiles cambian la misma palabra gana el primero. Vacía: la empresa queda sin perfil. */
@@ -76,6 +82,6 @@ export function decidirAsignacionDePerfiles(
   if (new Set(pedido.perfiles).size !== pedido.perfiles.length) return err("PERFILES_REPETIDOS");
   if (pedido.perfiles.length > MAXIMO_DE_PERFILES_POR_EMPRESA) return err("DEMASIADOS_PERFILES");
   if (pedido.perfiles.some((codigo) => !publicados.has(codigo))) return err("PERFIL_NO_ENCONTRADO");
-  if ((actual?.numero ?? null) !== pedido.numeroEsperado) return err("VERSION_DESACTUALIZADA");
+  if ((actual?.numero ?? null) !== pedido.numeroEsperado) return desactualizada(actual);
   return ok({ numero: (actual?.numero ?? 0) + 1, motivo });
 }
