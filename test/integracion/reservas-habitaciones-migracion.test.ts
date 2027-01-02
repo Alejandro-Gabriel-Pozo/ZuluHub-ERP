@@ -628,6 +628,10 @@ describe.skipIf(base === null)(
           const deLasMarcas = (archivo: string) =>
             readFile(join(CARPETA_DE_MIGRACIONES, archivo), "utf8");
           // Las marcas de bloqueo (0314) cuelgan de los bloqueos y de las estadías: se revierten primero y se vuelven a aplicar al final.
+          // La lectura pública del alojamiento (0483) tiene políticas sobre estas tablas: es la última y se revierte primero.
+          await c.query(
+            await deLasMarcas("reversiones/0483_revertir_lectura_publica_del_alojamiento.sql"),
+          );
           await c.query(await revertirLosRecursosDeAgenda());
           await c.query(await deLasMarcas("reversiones/0315_revertir_deshacer_de_estadia.sql"));
           await c.query(await deLasMarcas("reversiones/0314_revertir_bloqueo_con_reservas.sql"));
@@ -665,6 +669,7 @@ describe.skipIf(base === null)(
           await c.query(await deLasMarcas("0314_bloqueo_con_reservas.sql"));
           await c.query(await deLasMarcas("0315_deshacer_de_estadia.sql"));
           await c.query(await aplicarLosRecursosDeAgenda());
+          await c.query(await deLasMarcas("0483_lectura_publica_del_alojamiento.sql"));
         } finally {
           await c.end();
           await aparte.destruir();

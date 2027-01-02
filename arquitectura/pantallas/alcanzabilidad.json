@@ -37,6 +37,10 @@
       "motivo": "Sitio de una empresa en su dominio propio: se llega desde afuera por la dirección del sitio."
     },
     {
+      "ruta": "web:/s/sitio/alojamiento",
+      "motivo": "Tipos de habitación del sitio de una empresa: se llega desde el inicio del sitio o por su dirección."
+    },
+    {
       "ruta": "web:/s/sitio/[...ruta]",
       "motivo": "Rutas que el sitio de una empresa no tiene: se llega desde afuera por su dirección."
     },

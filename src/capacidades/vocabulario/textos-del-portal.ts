@@ -187,8 +187,7 @@ export const TEXTOS_DEL_PORTAL = {
     fuente: DEL_SITIO,
   },
   "sitio.otro_guardo": {
-    porDefecto:
-      "Otra persona guardó antes. Lo que escribiste sigue acá: mirá lo guardado y tocá Guardar para reemplazarlo.",
+    porDefecto: "Otra persona guardó antes. Lo tuyo sigue acá: revisá y tocá Guardar.",
     usos: ["DE_FICHA"],
     fuente: DEL_SITIO,
   },
@@ -214,8 +213,7 @@ export const TEXTOS_DEL_PORTAL = {
     fuente: DEL_SITIO,
   },
   "sitio.sin_alojamiento": {
-    porDefecto:
-      "No hay tipos para mostrar: hacen falta habitaciones activas en una sucursal con tarjeta visible.",
+    porDefecto: "Para mostrar tipos faltan habitaciones activas en una sucursal visible.",
     usos: ["DE_FICHA"],
     fuente: DEL_SITIO,
   },
