@@ -53,6 +53,9 @@ export function armarRetenerHabitacion(dependencias: DependenciasDeReservas) {
         async (tx): Promise<R<SalidaDeRetenerHabitacion>> => {
           const previo = await prepararCaso(tx, contexto, dependencias.reglas, "consultas.atender");
           if (!previo.ok) return previo;
+          // Saca una habitación de la venta: pide además poder cargar reservas (DEC-RES-223).
+          const reserva = await prepararCaso(tx, contexto, dependencias.reglas, "estadias.crear");
+          if (!reserva.ok) return reserva;
           const consulta = await tx.consultas.bloquear(empresaId, consultaId);
           if (consulta === null) return err("CONSULTA_NO_ENCONTRADA");
           const alcance = await exigirLaSucursal(tx, contexto, consulta.sucursalId);

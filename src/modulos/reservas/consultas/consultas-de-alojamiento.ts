@@ -22,8 +22,13 @@ type R<S> = Resultado<S, ErrorDeReservas | ErrorDePersistencia>;
 
 const LECTURA = { aislamiento: "read committed", soloLectura: true } as const;
 
-/** SUPUESTO (DEC-RES-225): la bandeja muestra las 200 más nuevas de lo filtrado. */
+/** SUPUESTO (DEC-RES-225): la bandeja muestra las 200 más nuevas de lo filtrado y dice si quedaron afuera. */
 export const TOPE_DE_LA_BANDEJA = 200;
+
+export type Bandeja = Readonly<{
+  consultas: readonly ConsultaDeAlojamiento[];
+  hayMas: boolean;
+}>;
 
 export type EntradaDeLaBandeja = Readonly<{
   sucursalId?: string | undefined;
@@ -53,7 +58,7 @@ export function crearConsultasDeAlojamiento(dependencias: DependenciasDeReservas
     listarConsultas: async (
       contexto: ContextoOperativo,
       entrada: EntradaDeLaBandeja = {},
-    ): Promise<R<readonly ConsultaDeAlojamiento[]>> => {
+    ): Promise<R<Bandeja>> => {
       const { sucursalId } = entrada;
       if (sucursalId !== undefined && !ES_UUID.test(sucursalId)) {
         return err("IDENTIFICADOR_INVALIDO");
@@ -65,7 +70,7 @@ export function crearConsultasDeAlojamiento(dependencias: DependenciasDeReservas
       if (estados.length === 0 || estados.length !== pedidos.length) return err("FILTRO_INVALIDO");
       return dependencias.transacciones.ejecutar(
         { contexto, ...LECTURA },
-        async (tx): Promise<R<readonly ConsultaDeAlojamiento[]>> => {
+        async (tx): Promise<R<Bandeja>> => {
           const listo = await previo(tx, contexto, dependencias, D.listarConsultas.accion);
           if (!listo.ok) return listo;
           const alcance = await tx.autorizacion.sucursalesDelActor(contexto);
@@ -77,13 +82,16 @@ export function crearConsultasDeAlojamiento(dependencias: DependenciasDeReservas
           } else {
             sucursales = alcance === "TODAS" ? null : alcance.map(String);
           }
-          return ok(
-            await tx.consultas.listar(contexto.empresaId, {
-              sucursales,
-              estados,
-              tope: TOPE_DE_LA_BANDEJA,
-            }),
-          );
+          const filas = await tx.consultas.listar(contexto.empresaId, {
+            sucursales,
+            estados,
+            // Una más que el tope: alcanza para saber si hay más, sin contarlas.
+            tope: TOPE_DE_LA_BANDEJA + 1,
+          });
+          return ok({
+            consultas: filas.slice(0, TOPE_DE_LA_BANDEJA),
+            hayMas: filas.length > TOPE_DE_LA_BANDEJA,
+          });
         },
       );
     },

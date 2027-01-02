@@ -77,6 +77,8 @@ describe.skipIf(base === null)("consultas de alojamiento", () => {
     if (!r.ok) throw new Error(JSON.stringify(r.error));
     return p.id;
   };
+  const versionDe = async (consultaId: string) =>
+    contar("select version as n from consulta where id = $1", [consultaId]);
   const codigo = (r: { ok: true } | { ok: false; error: unknown }) => (r.ok ? null : r.error);
   const contar = async (sql: string, p: unknown[]) =>
     Number((await dueno.query<{ n: string }>(sql, p)).rows[0]?.n);
@@ -116,7 +118,7 @@ describe.skipIf(base === null)("consultas de alojamiento", () => {
 
   it("pasar a seguimiento dos veces (a la vez o después): una cambia y la otra ve que ya estaba, sin auditar de nuevo", async () => {
     const id = await cargar();
-    const seguir = () => casos.seguirConsulta(m.ctx(), { consultaId: id });
+    const seguir = () => casos.seguirConsulta(m.ctx(), { consultaId: id, version: 1 });
     const dos = await Promise.all([seguir(), seguir()]);
     expect(dos.map((r) => (r.ok ? r.valor.yaEstaba : r.error)).sort()).toEqual([false, true]);
     expect(await auditorias("CONSULTA_EN_SEGUIMIENTO", id)).toBe(1);
@@ -125,22 +127,25 @@ describe.skipIf(base === null)("consultas de alojamiento", () => {
   it("descartar dos veces (a la vez o después): una descarta y la otra ve que ya estaba, sin auditar de nuevo", async () => {
     const id = await cargar();
     const descartar = () =>
-      casos.descartarConsulta(m.ctx(), { consultaId: id, motivo: "Sin lugar" });
+      casos.descartarConsulta(m.ctx(), { consultaId: id, version: 1, motivo: "Sin lugar" });
     const dos = await Promise.all([descartar(), descartar()]);
     expect(dos.map((r) => (r.ok ? r.valor.yaEstaba : r.error)).sort()).toEqual([false, true]);
     expect(await auditorias("CONSULTA_DESCARTADA", id)).toBe(1);
-    const retomada = await casos.seguirConsulta(m.ctx(), { consultaId: id });
+    const retomada = await casos.seguirConsulta(m.ctx(), {
+      consultaId: id,
+      version: await versionDe(id),
+    });
     expect(retomada.ok && retomada.valor.consulta.motivoDeDescarte).toBeNull();
   });
 
   it("la bandeja muestra las abiertas de la sucursal y filtra por estado", async () => {
     const abierta = await cargar();
     const descartada = await cargar();
-    await casos.descartarConsulta(m.ctx(), { consultaId: descartada });
+    await casos.descartarConsulta(m.ctx(), { consultaId: descartada, version: 1 });
     const ids = async (estados?: string[]) => {
       const r = await consultas.listarConsultas(m.ctx(), { sucursalId: m.sucursal, estados });
       if (!r.ok) throw new Error(JSON.stringify(r.error));
-      return r.valor.map((c) => c.id);
+      return r.valor.consultas.map((c) => c.id);
     };
     expect(await ids()).toContain(abierta);
     expect(await ids()).not.toContain(descartada);
@@ -150,12 +155,66 @@ describe.skipIf(base === null)("consultas de alojamiento", () => {
     );
   });
 
+  it("con una pantalla vieja no se revive una descartada ni se reserva sobre lo que hizo otra persona", async () => {
+    const id = await cargar();
+    const vista = await versionDe(id);
+    await casos.descartarConsulta(m.ctx(), { consultaId: id, version: vista, motivo: "Sin lugar" });
+    expect(codigo(await casos.seguirConsulta(m.ctx(), { consultaId: id, version: vista }))).toBe(
+      "CONSULTA_CAMBIADA",
+    );
+    const leida = await consultas.verConsulta(m.ctx(), { consultaId: id });
+    expect(leida.ok && [leida.valor.estado, leida.valor.motivoDeDescarte]).toEqual([
+      "DESCARTADA",
+      "Sin lugar",
+    ]);
+  });
+
+  it("atender y descartar a la vez desde la misma pantalla: gana una y la otra ve que cambió", async () => {
+    for (let i = 0; i < 20; i++) {
+      const id = await cargar();
+      const dos = await Promise.all([
+        casos.seguirConsulta(m.ctx(), { consultaId: id, version: 1 }),
+        casos.descartarConsulta(m.ctx(), { consultaId: id, version: 1 }),
+      ]);
+      expect(dos.filter((r) => r.ok)).toHaveLength(1);
+      expect(dos.map(codigo)).toContain("CONSULTA_CAMBIADA");
+    }
+  });
+
+  it("la bandeja corta en 200 y avisa que hay más", async () => {
+    const sucursal = (
+      await dueno.query<{ id: string }>(
+        "insert into sucursal (empresa_id, nombre) values ($1, $2) returning id",
+        [m.empresa, nombreUnico("Suc")],
+      )
+    ).rows[0]?.id as string;
+    await dueno.query("set session_replication_role = replica");
+    await dueno.query(
+      `insert into consulta (empresa_id, sucursal_id, origen, nombre, telefono, entrada, salida, adultos, recibida_en)
+       select $1, $2, 'FORMULARIO', 'Ana', '1', current_date + 1, current_date + 2, 1, now() from generate_series(1, 200)`,
+      [m.empresa, sucursal],
+    );
+    const ver = async () => {
+      const r = await consultas.listarConsultas(m.ctx(), { sucursalId: sucursal });
+      if (!r.ok) throw new Error(JSON.stringify(r.error));
+      return [r.valor.consultas.length, r.valor.hayMas];
+    };
+    expect(await ver()).toEqual([200, false]);
+    await dueno.query(
+      `insert into consulta (empresa_id, sucursal_id, origen, nombre, telefono, entrada, salida, adultos, recibida_en)
+       values ($1, $2, 'FORMULARIO', 'Ana', '1', current_date + 1, current_date + 2, 1, now())`,
+      [m.empresa, sucursal],
+    );
+    await dueno.query("set session_replication_role = origin");
+    expect(await ver()).toEqual([200, true]);
+  });
+
   it("entre empresas no se ve ni se toca nada, ni se puede reutilizar su id", async () => {
     const id = await cargar();
     expect(codigo(await consultas.verConsulta(otra.ctx(), { consultaId: id }))).toBe(
       "CONSULTA_NO_ENCONTRADA",
     );
-    expect(codigo(await casos.descartarConsulta(otra.ctx(), { consultaId: id }))).toBe(
+    expect(codigo(await casos.descartarConsulta(otra.ctx(), { consultaId: id, version: 1 }))).toBe(
       "CONSULTA_NO_ENCONTRADA",
     );
     const ajena = await casos.cargarConsulta(otra.ctx(), {
@@ -170,7 +229,7 @@ describe.skipIf(base === null)("consultas de alojamiento", () => {
   it("el operador solo atiende las de su sucursal", async () => {
     const operador = await sumarPersonaDeReservas(dueno, m, "OPERADOR");
     const id = await cargar();
-    const r = await casos.seguirConsulta(operador(), { consultaId: id });
+    const r = await casos.seguirConsulta(operador(), { consultaId: id, version: 1 });
     expect(r).toMatchObject({ ok: true });
   });
 
@@ -302,7 +361,11 @@ describe.skipIf(base === null)("consultas de alojamiento", () => {
 
   it("anonimizada: sin datos ni motivo, y no cambia más", async () => {
     const id = await cargar();
-    await casos.descartarConsulta(m.ctx(), { consultaId: id, motivo: "Llamó su hermana" });
+    await casos.descartarConsulta(m.ctx(), {
+      consultaId: id,
+      version: 1,
+      motivo: "Llamó su hermana",
+    });
     const anonimizar = (motivo: string) =>
       dueno.query(
         `update consulta set nombre = 'Anonimizada', telefono = null, email = null, mensaje = null,
@@ -439,6 +502,7 @@ describe.skipIf(base === null)("consultas de alojamiento", () => {
     const reserva = (consultaId: string, habitacionId: string, id: string = randomUUID()) => ({
       id,
       consultaId,
+      versionDeLaConsulta: 1,
       habitaciones: [
         {
           id: randomUUID(),
@@ -481,7 +545,10 @@ describe.skipIf(base === null)("consultas de alojamiento", () => {
         const [consulta, hab] = [await cargar(), await habitacion()];
         if (viva) await retener(consulta, hab);
         else await vencida(consulta, hab);
-        const r = await casos.descartarConsulta(m.ctx(), { consultaId: consulta });
+        const r = await casos.descartarConsulta(m.ctx(), {
+          consultaId: consulta,
+          version: await versionDe(consulta),
+        });
         expect(codigo(r)).toBeNull();
         expect(await vigentes(consulta)).toBe(0);
         const motivos = await dueno.query<{ motivo_de_liberacion: string }>(
@@ -511,7 +578,12 @@ describe.skipIf(base === null)("consultas de alojamiento", () => {
         ]);
         expect(await auditorias("CONSULTA_RESERVADA", consulta)).toBe(1);
         expect(
-          codigo(await casos.crearReserva(m.ctx(), reserva(consulta, await habitacion()))),
+          codigo(
+            await casos.crearReserva(m.ctx(), {
+              ...reserva(consulta, await habitacion()),
+              versionDeLaConsulta: await versionDe(consulta),
+            }),
+          ),
         ).toBe("TRANSICION_NO_PERMITIDA");
       }
     });

@@ -41,6 +41,8 @@ export type EntradaDeCrearReserva = Readonly<{
   habitaciones: readonly EntradaDeCrearEstadia[];
   /** La consulta de la que sale: suelta lo que retenía y queda reservada, en la misma transacción. */
   consultaId?: string | undefined;
+  /** La versión de la consulta que se estaba viendo; obligatoria con `consultaId`. */
+  versionDeLaConsulta?: number | undefined;
 }>;
 export type SalidaDeCrearReserva = Readonly<{
   reserva: Reserva;
@@ -202,6 +204,7 @@ export function armarCrearReserva(dependencias: DependenciasDeReservas) {
           }
           if (consulta !== null) {
             if (consulta.sucursalId !== sucursalId) return err("CONSULTA_NO_ENCONTRADA");
+            if (consulta.version !== entrada.versionDeLaConsulta) return err("CONSULTA_CAMBIADA");
             if (!consultaAbierta(consulta.estado)) return err("TRANSICION_NO_PERMITIDA");
             // Antes de ocupar: lo retenido es para esta reserva. Si algo falla después, la retención queda como estaba.
             await tx.consultas.liberarRetenciones(empresaId, consulta.id, contexto.ahora);

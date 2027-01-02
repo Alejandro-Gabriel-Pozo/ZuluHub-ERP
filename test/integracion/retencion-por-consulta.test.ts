@@ -312,7 +312,7 @@ describe.skipIf(base === null)("retención por consulta", () => {
       constraint: "ocupacion_vencimiento_ck",
     });
     const cerrada = await cargarConsulta();
-    valor(await casos.descartarConsulta(m.ctx(), { consultaId: cerrada }));
+    valor(await casos.descartarConsulta(m.ctx(), { consultaId: cerrada, version: 1 }));
     await expect(retener(hab, 280, 5, cerrada)).rejects.toMatchObject({
       constraint: "ocupacion_de_la_consulta",
     });

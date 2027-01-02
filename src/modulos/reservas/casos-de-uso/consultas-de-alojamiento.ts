@@ -113,6 +113,7 @@ function cambiarEstado(
   consultaId: string,
   hacia: EstadoDeConsulta,
   motivo: string | null,
+  versionVista: number,
 ): Promise<R<SalidaDeCambiarConsulta>> {
   const { empresaId } = contexto;
   return dependencias.transacciones.ejecutar(
@@ -125,6 +126,8 @@ function cambiarEstado(
       const alcance = await exigirLaSucursal(tx, contexto, actual.sucursalId);
       if (!alcance.ok) return alcance;
       if (actual.estado === hacia) return ok({ consulta: actual, yaEstaba: true });
+      // Con una pantalla vieja no se revive una descartada ni se pisa lo que hizo otra persona.
+      if (actual.version !== versionVista) return err("CONSULTA_CAMBIADA");
       if (!transicionDeConsultaPermitida(actual.estado, hacia)) {
         return err("TRANSICION_NO_PERMITIDA");
       }
@@ -158,10 +161,17 @@ function cambiarEstado(
 export function armarSeguirConsulta(dependencias: DependenciasDeReservas) {
   return async function seguirConsulta(
     contexto: ContextoOperativo,
-    entrada: Readonly<{ consultaId: string }>,
+    entrada: Readonly<{ consultaId: string; version: number }>,
   ): Promise<R<SalidaDeCambiarConsulta>> {
     if (!ES_UUID.test(entrada.consultaId)) return err("IDENTIFICADOR_INVALIDO");
-    return cambiarEstado(dependencias, contexto, entrada.consultaId, "EN_SEGUIMIENTO", null);
+    return cambiarEstado(
+      dependencias,
+      contexto,
+      entrada.consultaId,
+      "EN_SEGUIMIENTO",
+      null,
+      entrada.version,
+    );
   };
 }
 
@@ -169,7 +179,7 @@ export function armarSeguirConsulta(dependencias: DependenciasDeReservas) {
 export function armarDescartarConsulta(dependencias: DependenciasDeReservas) {
   return async function descartarConsulta(
     contexto: ContextoOperativo,
-    entrada: Readonly<{ consultaId: string; motivo?: string | undefined }>,
+    entrada: Readonly<{ consultaId: string; version: number; motivo?: string | undefined }>,
   ): Promise<R<SalidaDeCambiarConsulta>> {
     if (!ES_UUID.test(entrada.consultaId)) return err("IDENTIFICADOR_INVALIDO");
     let motivo: string | null = null;
@@ -178,6 +188,13 @@ export function armarDescartarConsulta(dependencias: DependenciasDeReservas) {
       if (!leido.ok) return err("MOTIVO_INVALIDO");
       motivo = leido.valor;
     }
-    return cambiarEstado(dependencias, contexto, entrada.consultaId, "DESCARTADA", motivo);
+    return cambiarEstado(
+      dependencias,
+      contexto,
+      entrada.consultaId,
+      "DESCARTADA",
+      motivo,
+      entrada.version,
+    );
   };
 }
