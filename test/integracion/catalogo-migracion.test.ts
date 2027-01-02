@@ -382,6 +382,14 @@ describe.skipIf(base === null)("0025 catálogo: la migración contra una base re
              values ($1, 'Servicio', $2, 'SERVICIO', 'INSUMO', 'UNIDAD', 'CONTEO', 'UNIDAD')`,
             [m.empresa, randomUUID()],
           ),
+          "producto_servicio_clase_ck",
+        );
+        check(
+          await intento(
+            `insert into producto (empresa_id, nombre, nombre_clave, tipo, clase_de_uso, unidad_base_id, dimension, unidad_de_venta_id)
+             values ($1, 'Otro', $2, 'OTRO', 'VENDIBLE', 'UNIDAD', 'CONTEO', 'UNIDAD')`,
+            [m.empresa, randomUUID()],
+          ),
           "producto_tipo_ck",
         );
       });

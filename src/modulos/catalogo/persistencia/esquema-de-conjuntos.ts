@@ -164,6 +164,8 @@ export const ERRORES_DE_CONJUNTOS_POR_RESTRICCION: Readonly<Record<string, strin
   candidato_producto_fkey: "NO_TRADUCIDA",
   candidato_variante_fkey: "NO_TRADUCIDA",
   candidato_orden_ck: "NO_TRADUCIDA",
+  componente_de_conjunto_sin_servicio_ck: "NO_TRADUCIDA", // 0426: un servicio no integra un combo
+  candidato_de_componente_sin_servicio_ck: "NO_TRADUCIDA",
   candidato_opciones_ck: "NO_TRADUCIDA",
   candidato_incoherente: "NO_TRADUCIDA",
   candidato_medida_no_fijada: "NO_TRADUCIDA",
