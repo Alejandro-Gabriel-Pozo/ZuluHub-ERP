@@ -357,6 +357,7 @@ describe.skipIf(base === null)("migración 0176: cabecera de reserva (SQL direct
       try {
         // El cobro de la seña (0259) lleva «reserva» en los nombres de sus funciones y no depende de la cabecera: se quita antes para que la foto hable solo de ella.
         for (const quitar of [
+          "reversiones/0491_revertir_retencion_por_consulta.sql",
           "reversiones/0490_revertir_consultas_de_alojamiento.sql",
           "reversiones/0364_revertir_renombrar_estadia_a_reserva.sql",
           "reversiones/0323_revertir_factura_de_retencion.sql",

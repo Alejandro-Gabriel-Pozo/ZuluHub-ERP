@@ -2634,6 +2634,8 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
             "creada_por",
             "recibida_en",
           ].map((c) => `consulta.${c}`),
+          "ocupacion_de_agenda.consulta_id", // 0491
+          "ocupacion_de_agenda.vence_en",
           ...["id", "empresa_id", "lista", "tipo", "texto", "orden", "creado_por"].map(
             (c) => `motivo.${c}`,
           ),

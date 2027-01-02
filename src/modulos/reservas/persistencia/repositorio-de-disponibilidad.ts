@@ -42,6 +42,8 @@ export interface RepositorioDeDisponibilidad {
     sucursalId: string,
     desde: string,
     hasta: string,
+    /** El instante del pedido: una retención vencida a esta hora ya no ocupa, aunque nadie la haya liberado. */
+    ahora: Date,
   ): Promise<readonly OcupacionDeLaAgenda[]>;
 }
 
@@ -111,7 +113,7 @@ export function crearRepositorioDeDisponibilidad(
           .map((a) => ({ tipoId: a.categoria_id, vigenteDesde: a.vigente_desde })),
       }));
     },
-    async ocupaciones(empresa, sucursalId, desde, hasta) {
+    async ocupaciones(empresa, sucursalId, desde, hasta, ahora) {
       const filas = await db
         .selectFrom("ocupacion_de_agenda")
         .select([
@@ -123,6 +125,7 @@ export function crearRepositorioDeDisponibilidad(
         .where("empresa_id", "=", empresa)
         .where("sucursal_id", "=", sucursalId)
         .where("vigente", "=", true)
+        .where((eb) => eb.or([eb("vence_en", "is", null), eb("vence_en", ">", ahora)]))
         .where(sql<boolean>`noches && daterange(${desde}::date, ${hasta}::date, '[)')`)
         .orderBy("recurso_id")
         .orderBy(sql`lower(noches)`)

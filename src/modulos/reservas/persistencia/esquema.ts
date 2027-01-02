@@ -115,6 +115,9 @@ export type ReservasDb = EsquemaDeFacturaT &
       estadia_id: string | null;
       /** La ocupación de estadía que convive con ese bloqueo (0314). */
       bajo_bloqueo_id: Generated<string | null>;
+      /** La retención de una consulta (0491): quién retiene y hasta cuándo. */
+      consulta_id: Generated<string | null>;
+      vence_en: Generated<Date | null>;
       vigente: Generated<boolean>;
       liberada_en: Date | null;
       motivo_de_liberacion: string | null;

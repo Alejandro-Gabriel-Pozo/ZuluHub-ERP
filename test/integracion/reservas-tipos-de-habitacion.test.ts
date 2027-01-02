@@ -675,6 +675,9 @@ describe.skipIf(base === null)("reservas: tipos de habitación", () => {
       "ocupacion_de_franja",
     ];
     const DE_LOS_DISPARADORES = [
+      // La retención de una consulta (0491).
+      "ocupacion_de_la_consulta",
+      "consulta_cerrada_sin_retencion",
       // Los de los recursos por franja y los turnos (0420, 0421).
       "recurso_solo_por_noches",
       "recurso_solo_por_franja",

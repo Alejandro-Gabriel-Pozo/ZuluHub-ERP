@@ -95,10 +95,11 @@ const REVERSION_DE_LA_NOTA_DE_SENA = archivoDe(
   "_revertir_nota_total_de_sena_que_cubre_todo.sql",
 );
 
-// Las consultas (0490) cuelgan de la reserva: se revierten primero y se vuelven a aplicar al final.
-const revertirLasConsultas = () =>
-  leer(archivoDe("reversiones", "_revertir_consultas_de_alojamiento.sql"));
-const aplicarLasConsultas = () => leer(archivoDe(".", "_consultas_de_alojamiento.sql"));
+// Las consultas (0490) cuelgan de la reserva y su retención (0491) de la consulta: se revierten primero y se vuelven a aplicar al final.
+const revertirLasConsultas = async () =>
+  `${await leer(archivoDe("reversiones", "_revertir_retencion_por_consulta.sql"))}\n${await leer(archivoDe("reversiones", "_revertir_consultas_de_alojamiento.sql"))}`;
+const aplicarLasConsultas = async () =>
+  `${await leer(archivoDe(".", "_consultas_de_alojamiento.sql"))}\n${await leer(archivoDe(".", "_retencion_por_consulta.sql"))}`;
 
 const revertirLaSena = () => leer(REVERSION_DE_LA_SENA);
 const aplicarLaSena = () => leer(MIGRACION_DE_LA_SENA);

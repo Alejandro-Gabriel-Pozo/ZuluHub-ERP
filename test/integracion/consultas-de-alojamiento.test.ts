@@ -400,9 +400,14 @@ describe.skipIf(base === null)("consultas de alojamiento", () => {
           ).rows,
         );
       const con = await foto();
+      // La retención (0491) cuelga de la consulta: 0490 no se revierte con ella aplicada.
+      await expect(c.query(reversion)).rejects.toMatchObject({ code: "55000" });
+      await c.query("rollback");
+      await c.query(await leer("reversiones/0491_revertir_retencion_por_consulta.sql"));
       await c.query(reversion);
       expect(await foto()).not.toMatch(/pedernal_formulario|consulta_app|limite_de_consulta/);
       await c.query(await leer("0490_consultas_de_alojamiento.sql"));
+      await c.query(await leer("0491_retencion_por_consulta.sql"));
       expect(await foto()).toBe(con);
       await c.query("set session_replication_role = replica");
       await c.query(

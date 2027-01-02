@@ -116,6 +116,7 @@ export function crearConsultasDeDisponibilidad(dependencias: DependenciasDeReser
             sucursal,
             rango.valor.desde,
             rango.valor.hasta,
+            contexto.ahora,
           );
           const filas = habitacionesPorNoche(rango.valor.noches, habitaciones, ocupaciones);
           const cupos = cuposPorTipo(rango.valor.noches.length, filas);
