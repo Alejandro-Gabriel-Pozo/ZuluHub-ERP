@@ -58,6 +58,10 @@ function armarPasoDeEstado(dependencias: DependenciasDeReservas, paso: PasoDeEst
           }
           if (antes.version !== entrada.version) return err("VERSION_DESACTUALIZADA");
           if (!paso.desde.includes(antes.estado)) return err("RESERVA_DE_MESA_NO_EDITABLE");
+          // «No vino» recién desde la hora de la reserva, como en Turnos.
+          if (paso.hasta === "NO_VINO" && contexto.ahora.getTime() < antes.inicio.getTime()) {
+            return err("RESERVA_DE_MESA_TODAVIA_NO_EMPEZO");
+          }
           const despues = await tx.reservasDeMesa.cambiar(empresaId, antes.id, {
             estado: paso.hasta,
           });

@@ -4,11 +4,13 @@ import { sucursalId as aSucursalId } from "../../../primitivas/identificadores/m
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import { diaCivilEnArgentina } from "../../../primitivas/tiempo/instante-en-argentina";
 import type { ErrorDePersistencia } from "../../../puertos/transacciones";
-import { cuentaPorId } from "../../ventas/publico";
+import { ANCLA_DE_MESA } from "../../salon/publico";
+import { cuentaPorId, cuentasAbiertasPorAncla } from "../../ventas/publico";
 import { ES_UUID, exigirLaSucursal, prepararCaso } from "../casos-de-uso/comun";
 import type { DependenciasDeReservas, TxDeReservas } from "../casos-de-uso/contrato";
 import type { ErrorDeReservas } from "../casos-de-uso/errores";
-import { jornadaDe } from "../casos-de-uso/jornada";
+import { corteDeLaSucursal, jornadaDe } from "../casos-de-uso/jornada";
+import { sigueEnLaMesa } from "../casos-de-uso/reservas-de-mesa-comun";
 import {
   DURACION_POR_DEFECTO_DE_UNA_MESA_EN_MINUTOS,
   inicioDeLaReserva,
@@ -33,6 +35,8 @@ export type ReservaDeLaAgenda = ReservaDeMesa &
     /** Sentada cuya cuenta ya no está abierta: la mesa se muestra terminada aunque el horario siga. */
     terminada: boolean;
     terminaAlDiaSiguiente: boolean;
+    /** La mesa donde está hoy la cuenta de una sentada, si la mudaron; `null` si sigue en la suya. */
+    numeroDeMesaDeLaCuenta: number | null;
   }>;
 export type AgendaDeMesas = Readonly<{
   reservas: readonly ReservaDeLaAgenda[];
@@ -46,6 +50,8 @@ export type MesaDeUnHorario = Readonly<{
   numero: number;
   sillas: number | null;
   ocupada: boolean;
+  /** Para una reserva que empieza ya: hay gente sentada (cuenta abierta). Avisa, no impide. */
+  conCuentaAbierta: boolean;
 }>;
 export type MesasDeUnHorario = Readonly<{
   inicio: Date;
@@ -58,6 +64,8 @@ export type ReservaProximaDeLaMesa = Readonly<{
   fin: Date;
   titular: string;
   comensales: number | null;
+  /** Hay otra más dentro del mismo margen. */
+  hayOtra: boolean;
 }>;
 
 async function estaTerminada(
@@ -109,12 +117,19 @@ export function armarAgendaDeMesas(dependencias: DependenciasDeReservas) {
           if (!jornada.ok) return jornada;
           if (jornada.valor !== entrada.fecha) continue;
           const mesa = mesas.find((m) => m.id === r.mesaId);
+          const terminada = await estaTerminada(tx, contexto, r);
+          const cuenta =
+            r.estado === "SENTADA" && r.cuentaId !== null && !terminada
+              ? await cuentaPorId(tx, empresaId, r.cuentaId)
+              : null;
+          const mudada = mesas.find((m) => m.id === cuenta?.ancla?.id && m.id !== r.mesaId);
           reservas.push({
             ...r,
             telefono: conTelefono.ok ? r.telefono : null,
             numeroDeMesa: mesa?.numero ?? null,
             sillas: mesa?.sillas ?? null,
-            terminada: await estaTerminada(tx, contexto, r),
+            terminada,
+            numeroDeMesaDeLaCuenta: mudada?.numero ?? null,
             terminaAlDiaSiguiente: diaCivilEnArgentina(r.fin) > entrada.fecha,
           });
         }
@@ -146,8 +161,8 @@ export function armarMesasDeUnHorario(dependencias: DependenciasDeReservas) {
     if (!ES_UUID.test(entrada.sucursalId) || (excepto !== null && !ES_UUID.test(excepto))) {
       return err("IDENTIFICADOR_INVALIDO");
     }
-    const inicio = inicioDeLaReserva(entrada.fecha, entrada.hora);
-    if (!inicio.ok) return inicio;
+    const forma = inicioDeLaReserva(entrada.fecha, entrada.hora);
+    if (!forma.ok) return forma;
     return dependencias.transacciones.ejecutar(
       { contexto, ...LECTURA },
       async (tx): Promise<R<MesasDeUnHorario>> => {
@@ -161,6 +176,12 @@ export function armarMesasDeUnHorario(dependencias: DependenciasDeReservas) {
         const alcance = await exigirLaSucursal(tx, contexto, entrada.sucursalId);
         if (!alcance.ok) return alcance;
         const { empresaId } = contexto;
+        const inicio = inicioDeLaReserva(
+          entrada.fecha,
+          entrada.hora,
+          await corteDeLaSucursal(tx, entrada.sucursalId),
+        );
+        if (!inicio.ok) return inicio;
         const propia = excepto === null ? null : await tx.reservasDeMesa.porId(empresaId, excepto);
         // La que se edita conserva lo que duraba, igual que al guardar.
         const configuracion = await tx.reservasDeMesa.configuracion(empresaId, entrada.sucursalId);
@@ -177,10 +198,27 @@ export function armarMesasDeUnHorario(dependencias: DependenciasDeReservas) {
           inicio.valor,
           fin,
         )) {
-          if (o.reservaId === excepto || (await estaTerminada(tx, contexto, o))) continue;
+          const sentada = o.estado === "SENTADA" && o.cuentaId !== null;
+          if (o.reservaId === excepto) continue;
+          if (sentada && !(await sigueEnLaMesa(tx, contexto, o.cuentaId ?? "", o.mesaId))) continue;
           ocupadas.add(o.mesaId);
         }
         const mesas = await tx.mesas.listar(empresaId, aSucursalId(entrada.sucursalId), false);
+        const empiezaYa =
+          inicio.valor.getTime() <= contexto.ahora.getTime() + duracion &&
+          fin.getTime() > contexto.ahora.getTime();
+        const conCuenta = new Set(
+          empiezaYa
+            ? (
+                await cuentasAbiertasPorAncla(
+                  tx,
+                  empresaId,
+                  ANCLA_DE_MESA,
+                  mesas.map((m) => m.id),
+                )
+              ).map((c) => c.anclaId)
+            : [],
+        );
         return ok({
           inicio: inicio.valor,
           fin,
@@ -189,6 +227,7 @@ export function armarMesasDeUnHorario(dependencias: DependenciasDeReservas) {
             numero: m.numero,
             sillas: m.sillas,
             ocupada: ocupadas.has(m.id),
+            conCuentaAbierta: conCuenta.has(m.id),
           })),
         });
       },
@@ -258,14 +297,15 @@ export function armarReservaProximaDeLaMesa(dependencias: DependenciasDeReservas
         const configuracion = await tx.reservasDeMesa.configuracion(empresaId, mesa.sucursalId);
         const margen =
           (configuracion?.duracionMinutos ?? DURACION_POR_DEFECTO_DE_UNA_MESA_EN_MINUTOS) * 60_000;
-        const r = await tx.reservasDeMesa.proximaConfirmada(
+        const proximas = await tx.reservasDeMesa.proximasConfirmadas(
           empresaId,
           mesa.id,
           contexto.ahora,
           new Date(contexto.ahora.getTime() + margen),
         );
+        const r = proximas[0];
         return ok(
-          r === null
+          r === undefined
             ? null
             : {
                 reservaId: r.id,
@@ -273,6 +313,7 @@ export function armarReservaProximaDeLaMesa(dependencias: DependenciasDeReservas
                 fin: r.fin,
                 titular: r.titular,
                 comensales: r.comensales,
+                hayOtra: proximas.length > 1,
               },
         );
       },

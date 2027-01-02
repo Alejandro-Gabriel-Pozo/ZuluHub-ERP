@@ -170,7 +170,10 @@ export function armarDeshacerSentarReservaDeMesa<Tx extends TxDeReservas, E>(
           const yaLiberada =
             cuenta?.estado === "ANULADA" && cuenta.motivo === MOTIVO_DEL_SISTEMA.MESA_LIBERADA;
           if (!yaLiberada) {
-            if (cuenta?.estado !== "ABIERTA") return err("RESERVA_DE_MESA_NO_EDITABLE");
+            // Cobrada o mudada a otra mesa no se deshace.
+            if (cuenta?.estado !== "ABIERTA" || cuenta.ancla?.id !== antes.mesaId) {
+              return err("RESERVA_DE_MESA_NO_EDITABLE");
+            }
             const libre = await d.salon.liberarEnTx(
               tx,
               contexto,

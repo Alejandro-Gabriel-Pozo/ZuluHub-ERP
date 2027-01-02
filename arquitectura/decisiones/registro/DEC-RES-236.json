@@ -1,0 +1,10 @@
+{
+  "id": "DEC-RES-236",
+  "fecha": "2027-01-02",
+  "quien": "padre",
+  "tipo": "COMERCIAL",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "El día de una reserva de mesa es la jornada: una hora anterior al corte es la madrugada siguiente. «No vino» se puede marcar recién desde la hora de la reserva, como en Turnos.",
+  "que_cambia": "SUPUESTO: en qué noche queda una reserva de madrugada y desde cuándo se puede decir que no vino.",
+  "donde": "src/modulos/reservas/casos-de-uso/reservas-de-mesa-comun.ts"
+}

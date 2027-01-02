@@ -27,3 +27,10 @@ export function jornadaDeHoy(
 ): Promise<Resultado<FechaCivil, "FECHA_INVALIDA">> {
   return jornadaDe(tx, contexto, sucursalId, contexto.ahora);
 }
+
+/** La hora de corte de la sucursal (`HH:MM`). */
+export async function corteDeLaSucursal(tx: TxDeReservas, sucursalId: string): Promise<string> {
+  const datos = await datosDeJornada(tx, aSucursalId(sucursalId));
+  if (!datos.ok) throw new Error("invariante rota: una sucursal sin sus datos de jornada");
+  return datos.valor.horaDeCorte;
+}

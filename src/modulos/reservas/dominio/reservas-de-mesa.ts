@@ -38,19 +38,25 @@ export function configuracionDeMesaValida(
   return ok(null);
 }
 
-/** El inicio en instantes a partir del día y la hora de Argentina. */
+/**
+ * El inicio en instantes. `fecha` es el día de la JORNADA de la sucursal (la noche que se está reservando): una hora anterior al corte es la madrugada del día siguiente, así «sábado 00:30» con corte a las 6 es
+ * la noche del sábado y no la del viernes. Sin `horaDeCorte` (o corte 00:00) la jornada es el día de almanaque.
+ */
 export function inicioDeLaReserva(
   fecha: unknown,
   hora: unknown,
+  horaDeCorte: string = "00:00",
 ): Resultado<Date, "FECHA_INVALIDA" | "HORA_INVALIDA"> {
   const dia = fechaDelModulo(fecha);
   if (!dia.ok) return dia;
   const horaLeida = horaDelModulo(hora);
   if (!horaLeida.ok) return horaLeida;
+  const corte = horaDelModulo(horaDeCorte.slice(0, 5));
+  if (!corte.ok) return corte;
+  const minutos = minutosDelDia(horaLeida.valor);
+  const deMadrugada = minutos < minutosDelDia(corte.valor) ? 24 * 60 : 0;
   return ok(
-    new Date(
-      inicioDelDiaEnArgentina(dia.valor).getTime() + minutosDelDia(horaLeida.valor) * 60_000,
-    ),
+    new Date(inicioDelDiaEnArgentina(dia.valor).getTime() + (minutos + deMadrugada) * 60_000),
   );
 }
 

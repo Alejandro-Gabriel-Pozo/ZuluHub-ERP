@@ -160,6 +160,33 @@ describe.skipIf(base === null)("reservas de mesa: consultas", () => {
     expect(await pedir(a(30))).toBeNull();
   });
 
+  it("la madrugada es de la noche que se mira: con corte a las 6, «00:30» del día D es la madrugada de D+1 y sale en la agenda de D", async () => {
+    await dueno.query("update sucursal set hora_de_corte = '06:00' where id = $1", [m.sucursal]);
+    try {
+      const r = await reservar(await mesa(), dia(12), "00:30");
+      const medianoche = new Date(`${dia(13)}T00:30:00-03:00`);
+      expect(r.inicio.getTime()).toBe(medianoche.getTime());
+      const agenda = valor(
+        await consultas.agendaDeMesas(m.ctx(), { sucursalId: m.sucursal, fecha: dia(12) }),
+      );
+      expect(agenda.reservas.map((x) => x.id)).toEqual([r.id]);
+    } finally {
+      await dueno.query("update sucursal set hora_de_corte = '00:00' where id = $1", [m.sucursal]);
+    }
+  });
+
+  it("con dos reservas cerca se muestra la primera y dice que hay otra", async () => {
+    const id = await mesa();
+    const primera = await reservar(id, dia(13), "20:00", {});
+    await reservar(id, dia(13), "21:30");
+    const r = valor(
+      await consultas.reservaProximaDeLaMesa(m.ctx(new Date(primera.inicio.getTime() + 60_000)), {
+        mesaId: id,
+      }),
+    );
+    expect([r?.reservaId, r?.hayOtra]).toEqual([primera.id, true]);
+  });
+
   it("la configuración sin guardar dice 90 minutos y sin tope", async () => {
     expect(
       valor(await consultas.configuracionDeReservasDeMesa(m.ctx(), { sucursalId: m.sucursal })),

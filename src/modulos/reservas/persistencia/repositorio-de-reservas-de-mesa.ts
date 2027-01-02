@@ -85,13 +85,13 @@ export interface RepositorioDeReservasDeMesa {
       cuentaId: string | null;
     }>[]
   >;
-  /** La primera CONFIRMADA de la mesa que no terminó a `ahora` y empieza antes de `hasta`. */
-  proximaConfirmada(
+  /** Las dos primeras CONFIRMADAS de la mesa que no terminaron a `ahora` y empiezan antes de `hasta`. */
+  proximasConfirmadas(
     empresa: EmpresaId,
     mesaId: string,
     ahora: Date,
     hasta: Date,
-  ): Promise<ReservaDeMesa | null>;
+  ): Promise<readonly ReservaDeMesa[]>;
   /** `true` si la reserva tiene su tramo ocupado. */
   estaOcupando(empresa: EmpresaId, id: string): Promise<boolean>;
   anotarEstado(
@@ -273,16 +273,16 @@ export function crearRepositorioDeReservasDeMesa(
         cuentaId: f.cuenta_id,
       }));
     },
-    async proximaConfirmada(empresa, mesaId, ahora, hasta) {
+    async proximasConfirmadas(empresa, mesaId, ahora, hasta) {
       const f = await base(empresa)
         .where("recurso_id", "=", mesaId)
         .where("estado", "=", "CONFIRMADA")
         .where("fin", ">", ahora)
         .where("inicio", "<=", hasta)
         .orderBy("inicio")
-        .limit(1)
-        .executeTakeFirst();
-      return f === undefined ? null : aReserva(f);
+        .limit(2)
+        .execute();
+      return f.map(aReserva);
     },
     async estaOcupando(empresa, id) {
       const r = await sql`
