@@ -21,6 +21,11 @@
   display: contents;
 }
 
+/* El estado de la sesión baja de renglón con letra muy grande, en vez de correr la pantalla de costado. */
+.empresa > span {
+  white-space: normal;
+}
+
 .nombre {
   display: inline-flex;
   align-items: center;
