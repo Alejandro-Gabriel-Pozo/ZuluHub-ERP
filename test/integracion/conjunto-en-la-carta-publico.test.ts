@@ -3,7 +3,7 @@ import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
 import { deLaMarca } from "../utilidades/alcance-del-host";
 import type { VidrieraPublicada } from "../../src/puertos/vidriera-publica";
 import type { EntradaDeLugar } from "../../src/modulos/catalogo/casos-de-uso/conjuntos";
-import { montarCatalogo, nuevoId, valorDe } from "./catalogo-apoyo";
+import { montarCatalogo, nuevoId, precioDeBase, productoDeBase, valorDe } from "./catalogo-apoyo";
 import { comoPublico, disponibilidadDeBase } from "./carta-publica-apoyo";
 import {
   MARCA_DEL_HOST,
@@ -15,7 +15,7 @@ import {
 
 /**
  * Las promociones en la carta pública (E8-T10, PR-E3; migración 0212) con el rol `pedernal_publico` VERDADERO. Lo que se fija, por orden de riesgo:
- *  1. Qué columnas de `producto` ve el rol público: EXACTAMENTE las de 0044 y 0179. La política nueva no suma ninguna (ni costo ni nada interno).
+ *  1. Qué columnas de `producto` ve el rol público: EXACTAMENTE las de 0044, 0179 y 0427. La política nueva no suma ninguna (ni costo ni nada interno).
  *  2. Qué ve de un combo: solo el prendido en ESA carta (su local), activo; no el de otro local, ni el de otra empresa, ni el apagado, ni el pausado.
  *  3. Qué NO lee: el contenido de un combo no publicado en esa carta, columnas del contenido fuera de lo otorgado, lo vendido, ni escribe nada.
  *  4. La regla (d) leída por la carta de verdad: la promoción sale mientras todo lo que lleva está a la vista; se va sola si se oculta un plato y vuelve con él.
@@ -25,7 +25,7 @@ import {
 const base = inject("baseDePruebas");
 vi.setConfig({ testTimeout: 300_000, hookTimeout: 300_000 });
 
-/** Las columnas de `producto` que el rol público lee hoy (0044 y 0179): ni una más. */
+/** Las columnas de `producto` que el rol público lee hoy (0044, 0179 y 0427): ni una más. */
 const COLUMNAS_PUBLICAS_DE_PRODUCTO = [
   "activo",
   "clase_de_uso",
@@ -41,6 +41,7 @@ const COLUMNAS_PUBLICAS_DE_PRODUCTO = [
   "nombre",
   "nombre_clave",
   "seccion_de_vidriera_id",
+  "tipo",
 ];
 
 describe.skipIf(base === null)("promociones en la carta pública (0212) con el rol real", () => {
@@ -249,6 +250,39 @@ describe.skipIf(base === null)("promociones en la carta pública (0212) con el r
     expect(
       await comoPublico(c.propia.base.publico, null, "select id from version_de_conjunto"),
     ).toEqual([]);
+  });
+
+  it("una promoción sobre la sección entera no sale si en la sección solo queda un servicio a la vista", async () => {
+    const seccion = nuevoId();
+    await c.dueno.query(
+      "insert into seccion_de_vidriera (id, empresa_id, nombre, nombre_clave, orden) values ($1, $2, 'Barra', 'barra', 9)",
+      [seccion, en.e.empresa],
+    );
+    const ponerEnLaBarra = async (datos: Parameters<typeof productoDeBase>[2]) => {
+      const id = await productoDeBase(c.dueno, en.e.empresa, datos);
+      await c.dueno.query("update producto set seccion_de_vidriera_id = $2 where id = $1", [
+        id,
+        seccion,
+      ]);
+      await precioDeBase(c.dueno, {
+        empresa: en.e.empresa,
+        producto: id,
+        precio: "1000",
+        desde: "2026-01-01T00:00:00Z",
+      });
+      return id;
+    };
+    const cafe = await ponerEnLaBarra({ nombre: "Café de la barra" });
+    const combo = await crearCombo("Promo de la barra", [
+      { tipo: "ELECCION_EN_SECCION", cantidad: 1, seccionDeCartaId: seccion, platos: [] },
+    ]);
+    await prender(combo, sucursal1, en.secciones.platos);
+    const estaEnLaCarta = async () =>
+      nombresDeLaSeccion(await leer(en.carta1.codigo), "Platos").includes("Promo de la barra");
+    await ponerEnLaBarra({ nombre: "Corte", tipo: "SERVICIO" });
+    expect(await estaEnLaCarta()).toBe(true);
+    await disponibilidadDeBase(c.dueno, en.e.empresa, cafe, sucursal1, true);
+    expect(await estaEnLaCarta()).toBe(false);
   });
 
   it("LA CARTA: la promoción sale en su sección con su nombre y su precio, sin foto ni opciones", async () => {

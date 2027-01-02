@@ -402,6 +402,7 @@ describe.skipIf(base === null)("lectura pública de la carta (0044) con el rol r
           "nombre",
           "nombre_clave",
           "seccion_de_vidriera_id",
+          "tipo",
         ),
         grupo_de_elecciones: ordenadas(
           "activo",

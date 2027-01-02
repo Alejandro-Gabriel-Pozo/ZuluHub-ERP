@@ -196,6 +196,7 @@ export function crearLecturaPublicaDeCartas(db: {
           "seccion_de_vidriera_id",
           "activo",
           "clase_de_uso",
+          "tipo",
         ])
         .select([
           "foto_proveedor",
@@ -267,10 +268,10 @@ export function crearLecturaPublicaDeCartas(db: {
         sucursal: cartaFila.sucursal_id,
         ahora,
         filas: filasDePromociones,
-        visibles: conSeccion.map((p) => ({
-          productoId: p.id,
-          seccionId: p.seccion_de_vidriera_id,
-        })),
+        // Un servicio no entra en una promoción: no cuenta para «queda algún plato de la sección».
+        visibles: conSeccion
+          .filter((p) => p.tipo !== "SERVICIO")
+          .map((p) => ({ productoId: p.id, seccionId: p.seccion_de_vidriera_id })),
       });
       const productos: ProductoLeido[] = [...platos, ...promociones];
       return {

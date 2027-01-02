@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CAT-105",
+  "fecha": "2027-01-02",
+  "quien": "padre",
+  "tipo": "PERMISOS",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "La carta pública puede leer si un producto es bien o servicio, para no mostrar una promoción cuya sección solo tiene a la vista un servicio.",
+  "que_cambia": "SUPUESTO: permiso de lectura de una columna a un rol público. Se revierte con la reversión de 0427.",
+  "donde": "migraciones/0427_carta_publica_lee_el_tipo_de_producto.sql"
+}
