@@ -222,6 +222,11 @@ export const TEXTOS_DEL_PORTAL = {
     usos: ["DE_FICHA"],
     fuente: DEL_SITIO,
   },
+  "sitio.falta_espacio": {
+    porDefecto: "Después de «-» al empezar un renglón, dejá un espacio.",
+    usos: ["DE_FICHA"],
+    fuente: DEL_SITIO,
+  },
   "sitio.sin_guardar": {
     porDefecto: "Para publicar, primero guardá los cambios.",
     usos: ["DE_FICHA"],

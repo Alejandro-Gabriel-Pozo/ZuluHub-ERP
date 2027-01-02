@@ -1,0 +1,10 @@
+{
+  "id": "DEC-DOM-005",
+  "fecha": "2027-01-02",
+  "quien": "padre",
+  "tipo": "CLIENTE",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "SUPUESTO: solo el texto libre del sitio admite además arroba, comillas, rayas, renglones de lista con guion, viñetas y emojis; nunca marcado ni invisibles, y se muestra siempre como texto.",
+  "que_cambia": "Alternativa: la misma lista que los títulos; quien ya hubiera escrito un mail tendría que sacarlo.",
+  "donde": "src/primitivas/texto/datos-de-sitio.ts; migraciones/0481_sitio_de_empresa.sql"
+}

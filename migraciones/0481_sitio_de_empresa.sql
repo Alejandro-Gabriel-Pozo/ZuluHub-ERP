@@ -13,7 +13,8 @@ BEGIN
 END
 $$;
 
--- Texto de varios párrafos, por lista de permitidos: cada línea es un texto de catálogo válido; se admiten líneas en blanco sueltas, nunca al principio ni al final.
+-- Texto de varios párrafos, por lista de permitidos (copia de `textoDelSitioDesdeTexto`). Suma a la lista de catálogo, solo para este texto, `@ ‘ • ◦ ▪ ·`, los emojis
+-- enteros (SUPUESTO, DEC-DOM-004) y el renglón que empieza con «- ». Se admiten líneas en blanco sueltas, nunca al principio ni al final.
 CREATE FUNCTION texto_de_parrafos_valido(t text, p_maximo integer) RETURNS boolean LANGUAGE sql IMMUTABLE
   SET search_path = pg_catalog, public, pg_temp AS
 $$
@@ -21,8 +22,17 @@ $$
     WHEN t IS NULL OR p_maximo IS NULL OR char_length(t) NOT BETWEEN 1 AND p_maximo THEN false
     ELSE t = btrim(t, E'\n') AND strpos(t, E'\n\n\n') = 0
       AND NOT EXISTS (
-        SELECT 1 FROM regexp_split_to_table(t, E'\n') AS l(linea)
-         WHERE l.linea <> '' AND NOT public.texto_de_catalogo_valido(l.linea, p_maximo)
+        SELECT 1
+          FROM regexp_split_to_table(t, E'\n') AS l(linea),
+               LATERAL (SELECT regexp_replace(
+                 l.linea,
+                 '[\u00a9\u00ae\u203c\u2049\u2122\u2139\u2194-\u21aa\u231a-\u23fa\u24c2\u25aa-\u27bf\u2934\u2935\u2b05-\u2b55\u3030\u303d\u3297\u3299\U0001f000-\U0001faff]\ufe0f?[\U0001f3fb-\U0001f3ff]?(\u200d[\u2194-\u27bf\u2b05-\u2b55\U0001f000-\U0001faff]\ufe0f?[\U0001f3fb-\U0001f3ff]?)*',
+                 '', 'g') AS sin_emojis) AS r
+         WHERE l.linea <> '' AND NOT (
+           l.linea = btrim(l.linea)
+           AND left(l.linea, 1) <> '+' AND (left(l.linea, 1) <> '-' OR left(l.linea, 2) = '- ')
+           AND r.sin_emojis ~ '^[A-Za-zÀ-ÖØ-öø-ÿŠšŒœŽžŸ0-9 .,&/()°+:;"#ºª’“”–—«»®™¿¡?!%$@‘•◦▪·'' -]*$'
+         )
       )
   END
 $$;

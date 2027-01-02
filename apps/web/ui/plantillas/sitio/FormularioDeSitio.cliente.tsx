@@ -2,6 +2,7 @@
 
 import { useActionState, useState } from "react";
 import type { ErrorPublico } from "../../../../../src/capacidades/experiencia/respuesta";
+import { largoEnCaracteres } from "../../../../../src/primitivas/contacto/una-linea";
 import {
   encabezadoDelSitioDesdeTexto,
   signoRechazadoEnElSitio,
@@ -24,7 +25,7 @@ import { useAvisarSiHayCambios } from "./CambiosSinGuardar.cliente";
 
 const SIN_ERROR: Readonly<{ error: ErrorPublico | null }> = { error: null };
 
-/** `maxLength` del navegador para el texto; la regla (y el contador) son de la primitiva. */
+/** El tope del texto, en caracteres; la regla es de la primitiva. */
 const LARGO_DEL_TEXTO = 1500;
 
 /** Lo escrito tal como lo dejaría el servidor; si no vale, se compara recortado. */
@@ -82,9 +83,11 @@ export function FormularioDeSitio({
   );
   useAvisarSiHayCambios(hayCambios);
 
-  const porQueNoSirve = (valor: string): string => {
-    const rechazado = signoRechazadoEnElSitio(valor);
+  const porQueNoSirve = (valor: string, campo: "TEXTO" | "TITULO"): string => {
+    const rechazado = signoRechazadoEnElSitio(valor, campo);
     if (rechazado === null) return formulario.noSirve;
+    if (campo === "TEXTO" && rechazado.alEmpezar && rechazado.signo === "-")
+      return formulario.faltaEspacio;
     const frase = rechazado.alEmpezar ? formulario.noPuedeEmpezar : formulario.noSePuedeUsar;
     return frase.replace("{signo}", () => rechazado.signo);
   };
@@ -97,7 +100,7 @@ export function FormularioDeSitio({
   const versionVieja = error?.codigo === "FISCAL_VERSION_DESACTUALIZADA";
   const pisaria = hayCambios && (versionVieja || estado.chocan);
   const contador = formulario.contador
-    .replace("{usados}", String(texto.length))
+    .replace("{usados}", String(largoEnCaracteres(texto)))
     .replace("{maximo}", String(LARGO_DEL_TEXTO));
 
   return (
@@ -111,7 +114,7 @@ export function FormularioDeSitio({
             valor={encabezado}
             alCambiar={escribir("encabezado")}
             autoComplete="off"
-            error={malEncabezado ? porQueNoSirve(encabezado) : undefined}
+            error={malEncabezado ? porQueNoSirve(encabezado, "TITULO") : undefined}
             deshabilitado={!puedeAdministrar}
           />
           <Campo
@@ -121,7 +124,7 @@ export function FormularioDeSitio({
             valor={tituloDeSucursales}
             alCambiar={escribir("tituloDeSucursales")}
             autoComplete="off"
-            error={malTitulo ? porQueNoSirve(tituloDeSucursales) : undefined}
+            error={malTitulo ? porQueNoSirve(tituloDeSucursales, "TITULO") : undefined}
             deshabilitado={!puedeAdministrar}
           />
           <AreaDeTexto
@@ -131,9 +134,10 @@ export function FormularioDeSitio({
             valor={texto}
             alCambiar={escribir("texto")}
             filas={10}
-            largoMaximo={LARGO_DEL_TEXTO}
+            // El navegador cuenta un emoji como dos: su tope es holgado y el exacto lo dice la validación.
+            largoMaximo={LARGO_DEL_TEXTO * 2}
             ayuda={contador}
-            error={malTexto ? porQueNoSirve(texto) : undefined}
+            error={malTexto ? porQueNoSirve(texto, "TEXTO") : undefined}
             deshabilitado={!puedeAdministrar}
           />
           {/* El aviso común de versión manda a actualizar la pantalla, y acá eso borraría lo escrito: dice su propia salida. */}

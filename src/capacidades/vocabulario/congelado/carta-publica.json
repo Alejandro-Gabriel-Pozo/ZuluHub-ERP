@@ -354,6 +354,13 @@
       "decision": "DEC-DOM-004"
     }
   },
+  "sitio.falta_espacio": {
+    "porDefecto": "Después de «-» al empezar un renglón, dejá un espacio.",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-DOM-004"
+    }
+  },
   "sitio.sin_guardar": {
     "porDefecto": "Para publicar, primero guardá los cambios.",
     "usos": ["DE_FICHA"],

@@ -99,6 +99,7 @@ export function armarElSitio(
       /** Con el marcador `{signo}`: lo completa el campo. */
       noSePuedeUsar: texto(d, "sitio.no_se_puede_usar", { signo: "{signo}" }),
       noPuedeEmpezar: texto(d, "sitio.no_puede_empezar", { signo: "{signo}" }),
+      faltaEspacio: texto(d, "sitio.falta_espacio"),
       sinGuardar: texto(d, "sitio.sin_guardar"),
       otroGuardo: texto(d, "sitio.otro_guardo"),
       guardadoPorOtro: texto(d, "sitio.guardado_por_otro"),

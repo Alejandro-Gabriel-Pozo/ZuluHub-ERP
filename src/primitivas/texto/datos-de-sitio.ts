@@ -26,8 +26,34 @@ export function tituloDeLasSucursalesDesdeTexto(
 }
 
 /**
- * Texto de varios párrafos: cada línea pasa por la MISMA lista de permitidos que una línea suelta (sin HTML, sin controles, sin empezar con `+` o `-`). Los saltos de
- * Windows se unifican, dos o más líneas en blanco quedan en una y los extremos se recortan. Solo texto: nunca se interpreta como marcado.
+ * Lo que el TEXTO del sitio (solo él: los títulos no) suma a la lista del catálogo (SUPUESTO, DEC-DOM-004): el mail, la comilla que ponen solos los teléfonos, las
+ * viñetas y los emojis. Comillas rectas, `’ “ ”` y las rayas `- – —` ya están en la del catálogo. Sigue siendo lista de permitidos: `<`, `>`, los de control y los
+ * invisibles no entran. El texto nunca se interpreta como marcado. La base la copia en `texto_de_parrafos_valido` (0481) y una prueba las compara.
+ */
+const SIGNOS_DEL_TEXTO_LIBRE = /[@‘•◦▪·]/gu;
+/** Un emoji entero: bandera, o pictograma con tono y sus uniones. El unidor y el selector solo pasan como parte de uno. */
+const PIEZA = String.raw`(?=\p{Emoji})\p{Extended_Pictographic}\uFE0F?\p{Emoji_Modifier}?`;
+const EMOJIS = new RegExp(String.raw`\p{Regional_Indicator}{2}|${PIEZA}(?:\u200D${PIEZA})*`, "gu");
+const ESPACIOS = /\p{Zs}+/gu;
+
+/** Lo que queda de un renglón al sacarle lo que el texto libre suma: eso tiene que pasar la lista del catálogo. */
+const sinLoSumado = (renglon: string): string =>
+  renglon.replace(EMOJIS, "").replace(SIGNOS_DEL_TEXTO_LIBRE, "");
+
+/** `+`, o `-` pegado a lo que sigue, se leen como fórmula en una hoja de cálculo; «- » es un renglón de lista. */
+const empiezaComoFormula = (renglon: string): boolean =>
+  renglon.charAt(0) === "+" || (renglon.charAt(0) === "-" && !renglon.startsWith("- "));
+
+function renglonDelTexto(cruda: string): Resultado<string, MotivoDeTextoInvalido> {
+  const renglon = cruda.trim().normalize("NFC").replace(ESPACIOS, " ");
+  const resto = sinLoSumado(renglon);
+  if (resto !== "" && !soloCaracteresPermitidosDeCatalogo(resto)) return err("CARACTER_PROHIBIDO");
+  return empiezaComoFormula(renglon) ? err("CARACTER_PROHIBIDO") : ok(renglon);
+}
+
+/**
+ * Texto de varios párrafos, línea por línea. Los saltos de Windows se unifican, dos o más líneas en blanco quedan en una y los extremos se recortan. El largo se cuenta
+ * por carácter, como la base (un emoji simple es uno).
  */
 export function textoDelSitioDesdeTexto(texto: string): Resultado<string, MotivoDeTextoInvalido> {
   const maximo = 1500;
@@ -37,7 +63,7 @@ export function textoDelSitioDesdeTexto(texto: string): Resultado<string, Motivo
       if (lineas.length > 0 && lineas.at(-1) !== "") lineas.push("");
       continue;
     }
-    const r = linea(cruda, maximo);
+    const r = renglonDelTexto(cruda);
     if (!r.ok) return r;
     lineas.push(r.valor);
   }
@@ -47,25 +73,29 @@ export function textoDelSitioDesdeTexto(texto: string): Resultado<string, Motivo
   return largoEnCaracteres(canonico) > maximo ? err("DEMASIADO_LARGO") : ok(canonico);
 }
 
-/** Qué signo hace rechazar un texto del sitio, para poder nombrarlo (DEC-PAN-138). */
-export type SignoRechazado = Readonly<{ signo: string; alEmpezar: boolean }>;
-
 /** Letras, números, signos y símbolos: lo único que se puede nombrar en un aviso. */
 const SE_VE = /^[\p{L}\p{N}\p{P}\p{S}]$/u;
 
+/** Qué signo hace rechazar un texto del sitio, para poder nombrarlo (DEC-PAN-138). */
+export type SignoRechazado = Readonly<{ signo: string; alEmpezar: boolean }>;
+
 /**
- * El primer signo que no pasa, línea por línea y con la MISMA lista que valida: sirve solo para decir cuál es; quien decide si el texto vale son las funciones de arriba.
- * `null` si el problema es otro (largo, vacío) o si es un carácter que no se ve y no se puede nombrar.
+ * El primer signo que no pasa, con la MISMA lista que valida el campo (`TEXTO` o un `TITULO`): sirve solo para decir cuál es; quien decide si vale son las funciones
+ * de arriba. `null` si el problema es otro (largo, vacío) o si es un carácter que no se ve y no se puede nombrar.
  */
-export function signoRechazadoEnElSitio(texto: string): SignoRechazado | null {
+export function signoRechazadoEnElSitio(
+  texto: string,
+  campo: "TEXTO" | "TITULO",
+): SignoRechazado | null {
   for (const cruda of texto.normalize("NFC").split(/\r\n?|\n/)) {
     const renglon = cruda.trim();
-    for (const signo of renglon) {
+    for (const signo of campo === "TEXTO" ? sinLoSumado(renglon) : renglon) {
       if (SE_VE.test(signo) && !soloCaracteresPermitidosDeCatalogo(signo))
         return { signo, alEmpezar: false };
     }
     // Con todos sus signos permitidos y aun así rechazado: lo que no va es con qué empieza. La regla la dice la validación, no se repite acá.
-    const leido = linea(renglon, Number.MAX_SAFE_INTEGER);
+    const leido =
+      campo === "TEXTO" ? renglonDelTexto(renglon) : linea(renglon, Number.MAX_SAFE_INTEGER);
     if (!leido.ok && leido.error === "CARACTER_PROHIBIDO")
       return { signo: renglon.charAt(0), alEmpezar: true };
   }

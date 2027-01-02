@@ -255,8 +255,38 @@ describe.skipIf(base === null)("recorrido del sitio de la empresa", () => {
     await pagina.getByLabel("Título del sitio").fill("Posada del Río");
     await pagina.getByLabel("Título del sitio").fill("hola@posada.com");
     await pagina.getByText("No se puede usar: @").waitFor();
-    await capturar(pagina, "15-signo-que-no-sirve");
     await pagina.getByLabel("Título del sitio").fill("Posada del Río");
+    const campoDeTexto = pagina.getByLabel("Texto", { exact: true });
+    const escrito = await campoDeTexto.inputValue();
+    await campoDeTexto.fill("<b>Hola</b>");
+    await pagina.getByText("No se puede usar: <").waitFor();
+    expect(await pagina.getByRole("button", { name: "Guardar" }).isDisabled()).toBe(true);
+    await capturar(pagina, "15-signo-que-no-sirve");
+    // El mail, las comillas, las viñetas y los emojis van y vuelven: se guardan y se leen igual afuera.
+    const libre = "Escribinos: hola@posada.com\n“Volver” — siempre\n- Desayuno\n• Pileta 🌲👨‍👩‍👧";
+    await campoDeTexto.fill(libre);
+    await esperarLaAccion(pagina, () => pagina.getByRole("button", { name: "Guardar" }).click());
+    await expect
+      .poll(
+        async () =>
+          (
+            await mundo.mundo.dueno.query<{ texto: string }>(
+              "select texto from sitio_de_empresa where empresa_id = $1",
+              [mundo.empresa],
+            )
+          ).rows[0]?.texto,
+      )
+      .toBe(libre);
+    await esperarLaAccion(pagina, () => publicar.click());
+    const conSignos = await visitar(urlA, 390);
+    for (const renglon of libre.split("\n"))
+      await conSignos.pagina.getByText(renglon, { exact: false }).waitFor();
+    await capturar(conSignos.pagina, "16-sitio-con-signos");
+    await esperarLaAccion(pagina, () =>
+      pagina.getByRole("button", { name: "Dejar de publicar" }).click(),
+    );
+    await campoDeTexto.fill(escrito);
+    await esperarLaAccion(pagina, () => pagina.getByRole("button", { name: "Guardar" }).click());
 
     await esperarLaAccion(pagina, () => publicar.click());
     await pagina.getByText("Publicado", { exact: true }).waitFor();
@@ -381,6 +411,26 @@ describe.skipIf(base === null)("recorrido del sitio de la empresa", () => {
     );
     await pagina.getByText("No publicado", { exact: true }).waitFor();
     expect((await visitar(urlA, 390)).estado).toBe(404);
+
+    // Sin Reservas activo no se ofrecen los tipos de habitación.
+    const reservas = async (activo: boolean): Promise<void> => {
+      const c = mundo.mundo.dueno;
+      await c.query("begin");
+      await c.query("set local session_replication_role = replica");
+      await c.query(
+        activo
+          ? "insert into modulo_de_empresa (empresa_id, modulo) values ($1, 'reservas')"
+          : "delete from modulo_de_empresa where empresa_id = $1 and modulo = 'reservas'",
+        [mundo.empresa],
+      );
+      await c.query("commit");
+    };
+    await reservas(false);
+    await pagina.reload();
+    await pagina.getByRole("button", { name: "Guardar" }).waitFor();
+    expect(await pagina.getByRole("button", { name: /tipos de habitación/ }).count()).toBe(0);
+    await capturar(pagina, "17-sin-reservas");
+    await reservas(true);
 
     // Con «ver» y sin «administrar»: se mira todo apagado y dice qué permiso pedir.
     await conRolPropio("Mira", ["permisos.ver_propios", "vidrieras.ver"]);

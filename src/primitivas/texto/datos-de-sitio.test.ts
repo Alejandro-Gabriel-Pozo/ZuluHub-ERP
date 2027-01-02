@@ -23,7 +23,7 @@ describe("textos del sitio", () => {
   });
 
   it("no admite marcado ni controles en ninguna línea", () => {
-    for (const malo of ["<b>hola</b>", "hola\n<script>", "a\u0000b", "uno\n- dos"]) {
+    for (const malo of ["<b>hola</b>", "hola\n<script>", "a\u0000b", "uno\n-dos"]) {
       expect(textoDelSitioDesdeTexto(malo), malo).toEqual({
         ok: false,
         error: "CARACTER_PROHIBIDO",
@@ -41,14 +41,45 @@ describe("textos del sitio", () => {
   });
 });
 
+describe("el texto libre del sitio", () => {
+  const LIBRE = [
+    "Escribinos: hola@posada.com",
+    '“Volver” y ‘quedarse’, "siempre" — sí – claro',
+    "- Desayuno\n• Pileta\n◦ Cochera",
+    "Vení 🌲 👨‍👩‍👧 👋🏽 ❤️ 🇦🇷",
+  ];
+
+  it.each(LIBRE)("va y vuelve igual: %s", (texto) => {
+    expect(textoDelSitioDesdeTexto(texto)).toEqual({ ok: true, valor: texto });
+  });
+
+  it.each(["<b>hola</b>", "a > b", "uni\u200Ddor suelto", "bi\u202Edi", "+54", "-5"])(
+    "no entra: %j",
+    (texto) => {
+      expect(textoDelSitioDesdeTexto(texto).ok).toBe(false);
+    },
+  );
+
+  it("los títulos no suman nada de eso", () => {
+    for (const texto of ["hola@posada.com", "Vení 🌲", "• uno"])
+      expect(encabezadoDelSitioDesdeTexto(texto).ok).toBe(false);
+  });
+
+  it("un emoji cuenta como un carácter", () => {
+    expect(textoDelSitioDesdeTexto("🌲".repeat(1500)).ok).toBe(true);
+    expect(textoDelSitioDesdeTexto("🌲".repeat(1501)).ok).toBe(false);
+  });
+});
+
 describe("qué signo se rechaza", () => {
   it.each([
-    ["hola@posada.com", { signo: "@", alEmpezar: false }],
-    ["uno\n- dos", { signo: "-", alEmpezar: true }],
-    ["• uno", { signo: "•", alEmpezar: false }],
-    ["Vení 🌲", { signo: "🌲", alEmpezar: false }],
-    ["Todo bien, «acá».", null],
-  ])("%s", (texto, esperado) => {
-    expect(signoRechazadoEnElSitio(texto)).toEqual(esperado);
+    ["TITULO", "hola@posada.com", { signo: "@", alEmpezar: false }],
+    ["TITULO", "- dos", { signo: "-", alEmpezar: true }],
+    ["TITULO", "Vení 🌲", { signo: "🌲", alEmpezar: false }],
+    ["TEXTO", "hola@posada.com 🌲 <b>", { signo: "<", alEmpezar: false }],
+    ["TEXTO", "uno\n-dos", { signo: "-", alEmpezar: true }],
+    ["TEXTO", "- dos • «acá»", null],
+  ] as const)("%s: %s", (campo, texto, esperado) => {
+    expect(signoRechazadoEnElSitio(texto, campo)).toEqual(esperado);
   });
 });
