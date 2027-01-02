@@ -486,5 +486,53 @@ describe.skipIf(base === null)(
       expect(r?.status()).not.toBe(404);
       vigilante.tomar();
     });
+
+    it("Emitir servicios: la fecha al revés frena en los renglones y el rechazo del servidor devuelve ahí, sin comprobante", async () => {
+      const comprobantes = async () =>
+        Number(
+          (
+            await mundo.mundo.dueno.query<{ n: string }>(
+              "select count(*)::text as n from comprobante where empresa_id = $1",
+              [mundo.empresa],
+            )
+          ).rows[0]?.n,
+        );
+      const antes = await comprobantes();
+      await ir("/facturacion/comprobantes/emitir");
+      await pagina.getByRole("checkbox", { name: "Contado" }).check();
+      await pagina.getByRole("button", { name: "Siguiente" }).click();
+      await pagina.getByLabel("Concepto").selectOption({ label: "Servicios" });
+      await pagina.getByLabel("Descripción").fill("Corte");
+      await pagina.getByLabel("Precio con IVA").fill("121,00");
+      await pagina.getByLabel("IVA", { exact: true }).selectOption({ label: "IVA 21 %" });
+      const hoy = await pagina.getByLabel("Hasta", { exact: true }).inputValue();
+      await pagina.getByLabel("Desde", { exact: true }).fill("2031-01-01");
+      await pagina.getByRole("button", { name: "Siguiente" }).click();
+      await pagina.getByText("«Desde» no puede ser posterior a «Hasta».").waitFor();
+      await sinViolacionesDeAxe();
+      await pagina.getByLabel("Desde", { exact: true }).fill(hoy);
+      await pagina.getByRole("button", { name: "Siguiente" }).click();
+      // Como si la pantalla hubiera quedado abierta pasada la medianoche: al servidor le llega un vencimiento de un día ya pasado.
+      await pagina.route("**/*", async (ruta) => {
+        const pedido = ruta.request();
+        const cuerpo = pedido.postData();
+        if (pedido.method() !== "POST" || cuerpo === null) return ruta.fallback();
+        return ruta.fallback({
+          postData: cuerpo.replace(
+            `"vencimientoDePago":"${hoy}"`,
+            '"vencimientoDePago":"2020-01-01"',
+          ),
+        });
+      });
+      await pagina.getByRole("button", { name: "Emitir factura" }).click();
+      await pagina.getByText("El vencimiento de pago no puede ser anterior a hoy.").waitFor();
+      await pagina.unroute("**/*");
+      expect(await comprobantes()).toBe(antes);
+      await pagina.getByRole("button", { name: "Siguiente" }).click();
+      await pagina.getByRole("button", { name: "Emitir factura" }).click();
+      await pagina.waitForURL(/\/facturacion\/comprobantes\/[0-9a-f-]{36}$/);
+      expect(await comprobantes()).toBe(antes + 1);
+      vigilante.tomar();
+    });
   },
 );
