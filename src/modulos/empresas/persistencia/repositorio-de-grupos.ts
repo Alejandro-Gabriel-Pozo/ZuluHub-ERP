@@ -6,6 +6,8 @@ import { FORMA_DE_UUID, type EmpresasDb } from "./repositorios";
 export interface RepositorioDeGrupos {
   /** El grupo con sus sucursales, activo o no; `null` si no existe o es de otra empresa. */
   obtener(empresa: EmpresaId, id: string): Promise<GrupoDeSucursales | null>;
+  /** Toma la fila del grupo (`FOR UPDATE`) y lo lee: todo cambio empieza por acá. */
+  bloquear(empresa: EmpresaId, id: string): Promise<GrupoDeSucursales | null>;
   /** Los grupos activos de la empresa, ordenados por nombre e id. */
   listarActivos(empresa: EmpresaId): Promise<GrupoDeSucursales[]>;
   /** Da de alta el grupo con sus sucursales; `false` si el id ya estaba usado. */
@@ -71,18 +73,36 @@ export function crearRepositorioDeGrupos(db: Kysely<EmpresasDb>): RepositorioDeG
       .where("activo", "=", true)
       .where("sucursal_id", "not in", [...sucursalIds])
       .execute();
+    // Las que ya estaban (aunque hubieran salido) se reactivan; las nuevas se insertan.
+    await db
+      .updateTable("grupo_de_sucursales_miembro")
+      .set({ activo: true })
+      .where("empresa_id", "=", empresa)
+      .where("grupo_id", "=", id)
+      .where("activo", "=", false)
+      .where("sucursal_id", "in", [...sucursalIds])
+      .execute();
     await db
       .insertInto("grupo_de_sucursales_miembro")
       .values(sucursalIds.map((s) => ({ grupo_id: id, empresa_id: empresa, sucursal_id: s })))
-      .onConflict((c) =>
-        c.columns(["empresa_id", "grupo_id", "sucursal_id"]).doUpdateSet({ activo: true }),
-      )
+      .onConflict((c) => c.columns(["empresa_id", "grupo_id", "sucursal_id"]).doNothing())
       .execute();
   }
 
   return {
     async obtener(empresa, id) {
       if (!FORMA_DE_UUID.test(id)) return null;
+      return (await leer(empresa, id))[0] ?? null;
+    },
+    async bloquear(empresa, id) {
+      if (!FORMA_DE_UUID.test(id)) return null;
+      await db
+        .selectFrom("grupo_de_sucursales")
+        .select("id")
+        .where("empresa_id", "=", empresa)
+        .where("id", "=", id)
+        .forUpdate()
+        .execute();
       return (await leer(empresa, id))[0] ?? null;
     },
     listarActivos: (empresa) => leer(empresa, null),

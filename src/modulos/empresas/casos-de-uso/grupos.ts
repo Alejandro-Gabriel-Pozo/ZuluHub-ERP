@@ -201,7 +201,7 @@ export function armarEditarGrupoDeSucursales({ transacciones, reglas }: Dependen
         const grupo = grupoValido(entrada.nombre, entrada.sucursalIds);
         if (!grupo.ok) return grupo;
         const { nombre, sucursalIds } = grupo.valor;
-        const actual = await tx.grupos.obtener(empresaId, entrada.grupoId);
+        const actual = await tx.grupos.bloquear(empresaId, entrada.grupoId);
         if (actual === null || !actual.activo) return err("GRUPO_NO_ENCONTRADO");
         const validas = await comprobarSucursales(tx, contexto, sucursalIds, actual.sucursalIds);
         if (!validas.ok) return validas;
@@ -249,7 +249,7 @@ export function armarDarDeBajaGrupoDeSucursales({ transacciones, reglas }: Depen
           DECLARACIONES_DE_GRUPOS.darDeBajaGrupoDeSucursales.accion,
         );
         if (!persona.ok) return persona;
-        const actual = await tx.grupos.obtener(empresaId, entrada.grupoId);
+        const actual = await tx.grupos.bloquear(empresaId, entrada.grupoId);
         if (actual === null) return err("GRUPO_NO_ENCONTRADO");
         const validas = await comprobarSucursales(tx, contexto, [], actual.sucursalIds);
         if (!validas.ok) return validas;

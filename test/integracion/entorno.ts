@@ -64,9 +64,11 @@ import {
 import {
   crearRepositorioDeEmpresas,
   type RepositorioDeInterruptores,
+  crearRepositorioDeGrupos,
   crearRepositorioDeSucursales,
   type EmpresasDb,
   type RepositorioDeEmpresas,
+  type RepositorioDeGrupos,
   type RepositorioDeSucursales,
 } from "../../src/modulos/empresas/publico";
 import {
@@ -210,6 +212,7 @@ export type TxDePrueba = Readonly<{
   empresas: RepositorioDeEmpresas;
   interruptoresDeEmpresa: RepositorioDeInterruptores;
   sucursales: RepositorioDeSucursales;
+  grupos: RepositorioDeGrupos;
   /** La jornada de la sucursal y la foto de sus controles (E3b, 0026). */
   jornadas: RepositorioDeJornadas;
   /** «Para revisar»: lectura sobre la auditoría. */
@@ -300,6 +303,7 @@ export function crearEntornoDePrueba(
       tenants: crearRepositorioDeTenants(db.withTables<TenantsDb>()),
       empresas: crearRepositorioDeEmpresas(db.withTables<EmpresasDb>()),
       sucursales: crearRepositorioDeSucursales(db.withTables<EmpresasDb>()),
+      grupos: crearRepositorioDeGrupos(db.withTables<EmpresasDb>()),
       jornadas: crearRepositorioDeJornadas(db.withTables<CierreDb>()),
       sucursalBloqueada: crearLecturaDeSucursalBloqueada(db.withTables<EmpresasDb>()),
       ...armarPiezasDeCajaEnTx(db),

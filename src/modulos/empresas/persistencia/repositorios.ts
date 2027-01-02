@@ -150,6 +150,8 @@ export const ERRORES_DE_EMPRESAS_POR_RESTRICCION: Readonly<Record<string, string
   grupo_de_sucursales_nace_activo: "NO_TRADUCIDA",
   grupo_de_sucursales_inmutable: "NO_TRADUCIDA",
   grupo_de_sucursales_dado_de_baja: "NO_TRADUCIDA",
+  grupo_de_sucursales_miembro_inmutable: "NO_TRADUCIDA",
+  grupo_de_sucursales_miembro_de_baja: "NO_TRADUCIDA",
   grupo_de_sucursales_miembro_pkey: "NO_TRADUCIDA",
   grupo_de_sucursales_miembro_grupo_fkey: "NO_TRADUCIDA",
   grupo_de_sucursales_miembro_sucursal_fkey: "NO_TRADUCIDA",

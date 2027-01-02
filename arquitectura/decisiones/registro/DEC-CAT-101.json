@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CAT-101",
+  "fecha": "2027-01-02",
+  "quien": "padre",
+  "tipo": "COMERCIAL",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "SUPUESTO: un grupo tiene de 2 a 100 sucursales y un nombre de hasta 60 caracteres, único entre los grupos activos; se gestiona con «sucursales.editar» y se usa al vincular con «tarifas.editar».",
+  "que_cambia": "Cambiar los topes o quién lo maneja: constantes del dominio y, el largo, la restricción de 0500.",
+  "donde": "src/modulos/empresas/dominio/grupo-de-sucursales.ts y migraciones/0500_grupo_de_sucursales.sql"
+}

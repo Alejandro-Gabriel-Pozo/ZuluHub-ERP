@@ -138,3 +138,10 @@ export {
   type EntradaDeCambiarInterruptor,
   type InterruptorParaConfigurar,
 } from "./configuracion/configuracion";
+export {
+  crearConsultasDeGrupos,
+  DECLARACIONES_DE_CONSULTAS_DE_GRUPOS,
+  type ConsultasDeGrupos,
+  type ErrorAlListarGrupos,
+  type GrupoVisible,
+} from "./consultas/grupos";

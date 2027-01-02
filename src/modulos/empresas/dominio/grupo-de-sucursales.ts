@@ -14,7 +14,7 @@ export type GrupoDeSucursales = Readonly<{
 }>;
 
 export const MINIMO_DE_SUCURSALES_DE_UN_GRUPO = 2;
-/** Tope de entrada (SUPUESTO). No es el de sucursales vinculadas de una tarifa: ese lo decide `tarifas` al vincular. */
+/** Tope de entrada (SUPUESTO, DEC-CAT-101). No es el de sucursales vinculadas de una tarifa: ese lo decide `tarifas` al vincular. */
 export const MAXIMO_DE_SUCURSALES_DE_UN_GRUPO = 100;
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;

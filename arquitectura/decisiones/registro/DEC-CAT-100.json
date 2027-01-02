@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CAT-100",
+  "fecha": "2027-01-02",
+  "quien": "padre",
+  "tipo": "COMERCIAL",
+  "estado": "CONFIRMADA",
+  "decision": "Grupo de sucursales: un nombre para varias sucursales de una empresa, que solo las marca juntas en «Vincular sucursales»; no hereda ni propaga nada.",
+  "que_cambia": "Sin él, se marcan de a una. No cambia DEC-CAT-082: el catálogo compartido no se generaliza.",
+  "donde": "Dueño 02/01/2027, transmitido por el orquestador: «Si lo de grupo es una comodidad y es efectiva hacela»."
+}

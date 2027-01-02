@@ -1446,6 +1446,36 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/caja/cuenta-corriente"
     },
+    "empresas.crearGrupoDeSucursales": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "La pantalla de grupos va con su plan a Diseño 2.",
+      "tramo": "Brief 4, pantallas de grupos de sucursales.",
+      "vence": "2027-03-25"
+    },
+    "empresas.darDeBajaGrupoDeSucursales": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "La pantalla de grupos va con su plan a Diseño 2.",
+      "tramo": "Brief 4, pantallas de grupos de sucursales.",
+      "vence": "2027-03-25"
+    },
+    "empresas.editarGrupoDeSucursales": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "La pantalla de grupos va con su plan a Diseño 2.",
+      "tramo": "Brief 4, pantallas de grupos de sucursales.",
+      "vence": "2027-03-25"
+    },
+    "empresas.gruposParaVincular": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "La pantalla de grupos va con su plan a Diseño 2.",
+      "tramo": "Brief 4, pantallas de grupos de sucursales.",
+      "vence": "2027-03-25"
+    },
+    "empresas.listarGruposDeSucursales": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "La pantalla de grupos va con su plan a Diseño 2.",
+      "tramo": "Brief 4, pantallas de grupos de sucursales.",
+      "vence": "2027-03-25"
+    },
     "empresas.cambiarInterruptor": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/configuracion"
