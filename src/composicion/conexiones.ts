@@ -59,10 +59,12 @@ import { crearRepositorioDeJornadas, type CierreDb } from "../modulos/cierre/pub
 import {
   crearLecturaDeSucursalBloqueada,
   crearRepositorioDeEmpresas,
+  crearRepositorioDeGrupos,
   crearRepositorioDeSucursales,
   type EmpresasDb,
   type LecturaDeSucursalBloqueada,
   type RepositorioDeEmpresas,
+  type RepositorioDeGrupos,
   type RepositorioDeSucursales,
 } from "../modulos/empresas/publico";
 import {
@@ -159,6 +161,7 @@ export type TxDeApp = PiezasDeModulosEnTx &
     tenants: RepositorioDeTenants;
     empresas: RepositorioDeEmpresas;
     sucursales: RepositorioDeSucursales;
+    grupos: RepositorioDeGrupos;
     jornadas: ReturnType<typeof crearRepositorioDeJornadas>;
     /** La sucursal leída con `FOR SHARE`: dar de alta un punto de venta exige que siga abierta (el cierre concurrente espera). */
     sucursalBloqueada: LecturaDeSucursalBloqueada;
@@ -260,6 +263,7 @@ function armarTx(db: ConexionDeTx, c: Contexto, autorizacion: CargaDeAutorizacio
     tenants: crearRepositorioDeTenants(db.withTables<TenantsDb>()),
     empresas: crearRepositorioDeEmpresas(db.withTables<EmpresasDb>()),
     sucursales: crearRepositorioDeSucursales(db.withTables<EmpresasDb>()),
+    grupos: crearRepositorioDeGrupos(db.withTables<EmpresasDb>()),
     jornadas: crearRepositorioDeJornadas(db.withTables<CierreDb>()),
     sucursalBloqueada: crearLecturaDeSucursalBloqueada(db.withTables<EmpresasDb>()),
     ...armarPiezasDeCajaEnTx(db),

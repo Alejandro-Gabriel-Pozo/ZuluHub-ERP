@@ -33,6 +33,22 @@ export type EmpresasDb = {
     cambiado_por: string;
     cambiado_en: Generated<Date>;
   };
+  grupo_de_sucursales: {
+    id: string;
+    empresa_id: string;
+    nombre: string;
+    activo: Generated<boolean>;
+    creado_por: string;
+    creado_en: Generated<Date>;
+    actualizado_en: Generated<Date>;
+    version: Generated<number>;
+  };
+  grupo_de_sucursales_miembro: {
+    grupo_id: string;
+    empresa_id: string;
+    sucursal_id: string;
+    activo: Generated<boolean>;
+  };
   sucursal: {
     id: Generated<string>;
     empresa_id: string;
@@ -86,6 +102,17 @@ export const COLUMNAS_DE_EMPRESAS = {
     "correo",
     "web",
   ],
+  grupo_de_sucursales: [
+    "id",
+    "empresa_id",
+    "nombre",
+    "activo",
+    "creado_por",
+    "creado_en",
+    "actualizado_en",
+    "version",
+  ],
+  grupo_de_sucursales_miembro: ["grupo_id", "empresa_id", "sucursal_id", "activo"],
 } as const;
 
 /** Restricción de la base → error de negocio (ADR-004). Un test exige que no falte ninguna. */
@@ -112,6 +139,20 @@ export const ERRORES_DE_EMPRESAS_POR_RESTRICCION: Readonly<Record<string, string
   empresa_tenant_inmutable: "EMPRESA_NO_SE_REASIGNA",
   empresa_tenant_no_activo: "TENANT_NO_ACTIVO",
   empresa_transicion_invalida: "TRANSICION_NO_PERMITIDA",
+  // 0500: los grupos de sucursales.
+  grupo_de_sucursales_pkey: "NO_TRADUCIDA",
+  grupo_de_sucursales_id_empresa_uk: "NO_TRADUCIDA",
+  grupo_de_sucursales_empresa_fkey: "NO_TRADUCIDA",
+  grupo_de_sucursales_creado_por_fkey: "NO_TRADUCIDA",
+  grupo_de_sucursales_nombre_ck: "NOMBRE_DE_GRUPO_INVALIDO",
+  grupo_de_sucursales_nombre_uk: "GRUPO_DUPLICADO",
+  grupo_de_sucursales_persona_del_contexto: "NO_TRADUCIDA",
+  grupo_de_sucursales_nace_activo: "NO_TRADUCIDA",
+  grupo_de_sucursales_inmutable: "NO_TRADUCIDA",
+  grupo_de_sucursales_dado_de_baja: "NO_TRADUCIDA",
+  grupo_de_sucursales_miembro_pkey: "NO_TRADUCIDA",
+  grupo_de_sucursales_miembro_grupo_fkey: "NO_TRADUCIDA",
+  grupo_de_sucursales_miembro_sucursal_fkey: "NO_TRADUCIDA",
   sucursal_pkey: "NO_TRADUCIDA",
   sucursal_id_empresa_uk: "NO_TRADUCIDA",
   sucursal_nombre_ck: "NOMBRE_DE_SUCURSAL_INVALIDO",

@@ -107,6 +107,24 @@ export {
   type RepositorioDeSucursales,
 } from "./persistencia/repositorio-de-sucursales";
 export {
+  crearRepositorioDeGrupos,
+  type RepositorioDeGrupos,
+} from "./persistencia/repositorio-de-grupos";
+export type { GrupoDeSucursales } from "./dominio/grupo-de-sucursales";
+export {
+  crearCasosDeUsoDeGrupos,
+  DECLARACIONES_DE_GRUPOS,
+  type CasosDeUsoDeGrupos,
+  type DependenciasDeGrupos,
+  type TxDeGrupos,
+} from "./casos-de-uso/grupos";
+export type {
+  EntradaDeCrearGrupo,
+  EntradaDeDarDeBajaGrupo,
+  EntradaDeEditarGrupo,
+  ErrorDeCasoDeGrupo,
+} from "./casos-de-uso/grupos";
+export {
   crearLecturaDeSucursalBloqueada,
   type LecturaDeSucursalBloqueada,
 } from "./persistencia/sucursal-bloqueada";
