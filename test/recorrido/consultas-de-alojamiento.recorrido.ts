@@ -53,7 +53,10 @@ describe.skipIf(base === null)("recorrido de «Consultas» de alojamiento", () =
       if (CAPTURAS !== "") {
         mkdirSync(CAPTURAS, { recursive: true });
         await pagina.screenshot({
-          path: join(CAPTURAS, `${nombre}-${ancho}${letra === "" ? "" : `-letra${parseInt(letra, 10)}`}.png`),
+          path: join(
+            CAPTURAS,
+            `${nombre}-${ancho}${letra === "" ? "" : `-letra${parseInt(letra, 10)}`}.png`,
+          ),
           fullPage: true,
         });
       }
