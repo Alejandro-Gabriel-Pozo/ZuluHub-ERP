@@ -4,15 +4,13 @@ import type { MotivoDeRechazo } from "../../../capacidades/permisos/guard";
 import type { ContextoOperativo } from "../../../contexto/contexto";
 import { empresaId } from "../../../primitivas/identificadores/marca";
 import type { RepositorioDeCartas, RepositorioDeCuentasDeImagen } from "../../catalogo/publico";
-import type { LecturaDeHostsPropios } from "../../marcas/publico";
 import type { RepositorioDeSucursales } from "../../empresas/publico";
 import { ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import type { ErrorDePersistencia, Transacciones } from "../../../puertos/transacciones";
 import type { CargaDeAutorizacion } from "../../../puertos/autorizacion";
-import type { Portal } from "../casos-de-uso/contrato";
+import type { Portal, Sitio } from "../casos-de-uso/contrato";
 import type { RepositorioDePortales } from "../persistencia/repositorio-de-portales";
 import type { RepositorioDeSitios } from "../persistencia/repositorio-de-sitios";
-import type { Sitio } from "../dominio/sitio";
 import { DECLARACIONES_DE_CONSULTAS } from "./declaraciones";
 
 export type TxDeConsultasDePortal = Readonly<{
@@ -20,7 +18,7 @@ export type TxDeConsultasDePortal = Readonly<{
   portales: Pick<RepositorioDePortales, "delaEmpresa">;
   sitios: Pick<RepositorioDeSitios, "delaEmpresa">;
   /** El host de sitio ACTIVO de la empresa del contexto (política `dominio_app_leer_propio`, 0095). */
-  hostsPropios: Pick<LecturaDeHostsPropios, "activoDe">;
+  hostsPropios: Readonly<{ activoDe(superficie: "SITIO"): Promise<string | null> }>;
   /** Las sucursales de la empresa y la carta de cada una: lo que el editor del portal necesita para ofrecer su tarjeta o su zona. */
   sucursales: Pick<RepositorioDeSucursales, "listar">;
   cartasPublicas: Pick<RepositorioDeCartas, "deLaSucursal">;

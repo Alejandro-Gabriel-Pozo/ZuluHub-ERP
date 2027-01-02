@@ -39,3 +39,4 @@ export type DependenciasDePortal = Readonly<{
 
 /** El portal tal como lo devuelve el repositorio: las consultas por pantalla lo toman de acá (ADR-005: no importan el dominio). */
 export type { Portal } from "../dominio/portal";
+export type { Sitio } from "../dominio/sitio";
