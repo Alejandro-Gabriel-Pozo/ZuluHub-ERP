@@ -210,6 +210,13 @@ export const TEXTOS_DEL_PORTAL = {
     usos: ["DE_FICHA"],
     fuente: DEL_SITIO,
   },
+  // El mismo aviso que da la pantalla, cuando el que lo rechaza es el servidor (DEC-PAN-138). SUPUESTO (DEC-DOM-004).
+  "catalogo.error.sitio_texto_largo": {
+    porDefecto: "El texto tiene {letras} letras; el máximo es {maximoDeLetras}.",
+    marcadores: ["letras", "maximoDeLetras"],
+    usos: ["DE_FICHA"],
+    fuente: DEL_SITIO,
+  },
   "sitio.no_sirve": {
     porDefecto: "Hay un signo que no se puede usar.",
     usos: ["DE_FICHA"],

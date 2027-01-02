@@ -47,6 +47,8 @@ describe.skipIf(base === null)("el sitio de la empresa (0481)", () => {
   });
 
   it.each([
+    ["1000 letras", "a".repeat(1000), "a".repeat(1000)],
+    ["1001 letras", "a".repeat(1001), "a".repeat(1001)],
     ["1500 letras", "a".repeat(1500), "a".repeat(1500)],
     ["1500 emojis", "🌲".repeat(1500), "🌲".repeat(1500)],
     [
@@ -73,6 +75,32 @@ describe.skipIf(base === null)("el sitio de la empresa (0481)", () => {
       expect((await sitios(m.e.empresa))[0]?.texto).toBe(esperado);
     },
   );
+
+  it("por la entrada de la pantalla, 1501 letras se rechazan diciendo cuántas son, sin guardar nada", async () => {
+    const m = await empresaConPortal(c);
+    const respuesta = await guardarElSitio(
+      {
+        casosDeUso: () => c.casos,
+        consultas: () => c.consultas,
+        respuesta: { registrar: () => undefined },
+      },
+      m.e.gerente,
+      {
+        sitioId: nuevoId(),
+        versionEsperada: null,
+        encabezado: "Posada",
+        texto: "a".repeat(1501),
+      },
+    );
+    expect(respuesta).toMatchObject({
+      ok: false,
+      error: {
+        codigo: "CATALOGO_SITIO_TEXTO_LARGO",
+        parametros: { letras: "1501", maximoDeLetras: "1500" },
+      },
+    });
+    expect(await sitios(m.e.empresa)).toHaveLength(0);
+  });
 
   it("S-2: editar deja el antes y el después en la auditoría, con quién, y sin la versión vigente se rechaza", async () => {
     const m = await alta();

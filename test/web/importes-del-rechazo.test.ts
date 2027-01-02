@@ -38,6 +38,8 @@ describe("los importes de un rechazo", () => {
       "cantidadDeStock",
       "desde",
       "hasta",
+      "letras",
+      "maximoDeLetras",
     ]);
     const sinClasificar = Object.values(CODIGOS_PUBLICOS).flatMap((d) => {
       const texto = (CATALOGO_DE_TEXTOS as Record<string, { porDefecto: string } | undefined>)[

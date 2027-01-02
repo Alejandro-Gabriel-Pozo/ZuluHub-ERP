@@ -66,6 +66,7 @@ export const FICHA_DE_SITIO = {
     "sitio.campo.titulo_de_sucursales": { usos: [FORMULARIO], fuente: DEL_SITIO },
     "sitio.campo.texto": { usos: [FORMULARIO], fuente: DEL_SITIO },
     "sitio.contador": { usos: [FORMULARIO], fuente: DEL_SITIO },
+    "catalogo.error.sitio_texto_largo": { usos: [FORMULARIO], fuente: DEL_SITIO },
     "sitio.no_sirve": { usos: [FORMULARIO], fuente: DEL_SITIO },
     "sitio.no_se_puede_usar": { usos: [FORMULARIO], fuente: DEL_SITIO },
     "sitio.no_puede_empezar": { usos: [FORMULARIO], fuente: DEL_SITIO },

@@ -2,6 +2,7 @@ import { z } from "zod";
 import { errorDeCodigo, type Respuesta } from "../capacidades/experiencia/respuesta";
 import type { CodigoDeCatalogo } from "../capacidades/experiencia/respuesta-de-catalogo";
 import type { ContextoOperativo } from "../contexto/contexto";
+import { largoEnCaracteres } from "../primitivas/contacto/una-linea";
 import { LARGO_MAXIMO_EN_EL_SITIO } from "../primitivas/texto/datos-de-sitio";
 import type {
   CasosDeUsoDePortal,
@@ -48,6 +49,18 @@ const SIN_ALCANCE: Readonly<{ codigo: CodigoDeCatalogo }> = {
   codigo: "CATALOGO_SITIO_NECESITA_TODAS_LAS_SUCURSALES",
 };
 
+/** Un texto pasado de largo que llega igual (sin JavaScript, una pantalla vieja) se dice como en la pantalla; lo demás sale como siempre. */
+function textoPasadoDeLargo(texto: string) {
+  const n = largoEnCaracteres(texto.replace(/\r\n?/g, "\n").trim());
+  const maximo = LARGO_MAXIMO_EN_EL_SITIO.texto;
+  return n <= maximo
+    ? null
+    : ({
+        codigo: "CATALOGO_SITIO_TEXTO_LARGO",
+        parametros: { letras: String(n), maximoDeLetras: String(maximo) },
+      } as const);
+}
+
 const NO_ES_UN_PEDIDO = {
   ok: false,
   error: errorDeCodigo("CATALOGO_ACCION_NO_PERMITIDA"),
@@ -56,6 +69,7 @@ const NO_ES_UN_PEDIDO = {
 async function responder<T>(
   d: DependenciasDeSitioWeb,
   trabajo: () => Promise<{ ok: true; valor: T } | { ok: false; error: ErrorDeSitio }>,
+  texto = "",
 ): Promise<Respuesta<T>> {
   try {
     const r = await trabajo();
@@ -68,7 +82,8 @@ async function responder<T>(
           : errorAPublico(
               r.error === "SUCURSAL_FUERA_DE_ALCANCE"
                 ? SIN_ALCANCE
-                : traducirErrorDeCatalogo(r.error),
+                : ((r.error === "TEXTO_DEL_SITIO_INVALIDO" ? textoPasadoDeLargo(texto) : null) ??
+                    traducirErrorDeCatalogo(r.error)),
               d.respuesta,
             ),
     };
@@ -92,14 +107,17 @@ export function guardarElSitio(
   const pedido = leer(GUARDAR, crudo);
   if (!pedido.ok) return Promise.resolve(NO_ES_UN_PEDIDO);
   const { sitioId, versionEsperada, ...contenido } = pedido.valor;
-  return responder(d, () =>
-    d.casosDeUso().guardarSitio(contexto, {
-      id: sitioId,
-      encabezado: contenido.encabezado,
-      tituloDeSucursales: contenido.tituloDeSucursales ?? null,
-      texto: contenido.texto ?? null,
-      ...(versionEsperada === null ? {} : { versionEsperada }),
-    }),
+  return responder(
+    d,
+    () =>
+      d.casosDeUso().guardarSitio(contexto, {
+        id: sitioId,
+        encabezado: contenido.encabezado,
+        tituloDeSucursales: contenido.tituloDeSucursales ?? null,
+        texto: contenido.texto ?? null,
+        ...(versionEsperada === null ? {} : { versionEsperada }),
+      }),
+    contenido.texto ?? "",
   );
 }
 

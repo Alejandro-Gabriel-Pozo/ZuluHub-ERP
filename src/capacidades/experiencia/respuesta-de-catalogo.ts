@@ -43,6 +43,7 @@ export const CLAVES_DE_ERRORES_DE_CATALOGO = {
   CATALOGO_NECESITA_TODAS_LAS_SUCURSALES: "catalogo.error.necesita_todas_las_sucursales",
   // «Sitio», que es de toda la empresa, con una persona limitada a sus sucursales (DEC-PAN-138; SUPUESTO, DEC-DOM-004).
   CATALOGO_SITIO_NECESITA_TODAS_LAS_SUCURSALES: "catalogo.error.sitio_pide_todas_las_sucursales",
+  CATALOGO_SITIO_TEXTO_LARGO: "catalogo.error.sitio_texto_largo",
   CATALOGO_ACCION_NO_PERMITIDA: "catalogo.error.accion_no_permitida",
   // Ocultar (A15): los dos bloqueos con texto propio, aprobados por el dueño el 12/11/2026 (`productos.html:318`). Valen igual para desactivar.
   CATALOGO_PRODUCTO_CON_EXISTENCIA: "catalogo.error.primero_existencia_en_cero",
@@ -63,4 +64,5 @@ export const PARAMETROS_DE_CATALOGO: Readonly<
   CATALOGO_PRECIO_DESACTUALIZADO: ["importe"],
   CATALOGO_PROMOCION_PLATO_INVALIDO: ["lugar", "plato"],
   CATALOGO_PROMOCION_LUGAR_INVALIDO: ["lugar"],
+  CATALOGO_SITIO_TEXTO_LARGO: ["letras", "maximoDeLetras"],
 };

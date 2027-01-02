@@ -338,6 +338,14 @@
       "decision": "DEC-DOM-004"
     }
   },
+  "catalogo.error.sitio_texto_largo": {
+    "porDefecto": "El texto tiene {letras} letras; el máximo es {maximoDeLetras}.",
+    "marcadores": ["letras", "maximoDeLetras"],
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-DOM-004"
+    }
+  },
   "sitio.no_sirve": {
     "porDefecto": "Hay un signo que no se puede usar.",
     "usos": ["DE_FICHA"],
