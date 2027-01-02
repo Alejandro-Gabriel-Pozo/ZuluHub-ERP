@@ -17,10 +17,14 @@ export type AbonosDb = {
     baja_en: Date | null;
   };
   cuota_de_abono: {
-    id: string;
+    id: Generated<string>;
     empresa_id: string;
+    sucursal_id: string;
     abono_id: string;
     mes: string;
+    importe: string;
+    generada_por: string;
+    generada_en: Date;
   };
   cobro_de_cuota: {
     empresa_id: string;
