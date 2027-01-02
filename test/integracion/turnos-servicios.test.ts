@@ -257,13 +257,15 @@ describe.skipIf(base === null)("servicios de turno", () => {
     expect(codigo(await casos.crearServicioDeTurno(operador(), alta()))).toBe("SIN_PERMISO");
   });
 
-  it("el servicio apunta a un producto vendible de la empresa, o a ninguno", async () => {
-    const vendible = await productoDeBase(dueno, m.empresa, { clase: "VENDIBLE" });
+  it("el servicio apunta a un producto de tipo servicio de la empresa, o a ninguno", async () => {
+    const vendible = await productoDeBase(dueno, m.empresa, { tipo: "SERVICIO" });
+    const bien = await productoDeBase(dueno, m.empresa, { clase: "VENDIBLE" });
     const insumo = await productoDeBase(dueno, m.empresa, { clase: "INSUMO" });
     const cargar = (productoId: string | null) =>
       casos.crearServicioDeTurno(m.ctx(), alta(randomUUID(), { productoId }));
-    const bien = await cargar(vendible);
-    expect(bien.ok && bien.valor.servicio.productoId).toBe(vendible);
+    const hecho = await cargar(vendible);
+    expect(hecho.ok && hecho.valor.servicio.productoId).toBe(vendible);
+    expect(codigo(await cargar(bien))).toBe("PRODUCTO_NO_VENDIBLE");
     expect(codigo(await cargar(null))).toBeNull();
     expect(codigo(await cargar(insumo))).toBe("PRODUCTO_NO_VENDIBLE");
     expect(codigo(await cargar(randomUUID()))).toBe("PRODUCTO_NO_VENDIBLE");

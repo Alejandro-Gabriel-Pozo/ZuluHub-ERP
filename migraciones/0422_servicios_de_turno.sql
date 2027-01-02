@@ -93,11 +93,11 @@ BEGIN
      OR NEW.creado_en IS DISTINCT FROM OLD.creado_en OR NEW.cambiado_por IS DISTINCT FROM public.app_persona_id() THEN
     RAISE EXCEPTION 'un servicio no cambia de dueño ni de alta, y el cambio lo firma la persona del contexto' USING ERRCODE = '23514', CONSTRAINT = 'servicio_de_turno_inmutable';
   END IF;
-  -- Como los conceptos de una tarifa (0191): solo un producto vendible. Se mira al vincularlo; lo que pase después con el producto no toca el servicio.
+  -- Solo un producto de tipo SERVICIO (0426, que se aplica después: hasta entonces no hay ninguno) y vendible, como en los conceptos de una tarifa (0191). Se mira al vincularlo; lo que pase después con el producto no toca el servicio.
   IF NEW.producto_id IS NOT NULL AND (TG_OP = 'INSERT' OR NEW.producto_id IS DISTINCT FROM OLD.producto_id) AND NOT EXISTS (
-    SELECT 1 FROM public.producto pr WHERE pr.id = NEW.producto_id AND pr.empresa_id = NEW.empresa_id AND pr.clase_de_uso = 'VENDIBLE' AND pr.se_vende
+    SELECT 1 FROM public.producto pr WHERE pr.id = NEW.producto_id AND pr.empresa_id = NEW.empresa_id AND pr.tipo = 'SERVICIO' AND pr.clase_de_uso = 'VENDIBLE' AND pr.se_vende
   ) THEN
-    RAISE EXCEPTION 'el servicio de un turno es un producto vendible del catálogo' USING ERRCODE = '23514', CONSTRAINT = 'servicio_de_turno_producto_vendible';
+    RAISE EXCEPTION 'el servicio de un turno es un producto de tipo servicio, vendible, del catálogo' USING ERRCODE = '23514', CONSTRAINT = 'servicio_de_turno_producto_vendible';
   END IF;
   RETURN NEW;
 END

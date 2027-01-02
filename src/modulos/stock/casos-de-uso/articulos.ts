@@ -68,6 +68,8 @@ export function armarControlarArticulo(dependencias: DependenciasDeStock) {
           return ok({ articuloId: existente.id, yaExistia: true });
         }
         if (!producto.activo) return err("PRODUCTO_INACTIVO");
+        // Un servicio no tiene stock (0426; la base lo repite con `articulo_de_stock_sin_servicio_ck`).
+        if (producto.tipo === "SERVICIO") return err("CLASE_NO_CONTROLABLE");
         // La base admite también el elaborado y el vendible (0032, E6: stock propio, D94); este caso de uso solo los controla con la perilla `produccion`
         // y una receta vigente. Sin ellas nace cerrado: lo que no se declara no se habilita.
         if (!seControlaStockLaClase(producto.claseDeUso)) {

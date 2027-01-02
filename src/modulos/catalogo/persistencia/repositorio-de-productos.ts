@@ -21,6 +21,7 @@ export type SeccionDeCarta = Readonly<{
 
 export type AltaDeProducto = Readonly<{
   id: ProductoId;
+  tipo: Producto["tipo"];
   claseDeUso: ClaseDeUso;
   ficha: FichaValida;
   unidadBaseId: string;
@@ -160,7 +161,7 @@ export function crearRepositorioDeProductos(db: Kysely<CatalogoDb>): Repositorio
           id: alta.id,
           empresa_id: empresa,
           ...columnasDeFicha(f),
-          tipo: "BIEN",
+          tipo: alta.tipo,
           clase_de_uso: alta.claseDeUso,
           unidad_base_id: alta.unidadBaseId,
           dimension: alta.dimension,

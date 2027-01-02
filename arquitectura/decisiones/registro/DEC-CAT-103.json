@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CAT-103",
+  "fecha": "2027-01-02",
+  "quien": "padre",
+  "tipo": "COMERCIAL",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Un producto de servicio es solo vendible, sin stock y no entra en un combo; bien o servicio no se cambia después de crearlo. Un paquete como «Corte + barba» se carga como un servicio más.",
+  "que_cambia": "SUPUESTO. Admitir servicios en combos o corregir el tipo después pide una migración y cambios en catálogo.",
+  "donde": "migraciones/0426_producto_de_tipo_servicio.sql"
+}

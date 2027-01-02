@@ -42,6 +42,11 @@ export type EntradaDeFacturaDeTicket = Readonly<{
    * civil `AAAA-MM-DD`; `null` si ningún renglón lo trae (el ticket de siempre). Ventas no sabe qué hace fiscal con él: es un dato opaco que la composición traduce.
    */
   periodoDeServicio: Readonly<{ desde: string; hasta: string; encuadre: string }> | null;
+  /**
+   * El ticket vende servicios (0426; `servicioDelTicket`): el día del servicio (`AAAA-MM-DD`) y si además lleva bienes. `null`: solo bienes.
+   * El vencimiento de pago lo pone la composición al emitir.
+   */
+  servicioDelTicket: Readonly<{ fecha: string; incluyeProductos: boolean }> | null;
   /** El cliente al que se cargó la venta, si lo hay: es el que la factura propone. */
   clienteParteId: string | null;
   /** Quien factura confirmó sacar al cliente propuesto. */
