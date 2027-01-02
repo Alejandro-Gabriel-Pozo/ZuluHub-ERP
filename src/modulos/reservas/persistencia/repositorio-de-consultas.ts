@@ -48,6 +48,8 @@ export interface RepositorioDeConsultas {
     id: string,
     cambio: Readonly<{ estado: EstadoDeConsulta; motivoDeDescarte: string | null }>,
   ): Promise<void>;
+  /** La base no deja cambiar el cliente una vez puesto. */
+  vincularParte(empresa: EmpresaId, id: string, parteId: string): Promise<void>;
 }
 
 const COLUMNAS = [
@@ -175,6 +177,14 @@ export function crearRepositorioDeConsultas(db: Kysely<ReservasDb>): Repositorio
       await db
         .updateTable("consulta")
         .set({ estado: cambio.estado, motivo_de_descarte: cambio.motivoDeDescarte })
+        .where("empresa_id", "=", empresa)
+        .where("id", "=", id)
+        .execute();
+    },
+    async vincularParte(empresa, id, parteId) {
+      await db
+        .updateTable("consulta")
+        .set({ parte_id: parteId })
         .where("empresa_id", "=", empresa)
         .where("id", "=", id)
         .execute();

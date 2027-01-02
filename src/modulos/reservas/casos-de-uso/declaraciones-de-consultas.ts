@@ -34,4 +34,14 @@ export const DECLARACIONES_DE_CONSULTAS_DE_ALOJAMIENTO = {
       },
     },
   },
+  crearClienteDeConsulta: {
+    accion: "consultas.atender",
+    repeticion: {
+      regla: "YA_ESTABA",
+      prueba: {
+        archivo: DE_LAS_CONSULTAS,
+        it: "crear el cliente dos veces (a la vez o después) deja una sola ficha y la segunda ve que ya estaba",
+      },
+    },
+  },
 } as const satisfies Record<string, DeclaracionDeCasoDeUso>;

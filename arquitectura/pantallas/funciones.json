@@ -3175,6 +3175,18 @@
       "tramo": "Brief 3: bandeja y ficha de consulta.",
       "vence": "2027-03-30"
     },
+    "reservas.crearClienteDeConsulta": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "La pantalla de consultas va con su plan a Diseño 2.",
+      "tramo": "Brief 3: bandeja y ficha de consulta.",
+      "vence": "2027-03-30"
+    },
+    "reservas.fichasParecidasDeConsulta": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "La pantalla de consultas va con su plan a Diseño 2.",
+      "tramo": "Brief 3: bandeja y ficha de consulta.",
+      "vence": "2027-03-30"
+    },
     "reservas.descartarConsulta": {
       "estado": "SOLO_SERVIDOR",
       "motivo": "La pantalla de consultas va con su plan a Diseño 2.",

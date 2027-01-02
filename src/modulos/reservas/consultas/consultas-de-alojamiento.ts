@@ -1,11 +1,13 @@
 import { exigirSucursal } from "../../../capacidades/permisos/alcance";
 import { exigirAccion } from "../../../capacidades/permisos/exigir";
 import type { ContextoOperativo } from "../../../contexto/contexto";
+import type { ClienteParecido } from "../../clientes/publico";
 import { comprobarQueOpera } from "../../../contexto/estados";
 import { sucursalId as aSucursalId } from "../../../primitivas/identificadores/marca";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import type { ErrorDePersistencia } from "../../../puertos/transacciones";
 import { cargarEstadosDeLaEmpresa } from "../../empresas/publico";
+import { fichasParecidasDeConsultaEnTx } from "../casos-de-uso/cliente-de-consulta";
 import { ES_UUID } from "../casos-de-uso/comun";
 import type { DependenciasDeReservas, TxDeReservas } from "../casos-de-uso/contrato";
 import type { ErrorDeReservas } from "../casos-de-uso/errores";
@@ -32,7 +34,7 @@ async function previo(
   tx: TxDeReservas,
   contexto: ContextoOperativo,
   dependencias: DependenciasDeReservas,
-  accion: (typeof D)["listarConsultas"]["accion"],
+  accion: (typeof D)["listarConsultas" | "fichasParecidasDeConsulta"]["accion"],
 ): Promise<R<null>> {
   const permiso = await exigirAccion(dependencias.reglas, accion, () =>
     tx.autorizacion.delActor(contexto),
@@ -100,6 +102,32 @@ export function crearConsultasDeAlojamiento(dependencias: DependenciasDeReservas
           const alcance = await tx.autorizacion.sucursalesDelActor(contexto);
           const enAlcance = exigirSucursal(alcance, aSucursalId(consulta.sucursalId));
           return enAlcance.ok ? ok(consulta) : enAlcance;
+        },
+      );
+    },
+    /** Lo que se avisa antes de pasar la consulta a cliente (guard `consultas.atender` y ver clientes). Solo lee. */
+    fichasParecidasDeConsulta: async (
+      contexto: ContextoOperativo,
+      entrada: Readonly<{ consultaId: string }>,
+    ): Promise<R<readonly ClienteParecido[]>> => {
+      if (!ES_UUID.test(entrada.consultaId)) return err("IDENTIFICADOR_INVALIDO");
+      return dependencias.transacciones.ejecutar(
+        { contexto, ...LECTURA },
+        async (tx): Promise<R<readonly ClienteParecido[]>> => {
+          const listo = await previo(
+            tx,
+            contexto,
+            dependencias,
+            D.fichasParecidasDeConsulta.accion,
+          );
+          if (!listo.ok) return listo;
+          const consulta = await tx.consultas.porId(contexto.empresaId, entrada.consultaId);
+          if (consulta === null) return err("CONSULTA_NO_ENCONTRADA");
+          const alcance = await tx.autorizacion.sucursalesDelActor(contexto);
+          const enAlcance = exigirSucursal(alcance, aSucursalId(consulta.sucursalId));
+          if (!enAlcance.ok) return enAlcance;
+          if (consulta.parteId !== null) return ok([]);
+          return fichasParecidasDeConsultaEnTx(tx, contexto, dependencias.reglas, consulta);
         },
       );
     },

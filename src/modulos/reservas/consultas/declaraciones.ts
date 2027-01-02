@@ -29,6 +29,8 @@ export const DECLARACIONES_DE_CONSULTAS_DE_RESERVAS = {
   /** «¿Entró el cobro de este intento?»: lo pregunta quien puede cobrar. */
   cobroDeLaClave: { accion: "reservas.registrar_cobro" },
   fichasParecidasParaCobrar: { accion: "reservas.registrar_cobro" },
+  /** Además pide ver clientes. */
+  fichasParecidasDeConsulta: { accion: "consultas.atender" },
   /** La lista para elegir a qué habitación cargar un consumo del bar: la ve quien puede cargarlo. */
   habitacionesParaCargar: { accion: "estadias.cargar_consumo" },
   /** La política de cancelación vigente de la sucursal: la ve quien puede cargarla. */

@@ -52,6 +52,7 @@ import {
   armarDescartarConsulta,
   armarSeguirConsulta,
 } from "./consultas-de-alojamiento";
+import { armarCrearClienteDeConsulta } from "./cliente-de-consulta";
 
 /**
  * Los casos de uso de los tipos de habitación, las habitaciones, los bloqueos y las estadías, listos para que la composición los ofrezca. El `satisfies` exige que sean EXACTAMENTE los que declara
@@ -88,6 +89,7 @@ export function crearCasosDeUsoDeReservas(dependencias: DependenciasDeReservas) 
     cargarConsulta: armarCargarConsulta(dependencias),
     seguirConsulta: armarSeguirConsulta(dependencias),
     descartarConsulta: armarDescartarConsulta(dependencias),
+    crearClienteDeConsulta: armarCrearClienteDeConsulta(dependencias),
     crearTurno: armarCrearTurno(dependencias),
     cancelarTurno: armarCancelarTurno(dependencias),
     crearArmado: armarCrearArmado(dependencias),

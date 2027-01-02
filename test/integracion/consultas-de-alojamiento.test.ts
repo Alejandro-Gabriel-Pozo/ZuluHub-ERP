@@ -334,6 +334,52 @@ describe.skipIf(base === null)("consultas de alojamiento", () => {
     ).toBe(0);
   });
 
+  describe("pasar a cliente", () => {
+    const fichas = (nombre: string) =>
+      contar("select count(*) as n from parte where empresa_id = $1 and nombre = $2", [
+        m.empresa,
+        nombre,
+      ]);
+    const crear = (consultaId: string, eleccion?: string, ctx = m.ctx) =>
+      casos.crearClienteDeConsulta(ctx(), { consultaId, eleccion });
+
+    it("crear el cliente dos veces (a la vez o después) deja una sola ficha y la segunda ve que ya estaba", async () => {
+      const consulta = await cargar({ nombre: "Marta Sosa", telefono: "299 555 0101" });
+      const dos = await Promise.all([crear(consulta), crear(consulta)]);
+      expect(dos.map((r) => (r.ok ? r.valor.yaEstaba : r.error)).sort()).toEqual([false, true]);
+      const otraVez = await crear(consulta);
+      expect(otraVez.ok && otraVez.valor.yaEstaba).toBe(true);
+      expect(await fichas("Marta Sosa")).toBe(1);
+      expect(await auditorias("CONSULTA_VINCULADA_CON_CLIENTE", consulta)).toBe(1);
+    });
+
+    it("con una ficha parecida avisa y no escribe; se puede vincular esa o crear una nueva, nunca una ajena", async () => {
+      const primera = await cargar({ nombre: "Juan Ríos", telefono: "299 555 0202" });
+      const alta = await crear(primera);
+      if (!alta.ok) throw new Error(JSON.stringify(alta.error));
+      const segunda = await cargar({ nombre: "Juan Ríos", telefono: "299 555 0202" });
+      expect(codigo(await crear(segunda))).toBe("HAY_FICHAS_PARECIDAS");
+      expect(await fichas("Juan Ríos")).toBe(1);
+      const avisadas = await consultas.fichasParecidasDeConsulta(m.ctx(), { consultaId: segunda });
+      expect(avisadas.ok && avisadas.valor.map((f) => f.parteId)).toEqual([alta.valor.parteId]);
+      expect(codigo(await crear(segunda, randomUUID()))).toBe("FICHA_ELEGIDA_NO_DISPONIBLE");
+      const vinculada = await crear(segunda, alta.valor.parteId);
+      expect(vinculada.ok && vinculada.valor.parteId).toBe(alta.valor.parteId);
+      expect(await fichas("Juan Ríos")).toBe(1);
+      const tercera = await cargar({ nombre: "Juan Ríos", telefono: "299 555 0202" });
+      expect((await crear(tercera, "NUEVA")).ok).toBe(true);
+      expect(await fichas("Juan Ríos")).toBe(2);
+    });
+
+    it("otra empresa no ve ni convierte la consulta", async () => {
+      const consulta = await cargar();
+      expect(codigo(await crear(consulta, undefined, otra.ctx))).toBe("CONSULTA_NO_ENCONTRADA");
+      expect(
+        codigo(await consultas.fichasParecidasDeConsulta(otra.ctx(), { consultaId: consulta })),
+      ).toBe("CONSULTA_NO_ENCONTRADA");
+    });
+  });
+
   it("la reversión frena con datos; sin datos deja todo como estaba y se vuelve a aplicar igual", async () => {
     const aparte = await crearBaseAparte(base as NonNullable<typeof base>);
     const c = new pg.Client({ connectionString: aparte.base.dueno });
