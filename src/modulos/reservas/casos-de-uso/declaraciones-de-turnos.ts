@@ -87,4 +87,14 @@ export const DECLARACIONES_DE_TURNOS = {
       },
     },
   },
+  cambiarProfesional: {
+    accion: "turnos.configurar",
+    repeticion: {
+      regla: "SIN_CAMBIOS",
+      prueba: {
+        archivo: DE_LOS_PROFESIONALES,
+        it: "renombrar y dar de baja dejan antes y después, no cancelan sus turnos y desde ese día no recibe más",
+      },
+    },
+  },
 } as const satisfies Record<string, DeclaracionDeCasoDeUso>;

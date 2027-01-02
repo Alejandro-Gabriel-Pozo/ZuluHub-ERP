@@ -4,7 +4,7 @@
   "quien": "sesión",
   "tipo": "PERMISOS",
   "estado": "PENDIENTE_DE_OK",
-  "decision": "Cargar servicios de turno y decir quién los atiende es de gerente y administrador (permiso «Configurar los servicios de turnos», delegable).",
-  "que_cambia": "SUPUESTO: quién puede cambiar servicios, duración y seña sugerida.",
+  "decision": "Turnos: servicios y profesionales (cargar, renombrar, dar de baja) son de gerente y administrador. La baja no cancela turnos ya dados: se dice cuántos quedan.",
+  "que_cambia": "SUPUESTO: quién cambia servicios y profesionales, y qué pasa con los turnos de quien se da de baja.",
   "donde": "src/capacidades/permisos/permisos-de-turnos.ts"
 }

@@ -2,6 +2,7 @@ import type { ContextoOperativo } from "../../../contexto/contexto";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import { nombreDeProfesionalDesdeTexto } from "../../../primitivas/texto/nombre-de-profesional";
 import type { ErrorDePersistencia } from "../../../puertos/transacciones";
+import { fechaDelModulo } from "../dominio/habitaciones";
 import type { Profesional } from "../persistencia/repositorio-de-profesionales";
 import { dejarConstancia, ES_UUID, exigirLaSucursal, hoyDelPedido, prepararCaso } from "./comun";
 import type { DependenciasDeReservas } from "./contrato";
@@ -91,7 +92,9 @@ export function armarCrearProfesional(dependencias: DependenciasDeReservas) {
               personaId: pedido.personaId,
             },
           });
-          return ok({ profesional: pedido, yaEstaba: false });
+          const profesional = await tx.profesionales.porId(empresaId, entrada.id);
+          if (profesional === null) throw new Error("el profesional recién cargado no se lee");
+          return ok({ profesional, yaEstaba: false });
         },
       ),
       ["HABITACION_YA_EXISTE", "PERSONA_YA_ES_PROFESIONAL", "PERSONA_NO_ENCONTRADA"],
@@ -141,5 +144,82 @@ export function armarVincularUsuarioDeProfesional(dependencias: DependenciasDeRe
       ),
       ["PERSONA_YA_ES_PROFESIONAL", "PERSONA_NO_ENCONTRADA"],
     );
+  };
+}
+
+export type EntradaDeCambiarProfesional = Readonly<{
+  recursoId: string;
+  versionEsperada: number;
+  nombre: string;
+  /** `AAAA-MM-DD` desde cuando ya no atiende (hoy o después, y posterior a su alta); `null`: atiende. */
+  bajaDesde: string | null;
+}>;
+export type SalidaDeCambiarProfesional = SalidaDeProfesional &
+  Readonly<{ turnosPendientes: number }>;
+
+/**
+ * Renombrar, dar de baja o reactivar un profesional (guard `turnos.configurar`). Con la versión esperada; pedir lo que ya tiene no escribe. La baja NO cancela los turnos ya dados: devuelve
+ * cuántos le quedan (DEC-RES-215). Desde ese día no recibe turnos nuevos.
+ */
+export function armarCambiarProfesional(dependencias: DependenciasDeReservas) {
+  return async function cambiarProfesional(
+    contexto: ContextoOperativo,
+    entrada: EntradaDeCambiarProfesional,
+  ): Promise<R<SalidaDeCambiarProfesional>> {
+    const { empresaId } = contexto;
+    if (!ES_UUID.test(entrada.recursoId)) return err("IDENTIFICADOR_INVALIDO");
+    const nombre = nombreDeProfesionalDesdeTexto(entrada.nombre);
+    if (!nombre.ok) return err("NOMBRE_INVALIDO");
+    const baja =
+      entrada.bajaDesde === null || entrada.bajaDesde === ""
+        ? null
+        : fechaDelModulo(entrada.bajaDesde);
+    if (baja !== null && !baja.ok) return baja;
+    const bajaDesde = baja === null ? null : baja.valor;
+    const resultado = traducirErrores(
+      await dependencias.transacciones.ejecutar(
+        { contexto },
+        async (tx): Promise<R<SalidaDeCambiarProfesional>> => {
+          const previo = await prepararCaso(tx, contexto, dependencias.reglas, "turnos.configurar");
+          if (!previo.ok) return previo;
+          const antes = await tx.profesionales.porId(empresaId, entrada.recursoId);
+          if (antes === null) return err("RECURSO_NO_ENCONTRADO");
+          const alcance = await exigirLaSucursal(tx, contexto, antes.sucursalId);
+          if (!alcance.ok) return alcance;
+          const pendientes = () =>
+            tx.profesionales.turnosPendientes(empresaId, antes.id, contexto.ahora);
+          if (antes.nombre === nombre.valor && antes.bajaDesde === bajaDesde) {
+            return ok({ profesional: antes, yaEstaba: true, turnosPendientes: await pendientes() });
+          }
+          if (bajaDesde !== null && bajaDesde !== antes.bajaDesde) {
+            const hoy = hoyDelPedido(contexto);
+            if (!hoy.ok) return hoy;
+            if (bajaDesde < hoy.valor || bajaDesde <= antes.activoDesde) {
+              return err("FECHA_EN_EL_PASADO");
+            }
+          }
+          const escrito = await tx.profesionales.cambiar(
+            empresaId,
+            antes.id,
+            entrada.versionEsperada,
+            { nombre: nombre.valor, bajaDesde },
+          );
+          if (!escrito) return err("VERSION_DESACTUALIZADA");
+          const profesional = await tx.profesionales.porId(empresaId, antes.id);
+          if (profesional === null) throw new Error("el profesional cambiado no se lee");
+          const turnosPendientes = await pendientes();
+          await dejarConstancia(tx, contexto, previo.valor.persona, {
+            accion: "PROFESIONAL_CAMBIADO",
+            entidad: "recurso_de_agenda",
+            entidadId: antes.id,
+            antes: { nombre: antes.nombre, bajaDesde: antes.bajaDesde },
+            despues: { nombre: profesional.nombre, bajaDesde: profesional.bajaDesde },
+          });
+          return ok({ profesional, yaEstaba: false, turnosPendientes });
+        },
+      ),
+      ["HABITACION_YA_EXISTE"],
+    );
+    return conLosNombresDeAca<SalidaDeCambiarProfesional>(resultado);
   };
 }

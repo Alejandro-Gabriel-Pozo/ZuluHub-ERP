@@ -159,6 +159,108 @@ describe.skipIf(base === null)("profesionales de turnos (0425)", () => {
     ).toBe("RECURSO_NO_ENCONTRADO");
   });
 
+  it("renombrar y dar de baja dejan antes y después, no cancelan sus turnos y desde ese día no recibe más", async () => {
+    const pedido = alta();
+    const creado = await casos.crearProfesional(m.ctx(), pedido);
+    if (!creado.ok) throw new Error(JSON.stringify(creado.error));
+    const servicio = randomUUID();
+    await casos.crearServicioDeTurno(m.ctx(), {
+      id: servicio,
+      sucursalId: m.sucursal,
+      nombre: `Corte ${servicio.slice(0, 8)}`,
+      duracionMinutos: 30,
+    });
+    await casos.asignarProfesionalAlServicio(m.ctx(), {
+      servicioId: servicio,
+      recursoId: pedido.id,
+      orden: 1,
+      activo: true,
+    });
+    const turno = (fecha: string, horaDesde: string) =>
+      casos.crearTurno(m.ctx(), {
+        id: randomUUID(),
+        servicioId: servicio,
+        recursoId: pedido.id,
+        fecha,
+        horaDesde,
+        cliente: "Ana Pérez",
+      });
+    expect(codigo(await turno(dia(4), "10:00"))).toBeNull();
+    const cambiar = (versionEsperada: number, nombre: string, bajaDesde: string | null) =>
+      casos.cambiarProfesional(m.ctx(), {
+        recursoId: pedido.id,
+        versionEsperada,
+        nombre,
+        bajaDesde,
+      });
+    const version = creado.valor.profesional.version;
+    expect(codigo(await cambiar(version, "Sol Nueva", dia(0)))).toBe("FECHA_EN_EL_PASADO");
+    const hecho = await cambiar(version, "Sol Nueva", dia(2));
+    expect(hecho.ok && hecho.valor.turnosPendientes).toBe(1);
+    const repetido = await cambiar(version, "Sol Nueva", dia(2));
+    expect(repetido.ok && repetido.valor.yaEstaba).toBe(true);
+    expect(codigo(await cambiar(version, "Otra", dia(2)))).toBe("VERSION_DESACTUALIZADA");
+    const rastro = await auditorias("PROFESIONAL_CAMBIADO", pedido.id);
+    expect(rastro).toEqual([
+      {
+        antes: { nombre: pedido.nombre, bajaDesde: null },
+        despues: { nombre: "Sol Nueva", bajaDesde: dia(2) },
+      },
+    ]);
+    expect(codigo(await turno(dia(3), "11:00"))).toBe("RECURSO_DADO_DE_BAJA");
+    expect(codigo(await turno(dia(1), "11:00"))).toBeNull();
+    expect(
+      codigo(
+        await casos.cambiarProfesional(operador(), {
+          recursoId: pedido.id,
+          versionEsperada: 1,
+          nombre: "X y",
+          bajaDesde: null,
+        }),
+      ),
+    ).toBe("SIN_PERMISO");
+  });
+
+  it("dar de baja y dar un turno a la vez: o el turno entra y se cuenta, o se rechaza", async () => {
+    for (let i = 0; i < 6; i++) {
+      const pedido = alta();
+      const creado = await casos.crearProfesional(m.ctx(), pedido);
+      if (!creado.ok) throw new Error(JSON.stringify(creado.error));
+      const servicio = randomUUID();
+      await casos.crearServicioDeTurno(m.ctx(), {
+        id: servicio,
+        sucursalId: m.sucursal,
+        nombre: `Barba ${servicio.slice(0, 8)}`,
+        duracionMinutos: 30,
+      });
+      await casos.asignarProfesionalAlServicio(m.ctx(), {
+        servicioId: servicio,
+        recursoId: pedido.id,
+        orden: 1,
+        activo: true,
+      });
+      const [baja, turno] = await Promise.all([
+        casos.cambiarProfesional(m.ctx(), {
+          recursoId: pedido.id,
+          versionEsperada: creado.valor.profesional.version,
+          nombre: pedido.nombre,
+          bajaDesde: dia(2),
+        }),
+        casos.crearTurno(m.ctx(), {
+          id: randomUUID(),
+          servicioId: servicio,
+          recursoId: pedido.id,
+          fecha: dia(3),
+          horaDesde: "09:00",
+          cliente: "Ana Pérez",
+        }),
+      ]);
+      if (!baja.ok) throw new Error(JSON.stringify(baja.error));
+      expect(baja.valor.turnosPendientes).toBe(turno.ok ? 1 : 0);
+      if (!turno.ok) expect(turno.error).toBe("RECURSO_DADO_DE_BAJA");
+    }
+  });
+
   it("con profesionales cargados, las habitaciones y la disponibilidad del hotel no cambian", async () => {
     const consultas = armarConsultasDeReservas(entorno);
     const foto = async () => [

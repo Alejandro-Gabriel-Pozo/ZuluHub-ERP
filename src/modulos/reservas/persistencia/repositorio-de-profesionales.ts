@@ -1,4 +1,4 @@
-import type { Kysely } from "kysely";
+import { sql, type Kysely } from "kysely";
 import type { EmpresaId } from "../../../primitivas/identificadores/marca";
 import type { ReservasDb } from "./esquema";
 
@@ -9,6 +9,10 @@ export type Profesional = Readonly<{
   sucursalId: string;
   nombre: string;
   personaId: string | null;
+  /** `AAAA-MM-DD` desde cuando ya no atiende; `null`: atiende. */
+  bajaDesde: string | null;
+  activoDesde: string;
+  version: number;
 }>;
 
 export interface RepositorioDeProfesionales {
@@ -16,8 +20,18 @@ export interface RepositorioDeProfesionales {
   /** `false` si ya hay un recurso con ese id (no escribe nada). */
   insertar(
     empresa: EmpresaId,
-    alta: Profesional & Readonly<{ activoDesde: string; creadoPor: string; dadoDeAltaEn: Date }>,
+    alta: Omit<Profesional, "bajaDesde" | "version"> &
+      Readonly<{ creadoPor: string; dadoDeAltaEn: Date }>,
   ): Promise<boolean>;
+  /** Nombre y baja (del recurso). `false` si la versión ya no es esa. */
+  cambiar(
+    empresa: EmpresaId,
+    id: string,
+    version: number,
+    datos: Readonly<{ nombre: string; bajaDesde: string | null }>,
+  ): Promise<boolean>;
+  /** Cuántos turnos reservados le quedan por delante: la baja no los cancela, se avisa. */
+  turnosPendientes(empresa: EmpresaId, id: string, ahora: Date): Promise<number>;
   vincularUsuario(empresa: EmpresaId, id: string, personaId: string | null): Promise<void>;
 }
 
@@ -31,14 +45,30 @@ export function crearRepositorioDeProfesionales(
         .innerJoin("recurso as r", (join) =>
           join.onRef("r.id", "=", "a.recurso_id").onRef("r.empresa_id", "=", "a.empresa_id"),
         )
-        .select(["r.id", "r.sucursal_id", "r.nombre", "a.persona_id"])
+        .select([
+          "r.id",
+          "r.sucursal_id",
+          "r.nombre",
+          "a.persona_id",
+          "r.version",
+          sql<string>`r.activo_desde::text`.as("activo_desde"),
+          sql<string | null>`r.inactivo_desde::text`.as("baja_desde"),
+        ])
         .where("a.empresa_id", "=", empresa)
         .where("a.recurso_id", "=", id)
         .where("a.clase", "=", "PROFESIONAL")
         .executeTakeFirst();
       return f === undefined
         ? null
-        : { id: f.id, sucursalId: f.sucursal_id, nombre: f.nombre, personaId: f.persona_id };
+        : {
+            id: f.id,
+            sucursalId: f.sucursal_id,
+            nombre: f.nombre,
+            personaId: f.persona_id,
+            bajaDesde: f.baja_desde,
+            activoDesde: f.activo_desde,
+            version: f.version,
+          };
     },
     async insertar(empresa, a) {
       const escrito = await db
@@ -70,6 +100,29 @@ export function crearRepositorioDeProfesionales(
         })
         .execute();
       return true;
+    },
+    async cambiar(empresa, id, version, datos) {
+      const f = await db
+        .updateTable("recurso")
+        .set({ nombre: datos.nombre, inactivo_desde: datos.bajaDesde })
+        .where("empresa_id", "=", empresa)
+        .where("id", "=", id)
+        .where("modelo", "=", "FRANJA")
+        .where("version", "=", version)
+        .returning("id")
+        .executeTakeFirst();
+      return f !== undefined;
+    },
+    async turnosPendientes(empresa, id, ahora) {
+      const f = await db
+        .selectFrom("turno")
+        .select((eb) => eb.fn.countAll<string>().as("n"))
+        .where("empresa_id", "=", empresa)
+        .where("recurso_id", "=", id)
+        .where("estado", "=", "RESERVADO")
+        .where("fin", ">", ahora)
+        .executeTakeFirstOrThrow();
+      return Number(f.n);
     },
     async vincularUsuario(empresa, id, personaId) {
       await db
