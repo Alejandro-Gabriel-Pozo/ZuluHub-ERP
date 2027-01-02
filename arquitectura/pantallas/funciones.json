@@ -1,5 +1,17 @@
 {
   "funciones": {
+    "abonos.darDeAltaAbono": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Módulo cerrado: la pantalla de abonos va con su plan a Diseño 2.",
+      "tramo": "Turnos, tramo A3 (pantallas de abonos).",
+      "vence": "2027-03-25"
+    },
+    "abonos.darDeBajaAbono": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Módulo cerrado: la pantalla de abonos va con su plan a Diseño 2.",
+      "tramo": "Turnos, tramo A3 (pantallas de abonos).",
+      "vence": "2027-03-25"
+    },
     "caja.abrirSesion": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/caja"
@@ -3145,9 +3157,21 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/reservas/reserva"
     },
+    "reservas.cancelarTurno": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Turnos nace cerrado: el servidor entra antes que la pantalla.",
+      "tramo": "Turnos PR3: pantallas de agenda (plan con diseño antes de construir).",
+      "vence": "2027-03-30"
+    },
     "reservas.crearBloqueo": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/reservas/bloqueos"
+    },
+    "reservas.crearTurno": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Turnos nace cerrado: el servidor entra antes que la pantalla.",
+      "tramo": "Turnos PR3: pantallas de agenda (plan con diseño antes de construir).",
+      "vence": "2027-03-30"
     },
     "reservas.crearHabitacion": {
       "estado": "CON_PANTALLA",

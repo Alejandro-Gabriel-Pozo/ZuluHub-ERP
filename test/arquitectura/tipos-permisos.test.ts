@@ -59,18 +59,23 @@ describe("tipos cerrados derivados del catálogo", () => {
       | "venta_sin_emision"
       | "reservas"
       | "presupuestos"
+      | "turnos"
       | "abonos"
     >();
     expectTypeOf<ClaveAccion>().toEqualTypeOf<
       | "sesiones_caja.cerrar_de_otros"
       | "sesiones_caja.cancelar_cierre_de_otros"
       | "cobros.corregir_medio_de_otros"
+      | "agenda.ver_todas"
+      | "turnos.crear"
+      | "turnos.cancelar"
       | "presupuestos.ver"
       | "presupuestos.preparar"
       | "presupuestos.ajustar_precio"
       | "presupuestos.configurar_documento"
       | "presupuestos.cambiar_datos_de_cobro"
       | "presupuestos.emitir"
+      | "abonos.gestionar"
       | "presupuestos.registrar_respuesta"
       | "presupuestos.anular"
       | "motivos.administrar"
@@ -364,6 +369,7 @@ describe("tipos cerrados derivados del catálogo", () => {
       | "folios.abrir"
       | "estadias.liquidar"
       | "estadias.cargar_consumo"
+      | "estadias.cambiar_importe_al_cargar"
       | "estadias.habilitar_consumos"
       | "consumos.anular"
       | "reservas.registrar_cobro"
@@ -439,6 +445,7 @@ describe("tipos cerrados derivados del catálogo", () => {
       "produccion",
       "venta_sin_emision",
       "reservas",
+      "turnos",
       "presupuestos",
       "abonos",
     ]);

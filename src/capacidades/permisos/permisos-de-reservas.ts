@@ -65,6 +65,7 @@ export const PERMISOS_DE_RESERVAS = {
   "estadias.liquidar": ["GERENTE", "ADMINISTRADOR", "OPERADOR"],
   // Cargar consumos a la habitación (DEC-RES-104; dueño): recepción u operador, gerente y administrador, delegable.
   "estadias.cargar_consumo": ["GERENTE", "ADMINISTRADOR", "OPERADOR"],
+  "estadias.cambiar_importe_al_cargar": ["GERENTE", "ADMINISTRADOR", "OPERADOR"], // DEC-VEN-196
   // Anular un consumo cargado a una habitación (dueño, 29/12/2026, DEC-AUD-014): permiso propio y delegable; de fábrica los tres roles, porque quien hoy puede sigue pudiendo (DEC-AUD-018).
   "consumos.anular": ["GERENTE", "ADMINISTRADOR", "OPERADOR"],
   // Volver a «sí» en «Permite cargar consumos a la habitación» (dueño, 25/12/2026); pasarlo a «no» va con `estadias.editar`. Delegable.

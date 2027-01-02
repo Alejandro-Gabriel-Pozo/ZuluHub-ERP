@@ -16,7 +16,7 @@ describe("el catálogo comercial de módulos", () => {
     expect(conCapacidad).toEqual([]);
   });
 
-  it("tiene dieciocho módulos (abonos nace en_desarrollo, DEC-RES-193; presupuestos nace en_desarrollo en P1; reservas nació en_desarrollo en el PR-1 de Reservas y es disponible desde el 31/12/2026, DEC-RES-167; el de venta_sin_emision nació en_desarrollo en CVC-2a y es disponible desde el 09/12/2026, DEC-CVC-043; el de cuenta_corriente nació en_desarrollo, CC-1, y es disponible desde el 26/11/2026, CC-5; produccion es disponible desde el 25/11/2026, DEC-1050): administracion (obligatorio y disponible), facturacion (disponible, sin activar para nadie), catalogo, caja y ventas (disponibles desde el 15/11/2026, DEC-0463), compras (disponible desde E9-T12), vidriera (disponible desde el 20/11/2026, DEC-0826), comandas y salon (disponibles desde S-0r, 17/11/2026, Q-S0-3), cierre (disponible desde E3b), stock (disponible desde E5) y clientes (disponible y obligatorio desde E9-T4)", () => {
+  it("tiene diecinueve módulos (turnos nace en_desarrollo; abonos también, DEC-RES-193; presupuestos nace en_desarrollo en P1; reservas nació en_desarrollo en el PR-1 de Reservas y es disponible desde el 31/12/2026, DEC-RES-167; el de venta_sin_emision nació en_desarrollo en CVC-2a y es disponible desde el 09/12/2026, DEC-CVC-043; el de cuenta_corriente nació en_desarrollo, CC-1, y es disponible desde el 26/11/2026, CC-5; produccion es disponible desde el 25/11/2026, DEC-1050): administracion (obligatorio y disponible), facturacion (disponible, sin activar para nadie), catalogo, caja y ventas (disponibles desde el 15/11/2026, DEC-0463), compras (disponible desde E9-T12), vidriera (disponible desde el 20/11/2026, DEC-0826), comandas y salon (disponibles desde S-0r, 17/11/2026, Q-S0-3), cierre (disponible desde E3b), stock (disponible desde E5) y clientes (disponible y obligatorio desde E9-T4)", () => {
     expect(CATALOGO_DE_MODULOS).toEqual({
       administracion: {
         estado: "disponible",
@@ -477,10 +477,24 @@ describe("el catálogo comercial de módulos", () => {
           "folios.abrir": { capacidad: null, efecto: "CREA_AMPLIA" },
           "estadias.liquidar": { capacidad: null, efecto: "COMPLETA_CIERRA" },
           "estadias.cargar_consumo": { capacidad: null, efecto: "CREA_AMPLIA" },
+          "estadias.cambiar_importe_al_cargar": { capacidad: null, efecto: "CREA_AMPLIA" },
           "consumos.anular": { capacidad: null, efecto: "COMPLETA_CIERRA" },
           "estadias.habilitar_consumos": { capacidad: null, efecto: "CREA_AMPLIA" },
           "reservas.registrar_cobro": { capacidad: null, efecto: "CREA_AMPLIA" },
           "reservas.configurar_cobro_de_senas": { capacidad: null, efecto: "CREA_AMPLIA" },
+        },
+      },
+      turnos: {
+        estado: "en_desarrollo",
+        obligatorio: false,
+        requiere: ["administracion"],
+        usaSiExiste: [],
+        datosRequeridos: [],
+        implementadoPor: ["modulos/reservas"],
+        acciones: {
+          "agenda.ver_todas": { capacidad: null, efecto: "LECTURA" },
+          "turnos.crear": { capacidad: null, efecto: "CREA_AMPLIA" },
+          "turnos.cancelar": { capacidad: null, efecto: "COMPLETA_CIERRA" },
         },
       },
       presupuestos: {
@@ -508,7 +522,7 @@ describe("el catálogo comercial de módulos", () => {
         usaSiExiste: [],
         datosRequeridos: [],
         implementadoPor: ["modulos/abonos"],
-        acciones: {},
+        acciones: { "abonos.gestionar": { capacidad: null, efecto: "CREA_AMPLIA" } },
       },
     });
   });
@@ -540,8 +554,10 @@ describe("el catálogo comercial de módulos", () => {
     // Y 4 de presupuestos (P2) 1 del precio de sus renglones (DEC-VEN-124) 1 de su plantilla (DEC-VEN-126) 1 de firmarlo (DEC-VEN-127) y 1 de cambiar el CBU y el alias (DEC-VEN-135).
     // Y 3 sobre lo que hizo otra persona en la caja (DEC-CAJ-173) y 1 de anular un consumo de habitación (DEC-AUD-014). Y 2 de cortesías de ventas (DEC-VEN-194) y 1 de encender el cobro de señas (DEC-RES-155).
     // Y 1 de ver «Para revisar» (DEC-AUD-020) y 1 de deshacer una seña aplicada (DEC-CCL-070).
+    // Y 1 de cargar y dar de baja abonos (DEC-RES-194).
     expect(todas).toHaveLength(
-      32 +
+      1 +
+        32 +
         11 +
         47 +
         44 +
@@ -563,6 +579,8 @@ describe("el catálogo comercial de módulos", () => {
         1 +
         1 +
         1 +
+        1 +
+        3 +
         1,
     );
     expect(new Set(todas).size).toBe(todas.length);
@@ -699,6 +717,7 @@ function accionesPorEfecto(
  */
 const EFECTOS_DE_EMPRESA = {
   LECTURA: [
+    "agenda.ver_todas",
     "armados.ver",
     "bloqueos.ver",
     "caja_fuerte.ver",
@@ -755,6 +774,7 @@ const EFECTOS_DE_EMPRESA = {
     "vidrieras.ver",
   ],
   CREA_AMPLIA: [
+    "abonos.gestionar",
     "armados.crear",
     "armados.editar",
     "armados.reactivar",
@@ -807,6 +827,7 @@ const EFECTOS_DE_EMPRESA = {
     "devoluciones_a_proveedor.registrar",
     "emisores.confirmar_regla",
     "estadias.ajustar_precio",
+    "estadias.cambiar_importe_al_cargar",
     "estadias.cargar_consumo",
     "estadias.configurar_cancelacion",
     "estadias.crear",
@@ -891,6 +912,7 @@ const EFECTOS_DE_EMPRESA = {
     "tipos_de_habitacion.editar",
     "tipos_de_habitacion.reactivar",
     "transformaciones.abrir",
+    "turnos.crear",
     "usuarios.asignar_rol",
     "usuarios.asignar_sucursales",
     "usuarios.editar_nombre",
@@ -1003,6 +1025,7 @@ const EFECTOS_DE_EMPRESA = {
     "transformaciones.anular",
     "transformaciones.cancelar",
     "transformaciones.cerrar",
+    "turnos.cancelar",
     "usuarios.apagar",
     "usuarios.reenviar_invitacion",
     "usuarios.revocar_invitacion",

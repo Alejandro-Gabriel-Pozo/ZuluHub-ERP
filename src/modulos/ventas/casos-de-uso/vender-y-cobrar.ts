@@ -20,6 +20,7 @@ import { REINTENTOS_AL_COBRAR, type EntradaDeCobrar } from "./cobrar";
 import { cotizarVentaRapida } from "./cotizar-venta-rapida";
 import {
   MAXIMO_DE_PROMOCIONES_POR_VENTA,
+  cambiaElImporte,
   esLineaDePromocion,
   type LineaDePromocion,
 } from "./linea-de-promocion";
@@ -48,6 +49,8 @@ export type LineaDeLaVenta = Readonly<{
   cantidad: string;
   /** Solo para un producto en precio abierto (decisión 179): el importe UNITARIO que escribe quien vende. */
   precioAbierto?: string | undefined;
+  /** El importe unitario que reemplaza al de catálogo: SOLO al cargar a la habitación (DEC-VEN-196); cualquier otra venta lo rechaza. */
+  importeCambiado?: string | undefined;
 }>;
 
 /** Una línea de la venta del mostrador: un producto suelto o una promoción (E8-T10, PR-E2a). */
@@ -114,6 +117,7 @@ async function vender(
     entrada.lineas.length === 0 ||
     entrada.lineas.length > MAXIMO_DE_LINEAS ||
     new Set(entrada.lineas.map((l) => l.lineaId)).size !== entrada.lineas.length ||
+    entrada.lineas.some(cambiaElImporte) ||
     entrada.lineas.filter(esLineaDePromocion).length > MAXIMO_DE_PROMOCIONES_POR_VENTA
   ) {
     return err("ENTRADA_INVALIDA");

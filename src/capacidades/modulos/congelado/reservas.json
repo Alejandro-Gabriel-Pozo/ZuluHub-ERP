@@ -198,6 +198,10 @@
       "capacidad": null,
       "efecto": "CREA_AMPLIA"
     },
+    "estadias.cambiar_importe_al_cargar": {
+      "capacidad": null,
+      "efecto": "CREA_AMPLIA"
+    },
     "consumos.anular": {
       "capacidad": null,
       "efecto": "COMPLETA_CIERRA"

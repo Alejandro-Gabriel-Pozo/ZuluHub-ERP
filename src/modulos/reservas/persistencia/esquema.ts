@@ -1,3 +1,4 @@
+import type { EsquemaDeTurnos } from "./esquema-de-turnos";
 import type { Generated } from "kysely";
 import type { EsquemaDeCobros } from "./esquema-de-cobros";
 import type { EsquemaDeDeshacer } from "./esquema-de-deshacer";
@@ -9,6 +10,7 @@ import type { EsquemaDeFacturaT } from "./esquema-de-factura-t";
  * (`::text`): la conexión no tiene intérprete para esos tipos y una fecha civil nunca pasa por `Date`. La versión, la hora de cambio y la identidad las cuidan los disparadores.
  */
 export type ReservasDb = EsquemaDeFacturaT &
+  EsquemaDeTurnos &
   EsquemaDeDeshacer &
   EsquemaDeCobros & {
     categoria_de_recurso: {

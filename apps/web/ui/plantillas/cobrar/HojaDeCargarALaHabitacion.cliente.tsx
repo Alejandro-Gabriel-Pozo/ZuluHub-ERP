@@ -10,6 +10,8 @@ import { ErrorDeRespuesta } from "../../patrones/ErrorDeRespuesta";
 import { formatearImporte } from "../../patrones/formato-fiscal";
 import estilos from "./Cobrar.module.css";
 import { pideConfirmarElNegativo } from "./confirmaciones-de-la-venta";
+import type { LineaDeLaVenta } from "../venta/modelo-de-la-cuenta";
+import { CamposDeImporte, useImporteAlCargar } from "./ImporteAlCargar.cliente";
 import type {
   CargaALaHabitacionDelCobro,
   HabitacionParaElegir,
@@ -23,6 +25,8 @@ export type PropsDeHojaDeCargarALaHabitacion = Readonly<{
   /** El total que cotizó el servidor y vio quien vende (es el `totalEsperado`). */
   total: Readonly<{ moneda: string; monto: string }>;
   carga: CargaALaHabitacionDelCobro;
+  /** Las líneas de la venta que se carga (vacío en una mesa, que ya las tiene en su cuenta). */
+  cuenta: readonly LineaDeLaVenta[];
   textosDelCobro: TextosDeCobrar;
   pedidoDeLaVenta: (
     estadiaId: string,
@@ -44,6 +48,7 @@ const YA_SALIO = "VENTAS_HABITACION_YA_SALIO";
 export function HojaDeCargarALaHabitacion({
   total,
   carga,
+  cuenta,
   textosDelCobro,
   pedidoDeLaVenta,
   alCargada,
@@ -55,6 +60,7 @@ export function HojaDeCargarALaHabitacion({
       carga.habitaciones.find((h) => h.estadiaId === carga.elegidaDeEntrada && h.puedeCargar) ??
       null,
   );
+  const importe = useImporteAlCargar(total, cuenta, carga.cambioDeImporte);
   const idDelTitulo = useId();
   const tituloRef = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
@@ -67,7 +73,11 @@ export function HojaDeCargarALaHabitacion({
       verificando: textosDelCobro.verificando,
     },
     esperaEntreVerificacionesMs,
-    recordar: { operacion: "cargo_a_habitacion", rotulo: carga.textos.cargar, total: total.monto },
+    recordar: {
+      operacion: "cargo_a_habitacion",
+      rotulo: carga.textos.cargar,
+      total: (importe.total ?? total).monto,
+    },
   });
   const venta = useContext(VentaEnCurso);
   // Sin confirmar y ya sin reintentos: se puede salir de la venta sin perderlo (DEC-VEN-171).
@@ -87,9 +97,10 @@ export function HojaDeCargarALaHabitacion({
       elegida.estadiaId,
       pideConfirmarElNegativo(envio.estado.tipo === "rechazado" ? envio.estado.rechazo : null),
     );
-    if (pedido === null) return;
+    const conImportes = pedido === null ? null : importe.aplicar(pedido);
+    if (conImportes === null) return;
     setNombre(elegida.habitacion);
-    enviar(pedido);
+    enviar(conImportes);
   };
 
   return (
@@ -107,8 +118,18 @@ export function HojaDeCargarALaHabitacion({
       <div className={estilos["cuerpo"]}>
         <p className={estilos["total"]}>
           <span>{textosDelCobro.total}</span>
-          <strong>{formatearImporte(total.monto)}</strong>
+          <strong>{importe.total === null ? null : formatearImporte(importe.total.monto)}</strong>
         </p>
+        <CamposDeImporte
+          campos={importe.campos}
+          deshabilitados={congelado}
+          noValido={textosDelCobro.importeNoValido}
+        />
+        {importe.error === null ? null : <ErrorDeRespuesta error={importe.error} />}
+        {/* Sin red lo dice la franja de arriba; acá, cuando el teléfono cree tenerla y el servidor no contesta (DEC-PAN-138). */}
+        {importe.sinRespuesta && navigator.onLine ? (
+          <Aviso tono="aviso">{textosDelCobro.sinConexion}</Aviso>
+        ) : null}
         {carga.habitaciones.length === 0 ? (
           <Aviso tono="info">{carga.textos.sinHuespedes}</Aviso>
         ) : (
@@ -150,7 +171,7 @@ export function HojaDeCargarALaHabitacion({
         )}
         <Boton
           ancho="completo"
-          deshabilitado={elegida === null || envio.apagado}
+          deshabilitado={elegida === null || importe.total === null || envio.apagado}
           motivo={envio.motivoDelBoton}
           enviando={envio.enCurso}
           textoEnviando={textosDelCobro.enviando}
