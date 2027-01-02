@@ -6,6 +6,8 @@
 
 /** Pantalla → pantalla a la que vuelve. Manda sobre el menú: varias de «Cuenta» también están en él. */
 export const VUELVE_A: Readonly<Record<string, string>> = {
+  "/reservas/consultas/consulta": "/reservas/consultas",
+  "/reservas/consultas/nueva": "/reservas/consultas",
   // Caja
   "/caja/caja-fuerte/[cajaFuerteId]": "/caja/caja-fuerte",
   "/caja/cajas": "/cuenta",

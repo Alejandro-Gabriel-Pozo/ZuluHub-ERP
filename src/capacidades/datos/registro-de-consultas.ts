@@ -3,8 +3,7 @@ import type { DefinicionDeDato } from "./tipos-de-datos";
 
 /** Los datos de las pantallas de «Consultas» de alojamiento (DEC-RES-228) del registro de datos (ver `registro.ts`). El servidor decide. */
 const DIRECTORIO = "apps/web/ui/plantillas/consultas/";
-const FUENTE =
-  "arquitectura/decisiones/registro/DEC-RES-228.json y DEC-RES-229.json (brief «Consulta vs motor de reservas»)";
+const FUENTE = "arquitectura/operaciones/consultas-de-alojamiento.md (DEC-RES-228 y 229)";
 
 const dato = (ficha: string, para: string, consumidor: string): DefinicionDeDato => ({
   ficha,

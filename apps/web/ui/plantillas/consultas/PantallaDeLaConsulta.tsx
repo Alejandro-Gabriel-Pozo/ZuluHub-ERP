@@ -8,7 +8,6 @@ import {
 } from "./AccionesDeLaConsulta.cliente";
 import estilos from "./Consultas.module.css";
 import type { FilaDeConsulta } from "./PantallaDeConsultas";
-import { RUTA_DE_CONSULTAS } from "./rutas-de-consultas";
 import type { TextosDeConsultas } from "./textos-de-consultas";
 
 export type FichaDeConsulta = FilaDeConsulta &
@@ -34,9 +33,6 @@ export function PantallaDeLaConsulta({
 }>) {
   return (
     <div className={estilos["raiz"]}>
-      <EnlaceDeAccion variante="secundaria" href={RUTA_DE_CONSULTAS}>
-        {textos.titulo}
-      </EnlaceDeAccion>
       <h2 className={estilos["datos"]}>{consulta.nombre}</h2>
       <div>
         <Insignia tono="neutro">{textos.estados[consulta.estado]}</Insignia>

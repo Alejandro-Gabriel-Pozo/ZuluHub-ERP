@@ -1,0 +1,10 @@
+{
+  "id": "DEC-IDE-031",
+  "fecha": "2027-01-02",
+  "quien": "padre",
+  "tipo": "CLIENTE",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "En la ficha de un rol, el grupo de permisos de las consultas de alojamiento se llama «Consultas de alojamiento».",
+  "que_cambia": "SUPUESTO: el nombre del grupo en la pantalla de roles.",
+  "donde": "src/capacidades/vocabulario/textos-de-roles.ts"
+}

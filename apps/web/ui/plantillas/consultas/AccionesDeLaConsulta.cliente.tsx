@@ -15,7 +15,7 @@ import {
 } from "../../patrones/HojaDeAccionConMotivo.cliente";
 import type { TextosDeConsultas } from "./textos-de-consultas";
 
-export type FichaParaElegir = Readonly<{ parteId: string; etiqueta: string }>;
+type FichaParaElegir = Readonly<{ parteId: string; etiqueta: string }>;
 
 export type PropsDeAccionesDeLaConsulta = Readonly<{
   estado: "NUEVA" | "EN_SEGUIMIENTO" | "RESERVADA" | "DESCARTADA";

@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { FILAS_DEL_MENU } from "../../apps/web/ui/navegacion/menu";
 import { CATALOGO_DE_MODULOS } from "../../src/capacidades/modulos/catalogo";
 import { FICHA_DE_ARMADOS, FICHA_DE_CAMAS } from "../../src/capacidades/pantallas/ficha-de-armados";
+import { FICHA_DE_CONSULTAS } from "../../src/capacidades/pantallas/ficha-de-consultas";
 import { FICHA_DE_CALENDARIO } from "../../src/capacidades/pantallas/ficha-de-calendario";
 import { FICHA_DE_CARGAR_RESERVA } from "../../src/capacidades/pantallas/ficha-de-cargar-reserva";
 import { FICHA_DE_RESERVA } from "../../src/capacidades/pantallas/ficha-de-reserva";
@@ -136,7 +137,8 @@ describe("textos de Reservas", () => {
         FICHA_DE_CUENTA_DE_ESTADIA,
         FICHA_DE_COBRO_DE_ESTADIA,
         FICHA_DE_CUENTAS_ABIERTAS,
-      ].flatMap((f) => Object.keys(f.textos)),
+        FICHA_DE_CONSULTAS,
+      ].flatMap((f) => Object.keys(f.textos ?? {})),
     );
     expect(Object.keys(TEXTOS_DE_RESERVAS).filter((c) => !citadas.has(c))).toEqual([]);
   });

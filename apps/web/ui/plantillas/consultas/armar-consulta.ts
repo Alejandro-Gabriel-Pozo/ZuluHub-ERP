@@ -1,11 +1,18 @@
-import type { ConsultaEnPantalla } from "../../../../../src/composicion/consultas-web";
 import { hoyEnArgentina } from "../../../../../src/primitivas/tiempo/fecha-civil-hasta-hoy";
 import { fechaYHoraParaMostrar } from "../../../../../src/primitivas/tiempo/instante-para-mostrar";
 import type { FichaDeConsulta } from "./PantallaDeLaConsulta";
 
+/** Lo que de una consulta hace falta para dibujarla. */
+type ConsultaLeida = Readonly<
+  Omit<FichaDeConsulta, "recibidaEl" | "sucursal" | "entradaPasada"> & {
+    sucursalId: string;
+    recibidaEn: Date;
+  }
+>;
+
 /** De lo que da el servidor a lo que se dibuja. «Hoy» es el de Argentina. */
 export function armarConsulta(
-  c: ConsultaEnPantalla,
+  c: ConsultaLeida,
   sucursales: readonly Readonly<{ id: string; nombre: string }>[],
   ahora: Date,
 ): FichaDeConsulta {

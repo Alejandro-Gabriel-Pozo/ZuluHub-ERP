@@ -406,6 +406,15 @@ describe("la tabla real: lo declarado por pantalla", () => {
         "reservas.cargar_reserva.titulo",
       ],
       [
+        "consultas",
+        "ventas",
+        "reservas",
+        "consultas_de_alojamiento",
+        "consultas.ver",
+        "/reservas/consultas",
+        "reservas.consultas.titulo",
+      ],
+      [
         "habitaciones",
         "ventas",
         "reservas",
@@ -1060,6 +1069,7 @@ describe("las claves de las filas salen de la tabla (E-5)", () => {
     "comandas",
     "calendario",
     "cargar-reserva",
+    "consultas",
     "habitaciones",
     "tipos-de-habitacion",
     "bloqueos",

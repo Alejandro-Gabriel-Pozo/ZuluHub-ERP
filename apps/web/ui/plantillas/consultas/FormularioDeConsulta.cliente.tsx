@@ -31,8 +31,6 @@ export function FormularioDeConsulta({
   const poner = (campo: keyof typeof datos) => (valor: string) => {
     setDatos((previo) => ({ ...previo, [campo]: valor }));
   };
-  const marca = (clave: string) =>
-    rechazo === clave ? { invalido: true, descritoPor: ID_DEL_ERROR } : {};
   const completo = datos.nombre.trim() !== "" && datos.entrada !== "" && datos.salida !== "";
   return (
     <FormularioDeAccion
@@ -50,7 +48,8 @@ export function FormularioDeConsulta({
         alCambiar={poner("nombre")}
         autoComplete="off"
         largoMaximo={120}
-        {...marca("reservas.error.consulta_nombre")}
+        invalido={rechazo === "reservas.error.consulta_nombre"}
+        descritoPor={rechazo === "reservas.error.consulta_nombre" ? ID_DEL_ERROR : undefined}
       />
       <Campo
         dato="telefono-de-quien-consulta"
@@ -61,7 +60,8 @@ export function FormularioDeConsulta({
         inputMode="tel"
         autoComplete="off"
         largoMaximo={40}
-        {...marca("reservas.error.consulta_contacto")}
+        invalido={rechazo === "reservas.error.consulta_contacto"}
+        descritoPor={rechazo === "reservas.error.consulta_contacto" ? ID_DEL_ERROR : undefined}
       />
       <Campo
         dato="email-de-quien-consulta"
@@ -73,7 +73,8 @@ export function FormularioDeConsulta({
         autoComplete="off"
         autoCapitalize="off"
         largoMaximo={254}
-        {...marca("reservas.error.consulta_contacto")}
+        invalido={rechazo === "reservas.error.consulta_contacto"}
+        descritoPor={rechazo === "reservas.error.consulta_contacto" ? ID_DEL_ERROR : undefined}
       />
       <Campo
         dato="entrada-consultada"
@@ -82,7 +83,8 @@ export function FormularioDeConsulta({
         tipo="date"
         valor={datos.entrada}
         alCambiar={poner("entrada")}
-        {...marca("reservas.error.consulta_fechas")}
+        invalido={rechazo === "reservas.error.consulta_fechas"}
+        descritoPor={rechazo === "reservas.error.consulta_fechas" ? ID_DEL_ERROR : undefined}
       />
       <Campo
         dato="salida-consultada"
@@ -91,7 +93,8 @@ export function FormularioDeConsulta({
         tipo="date"
         valor={datos.salida}
         alCambiar={poner("salida")}
-        {...marca("reservas.error.consulta_fechas")}
+        invalido={rechazo === "reservas.error.consulta_fechas"}
+        descritoPor={rechazo === "reservas.error.consulta_fechas" ? ID_DEL_ERROR : undefined}
       />
       <Campo
         dato="adultos-consultados"
@@ -102,7 +105,8 @@ export function FormularioDeConsulta({
         inputMode="numeric"
         autoComplete="off"
         largoMaximo={2}
-        {...marca("reservas.error.consulta_personas")}
+        invalido={rechazo === "reservas.error.consulta_personas"}
+        descritoPor={rechazo === "reservas.error.consulta_personas" ? ID_DEL_ERROR : undefined}
       />
       <Campo
         dato="menores-consultados"
@@ -113,7 +117,8 @@ export function FormularioDeConsulta({
         inputMode="numeric"
         autoComplete="off"
         largoMaximo={2}
-        {...marca("reservas.error.consulta_personas")}
+        invalido={rechazo === "reservas.error.consulta_personas"}
+        descritoPor={rechazo === "reservas.error.consulta_personas" ? ID_DEL_ERROR : undefined}
       />
       <Campo
         dato="mensaje-de-la-consulta"

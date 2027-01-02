@@ -4,9 +4,7 @@ import { ofertaConNombreDelPermiso } from "../../../../../../../servidor/permiso
 import { sucursalDelPedido } from "../../../../../../../servidor/sucursal-elegida";
 import { ErrorDelDetalle } from "../../../../../../../ui/patrones/ErrorDelDetalle";
 import { PorQueNoPuedo } from "../../../../../../../ui/patrones/PorQueNoPuedo";
-import { EnlaceDeAccion } from "../../../../../../../ui/componentes/EnlaceDeAccion";
 import { FormularioDeConsulta } from "../../../../../../../ui/plantillas/consultas/FormularioDeConsulta.cliente";
-import { RUTA_DE_CONSULTAS } from "../../../../../../../ui/plantillas/consultas/rutas-de-consultas";
 import { textosDeConsultas } from "../../../../../../../ui/plantillas/consultas/textos-de-consultas";
 import { cargarConsultaAccion } from "../../../../acciones-de-consultas";
 
@@ -18,20 +16,13 @@ export default async function PaginaDeNuevaConsulta() {
     const sucursal = await sucursalDelPedido(contexto);
     if (!sucursal.ok) return <ErrorDelDetalle error={sucursal.error} />;
     const textos = textosDeConsultas();
-    return (
-      <>
-        <EnlaceDeAccion variante="secundaria" href={RUTA_DE_CONSULTAS}>
-          {textos.titulo}
-        </EnlaceDeAccion>
-        {sucursal.dato.efectiva === "" ? (
-          <p>{textos.elegirSucursal}</p>
-        ) : (
-          <FormularioDeConsulta
-            accion={cargarConsultaAccion.bind(null, nuevoIdDeConsulta(), sucursal.dato.efectiva)}
-            textos={textos}
-          />
-        )}
-      </>
+    return sucursal.dato.efectiva === "" ? (
+      <p>{textos.elegirSucursal}</p>
+    ) : (
+      <FormularioDeConsulta
+        accion={cargarConsultaAccion.bind(null, nuevoIdDeConsulta(), sucursal.dato.efectiva)}
+        textos={textos}
+      />
     );
   });
 }

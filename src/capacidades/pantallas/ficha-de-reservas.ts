@@ -356,7 +356,11 @@ export const FICHA_DE_BLOQUEOS = {
     },
     "reservas.error.habitacion_retenida": {
       usos: [`${USO_DEL_SERVIDOR} (habitación retenida por una consulta)`],
-      fuente: { decidio: "padre", donde: "DEC-RES-229" },
+      fuente: {
+        decidio: "por delegación del dueño (fila 173), 02/01/2027: SUPUESTO (DEC-RES-229)",
+        donde:
+          "Pedernal-docs: decisiones del dueño, fila 173; arquitectura/decisiones/registro/DEC-RES-229.json",
+      },
     },
     ...TEXTOS_DE_LA_FICHA_DE_BLOQUEO_CON_RESERVAS,
     ...TEXTOS_DE_LA_FICHA_DE_BLOQUEO_POR_HORAS,

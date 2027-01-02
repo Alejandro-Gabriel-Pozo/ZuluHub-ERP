@@ -1,5 +1,4 @@
 import { texto } from "../../../../../src/capacidades/vocabulario/vocabulario";
-import type { ClienteParecido } from "../../../../../src/modulos/clientes/publico";
 
 const COINCIDE = {
   EMAIL: "reservas.cobro.mismo_email",
@@ -12,8 +11,16 @@ const TERMINA = {
   DOCUMENTO: "reservas.cobro.documento_termina",
 } as const;
 
+type FichaParecida = Readonly<{
+  coincide: readonly (keyof typeof COINCIDE)[];
+  pistas: readonly (
+    | Readonly<{ tipo: keyof typeof TERMINA; termina: string }>
+    | Readonly<{ tipo: "EMAIL"; email: string }>
+  )[];
+}>;
+
 /** En qué se parece una ficha («mismo teléfono, teléfono termina en 0101»): la dicen el cobro y las consultas. */
-export function porQueSeParece(ficha: Pick<ClienteParecido, "coincide" | "pistas">): string {
+export function porQueSeParece(ficha: FichaParecida): string {
   return [
     ...ficha.coincide.map((c) => texto({}, COINCIDE[c])),
     ...ficha.pistas.map((p) =>
