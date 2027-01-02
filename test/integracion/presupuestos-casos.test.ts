@@ -479,6 +479,41 @@ describe.skipIf(base === null)("presupuestos: casos de uso y consultas", () => {
     expect(await cuantos()).toBe(antes + 1);
   });
 
+  it("DOBLE CLIC: el mismo reemplazo dos veces a la vez (30 vueltas) responde lo mismo a los dos y carga uno solo", async () => {
+    for (let vuelta = 0; vuelta < 30; vuelta += 1) {
+      const p = await crear();
+      await enviar(p.id);
+      const pedido = reemplazo(p.id);
+      const [a, b] = await Promise.all([
+        casos.reemplazarPresupuesto(m.ctx(), pedido),
+        casos.reemplazarPresupuesto(m.ctx(), pedido),
+      ]);
+      expect([valor(a).yaExistia, valor(b).yaExistia].sort()).toEqual([false, true]);
+      expect(valor(a).presupuesto).toEqual(valor(b).presupuesto);
+      expect(await auditorias("PRESUPUESTO_ANULADO", p.id)).toBe(1);
+      expect(await auditorias("PRESUPUESTO_CREADO", pedido.id)).toBe(1);
+    }
+  });
+
+  it("dos correcciones distintas a la vez (30 vueltas): una escribe, la otra recibe ESTADO_NO_LO_PERMITE y nunca hay un segundo reemplazo", async () => {
+    for (let vuelta = 0; vuelta < 30; vuelta += 1) {
+      const p = await crear();
+      await enviar(p.id);
+      const resultados = await Promise.all([
+        casos.reemplazarPresupuesto(m.ctx(), reemplazo(p.id)),
+        casos.reemplazarPresupuesto(m.ctx(), reemplazo(p.id)),
+      ]);
+      expect(resultados.filter((r) => r.ok)).toHaveLength(1);
+      expect(resultados.map(error).filter((e) => e !== null)).toEqual(["ESTADO_NO_LO_PERMITE"]);
+      expect(
+        await contar(
+          "select count(*) as n from presupuesto where empresa_id = $1 and reemplaza_a = $2",
+          [m.empresa, p.id],
+        ),
+      ).toBe(1);
+    }
+  });
+
   it("un borrador no se reemplaza (se edita)", async () => {
     const p = await crear();
     const r = await casos.reemplazarPresupuesto(m.ctx(), {

@@ -334,6 +334,11 @@ describe("las claves de texto de los errores son del catálogo", () => {
     expectTypeOf(clave).toExtend<ClaveDeTexto>();
     expectTypeOf<ClaveDeTexto>().toExtend<typeof clave>();
   });
+
+  it("la comparación en dos sentidos rechaza una clave de más y una de menos", () => {
+    expectTypeOf<ClaveDeTexto | "clave.que.no.existe">().not.toExtend<ClaveDeTexto>();
+    expectTypeOf<ClaveDeTexto>().not.toExtend<Exclude<ClaveDeTexto, "error.sesion_vencida">>();
+  });
 });
 
 describe("los parámetros públicos de un error (A1, T3: el importe vigente del precio que otra persona cambió)", () => {

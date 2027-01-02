@@ -91,6 +91,44 @@ describe.skipIf(base === null)("mesas de la web", () => {
     expect(await cuantas(e.sucursal)).toBe(antes + 1);
   });
 
+  it("IDEMPOTENCIA (30 vueltas): el mismo guardado dos veces a la vez responde la misma mesa a los dos", async () => {
+    for (let vuelta = 0; vuelta < 30; vuelta += 1) {
+      // Un salón nuevo por vuelta: ninguna mesa anterior puede pisar a la de esta.
+      const s = await m.escenario();
+      const id = nuevoId();
+      const pedido = { claveDeCreacion: id, ...datos("12", "1", "1") };
+      const [x, y] = await Promise.all([
+        crearLaMesa(d, s.gerente, s.sucursal, pedido),
+        crearLaMesa(d, s.gerente, s.sucursal, pedido),
+      ]);
+      expect([x, y]).toMatchObject([
+        { ok: true, dato: { mesaId: id } },
+        { ok: true, dato: { mesaId: id } },
+      ]);
+      expect(await cuantas(s.sucursal)).toBe(1);
+    }
+  });
+
+  it("CONCURRENCIA (30 vueltas): el mismo número en dos mesas que no se pisan deja una; la otra avisa que está en uso", async () => {
+    for (let vuelta = 0; vuelta < 30; vuelta += 1) {
+      // Un salón nuevo por vuelta: ninguna mesa anterior puede pisar a las de esta.
+      const s = await m.escenario();
+      const resultados = await Promise.all([
+        crearLaMesa(d, s.gerente, s.sucursal, {
+          claveDeCreacion: nuevoId(),
+          ...datos("12", "1", "1"),
+        }),
+        crearLaMesa(d, s.administrador, s.sucursal, {
+          claveDeCreacion: nuevoId(),
+          ...datos("12", "7", "5"),
+        }),
+      ]);
+      expect(resultados.filter((r) => r.ok)).toHaveLength(1);
+      expect(resultados.filter((r) => !r.ok).map(codigo)).toEqual(["SALON_NUMERO_DE_MESA_EN_USO"]);
+      expect(await cuantas(s.sucursal)).toBe(1);
+    }
+  });
+
   it("los cuatro textos propios aprobados", async () => {
     expect(codigo(await crear(nuevoId(), "0", "1", "3"))).toBe("SALON_NUMERO_DE_MESA_INVALIDO");
     expect(codigo(await crear(nuevoId(), "100", "1", "3"))).toBe("SALON_NUMERO_DE_MESA_INVALIDO");
