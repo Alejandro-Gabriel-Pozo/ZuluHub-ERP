@@ -20,6 +20,8 @@ describe.skipIf(base === null)("recorrido de «Nueva promoción»: del menú al 
   let contexto: BrowserContext;
   let pagina: Page;
   let vigilante: Vigilante;
+  /** Un servicio (0426) en la misma sección que los platos: no se ofrece para armar una promoción. */
+  let corte: string;
 
   const contar = async (sql: string, parametros: unknown[]) =>
     Number((await mundo.mundo.dueno.query<{ n: string }>(sql, parametros)).rows[0]?.n);
@@ -53,6 +55,14 @@ describe.skipIf(base === null)("recorrido de «Nueva promoción»: del menú al 
     await plato("Agua", bebidas, "1800.00");
     await plato("Milanesa", platos, "8500.00");
     await plato("Pechuga", platos, "9500.00");
+    corte = await productoDeBase(c, mundo.empresa, { nombre: "Corte", tipo: "SERVICIO" });
+    await c.query("update producto set seccion_de_vidriera_id = $1 where id = $2", [platos, corte]);
+    await precioDeBase(c, {
+      empresa: mundo.empresa,
+      producto: corte,
+      precio: "7000.00",
+      desde: DESDE,
+    });
     const ejecutable = process.env["PEDERNAL_NAVEGADOR"];
     navegador = await chromium.launch({
       ...(ejecutable === undefined || ejecutable === "" ? {} : { executablePath: ejecutable }),
@@ -88,6 +98,7 @@ describe.skipIf(base === null)("recorrido de «Nueva promoción»: del menú al 
     await pagina.getByRole("checkbox", { name: "Bebidas", exact: true }).check();
     await pagina.getByRole("button", { name: "Platos", exact: true }).click();
     await pagina.getByRole("checkbox", { name: "Milanesa", exact: true }).check();
+    expect(await pagina.getByRole("checkbox", { name: "Corte", exact: true }).count()).toBe(0);
     const asiQueda = pagina.getByRole("complementary");
     expect(await asiQueda.getByText("Toda la sección").count()).toBeGreaterThan(0);
     expect(await asiQueda.getByText("Milanesa").count()).toBeGreaterThan(0);
@@ -261,6 +272,15 @@ describe.skipIf(base === null)("recorrido de «Nueva promoción»: del menú al 
     expect(await versiones()).toBe(2);
     expect(await preciosDelCombo()).toBe(2);
     await otraPagina.close();
+    expect(vigilante.tomar()).toEqual([]);
+  });
+
+  it("la ficha de un servicio dice «Tipo: Servicio» y no ofrece cambiarlo", async () => {
+    await pagina.goto(`${mundo.url}/catalogo/productos/${corte}`);
+    await pagina.waitForLoadState("networkidle");
+    await pagina.getByText("Servicio", { exact: true }).first().waitFor();
+    expect(await pagina.getByRole("checkbox", { name: "Es un servicio" }).count()).toBe(0);
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
     expect(vigilante.tomar()).toEqual([]);
   });
 });

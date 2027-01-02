@@ -2,6 +2,12 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-react";
 import { page, userEvent } from "vitest/browser";
 import type { ErrorPublico } from "../../../../../src/capacidades/experiencia/respuesta";
+import {
+  ANCHOS_Y_LETRAS,
+  conAnchoYLetra,
+  dentroDelArmazon,
+  sinDesborde,
+} from "../../pruebas/anchos-de-avisos";
 import { legibleYTocable } from "../../pruebas/ayudas-de-emision";
 import { tocar, violacionesDeAccesibilidad } from "../../pruebas/ayudas";
 import type { AccionDeFormulario } from "../../patrones/FormularioDeAccion.cliente";
@@ -32,6 +38,12 @@ const OPCIONES: OpcionesDelAltaDeLaPantalla = {
   ],
 };
 const ok: AccionDeFormulario = () => Promise.resolve({ error: null });
+
+vi.mock("next/navigation", () => ({
+  usePathname: () => "/catalogo/productos/nuevo",
+  useRouter: () => ({ push: vi.fn(), refresh: vi.fn(), replace: vi.fn() }),
+  useSearchParams: () => new URLSearchParams(),
+}));
 
 afterEach(async () => {
   await page.viewport(390, 844);
@@ -403,4 +415,46 @@ describe("FormularioDeAltaDeProducto", () => {
     tocar(guardar());
     expect(accion).not.toHaveBeenCalled();
   });
+
+  const conTurnos = () =>
+    armarElAlta(OPCIONES, {}, false, { cocina: false, carta: false, servicio: true });
+  const casillaDeServicio = () => page.getByRole("checkbox", { name: "Es un servicio" });
+  const AVISO = /No se puede cambiar después/;
+
+  it("sin turnos no hay «Es un servicio»", async () => {
+    await render(formulario());
+    expect(casillaDeServicio().elements()).toHaveLength(0);
+  });
+
+  it("servicio: sin tildar no viaja; tildada avisa y viaja; al cambiar de clase se va y no viaja", async () => {
+    const accion = vi.fn(ok);
+    await render(formulario(conTurnos(), accion));
+    await expect.element(casillaDeServicio()).not.toBeChecked();
+    expect(page.getByText(AVISO).elements()).toHaveLength(0);
+    const enviado = async (n: number) => {
+      tocar(guardar());
+      await vi.waitFor(() => expect(accion).toHaveBeenCalledTimes(n));
+      return (accion.mock.calls[n - 1]?.[1] as FormData).get("esServicio");
+    };
+    expect(await enviado(1)).toBeNull();
+    await userEvent.click(casillaDeServicio());
+    await expect.element(page.getByText(AVISO)).toBeVisible();
+    expect(await violacionesDeAccesibilidad()).toEqual([]);
+    expect(await enviado(2)).toBe("on");
+    await userEvent.selectOptions(campo("¿Qué es?"), "REVENTA");
+    expect(casillaDeServicio().elements()).toHaveLength(0);
+    expect(await enviado(3)).toBeNull();
+  });
+
+  it.each(ANCHOS_Y_LETRAS)(
+    "con la casilla tildada no se desborda a %i px con letra %i",
+    async (ancho, letra) => {
+      await conAnchoYLetra(ancho, letra, async () => {
+        await render(dentroDelArmazon(formulario(conTurnos())));
+        await userEvent.click(casillaDeServicio());
+        await expect.element(page.getByText(AVISO)).toBeVisible();
+        sinDesborde(ancho);
+      });
+    },
+  );
 });
