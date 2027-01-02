@@ -1,4 +1,4 @@
-import { PERMISOS_DE_CONSULTAS_DE_ALOJAMIENTO } from "./permisos-de-consultas-de-alojamiento";
+import { PERMISOS_DE_CONSULTAS_DE_ALOJAMIENTO } from "./permisos-de-consultas_de_alojamiento";
 import { PERMISOS_DE_RESERVAS } from "./permisos-de-reservas";
 
 /**

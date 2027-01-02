@@ -1,5 +1,5 @@
 import { MODULO_DE_RESERVAS } from "./catalogo-reservas";
-import { MODULO_DE_CONSULTAS_DE_ALOJAMIENTO } from "./catalogo-consultas-de-alojamiento";
+import { MODULO_DE_CONSULTAS_DE_ALOJAMIENTO } from "./catalogo-consultas_de_alojamiento";
 
 /**
  * Turnos (dueño, 01/01/2027: una barbería activa Turnos sin ver nada de hotel). Módulo aparte, cerrado por defecto y no obligatorio; nace `en_desarrollo` (el guard rechaza todo). No requiere

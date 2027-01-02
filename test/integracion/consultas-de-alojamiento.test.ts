@@ -621,11 +621,10 @@ describe.skipIf(base === null)("consultas de alojamiento", () => {
 
   it("cerrado por defecto: con el catálogo real, ni el gerente puede ver, cargar ni reservar desde una consulta", async () => {
     const reales = { catalogo: CATALOGO_DE_MODULOS, permisos: PERMISOS_DE_EMPRESA };
-    const negado = { tipo: "AccesoDenegado", motivo: "MODULO_EN_DESARROLLO" };
     const lectura = armarConsultasDeReservas(entorno, reales);
     const uso = armarCasosDeReservas(entorno, reales);
-    expect(codigo(await lectura.listarConsultas(m.ctx()))).toMatchObject(negado);
-    expect(codigo(await uso.cargarConsulta(m.ctx(), pedido()))).toMatchObject(negado);
+    expect(codigo(await lectura.listarConsultas(m.ctx()))).toBe("MODULO_EN_DESARROLLO");
+    expect(codigo(await uso.cargarConsulta(m.ctx(), pedido()))).toBe("MODULO_EN_DESARROLLO");
   });
 
   it("la reversión frena con datos; sin datos deja todo como estaba y se vuelve a aplicar igual", async () => {
