@@ -29,4 +29,11 @@ export const TEXTOS_DE_PRODUCTO_SERVICIO = {
     usos: ["DE_FICHA"],
     fuente: { decision: "DEC-CAT-104" },
   },
+  "catalogo.promocion.seccion_con_servicios": {
+    porDefecto:
+      "Los servicios de esta sección no entran. Un paquete se carga como un servicio con su precio.",
+    largoMaximo: 120,
+    usos: ["DE_FICHA"],
+    fuente: { decision: "DEC-CAT-104" },
+  },
 } as const;

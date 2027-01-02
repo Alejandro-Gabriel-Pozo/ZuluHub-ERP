@@ -11,6 +11,7 @@ import {
   guardarLaPromocion,
   verLaPromocion,
   verLasPromociones,
+  seccionesConServicios,
   sinServicios,
   type DependenciasDePromocionesWeb,
   type PromocionParaEditar,
@@ -49,7 +50,11 @@ export async function cargarParaArmarLaPromocion(
   }
   return {
     ok: true,
-    dato: { secciones: venta.dato.secciones, productos: sinServicios(venta.dato.productos) },
+    dato: {
+      secciones: venta.dato.secciones,
+      productos: sinServicios(venta.dato.productos),
+      seccionesConServicios: seccionesConServicios(venta.dato.productos),
+    },
   };
 }
 

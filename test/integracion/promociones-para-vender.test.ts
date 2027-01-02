@@ -178,4 +178,39 @@ describe.skipIf(base === null)("promociones para vender", () => {
     });
     expect(rechazada).toMatchObject({ ok: false, error: { causa: "ES_SERVICIO", posicion: 1 } });
   });
+
+  it("una promoción que ya existía no ofrece ni vende el servicio que se agrega después a la sección", async () => {
+    const e = await c.escenario();
+    const platos = await seccion(e, "Platos");
+    const bien = await plato(e, platos);
+    const id = await crear(e, [
+      { tipo: "ELECCION_EN_SECCION", cantidad: 1, seccionDeCartaId: platos, platos: [] },
+    ]);
+    // El alta del servicio en la sección y el alta de otra promoción sobre ella, a la vez.
+    const servicio = nuevoId();
+    await Promise.all([
+      (async () => {
+        await productoDeBase(c.dueno, e.empresa, { id: servicio, tipo: "SERVICIO" });
+        await c.dueno.query("update producto set seccion_de_vidriera_id = $2 where id = $1", [
+          servicio,
+          platos,
+        ]);
+        await precioDeBase(c.dueno, {
+          empresa: e.empresa,
+          producto: servicio,
+          precio: "700",
+          desde: AHORA,
+        });
+      })(),
+      crear(e, [
+        { tipo: "ELECCION_EN_SECCION", cantidad: 1, seccionDeCartaId: platos, platos: [] },
+      ]),
+    ]);
+    const { promociones } = await leer(e);
+    expect(promociones.length).toBe(2);
+    for (const p of promociones) {
+      expect(p.lugares[0]?.elegibles.map((x) => x.productoId)).toEqual([bien]);
+    }
+    expect(promociones.map((p) => p.id)).toContain(id);
+  });
 });

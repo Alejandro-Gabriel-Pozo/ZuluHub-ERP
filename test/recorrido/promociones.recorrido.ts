@@ -111,6 +111,11 @@ describe.skipIf(base === null)("recorrido de «Nueva promoción»: del menú al 
     await pagina.getByRole("button", { name: "Platos", exact: true }).click();
     await pagina.getByRole("checkbox", { name: "Milanesa", exact: true }).check();
     expect(await pagina.getByRole("checkbox", { name: "Corte", exact: true }).count()).toBe(0);
+    // La sección entera de un plato con servicios avisa que no entran.
+    await pagina.getByRole("checkbox", { name: "Platos", exact: true }).check();
+    await pagina.getByText("Los servicios de esta sección no entran.").waitFor();
+    await pagina.getByRole("checkbox", { name: "Platos", exact: true }).uncheck();
+    await pagina.getByRole("checkbox", { name: "Milanesa", exact: true }).check();
     const asiQueda = pagina.getByRole("complementary");
     expect(await asiQueda.getByText("Toda la sección").count()).toBeGreaterThan(0);
     expect(await asiQueda.getByText("Milanesa").count()).toBeGreaterThan(0);

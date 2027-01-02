@@ -234,3 +234,12 @@ export async function guardarLaPromocion(
 export const sinServicios = <P extends Readonly<{ esServicio?: true }>>(
   productos: readonly P[],
 ): P[] => productos.filter((p) => p.esServicio !== true);
+
+/** Las secciones que tienen algún servicio, para avisarlo al marcarlas enteras. */
+export const seccionesConServicios = (
+  productos: readonly Readonly<{ seccionId: string | null; esServicio?: true }>[],
+): string[] => [
+  ...new Set(
+    productos.flatMap((p) => (p.esServicio === true && p.seccionId !== null ? [p.seccionId] : [])),
+  ),
+];
