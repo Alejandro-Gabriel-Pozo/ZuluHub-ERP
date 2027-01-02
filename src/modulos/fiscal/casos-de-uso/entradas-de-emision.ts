@@ -9,7 +9,11 @@ import { precioUnitarioATexto } from "../../../primitivas/dinero/precio-unitario
 import type { SucursalId } from "../../../primitivas/identificadores/marca";
 import type { ErrorDePersistencia } from "../../../puertos/transacciones";
 import type { ModoDePrecio } from "../dominio/calculo-de-renglones";
-import type { OrigenDeComprobante, TipoDeComprobante } from "../dominio/comprobante-emitido";
+import {
+  admiteServicioOpcional,
+  type OrigenDeComprobante,
+  type TipoDeComprobante,
+} from "../dominio/comprobante-emitido";
 import type {
   Concepto,
   ErrorDeComprobanteNuevo,
@@ -174,7 +178,12 @@ export function huellaDeLaFacturaDeOrigen(
   entrada: EntradaDeComprobanteManual,
   conCondicion = true,
 ): string {
-  const { renglones, puntoDeVentaId, concepto, servicio, modoDePrecio, receptor } = entrada;
+  const { renglones, puntoDeVentaId, concepto, modoDePrecio, receptor } = entrada;
+  // Con servicio opcional (0426) el vencimiento de pago es el día en que se emite: no es parte de lo pedido y repetir al día siguiente es el mismo pedido.
+  const servicio =
+    admiteServicioOpcional(origen.tipo) && entrada.servicio !== null
+      ? { desde: entrada.servicio.desde, hasta: entrada.servicio.hasta }
+      : entrada.servicio;
   return huellaDe({
     clase: "FACTURA",
     puntoDeVentaId,

@@ -198,8 +198,9 @@ export async function verLaFichaDeProducto(
           p.activo &&
           vendeLaClase(p.claseDeUso) &&
           fraccionesAdmitidasEn(p.unidadBaseId, p.unidadDeVentaId),
-        admiteStockPropio: p.activo && seProduceLaClase(p.claseDeUso),
-        claseAlCambiar: p.activo ? claseParaElBoton(p.claseDeUso) : null,
+        // Un servicio (0426) no tiene stock propio y es solo vendible.
+        admiteStockPropio: p.activo && p.tipo === "BIEN" && seProduceLaClase(p.claseDeUso),
+        claseAlCambiar: p.activo && p.tipo === "BIEN" ? claseParaElBoton(p.claseDeUso) : null,
         nombreDeCocina: p.nombreDeCocina,
         codigo: p.codigo,
         codigoDeBarras: p.codigoDeBarras,
