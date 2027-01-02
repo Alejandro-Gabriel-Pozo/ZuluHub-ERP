@@ -31,7 +31,7 @@ export type VinculosDeLaFicha = Readonly<{
 }>;
 
 /** Los botones de grupo de «Vincular sucursales», con sus textos ya armados. `null`: no hay grupos y la ventana es la de siempre. */
-export type AtajosDeGrupos = Readonly<{
+type AtajosDeGrupos = Readonly<{
   rotulo: string;
   maximo: number;
   /** «Se pueden vincular hasta 10 sucursales. Desmarcá {n}.» según cuántas sobran. */
