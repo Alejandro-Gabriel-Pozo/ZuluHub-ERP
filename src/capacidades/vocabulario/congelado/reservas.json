@@ -2179,6 +2179,14 @@
       "decision": "DEC-CAT-102"
     }
   },
+  "reservas.error.grupo_sucursal_cerrada": {
+    "porDefecto": "Una sucursal que marcaste está cerrada. Volvé a abrir la ventana.",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-CAT-102"
+    },
+    "largoMaximo": 120
+  },
   "reservas.error.grupo_maximo": {
     "porDefecto": "Un grupo tiene hasta 100 sucursales.",
     "usos": ["DE_FICHA"],
