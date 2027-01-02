@@ -11,6 +11,7 @@ import {
 } from "../../../servidor/armados-de-reservas";
 import {
   avisarSiElHuespedYaSeAlojo,
+  verElConsejo,
   cambiarElEstadoDelTipo,
   cambiarElTipoDeLaHabitacion,
   cambiarLaCapacidadDelTipo,
@@ -260,6 +261,23 @@ export async function huespedYaSeAlojoAccion(datos: {
     documentoNumero: String(datos.documentoNumero),
     telefono: String(datos.telefono),
     email: String(datos.email),
+  });
+}
+
+/** El aviso por capacidad y el tipo recomendado para lo que se está escribiendo; `null` si no se pudo saber. */
+export async function consejoDelGrupoAccion(datos: {
+  habitacionId: string;
+  entrada: string;
+  salida: string;
+  adultos: string;
+  menores: string;
+}) {
+  return verElConsejo({
+    habitacionId: String(datos.habitacionId),
+    entrada: String(datos.entrada),
+    salida: String(datos.salida),
+    adultos: String(datos.adultos),
+    menores: String(datos.menores),
   });
 }
 

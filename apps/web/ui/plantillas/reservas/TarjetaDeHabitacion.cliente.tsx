@@ -6,6 +6,13 @@ import { Boton } from "../../componentes/Boton.cliente";
 import { Campo } from "../../componentes/Campo";
 import { Selector } from "../../componentes/Selector";
 import estilos from "./CargarReserva.module.css";
+import { ConsejoDeLaTarjeta } from "./ConsejoDeLaTarjeta.cliente";
+import {
+  armarElConsejo,
+  type ConsultarElConsejo,
+  type OpcionAconsejada,
+} from "./modelo-del-consejo";
+import { useConsejoDelGrupo } from "./useConsejoDelGrupo";
 import type { TextosDeCargarReserva } from "./modelo-de-cargar-reserva";
 import reservas from "./Reservas.module.css";
 import {
@@ -30,6 +37,9 @@ export function TarjetaDeHabitacion({
   textos,
   hoy,
   conQuitar,
+  consultarElConsejo,
+  otras = [],
+  alElegir,
   alCambiar,
   alQuitar,
 }: Readonly<{
@@ -41,6 +51,11 @@ export function TarjetaDeHabitacion({
   /** La primera noche que se ofrece. */
   hoy: string;
   conQuitar: boolean;
+  /** El consejo por capacidad; sin la consulta, la tarjeta es la de siempre. */
+  consultarElConsejo?: ConsultarElConsejo | undefined;
+  /** Las demás tarjetas: sus habitaciones no se ofrecen para las mismas noches. */
+  otras?: readonly Tarjeta[];
+  alElegir?: ((opcion: OpcionAconsejada) => void) | undefined;
   alCambiar: (campo: CampoDeLaTarjeta, valor: string) => void;
   alQuitar: () => void;
 }>) {
@@ -50,6 +65,8 @@ export function TarjetaDeHabitacion({
   const camas = productos.find((p) => p.id === tarjeta.armadoId)?.camas ?? [];
   const noches = nochesEntre(tarjeta.entrada, tarjeta.salida);
   const exceso = excesoDeOcupantes(tarjeta, habitaciones);
+  const consejo = useConsejoDelGrupo(tarjeta, consultarElConsejo);
+  const vista = armarElConsejo(consejo, tarjeta, otras, habitaciones, textos.consejo);
   return (
     <div role="group" aria-labelledby={idDelTitulo} className={estilos["tarjeta"]}>
       <div className={estilos["cabecera"]}>
@@ -137,7 +154,10 @@ export function TarjetaDeHabitacion({
           alCambiar={(v) => alCambiar("menores", v)}
         />
       </div>
-      {exceso === null ? null : (
+      {/* Un solo aviso: si excede el tipo, el consejo reemplaza al de las plazas del armado. */}
+      {vista !== null && alElegir !== undefined ? (
+        <ConsejoDeLaTarjeta vista={vista} textos={textos.consejo} alElegir={alElegir} />
+      ) : exceso === null ? null : (
         <Aviso tono="aviso">
           {textos.ocupantes
             .replace("{n}", String(exceso.ocupantes))

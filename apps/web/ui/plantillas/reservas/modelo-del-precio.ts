@@ -35,6 +35,7 @@ export type PrecioLeido = Readonly<{
     }>[];
     hayConcepto: boolean;
     sinProductoPropio?: boolean | undefined;
+    sinPrecioParaAdultos?: number | undefined;
   }> | null;
 }>;
 
@@ -58,19 +59,33 @@ export function ponerDe(
     texto(d, "error.sin_permiso_con_nombre", { permiso: texto(d, permiso) });
   const { tarifas, faltaParaLasTarifas: falta } = opciones;
   const aMano = ajustar && opciones.hayConcepto;
-  const faltaTarifa = crearTarifa
-    ? texto(d, "reservas.reserva.sin_tarifa")
-    : texto(d, "reservas.reserva.falta_tarifa", {
-        permiso: texto(d, "roles.accion.tarifas.crear"),
-      });
+  // Más adultos que los del tipo: no hay precio de tarifa para esa cantidad (cargar otra tarifa no lo resuelve): se escribe a mano.
+  const paraAdultos = opciones.sinPrecioParaAdultos;
+  const sinPrecioPorAdultos =
+    paraAdultos === undefined
+      ? null
+      : texto(d, "reservas.consejo.sin_precio_para_adultos", { n: String(paraAdultos) });
+  const faltaTarifa =
+    sinPrecioPorAdultos ??
+    (crearTarifa
+      ? texto(d, "reservas.reserva.sin_tarifa")
+      : texto(d, "reservas.reserva.falta_tarifa", {
+          permiso: texto(d, "roles.accion.tarifas.crear"),
+        }));
   if (tarifas.length === 0 && !aMano) {
+    if (sinPrecioPorAdultos !== null && opciones.hayConcepto) {
+      return {
+        tipo: "AVISO",
+        aviso: `${sinPrecioPorAdultos} ${conPermiso("roles.accion.estadias.ajustar_precio")}`,
+      };
+    }
     if (falta !== null && opciones.hayConcepto) {
       return { tipo: "AVISO", aviso: conPermiso("roles.accion.estadias.ajustar_precio") };
     }
     return {
       tipo: "AVISO",
       aviso: faltaTarifa,
-      ...(crearTarifa
+      ...(crearTarifa && sinPrecioPorAdultos === null
         ? { enlace: { texto: texto(d, "reservas.tarifas.titulo"), href: RUTA_DE_TARIFAS } }
         : {}),
     };

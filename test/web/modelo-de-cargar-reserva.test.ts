@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   armarElFormularioDeReserva,
+  textosDelConsejo,
   avisosDeCargarReserva,
   type DatosDeCargarReserva,
 } from "../../apps/web/ui/plantillas/reservas/modelo-de-cargar-reserva";
@@ -162,6 +163,7 @@ describe("armarElFormularioDeReserva", () => {
       cancelar: "Cancelar",
       huespedYaSeAlojo: "Este huésped ya se alojó antes",
       sinElegir: "—",
+      consejo: textosDelConsejo(),
     });
   });
 });

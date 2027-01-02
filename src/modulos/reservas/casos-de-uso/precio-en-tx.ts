@@ -104,6 +104,8 @@ export async function renglonesDeLaTarifa(
   estadia: Estadia,
   tarifaId: string,
   noches: ReadonlySet<string>,
+  /** Quien quiera saber por qué no cotiza: recibe el motivo de cada noche sin valor. */
+  motivosSinValor?: Set<string>,
 ): Promise<R<readonly DatosDelRenglon[]>> {
   const tarifa = await tx.tarifas.tarifaPorId(contexto.empresaId, tarifaId);
   if (tarifa === null || tarifa.sucursalId !== estadia.sucursalId) {
@@ -123,7 +125,10 @@ export async function renglonesDeLaTarifa(
   });
   // Los errores que puede devolver la cotización (permiso, sucursal, tarifa pausada o ausente, persistencia) son parte del contrato de Reservas.
   if (!cotizada.ok) return err(cotizada.error as ErrorDeReservas | ErrorDePersistencia);
-  if (cotizada.valor.estado === "SIN_VALOR") return err("SIN_VALOR");
+  if (cotizada.valor.estado === "SIN_VALOR") {
+    for (const noche of cotizada.valor.noches) motivosSinValor?.add(noche.motivo);
+    return err("SIN_VALOR");
+  }
   return ok(
     cotizada.valor.cotizacion.renglones
       .filter((r) => noches.has(r.noche))

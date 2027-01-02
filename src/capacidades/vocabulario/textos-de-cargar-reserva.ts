@@ -17,6 +17,10 @@ const DE_LO_QUE_FALTA: FuenteDeTexto = { decision: "DEC-RES-074" };
 
 /** Ningún mensaje deja sin salida (DEC-PAN-138): los textos nuevos son SUPUESTO (DEC-RES-171). */
 const DE_LOS_MENSAJES_CON_SALIDA: FuenteDeTexto = { decision: "DEC-RES-171" };
+/** El aviso por capacidad y la recomendación de tipo: textos SUPUESTO (DEC-RES-224). */
+const DEL_CONSEJO_DE_GRUPO: FuenteDeTexto = { decision: "DEC-RES-224" };
+const nuevo = (porDefecto: string) =>
+  ({ porDefecto, usos: ["DE_FICHA"], fuente: DEL_CONSEJO_DE_GRUPO }) as const;
 
 export const TEXTOS_DE_CARGAR_RESERVA = {
   "reservas.cargar_reserva.titulo": de("Cargar reserva"),
@@ -49,5 +53,51 @@ export const TEXTOS_DE_CARGAR_RESERVA = {
     porDefecto: "Ninguna habitación tiene un armado asignado.",
     usos: ["DE_FICHA"],
     fuente: DE_LO_QUE_FALTA,
+  },
+  "reservas.consejo.admite": {
+    ...nuevo("{tipo} admite hasta {capacidad}."),
+    marcadores: ["tipo", "capacidad"],
+    largoMaximo: 120,
+  },
+  "reservas.consejo.salida_al_cargar": nuevo(
+    "Podés guardar igual, elegir otra habitación o agregar otra.",
+  ),
+  "reservas.consejo.salida_al_editar": nuevo("Podés guardar igual o cargar otra reserva."),
+  "reservas.consejo.varias": {
+    ...nuevo(
+      "Ninguna habitación sola alcanza. Necesitás {n} de {tipo}: agregá habitaciones y repartí el grupo.",
+    ),
+    marcadores: ["n", "tipo"],
+    largoMaximo: 150,
+  },
+  "reservas.consejo.no_alcanzan": {
+    ...nuevo(
+      "Las habitaciones libres en esas fechas no alcanzan para este grupo. Podés guardar igual o cambiar las fechas.",
+    ),
+    largoMaximo: 150,
+  },
+  "reservas.consejo.recomendado": {
+    ...nuevo("Recomendado: {tipo} · {capacidad}"),
+    marcadores: ["tipo", "capacidad"],
+    largoMaximo: 120,
+  },
+  "reservas.consejo.otros": nuevo("Ver otros tipos"),
+  "reservas.consejo.elegir": { ...nuevo("Elegir {tipo}"), marcadores: ["tipo"] },
+  "reservas.consejo.precio_no_cambia": {
+    ...nuevo(
+      "El precio pactado no cambia al guardar. Podés dejarlo así o corregirlo en el precio de la habitación.",
+    ),
+    largoMaximo: 150,
+  },
+  "reservas.consejo.precio_no_cambia_sin_permiso": {
+    ...nuevo(
+      "El precio pactado no cambia al guardar. Para corregirlo, pedíselo a alguien con el permiso «{permiso}».",
+    ),
+    marcadores: ["permiso"],
+    largoMaximo: 160,
+  },
+  "reservas.consejo.sin_precio_para_adultos": {
+    ...nuevo("No hay precio de tarifa para {n} adultos."),
+    marcadores: ["n"],
   },
 } as const;

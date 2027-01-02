@@ -77,6 +77,7 @@ export type DependenciasDeReservasWeb = Readonly<{
     | "avisoDeSalida"
     | "cobroDeLaClave"
     | "fichasParecidasParaCobrar"
+    | "tiposParaElGrupo"
     | "listarTiposDeHabitacion"
     | "listarTiposDeEmpresa"
     | "listarHabitaciones"

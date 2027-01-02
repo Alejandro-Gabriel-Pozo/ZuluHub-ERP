@@ -31,6 +31,12 @@ const AVISO_DE_LO_QUE_FALTA = {
   donde:
     "Pedernal-docs: hoja 3 de preguntas del 22/12/2026 y arquitectura/decisiones/registro/DEC-RES-074.json del repositorio de código",
 } as const;
+const DEL_CONSEJO = {
+  decidio:
+    "el dueño, 02/01/2027: avisar por capacidad y recomendar el tipo; textos SUPUESTO (DEC-RES-224)",
+  donde:
+    "Pedernal-docs: pedido del dueño del 02/01/2027 (acta por asentar) y arquitectura/decisiones/registro/DEC-RES-224.json del repositorio de código",
+} as const;
 const USO_DEL_MODELO = "modelo del formulario (modelo-de-cargar-reserva.ts)";
 const USO_DE_LA_TARJETA = "tarjeta de una habitación (TarjetaDeHabitacion.cliente.tsx)";
 const USO_DEL_FORMULARIO = "formulario (FormularioDeCargarReserva.cliente.tsx)";
@@ -46,6 +52,9 @@ export const FICHA_DE_CARGAR_RESERVA = {
     "apps/web/ui/plantillas/reservas/modelo-de-cargar-reserva.ts",
     "apps/web/ui/plantillas/reservas/modelo-del-aviso-de-huesped.ts",
     "apps/web/ui/plantillas/reservas/tarjetas-de-cargar-reserva.ts",
+    "apps/web/ui/plantillas/reservas/ConsejoDeLaTarjeta.cliente.tsx",
+    "apps/web/ui/plantillas/reservas/modelo-del-consejo.ts",
+    "apps/web/ui/plantillas/reservas/useConsejoDelGrupo.ts",
     "apps/web/ui/plantillas/reservas/rutas-de-reservas.ts",
   ],
   rutas: ["/reservas/cargar-reserva"],
@@ -112,6 +121,62 @@ export const FICHA_DE_CARGAR_RESERVA = {
     "roles.accion.habitaciones.editar": {
       usos: ["nombre del permiso"],
       fuente: DE_LOS_MENSAJES_CON_SALIDA,
+    },
+    "reservas.consejo.admite": {
+      usos: ["consejo por capacidad bajo la tarjeta"],
+      fuente: DEL_CONSEJO,
+    },
+    "reservas.capacidad.resumen.adulto": {
+      usos: ["consejo por capacidad bajo la tarjeta"],
+      fuente: DEL_CONSEJO,
+    },
+    "reservas.capacidad.resumen.adultos": {
+      usos: ["consejo por capacidad bajo la tarjeta"],
+      fuente: DEL_CONSEJO,
+    },
+    "reservas.capacidad.resumen.menor": {
+      usos: ["consejo por capacidad bajo la tarjeta"],
+      fuente: DEL_CONSEJO,
+    },
+    "reservas.capacidad.resumen.menores": {
+      usos: ["consejo por capacidad bajo la tarjeta"],
+      fuente: DEL_CONSEJO,
+    },
+    "reservas.capacidad.resumen.plaza": {
+      usos: ["consejo por capacidad bajo la tarjeta"],
+      fuente: DEL_CONSEJO,
+    },
+    "reservas.capacidad.resumen.plazas": {
+      usos: ["consejo por capacidad bajo la tarjeta"],
+      fuente: DEL_CONSEJO,
+    },
+    "reservas.consejo.salida_al_cargar": {
+      usos: ["consejo por capacidad bajo la tarjeta"],
+      fuente: DEL_CONSEJO,
+    },
+    "reservas.consejo.salida_al_editar": {
+      usos: ["consejo por capacidad bajo la tarjeta"],
+      fuente: DEL_CONSEJO,
+    },
+    "reservas.consejo.varias": {
+      usos: ["consejo por capacidad bajo la tarjeta"],
+      fuente: DEL_CONSEJO,
+    },
+    "reservas.consejo.no_alcanzan": {
+      usos: ["consejo por capacidad bajo la tarjeta"],
+      fuente: DEL_CONSEJO,
+    },
+    "reservas.consejo.recomendado": {
+      usos: ["consejo por capacidad bajo la tarjeta"],
+      fuente: DEL_CONSEJO,
+    },
+    "reservas.consejo.otros": {
+      usos: ["consejo por capacidad bajo la tarjeta"],
+      fuente: DEL_CONSEJO,
+    },
+    "reservas.consejo.elegir": {
+      usos: ["consejo por capacidad bajo la tarjeta"],
+      fuente: DEL_CONSEJO,
     },
     // Los de otras pantallas que la maqueta repite y se reusan de su clave.
     "fiscal.pantalla.config_cert_titular": de(USO_DEL_MODELO, "campo del huésped"),

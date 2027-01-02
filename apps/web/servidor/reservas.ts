@@ -14,6 +14,10 @@ import {
 } from "../../../src/composicion/cargar-reserva-web";
 import { huespedYaSeAlojo } from "../../../src/composicion/huesped-recurrente-web";
 import {
+  verElConsejoDelGrupo,
+  type ConsejoDelGrupo,
+} from "../../../src/composicion/reservas-grupo-web";
+import {
   verElCalendario,
   type CalendarioParaLaPantalla,
 } from "../../../src/composicion/calendario-web";
@@ -304,6 +308,25 @@ export function crearLaReservaDeReservas(
       ),
     [RUTA_DE_CALENDARIO],
   );
+}
+
+/**
+ * El consejo para un grupo (aviso por capacidad y tipo recomendado), en la sucursal de trabajo. Solo lee: sin `revalidatePath`. Es una ayuda: cualquier fallo sale como «sin dato», sin detalle.
+ */
+export async function verElConsejo(datos: {
+  habitacionId: string;
+  entrada: string;
+  salida: string;
+  adultos: string;
+  menores: string;
+}): Promise<ConsejoDelGrupo | null> {
+  const respuesta = await conLaEmpresa(async (contexto) => {
+    const sucursal = await sucursalDeTrabajo(contexto);
+    return sucursal.ok
+      ? verElConsejoDelGrupo(dependencias, contexto, sucursal.dato, datos)
+      : sucursal;
+  });
+  return respuesta.ok ? respuesta.dato : null;
 }
 
 /**

@@ -1,3 +1,4 @@
+import { textosDelConsejo } from "./modelo-de-cargar-reserva";
 import { cargarElRecargo } from "./cargar-el-recargo";
 import { conElHorario, type HorarioDeLaEstadia } from "./horario-de-la-tarjeta";
 import type { ClaveDeTexto } from "../../../../../src/capacidades/vocabulario/catalogo";
@@ -182,6 +183,20 @@ function tiposDeDocumento(actual: string | null, d: DiccionarioResuelto) {
     : [...tipos, { valor: actual, etiqueta: actual }];
 }
 
+/** Con precio pactado, cambiar las personas no lo cambia: se avisa y se dice quién lo puede corregir. */
+function avisoDePrecioAlEditar(
+  e: Habitacion,
+  ofertas: Partial<OfertasDeLaPantalla & OfertasDelPrecio>,
+  d: DiccionarioResuelto,
+): string | null {
+  if (!(e.precio?.noches.some((n) => n.total !== null) ?? false)) return null;
+  return puede(ofertas.ajustarPrecio)
+    ? texto(d, "reservas.consejo.precio_no_cambia")
+    : texto(d, "reservas.consejo.precio_no_cambia_sin_permiso", {
+        permiso: texto(d, "roles.accion.estadias.ajustar_precio"),
+      });
+}
+
 function modificarDe(
   e: Habitacion,
   hoy: string,
@@ -204,6 +219,10 @@ function modificarDe(
   return {
     editar: edita
       ? {
+          habitacionId: e.habitacionId,
+          entrada: e.entrada,
+          salida: e.salida,
+          avisoDePrecio: avisoDePrecioAlEditar(e, ofertas, d),
           titular: e.titular,
           telefono: e.telefono ?? "",
           email: e.email ?? "",
@@ -316,6 +335,7 @@ function tarjetaDe(
 
 function textosDeModificar(d: DiccionarioResuelto): TextosDeModificar {
   return {
+    consejo: textosDelConsejo(d),
     editar: texto(d, "catalogo.accion.editar"),
     reprogramar: texto(d, "reservas.reserva.reprogramar"),
     cambiarProducto: texto(d, "reservas.reserva.cambiar_producto"),

@@ -87,7 +87,7 @@ export type TiposParaElGrupo = Readonly<{
   /** Los tipos con una habitación libre todas las noches, ordenados; `null` si el rango es más largo que el de la disponibilidad. */
   tipos: readonly TipoOfrecido[] | null;
   /** `null`: la habitación elegida admite al grupo, o no se eligió ninguna. */
-  exceso: ExcesoDeCapacidad | null;
+  exceso: (ExcesoDeCapacidad & Readonly<{ nombre: string }>) | null;
 }>;
 
 /** El guard y el alcance comunes a las dos consultas. */
@@ -177,18 +177,23 @@ export function crearConsultasDeDisponibilidad(dependencias: DependenciasDeReser
             sucursal,
           );
           if (!puede.ok) return puede;
-          let exceso: ExcesoDeCapacidad | null = null;
+          let exceso: TiposParaElGrupo["exceso"] = null;
           if (habitacionId !== undefined) {
             const habitacion = await tx.habitaciones.porId(contexto.empresaId, habitacionId);
             if (habitacion === null || habitacion.sucursalId !== sucursal) {
               return err("HABITACION_NO_ENCONTRADA");
             }
-            exceso = await excesoDeLaEstadiaEnTx(tx, contexto.empresaId, {
+            const hallado = await excesoDeLaEstadiaEnTx(tx, contexto.empresaId, {
               habitacionId,
               entrada: estadia.valor.entrada,
               salida: estadia.valor.salida,
               ...grupo.valor,
             });
+            if (hallado !== null) {
+              const tipos = await tx.disponibilidad.tipos(contexto.empresaId, sucursal);
+              const nombre = tipos.find((t) => t.id === hallado.tipoId)?.nombre ?? "";
+              exceso = { ...hallado, nombre };
+            }
           }
           const rango = nochesDeLaDisponibilidad(estadia.valor.entrada, estadia.valor.salida);
           if (!rango.ok) return ok({ tipos: null, exceso });

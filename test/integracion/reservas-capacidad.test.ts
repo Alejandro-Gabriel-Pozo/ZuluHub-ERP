@@ -179,10 +179,11 @@ describe.skipIf(base === null)("reservas: capacidad y recomendación de tipo", (
 
     const libre = valor(await consultas.tiposParaElGrupo(m.ctx(), pedido(enDoble)));
     expect(libre.exceso).toMatchObject({ tipoId: doble, plazas: 2 });
-    expect(libre.tipos?.map((t) => [t.tipoId, t.alcanza, t.recomendado])).toEqual([
-      [triple, true, true],
-      [quintuple, true, false],
-      [doble, false, false],
+    expect(libre.tipos?.map((t) => [t.tipoId, t.habitacionesNecesarias, t.recomendado])).toEqual([
+      [triple, 1, true],
+      [quintuple, 1, false],
+      // Dos dobles harían falta y hay una sola libre.
+      [doble, null, false],
     ]);
     expect(libre.tipos?.[0]?.habitacionesLibres).toEqual([enTriple]);
 

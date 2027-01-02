@@ -3,6 +3,7 @@ import type { FechaCivil } from "../../../primitivas/tiempo/fecha-civil";
 import {
   excedeLaCapacidad,
   excesoDeCapacidad,
+  habitacionesQueCubren,
   nochesEntreFechas,
   ordenarTiposParaElGrupo,
   type TipoCandidato,
@@ -77,6 +78,22 @@ describe("el exceso de una estadía", () => {
   });
 });
 
+describe("cuántas habitaciones cubren al grupo", () => {
+  it.each([
+    // adultos, menores, máx. adultos, máx. menores, plazas, habitaciones
+    [2, 0, 2, 0, 2, 1],
+    [4, 0, 2, 0, 2, 2],
+    [5, 0, 2, 0, 2, 3],
+    [2, 2, 2, 1, 3, 2],
+    [2, 4, 2, 2, 4, 2],
+    [3, 0, 4, 0, 2, 2],
+    [1, 3, 2, 1, 3, null],
+    [2, 1, 2, 0, 2, null],
+  ])("%i adultos y %i menores en %i/%i/%i: %s", (a, m, ma, mm, p, esperado) => {
+    expect(habitacionesQueCubren({ adultos: a, menores: m }, topes(ma, mm, p))).toBe(esperado);
+  });
+});
+
 describe("la recomendación de tipo", () => {
   const candidato = (nombre: string, plazas: number, libres = ["h1"]): TipoCandidato => ({
     tipoId: nombre,
@@ -87,24 +104,39 @@ describe("la recomendación de tipo", () => {
   const vista = (candidatos: readonly TipoCandidato[], adultos: number) =>
     ordenarTiposParaElGrupo(candidatos, { adultos, menores: 0 }).map((t) => [
       t.nombre,
-      t.alcanza,
+      t.habitacionesNecesarias,
       t.recomendado,
     ]);
   const tres = [candidato("Suite", 5), candidato("Doble", 2), candidato("Triple", 3)];
 
-  it("primero los que alcanzan con menos sobrante, y se recomienda el primero", () => {
+  it("primero los que alcanzan en una con menos sobrante, y se recomienda el primero", () => {
     expect(vista(tres, 3)).toEqual([
-      ["Triple", true, true],
-      ["Suite", true, false],
-      ["Doble", false, false],
+      ["Triple", 1, true],
+      ["Suite", 1, false],
+      ["Doble", null, false],
     ]);
   });
 
-  it("si ninguno alcanza no recomienda y pone primero el más grande", () => {
+  it("si ninguna habitación sola alcanza, dice cuántas del tipo que tiene suficientes libres", () => {
+    const dobles = candidato("Doble", 2, ["h1", "h2"]);
+    const cuadruple = candidato("Cuádruple", 3, ["h1"]);
+    expect(vista([dobles, cuadruple], 4)).toEqual([
+      ["Doble", 2, true],
+      ["Cuádruple", null, false],
+    ]);
+    expect(
+      vista([candidato("Doble", 2, ["a", "b"]), candidato("Triple", 3, ["c", "d"])], 4),
+    ).toEqual([
+      ["Doble", 2, true],
+      ["Triple", 2, false],
+    ]);
+  });
+
+  it("si no hay habitaciones suficientes no recomienda y pone primero el más grande", () => {
     expect(vista(tres, 8)).toEqual([
-      ["Suite", false, false],
-      ["Triple", false, false],
-      ["Doble", false, false],
+      ["Suite", null, false],
+      ["Triple", null, false],
+      ["Doble", null, false],
     ]);
   });
 
@@ -115,7 +147,7 @@ describe("la recomendación de tipo", () => {
 
   it("si la capacidad cambia en el rango rige la más chica", () => {
     const cambia = { ...candidato("Doble", 2), topesPorNoche: [topes(3, 3, 3), topes(2, 2, 2)] };
-    expect(vista([cambia], 3)).toEqual([["Doble", false, false]]);
+    expect(vista([cambia], 3)).toEqual([["Doble", null, false]]);
   });
 
   it("a igual tamaño ordena por nombre", () => {
