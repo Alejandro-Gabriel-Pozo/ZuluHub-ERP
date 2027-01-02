@@ -348,6 +348,19 @@ describe.skipIf(base === null)("recorrido del sitio de la empresa", () => {
     expect(await pagina.getByLabel("Título del sitio").isDisabled()).toBe(true);
     await capturar(pagina, "9-solo-mirar");
 
+    // Puede administrar pero no opera todas las sucursales: al tocar, dice qué falta y quién lo resuelve.
+    await conRolPropio("Administra una", [
+      "permisos.ver_propios",
+      "vidrieras.ver",
+      "vidrieras.administrar_portal",
+    ]);
+    await pagina.reload();
+    await esperarLaAccion(pagina, () =>
+      pagina.getByRole("button", { name: "Publicar el sitio" }).click(),
+    );
+    await pagina.getByText("Guardar el sitio pide acceso a todas las sucursales.").waitFor();
+    await capturar(pagina, "13-sin-todas-las-sucursales");
+
     // Sin «ver»: la entrada no está en el menú y, por la dirección, dice qué permiso falta.
     await conRolPropio("Sin vidriera", ["permisos.ver_propios"]);
     await pagina.goto(`${mundo.url}/`);
