@@ -37,6 +37,8 @@ export type FichaDeLaPantalla = Readonly<{
   version: number;
   nombre: string;
   claseDeUso: string;
+  /** El producto es un servicio (0426); ausente, es un bien. */
+  esServicio?: boolean | undefined;
   unidadBaseId: string;
   seVende: boolean;
   admiteAlicuota: boolean;
@@ -73,6 +75,8 @@ export type FichaArmada = Readonly<{
   /** Solo se ven. */
   clase: Readonly<{ etiqueta: string; valor: string }>;
   unidad: Readonly<{ etiqueta: string; valor: string }>;
+  /** El dato fijo de un servicio; `null` en un bien. */
+  servicio: Readonly<{ etiqueta: string; valor: string }> | null;
   /** Qué hacer si la unidad se cargó mal (la unidad no se cambia). */
   unidadMal: Readonly<{ titulo: string; pasos: string }>;
   nombre: Readonly<{ etiqueta: string; valor: string }>;
@@ -116,7 +120,8 @@ export type FichaArmada = Readonly<{
  * Lo que de un producto depende de módulos que la empresa puede no tener: el nombre de cocina (comandas) y lo de la carta (vidriera). Ocultar NO borra: un campo que la pantalla no
  * manda conserva lo guardado en el servidor. La sección NO se oculta (agrupa en la venta rápida): sin carta cambia solo su rótulo.
  */
-export type CamposPorModulo = Readonly<{ cocina: boolean; carta: boolean }>;
+/** `servicio` (módulo de turnos): si el alta ofrece «Es un servicio»; ausente, no. */
+export type CamposPorModulo = Readonly<{ cocina: boolean; carta: boolean; servicio?: boolean }>;
 export const TODOS_LOS_CAMPOS: CamposPorModulo = { cocina: true, carta: true };
 
 /** El rótulo de la sección: sin carta no se la nombra. */
@@ -165,6 +170,10 @@ export function armarLaFicha(
       etiqueta: texto(d, "catalogo.dato.unidad"),
       valor: nombrar(CLAVE_DE_TEXTO_DE_UNIDAD, f.unidadBaseId, d),
     },
+    servicio:
+      f.esServicio === true
+        ? { etiqueta: texto(d, "catalogo.dato.tipo"), valor: texto(d, "catalogo.tipo.servicio") }
+        : null,
     unidadMal: {
       titulo: texto(d, "catalogo.ficha.unidad_mal_titulo"),
       pasos: texto(d, "catalogo.ficha.unidad_mal_pasos"),

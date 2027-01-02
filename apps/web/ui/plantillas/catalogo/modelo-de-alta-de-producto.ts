@@ -59,6 +59,8 @@ export type AltaArmada = Readonly<{
   seccion: DesplegableArmado;
   /** «Se controla el stock»: solo para la reventa (la materia prima nace controlando sola) y solo a quien puede controlar stock; `null`, no se ofrece. Nace sin tildar. */
   controlDeStock: Readonly<{ etiqueta: string; clase: string }> | null;
+  /** «Es un servicio»: solo con turnos y solo en «Producto vendible»; `null`, no se ofrece. Nace sin tildar. */
+  servicio: Readonly<{ etiqueta: string; aviso: string; clase: string }> | null;
   textoDeElegir: string;
   guardar: string;
 }>;
@@ -112,6 +114,13 @@ export function armarElAlta(
       ? {
           etiqueta: texto(d, "catalogo.dato.se_controla_el_stock"),
           clase: CLASE_QUE_OFRECE_EL_CONTROL,
+        }
+      : null,
+    servicio: ve.servicio
+      ? {
+          etiqueta: texto(d, "catalogo.dato.es_un_servicio"),
+          aviso: texto(d, "catalogo.alta.servicio_no_cambia"),
+          clase: CLASE_POR_DEFECTO,
         }
       : null,
     textoDeElegir: texto(d, "catalogo.dato.sin_elegir"),

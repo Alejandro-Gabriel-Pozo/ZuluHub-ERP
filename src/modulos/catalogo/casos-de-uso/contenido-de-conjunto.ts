@@ -10,7 +10,13 @@ import {
   type ErrorDeLugar,
   type PlatoDeLista,
 } from "../dominio/conjuntos";
-import { esUuid, opcionId, productoId, seccionDeCartaId } from "../dominio/identificadores";
+import {
+  esUuid,
+  opcionId,
+  productoId,
+  seccionDeCartaId,
+  type SeccionDeCartaId,
+} from "../dominio/identificadores";
 import type { TxDeCatalogo } from "./contrato";
 
 /**
@@ -126,6 +132,10 @@ export async function validarElContenido(
       if (seccion === null || !seccion.activa) {
         return err({ codigo: "COMPONENTE_INVALIDO", posicion, causa: "SECCION_NO_EXISTE" });
       }
+      // La sección entera: un servicio no se va a ofrecer; si son todos servicios, no quedaría nada para elegir y se dice.
+      if (c.platos.length === 0 && (await soloTieneServicios(tx, contexto, c.seccionDeCartaId))) {
+        return err({ codigo: "COMPONENTE_INVALIDO", posicion, causa: "ES_SERVICIO" });
+      }
     }
     for (const plato of c.platos) {
       const valido = validarPlatoDeLista(
@@ -139,6 +149,26 @@ export async function validarElContenido(
   }
   return ok(componentes);
 }
+
+/** ¿Todos los productos activos de la sección son servicios? Con la página llena no se afirma (hay más sin mirar). */
+async function soloTieneServicios(
+  tx: TxDeCatalogo,
+  contexto: ContextoOperativo,
+  seccionId: SeccionDeCartaId,
+): Promise<boolean> {
+  const pagina = await tx.productos.listar(contexto.empresaId, {
+    seccionId,
+    activo: true,
+    limite: PRODUCTOS_QUE_SE_MIRAN_DE_UNA_SECCION,
+  });
+  return (
+    pagina.length > 0 &&
+    pagina.length < PRODUCTOS_QUE_SE_MIRAN_DE_UNA_SECCION &&
+    pagina.every((p) => p.producto.tipo === "SERVICIO")
+  );
+}
+
+const PRODUCTOS_QUE_SE_MIRAN_DE_UNA_SECCION = 200;
 
 /**
  * Dos contenidos son el mismo combo (para la repetición): mismo orden de lugares y platos; las opciones de un plato, en cualquier orden; las medidas que ofrece,

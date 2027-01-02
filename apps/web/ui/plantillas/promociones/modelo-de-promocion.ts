@@ -82,6 +82,8 @@ export type EstadoDeLaPromocion = Readonly<{
 export type CartaParaArmar = Readonly<{
   secciones: readonly Readonly<{ id: string; nombre: string }>[];
   productos: readonly ProductoParaArmar[];
+  /** Secciones que además tienen servicios (0426): no se ofrecen, y al marcar la sección entera se avisa. */
+  seccionesConServicios?: readonly string[];
 }>;
 
 export const estadoInicial = (): EstadoDeLaPromocion => ({

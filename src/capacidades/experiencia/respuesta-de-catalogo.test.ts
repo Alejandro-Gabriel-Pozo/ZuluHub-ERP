@@ -30,6 +30,7 @@ describe("códigos públicos de la ficha de un producto", () => {
       CATALOGO_OPCIONES_DESACTUALIZADAS: "catalogo.error.otra_persona_cambio_las_opciones",
       CATALOGO_PROMOCION_PLATO_INVALIDO: "catalogo.promocion.error_plato",
       CATALOGO_PROMOCION_LUGAR_INVALIDO: "catalogo.promocion.error_lugar",
+      CATALOGO_PROMOCION_CON_SERVICIO: "catalogo.promocion.error_servicio",
       CATALOGO_PROMOCION_DESACTUALIZADA: "catalogo.promocion.error_desactualizada",
       CATALOGO_NECESITA_TODAS_LAS_SUCURSALES: "catalogo.error.necesita_todas_las_sucursales",
       CATALOGO_ACCION_NO_PERMITIDA: "catalogo.error.accion_no_permitida",
