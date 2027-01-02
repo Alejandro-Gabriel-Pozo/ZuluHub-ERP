@@ -64,6 +64,34 @@ export interface RepositorioDeReservasDeMesa {
     inicio: Date,
     fin: Date,
   ): Promise<readonly Readonly<{ id: string; cuentaId: string }>[]>;
+  /** Las de la sucursal que EMPIEZAN en ese rango, por hora. */
+  deLaSucursalEntre(
+    empresa: EmpresaId,
+    sucursalId: string,
+    desde: Date,
+    hasta: Date,
+  ): Promise<readonly ReservaDeMesa[]>;
+  /** Las reservas que hoy tienen ocupada alguna mesa de la sucursal en ese tramo. */
+  ocupacionesDeMesasEntre(
+    empresa: EmpresaId,
+    sucursalId: string,
+    inicio: Date,
+    fin: Date,
+  ): Promise<
+    readonly Readonly<{
+      reservaId: string;
+      mesaId: string;
+      estado: EstadoDeReservaDeMesa;
+      cuentaId: string | null;
+    }>[]
+  >;
+  /** La primera CONFIRMADA de la mesa que no terminó a `ahora` y empieza antes de `hasta`. */
+  proximaConfirmada(
+    empresa: EmpresaId,
+    mesaId: string,
+    ahora: Date,
+    hasta: Date,
+  ): Promise<ReservaDeMesa | null>;
   /** `true` si la reserva tiene su tramo ocupado. */
   estaOcupando(empresa: EmpresaId, id: string): Promise<boolean>;
   anotarEstado(
@@ -215,6 +243,46 @@ export function crearRepositorioDeReservasDeMesa(
          ORDER BY r.id
       `.execute(db);
       return r.rows.map((f) => ({ id: f.id, cuentaId: f.cuenta_id }));
+    },
+    async deLaSucursalEntre(empresa, sucursalId, desde, hasta) {
+      const filas = await base(empresa)
+        .where("sucursal_id", "=", sucursalId)
+        .where("inicio", ">=", desde)
+        .where("inicio", "<", hasta)
+        .orderBy("inicio")
+        .orderBy("id")
+        .execute();
+      return filas.map(aReserva);
+    },
+    async ocupacionesDeMesasEntre(empresa, sucursalId, inicio, fin) {
+      const r = await sql<{
+        id: string;
+        recurso_id: string;
+        estado: string;
+        cuenta_id: string | null;
+      }>`
+        SELECT r.id, r.recurso_id, r.estado, r.cuenta_id FROM reserva_de_mesa r
+          JOIN ocupacion_de_franja o ON o.empresa_id = r.empresa_id AND o.reserva_de_mesa_id = r.id AND o.vigente
+         WHERE r.empresa_id = ${empresa} AND r.sucursal_id = ${sucursalId}
+           AND o.tramo && tstzrange(${inicio}::timestamptz, ${fin}::timestamptz, '[)')
+      `.execute(db);
+      return r.rows.map((f) => ({
+        reservaId: f.id,
+        mesaId: f.recurso_id,
+        estado: f.estado as EstadoDeReservaDeMesa,
+        cuentaId: f.cuenta_id,
+      }));
+    },
+    async proximaConfirmada(empresa, mesaId, ahora, hasta) {
+      const f = await base(empresa)
+        .where("recurso_id", "=", mesaId)
+        .where("estado", "=", "CONFIRMADA")
+        .where("fin", ">", ahora)
+        .where("inicio", "<=", hasta)
+        .orderBy("inicio")
+        .limit(1)
+        .executeTakeFirst();
+      return f === undefined ? null : aReserva(f);
     },
     async estaOcupando(empresa, id) {
       const r = await sql`

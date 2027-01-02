@@ -66,7 +66,7 @@ export type TxDeReservas = LecturaDeEstados &
     profesionales: RepositorioDeProfesionales;
     reservasDeMesa: RepositorioDeReservasDeMesa;
     /** Las mesas del salón (solo para leer la que se reserva). */
-    mesas: Pick<TxDeSalon["mesas"], "obtener">;
+    mesas: Pick<TxDeSalon["mesas"], "obtener" | "listar">;
     /** Las cuentas de ventas (solo para leer si la de una reserva sentada sigue abierta). */
     cuentas: Pick<RepositorioDeCuentas, "obtener">;
     renglonesPactados: RepositorioDePrecio;

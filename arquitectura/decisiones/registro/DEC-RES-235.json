@@ -1,0 +1,10 @@
+{
+  "id": "DEC-RES-235",
+  "fecha": "2027-01-02",
+  "quien": "padre",
+  "tipo": "COMERCIAL",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "El aviso al abrir una mesa aparece si tiene una reserva confirmada que ya empezó o que empieza dentro de lo que dura una reserva en la sucursal (90 minutos por defecto).",
+  "que_cambia": "SUPUESTO: desde cuánto antes se avisa que la mesa está reservada.",
+  "donde": "src/modulos/reservas/consultas/reservas-de-mesa.ts"
+}

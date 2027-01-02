@@ -7,6 +7,7 @@ import {
   crearRepositoriosDeReservas,
 } from "../../src/modulos/reservas/publico";
 import { crearCasosDeUsoDeReservas } from "../../src/modulos/reservas/casos-de-uso/casos-de-uso";
+import { crearConsultasDeReservas } from "../../src/modulos/reservas/consultas/listas";
 import type { DependenciasDeReservas } from "../../src/modulos/reservas/publico";
 import { sumarDiasCiviles } from "../../src/primitivas/tiempo/fecha-civil";
 import { hoyDeNegocio } from "./reloj-de-la-corrida";
@@ -201,6 +202,19 @@ describe.skipIf(base === null)("reservas de mesa: sentar", () => {
       "RECURSO_OCUPADO",
     );
     valorDe(await m.salon.liberarMesa(e.gerente, { cuentaId: s.valor.cuentaId }));
+    // La agenda la muestra terminada aunque el horario siga, y la mesa figura libre.
+    const consultas = crearConsultasDeReservas(dependencias());
+    const agenda = await consultas.agendaDeMesas(e.gerente, {
+      sucursalId: e.sucursal,
+      fecha: manana(),
+    });
+    expect(agenda.ok && agenda.valor.reservas.find((x) => x.id === r.id)?.terminada).toBe(true);
+    const libres = await consultas.mesasDeUnHorario(e.gerente, {
+      sucursalId: e.sucursal,
+      fecha: manana(),
+      hora: "21:00",
+    });
+    expect(libres.ok && libres.valor.mesas.find((x) => x.mesaId === mesaId)?.ocupada).toBe(false);
     const nuevas = await Promise.all([
       casos().crearReservaDeMesa(e.gerente, alta(mesaId)),
       casos().crearReservaDeMesa(e.gerente, alta(mesaId)),

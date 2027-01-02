@@ -3267,6 +3267,30 @@
       "tramo": "Turnos, pantallas de reserva de mesa (plan con diseño antes de construir).",
       "vence": "2027-03-30"
     },
+    "reservas.agendaDeMesas": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "La reserva de mesa: el servidor entra antes que la pantalla.",
+      "tramo": "Turnos, pantallas de reserva de mesa (plan con diseño antes de construir).",
+      "vence": "2027-03-30"
+    },
+    "reservas.mesasDeUnHorario": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "La reserva de mesa: el servidor entra antes que la pantalla.",
+      "tramo": "Turnos, pantallas de reserva de mesa (plan con diseño antes de construir).",
+      "vence": "2027-03-30"
+    },
+    "reservas.configuracionDeReservasDeMesa": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "La reserva de mesa: el servidor entra antes que la pantalla.",
+      "tramo": "Turnos, pantallas de reserva de mesa (plan con diseño antes de construir).",
+      "vence": "2027-03-30"
+    },
+    "reservas.reservaProximaDeLaMesa": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "La reserva de mesa: el servidor entra antes que la pantalla.",
+      "tramo": "Turnos, pantallas de reserva de mesa (plan con diseño antes de construir).",
+      "vence": "2027-03-30"
+    },
     "reservas.crearTurno": {
       "estado": "SOLO_SERVIDOR",
       "motivo": "Turnos nace cerrado: el servidor entra antes que la pantalla.",
