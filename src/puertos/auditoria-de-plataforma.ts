@@ -36,6 +36,9 @@ export const ACCIONES_DE_PLATAFORMA = [
   "POLITICA_DE_PLAN_DEFINIDA",
   "PLAN_ARREPENTIDO",
   "PERILLA_AJUSTADA",
+  // Perfiles de rubro (0450): publicar una versión y asignar perfiles a una empresa.
+  "PERFIL_DE_RUBRO_PUBLICADO",
+  "PERFILES_ASIGNADOS",
   "MODULO_ACTIVADO",
   "MODULO_DESACTIVADO",
   // Listas del sistema (e3 §3.7): una constancia por cada cambio real, con el valor de antes y el de después; lo idempotente no audita.

@@ -91,6 +91,10 @@ export function armarCasosDeLaLista(
     desactivarModuloDeEmpresa: (c, e) =>
       plataforma.casosDeUsoDeMarcasYPlanes().desactivarModuloDeEmpresa(c, e),
     ajustarPerilla: (c, e) => plataforma.casosDeUsoDeMarcasYPlanes().ajustarPerilla(c, e),
+    publicarPerfilDeRubro: (c, e) =>
+      plataforma.casosDeUsoDeMarcasYPlanes().publicarPerfilDeRubro(c, e),
+    asignarPerfilesDeEmpresa: (c, e) =>
+      plataforma.casosDeUsoDeMarcasYPlanes().asignarPerfilesDeEmpresa(c, e),
     reenviarInvitacionDelAlta: (c, e) =>
       plataforma.casosDeUsoDeAltas().reenviarInvitacionDelAlta(c, e),
   };

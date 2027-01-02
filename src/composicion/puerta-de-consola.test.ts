@@ -59,6 +59,7 @@ const CASOS_QUE_LO_EXIGEN = [
   "ajustarPerilla",
   "altaDeEmpresa",
   "arrepentirCambioDePlan",
+  "asignarPerfilesDeEmpresa",
   "asignarPlan",
   "cancelarAlta",
   "confirmarVersionDeMarca",
@@ -68,6 +69,7 @@ const CASOS_QUE_LO_EXIGEN = [
   "definirPoliticaDeCambioDePlan",
   "desactivarValorDeLista",
   "migrarTenantsDeVersion",
+  "publicarPerfilDeRubro",
   "publicarVersionDePlan",
   "reactivarEmpresa",
   "reactivarPersona",
@@ -192,7 +194,7 @@ describe("lo que la consola ofrece", () => {
     expect([...ofrecidas].sort()).toEqual(delCatalogo);
   });
 
-  it("los casos que exigen el segundo factor reciente son los 27 que corresponden a la lista del dueño, a las listas del sistema, a la política de cambio de plan y al tope de consumidor final", () => {
+  it("los casos que exigen el segundo factor reciente son los 29 que corresponden a la lista del dueño, a las listas del sistema, a la política de cambio de plan, a los perfiles de rubro y al tope de consumidor final", () => {
     const quienes = Object.entries(ACCIONES_DE_LA_CONSOLA.casos)
       .filter(([, accion]) => exigeSegundoFactorReciente(accion))
       .map(([nombre]) => nombre)
