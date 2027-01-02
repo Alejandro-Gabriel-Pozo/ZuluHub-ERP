@@ -1,7 +1,7 @@
 import type { ContextoOperativo } from "../../../contexto/contexto";
 import { err, ok } from "../../../primitivas/resultado/resultado";
 import { crearDirectorioDePartes } from "../../clientes/publico";
-import { porcentajeDeAgenciaDesdeTexto } from "../dominio/porcentaje-de-agencia";
+import { porcentajeDeComisionDesdeTexto } from "../../../primitivas/cantidad/porcentaje-de-comision";
 import type { Agencia } from "../persistencia/repositorio-de-agencias";
 import { dejarConstancia, esId, prepararCaso, type R } from "./comun";
 import type { DependenciasDeAgencias } from "./contrato";
@@ -32,7 +32,7 @@ export function armarDarDeAltaAgencia(dependencias: DependenciasDeAgencias) {
     entrada: EntradaDeDarDeAltaAgencia,
   ): Promise<R<SalidaDeAlta>> {
     if (!esId(entrada.id) || !esId(entrada.parteId)) return err("IDENTIFICADOR_INVALIDO");
-    const porcentaje = porcentajeDeAgenciaDesdeTexto(entrada.porcentaje);
+    const porcentaje = porcentajeDeComisionDesdeTexto(entrada.porcentaje);
     if (porcentaje === null) return err("PORCENTAJE_INVALIDO");
     const parteId = entrada.parteId.toLowerCase();
     const { empresaId } = contexto;
@@ -101,7 +101,7 @@ export function armarCambiarAgencia(dependencias: DependenciasDeAgencias) {
     entrada: EntradaDeCambiarAgencia,
   ): Promise<R<SalidaDeCambio>> {
     if (!esId(entrada.id)) return err("IDENTIFICADOR_INVALIDO");
-    const porcentaje = porcentajeDeAgenciaDesdeTexto(entrada.porcentaje);
+    const porcentaje = porcentajeDeComisionDesdeTexto(entrada.porcentaje);
     if (porcentaje === null) return err("PORCENTAJE_INVALIDO");
     if (typeof entrada.activa !== "boolean" || !Number.isSafeInteger(entrada.version)) {
       return err("VERSION_DESACTUALIZADA");

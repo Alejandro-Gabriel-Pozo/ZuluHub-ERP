@@ -19,70 +19,48 @@
       "vence": "2027-03-25"
     },
     "agencias.darDeAltaAgencia": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "Módulo cerrado: la pantalla de agencias va con su plan a Diseño 2.",
-      "tramo": "Brief 5, pantallas de agencias y comisiones.",
-      "vence": "2027-03-25"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/agencias"
     },
     "agencias.cambiarAgencia": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "Módulo cerrado: la pantalla de agencias va con su plan a Diseño 2.",
-      "tramo": "Brief 5, pantallas de agencias y comisiones.",
-      "vence": "2027-03-25"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/agencias"
     },
     "agencias.ponerAgencia": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "Módulo cerrado: la pantalla de agencias va con su plan a Diseño 2.",
-      "tramo": "Brief 5, pantallas de agencias y comisiones.",
-      "vence": "2027-03-25"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/reserva"
     },
     "agencias.quitarAgencia": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "Módulo cerrado: la pantalla de agencias va con su plan a Diseño 2.",
-      "tramo": "Brief 5, pantallas de agencias y comisiones.",
-      "vence": "2027-03-25"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/reserva"
     },
     "agencias.liquidar": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "Módulo cerrado: la pantalla de agencias va con su plan a Diseño 2.",
-      "tramo": "Brief 5, pantallas de agencias y comisiones.",
-      "vence": "2027-03-25"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/agencias/liquidaciones"
     },
     "agencias.anularLiquidacion": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "Módulo cerrado: la pantalla de agencias va con su plan a Diseño 2.",
-      "tramo": "Brief 5, pantallas de agencias y comisiones.",
-      "vence": "2027-03-25"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/agencias/liquidaciones"
     },
     "agencias.listarAgencias": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "Módulo cerrado: la pantalla de agencias va con su plan a Diseño 2.",
-      "tramo": "Brief 5, pantallas de agencias y comisiones.",
-      "vence": "2027-03-25"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/agencias"
     },
     "agencias.agenciasParaElegir": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "Módulo cerrado: la pantalla de agencias va con su plan a Diseño 2.",
-      "tramo": "Brief 5, pantallas de agencias y comisiones.",
-      "vence": "2027-03-25"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/reserva"
     },
     "agencias.agenciasDeLaReserva": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "Módulo cerrado: la pantalla de agencias va con su plan a Diseño 2.",
-      "tramo": "Brief 5, pantallas de agencias y comisiones.",
-      "vence": "2027-03-25"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/reserva"
     },
     "agencias.pendientesDeLiquidar": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "Módulo cerrado: la pantalla de agencias va con su plan a Diseño 2.",
-      "tramo": "Brief 5, pantallas de agencias y comisiones.",
-      "vence": "2027-03-25"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/agencias/liquidaciones"
     },
     "agencias.listarLiquidaciones": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "Módulo cerrado: la pantalla de agencias va con su plan a Diseño 2.",
-      "tramo": "Brief 5, pantallas de agencias y comisiones.",
-      "vence": "2027-03-25"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/agencias/liquidaciones"
     },
     "caja.abrirSesion": {
       "estado": "CON_PANTALLA",

@@ -1,4 +1,5 @@
 import { conTitulo, pantallaDeOperacion } from "../../../../../../pantallas/operacion";
+import { bloqueDeAgencia } from "../../../../../../servidor/bloque-de-agencia";
 import { ofertasDeReservas } from "../../../../../../servidor/ofertas-de-reservas";
 import {
   cargarLaFichaDelTitular,
@@ -249,6 +250,7 @@ export default async function PaginaDeLaReserva({
     return conTitulo(
       reserva.titulo,
       <PantallaDeLaReserva
+        agencia={await bloqueDeAgencia(contexto, respuesta.dato.habitaciones)}
         reserva={reserva}
         acciones={acciones}
         consumos={consumos}

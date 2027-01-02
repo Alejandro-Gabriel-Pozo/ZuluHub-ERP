@@ -1,0 +1,50 @@
+import { texto } from "../../../../../src/capacidades/vocabulario/vocabulario";
+
+/** Los textos de «Agencias y comisiones» ya resueltos (DEC-PAN-240). Acá no se arma ningún texto nuevo. */
+export function textosDeAgencias() {
+  return {
+    titulo: texto({}, "agencias.titulo"),
+    liquidacionesTitulo: texto({}, "agencias.liquidaciones.titulo"),
+    nueva: texto({}, "agencias.nueva"),
+    cliente: texto({}, "agencias.cliente"),
+    elegir: texto({}, "agencias.elegir"),
+    nuevoCliente: texto({}, "agencias.nuevo_cliente"),
+    porcentaje: texto({}, "agencias.porcentaje"),
+    guardar: texto({}, "agencias.guardar"),
+    darDeBaja: texto({}, "agencias.dar_de_baja"),
+    reactivar: texto({}, "agencias.reactivar"),
+    deBaja: texto({}, "agencias.de_baja"),
+    sinLiquidar: texto({}, "agencias.sin_liquidar"),
+    vacio: texto({}, "agencias.vacio"),
+    sinNombre: texto({}, "agencias.sin_nombre"),
+    bloqueTitulo: texto({}, "agencias.bloque.titulo"),
+    bloqueHabitacion: texto({}, "agencias.bloque.habitacion"),
+    bloqueToda: texto({}, "agencias.bloque.toda"),
+    bloquePoner: texto({}, "agencias.bloque.poner"),
+    bloqueQuitar: texto({}, "agencias.bloque.quitar"),
+    bloqueSinAgencia: texto({}, "agencias.bloque.sin_agencia"),
+    bloqueEstimada: texto({}, "agencias.bloque.estimada"),
+    bloqueLiquidada: texto({}, "agencias.bloque.liquidada"),
+    base: texto({}, "agencias.base"),
+    agencia: texto({}, "agencias.agencia"),
+    desde: texto({}, "agencias.desde"),
+    hasta: texto({}, "agencias.hasta"),
+    todas: texto({}, "agencias.todas"),
+    alojamiento: texto({}, "agencias.alojamiento"),
+    comision: texto({}, "agencias.comision"),
+    calculada: texto({}, "agencias.calculada"),
+    acordada: texto({}, "agencias.acordada"),
+    motivo: texto({}, "agencias.motivo"),
+    noEsPago: texto({}, "agencias.no_es_pago"),
+    liquidar: texto({}, "agencias.liquidar"),
+    nada: texto({}, "agencias.nada"),
+    quedanAfuera: texto({}, "agencias.quedan_afuera"),
+    historial: texto({}, "agencias.historial"),
+    anular: texto({}, "agencias.anular"),
+    anulada: texto({}, "agencias.anulada"),
+    anularAviso: texto({}, "agencias.anular_aviso"),
+    cambioDespues: texto({}, "agencias.cambio_despues"),
+  };
+}
+
+export type TextosDeAgencias = ReturnType<typeof textosDeAgencias>;

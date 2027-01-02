@@ -12,6 +12,10 @@ import {
   RUTA_DE_HABITACIONES,
   RUTA_DE_TIPOS_DE_HABITACION,
 } from "../plantillas/reservas/rutas-de-reservas";
+import {
+  RUTA_DE_AGENCIAS,
+  RUTA_DE_LIQUIDACIONES_DE_AGENCIAS,
+} from "../plantillas/agencias/rutas-de-agencias";
 
 /**
  * Las filas del grupo Reservas del área Ventas del menú. Son parte de `FILAS_DE_VENTAS` (que las compone en su lugar): sumar una pantalla de Reservas es sumar UNA fila acá. Los tipos y las reglas viven en `menu.ts`. Previene: que
@@ -173,6 +177,32 @@ export const FILAS_DE_RESERVAS = [
     perilla: null,
     href: RUTA_DE_LA_POLITICA_DE_CANCELACION,
     etiqueta: "reservas.politica.titulo",
+    departamento: null,
+  },
+  // Agencias y comisiones (DEC-RES-221): módulo aparte; sin él no se ofrece.
+  {
+    tipo: "pantalla",
+    clave: "agencias",
+    area: "ventas",
+    grupo: "reservas",
+    modulo: "agencias",
+    accion: "agencias.ver",
+    perilla: null,
+    href: RUTA_DE_AGENCIAS,
+    etiqueta: "agencias.titulo",
+    departamento: null,
+  },
+  // Agencias y comisiones (DEC-RES-221): módulo aparte; sin él no se ofrece.
+  {
+    tipo: "pantalla",
+    clave: "liquidaciones-de-agencias",
+    area: "ventas",
+    grupo: "reservas",
+    modulo: "agencias",
+    accion: "agencias.ver",
+    perilla: null,
+    href: RUTA_DE_LIQUIDACIONES_DE_AGENCIAS,
+    etiqueta: "agencias.liquidaciones.titulo",
     departamento: null,
   },
 ] as const;

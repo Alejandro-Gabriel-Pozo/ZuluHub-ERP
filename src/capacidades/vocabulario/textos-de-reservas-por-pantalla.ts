@@ -1,3 +1,4 @@
+import { TEXTOS_DE_AGENCIAS } from "./textos-de-agencias";
 import { TEXTOS_DE_CUENTA_DE_ESTADIA } from "./textos-de-cuenta-de-estadia";
 import { TEXTOS_DE_CONSUMOS_DE_LA_ESTADIA } from "./textos-de-consumos";
 import { TEXTOS_DE_DESHACER } from "./textos-de-deshacer";
@@ -32,4 +33,5 @@ export const TEXTOS_DE_RESERVAS_POR_PANTALLA = {
   ...TEXTOS_DEL_FOLIO,
   ...TEXTOS_DE_HORARIO,
   ...TEXTOS_DE_CUENTAS_ABIERTAS,
+  ...TEXTOS_DE_AGENCIAS,
 } as const;

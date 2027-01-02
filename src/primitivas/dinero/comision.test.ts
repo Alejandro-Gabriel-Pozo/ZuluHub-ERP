@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { porcentajeDesdeTexto } from "../../../primitivas/cantidad/porcentaje";
-import { importeATexto, importeDesdeTexto } from "../../../primitivas/dinero/importe";
-import { ARS } from "../../../primitivas/dinero/moneda";
+import { porcentajeDesdeTexto } from "../cantidad/porcentaje";
+import { importeATexto, importeDesdeTexto } from "./importe";
+import { ARS } from "./moneda";
 import { comisionesDe } from "./comision";
 
 const de = (importe: string, porcentaje: string) => ({

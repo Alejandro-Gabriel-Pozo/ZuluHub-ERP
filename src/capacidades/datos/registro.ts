@@ -1,4 +1,5 @@
 import { DATOS_DE_ADMINISTRACION } from "./registro-de-administracion";
+import { DATOS_DE_AGENCIAS } from "./registro-de-agencias";
 import { DATOS_DE_CAJA } from "./registro-de-caja";
 import { DATOS_DE_CIERRE } from "./registro-de-cierre";
 import { DATOS_DE_CLIENTES } from "./registro-de-clientes";
@@ -87,6 +88,7 @@ export const DATO_PENDIENTE = "pendiente" as const;
  */
 export const FRAGMENTOS_DEL_REGISTRO = {
   administracion: DATOS_DE_ADMINISTRACION,
+  agencias: DATOS_DE_AGENCIAS,
   caja: DATOS_DE_CAJA,
   cierre: DATOS_DE_CIERRE,
   clientes: DATOS_DE_CLIENTES,
@@ -157,6 +159,7 @@ export const REGISTRO_DE_DATOS = {
   ...DATOS_DE_COMPRAS,
   ...DATOS_DE_COMPRAS_CUENTA,
   ...DATOS_DE_COMPRAS_SALDOS,
+  ...DATOS_DE_AGENCIAS,
   ...DATOS_DE_COMPRAS_DEVOLUCIONES,
   ...DATOS_DE_COMPRAS_DIFERENCIAS,
   ...DATOS_DE_COMPRAS_PEDIDOS_DE_PAGO,

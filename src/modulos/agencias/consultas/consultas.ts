@@ -5,7 +5,8 @@ import { importeATexto } from "../../../primitivas/dinero/importe";
 import { sucursalId as aSucursalId } from "../../../primitivas/identificadores/marca";
 import { err, ok } from "../../../primitivas/resultado/resultado";
 import { crearDirectorioDePartes } from "../../clientes/publico";
-import { baseDeLaHabitacion, comisionesDe } from "../casos-de-uso/base-de-comision";
+import { comisionesDe } from "../../../primitivas/dinero/comision";
+import { baseDeLaHabitacion } from "../casos-de-uso/base-de-comision";
 import { esId, exigirLaSucursal, prepararCaso, type R } from "../casos-de-uso/comun";
 import type { DependenciasDeAgencias, TxDeAgencias } from "../casos-de-uso/contrato";
 import type { Liquidacion } from "../persistencia/repositorio-de-liquidaciones";
@@ -47,6 +48,8 @@ export type AgenciaDeLaLista = Readonly<{
   porcentaje: string;
   activa: boolean;
   version: number;
+  /** Habitaciones con esta agencia que todavía no se liquidaron (de las sucursales del alcance). */
+  sinLiquidar: number;
 }>;
 export type AgenciaParaElegir = Readonly<{ id: string; nombre: string | null }>;
 
@@ -91,8 +94,14 @@ export function crearConsultasDeAgencias(dependencias: DependenciasDeAgencias) {
       return transacciones.ejecutar({ contexto, ...LECTURA }, async (tx) => {
         const previo = await prepararCaso(tx, contexto, reglas, D.listarAgencias);
         if (!previo.ok) return previo;
+        const alcance = await tx.autorizacion.sucursalesDelActor(contexto);
+        const pendientes = await tx.asignacionesDeAgencia.contarSinLiquidar(
+          contexto.empresaId,
+          alcance === "TODAS" ? null : alcance,
+        );
         return ok(
           [...(await nombresDeAgencias(tx, contexto))].map(([id, a]) => ({
+            sinLiquidar: pendientes.get(id) ?? 0,
             id,
             parteId: a.parteId,
             nombre: a.nombre,

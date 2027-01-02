@@ -327,7 +327,12 @@ describe("errorPublicoDe, errorInesperado y errorDeCodigo", () => {
 
 describe("las claves de texto de los errores son del catálogo", () => {
   it("el tipo de la clave del error público es una clave del catálogo", () => {
-    expectTypeOf(errorDeCodigo("SIN_PERMISO").clave).toEqualTypeOf<ClaveDeTexto>();
+    // En los dos sentidos y sin `any`, que juntos dicen «es exactamente ese tipo». NO usar `toEqualTypeOf` acá: compara por identidad las miles de claves de a pares, llena la caché del compilador
+    // (16 millones) y `tsc` falla entero con «Excessive complexity» apenas el catálogo crece.
+    const { clave } = errorDeCodigo("SIN_PERMISO");
+    expectTypeOf(clave).not.toBeAny();
+    expectTypeOf(clave).toExtend<ClaveDeTexto>();
+    expectTypeOf<ClaveDeTexto>().toExtend<typeof clave>();
   });
 });
 

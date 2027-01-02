@@ -1,4 +1,5 @@
 import type { ClaveDeTexto } from "../vocabulario/catalogo";
+import { CLAVES_DE_ERRORES_DE_AGENCIAS } from "./respuesta-de-agencias";
 
 /**
  * Los códigos públicos de las pantallas «Habitaciones» y «Tipos de habitación» de Reservas (ADR-016; PR-RES-1): lo ÚNICO que sale hacia la pantalla cuando guardar no se puede por una
@@ -8,6 +9,7 @@ import type { ClaveDeTexto } from "../vocabulario/catalogo";
  * Previene: que un error de Reservas salga como «inesperado» (con referencia, como un defecto) o que se invente un texto por cada regla del dominio. Chequeo: `respuesta-de-reservas.test.ts`.
  */
 export const CLAVES_DE_ERRORES_DE_RESERVAS = {
+  ...CLAVES_DE_ERRORES_DE_AGENCIAS,
   RESERVAS_TIPO_YA_EXISTE: "reservas.error.tipo_ya_existe",
   RESERVAS_HABITACION_YA_EXISTE: "reservas.error.habitacion_ya_existe",
   RESERVAS_CAPACIDAD_INVALIDA: "reservas.error.capacidad",

@@ -4,7 +4,7 @@ import { ARS } from "../../../primitivas/dinero/moneda";
 import { huellaDeComando } from "../../../primitivas/libro/huella";
 import { err, ok } from "../../../primitivas/resultado/resultado";
 import { motivoDePrecioDesdeTexto } from "../../../primitivas/texto/motivo-de-precio";
-import { comisionesDe } from "../dominio/comision";
+import { comisionesDe } from "../../../primitivas/dinero/comision";
 import type { Liquidacion } from "../persistencia/repositorio-de-liquidaciones";
 import { baseDeLaHabitacion } from "./base-de-comision";
 import { dejarConstancia, esId, exigirLaSucursal, prepararCaso, type R } from "./comun";

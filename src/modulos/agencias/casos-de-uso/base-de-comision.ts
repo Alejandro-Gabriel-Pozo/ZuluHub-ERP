@@ -2,11 +2,8 @@ import { porcentajeDesdeTexto } from "../../../primitivas/cantidad/porcentaje";
 import { importeDesdeTexto } from "../../../primitivas/dinero/importe";
 import { ARS } from "../../../primitivas/dinero/moneda";
 import type { ContextoOperativo } from "../../../contexto/contexto";
-import type { BaseDeComision } from "../dominio/comision";
+import type { BaseDeComision } from "../../../primitivas/dinero/comision";
 import type { TxDeAgencias } from "./contrato";
-
-/** Las consultas no entran al dominio: la regla de la comisión la toman de acá, junto con su base. */
-export { comisionesDe } from "../dominio/comision";
 
 /**
  * La base de la comisión de una habitación (DEC-RES-240), en un solo lugar: la suma de sus renglones pactados vigentes o, si no tiene renglones, su importe pactado suelto; sin ninguno, cero. Los consumos

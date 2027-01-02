@@ -1,0 +1,10 @@
+{
+  "id": "DEC-PAN-240",
+  "fecha": "2027-01-02",
+  "quien": "padre",
+  "tipo": "CLIENTE",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "SUPUESTO: textos de las pantallas de Agencias y comisiones y de sus avisos; la comisión dice su base y «Liquidar» aclara que no registra ningún pago.",
+  "que_cambia": "Qué dicen las pantallas de agencias. No cambia permisos ni cálculos.",
+  "donde": "Orquestador y Diseño 2, 02/01/2027; src/capacidades/vocabulario/textos-de-agencias.ts"
+}

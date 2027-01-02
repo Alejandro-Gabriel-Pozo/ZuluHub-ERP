@@ -1,14 +1,14 @@
-import type { Porcentaje } from "../../../primitivas/cantidad/porcentaje";
-import { importeCero, type Importe } from "../../../primitivas/dinero/importe";
+import type { Porcentaje } from "../cantidad/porcentaje";
+import { importeCero, type Importe } from "./importe";
 import {
   exactoDeImporte,
   porcentajeDeImporte,
   sumarExactos,
   type MontoExacto,
-} from "../../../primitivas/dinero/monto-exacto";
-import { ARS } from "../../../primitivas/dinero/moneda";
-import { prorratear } from "../../../primitivas/dinero/prorrateo";
-import { POLITICA_VIGENTE, redondear } from "../../../primitivas/dinero/redondeo";
+} from "./monto-exacto";
+import { ARS } from "./moneda";
+import { prorratear } from "./prorrateo";
+import { POLITICA_VIGENTE, redondear } from "./redondeo";
 
 /** Lo que entra por cada habitación: el alojamiento pactado (IVA incluido, sin consumos) y el porcentaje que quedó al poner la agencia (DEC-RES-240). */
 export type BaseDeComision = Readonly<{ base: Importe; porcentaje: Porcentaje }>;

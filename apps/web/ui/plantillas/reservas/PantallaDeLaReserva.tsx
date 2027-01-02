@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { Aviso } from "../../componentes/Aviso";
 import type { AccionDeFormulario } from "../../patrones/FormularioDeAccion.cliente";
 import { EnlaceDeAccion } from "../../componentes/EnlaceDeAccion";
@@ -33,6 +34,7 @@ export function PantallaDeLaReserva({
   poner = {},
   repartos = {},
   vincularFicha,
+  agencia,
 }: Readonly<{
   reserva: ReservaArmada;
   acciones: Readonly<Record<string, AccionesLigadas>>;
@@ -52,6 +54,8 @@ export function PantallaDeLaReserva({
   repartos?: Readonly<Record<string, VerElReparto>>;
   /** Vincular con la ficha que ya tiene el documento, ya ligada. */
   vincularFicha?: AccionDeFormulario | undefined;
+  /** El bloque «Agencia» (módulo aparte, DEC-RES-221); sin el módulo o sin permiso no viene y la ficha queda igual. */
+  agencia?: ReactNode;
 }>) {
   return (
     <div className={estilos["raiz"]}>
@@ -178,6 +182,7 @@ export function PantallaDeLaReserva({
           ))}
         </ul>
       </section>
+      {agencia}
     </div>
   );
 }

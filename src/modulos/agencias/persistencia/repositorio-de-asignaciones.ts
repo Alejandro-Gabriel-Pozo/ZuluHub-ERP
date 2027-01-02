@@ -24,6 +24,11 @@ export type RepositorioDeAsignaciones = Readonly<{
     agenciaId: string,
     sucursalId: string,
   ): Promise<readonly Asignacion[]>;
+  /** Cuántas habitaciones vigentes y sin liquidar tiene cada agencia (de las sucursales dadas; `null` = todas). */
+  contarSinLiquidar(
+    empresa: EmpresaId,
+    sucursales: readonly string[] | null,
+  ): Promise<ReadonlyMap<string, number>>;
   insertar(
     empresa: EmpresaId,
     alta: Readonly<{
@@ -93,6 +98,29 @@ export function crearRepositorioDeAsignaciones(db: Kysely<AgenciasDb>): Reposito
         .orderBy("estadia_id")
         .execute();
       return filas.map(leer);
+    },
+    async contarSinLiquidar(empresa, sucursales) {
+      if (sucursales !== null && sucursales.length === 0) return new Map();
+      let q = db
+        .selectFrom("agencia_en_reserva as a")
+        .select((eb) => ["a.agencia_id", eb.fn.countAll<string>().as("cuantas")])
+        .where("a.empresa_id", "=", empresa)
+        .where("a.quitada_en", "is", null)
+        .where((eb) =>
+          eb.not(
+            eb.exists(
+              eb
+                .selectFrom("renglon_de_liquidacion_de_agencia as r")
+                .select("r.id")
+                .whereRef("r.empresa_id", "=", "a.empresa_id")
+                .whereRef("r.estadia_id", "=", "a.estadia_id")
+                .where("r.vigente", "=", true),
+            ),
+          ),
+        )
+        .groupBy("a.agencia_id");
+      if (sucursales !== null) q = q.where("a.sucursal_id", "in", [...sucursales]);
+      return new Map((await q.execute()).map((f) => [f.agencia_id, Number(f.cuantas)]));
     },
     async insertar(empresa, a) {
       const fila = await db

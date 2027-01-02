@@ -1,6 +1,5 @@
 /** La entrada al módulo `agencias` (DEC-RES-221). Nace CERRADO (`en_desarrollo`, sin pantalla). Entre módulos se entra solo por acá. */
 export { baseDeLaHabitacion } from "./casos-de-uso/base-de-comision";
-export { comisionesDe, type BaseDeComision, type Comisiones } from "./dominio/comision";
 export {
   crearRepositoriosDeAgencias,
   type RepositoriosDeAgencias,
