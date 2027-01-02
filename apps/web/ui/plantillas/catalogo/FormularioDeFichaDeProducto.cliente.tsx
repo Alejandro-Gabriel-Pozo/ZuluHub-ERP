@@ -127,6 +127,9 @@ export function FormularioDeFichaDeProducto({
         <ProveedorDeEnvioDeFormulario value={enviando}>
           <Pila separacion={3}>
             <SoloLectura etiqueta={ficha.clase.etiqueta} valor={ficha.clase.valor} />
+            {ficha.servicio === null ? null : (
+              <SoloLectura etiqueta={ficha.servicio.etiqueta} valor={ficha.servicio.valor} />
+            )}
             <Campo
               dato="nombre-de-producto"
               etiqueta={ficha.nombre.etiqueta}

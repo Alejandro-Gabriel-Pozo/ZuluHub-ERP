@@ -53,6 +53,11 @@ const FUENTE_10 = {
     'según el catálogo: «Lista vacía (búsqueda sin coincidencias): `productos.html` línea 569 (`<div class="vacio"><p>Sin resultados</p></div>`); decisión del dueño del 13/11/2026 (‹búsqueda inválida = lista vacía con ‹Sin resultados››, `decisiones-del-dueno-2026-11.md`).»',
   donde: "src/capacidades/vocabulario/catalogo-catalogo.ts (comentario de la clave)",
 } as const;
+const FUENTE_DEL_SERVICIO = {
+  decidio:
+    "Padre, SUPUESTO pendiente de OK (DEC-CAT-104): el producto de tipo servicio en el alta.",
+  donde: "arquitectura/decisiones/registro/DEC-CAT-104.json",
+} as const;
 const FUENTE_11 = {
   decidio:
     "según el catálogo: «Ocultar un producto (A15). Los cinco rótulos son T13 de `textos-nuevos-pendientes.md` (maqueta `productos.html:310-318`, `carta-real-especificacion.md` §10.6 punto 6), aprobados por el dueño el 15/11/2026 (`decisiones-del-dueno-2026-11.md`, DDD:165)…»",
@@ -233,6 +238,14 @@ export const FICHA_DE_LISTA_Y_ALTA_DE_PRODUCTOS = {
       fuente: FUENTE_9,
     },
     "catalogo.dato.unidad": { usos: ["catalogo/modelo-de-alta-de-producto.ts"], fuente: FUENTE_7 },
+    "catalogo.dato.es_un_servicio": {
+      usos: ["catalogo/modelo-de-alta-de-producto.ts"],
+      fuente: FUENTE_DEL_SERVICIO,
+    },
+    "catalogo.alta.servicio_no_cambia": {
+      usos: ["catalogo/modelo-de-alta-de-producto.ts"],
+      fuente: FUENTE_DEL_SERVICIO,
+    },
     "catalogo.estado.desactivado": {
       usos: ["catalogo/modelo-de-productos.ts", "catalogo/filtros-de-productos.ts"],
       fuente: FUENTE_2,

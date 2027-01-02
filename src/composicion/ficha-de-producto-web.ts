@@ -142,6 +142,8 @@ export type FichaParaLaPantalla = Readonly<{
   admiteFracciones: boolean;
   /** Si la clase puede tener STOCK PROPIO (elaborado o vendible, y activo): la pantalla lo ofrece solo con la perilla `produccion` encendida (una sola regla: `seProduceLaClase`). */
   admiteStockPropio: boolean;
+  /** Bien o servicio (0426): dato fijo. */
+  esServicio: boolean;
   nombreDeCocina: string | null;
   codigo: string | null;
   codigoDeBarras: string | null;
@@ -186,6 +188,7 @@ export async function verLaFichaDeProducto(
         version: p.version,
         nombre: p.nombre,
         claseDeUso: p.claseDeUso,
+        esServicio: p.tipo === "SERVICIO",
         unidadBaseId: p.unidadBaseId,
         activo: p.activo,
         seVende: vendeLaClase(p.claseDeUso),

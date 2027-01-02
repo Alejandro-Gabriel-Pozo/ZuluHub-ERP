@@ -24,6 +24,7 @@ export function textosDePromocion(d: DiccionarioResuelto = {}) {
     segunMedida: texto(d, "catalogo.precio.segun_medida"),
     sinElegir: texto(d, "catalogo.dato.sin_elegir"),
     todaLaSeccion: texto(d, "catalogo.promocion.toda_la_seccion"),
+    sinLosServicios: texto(d, "catalogo.promocion.seccion_con_servicios"),
     eligeUno: texto(d, "catalogo.promocion.elige_uno"),
     vanTodos: texto(d, "catalogo.promocion.van_todos"),
     /** «{n} de {m}»: la plantilla, que la pantalla llena (`llenarMarcadores`) con los platos marcados y los que tiene la sección. */

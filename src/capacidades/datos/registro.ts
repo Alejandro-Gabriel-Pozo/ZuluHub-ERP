@@ -36,6 +36,7 @@ import { DATOS_DE_SEGUNDO_FACTOR } from "./registro-de-segundo-factor";
 import { DATOS_DE_PLATAFORMA_ALTAS } from "./registro-de-plataforma-altas";
 import { DATOS_DE_PRODUCTOS } from "./registro-de-productos";
 import { DATOS_DE_PRODUCTOS_FOTO } from "./registro-de-productos-foto";
+import { DATOS_DE_PRODUCTO_SERVICIO } from "./registro-de-producto-servicio";
 import { DATOS_DE_RECETAS } from "./registro-de-recetas";
 import { DATOS_DE_PRESUPUESTOS } from "./registro-de-presupuestos";
 import { DATOS_DEL_PRECIO_DE_RESERVAS } from "./registro-de-precio-de-reservas";
@@ -124,6 +125,7 @@ export const FRAGMENTOS_DEL_REGISTRO = {
   productos: DATOS_DE_PRODUCTOS,
   promociones: DATOS_DE_PROMOCIONES,
   "productos-foto": DATOS_DE_PRODUCTOS_FOTO,
+  "producto-servicio": DATOS_DE_PRODUCTO_SERVICIO,
   recetas: DATOS_DE_RECETAS,
   presupuestos: DATOS_DE_PRESUPUESTOS,
   reservas: DATOS_DE_RESERVAS,
@@ -185,6 +187,7 @@ export const REGISTRO_DE_DATOS = {
   ...DATOS_DE_PRODUCTOS,
   ...DATOS_DE_PROMOCIONES,
   ...DATOS_DE_PRODUCTOS_FOTO,
+  ...DATOS_DE_PRODUCTO_SERVICIO,
   ...DATOS_DE_RECETAS,
   ...DATOS_DE_PRESUPUESTOS,
   ...DATOS_DE_RESERVAS,

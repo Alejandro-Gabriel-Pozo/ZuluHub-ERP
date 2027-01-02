@@ -61,6 +61,7 @@ export async function darDeAltaElProducto(
       seccionDeCartaId: textoDe(datos, "seccionDeCartaId"),
       // La casilla marcada viaja como `on`; desmarcada, ausente o apagada, no viaja.
       seControlaElStock: datos.get("seControlaElStock") === "on",
+      esServicio: datos.get("esServicio") === "on",
     }),
   );
   if (!respuesta.ok) return { error: respuesta.error };
