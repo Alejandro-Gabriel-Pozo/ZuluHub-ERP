@@ -83,6 +83,39 @@ const facturaC = facturaArmada(
   {},
   contextoDeEmision({ emisor: emisorInstantaneo({ condicionIva: "MONOTRIBUTO" }) }),
 );
+describe("el PDF de un comprobante de servicios", () => {
+  const texto = async (m: Modelo) =>
+    normalizar(
+      (await leerElPdf(await generar(m))).flatMap((p) => p.trozos.map((t) => t.texto)).join(" "),
+    );
+
+  it.each(["SERVICIOS", "PRODUCTOS_Y_SERVICIOS"] as const)(
+    "«%s» trae el período facturado y el vencimiento del pago",
+    async (concepto) => {
+      const c = facturaArmada(consumidorFinal, [renglon("1210.00", "1", "21", null, "Corte")], {
+        concepto,
+        servicio: {
+          desde: fecha("2026-12-01"),
+          hasta: fecha("2026-12-13"),
+          vencimientoDePago: fecha("2026-12-28"),
+        },
+      });
+      const leido = await texto(modeloDe(c));
+      for (const dato of [
+        "Período Facturado Desde 01/12/2026",
+        "Hasta 13/12/2026",
+        "Fecha de Vto. para el pago 28/12/2026",
+      ]) {
+        expect(leido).toContain(normalizar(dato));
+      }
+    },
+  );
+
+  it("uno de productos no trae el bloque", async () => {
+    expect(await texto(modeloDe(facturaB))).not.toContain(normalizar("Período Facturado"));
+  });
+});
+
 describe("la fecha de creación del PDF es el comienzo del día de emisión en Argentina", () => {
   it("la emisión del 31/12 es el 31/12 a las 03:00 UTC, no el 30 ni las 00:00 UTC", () => {
     const m = modeloDe(facturaB);

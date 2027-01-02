@@ -10,6 +10,19 @@ export type FechaCivil = Marca<string, "FechaCivil">;
 
 export type ErrorDeFechaCivil = "FECHA_CIVIL_INVALIDA";
 
+/**
+ * Los años creíbles de una fecha de servicio de una factura (los mismos que admite el resto de la app). ARCA (WSFEv1 RG 4291) no fija un rango:
+ * esto es más estricto a propósito. Previene: «26» por «2026» deja el año 0026 y sale un comprobante que no se puede corregir.
+ */
+export const ANIOS_DE_SERVICIO = { desde: 2000, hasta: 2200 } as const;
+
+/** Lista de permitidos: `AAAA-MM-DD` real (cuatro cifras de año) y dentro de `ANIOS_DE_SERVICIO`. La usan el servidor y la pantalla. */
+export function anioDeServicioAdmitido(texto: string): boolean {
+  if (!fechaCivilDesdeTexto(texto).ok) return false;
+  const anio = Number(texto.slice(0, 4));
+  return anio >= ANIOS_DE_SERVICIO.desde && anio <= ANIOS_DE_SERVICIO.hasta;
+}
+
 const FORMATO = /^([0-9]{4})-([0-9]{2})-([0-9]{2})$/;
 
 function esBisiesto(anio: number): boolean {

@@ -5,6 +5,7 @@ import {
   type ClienteEscrito,
   type RenglonEscrito,
 } from "./eleccion-de-emision";
+import { SOLO_PRODUCTOS, type ConceptoDelPedido } from "./concepto-de-la-factura";
 
 /**
  * El pedido de la factura (D-24, D-84, D-85): el receptor tal como se escribió (o el consumidor final sin identificar), un renglón
@@ -29,8 +30,8 @@ type RenglonDelPedido = Readonly<{
 /** Los valores de la factura SIN la clave: se fijan al primer toque y se reusan en cada reintento. */
 export type PedidoDeEmision = Readonly<{
   puntoDeVentaId: string;
-  concepto: "PRODUCTOS";
-  servicio: null;
+  concepto: ConceptoDelPedido["concepto"];
+  servicio: ConceptoDelPedido["servicio"];
   modoDePrecio: "IVA_INCLUIDO";
   receptor: Readonly<{
     nombre: string | null;
@@ -74,12 +75,13 @@ export function armarElPedido(
   discriminaIva: boolean,
   condicionDeVenta: readonly string[],
   aCuenta: Readonly<{ receptorParteId?: string; importeACuenta?: string }> = {},
+  conQue: ConceptoDelPedido = SOLO_PRODUCTOS,
 ): PedidoDeEmision {
   return {
     ...aCuenta,
     puntoDeVentaId,
-    concepto: "PRODUCTOS",
-    servicio: null,
+    concepto: conQue.concepto,
+    servicio: conQue.servicio,
     modoDePrecio: "IVA_INCLUIDO",
     receptor: receptorDe(cliente),
     renglones: renglones.map((r) => ({

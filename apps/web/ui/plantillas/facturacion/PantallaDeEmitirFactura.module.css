@@ -138,11 +138,14 @@
 
 .acciones {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--espacio-3);
   padding-top: var(--espacio-2);
 }
 
+/* Con letra muy grande los dos botones pasan a ir uno abajo del otro y la palabra corta en vez de salirse de la pantalla. */
 .accion {
-  flex: 1;
+  flex: 1 1 8rem;
   min-width: 0;
+  overflow-wrap: anywhere;
 }

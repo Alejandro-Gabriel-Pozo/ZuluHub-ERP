@@ -1,0 +1,10 @@
+{
+  "id": "DEC-FIS-161",
+  "fecha": "2027-01-02",
+  "quien": "padre",
+  "tipo": "CLIENTE",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "La factura a mano ofrece el concepto, con Productos por defecto, y con servicios el período y el vencimiento para el pago, que arrancan en hoy y se ven al revisar.",
+  "que_cambia": "SUPUESTO en los textos y en el vencimiento de hoy. Si se numera al día siguiente, ARCA lo rechaza y se emite otro.",
+  "donde": "apps/web/ui/plantillas/facturacion/concepto-de-la-factura.ts"
+}

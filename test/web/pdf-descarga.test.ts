@@ -1,4 +1,5 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { TOPE_DE_PRUEBAS_LARGAS_MS } from "../integracion/topes";
 import { texto } from "../../src/capacidades/vocabulario/vocabulario";
 import {
   errorDeCodigo,
@@ -95,6 +96,12 @@ const conModelo = (
   dato: { modelo, qrSvg: "<svg/>", logo },
 });
 const conError = (error: ErrorPublico): Respuesta<never> => ({ ok: false, error });
+
+// La ruta se carga una vez antes de las pruebas: la primera importación (Next y el generador de PDF) puede pasar los 5 s de una prueba con la
+// máquina cargada, y la pagaba la primera de la lista (fallaba por tiempo, no por lo que mide).
+beforeAll(async () => {
+  await cargar();
+}, TOPE_DE_PRUEBAS_LARGAS_MS);
 
 beforeEach(() => {
   lectura.llamadas = [];

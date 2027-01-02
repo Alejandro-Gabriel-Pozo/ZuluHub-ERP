@@ -1,3 +1,4 @@
+import { anioDeServicioAdmitido } from "../../../primitivas/tiempo/fecha-civil";
 import type { Cantidad } from "../../../primitivas/cantidad/cantidad";
 import type { Porcentaje } from "../../../primitivas/cantidad/porcentaje";
 import type { Importe } from "../../../primitivas/dinero/importe";
@@ -286,6 +287,11 @@ export function armarComprobanteNuevo(
     cuitDelEmisor: contexto.emisor.cuit,
   });
   if (!receptor.ok) return receptor;
+  // Solo al crear una factura: una nota sobre una ya emitida hereda sus fechas y no se puede trabar por esto.
+  const s = entrada.servicio;
+  if (s !== null && ![s.desde, s.hasta, s.vencimientoDePago].every(anioDeServicioAdmitido)) {
+    return err({ codigo: "FECHAS_DE_SERVICIO_INVALIDAS" });
+  }
   return armarContenido({
     contexto,
     clase: "FACTURA",

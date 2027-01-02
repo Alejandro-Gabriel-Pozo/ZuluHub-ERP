@@ -237,6 +237,59 @@ describe.skipIf(base === null)("facturación F5: casos de uso contra una base re
       expect((await emitir(hoy)).ok).toBe(true);
     });
 
+    it.each(["SERVICIOS", "PRODUCTOS_Y_SERVICIOS"] as const)(
+      "a mano con «%s»: el doble toque y el reintento dejan UN comprobante; la nota de crédito hereda concepto y fechas",
+      async (concepto) => {
+        const p = await preparar();
+        const hoy = new Date(p.reloj.ahora().getTime() - 3 * 60 * 60_000)
+          .toISOString()
+          .slice(0, 10);
+        const servicio = { desde: fecha(hoy), hasta: fecha(hoy), vencimientoDePago: fecha(hoy) };
+        const pedido = facturaManual(p.e, { concepto, servicio });
+        const emitir = () => p.casos.emitirComprobanteManual(p.como(), pedido);
+        const dos = await Promise.all([emitir(), emitir()]);
+        expect(dos.some((r) => r.ok)).toBe(true);
+        const otraVez = await emitir();
+        expect(otraVez).toMatchObject({ ok: true, valor: { yaExistia: true } });
+        expect(
+          await dueno.query("select 1 from comprobante where empresa_id = $1", [p.e.empresa]),
+        ).toHaveProperty("rowCount", 1);
+        // Las mismas fechas al revés son otro pedido y se rechazan sin escribir.
+        const alReves = facturaManual(p.e, {
+          concepto,
+          servicio: { ...servicio, desde: fecha("2031-01-01") },
+        });
+        expect(await p.casos.emitirComprobanteManual(p.como(), alReves)).toEqual({
+          ok: false,
+          error: { codigo: "FECHAS_DE_SERVICIO_INVALIDAS" },
+        });
+        // Un año imposible (tipeo) no se emite.
+        for (const cambios of [
+          { desde: fecha("0026-01-01") },
+          { vencimientoDePago: fecha("9999-01-01") },
+        ]) {
+          const imposible = facturaManual(p.e, { concepto, servicio: { ...servicio, ...cambios } });
+          expect(await p.casos.emitirComprobanteManual(p.como(), imposible)).toEqual({
+            ok: false,
+            error: { codigo: "FECHAS_DE_SERVICIO_INVALIDAS" },
+          });
+        }
+        const id = (otraVez as { valor: { comprobanteId: ComprobanteId } }).valor.comprobanteId;
+        await p.validar(id);
+        const nota = await p.casos.emitirNotaDeCredito(p.como(), notaManual(id));
+        expect(nota.ok).toBe(true);
+        const { rows } = await dueno.query(
+          `select concepto, servicio_desde::text as desde, servicio_hasta::text as hasta
+             from comprobante where empresa_id = $1 order by creado_en`,
+          [p.e.empresa],
+        );
+        expect(rows).toEqual([
+          { concepto, desde: hoy, hasta: hoy },
+          { concepto, desde: hoy, hasta: hoy },
+        ]);
+      },
+    );
+
     it("una factura B a consumidor final nace PENDIENTE, con su auditoría sin datos del receptor y su trabajo de validación", async () => {
       const p = await preparar();
       const salida = await p.emitir();

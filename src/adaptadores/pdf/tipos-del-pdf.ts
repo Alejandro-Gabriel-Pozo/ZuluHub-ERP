@@ -44,6 +44,8 @@ export type HojaParaElPdf = Readonly<{
   datos: readonly FilaDelPdf[];
   corresponde: string | null;
   receptor: readonly FilaDelPdf[];
+  /** El período facturado y el vencimiento del pago (comprobante de servicios); vacío o ausente sin período. */
+  servicio?: readonly FilaDelPdf[];
   columnas: readonly ColumnaDelPdf[];
   renglones: readonly RenglonDelPdf[];
   rotuloDeTransporte: string;

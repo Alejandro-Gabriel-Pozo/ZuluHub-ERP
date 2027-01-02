@@ -1,4 +1,160 @@
 {
+  "fiscal.concepto.rotulo": {
+    "porDefecto": "Concepto",
+    "largoMaximo": 120,
+    "usos": [
+      {
+        "como": "DATO",
+        "dato": "concepto-de-factura"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-FIS-161"
+    }
+  },
+  "fiscal.concepto.productos": {
+    "porDefecto": "Productos",
+    "largoMaximo": 120,
+    "usos": [
+      {
+        "como": "DATO",
+        "dato": "concepto-de-factura"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-FIS-161"
+    }
+  },
+  "fiscal.concepto.servicios": {
+    "porDefecto": "Servicios",
+    "largoMaximo": 120,
+    "usos": [
+      {
+        "como": "DATO",
+        "dato": "concepto-de-factura"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-FIS-161"
+    }
+  },
+  "fiscal.concepto.productos_y_servicios": {
+    "porDefecto": "Productos y servicios",
+    "largoMaximo": 120,
+    "usos": [
+      {
+        "como": "DATO",
+        "dato": "concepto-de-factura"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-FIS-161"
+    }
+  },
+  "fiscal.concepto.periodo": {
+    "porDefecto": "Período facturado",
+    "largoMaximo": 120,
+    "usos": [
+      {
+        "como": "DATO",
+        "dato": "concepto-de-factura"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-FIS-161"
+    }
+  },
+  "fiscal.concepto.desde": {
+    "porDefecto": "Desde",
+    "largoMaximo": 120,
+    "usos": [
+      {
+        "como": "DATO",
+        "dato": "concepto-de-factura"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-FIS-161"
+    }
+  },
+  "fiscal.concepto.hasta": {
+    "porDefecto": "Hasta",
+    "largoMaximo": 120,
+    "usos": [
+      {
+        "como": "DATO",
+        "dato": "concepto-de-factura"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-FIS-161"
+    }
+  },
+  "fiscal.concepto.vencimiento": {
+    "porDefecto": "Vencimiento para el pago",
+    "largoMaximo": 120,
+    "usos": [
+      {
+        "como": "DATO",
+        "dato": "concepto-de-factura"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-FIS-161"
+    }
+  },
+  "fiscal.concepto.faltan_fechas": {
+    "porDefecto": "Completá las fechas del período.",
+    "largoMaximo": 120,
+    "usos": [
+      {
+        "como": "DATO",
+        "dato": "concepto-de-factura"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-FIS-161"
+    }
+  },
+  "fiscal.concepto.revisar_anio": {
+    "porDefecto": "Revisá el año de la fecha: tiene que estar entre 2000 y 2200.",
+    "largoMaximo": 120,
+    "usos": [
+      {
+        "como": "DATO",
+        "dato": "concepto-de-factura"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-FIS-161"
+    }
+  },
+  "fiscal.concepto.desde_posterior": {
+    "porDefecto": "«Desde» no puede ser posterior a «Hasta».",
+    "largoMaximo": 120,
+    "usos": [
+      {
+        "como": "DATO",
+        "dato": "concepto-de-factura"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-FIS-161"
+    }
+  },
+  "fiscal.concepto.vencimiento_anterior": {
+    "porDefecto": "El vencimiento de pago no puede ser anterior a hoy.",
+    "largoMaximo": 120,
+    "usos": [
+      {
+        "como": "DATO",
+        "dato": "concepto-de-factura"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-FIS-161"
+    }
+  },
   "fiscal.pantalla.emitir_titulo": {
     "porDefecto": "Emitir factura"
   },
