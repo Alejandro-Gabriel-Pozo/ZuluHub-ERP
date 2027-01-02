@@ -152,7 +152,7 @@ export function crearCobroDeAbonos(d: DependenciasDeCobroDeAbonos) {
       if (resultado.ok || !esErrorDePersistencia(resultado.error)) return resultado;
       // Una restricción de la base (caja o venta) sale con su código de negocio.
       const error = traducirErroresDelCobro(err(resultado.error));
-      return traducirErrorDeVentas<SalidaDeCobrarCuota>(error, d.stock) as R;
+      return traducirErrorDeVentas<SalidaDeCobrarCuota>(error, d.stock);
     },
   };
 }

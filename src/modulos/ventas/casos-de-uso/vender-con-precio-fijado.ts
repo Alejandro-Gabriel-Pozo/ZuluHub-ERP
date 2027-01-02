@@ -3,7 +3,7 @@ import { importeDesdeTexto } from "../../../primitivas/dinero/importe";
 import { ARS } from "../../../primitivas/dinero/moneda";
 import { precioUnitarioDesdeTexto } from "../../../primitivas/dinero/precio-unitario";
 import { sucursalId, type PersonaId } from "../../../primitivas/identificadores/marca";
-import { err, type Resultado } from "../../../primitivas/resultado/resultado";
+import type { Resultado } from "../../../primitivas/resultado/resultado";
 import { cuadrarCobros, normalizarCobros } from "../dominio/cobranza";
 import { cuentaId } from "../dominio/identificadores";
 import { abrirCuentaEnTx } from "./abrir-cuenta";
