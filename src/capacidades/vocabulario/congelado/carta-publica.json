@@ -323,6 +323,14 @@
       "decision": "DEC-DOM-004"
     }
   },
+  "catalogo.error.sitio_pide_todas_las_sucursales": {
+    "porDefecto": "Guardar el sitio pide acceso a todas las sucursales. Pedíselo a quien administra los accesos.",
+    "largoMaximo": 160,
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-DOM-004"
+    }
+  },
   "sitio.no_sirve": {
     "porDefecto": "Hay un signo que no se puede usar o el texto es demasiado largo.",
     "usos": ["DE_FICHA"],

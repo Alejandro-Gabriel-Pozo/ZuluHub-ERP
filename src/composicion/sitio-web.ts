@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { errorDeCodigo, type Respuesta } from "../capacidades/experiencia/respuesta";
+import type { CodigoDeCatalogo } from "../capacidades/experiencia/respuesta-de-catalogo";
 import type { ContextoOperativo } from "../contexto/contexto";
 import type {
   CasosDeUsoDePortal,
@@ -15,6 +16,7 @@ import { traducirErrorDeCatalogo } from "./errores-de-catalogo";
  * El sitio de la empresa para la pantalla «Sitio»: ver, guardar y publicar. Sin reglas de negocio: el permiso, la validez y la versión los decide el caso de uso.
  *  - La empresa y la persona las pone el servidor; el pedido no las trae.
  *  - La versión vieja sale con el aviso ya aprobado «Los datos cambiaron mientras los mirabas…»; el resto, como en el portal (genérico o `SIN_PERMISO`).
+ *  - Sin alcance a todas las sucursales no se cambia nada del sitio: se dice quién lo resuelve (DEC-PAN-138).
  */
 export type DependenciasDeSitioWeb = Readonly<{
   casosDeUso: () => Pick<
@@ -35,6 +37,10 @@ const GUARDAR = z.object({
 const PUBLICAR = z.object({ publicado: z.boolean(), versionEsperada: entero });
 const ALOJAMIENTO = z.object({ mostrar: z.boolean(), versionEsperada: entero });
 
+const SIN_ALCANCE: Readonly<{ codigo: CodigoDeCatalogo }> = {
+  codigo: "CATALOGO_SITIO_NECESITA_TODAS_LAS_SUCURSALES",
+};
+
 const NO_ES_UN_PEDIDO = {
   ok: false,
   error: errorDeCodigo("CATALOGO_ACCION_NO_PERMITIDA"),
@@ -52,7 +58,12 @@ async function responder<T>(
       error:
         r.error === "VERSION_DESACTUALIZADA"
           ? errorDeCodigo("FISCAL_VERSION_DESACTUALIZADA")
-          : errorAPublico(traducirErrorDeCatalogo(r.error), d.respuesta),
+          : errorAPublico(
+              r.error === "SUCURSAL_FUERA_DE_ALCANCE"
+                ? SIN_ALCANCE
+                : traducirErrorDeCatalogo(r.error),
+              d.respuesta,
+            ),
     };
   } catch (excepcion) {
     return aRespuestaDeExcepcion(excepcion, d.respuesta);

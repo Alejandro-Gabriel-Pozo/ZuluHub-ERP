@@ -196,6 +196,14 @@ export const TEXTOS_DEL_PORTAL = {
     usos: ["DE_FICHA"],
     fuente: DEL_SITIO,
   },
+  // Quien no opera todas las sucursales y quiere cambiar algo (DEC-PAN-138): qué pasa y quién lo resuelve.
+  "catalogo.error.sitio_pide_todas_las_sucursales": {
+    porDefecto:
+      "Guardar el sitio pide acceso a todas las sucursales. Pedíselo a quien administra los accesos.",
+    largoMaximo: 160,
+    usos: ["DE_FICHA"],
+    fuente: DEL_SITIO,
+  },
   "sitio.no_sirve": {
     porDefecto: "Hay un signo que no se puede usar o el texto es demasiado largo.",
     usos: ["DE_FICHA"],
