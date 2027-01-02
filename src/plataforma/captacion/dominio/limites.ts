@@ -7,8 +7,16 @@
  * cuentas. Con tope N pasan exactamente los intentos 1..N: el N + 1 ya es de más.
  */
 
+import { esHuella, type VentanaDeLimite } from "../../../primitivas/antiabuso/ventanas";
+
+export {
+  DURACION_DE_VENTANA_EN_MS,
+  inicioDeVentana,
+  RETENCION_DE_CONTADORES_EN_MS,
+  type VentanaDeLimite,
+} from "../../../primitivas/antiabuso/ventanas";
+
 export type CapaDeLimite = "IP" | "CORREO" | "GLOBAL_SOLICITUDES" | "GLOBAL_VERIFICACIONES";
-export type VentanaDeLimite = "HORA" | "DIA" | "SEMANA";
 
 /**
  * Qué ve el interesado al pasarse. `VISIBLE`: «recibimos muchas solicitudes, probá más tarde»;
@@ -23,19 +31,6 @@ export type ReglaDeLimite = Readonly<{
   tope: number;
   alPasar: AlPasar;
 }>;
-
-export const DURACION_DE_VENTANA_EN_MS: Readonly<Record<VentanaDeLimite, number>> = {
-  HORA: 3_600_000,
-  DIA: 86_400_000,
-  SEMANA: 7 * 86_400_000,
-};
-
-/**
- * Los contadores se purgan pasados 8 días: la ventana más larga es una semana y sobra un día. Retener
- * más es retener seudónimos de IP y de correo más allá de su uso. La política de borrado de la base usa
- * el mismo número (`limite_captacion_purgar`); una prueba de integración compara ambos.
- */
-export const RETENCION_DE_CONTADORES_EN_MS = 8 * 86_400_000;
 
 export type ConfiguracionDeLimites = Readonly<{
   /**
@@ -66,26 +61,6 @@ export function reglasDeLimite(configuracion: ConfiguracionDeLimites): readonly 
 }
 
 /**
- * Tres días: del jueves 1 de enero de 1970 (el origen del reloj) al lunes anterior. Es múltiplo de la hora y
- * del día, así que correr la cuenta no cambia dónde empiezan esas ventanas: solo alinea la semana en el lunes.
- */
-const DESFASE_DE_LA_SEMANA_EN_MS = 3 * 86_400_000;
-
-/**
- * Dónde empieza la ventana que contiene a `ahora`, en UTC: la hora en punto, la medianoche, o el lunes
- * a las 00:00 (semana ISO). Es la `ventana_inicio` del contador.
- */
-export function inicioDeVentana(ventana: VentanaDeLimite, ahora: Date): Date {
-  const duracion = DURACION_DE_VENTANA_EN_MS[ventana];
-  const inicio =
-    Math.floor((ahora.getTime() + DESFASE_DE_LA_SEMANA_EN_MS) / duracion) * duracion -
-    DESFASE_DE_LA_SEMANA_EN_MS;
-  return new Date(inicio);
-}
-
-const HUELLA = /^[0-9a-f]{64}$/;
-
-/**
  * La clave del contador, con la forma que exige `limite_clave_ck`. IP y correo van como HMAC (hex de 64
  * dígitos) calculado con el secreto del servidor: un hash sin clave de una IPv4 se revierte probando
  * 2^32 valores, y nunca se guarda la IP ni el correo en claro. Las dos globales no llevan huella.
@@ -93,8 +68,7 @@ const HUELLA = /^[0-9a-f]{64}$/;
 export function claveDeContador(capa: CapaDeLimite, huella?: string): string {
   if (capa === "GLOBAL_SOLICITUDES") return "global:solicitudes";
   if (capa === "GLOBAL_VERIFICACIONES") return "global:verificaciones";
-  // `String(undefined)` es "undefined", que no tiene la forma: una sola comprobación cubre los dos casos.
-  if (!HUELLA.test(String(huella))) {
+  if (!esHuella(huella)) {
     throw new RangeError("la huella debe ser un HMAC en hexadecimal minúsculo de 64 dígitos");
   }
   return `${capa === "IP" ? "ip" : "correo"}:${huella}`;

@@ -1,0 +1,7 @@
+{
+  "grupo": "antiabuso de formularios públicos",
+  "archivos": "src/primitivas/antiabuso/**/*.ts",
+  "minutos": 1,
+  "pruebas": "src/primitivas/antiabuso",
+  "nivel": "CRITICO"
+}
