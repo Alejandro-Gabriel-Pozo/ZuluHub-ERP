@@ -17,7 +17,7 @@ export type SitioDeLaPantalla = Readonly<{
   tarjetasVisibles: number;
 }>;
 
-export type ContenidoEscrito = Readonly<{
+type ContenidoEscrito = Readonly<{
   encabezado: string;
   tituloDeSucursales: string;
   texto: string;

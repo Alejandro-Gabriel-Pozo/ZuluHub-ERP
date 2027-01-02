@@ -30,10 +30,12 @@ export function PantallaDeSitio({
           {estado.rotulo}
         </Texto>
         {estado.direccion === null ? null : (
-          <Texto>
-            {`${estado.direccion.etiqueta}: `}
-            <a href={estado.direccion.href}>{estado.direccion.href}</a>
-          </Texto>
+          <Pila separacion={1}>
+            <Texto>{estado.direccion.etiqueta}</Texto>
+            <EnlaceDeAccion href={estado.direccion.href} variante="secundaria" pestanaNueva>
+              {estado.direccion.href}
+            </EnlaceDeAccion>
+          </Pila>
         )}
         {estado.sinDireccion === null ? null : <Texto>{estado.sinDireccion}</Texto>}
         {estado.faltaTitulo === null ? null : <Texto>{estado.faltaTitulo}</Texto>}
