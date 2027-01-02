@@ -284,23 +284,14 @@ describe.skipIf(base === null)("agencias y comisiones", () => {
       )
       .then((r) => r.rows);
 
-  const salir = (estadiaId: string) =>
-    conAppDe(
-      propia.base,
-      { empresa: m.empresa, persona: m.persona, sucursal: m.sucursal },
-      async (sesion) => {
-        const completo = {
-          empresa: m.empresa,
-          persona: m.persona,
-          sucursal: m.sucursal,
-          tenant: m.tenant,
-          cuit: "",
-          emisor: "",
-        };
-        await cerrarEstadia(sesion, completo, estadiaId, "FINALIZADA");
-        acepta(await sesion.confirmar());
-      },
-    );
+  const salir = (estadiaId: string) => {
+    const duenoDelMundo = { empresa: m.empresa, persona: m.persona, sucursal: m.sucursal };
+    return conAppDe(propia.base, duenoDelMundo, async (sesion) => {
+      const completo = { ...duenoDelMundo, tenant: m.tenant, cuit: "", emisor: "" };
+      await cerrarEstadia(sesion, completo, estadiaId, "FINALIZADA");
+      acepta(await sesion.confirmar());
+    });
+  };
 
   it("tres habitaciones con restos: los renglones suman exactamente el total redondeado una sola vez", async () => {
     const a = await agencia();
