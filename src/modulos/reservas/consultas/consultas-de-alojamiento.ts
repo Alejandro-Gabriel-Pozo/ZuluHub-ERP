@@ -24,7 +24,7 @@ type R<S> = Resultado<S, ErrorDeReservas | ErrorDePersistencia>;
 
 const LECTURA = { aislamiento: "read committed", soloLectura: true } as const;
 
-/** SUPUESTO (DEC-RES-230): la bandeja muestra las 200 más nuevas de lo filtrado y dice si quedaron afuera. */
+/** SUPUESTO (DEC-RES-237): la bandeja muestra las 200 más nuevas de lo filtrado y dice si quedaron afuera. */
 export const TOPE_DE_LA_BANDEJA = 200;
 
 export type Bandeja = Readonly<{

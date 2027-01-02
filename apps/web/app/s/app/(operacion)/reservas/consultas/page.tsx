@@ -8,7 +8,7 @@ import { armarConsulta } from "../../../../../../ui/plantillas/consultas/armar-c
 import { PantallaDeConsultas } from "../../../../../../ui/plantillas/consultas/PantallaDeConsultas";
 import { textosDeConsultas } from "../../../../../../ui/plantillas/consultas/textos-de-consultas";
 
-// `/reservas/consultas` (DEC-RES-230): de la dirección solo viene si se miran las descartadas. Mostrar no es autorizar.
+// `/reservas/consultas` (DEC-RES-237): de la dirección solo viene si se miran las descartadas. Mostrar no es autorizar.
 export default async function PaginaDeConsultas({
   searchParams,
 }: {

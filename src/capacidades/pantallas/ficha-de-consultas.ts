@@ -2,7 +2,7 @@ import type { ClaveAccion } from "../modulos/catalogo";
 import type { ClaveDeTexto } from "../vocabulario/catalogo";
 
 /**
- * LAS FICHAS DE «CONSULTAS» de alojamiento (DEC-RES-228 y 230; textos SUPUESTO, ajustados por Diseño 2).
+ * LAS FICHAS DE «CONSULTAS» de alojamiento (DEC-RES-228 y 237; textos SUPUESTO, ajustados por Diseño 2).
  * `/reservas/consultas`: abiertas o descartadas, con cuándo llegó y de qué sucursal es. `/nueva`: cargar una.
  * `/consulta`: el contacto para tocar; atender, retomar, descartar y crear el cliente avisando fichas parecidas.
  * El módulo está en desarrollo: nadie las ve. Previene: una ruta o un botón que nadie aprobó.
