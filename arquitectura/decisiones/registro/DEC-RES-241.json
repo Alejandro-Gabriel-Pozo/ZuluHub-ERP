@@ -1,0 +1,10 @@
+{
+  "id": "DEC-RES-241",
+  "fecha": "2027-01-02",
+  "quien": "padre",
+  "tipo": "DINERO",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "SUPUESTO: se liquida a mano después de la salida; cancelada o no presentada no paga. Solo se registra (sin caja ni cuenta corriente) y se anula; si algo se deshace, se avisa.",
+  "que_cambia": "Si se corrige, cambia cuándo se puede liquidar o si la liquidación mueve plata.",
+  "donde": "Orquestador, 02/01/2027 (brief 5); src/modulos/agencias y migración 0512"
+}

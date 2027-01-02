@@ -2,6 +2,11 @@
   "formato": 1,
   "acciones": {
     "abonos.gestionar": ["GERENTE"],
+    "agencias.anular_liquidacion": ["GERENTE"],
+    "agencias.asignar": ["ADMINISTRADOR", "GERENTE", "OPERADOR"],
+    "agencias.gestionar": ["GERENTE"],
+    "agencias.liquidar": ["GERENTE"],
+    "agencias.ver": ["ADMINISTRADOR", "GERENTE"],
     "agenda.ver_todas": ["ADMINISTRADOR", "GERENTE"],
     "armados.crear": ["ADMINISTRADOR", "GERENTE"],
     "armados.desactivar": ["ADMINISTRADOR", "GERENTE"],

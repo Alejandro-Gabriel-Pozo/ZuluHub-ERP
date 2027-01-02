@@ -7,6 +7,7 @@ import { TEXTOS_DE_ACCIONES_DE_COMPENSACION } from "./textos-de-acciones-de-comp
 import { TEXTOS_DE_ACCIONES_DE_MOTIVOS } from "./textos-de-acciones-de-motivos";
 import { TEXTOS_DE_ACCIONES_DE_NOMBRE_PARA_MOSTRAR } from "./textos-de-acciones-de-nombre-para-mostrar";
 import { TEXTOS_DE_ACCIONES_DE_ABONOS } from "./textos-de-acciones-de-abonos";
+import { TEXTOS_DE_ACCIONES_DE_AGENCIAS } from "./textos-de-acciones-de-agencias";
 import { TEXTOS_DE_ACCIONES_DE_PRESUPUESTOS } from "./textos-de-acciones-de-presupuestos";
 import { TEXTOS_DE_ACCIONES_DE_FACTURA_T } from "./textos-de-acciones-de-factura-t";
 import { TEXTOS_DE_ACCIONES_DE_TURNOS } from "./textos-de-acciones-de-turnos";
@@ -27,6 +28,7 @@ export const TEXTOS_DE_ACCIONES_DE_OTROS_MODULOS = {
   ...TEXTOS_DE_ACCIONES_DE_CAJA_FUERTE,
   ...TEXTOS_DE_ACCIONES_DE_PRESUPUESTOS,
   ...TEXTOS_DE_ACCIONES_DE_ABONOS,
+  ...TEXTOS_DE_ACCIONES_DE_AGENCIAS,
   ...TEXTOS_DE_ACCIONES_DE_MOTIVOS,
   ...TEXTOS_DE_ACCIONES_DE_NOMBRE_PARA_MOSTRAR,
   ...TEXTOS_DE_ACCIONES_DEL_CONTEO_CIEGO,

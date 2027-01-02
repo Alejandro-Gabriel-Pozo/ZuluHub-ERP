@@ -17,6 +17,10 @@ import {
 } from "../modulos/presupuestos/publico";
 import { DECLARACIONES_DE_ABONOS } from "../modulos/abonos/publico";
 import {
+  DECLARACIONES_DE_AGENCIAS,
+  DECLARACIONES_DE_CONSULTAS_DE_AGENCIAS,
+} from "../modulos/agencias/publico";
+import {
   DECLARACIONES_DE_CONSULTAS_DE_TARIFAS,
   DECLARACIONES_DE_TARIFAS,
 } from "../modulos/tarifas/publico";
@@ -751,6 +755,8 @@ const DECISIONES_DE_WEB: Record<keyof ReturnType<typeof armarWeb>, Decision> = {
   consultasDeTarifas: { conGuard: DECLARACIONES_DE_CONSULTAS_DE_TARIFAS },
   casosDeUsoDePresupuestos: { conGuard: DECLARACIONES_DE_PRESUPUESTOS },
   casosDeUsoDeAbonos: { conGuard: DECLARACIONES_DE_ABONOS },
+  casosDeUsoDeAgencias: { conGuard: DECLARACIONES_DE_AGENCIAS },
+  consultasDeAgencias: { conGuard: DECLARACIONES_DE_CONSULTAS_DE_AGENCIAS },
   consultasDePresupuestos: { conGuard: DECLARACIONES_DE_CONSULTAS_DE_PRESUPUESTOS },
   cobroACuenta: { conGuard: DECLARACIONES_DE_COBRO_A_CUENTA },
   cobranzaACuenta: { conGuard: DECLARACIONES_DE_COBRANZA_A_CUENTA },

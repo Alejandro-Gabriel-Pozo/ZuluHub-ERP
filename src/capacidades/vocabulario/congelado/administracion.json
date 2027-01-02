@@ -727,6 +727,71 @@
       "decision": "DEC-RES-194"
     }
   },
+  "roles.accion.agencias.ver": {
+    "porDefecto": "Ver agencias y comisiones",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-RES-242"
+    }
+  },
+  "roles.accion.agencias.gestionar": {
+    "porDefecto": "Cargar agencias y su comisión",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-RES-242"
+    }
+  },
+  "roles.accion.agencias.asignar": {
+    "porDefecto": "Poner la agencia en una reserva",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-RES-242"
+    }
+  },
+  "roles.accion.agencias.liquidar": {
+    "porDefecto": "Liquidar comisiones de agencias",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-RES-242"
+    }
+  },
+  "roles.accion.agencias.anular_liquidacion": {
+    "porDefecto": "Anular liquidaciones de agencias",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-RES-242"
+    }
+  },
   "roles.accion.motivos.administrar": {
     "porDefecto": "Administrar los motivos",
     "usos": [
@@ -4410,6 +4475,19 @@
     ],
     "fuente": {
       "decision": "DEC-IDE-010"
+    }
+  },
+  "roles.modulo.agencias": {
+    "porDefecto": "Agencias y comisiones",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "armarElFormularioDeRol"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-IDE-030"
     }
   },
   "roles.modulo.abonos": {

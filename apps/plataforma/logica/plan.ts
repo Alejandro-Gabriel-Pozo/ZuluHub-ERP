@@ -76,6 +76,8 @@ export const ROTULO_DE_MODULO: Readonly<Record<string, string>> = {
   presupuestos: "Presupuestos",
   // SUPUESTO (DEC-RES-193): «Abonos», la palabra del brief para el módulo.
   abonos: "Abonos",
+  // SUPUESTO (DEC-IDE-030): el nombre del módulo de agencias, el mismo que en la pantalla de roles.
+  agencias: "Agencias y comisiones",
   // SUPUESTO (DEC-IDE-022): el nombre del módulo de turnos, el mismo que en la pantalla de roles.
   turnos: "Turnos",
 };

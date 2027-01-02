@@ -197,6 +197,7 @@ describe("exigirAccion", () => {
       "turnos",
       "presupuestos",
       "abonos",
+      "agencias",
     ];
     expect(claves).toEqual(Object.keys(CATALOGO_DE_MODULOS));
   });

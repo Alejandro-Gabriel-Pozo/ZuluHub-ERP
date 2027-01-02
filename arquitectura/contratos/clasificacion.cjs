@@ -81,6 +81,7 @@ const CLASES_ESPERADAS = Object.freeze([
 
 const MODULOS_DE_NEGOCIO = [
   "abonos",
+  "agencias",
   "caja",
   "catalogo",
   "cierre",
@@ -230,7 +231,6 @@ const NIVELES = [
 ];
 
 const ARCHIVO_DE_REGLAS = "arquitectura/contratos/clasificacion.cjs";
-
 /**
  * Compila los niveles y devuelve los problemas de forma (clase inexistente, glob inválido). Una
  * tabla de reglas inválida hace fallar todo el guardián: no se clasifica con una tabla rota.

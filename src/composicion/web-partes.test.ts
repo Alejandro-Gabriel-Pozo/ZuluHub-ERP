@@ -12,6 +12,7 @@ import { armarWebDeCompras } from "./web-de-compras";
 import { armarWebDeVentaSinEmision } from "./web-de-venta_sin_emision";
 import { armarWebDePresupuestos } from "./web-de-presupuestos";
 import { armarWebDeAbonos } from "./web-de-abonos";
+import { armarWebDeAgencias } from "./web-de-agencias";
 import { armarWebDeReservas } from "./web-de-reservas";
 import { armarWebDeCuentaCorriente } from "./web-de-cuenta_corriente";
 import { armarWebDeEmpresas } from "./web-de-empresas";
@@ -44,6 +45,7 @@ const CLAVES_DE_WEB = [
   "autenticacion",
   "barridoDeAutenticacion",
   "casosDeUsoDeAbonos",
+  "casosDeUsoDeAgencias",
   "casosDeUsoDeCaja",
   "casosDeUsoDeCarta",
   "casosDeUsoDeCatalogo",
@@ -95,6 +97,7 @@ const CLAVES_DE_WEB = [
   "consultasDeCompras",
   "consultasDeCuentaCorriente",
   "consultasDeEmpresas",
+  "consultasDeAgencias",
   "consultasDeFacturacion",
   "consultasDeIdentidad",
   "consultasDePortal",
@@ -213,7 +216,7 @@ describe("armarWeb por partes: las mismas claves que antes", () => {
   it("la lista de claves de Web es exactamente la de antes de partir el archivo", () => {
     const web = armarWeb(conexionesQueLanzan());
     expect(Object.keys(web).sort()).toEqual([...CLAVES_DE_WEB].sort());
-    expect(CLAVES_DE_WEB).toHaveLength(86);
+    expect(CLAVES_DE_WEB).toHaveLength(88);
   });
 
   it("cada entrada de Web se pide como función (no hay valores sueltos)", () => {
@@ -244,6 +247,7 @@ describe("ninguna clave repetida entre partes", () => {
       reservas: Object.keys(armarWebDeReservas(base)),
       presupuestos: Object.keys(armarWebDePresupuestos(base)),
       abonos: Object.keys(armarWebDeAbonos(base)),
+      agencias: Object.keys(armarWebDeAgencias(base)),
       cuentaCorriente: Object.keys(armarWebDeCuentaCorriente(base)),
       identidad: Object.keys(armarWebDeIdentidad(base)),
       fiscal: Object.keys(armarWebDeFiscal(base)),
@@ -286,6 +290,7 @@ describe("armar no lee nada", () => {
       armarWebDeReservas,
       armarWebDePresupuestos,
       armarWebDeAbonos,
+      armarWebDeAgencias,
       armarWebDeCuentaCorriente,
       armarWebDeIdentidad,
       armarWebDeFiscal,

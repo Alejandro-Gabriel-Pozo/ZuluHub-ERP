@@ -7,7 +7,7 @@
  * IMPORTA: src/capacidades/modulos/catalogo-*.
  * PARTE DEDICADA: src/capacidades/modulos/catalogo-<módulo>.ts (lo de cada módulo va ahí).
  */
-import { MODULO_DE_ABONOS } from "./catalogo-abonos";
+import { MODULOS_DE_ABONOS_Y_AGENCIAS } from "./catalogo-agencias";
 import { MODULO_DE_ADMINISTRACION } from "./catalogo-administracion";
 import { MODULO_DE_CAJA } from "./catalogo-caja";
 import { MODULO_DE_CATALOGO } from "./catalogo-catalogo";
@@ -87,7 +87,7 @@ export const CATALOGO_DE_MODULOS = {
   venta_sin_emision: MODULO_DE_VENTA_SIN_EMISION,
   ...MODULOS_DE_RESERVAS_Y_TURNOS,
   presupuestos: MODULO_DE_PRESUPUESTOS,
-  abonos: MODULO_DE_ABONOS,
+  ...MODULOS_DE_ABONOS_Y_AGENCIAS,
 } as const satisfies CatalogoComercial;
 
 type Catalogo = typeof CATALOGO_DE_MODULOS;

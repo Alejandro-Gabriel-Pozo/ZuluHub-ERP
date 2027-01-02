@@ -1,0 +1,10 @@
+{
+  "id": "DEC-RES-242",
+  "fecha": "2027-01-02",
+  "quien": "padre",
+  "tipo": "PERMISOS",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "SUPUESTO: ver agencias, gerente y administrador; cargarlas, liquidar y anular, gerente; ponerla en una reserva, gerente, administrador y operador (sin importes). Delegable.",
+  "que_cambia": "Si se corrige, cambia quién puede hacer cada cosa o el nombre del permiso en Roles.",
+  "donde": "Orquestador, 02/01/2027 (brief 5); src/capacidades/permisos/permisos-de-agencias.ts"
+}

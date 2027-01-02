@@ -1,0 +1,10 @@
+{
+  "id": "DEC-IDE-030",
+  "fecha": "2027-01-02",
+  "quien": "padre",
+  "tipo": "CLIENTE",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "SUPUESTO: título «Agencias y comisiones» del grupo de permisos de ese módulo en la ficha de un rol y en la consola.",
+  "que_cambia": "Qué dice el encabezado del grupo y el nombre del módulo en la consola. No cambia permisos ni dinero.",
+  "donde": "Orquestador, 02/01/2027 (brief 5)"
+}

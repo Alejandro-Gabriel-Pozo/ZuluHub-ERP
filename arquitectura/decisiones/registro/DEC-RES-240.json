@@ -1,0 +1,10 @@
+{
+  "id": "DEC-RES-240",
+  "fecha": "2027-01-02",
+  "quien": "padre",
+  "tipo": "DINERO",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "SUPUESTO: comisión = % fijo por agencia (foto al ponerla) sobre el alojamiento con IVA, sin consumos; total al centavo y restos mayores.",
+  "que_cambia": "Si se corrige, cambia la base o la forma del porcentaje de lo que se liquide desde entonces; lo ya liquidado no se reescribe.",
+  "donde": "Orquestador, 02/01/2027 (brief 5); src/modulos/agencias/dominio/comision.ts y migraciones 0510-0512"
+}

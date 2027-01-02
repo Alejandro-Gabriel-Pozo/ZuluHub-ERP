@@ -524,6 +524,21 @@ describe("el catálogo comercial de módulos", () => {
         implementadoPor: ["modulos/abonos"],
         acciones: { "abonos.gestionar": { capacidad: null, efecto: "CREA_AMPLIA" } },
       },
+      agencias: {
+        estado: "en_desarrollo",
+        obligatorio: false,
+        requiere: ["administracion", "clientes"],
+        usaSiExiste: [],
+        datosRequeridos: [],
+        implementadoPor: ["modulos/agencias"],
+        acciones: {
+          "agencias.ver": { capacidad: null, efecto: "LECTURA" },
+          "agencias.gestionar": { capacidad: null, efecto: "CREA_AMPLIA" },
+          "agencias.asignar": { capacidad: null, efecto: "CREA_AMPLIA" },
+          "agencias.liquidar": { capacidad: null, efecto: "CREA_AMPLIA" },
+          "agencias.anular_liquidacion": { capacidad: null, efecto: "COMPLETA_CIERRA" },
+        },
+      },
     });
   });
 
@@ -556,7 +571,8 @@ describe("el catálogo comercial de módulos", () => {
     // Y 1 de ver «Para revisar» (DEC-AUD-020) y 1 de deshacer una seña aplicada (DEC-CCL-070).
     // Y 1 de cargar y dar de baja abonos (DEC-RES-194).
     expect(todas).toHaveLength(
-      1 +
+      5 +
+        1 +
         32 +
         11 +
         47 +
@@ -717,6 +733,7 @@ function accionesPorEfecto(
  */
 const EFECTOS_DE_EMPRESA = {
   LECTURA: [
+    "agencias.ver",
     "agenda.ver_todas",
     "armados.ver",
     "bloqueos.ver",
@@ -775,6 +792,9 @@ const EFECTOS_DE_EMPRESA = {
   ],
   CREA_AMPLIA: [
     "abonos.gestionar",
+    "agencias.asignar",
+    "agencias.gestionar",
+    "agencias.liquidar",
     "armados.crear",
     "armados.editar",
     "armados.reactivar",
@@ -936,6 +956,7 @@ const EFECTOS_DE_EMPRESA = {
     "vidrieras.renovar_enlace",
   ],
   COMPLETA_CIERRA: [
+    "agencias.anular_liquidacion",
     "armados.desactivar",
     "articulos.dejar_de_controlar",
     "cajas.desactivar",

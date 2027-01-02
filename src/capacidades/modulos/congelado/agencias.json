@@ -1,0 +1,30 @@
+{
+  "estado": "en_desarrollo",
+  "obligatorio": false,
+  "requiere": ["administracion", "clientes"],
+  "usaSiExiste": [],
+  "datosRequeridos": [],
+  "implementadoPor": ["modulos/agencias"],
+  "acciones": {
+    "agencias.ver": {
+      "capacidad": null,
+      "efecto": "LECTURA"
+    },
+    "agencias.gestionar": {
+      "capacidad": null,
+      "efecto": "CREA_AMPLIA"
+    },
+    "agencias.asignar": {
+      "capacidad": null,
+      "efecto": "CREA_AMPLIA"
+    },
+    "agencias.liquidar": {
+      "capacidad": null,
+      "efecto": "CREA_AMPLIA"
+    },
+    "agencias.anular_liquidacion": {
+      "capacidad": null,
+      "efecto": "COMPLETA_CIERRA"
+    }
+  }
+}

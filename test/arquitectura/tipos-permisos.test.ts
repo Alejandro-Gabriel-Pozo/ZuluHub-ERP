@@ -61,6 +61,7 @@ describe("tipos cerrados derivados del catálogo", () => {
       | "presupuestos"
       | "turnos"
       | "abonos"
+      | "agencias"
     >();
     expectTypeOf<ClaveAccion>().toEqualTypeOf<
       | "sesiones_caja.cerrar_de_otros"
@@ -76,6 +77,11 @@ describe("tipos cerrados derivados del catálogo", () => {
       | "presupuestos.cambiar_datos_de_cobro"
       | "presupuestos.emitir"
       | "abonos.gestionar"
+      | "agencias.ver"
+      | "agencias.gestionar"
+      | "agencias.asignar"
+      | "agencias.liquidar"
+      | "agencias.anular_liquidacion"
       | "presupuestos.registrar_respuesta"
       | "presupuestos.anular"
       | "motivos.administrar"
@@ -448,6 +454,7 @@ describe("tipos cerrados derivados del catálogo", () => {
       "turnos",
       "presupuestos",
       "abonos",
+      "agencias",
     ]);
   });
 });

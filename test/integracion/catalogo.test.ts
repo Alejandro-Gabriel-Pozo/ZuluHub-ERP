@@ -349,6 +349,10 @@ const TABLAS_DE_NEGOCIO = [
   "turno", // 0421
   "ocupacion_de_franja", // 0421
   "abono", // 0440
+  "agencia", // 0510 a 0512
+  "agencia_en_reserva", // 0510 a 0512
+  "liquidacion_de_agencia", // 0510 a 0512
+  "renglon_de_liquidacion_de_agencia", // 0510 a 0512
   "cuota_de_abono", // 0441
   "cobro_de_cuota",
   "ocupacion_de_agenda", // 0172
@@ -603,6 +607,10 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
       expect(porRol("pedernal_app")).toEqual(
         [
           "abono:SELECT", // 0440
+          "agencia:SELECT", // 0510 a 0512
+          "agencia_en_reserva:SELECT", // 0510 a 0512
+          "liquidacion_de_agencia:SELECT", // 0510 a 0512
+          "renglon_de_liquidacion_de_agencia:SELECT", // 0510 a 0512
           "cobro_de_cuota:SELECT", // 0441
           "cuota_de_abono:SELECT",
           "acceso_arca:SELECT", // 0009
@@ -1155,6 +1163,13 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
             (c) => `pedernal_app:cuota_de_abono.${c}`,
           ),
           ...["anulado_por", "anulado_en"].map((c) => `pedernal_app:cobro_de_cuota.${c}`),
+          // 0510 a 0512: agencias (solo cambian la comisión y si está activa; lo demás se quita o se anula)
+          ...["porcentaje", "activa", "version"].map((c) => `pedernal_app:agencia.${c}`),
+          ...["quitada_por", "quitada_en"].map((c) => `pedernal_app:agencia_en_reserva.${c}`),
+          ...["anulada_por", "anulada_en", "motivo_de_anulacion"].map(
+            (c) => `pedernal_app:liquidacion_de_agencia.${c}`,
+          ),
+          ...["vigente"].map((c) => `pedernal_app:renglon_de_liquidacion_de_agencia.${c}`),
           // 0440: el abono solo se da de baja (lo demás no cambia)
           ...["hasta_mes", "baja_por", "baja_en", "version"].map((c) => `pedernal_app:abono.${c}`),
           // 0172: Reservas (bloqueos); el bloqueo solo se levanta y su ocupación solo se libera (el resto no se cambia)
@@ -3296,6 +3311,42 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           ...["id", "empresa_id", "cuota_id", "ticket_id", "cobrado_por", "cobrado_en"].map(
             (c) => `cobro_de_cuota.${c}`,
           ),
+          // 0510 a 0512: agencias
+          ...["id", "empresa_id", "parte_id", "porcentaje", "creada_por", "dada_de_alta_en"].map(
+            (c) => `agencia.${c}`,
+          ),
+          ...[
+            "id",
+            "empresa_id",
+            "sucursal_id",
+            "agencia_id",
+            "estadia_id",
+            "porcentaje",
+            "asignada_por",
+            "asignada_en",
+          ].map((c) => `agencia_en_reserva.${c}`),
+          ...[
+            "id",
+            "empresa_id",
+            "sucursal_id",
+            "agencia_id",
+            "importe_calculado",
+            "importe",
+            "motivo_de_ajuste",
+            "huella",
+            "liquidada_por",
+            "liquidada_en",
+          ].map((c) => `liquidacion_de_agencia.${c}`),
+          ...[
+            "empresa_id",
+            "sucursal_id",
+            "liquidacion_id",
+            "asignacion_id",
+            "estadia_id",
+            "base",
+            "porcentaje",
+            "comision_calculada",
+          ].map((c) => `renglon_de_liquidacion_de_agencia.${c}`),
           // 0440: abonos (nacen vigentes: sin baja ni versión)
           ...[
             "id",
