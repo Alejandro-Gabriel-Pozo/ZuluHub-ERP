@@ -2019,6 +2019,173 @@
       "decision": "DEC-RES-077"
     }
   },
+  "reservas.grupos.titulo": {
+    "porDefecto": "Grupos de sucursales",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-CAT-102"
+    }
+  },
+  "reservas.grupos.nuevo": {
+    "porDefecto": "Nuevo grupo",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-CAT-102"
+    }
+  },
+  "reservas.grupos.editar": {
+    "porDefecto": "Editar grupo",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-CAT-102"
+    }
+  },
+  "reservas.grupos.dar_de_baja": {
+    "porDefecto": "Dar de baja",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-CAT-102"
+    }
+  },
+  "reservas.grupos.nombre": {
+    "porDefecto": "Nombre",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-CAT-102"
+    }
+  },
+  "reservas.grupos.vacio": {
+    "porDefecto": "Todavía no hay grupos.",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-CAT-102"
+    }
+  },
+  "reservas.grupos.no_cambian": {
+    "porDefecto": "Las tarifas ya vinculadas no cambian.",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-CAT-102"
+    }
+  },
+  "reservas.grupos.sin_acceso": {
+    "porDefecto": "Y {n} sucursales sin acceso.",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-CAT-102"
+    },
+    "marcadores": ["n"],
+    "largoMaximo": 120
+  },
+  "reservas.grupos.sin_acceso_una": {
+    "porDefecto": "Y 1 sucursal sin acceso.",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-CAT-102"
+    }
+  },
+  "reservas.grupos.ajenas": {
+    "porDefecto": "Tiene sucursales sin tu acceso. Pedíselo a alguien con acceso a todas las sucursales.",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-CAT-102"
+    },
+    "largoMaximo": 120
+  },
+  "reservas.grupos.marcar": {
+    "porDefecto": "Marcar un grupo",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-CAT-102"
+    }
+  },
+  "reservas.grupos.marcadas": {
+    "porDefecto": "{grupo}: marcadas {n} de {total}.",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-CAT-102"
+    },
+    "marcadores": ["grupo", "n", "total"],
+    "largoMaximo": 120
+  },
+  "reservas.grupos.ya_vinculada": {
+    "porDefecto": "{sucursal}: ya vinculada.",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-CAT-102"
+    },
+    "marcadores": ["sucursal"],
+    "largoMaximo": 120
+  },
+  "reservas.grupos.cerrada": {
+    "porDefecto": "{sucursal}: cerrada.",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-CAT-102"
+    },
+    "marcadores": ["sucursal"],
+    "largoMaximo": 120
+  },
+  "reservas.grupos.nada_que_marcar": {
+    "porDefecto": "{grupo}: no quedan sucursales para marcar.",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-CAT-102"
+    },
+    "marcadores": ["grupo"],
+    "largoMaximo": 120
+  },
+  "reservas.grupos.desmarca": {
+    "porDefecto": "Se pueden vincular hasta 10 sucursales. Desmarcá {n}.",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-CAT-102"
+    },
+    "marcadores": ["n"],
+    "largoMaximo": 120
+  },
+  "reservas.error.grupo_ya_existe": {
+    "porDefecto": "Ya hay un grupo con ese nombre.",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-CAT-102"
+    }
+  },
+  "reservas.error.grupo_cambio": {
+    "porDefecto": "Otra persona cambió este grupo. Volvé a abrirlo.",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-CAT-102"
+    }
+  },
+  "reservas.error.grupo_falta_el_nombre": {
+    "porDefecto": "Falta el nombre",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-CAT-102"
+    }
+  },
+  "reservas.error.grupo_nombre": {
+    "porDefecto": "El nombre tiene caracteres que no se admiten.",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-CAT-102"
+    }
+  },
+  "reservas.error.grupo_minimo": {
+    "porDefecto": "Marcá al menos dos sucursales.",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-CAT-102"
+    }
+  },
+  "reservas.error.grupo_maximo": {
+    "porDefecto": "Un grupo tiene hasta 100 sucursales.",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-CAT-102"
+    }
+  },
   "reservas.politica.titulo": {
     "porDefecto": "Política de cancelación",
     "usos": ["DE_FICHA"],
