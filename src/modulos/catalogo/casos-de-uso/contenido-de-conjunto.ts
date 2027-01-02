@@ -134,7 +134,7 @@ export async function validarElContenido(
       }
       // La sección entera: un servicio no se va a ofrecer; si son todos servicios, no quedaría nada para elegir y se dice.
       if (c.platos.length === 0 && (await soloTieneServicios(tx, contexto, c.seccionDeCartaId))) {
-        return err({ codigo: "COMPONENTE_INVALIDO", posicion, causa: "ES_SERVICIO" });
+        return err({ codigo: "COMPONENTE_INVALIDO", posicion, causa: "SOLO_SERVICIOS" });
       }
     }
     for (const plato of c.platos) {

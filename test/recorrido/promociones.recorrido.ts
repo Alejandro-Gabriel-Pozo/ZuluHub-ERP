@@ -299,7 +299,12 @@ describe.skipIf(base === null)("recorrido de «Nueva promoción»: del menú al 
     await pagina.getByLabel("Nombre", { exact: true }).fill("Solo cortes");
     await pagina.getByLabel("Precio", { exact: true }).fill("5000");
     await pagina.getByRole("button", { name: "Guardar versión", exact: true }).click();
-    await pagina.getByText("Un servicio no entra en una promoción").first().waitFor();
+    await pagina
+      .getByText("«Peluquería» tiene solo servicios. Elegí otra sección.")
+      .first()
+      .waitFor();
+    // Sin bienes en la sección no se repite el aviso del paquete.
+    expect(await pagina.getByText("Los servicios de esta sección no entran.").count()).toBe(0);
     expect(
       await contar(
         "select count(*)::text as n from producto where empresa_id = $1 and nombre = $2",
