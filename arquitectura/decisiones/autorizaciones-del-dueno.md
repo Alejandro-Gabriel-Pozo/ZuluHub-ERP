@@ -2745,7 +2745,7 @@ Sí, me parecen bien tus 3 decisiones. Y si a las 6 horas no se terminó, yo cre
 «Busca hacerlo rápido, trabajo en paralelo lo que sea...»
 ```
 
-- Contexto según el orquestador (no son palabras del dueño): se construye en rama y se prueba en local; nada entra a integración ni migra antes de migrar HDN. Para agencias y comisiones (DEC-RES-221) reemplaza «sin construir» solo para las ramas.
+- Contexto según el orquestador (no son palabras del dueño): se construye en rama y se prueba en local. Lo que el dueño ya dejó para antes de migrar (Turnos y mesa y evento, DEC-RES-191) sigue su camino; el resto de los briefs no entra a integración ni sus migraciones sin autorización del dueño, y agencias y comisiones (DEC-RES-221) queda para después de migrar HDN; para ese módulo reemplaza «sin construir» solo para las ramas.
 
 ### 3. Grupo de sucursales
 
