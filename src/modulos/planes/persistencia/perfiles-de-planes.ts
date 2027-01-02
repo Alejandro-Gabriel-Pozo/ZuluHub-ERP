@@ -12,6 +12,7 @@ export function crearPerfilesDePlanes(
   RepositorioDePlanes,
   | "ultimaVersionDePerfil"
   | "publicarPerfil"
+  | "empresasConElPerfil"
   | "codigosDePerfilPublicados"
   | "ultimaAsignacionDePerfiles"
   | "asignarPerfiles"
@@ -42,6 +43,23 @@ export function crearPerfilesDePlanes(
         })
         .returning(["id", "numero"])
         .executeTakeFirstOrThrow();
+    },
+
+    async empresasConElPerfil(codigo) {
+      const fila = await db
+        .selectFrom((eb) =>
+          eb
+            .selectFrom("perfil_de_empresa")
+            .distinctOn("empresa_id")
+            .select("perfiles")
+            .orderBy("empresa_id")
+            .orderBy("numero", "desc")
+            .as("vigente"),
+        )
+        .select((eb) => eb.fn.countAll<string>().as("empresas"))
+        .where(sql<boolean>`${codigo} = any(vigente.perfiles)`)
+        .executeTakeFirstOrThrow();
+      return Number(fila.empresas);
     },
 
     async codigosDePerfilPublicados(codigos) {

@@ -168,6 +168,11 @@ const esObjeto = (valor: unknown): valor is Readonly<Record<string, unknown>> =>
 export function textoDeRechazo(error: unknown, cadena: string | undefined): string {
   if (typeof error === "string") return textoDeMotivo(error);
   if (!esObjeto(error)) return "El caso devolvió un rechazo que no se pudo leer.";
+  if (error["codigo"] === "VERSION_DESACTUALIZADA" && "vigente" in error) {
+    return error["vigente"] === null
+      ? "Todavía no hay ninguna versión cargada: el número esperado del archivo va en null."
+      : `El número vigente es ${JSON.stringify(error["vigente"])}: ese es el que va como número esperado en el archivo.`;
+  }
   if (typeof error["codigo"] === "string") {
     const { codigo, ...datos } = error as ErrorConDatos;
     const detalle = Object.entries(datos)
