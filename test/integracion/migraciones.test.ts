@@ -287,6 +287,9 @@ describe.skipIf(base === null)("migraciones", () => {
         "0440_abonos.sql",
         "0441_cuotas_de_abono.sql",
         "0450_perfil_por_empresa.sql",
+        "0480_superficie_sitio.sql",
+        "0481_sitio_de_empresa.sql",
+        "0482_lectura_publica_del_sitio.sql",
       ]);
       const segunda = await aplicarMigraciones(aparte.base.dueno, CARPETA_REAL);
       expect(segunda).toEqual({
@@ -555,6 +558,9 @@ describe.skipIf(base === null)("migraciones", () => {
           "0440_abonos.sql",
           "0441_cuotas_de_abono.sql",
           "0450_perfil_por_empresa.sql",
+          "0480_superficie_sitio.sql",
+          "0481_sitio_de_empresa.sql",
+          "0482_lectura_publica_del_sitio.sql",
         ],
       });
     } finally {
@@ -930,6 +936,9 @@ describe.skipIf(base === null)("migraciones", () => {
         "0440_abonos.sql",
         "0441_cuotas_de_abono.sql",
         "0450_perfil_por_empresa.sql",
+        "0480_superficie_sitio.sql",
+        "0481_sitio_de_empresa.sql",
+        "0482_lectura_publica_del_sitio.sql",
       ]);
     } finally {
       await aparte.destruir();

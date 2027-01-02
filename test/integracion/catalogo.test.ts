@@ -349,6 +349,7 @@ const TABLAS_DE_NEGOCIO = [
   "abono", // 0440
   "cuota_de_abono", // 0441
   "cobro_de_cuota",
+  "sitio_de_empresa", // 0481
   "ocupacion_de_agenda", // 0172
   "estadia", // 0173
   "deshacer_de_estadia", // 0315
@@ -601,6 +602,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
       expect(porRol("pedernal_app")).toEqual(
         [
           "abono:SELECT", // 0440
+          "sitio_de_empresa:SELECT", // 0481
           "cobro_de_cuota:SELECT", // 0441
           "cuota_de_abono:SELECT",
           "acceso_arca:SELECT", // 0009
@@ -1151,6 +1153,10 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
             (c) => `pedernal_app:cuota_de_abono.${c}`,
           ),
           ...["anulado_por", "anulado_en"].map((c) => `pedernal_app:cobro_de_cuota.${c}`),
+          // 0481: el sitio cambia su contenido y si está publicado
+          ...["titulo", "titulo_de_sucursales", "texto", "publicado"].map(
+            (c) => `pedernal_app:sitio_de_empresa.${c}`,
+          ),
           // 0440: el abono solo se da de baja (lo demás no cambia)
           ...["hasta_mes", "baja_por", "baja_en", "version"].map((c) => `pedernal_app:abono.${c}`),
           // 0172: Reservas (bloqueos); el bloqueo solo se levanta y su ocupación solo se libera (el resto no se cambia)
@@ -3285,6 +3291,10 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           ...["id", "empresa_id", "cuota_id", "ticket_id", "cobrado_por", "cobrado_en"].map(
             (c) => `cobro_de_cuota.${c}`,
           ),
+          // 0481: el sitio nace apagado (sin `publicado`)
+          ...["id", "empresa_id", "titulo", "titulo_de_sucursales", "texto", "creado_por"].map(
+            (c) => `sitio_de_empresa.${c}`,
+          ),
           // 0440: abonos (nacen vigentes: sin baja ni versión)
           ...[
             "id",
@@ -5270,7 +5280,11 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
       // de sucursales con una tarjeta o una zona del portal (ver `portal-lectura.test.ts`, «variante B»), y la de la raíz del host dedicado (0096), por `app.empresa_del_host`, que
       // deja ver las cartas EN LÍNEA de UNA empresa (ver `carta-publica-raiz*.test.ts`). Cada una mira solo SU variable.
       // Y la cuarta (0123), por `app.nombre_de_carta`, `app.marca_del_host` y `app.empresa_del_nombre`: UNA carta EN LÍNEA por su nombre de dirección dentro de la marca del host (ver `carta-nombre-de-direccion.test.ts`).
-      expect(politicasPublicas).toHaveLength(4);
+      // Y la quinta (0482), por `app.empresa_del_sitio`: las cartas EN LÍNEA de la empresa del sitio (ver `sitio-lectura-publica.test.ts`).
+      expect(politicasPublicas).toHaveLength(5);
+      const porSitio = politicasPublicas.find((p) => p.qual.includes("app.empresa_del_sitio"));
+      expect(porSitio?.qual).not.toContain("app.codigo_de_carta");
+      expect(porSitio?.qual).toContain("EN_LINEA");
       const porCarta = politicasPublicas.find((p) => p.qual.includes("app.codigo_de_carta"));
       const porPortal = politicasPublicas.find((p) => p.qual.includes("app.empresa_del_portal"));
       expect(porCarta?.qual).not.toContain("app.empresa_del_portal");

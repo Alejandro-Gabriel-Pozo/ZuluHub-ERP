@@ -296,6 +296,8 @@ describe.skipIf(base === null)("lectura pública de la carta (0044) con el rol r
           "vigente_desde",
           "vocabulario",
         ),
+        // El sitio de la empresa (0482): solo su contenido.
+        sitio_de_empresa: ordenadas("empresa_id", "texto", "titulo", "titulo_de_sucursales"),
         // La carta (0043 y 0044).
         vidriera_publica: ordenadas(
           "cara",

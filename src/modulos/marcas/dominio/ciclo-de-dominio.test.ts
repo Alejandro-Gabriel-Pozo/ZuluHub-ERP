@@ -5,6 +5,7 @@ import {
   LARGO_MAXIMO_DEL_MOTIVO_DE_RETIRO,
   SUPERFICIES_DE_DOMINIO,
   TITULARES_DE_DOMINIO,
+  conflictoDeCartaYSitio,
   decidirAltaDeDominio,
   decidirCambioDeDominio,
   validarPedidoDeCambioDeDominio,
@@ -35,7 +36,7 @@ describe("las listas de estados, superficies y titulares", () => {
       "ACTIVO",
       "RETIRADO",
     ]);
-    expect(SUPERFICIES_DE_DOMINIO).toEqual(["APP", "CARTA", "LANDING", "CONSOLA"]);
+    expect(SUPERFICIES_DE_DOMINIO).toEqual(["APP", "CARTA", "LANDING", "CONSOLA", "SITIO"]);
     expect(TITULARES_DE_DOMINIO).toEqual(["CLIENTE", "OPERADOR"]);
     expect(LARGO_MAXIMO_DEL_MOTIVO_DE_RETIRO).toBe(500);
   });
@@ -63,8 +64,8 @@ describe("decidirAltaDeDominio", () => {
     });
   });
 
-  it("una marca puede tener host en las cuatro superficies, canónico o no", () => {
-    for (const superficie of SUPERFICIES_DE_DOMINIO) {
+  it("una marca puede tener host en las superficies que no son el sitio, canónico o no", () => {
+    for (const superficie of SUPERFICIES_DE_DOMINIO.filter((s) => s !== "SITIO")) {
       for (const esCanonico of [false, true]) {
         const r = decidirAltaDeDominio(alta({ superficie, esCanonico }));
         expect(r.ok && r.valor.superficie === superficie && r.valor.esCanonico === esCanonico).toBe(
@@ -106,8 +107,8 @@ describe("decidirAltaDeDominio", () => {
     }
   });
 
-  it("un host de empresa es de su aplicación o su carta; la landing y la consola son de una marca", () => {
-    for (const superficie of ["APP", "CARTA"]) {
+  it("un host de empresa es de su aplicación, su carta o su sitio; la landing y la consola son de una marca", () => {
+    for (const superficie of ["APP", "CARTA", "SITIO"]) {
       const r = decidirAltaDeDominio(alta({ superficie, duenio: DE_EMPRESA }));
       expect(r, superficie).toMatchObject({ ok: true, valor: { duenio: DE_EMPRESA } });
     }
@@ -117,6 +118,13 @@ describe("decidirAltaDeDominio", () => {
         error: "SUPERFICIE_NO_ADMITIDA_PARA_EMPRESA",
       });
     }
+  });
+
+  it("el sitio es siempre de una empresa: una marca no puede registrarlo", () => {
+    expect(decidirAltaDeDominio(alta({ superficie: "SITIO", duenio: DE_MARCA }))).toEqual({
+      ok: false,
+      error: "SUPERFICIE_NO_ADMITIDA_PARA_MARCA",
+    });
   });
 
   it("solo un host de marca puede ser canónico", () => {
@@ -322,5 +330,19 @@ describe("validarPedidoDeCambioDeDominio", () => {
     expect(una.ok).toBe(true);
     if (!una.ok) return;
     expect(validarPedidoDeCambioDeDominio(una.valor, AHORA)).toEqual(una);
+  });
+});
+
+describe("conflictoDeCartaYSitio", () => {
+  it("un nombre de la carta no pasa a ser del sitio, ni al revés", () => {
+    expect(conflictoDeCartaYSitio("SITIO", ["APP", "CARTA"])).toBe("HOST_YA_ES_DE_LA_CARTA");
+    expect(conflictoDeCartaYSitio("CARTA", ["SITIO"])).toBe("HOST_YA_ES_DEL_SITIO");
+  });
+
+  it("el mismo uso, otras superficies o un nombre sin historia no son conflicto", () => {
+    expect(conflictoDeCartaYSitio("SITIO", [])).toBeNull();
+    expect(conflictoDeCartaYSitio("SITIO", ["SITIO"])).toBeNull();
+    expect(conflictoDeCartaYSitio("CARTA", ["CARTA", "APP"])).toBeNull();
+    expect(conflictoDeCartaYSitio("APP", ["CARTA", "SITIO"])).toBeNull();
   });
 });

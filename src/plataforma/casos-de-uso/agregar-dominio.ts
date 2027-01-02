@@ -1,5 +1,6 @@
 import type { ContextoDePlataforma } from "../../contexto/contexto";
 import {
+  conflictoDeCartaYSitio,
   decidirAltaDeDominio,
   traducirErroresDeDominio,
   type DominioPorAgregar,
@@ -70,6 +71,8 @@ export type ErrorAlAgregarDominio =
   | ErrorDeAltaDeDominio
   | "ID_INVALIDO"
   | "HOST_PROTEGIDO"
+  | "HOST_YA_ES_DE_LA_CARTA"
+  | "HOST_YA_ES_DEL_SITIO"
   | (typeof MOTIVOS_QUE_ADMITE)[number];
 
 type Duenio = DominioPorAgregar["duenio"];
@@ -99,7 +102,11 @@ export function armarAgregarDominio(dependencias: DependenciasDeDominios) {
     const resultado = await ejecutarCasoDeDominios<
       SalidaDeAgregarDominio,
       DominioPorAgregar,
-      ErrorDeAltaDeDominio | "ID_INVALIDO" | "HOST_PROTEGIDO"
+      | ErrorDeAltaDeDominio
+      | "ID_INVALIDO"
+      | "HOST_PROTEGIDO"
+      | "HOST_YA_ES_DE_LA_CARTA"
+      | "HOST_YA_ES_DEL_SITIO"
     >(dependencias, {
       contexto,
       accion: DECLARACION_DE_AGREGAR_DOMINIO.accion,
@@ -133,6 +140,11 @@ export function armarAgregarDominio(dependencias: DependenciasDeDominios) {
         });
       },
       trabajar: async (tx, alta) => {
+        const conflicto = conflictoDeCartaYSitio(
+          alta.superficie,
+          await tx.dominios.superficiesDelHost(alta.host),
+        );
+        if (conflicto !== null) return err(conflicto);
         const creado = await tx.dominios.crear(alta);
         return ok({
           salida: { dominioId: creado.id, yaExistia: false },

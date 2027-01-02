@@ -65,6 +65,12 @@ function repositorioFalso(iniciales: readonly DominioGuardado[] = []): Repositor
       llamadas.push("obtener");
       return Promise.resolve(filas.get(id) ?? null);
     },
+    superficiesDelHost: (host) => {
+      llamadas.push("superficiesDelHost");
+      return Promise.resolve(
+        [...filas.values()].filter((d) => d.host === host).map((d) => d.superficie),
+      );
+    },
     crear: (alta: DominioPorAgregar) => {
       llamadas.push("crear");
       const creado = dominioDePrueba({

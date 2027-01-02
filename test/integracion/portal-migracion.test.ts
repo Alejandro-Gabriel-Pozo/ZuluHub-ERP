@@ -281,6 +281,7 @@ describe.skipIf(base === null)("migraciones 0078 y 0083: portal de la vidriera",
         "0118_cuentas_de_imagen_del_portal.sql",
         // El renombrado que se revirtió para poder correr las reversiones viejas.
         MIGRACION_DEL_RENOMBRE,
+        "0482_lectura_publica_del_sitio.sql",
       ]);
       expect(
         (await c.dueno.query("select to_regclass('public.portal_de_empresa') as t")).rows[0],

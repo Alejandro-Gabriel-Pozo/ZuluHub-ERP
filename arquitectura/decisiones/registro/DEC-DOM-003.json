@@ -1,0 +1,10 @@
+{
+  "id": "DEC-DOM-003",
+  "fecha": "2027-01-02",
+  "quien": "padre",
+  "tipo": "COMERCIAL",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "SUPUESTO: existe la superficie SITIO (sitio institucional de una empresa en su dominio), se llama «Sitio» en la consola, es siempre de una empresa y hay un solo host vigente por empresa.",
+  "que_cambia": "El operador puede dar de alta el dominio del sitio. El alta por script no lo incluye: registra dominios de la marca, antes de que exista la empresa.",
+  "donde": "migraciones/0480_superficie_sitio.sql; src/modulos/marcas/dominio/ciclo-de-dominio.ts; consola Dominios."
+}

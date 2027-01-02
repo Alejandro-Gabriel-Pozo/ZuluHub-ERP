@@ -4,10 +4,11 @@
 import type { SuperficieDeDominio, TitularDeDominio } from "../../../src/modulos/marcas/publico";
 import type { ErrorParaLaPantalla } from "./errores-de-plataforma";
 
-/** Las superficies que la consola ofrece al dar de alta el dominio de una EMPRESA en esta etapa (el sitio de la empresa es de la etapa 2). */
+/** Las superficies que la consola ofrece al dar de alta el dominio de una EMPRESA en esta etapa (aplicación, carta y sitio). */
 export const SUPERFICIES_DE_ALTA = [
   "APP",
   "CARTA",
+  "SITIO",
 ] as const satisfies readonly SuperficieDeDominio[];
 export type SuperficieDeAlta = (typeof SUPERFICIES_DE_ALTA)[number];
 

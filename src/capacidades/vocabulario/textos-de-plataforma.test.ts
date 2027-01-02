@@ -14,6 +14,7 @@ const APROBADOS: Readonly<Record<string, string>> = {
   "plataforma.dominios.col_titular": "Titular",
   "plataforma.dominios.superficie_app": "Aplicación",
   "plataforma.dominios.superficie_carta": "Carta",
+  "plataforma.dominios.superficie_sitio": "Sitio",
   "plataforma.dominios.titular_cliente": "Cliente",
   "plataforma.dominios.titular_operador": "Operador",
   "plataforma.dominios.estado_pendiente": "Pendiente de verificación",
@@ -178,6 +179,10 @@ describe("textos de la consola de plataforma", () => {
       expect(declarados).toEqual(usados);
       expect(definicion.usos).toEqual(["DE_FICHA"]);
       // «Planes»: DEC-0805; «Política de cambio de plan» (T-1 a T-18): DEC-0814; «Deshacer por arrepentimiento» (T-19 a T-37): DEC-0817; «Dominios»: DEC-0908.
+      if (_clave === "plataforma.dominios.superficie_sitio") {
+        expect(definicion.fuente).toEqual({ decision: "DEC-DOM-003" });
+        return;
+      }
       expect(definicion.fuente).toEqual({
         decision: /^plataforma\.(menu\.politica|politica\.)/.test(_clave)
           ? "DEC-0814"

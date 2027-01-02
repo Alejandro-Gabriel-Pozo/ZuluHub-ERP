@@ -30,10 +30,12 @@ export const MENSAJES_DE_ERROR_DE_DOMINIOS = {
   DOMINIO_NO_ENCONTRADO: "No se encontró ese dominio. Puede que ya no exista: actualizá la lista.",
   HOST_INVALIDO:
     "El nombre del sitio no es válido. Escribilo completo, sin http://, sin barras y sin puerto (por ejemplo: carta.minegocio.com.ar).",
-  SUPERFICIE_INVALIDA: "Elegí qué se muestra en el sitio: aplicación, carta, landing o consola.",
+  SUPERFICIE_INVALIDA:
+    "Elegí qué se muestra en el sitio: aplicación, carta, landing, consola o sitio.",
   TITULAR_INVALIDO: "Elegí quién es el titular del dominio: el cliente o el operador.",
   SUPERFICIE_NO_ADMITIDA_PARA_EMPRESA:
-    "Un sitio propio de una empresa solo puede mostrar su aplicación o su carta.",
+    "Un sitio propio de una empresa solo puede mostrar su aplicación, su carta o su sitio.",
+  SUPERFICIE_NO_ADMITIDA_PARA_MARCA: "El sitio es siempre de una empresa, no de una marca.",
   CANONICO_SOLO_DE_MARCA: "Solo el sitio de una marca puede ser el principal para sus enlaces.",
   HOST_DUPLICADO:
     "Ese nombre de sitio ya está registrado. Si es de un cliente que se fue, primero hay que retirar el dominio anterior.",
@@ -46,6 +48,10 @@ export const MENSAJES_DE_ERROR_DE_DOMINIOS = {
   EMPRESA_YA_TIENE_HOST_DE_ESA_SUPERFICIE: "Esta acción no está permitida.",
   // Sin texto propio (interfaz sobria): el genérico ya aprobado; no dice cuáles son los hosts protegidos.
   HOST_PROTEGIDO: "Esta acción no está permitida.",
+  HOST_YA_ES_DE_LA_CARTA:
+    "Ese nombre es de una carta: hay códigos QR que apuntan ahí. Para el sitio usá otro nombre (por ejemplo, www).",
+  HOST_YA_ES_DEL_SITIO:
+    "Ese nombre es de un sitio. Para la carta usá otro nombre (por ejemplo, carta).",
   FECHA_DE_VERIFICACION_INVALIDA:
     "La fecha de la verificación no es válida: no puede ser futura ni estar vacía.",
   FECHA_DE_VERIFICACION_INMUTABLE:

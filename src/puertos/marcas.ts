@@ -13,7 +13,7 @@ import type { ErrorDePersistencia } from "./transacciones";
  */
 
 /** Qué se sirve en un host. La misma lista que `SUPERFICIES_DE_DOMINIO` (una prueba de tipos las iguala). */
-export type SuperficieDeHost = "APP" | "CARTA" | "LANDING" | "CONSOLA";
+export type SuperficieDeHost = "APP" | "CARTA" | "LANDING" | "CONSOLA" | "SITIO";
 
 /**
  * Lo único que la puerta pública sabe de un host servible: el host, qué superficie sirve, de quién es

@@ -38,7 +38,12 @@ describe("ficha de la pantalla «Dominios» de la consola", () => {
         expect(claves(leer(uso)), `${clave} en ${uso}`).toContain(clave);
       }
       expect(texto.fuente, clave).toEqual({
-        decision: PROPIAS.test(clave) ? "DEC-0908" : "DEC-0805",
+        decision:
+          clave === "plataforma.dominios.superficie_sitio"
+            ? "DEC-DOM-003"
+            : PROPIAS.test(clave)
+              ? "DEC-0908"
+              : "DEC-0805",
       });
     }
     expect(existsSync("arquitectura/decisiones/registro/DEC-0908.json")).toBe(true);

@@ -103,6 +103,10 @@ export const FICHA_DE_DOMINIOS_DE_CONSOLA = {
     "plataforma.dominios.col_titular": aprobado(PANTALLA),
     "plataforma.dominios.superficie_app": aprobado(PANTALLA),
     "plataforma.dominios.superficie_carta": aprobado(PANTALLA),
+    "plataforma.dominios.superficie_sitio": {
+      usos: [PANTALLA],
+      fuente: { decision: "DEC-DOM-003" },
+    },
     "plataforma.dominios.titular_cliente": aprobado(PANTALLA),
     "plataforma.dominios.titular_operador": aprobado(PANTALLA),
     "plataforma.dominios.estado_pendiente": aprobado(PANTALLA),

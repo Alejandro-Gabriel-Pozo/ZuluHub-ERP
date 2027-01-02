@@ -72,7 +72,7 @@ export async function crearMarca(
 }
 
 type EstadoDeDominio = "PENDIENTE_VERIFICACION" | "VERIFICADO" | "ACTIVO" | "RETIRADO";
-type SuperficieDeDominio = "APP" | "CARTA" | "LANDING" | "CONSOLA";
+type SuperficieDeDominio = "APP" | "CARTA" | "LANDING" | "CONSOLA" | "SITIO";
 
 /** Lleva un dominio recién registrado hasta `estado` por el camino legal (verificar, activar o retirar). */
 async function llevarDominioA(

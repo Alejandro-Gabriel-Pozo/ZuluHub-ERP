@@ -23,15 +23,15 @@ export const ESTADOS_DE_DOMINIO = [
 export type EstadoDeDominio = (typeof ESTADOS_DE_DOMINIO)[number];
 
 /** Qué se sirve en el host. La misma lista que `dominio_superficie_ck`. */
-export const SUPERFICIES_DE_DOMINIO = ["APP", "CARTA", "LANDING", "CONSOLA"] as const;
+export const SUPERFICIES_DE_DOMINIO = ["APP", "CARTA", "LANDING", "CONSOLA", "SITIO"] as const;
 export type SuperficieDeDominio = (typeof SUPERFICIES_DE_DOMINIO)[number];
 
 /** Quién es el titular del dominio en el registrador. La misma lista que `dominio_titular_ck`. */
 export const TITULARES_DE_DOMINIO = ["CLIENTE", "OPERADOR"] as const;
 export type TitularDeDominio = (typeof TITULARES_DE_DOMINIO)[number];
 
-/** Una superficie de empresa: su aplicación o su carta. La landing y la consola son de una marca. */
-const SUPERFICIES_DE_EMPRESA: readonly SuperficieDeDominio[] = ["APP", "CARTA"];
+/** Las superficies de empresa: su aplicación, su carta o su sitio. La landing y la consola son de una marca; el sitio, siempre de una empresa. */
+const SUPERFICIES_DE_EMPRESA: readonly SuperficieDeDominio[] = ["APP", "CARTA", "SITIO"];
 
 /** El dueño del host: una marca (host compartido) o una empresa (host dedicado). Exactamente uno. */
 export type DuenioDeDominio =
@@ -61,6 +61,7 @@ export type ErrorDeAltaDeDominio =
   | "SUPERFICIE_INVALIDA"
   | "TITULAR_INVALIDO"
   | "SUPERFICIE_NO_ADMITIDA_PARA_EMPRESA"
+  | "SUPERFICIE_NO_ADMITIDA_PARA_MARCA"
   | "CANONICO_SOLO_DE_MARCA";
 
 function deLaLista<T extends string>(lista: readonly T[], valor: string): T | null {
@@ -69,7 +70,7 @@ function deLaLista<T extends string>(lista: readonly T[], valor: string): T | nu
 
 /**
  * Valida el alta, en este orden: el host (con `normalizarHost`), la superficie, el titular, que un host de
- * empresa sea de su aplicación o su carta, y que solo un host de marca pueda ser canónico (el que arma los
+ * empresa sea de su aplicación, su carta o su sitio, que el sitio no sea de una marca, y que solo un host de marca pueda ser canónico (el que arma los
  * enlaces de la marca). Que la marca exista y esté activa, y que el host o el canónico no estén tomados, lo
  * decide la base en la misma transacción (no se pre-lee: una lectura previa no evita la carrera).
  */
@@ -87,6 +88,8 @@ export function decidirAltaDeDominio(
       return err("SUPERFICIE_NO_ADMITIDA_PARA_EMPRESA");
     }
     if (pedido.esCanonico) return err("CANONICO_SOLO_DE_MARCA");
+  } else if (superficie === "SITIO") {
+    return err("SUPERFICIE_NO_ADMITIDA_PARA_MARCA");
   }
   return ok({
     host: host.valor,
@@ -95,6 +98,19 @@ export function decidirAltaDeDominio(
     esCanonico: pedido.esCanonico,
     duenio: pedido.duenio,
   });
+}
+
+/**
+ * Un nombre que es (o fue) de la carta no pasa a ser del sitio, ni al revés: los QR impresos apuntan al host de la carta. Mira TODAS las filas de ese host,
+ * también las retiradas (retirar y volver a registrar sería el mismo cambio por otro camino). Las demás combinaciones las decide la base.
+ */
+export function conflictoDeCartaYSitio(
+  nueva: SuperficieDeDominio,
+  anteriores: readonly SuperficieDeDominio[],
+): "HOST_YA_ES_DE_LA_CARTA" | "HOST_YA_ES_DEL_SITIO" | null {
+  if (nueva === "SITIO" && anteriores.includes("CARTA")) return "HOST_YA_ES_DE_LA_CARTA";
+  if (nueva === "CARTA" && anteriores.includes("SITIO")) return "HOST_YA_ES_DEL_SITIO";
+  return null;
 }
 
 /** Lo que la decisión necesita saber del dominio guardado. */

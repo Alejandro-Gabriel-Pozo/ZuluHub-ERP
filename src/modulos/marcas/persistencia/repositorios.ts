@@ -53,6 +53,8 @@ export type DominioGuardado = Readonly<{
 }>;
 
 export interface RepositorioDeDominios {
+  /** Las superficies con las que ese host está o estuvo registrado (también retirado), de cualquier dueño. */
+  superficiesDelHost(host: Host): Promise<readonly SuperficieDeDominio[]>;
   /** Un dominio por su id; `null` si no existe. */
   obtener(id: DominioId): Promise<DominioGuardado | null>;
   /**
@@ -124,6 +126,15 @@ export function crearRepositorioDeDominios(db: Kysely<DominiosDb>): RepositorioD
         .where("id", "=", id)
         .executeTakeFirst();
       return fila === undefined ? null : aDominio(fila);
+    },
+
+    async superficiesDelHost(host) {
+      const filas = await db
+        .selectFrom("dominio")
+        .select("superficie")
+        .where("host", "=", host)
+        .execute();
+      return filas.map((f) => deLaLista(SUPERFICIES_DE_DOMINIO, f.superficie, "superficie"));
     },
 
     async crear(alta) {

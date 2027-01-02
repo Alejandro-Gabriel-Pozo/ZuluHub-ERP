@@ -136,7 +136,7 @@ describe("agregarDominioDeConsola", () => {
 
   it("entradas inválidas (superficie fuera de la lista, sin empresa, sin clave) no llegan al caso", async () => {
     for (const mala of [
-      { ...ALTA, superficie: "SITIO" },
+      { ...ALTA, superficie: "LANDING" },
       { ...ALTA, empresaId: "x" },
       { ...ALTA, claveDeIdempotencia: "x" },
       null,

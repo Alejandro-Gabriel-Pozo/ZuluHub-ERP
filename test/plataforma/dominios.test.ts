@@ -48,6 +48,26 @@ const sobre = (cambios: object = {}) => ({
 const VERIFICADO_EN = new Date("2026-10-11T11:00:00Z");
 
 describe("agregar un dominio", () => {
+  it("un nombre que fue de la carta, aunque esté retirado, no se registra como sitio y no escribe nada", async () => {
+    const vieja = dominioDePrueba({
+      superficie: "CARTA",
+      estado: "RETIRADO",
+      motivo: "baja",
+    });
+    const { casos, dominios, auditoria } = armarDominios([vieja]);
+    const r = await casos.agregarDominio(
+      comoAdministrador,
+      alta({
+        host: vieja.host,
+        superficie: "SITIO",
+        duenio: { tipo: "EMPRESA", empresaId: uuid(80) },
+      }),
+    );
+    expect(r).toEqual({ ok: false, error: "HOST_YA_ES_DE_LA_CARTA" });
+    expect(dominios.llamadas).not.toContain("crear");
+    expect(auditoria.registros).toEqual([]);
+  });
+
   it("pide la transacción SERIALIZABLE (la de por defecto), con el contexto", async () => {
     const { casos, transacciones } = armarDominios();
     await casos.agregarDominio(comoAdministrador, alta());

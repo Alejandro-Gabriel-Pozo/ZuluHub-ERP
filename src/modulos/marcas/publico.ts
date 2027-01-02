@@ -104,6 +104,7 @@ export {
   ESTADOS_DE_DOMINIO,
   LARGO_MAXIMO_DEL_MOTIVO_DE_RETIRO,
   SUPERFICIES_DE_DOMINIO,
+  conflictoDeCartaYSitio,
   TITULARES_DE_DOMINIO,
   decidirAltaDeDominio,
   decidirCambioDeDominio,

@@ -34,8 +34,8 @@ describe("entradaDeAgregarDominio", () => {
     });
   });
 
-  it("rechaza lo que no es de las listas cerradas: el sitio de la empresa, landing y consola no se dan de alta desde acá", () => {
-    for (const superficie of ["SITIO", "LANDING", "CONSOLA", "app", "", 1, null]) {
+  it("rechaza lo que no es de las listas cerradas: landing y consola no se dan de alta desde acá", () => {
+    for (const superficie of ["LANDING", "CONSOLA", "sitio", "app", "", 1, null]) {
       expect(entradaDeAgregarDominio({ ...ALTA, superficie }), String(superficie)).toEqual({
         ok: false,
       });

@@ -12,6 +12,7 @@ import {
   SUPERFICIES_DE_ALTA,
   TITULARES_DE_ALTA,
   type DominioParaLaPantalla,
+  type SuperficieDeAlta,
   type EmpresaParaElSelector,
   type PedidoDeDominio,
 } from "../logica/cambio-de-dominio";
@@ -51,6 +52,12 @@ const EXITO = {
   DESACTIVAR: "plataforma.dominios.exito_desactivado",
   RETIRAR: "plataforma.dominios.exito_retirado",
 } as const satisfies Record<PedidoDeDominio["tipo"], Parameters<typeof textoDePlanes>[0]>;
+
+const ROTULO_DE_SUPERFICIE = {
+  APP: "plataforma.dominios.superficie_app",
+  CARTA: "plataforma.dominios.superficie_carta",
+  SITIO: "plataforma.dominios.superficie_sitio",
+} as const satisfies Record<SuperficieDeAlta, Parameters<typeof textoDePlanes>[0]>;
 
 /** El error que va en el formulario: el del nombre del sitio o el del motivo debajo de su campo y todo lo demás arriba, sin códigos técnicos. */
 function textoDelError(error: ErrorParaLaPantalla): {
@@ -143,9 +150,7 @@ export function ListaDeDominios({ dominios, empresas, puedeEditar }: PropsDeList
   };
 
   const rotuloDeSuperficie = (s: DominioParaLaPantalla["superficie"]) =>
-    textoDePlanes(
-      s === "APP" ? "plataforma.dominios.superficie_app" : "plataforma.dominios.superficie_carta",
-    );
+    textoDePlanes(ROTULO_DE_SUPERFICIE[s]);
   const rotuloDeTitular = (t: DominioParaLaPantalla["titular"]) =>
     textoDePlanes(
       t === "CLIENTE"

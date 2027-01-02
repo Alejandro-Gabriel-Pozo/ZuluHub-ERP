@@ -33,7 +33,7 @@ const formatoDeFecha = new Intl.DateTimeFormat("es-AR", {
   year: "numeric",
 });
 
-/** Un dominio de empresa solo puede ser de la aplicación o de la carta (CHECK `dominio_superficie_duenio_ck`); otra cosa es un dato roto y no se muestra a medias. */
+/** Un dominio de empresa solo puede ser de la aplicación, de la carta o del sitio (CHECK `dominio_superficie_duenio_ck`); otra cosa es un dato roto y no se muestra a medias. */
 function superficieDeEmpresa(superficie: string): SuperficieDeAlta {
   const encontrada = SUPERFICIES_DE_ALTA.find((s) => s === superficie);
   if (encontrada === undefined)

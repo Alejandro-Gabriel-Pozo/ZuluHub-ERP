@@ -96,7 +96,12 @@ describe.skipIf(base === null)("migración 0050: el plan en la lectura pública 
       });
       const otra = await reaplicarMigraciones(aparte.base.dueno, CARPETA);
       // Se reponen la revertida y la del renombrado, en ese orden.
-      expect(otra).toEqual([MIGRACION, MIGRACION_DEL_RENOMBRE]);
+      // 0482 se revierte junto con el renombre (crea una política sobre `vidriera_publica`) y vuelve a aplicarse.
+      expect(otra).toEqual([
+        MIGRACION,
+        MIGRACION_DEL_RENOMBRE,
+        "0482_lectura_publica_del_sitio.sql",
+      ]);
       await conCliente(aparte.base.dueno, async (c) => {
         expect((await permisos(c)).rows).toHaveLength(4);
         expect((await politicas(c)).rows).toHaveLength(4);

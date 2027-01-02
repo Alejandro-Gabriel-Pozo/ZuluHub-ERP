@@ -57,6 +57,12 @@ export const TEXTOS_DE_PLATAFORMA = {
   "plataforma.dominios.col_titular": O("Titular"),
   "plataforma.dominios.superficie_app": O("Aplicación"),
   "plataforma.dominios.superficie_carta": O("Carta"),
+  // SUPUESTO (DEC-DOM-003): el sitio institucional de la empresa.
+  "plataforma.dominios.superficie_sitio": {
+    porDefecto: "Sitio",
+    usos: ["DE_FICHA"],
+    fuente: { decision: "DEC-DOM-003" },
+  },
   "plataforma.dominios.titular_cliente": O("Cliente"),
   "plataforma.dominios.titular_operador": O("Operador"),
   "plataforma.dominios.estado_pendiente": O("Pendiente de verificación"),

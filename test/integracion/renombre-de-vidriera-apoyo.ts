@@ -20,6 +20,18 @@ export const sqlDeLaReversionDelRenombre = (): Promise<string> =>
 
 /** Deja la base con los nombres anteriores a 0365. Repetirla no hace nada. */
 export async function revertirElRenombre(cliente: pg.Client): Promise<void> {
+  // 0482 crea una política sobre `vidriera_publica`: es posterior al renombre y se revierte antes (si está aplicada).
+  const { rows } = await cliente.query<{ hay: boolean }>(
+    "select exists (select 1 from pg_policies where policyname = 'sitio_de_empresa_publico_de_sitio') as hay",
+  );
+  if (rows[0]?.hay === true) {
+    await cliente.query(
+      await readFile(
+        join(CARPETA_DE_MIGRACIONES, "reversiones", "0482_revertir_lectura_publica_del_sitio.sql"),
+        "utf8",
+      ),
+    );
+  }
   await cliente.query(await sqlDeLaReversionDelRenombre());
 }
 
