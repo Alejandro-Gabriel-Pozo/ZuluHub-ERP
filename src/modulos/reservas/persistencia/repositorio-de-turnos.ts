@@ -28,7 +28,8 @@ export type Turno = Readonly<{
 export type NuevaOcupacion = Readonly<{
   sucursalId: string;
   recursoId: string;
-  turnoId: string;
+  /** De quién es: un turno o la reserva de una mesa. */
+  dueno: Readonly<{ tipo: "TURNO"; turnoId: string } | { tipo: "MESA"; reservaDeMesaId: string }>;
   inicio: Date;
   fin: Date;
   /** Una retenida que se cae sola; sin dato, es firme. */
@@ -61,11 +62,14 @@ export interface RepositorioDeTurnos {
     ahora: Date,
   ): Promise<void>;
   ocupar(empresa: EmpresaId, ocupacion: NuevaOcupacion): Promise<void>;
-  liberarDelTurno(
+  /** Libera lo vigente de ese dueño. */
+  liberarDelDueno(
     empresa: EmpresaId,
-    turnoId: string,
+    dueno: Readonly<
+      | { tipo: "TURNO"; turnoId: string; motivo: "TURNO_CANCELADO" | "TURNO_AUSENTE" }
+      | { tipo: "MESA"; reservaDeMesaId: string; motivo: string }
+    >,
     en: Date,
-    motivo: "TURNO_CANCELADO" | "TURNO_AUSENTE",
   ): Promise<number>;
 }
 
@@ -192,17 +196,26 @@ export function crearRepositorioDeTurnos(db: Kysely<ReservasDb>): RepositorioDeT
     },
     async ocupar(empresa, o) {
       await sql`
-        INSERT INTO ocupacion_de_franja (empresa_id, sucursal_id, recurso_id, tramo, tipo, turno_id, vence_en, creada_en)
+        INSERT INTO ocupacion_de_franja (empresa_id, sucursal_id, recurso_id, tramo, tipo, turno_id, reserva_de_mesa_id, vence_en, creada_en)
         VALUES (${empresa}, ${o.sucursalId}, ${o.recursoId}, tstzrange(${o.inicio}::timestamptz, ${o.fin}::timestamptz, '[)'),
-                'TURNO', ${o.turnoId}, ${o.venceEn ?? null}, ${o.creadaEn})
+                ${o.dueno.tipo}, ${o.dueno.tipo === "TURNO" ? o.dueno.turnoId : null},
+                ${o.dueno.tipo === "MESA" ? o.dueno.reservaDeMesaId : null}, ${o.venceEn ?? null}, ${o.creadaEn})
       `.execute(db);
     },
-    async liberarDelTurno(empresa, turnoId, en, motivo) {
+    async liberarDelDueno(empresa, dueno, en) {
       const r = await db
         .updateTable("ocupacion_de_franja")
-        .set({ vigente: false, liberada_en: en, motivo_de_liberacion: motivo })
+        .set({
+          vigente: false,
+          liberada_en: en,
+          motivo_de_liberacion: dueno.motivo,
+        })
         .where("empresa_id", "=", empresa)
-        .where("turno_id", "=", turnoId)
+        .where((eb) =>
+          dueno.tipo === "TURNO"
+            ? eb("turno_id", "=", dueno.turnoId)
+            : eb("reserva_de_mesa_id", "=", dueno.reservaDeMesaId),
+        )
         .where("vigente", "=", true)
         .executeTakeFirst();
       return Number(r.numUpdatedRows);

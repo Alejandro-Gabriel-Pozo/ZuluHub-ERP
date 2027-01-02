@@ -32,6 +32,7 @@ export type EsquemaDeTurnos = {
     tramo: string;
     tipo: string;
     turno_id: string | null;
+    reserva_de_mesa_id: string | null;
     vence_en: Date | null;
     vigente: Generated<boolean>;
     liberada_en: Date | null;

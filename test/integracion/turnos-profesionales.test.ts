@@ -109,8 +109,8 @@ describe.skipIf(base === null)("profesionales de turnos (0425)", () => {
 
   it("la base no deja nada a medias: franja sin clase, clase de mesa, habitación sin tipo ni un modelo inventado", async () => {
     expect(await aMano("FRANJA", null)).toBe("recurso_con_clase");
-    // Sin política de alta para MESA (llega con 0431): la fila de agenda se rechaza por RLS.
-    expect(await aMano("FRANJA", "MESA")).toBe("42501");
+    // La mesa la habilita 0431, y exige decir cuál.
+    expect(await aMano("FRANJA", "MESA")).toBe("recurso_de_agenda_clase_ck");
     expect(await aMano(null, null)).toBe("recurso_con_tipo");
     expect(await aMano("OTRO", null)).toBe("recurso_modelo_ck");
     expect(await aMano("FRANJA", "PROFESIONAL")).toBeNull();
@@ -277,6 +277,16 @@ describe.skipIf(base === null)("profesionales de turnos (0425)", () => {
   });
 
   it("la reversión de 0425 quita los permisos sin tocar los datos, y no corre dos veces", async () => {
+    // Las reversiones van de la última a la primera: 0431 se apoya en 0425.
+    await dueno.query(
+      await readFile(
+        join(
+          CARPETA_DE_MIGRACIONES,
+          "reversiones/0431_revertir_configuracion_y_mesas_reservables.sql",
+        ),
+        "utf8",
+      ),
+    );
     const reversion = await readFile(
       join(CARPETA_DE_MIGRACIONES, "reversiones/0425_revertir_alta_de_profesionales.sql"),
       "utf8",
