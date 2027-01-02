@@ -17,6 +17,8 @@ export type ReservaDeMesa = Readonly<{
   titular: string;
   telefono: string | null;
   estado: EstadoDeReservaDeMesa;
+  /** La cuenta del salón de una reserva sentada. */
+  cuentaId: string | null;
   version: number;
 }>;
 
@@ -52,8 +54,18 @@ export interface RepositorioDeReservasDeMesa {
   cambiar(
     empresa: EmpresaId,
     id: string,
-    cambio: Partial<DatosDeReservaDeMesa> & Readonly<{ estado?: EstadoDeReservaDeMesa }>,
+    cambio: Partial<DatosDeReservaDeMesa> &
+      Readonly<{ estado?: EstadoDeReservaDeMesa; cuentaId?: string | null }>,
   ): Promise<ReservaDeMesa>;
+  /** Las reservas SENTADAS de esa mesa que todavía ocupan y pisan ese tramo. */
+  sentadasQueOcupan(
+    empresa: EmpresaId,
+    mesaId: string,
+    inicio: Date,
+    fin: Date,
+  ): Promise<readonly Readonly<{ id: string; cuentaId: string }>[]>;
+  /** `true` si la reserva tiene su tramo ocupado. */
+  estaOcupando(empresa: EmpresaId, id: string): Promise<boolean>;
   anotarEstado(
     empresa: EmpresaId,
     reserva: ReservaDeMesa,
@@ -93,6 +105,7 @@ const COLUMNAS = [
   "titular",
   "telefono",
   "estado",
+  "cuenta_id",
   "version",
 ] as const;
 
@@ -106,6 +119,7 @@ type Fila = Readonly<{
   titular: string;
   telefono: string | null;
   estado: string;
+  cuenta_id: string | null;
   version: number;
 }>;
 
@@ -119,6 +133,7 @@ const aReserva = (f: Fila): ReservaDeMesa => ({
   titular: f.titular,
   telefono: f.telefono,
   estado: f.estado as EstadoDeReservaDeMesa,
+  cuentaId: f.cuenta_id,
   version: f.version,
 });
 
@@ -183,12 +198,30 @@ export function crearRepositorioDeReservasDeMesa(
           ...(c.comensales === undefined ? {} : { comensales: c.comensales }),
           ...(c.titular === undefined ? {} : { titular: c.titular }),
           ...(c.telefono === undefined ? {} : { telefono: c.telefono }),
+          ...(c.cuentaId === undefined ? {} : { cuenta_id: c.cuentaId }),
         })
         .where("empresa_id", "=", empresa)
         .where("id", "=", id)
         .returning(COLUMNAS)
         .executeTakeFirstOrThrow();
       return aReserva(f);
+    },
+    async sentadasQueOcupan(empresa, mesaId, inicio, fin) {
+      const r = await sql<{ id: string; cuenta_id: string }>`
+        SELECT r.id, r.cuenta_id FROM reserva_de_mesa r
+          JOIN ocupacion_de_franja o ON o.empresa_id = r.empresa_id AND o.reserva_de_mesa_id = r.id AND o.vigente
+         WHERE r.empresa_id = ${empresa} AND r.recurso_id = ${mesaId} AND r.estado = 'SENTADA'
+           AND r.inicio < ${fin} AND r.fin > ${inicio}
+         ORDER BY r.id
+      `.execute(db);
+      return r.rows.map((f) => ({ id: f.id, cuentaId: f.cuenta_id }));
+    },
+    async estaOcupando(empresa, id) {
+      const r = await sql`
+        SELECT 1 FROM ocupacion_de_franja
+         WHERE empresa_id = ${empresa} AND reserva_de_mesa_id = ${id} AND vigente
+      `.execute(db);
+      return r.rows.length > 0;
     },
     async anotarEstado(empresa, r, datos) {
       await db

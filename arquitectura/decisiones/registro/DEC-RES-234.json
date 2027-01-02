@@ -1,0 +1,10 @@
+{
+  "id": "DEC-RES-234",
+  "fecha": "2027-01-02",
+  "quien": "padre",
+  "tipo": "COMERCIAL",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Sentar: si la mesa ya tiene cuenta avisa y deja usarla; deshacer solo sin pedidos; con la cuenta cerrada la mesa vuelve a poder reservarse aunque no haya terminado el horario.",
+  "que_cambia": "SUPUESTO: qué pasa al sentar en una mesa ocupada, cuándo se puede volver atrás y cuándo queda libre.",
+  "donde": "src/modulos/reservas/casos-de-uso/sentar-reserva-de-mesa.ts"
+}

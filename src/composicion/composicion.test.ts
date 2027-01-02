@@ -9,6 +9,7 @@ import {
 import {
   DECLARACIONES_DE_CONSULTAS_DE_RESERVAS,
   DECLARACIONES_DE_COBRO_DE_RESERVAS,
+  DECLARACIONES_DE_SENTAR,
   DECLARACIONES_DE_RESERVAS,
 } from "../modulos/reservas/publico";
 import {
@@ -739,6 +740,7 @@ const DECISIONES_DE_WEB: Record<keyof ReturnType<typeof armarWeb>, Decision> = {
   consultasDeVentaSinEmision: { conGuard: DECLARACIONES_DE_CONSULTAS_DE_VENTA_SIN_EMISION },
   // PR-RES-1: tipos de habitación y habitaciones; cada caso y consulta exige su acción de `reservas` dentro de su transacción.
   casosDeUsoDeReservas: { conGuard: DECLARACIONES_DE_RESERVAS },
+  sentarReservasDeMesa: { conGuard: DECLARACIONES_DE_SENTAR },
   cobroDeReservas: { conGuard: DECLARACIONES_DE_COBRO_DE_RESERVAS },
   anulacionDeCobroDeReservas: { conGuard: DECLARACIONES_DE_COBRO_DE_RESERVAS },
   devolucionDeCobroDeReservas: { conGuard: DECLARACIONES_DE_COBRO_DE_RESERVAS },
