@@ -3170,58 +3170,44 @@
       "vence": "2027-03-30"
     },
     "reservas.cargarConsulta": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "La pantalla de consultas va con su plan a Diseño 2.",
-      "tramo": "Brief 3: bandeja y ficha de consulta.",
-      "vence": "2027-03-30"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/consultas/nueva"
     },
     "reservas.crearClienteDeConsulta": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "La pantalla de consultas va con su plan a Diseño 2.",
-      "tramo": "Brief 3: bandeja y ficha de consulta.",
-      "vence": "2027-03-30"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/consultas/consulta"
     },
     "reservas.fichasParecidasDeConsulta": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "La pantalla de consultas va con su plan a Diseño 2.",
-      "tramo": "Brief 3: bandeja y ficha de consulta.",
-      "vence": "2027-03-30"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/consultas/consulta"
     },
     "reservas.descartarConsulta": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "La pantalla de consultas va con su plan a Diseño 2.",
-      "tramo": "Brief 3: bandeja y ficha de consulta.",
-      "vence": "2027-03-30"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/consultas/consulta"
     },
     "reservas.liberarRetencion": {
       "estado": "SOLO_SERVIDOR",
-      "motivo": "La pantalla de consultas va con su plan a Diseño 2.",
-      "tramo": "Brief 3: bandeja y ficha de consulta.",
+      "motivo": "Va con «Reservar» desde la consulta, el próximo tramo.",
+      "tramo": "Brief 3: reservar desde la consulta.",
       "vence": "2027-03-30"
     },
     "reservas.listarConsultas": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "La pantalla de consultas va con su plan a Diseño 2.",
-      "tramo": "Brief 3: bandeja y ficha de consulta.",
-      "vence": "2027-03-30"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/consultas"
     },
     "reservas.retenerHabitacion": {
       "estado": "SOLO_SERVIDOR",
-      "motivo": "La pantalla de consultas va con su plan a Diseño 2.",
-      "tramo": "Brief 3: bandeja y ficha de consulta.",
+      "motivo": "Va con «Reservar» desde la consulta, el próximo tramo.",
+      "tramo": "Brief 3: reservar desde la consulta.",
       "vence": "2027-03-30"
     },
     "reservas.seguirConsulta": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "La pantalla de consultas va con su plan a Diseño 2.",
-      "tramo": "Brief 3: bandeja y ficha de consulta.",
-      "vence": "2027-03-30"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/consultas/consulta"
     },
     "reservas.verConsulta": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "La pantalla de consultas va con su plan a Diseño 2.",
-      "tramo": "Brief 3: bandeja y ficha de consulta.",
-      "vence": "2027-03-30"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/consultas/consulta"
     },
     "reservas.crearBloqueo": {
       "estado": "CON_PANTALLA",

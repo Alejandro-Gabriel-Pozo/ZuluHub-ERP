@@ -2529,5 +2529,293 @@
     "fuente": {
       "decision": "DEC-RES-229"
     }
+  },
+  "reservas.consultas.titulo": {
+    "porDefecto": "Consultas",
+    "largoMaximo": 120,
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-228"
+    }
+  },
+  "reservas.consultas.cargar": {
+    "porDefecto": "Cargar consulta",
+    "largoMaximo": 120,
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-228"
+    }
+  },
+  "reservas.consultas.abiertas": {
+    "porDefecto": "Abiertas",
+    "largoMaximo": 120,
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-228"
+    }
+  },
+  "reservas.consultas.descartadas": {
+    "porDefecto": "Descartadas",
+    "largoMaximo": 120,
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-228"
+    }
+  },
+  "reservas.consultas.vacio_abiertas": {
+    "porDefecto": "No hay consultas abiertas",
+    "largoMaximo": 120,
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-228"
+    }
+  },
+  "reservas.consultas.vacio_descartadas": {
+    "porDefecto": "No hay consultas descartadas",
+    "largoMaximo": 120,
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-228"
+    }
+  },
+  "reservas.consultas.hay_mas": {
+    "porDefecto": "Hay más consultas: se muestran las 200 más nuevas",
+    "largoMaximo": 120,
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-228"
+    }
+  },
+  "reservas.consultas.estado_nueva": {
+    "porDefecto": "Nueva",
+    "largoMaximo": 120,
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-228"
+    }
+  },
+  "reservas.consultas.estado_en_seguimiento": {
+    "porDefecto": "En seguimiento",
+    "largoMaximo": 120,
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-228"
+    }
+  },
+  "reservas.consultas.estado_reservada": {
+    "porDefecto": "Reservada",
+    "largoMaximo": 120,
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-228"
+    }
+  },
+  "reservas.consultas.estado_descartada": {
+    "porDefecto": "Descartada",
+    "largoMaximo": 120,
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-228"
+    }
+  },
+  "reservas.consultas.recibida": {
+    "porDefecto": "Recibida",
+    "largoMaximo": 120,
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-228"
+    }
+  },
+  "reservas.consultas.entrada_pasada": {
+    "porDefecto": "La fecha de entrada ya pasó",
+    "largoMaximo": 120,
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-228"
+    }
+  },
+  "reservas.consultas.nombre": {
+    "porDefecto": "Nombre",
+    "largoMaximo": 120,
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-228"
+    }
+  },
+  "reservas.consultas.telefono": {
+    "porDefecto": "Teléfono",
+    "largoMaximo": 120,
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-228"
+    }
+  },
+  "reservas.consultas.email": {
+    "porDefecto": "Correo",
+    "largoMaximo": 120,
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-228"
+    }
+  },
+  "reservas.consultas.entrada": {
+    "porDefecto": "Entrada",
+    "largoMaximo": 120,
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-228"
+    }
+  },
+  "reservas.consultas.salida": {
+    "porDefecto": "Salida",
+    "largoMaximo": 120,
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-228"
+    }
+  },
+  "reservas.consultas.adultos": {
+    "porDefecto": "Adultos",
+    "largoMaximo": 120,
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-228"
+    }
+  },
+  "reservas.consultas.menores": {
+    "porDefecto": "Menores",
+    "largoMaximo": 120,
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-228"
+    }
+  },
+  "reservas.consultas.mensaje": {
+    "porDefecto": "Mensaje",
+    "largoMaximo": 120,
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-228"
+    }
+  },
+  "reservas.consultas.guardar": {
+    "porDefecto": "Guardar",
+    "largoMaximo": 120,
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-228"
+    }
+  },
+  "reservas.consultas.atender": {
+    "porDefecto": "Atender",
+    "largoMaximo": 120,
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-228"
+    }
+  },
+  "reservas.consultas.retomar": {
+    "porDefecto": "Retomar",
+    "largoMaximo": 120,
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-228"
+    }
+  },
+  "reservas.consultas.descartar": {
+    "porDefecto": "Descartar",
+    "largoMaximo": 120,
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-228"
+    }
+  },
+  "reservas.consultas.motivo": {
+    "porDefecto": "Motivo (opcional)",
+    "largoMaximo": 120,
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-228"
+    }
+  },
+  "reservas.consultas.cancelar": {
+    "porDefecto": "Cancelar",
+    "largoMaximo": 120,
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-228"
+    }
+  },
+  "reservas.consultas.cerrar": {
+    "porDefecto": "Cerrar",
+    "largoMaximo": 120,
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-228"
+    }
+  },
+  "reservas.consultas.crear_cliente": {
+    "porDefecto": "Crear cliente",
+    "largoMaximo": 120,
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-228"
+    }
+  },
+  "reservas.consultas.ver_cliente": {
+    "porDefecto": "Ver cliente",
+    "largoMaximo": 120,
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-228"
+    }
+  },
+  "reservas.consultas.elegir_sucursal": {
+    "porDefecto": "Elegí una sucursal para cargar la consulta",
+    "largoMaximo": 120,
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-228"
+    }
+  },
+  "reservas.error.consulta_cambio": {
+    "porDefecto": "Otra persona cambió esta consulta. Volvé a abrirla",
+    "largoMaximo": 120,
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-228"
+    }
+  },
+  "reservas.error.consulta_contacto": {
+    "porDefecto": "Cargá un teléfono o un correo válido",
+    "largoMaximo": 120,
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-228"
+    }
+  },
+  "reservas.error.consulta_fechas": {
+    "porDefecto": "Revisá las fechas: la entrada no puede ser pasada y la salida va después",
+    "largoMaximo": 120,
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-228"
+    }
+  },
+  "reservas.error.consulta_personas": {
+    "porDefecto": "Revisá la cantidad de adultos y menores",
+    "largoMaximo": 120,
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-228"
+    }
+  },
+  "reservas.error.consulta_nombre": {
+    "porDefecto": "Revisá el nombre",
+    "largoMaximo": 120,
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-228"
+    }
   }
 }

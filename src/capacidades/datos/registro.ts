@@ -39,6 +39,7 @@ import { DATOS_DE_PRODUCTOS_FOTO } from "./registro-de-productos-foto";
 import { DATOS_DE_RECETAS } from "./registro-de-recetas";
 import { DATOS_DE_PRESUPUESTOS } from "./registro-de-presupuestos";
 import { DATOS_DEL_PRECIO_DE_RESERVAS } from "./registro-de-precio-de-reservas";
+import { DATOS_DE_CONSULTAS } from "./registro-de-consultas";
 import { DATOS_DE_RESERVAS } from "./registro-de-reservas";
 import { DATOS_DE_BLOQUEOS } from "./registro-de-bloqueos";
 import { DATOS_DE_LA_POLITICA_DE_CANCELACION } from "./registro-de-politica-de-cancelacion";
@@ -127,6 +128,7 @@ export const FRAGMENTOS_DEL_REGISTRO = {
   recetas: DATOS_DE_RECETAS,
   presupuestos: DATOS_DE_PRESUPUESTOS,
   reservas: DATOS_DE_RESERVAS,
+  consultas: DATOS_DE_CONSULTAS,
   bloqueos: DATOS_DE_BLOQUEOS,
   "politica-de-cancelacion": DATOS_DE_LA_POLITICA_DE_CANCELACION,
   "precio-de-reservas": DATOS_DEL_PRECIO_DE_RESERVAS,
@@ -188,6 +190,7 @@ export const REGISTRO_DE_DATOS = {
   ...DATOS_DE_RECETAS,
   ...DATOS_DE_PRESUPUESTOS,
   ...DATOS_DE_RESERVAS,
+  ...DATOS_DE_CONSULTAS,
   ...DATOS_DE_BLOQUEOS,
   ...DATOS_DE_LA_POLITICA_DE_CANCELACION,
   ...DATOS_DEL_PRECIO_DE_RESERVAS,

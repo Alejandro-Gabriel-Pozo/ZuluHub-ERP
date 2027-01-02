@@ -6,6 +6,7 @@ import { ofertaConNombreDelPermiso } from "../../../../../../servidor/permisos-d
 import { ErrorDelDetalle } from "../../../../../../ui/patrones/ErrorDelDetalle";
 import { textosDeCobrar } from "../../../../../../ui/plantillas/cobrar/textos-de-cobrar";
 import { opcionDeCaja } from "../../../../../../ui/plantillas/cuenta-corriente/textos-de-cobrar-a-cuenta";
+import { porQueSeParece } from "../../../../../../ui/plantillas/reservas/por-que-se-parece";
 import { civil } from "../../../../../../ui/plantillas/reservas/fechas-del-calendario";
 import { HojaDelCobroDeLaEstadia } from "../../../../../../ui/plantillas/reservas/HojaDelCobroDeLaEstadia.cliente";
 import { VolverALaReserva } from "../../../../../../ui/plantillas/reservas/VolverALaReserva.cliente";
@@ -17,17 +18,6 @@ import {
   preguntarPorElCobroDeLaEstadiaAccion,
   registrarCobroDeLaEstadiaAccion,
 } from "../../../acciones-de-cobro-de-estadia";
-
-const COINCIDE = {
-  EMAIL: "reservas.cobro.mismo_email",
-  TELEFONO: "reservas.cobro.mismo_telefono",
-  NOMBRE: "reservas.cobro.mismo_nombre",
-} as const;
-
-const TERMINA = {
-  TELEFONO: "reservas.cobro.telefono_termina",
-  DOCUMENTO: "reservas.cobro.documento_termina",
-} as const;
 
 const unico = (v: string | string[] | undefined): string => (typeof v === "string" ? v : "");
 
@@ -75,12 +65,7 @@ export default async function PaginaDelCobro({
           parecidas={hoja.parecidas.map((f) => ({
             parteId: f.parteId,
             nombre: f.nombre,
-            coincide: [
-              ...f.coincide.map((c) => texto(d, COINCIDE[c])),
-              ...f.pistas.map((p) =>
-                p.tipo === "EMAIL" ? p.email : texto(d, TERMINA[p.tipo], { digitos: p.termina }),
-              ),
-            ].join(", "),
+            coincide: porQueSeParece(f),
             indistinguible: f.indistinguible,
           }))}
           cajas={cajas}

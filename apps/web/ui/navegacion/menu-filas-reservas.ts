@@ -12,6 +12,7 @@ import {
   RUTA_DE_HABITACIONES,
   RUTA_DE_TIPOS_DE_HABITACION,
 } from "../plantillas/reservas/rutas-de-reservas";
+import { RUTA_DE_CONSULTAS } from "../plantillas/consultas/rutas-de-consultas";
 
 /**
  * Las filas del grupo Reservas del área Ventas del menú. Son parte de `FILAS_DE_VENTAS` (que las compone en su lugar): sumar una pantalla de Reservas es sumar UNA fila acá. Los tipos y las reglas viven en `menu.ts`. Previene: que
@@ -44,6 +45,19 @@ export const FILAS_DE_RESERVAS = [
     perilla: null,
     href: RUTA_DE_CARGAR_RESERVA,
     etiqueta: "reservas.cargar_reserva.titulo",
+    departamento: null,
+  },
+  // «Consultas» de alojamiento (DEC-RES-228): su módulo está en desarrollo, así que no se muestra a nadie.
+  {
+    tipo: "pantalla",
+    clave: "consultas",
+    area: "ventas",
+    grupo: "reservas",
+    modulo: "consultas_de_alojamiento",
+    accion: "consultas.ver",
+    perilla: null,
+    href: RUTA_DE_CONSULTAS,
+    etiqueta: "reservas.consultas.titulo",
     departamento: null,
   },
   // «Habitaciones» y «Tipos de habitación» (PR-RES-1; maqueta aprobada por el dueño el 11/12/2026, DEC-RES-030): grupo Reservas del área Ventas. Módulo `reservas` (hoy en desarrollo: no se
