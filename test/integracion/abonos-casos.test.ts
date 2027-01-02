@@ -23,7 +23,7 @@ import { crearRepositoriosDeClientes } from "../../src/modulos/clientes/publico"
 import { crearRepositorioDeEmpresas, type EmpresasDb } from "../../src/modulos/empresas/publico";
 import { crearRepositorioDeTenants, type TenantsDb } from "../../src/modulos/tenants/publico";
 import type { Resultado } from "../../src/primitivas/resultado/resultado";
-import { productoDeBase } from "./catalogo-apoyo";
+import { precioDeBase, productoDeBase } from "./catalogo-apoyo";
 import { crearBaseAparte, crearEntornoDePrueba } from "./entorno";
 import { crearCliente } from "./presupuestos-apoyo";
 import {
@@ -77,6 +77,7 @@ describe.skipIf(base === null)("abonos: alta y baja", () => {
           ...crearRepositoriosDeAbonos(db),
           partes: crearRepositoriosDeClientes(db).partes,
           productos: crearRepositoriosDeCatalogo(db).productos,
+          precios: crearRepositoriosDeCatalogo(db).precios,
           auditoria: {
             registrar: (e) =>
               fallos.auditoria
@@ -219,5 +220,72 @@ describe.skipIf(base === null)("abonos: alta y baja", () => {
       "ABONO_CON_MES_COBRADO",
     );
     expect(await auditorias("ABONO_DADO_DE_BAJA", p.id)).toBe(0);
+  });
+
+  /** Un abono en una sucursal propia de la prueba (así cada caso genera solo lo suyo), con el plan a ese precio (`null`: sin precio). */
+  const conPrecio = async (precio: string | null) => {
+    const p = await pedido();
+    valor(await casos.darDeAltaAbono(m.ctx(), p));
+    if (precio !== null) await ponerPrecio(p.productoId, precio);
+    return p;
+  };
+  /** Cada precio rige desde un poco después que el anterior, antes de «ahora». */
+  let cargas = 0;
+  const ponerPrecio = (producto: string, precio: string) => {
+    cargas += 1;
+    return precioDeBase(dueno, {
+      empresa: m.empresa,
+      producto,
+      precio,
+      desde: new Date(m.ctx().ahora.getTime() - 3_600_000 + cargas * 1000).toISOString(),
+    });
+  };
+  const cuotasDe = async (abonoId: string) =>
+    (
+      await dueno.query<{ importe: string }>(
+        "select importe::text as importe from cuota_de_abono where abono_id = $1",
+        [abonoId],
+      )
+    ).rows.map((f) => f.importe);
+  const generar = (mes = mesDeHoy()) =>
+    casos.generarCuotasDelMes(m.ctx(), { sucursalId: m.sucursal, mes });
+
+  it("generar dos veces el mismo mes no duplica cuotas ni auditorías, y conserva el importe aunque el precio cambie", async () => {
+    const p = await conPrecio("100.005");
+    const sinPlan = await conPrecio(null);
+    const primera = valor(await generar());
+    expect(primera.generadas).toBeGreaterThan(0);
+    expect(primera.sinPrecio).toContain(sinPlan.id);
+    await ponerPrecio(p.productoId, "250");
+    const segunda = valor(await generar());
+    expect(segunda.generadas).toBe(0);
+    expect(segunda.yaEstaban).toBe(primera.generadas + primera.yaEstaban);
+    expect(await cuotasDe(p.id)).toEqual(["100.01"]);
+    expect(await cuotasDe(sinPlan.id)).toEqual([]);
+    expect(
+      await contar(
+        "select count(*) as n from auditoria_empresa a join cuota_de_abono q on q.id::text = a.entidad_id::text where a.accion = $1 and q.abono_id = $2",
+        ["CUOTA_GENERADA", p.id],
+      ),
+    ).toBe(1);
+  });
+
+  it("dos generaciones a la vez dejan una sola cuota por abono", async () => {
+    const p = await conPrecio("80");
+    const dos = await Promise.all([generar(), generar()]);
+    expect(dos.map(error)).toEqual([null, null]);
+    expect(await cuotasDe(p.id)).toEqual(["80.00"]);
+  });
+
+  it("no genera meses que el abono no cobra, ni sin permiso, ni desde otra empresa", async () => {
+    const p = await conPrecio("80");
+    valor(await generar("2000-01"));
+    expect(await cuotasDe(p.id)).toEqual([]);
+    const operador = await sumarPersonaDeReservas(dueno, m, "OPERADOR");
+    const pedidoDeGenerar = { sucursalId: m.sucursal, mes: mesDeHoy() };
+    expect(error(await casos.generarCuotasDelMes(operador(), pedidoDeGenerar))).toBe("SIN_PERMISO");
+    // Otra empresa pidiendo esa sucursal no ve ningún abono: no genera nada.
+    expect(valor(await casos.generarCuotasDelMes(otra.ctx(), pedidoDeGenerar)).generadas).toBe(0);
+    expect(await cuotasDe(p.id)).toEqual([]);
   });
 });

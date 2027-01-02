@@ -1,5 +1,11 @@
 {
   "funciones": {
+    "abonos.generarCuotasDelMes": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Módulo cerrado: la pantalla de abonos va con su plan a Diseño 2.",
+      "tramo": "Turnos, tramo A3 (pantallas de abonos).",
+      "vence": "2027-03-25"
+    },
     "abonos.darDeAltaAbono": {
       "estado": "SOLO_SERVIDOR",
       "motivo": "Módulo cerrado: la pantalla de abonos va con su plan a Diseño 2.",
