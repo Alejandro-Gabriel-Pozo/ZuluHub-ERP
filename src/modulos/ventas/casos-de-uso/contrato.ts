@@ -13,6 +13,7 @@ import type { LecturaDeEstados, RepositorioDeSucursales } from "../../empresas/p
 import type { FacturadorDeTickets } from "./puertos-de-facturacion";
 import type { CuentaCorrienteDeVentas } from "./puertos-de-cuenta-corriente";
 import type { CuentaDeEstadiaDeVentas } from "./puertos-de-habitacion";
+import type { CuotasDeAbonoDeVentas } from "./puertos-de-abonos";
 import type { StockDeVentas } from "./puertos-de-stock";
 import type { SaldadoDeVentas } from "./saldado-del-ticket";
 import type { LecturasDeVentas } from "../persistencia/repositorio-de-lecturas";
@@ -73,6 +74,8 @@ export type DependenciasDeVentas = Readonly<{
   cuentaCorriente?: CuentaCorrienteDeVentas<TxDeVentas> | undefined;
   /** La cuenta de la estadía (la arma la composición con `reservas`). Sin ella no se carga a ninguna habitación: nace cerrado. */
   cuentaDeEstadia?: CuentaDeEstadiaDeVentas<TxDeVentas> | undefined;
+  /** Las cuotas de abono (la arma la composición con `abonos`): al anular un ticket que cobraba una, la libera. */
+  cuotasDeAbono?: CuotasDeAbonoDeVentas<TxDeVentas> | undefined;
   /** El catálogo y la matriz rol → acciones con los que el guard autoriza (los pasa la composición). */
   reglas: ReglasDeEmpresa;
 }>;

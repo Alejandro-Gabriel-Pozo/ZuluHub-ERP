@@ -313,6 +313,10 @@ async function anular(
     });
     if (!espejo.ok) return espejo;
   }
+  // La cuota de abono que este ticket cobraba vuelve a quedar sin cobrar, en la misma transacción (si el puerto faltara, la base lo impide al confirmar, 0441).
+  await dependencias.cuotasDeAbono?.anularCobroEnTx(tx, contexto, persona.valor, {
+    ticketId: ticket.id,
+  });
   let aOcultos: readonly string[] = [];
   if (dependencias.stock !== undefined) {
     const original = await tx.tickets.ejemplarDeNumero(empresaId, ticket.id, 1);

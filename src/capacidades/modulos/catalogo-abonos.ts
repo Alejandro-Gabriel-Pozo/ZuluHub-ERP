@@ -6,10 +6,12 @@ export const MODULO_DE_ABONOS = {
   estado: "en_desarrollo",
   obligatorio: false,
   requiere: ["clientes", "catalogo"],
-  usaSiExiste: [],
+  usaSiExiste: ["caja", "ventas"],
   datosRequeridos: [],
   implementadoPor: ["modulos/abonos"],
   acciones: {
     "abonos.gestionar": { capacidad: null, efecto: "CREA_AMPLIA" },
+    // Ver las cuotas. Cobrar una es una venta: pide esto y los cuatro permisos de la venta (no hay una acción que «cobre»: CC-013).
+    "abonos.ver": { capacidad: null, efecto: "LECTURA" },
   },
 } as const;

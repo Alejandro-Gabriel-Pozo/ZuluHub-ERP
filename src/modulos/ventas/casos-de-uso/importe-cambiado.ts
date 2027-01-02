@@ -15,6 +15,8 @@ export async function autorizarElPrecio(
   precio: PrecioDeLaLinea,
   opciones: OpcionesDeLaVenta,
 ): Promise<Resultado<null, ErrorDeVentas>> {
+  // El precio que fija el servidor no lo escribió quien vende: no pide permiso de precio.
+  if (opciones.precioFijado !== undefined) return ok(null);
   if (precio.precioDeCatalogo !== undefined) {
     return opciones.cambioDeImporte === undefined ? err("SIN_PERMISO") : ok(null);
   }

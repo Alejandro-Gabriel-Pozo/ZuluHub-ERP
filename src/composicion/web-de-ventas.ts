@@ -12,6 +12,7 @@ import {
 } from "./cuenta-de-estadia-de-ventas";
 import { crearFacturadorDeTickets } from "./facturacion-de-tickets";
 import { crearMesaDelTicket } from "./mesa-del-ticket";
+import { crearCuotasDeAbonoDeVentas } from "./cuotas-de-abono-de-ventas";
 import { perezoso } from "./perezoso";
 import { crearLecturaDeStockNoDescontado, crearStockDeVentas } from "./stock-de-ventas";
 import type { BaseDeWeb } from "./web-base";
@@ -34,6 +35,7 @@ export function armarWebDeVentas({ conexiones, reglas }: BaseDeWeb) {
         cuentaCorriente: crearCuentaCorrienteDeVentas(reglas),
         // Cargar la venta a la habitación de un huésped (DEC-RES-101): acá se tocan ventas y reservas.
         cuentaDeEstadia: crearCuentaDeEstadiaDeVentas(),
+        cuotasDeAbono: crearCuotasDeAbonoDeVentas(),
       }),
     ),
     consultasDeVentas: perezoso(() =>

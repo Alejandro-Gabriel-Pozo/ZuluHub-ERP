@@ -1,0 +1,7 @@
+{
+  "grupo": "ventas (precio fijado por el servidor)",
+  "archivos": "src/modulos/ventas/dominio/precio-fijado.ts",
+  "minutos": 2,
+  "pruebas": "src/modulos/ventas/dominio/precio-fijado.test.ts",
+  "nivel": "DINERO_EXACTO"
+}

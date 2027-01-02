@@ -10,6 +10,7 @@
   "src/modulos/fiscal/dominio/modelo-de-impresion-v3.test.ts": ["src/**", "apps/**"],
   "test/arquitectura/archivos-centrales.test.ts": ["apps/web/servidor/*.ts"],
   "test/arquitectura/campos-con-dato.test.ts": ["apps/**"],
+  "test/arquitectura/precio-fijado-solo-abonos.test.ts": ["apps/**"],
   "test/arquitectura/cargar-entorno-nombres.test.ts": ["apps/web/PRIMER-DESPLIEGUE.md"],
   "test/arquitectura/carta-compartida-no-indexa.test.ts": ["apps/web/app/s/carta/**"],
   "test/arquitectura/carta-con-duenio.test.ts": ["apps/web/app/s/carta/**"],

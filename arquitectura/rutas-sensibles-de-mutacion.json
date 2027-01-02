@@ -26,6 +26,7 @@
     "^src/modulos/tarifas/dominio/precio-con-regla\\.ts$",
     "^src/modulos/tarifas/dominio/cotizar-turno\\.ts$",
     "^src/modulos/abonos/dominio/importe-de-la-cuota\\.ts$",
+    "^src/modulos/ventas/dominio/precio-fijado\\.ts$",
     "^src/modulos/presupuestos/dominio/totales\\.ts$",
     "^src/modulos/reservas/dominio/precio-pactado\\.ts$",
     "^src/modulos/caja/dominio/caja-fuerte\\.ts$",

@@ -16,6 +16,12 @@ export type ErrorDeAbonos =
   /** El cliente ya tiene ese plan en alguno de esos meses. */
   | "ABONO_REPETIDO"
   | "ABONO_NO_ENCONTRADO"
+  | "CUOTA_NO_ENCONTRADA"
+  | "CUOTA_YA_COBRADA"
+  /** El mes quedó fuera del abono (se dio de baja): esa cuota no se cobra. */
+  | "CUOTA_NO_SE_COBRA"
+  /** Ese cobro se anuló: para cobrar de nuevo hay que volver a abrir la cuota. */
+  | "COBRO_ANULADO"
   | "VERSION_DESACTUALIZADA"
   /** Hay un mes posterior al de la baja que ya se cobró: primero hay que anular ese cobro. */
   | "ABONO_CON_MES_COBRADO";
