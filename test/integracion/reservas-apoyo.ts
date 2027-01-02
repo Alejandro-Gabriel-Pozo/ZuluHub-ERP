@@ -1,5 +1,7 @@
 import { crearRepositorioDeMovimientosDeDinero, type CajaDb } from "../../src/modulos/caja/publico";
 import type pg from "pg";
+import { crearRepositorioDeCuentas, type VentasDb } from "../../src/modulos/ventas/publico";
+import { crearRepositoriosDeSalon } from "../../src/modulos/salon/publico";
 import type { Kysely } from "kysely";
 import {
   crearAuditoriaDePostgres,
@@ -109,6 +111,8 @@ export function crearEntornoDeReservas(
       tiposPorSucursal: crearRepositoriosDeReservas(db).tiposDeHabitacion,
       productos: crearRepositorioDeProductos(db.withTables<CatalogoDb>()),
       facturasEnCuenta: armarFacturasEnCuentaEnTx(db),
+      mesas: crearRepositoriosDeSalon(db).mesas,
+      cuentas: crearRepositorioDeCuentas(db.withTables<VentasDb>()),
       auditoria: crearAuditoriaDePostgres(db.withTables<AuditoriaDb>()),
       autorizacion,
     });

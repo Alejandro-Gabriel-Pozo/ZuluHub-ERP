@@ -1,6 +1,7 @@
 import type { DeclaracionDeCasoDeUso } from "../../../capacidades/permisos/declaracion";
 import { DECLARACIONES_DE_CONSULTAS_DE_ALOJAMIENTO } from "./declaraciones-de-consultas";
 import { DECLARACIONES_DE_TURNOS } from "./declaraciones-de-turnos";
+import { DECLARACIONES_DE_RESERVAS_DE_MESA } from "./declaraciones-de-reservas-de-mesa";
 import { PRECIO_Y_CUENTA } from "./declaraciones-de-precio-y-cuenta";
 
 const DE_LOS_TIPOS = "test/integracion/reservas-tipos-de-habitacion.test.ts";
@@ -21,6 +22,7 @@ const DEL_CLIENTE_DE_LA_RESERVA = "test/integracion/reservas-reserva-cliente.tes
 export const DECLARACIONES = {
   ...DECLARACIONES_DE_TURNOS,
   ...DECLARACIONES_DE_CONSULTAS_DE_ALOJAMIENTO,
+  ...DECLARACIONES_DE_RESERVAS_DE_MESA,
   crearTipoDeHabitacion: {
     accion: "tipos_de_habitacion.crear",
     repeticion: {

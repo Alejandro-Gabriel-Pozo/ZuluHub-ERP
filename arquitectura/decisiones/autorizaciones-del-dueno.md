@@ -2724,3 +2724,41 @@ Sí, me parecen bien tus 3 decisiones. Y si a las 6 horas no se terminó, yo cre
   3. Política de cancelación: por tarifa, con la de la sucursal como valor por defecto; la devolución de seña no cambia (DEC-CCL-025, DEC-CAJ-126). Registrada como DEC-RES-222.
 - Las tres son para después de migrar. No autorizan construir, migrar ni desplegar.
 - Origen: el dueño respondió en el chat del orquestador, que lo transmitió.
+
+## A-128. Respuestas del dueño del 02/01/2027
+
+- Fecha: 02/01/2027 (hora de Argentina)
+- Mensajes del dueño (quien: dueño), como los copió el orquestador, cada uno literal.
+
+### 1. Quien atiende el teléfono
+
+```text
+«Y si, no?»
+```
+
+- Contexto según el orquestador (no son palabras del dueño): responde a «¿quien atiende el teléfono puede dar turnos y reservar mesas desde el primer día, sin que un gerente le habilite el permiso?»; el orquestador lo lee como sí. Que el operador pueda «ver todas las agendas» y que «deshacer» pida el mismo permiso que cancelar son supuestos del orquestador.
+
+### 2. Construir los briefs en rama
+
+```text
+«Pero su podemos tener todos los briefs hechos aunque sea en local hay q hacerlo»
+«Busca hacerlo rápido, trabajo en paralelo lo que sea...»
+```
+
+- Contexto según el orquestador (no son palabras del dueño): se construye en rama y se prueba en local. Lo que el dueño ya dejó para antes de migrar (Turnos y mesa y evento, DEC-RES-191) sigue su camino; el resto de los briefs no entra a integración ni sus migraciones sin autorización del dueño, y agencias y comisiones (DEC-RES-221) queda para después de migrar HDN; para ese módulo reemplaza «sin construir» solo para las ramas.
+
+### 3. Grupo de sucursales
+
+```text
+«Si lo de grupo es una comodidad y es efectiva hacela»
+```
+
+- Contexto según el orquestador (no son palabras del dueño): la comodidad tiene que demostrarse (5 sucursales con el grupo en una acción).
+
+### 4. Agencia
+
+```text
+«En este caso sucursal»
+```
+
+- Contexto según el orquestador (no son palabras del dueño): responde si la agencia del cliente de cinco hosterías es empresa separada o sucursal.

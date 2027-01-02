@@ -642,11 +642,11 @@ describe.skipIf(base === null)("migración 0028: ventas", () => {
         if (!vaciado.ok)
           expect(["42501", "0A000"], `${tabla}: ${vaciado.mensaje}`).toContain(vaciado.codigo);
       }
-      // Las once juntas (el puntero de facturación que apunta a ellas, 0029, y los recursos de agenda que apuntan a la mesa, 0420) sí pasan el control de claves foráneas: ahí es el disparador
+      // Las once juntas (el puntero de facturación que apunta a ellas, 0029, los recursos de agenda que apuntan a la mesa, 0420, y las reservas de mesa que apuntan a la cuenta, 0430) sí pasan el control de claves foráneas: ahí es el disparador
       // de cada tabla el que frena.
       const todas = await intentoDelDueno(
         dueno,
-        `truncate ${[...TABLAS, "documento_de_ticket", "ticket_de_comprobante_cargado", "cargo_de_folio", "cargo_facturado", "noche_en_factura_t", "cobro_de_cuota", "recurso_de_agenda", ...TABLAS_DE_SALON_Y_COMANDAS].join(", ")}`,
+        `truncate ${[...TABLAS, "documento_de_ticket", "ticket_de_comprobante_cargado", "cargo_de_folio", "cargo_facturado", "noche_en_factura_t", "cobro_de_cuota", "recurso_de_agenda", "reserva_de_mesa", "reserva_de_mesa_estado", "ocupacion_de_franja", ...TABLAS_DE_SALON_Y_COMANDAS].join(", ")}`,
       );
       denegado(todas);
       if (!todas.ok) expect(todas.mensaje).toMatch(/no admite borrados|solo inserción/);

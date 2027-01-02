@@ -70,7 +70,7 @@ export type SalidaDeLiberarMesa = Readonly<{ yaEstabaLibre: boolean }>;
  * de la base lo impondría aunque este código fallara). Al abrir, guarda en la misma transacción los comensales y las sillas de la mesa; si hay más comensales que sillas AVISA y lo
  * registra (`excedeLasSillas`), no bloquea. Abrir la pantalla de una mesa libre NO abre cuenta. Audita `PEDIDO_TOMADO` con los comensales.
  */
-async function tomar(
+export async function tomar(
   tx: TxDeSalon,
   contexto: ContextoOperativo,
   persona: PersonaId,
@@ -203,7 +203,7 @@ async function agregar(
  * `MESA_CON_PEDIDO` (hay que anular los ítems). No se libera la cuenta de reserva de una unión ni de una división ni una hija. Repetir da
  * `yaEstabaLibre`. Anular no mira la jornada: es la salida de `ventas.cuentas_abiertas`.
  */
-async function liberar(
+export async function liberar(
   tx: TxDeSalon,
   contexto: ContextoOperativo,
   persona: PersonaId,

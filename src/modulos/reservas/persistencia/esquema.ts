@@ -1,6 +1,7 @@
 import type { ConsultasDb } from "./esquema-de-consultas";
 import type { EsquemaDeOcupacion } from "./esquema-de-ocupacion";
 import type { EsquemaDeTurnos } from "./esquema-de-turnos";
+import type { EsquemaDeReservasDeMesa } from "./esquema-de-reservas-de-mesa";
 import type { ColumnType, Generated } from "kysely";
 import type { EsquemaDeCobros } from "./esquema-de-cobros";
 import type { EsquemaDeDeshacer } from "./esquema-de-deshacer";
@@ -15,6 +16,7 @@ export type ReservasDb = EsquemaDeFacturaT &
   EsquemaDeTurnos &
   ConsultasDb &
   EsquemaDeOcupacion &
+  EsquemaDeReservasDeMesa &
   EsquemaDeDeshacer &
   EsquemaDeCobros & {
     categoria_de_recurso: {

@@ -9,6 +9,13 @@ import {
   armarCrearProfesional,
   armarVincularUsuarioDeProfesional,
 } from "./profesionales";
+import { armarCrearReservaDeMesa, armarEditarReservaDeMesa } from "./reservas-de-mesa";
+import {
+  armarCancelarReservaDeMesa,
+  armarDeshacerReservaDeMesa,
+  armarMarcarNoVinoReservaDeMesa,
+} from "./reservas-de-mesa-estados";
+import { armarConfigurarReservasDeMesa } from "./configuracion-de-reservas-de-mesa";
 import { armarDeshacerCambioDeEstadia } from "./estadias-deshacer";
 import { armarCrearBloqueo, armarLevantarBloqueo } from "./bloqueos";
 import {
@@ -111,6 +118,12 @@ export function crearCasosDeUsoDeReservas(dependencias: DependenciasDeReservas) 
     crearProfesional: armarCrearProfesional(dependencias),
     cambiarProfesional: armarCambiarProfesional(dependencias),
     vincularUsuarioDeProfesional: armarVincularUsuarioDeProfesional(dependencias),
+    crearReservaDeMesa: armarCrearReservaDeMesa(dependencias),
+    editarReservaDeMesa: armarEditarReservaDeMesa(dependencias),
+    cancelarReservaDeMesa: armarCancelarReservaDeMesa(dependencias),
+    marcarNoVinoReservaDeMesa: armarMarcarNoVinoReservaDeMesa(dependencias),
+    deshacerReservaDeMesa: armarDeshacerReservaDeMesa(dependencias),
+    configurarReservasDeMesa: armarConfigurarReservasDeMesa(dependencias),
     crearArmado: armarCrearArmado(dependencias),
     editarArmado: armarEditarArmado(dependencias),
     desactivarArmado: armarDesactivarArmado(dependencias),

@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CAT-106",
+  "fecha": "2027-01-02",
+  "quien": "padre",
+  "tipo": "CLIENTE",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Al guardar una promoción con una sección de solo servicios, el mensaje dice que esa sección tiene solo servicios y pide elegir otra.",
+  "que_cambia": "SUPUESTO pedido por Diseño: antes decía «sacalo» y no había nada para sacar. Cambiarlo cuesta un renglón.",
+  "donde": "src/capacidades/vocabulario/textos-de-producto-servicio.ts"
+}

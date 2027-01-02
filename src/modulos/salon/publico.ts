@@ -68,3 +68,5 @@ export {
   type RepositoriosDeSalon,
 } from "./persistencia/repositorios-de-salon";
 export type { Mesa } from "./persistencia/repositorio-de-mesas";
+export { comensalesDeCuenta, excedeLasSillas } from "./dominio/capacidad";
+export { tomar as tomarPedidoEnTx, liberar as liberarMesaEnTx } from "./casos-de-uso/pedido";

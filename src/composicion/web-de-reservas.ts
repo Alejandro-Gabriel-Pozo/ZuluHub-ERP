@@ -11,6 +11,7 @@ import { crearVerLasCuentasAbiertas } from "./cuentas-abiertas";
 import { crearDevolucionDeCobroDeReservas } from "./devolucion-de-cobro-de-reservas";
 import { crearVerElFolio } from "./folio-de-la-estadia";
 import { perezoso } from "./perezoso";
+import { crearSentarReservasDeMesa } from "./sentar-reservas-de-mesa";
 import type { BaseDeWeb } from "./web-base";
 
 export function armarWebDeReservas({ conexiones, reglas }: BaseDeWeb) {
@@ -21,6 +22,10 @@ export function armarWebDeReservas({ conexiones, reglas }: BaseDeWeb) {
      */
     casosDeUsoDeReservas: perezoso(() =>
       crearCasosDeUsoDeReservas({ transacciones: conexiones.transaccionesDeApp(), reglas }),
+    ),
+    /** Sentar una reserva de mesa y deshacerlo. */
+    sentarReservasDeMesa: perezoso(() =>
+      crearSentarReservasDeMesa({ transacciones: conexiones.transaccionesDeApp(), reglas }),
     ),
     /** La seña de una estadía («Registrar cobro»). */
     cobroDeReservas: perezoso(() =>

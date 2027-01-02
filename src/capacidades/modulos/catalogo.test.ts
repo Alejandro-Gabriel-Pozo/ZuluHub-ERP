@@ -275,7 +275,7 @@ describe("el catálogo comercial de módulos", () => {
         requiere: ["ventas", "comandas"],
         usaSiExiste: [],
         datosRequeridos: [],
-        implementadoPor: ["modulos/salon"],
+        implementadoPor: ["modulos/salon", "modulos/reservas"],
         acciones: {
           "mesas.ver": { capacidad: null, efecto: "LECTURA" },
           "mesas.crear": { capacidad: null, efecto: "CREA_AMPLIA" },
@@ -286,6 +286,9 @@ describe("el catálogo comercial de módulos", () => {
           "salon.unir": { capacidad: null, efecto: "COMPLETA_CIERRA" },
           "salon.dividir": { capacidad: null, efecto: "COMPLETA_CIERRA" },
           "salon.cerrar_sin_consumo": { capacidad: null, efecto: "COMPLETA_CIERRA" },
+          "salon.reservar_mesa": { capacidad: null, efecto: "CREA_AMPLIA" },
+          "salon.cancelar_reserva_de_mesa": { capacidad: null, efecto: "COMPLETA_CIERRA" },
+          "salon.configurar_reservas_de_mesa": { capacidad: null, efecto: "CREA_AMPLIA" },
         },
       },
       clientes: {
@@ -596,6 +599,8 @@ describe("el catálogo comercial de módulos", () => {
         3 +
         1 +
         1 +
+        // Y 3 de reserva de mesa (DEC-RES-231).
+        3 +
         // Las 2 de consultas de alojamiento (DEC-RES-228).
         2,
     );
@@ -913,6 +918,8 @@ const EFECTOS_DE_EMPRESA = {
     "roles.editar",
     "rubros_de_gasto.administrar",
     "salidas_de_dinero.registrar",
+    "salon.configurar_reservas_de_mesa",
+    "salon.reservar_mesa",
     "servicio.abrir",
     "sesiones_caja.abrir",
     "stock.ajustar",
@@ -1025,6 +1032,7 @@ const EFECTOS_DE_EMPRESA = {
     "recepciones.confirmar",
     "roles.archivar",
     "salon.cambiar_mesa",
+    "salon.cancelar_reserva_de_mesa",
     "salon.cerrar_sin_consumo",
     "salon.dividir",
     "salon.unir",
