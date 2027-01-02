@@ -1,3 +1,5 @@
+import { anioDeServicioAdmitido } from "../../../../../src/primitivas/tiempo/anio-de-servicio";
+
 /**
  * El concepto de la factura a mano (WSFE 1, 2 o 3; dueño, A-111 C17: «Sumar servicios a la factura a mano») y, con servicios, el período y el
  * vencimiento de pago. Puro. Acá solo se frena lo que falta o está al revés, para corregirlo donde se escribe; el servidor vuelve a validar
@@ -31,18 +33,23 @@ export const conceptoInicial = (hoy: string): ConceptoEscrito => ({
 
 export const esConServicios = (c: ConceptoEscrito): boolean => c.concepto !== "PRODUCTOS";
 
-export type ErrorDeFecha = "FALTA" | "DESDE_POSTERIOR" | "VENCIDO";
+export type ErrorDeFecha = "FALTA" | "ANIO" | "DESDE_POSTERIOR" | "VENCIDO";
 export type ErroresDeFechas = Readonly<Partial<Record<"desde" | "hasta" | "vence", ErrorDeFecha>>>;
 
 /** Las fechas son `AAAA-MM-DD`: el orden del texto es el orden del calendario. */
 export function erroresDeFechas(c: ConceptoEscrito, hoy: string): ErroresDeFechas {
   if (!esConServicios(c)) return {};
   const errores: Partial<Record<"desde" | "hasta" | "vence", ErrorDeFecha>> = {};
-  if (c.desde === "") errores.desde = "FALTA";
-  if (c.hasta === "") errores.hasta = "FALTA";
-  else if (c.desde !== "" && c.desde > c.hasta) errores.hasta = "DESDE_POSTERIOR";
-  if (c.vence === "") errores.vence = "FALTA";
-  else if (c.vence < hoy) errores.vence = "VENCIDO";
+  const deLaFecha = (fecha: string): ErrorDeFecha | undefined =>
+    fecha === "" ? "FALTA" : anioDeServicioAdmitido(fecha) ? undefined : "ANIO";
+  const desde = deLaFecha(c.desde);
+  if (desde !== undefined) errores.desde = desde;
+  const hasta =
+    deLaFecha(c.hasta) ??
+    (desde === undefined && c.desde > c.hasta ? ("DESDE_POSTERIOR" as const) : undefined);
+  if (hasta !== undefined) errores.hasta = hasta;
+  const vence = deLaFecha(c.vence) ?? (c.vence < hoy ? ("VENCIDO" as const) : undefined);
+  if (vence !== undefined) errores.vence = vence;
   return errores;
 }
 

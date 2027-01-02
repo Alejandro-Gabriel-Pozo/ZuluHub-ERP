@@ -14,6 +14,7 @@ export const TEXTOS_DE_CONCEPTO_A_MANO = {
   "fiscal.concepto.hasta": texto("Hasta"),
   "fiscal.concepto.vencimiento": texto("Vencimiento para el pago"),
   "fiscal.concepto.faltan_fechas": texto("Completá las fechas del período."),
+  "fiscal.concepto.revisar_anio": texto("Revisá el año de la fecha."),
   "fiscal.concepto.desde_posterior": texto("«Desde» no puede ser posterior a «Hasta»."),
   "fiscal.concepto.vencimiento_anterior": texto(
     "El vencimiento de pago no puede ser anterior a hoy.",

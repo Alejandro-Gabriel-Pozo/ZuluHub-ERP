@@ -263,6 +263,17 @@ describe.skipIf(base === null)("facturación F5: casos de uso contra una base re
           ok: false,
           error: { codigo: "FECHAS_DE_SERVICIO_INVALIDAS" },
         });
+        // Un año imposible (tipeo) no se emite.
+        for (const cambios of [
+          { desde: fecha("0026-01-01") },
+          { vencimientoDePago: fecha("9999-01-01") },
+        ]) {
+          const imposible = facturaManual(p.e, { concepto, servicio: { ...servicio, ...cambios } });
+          expect(await p.casos.emitirComprobanteManual(p.como(), imposible)).toEqual({
+            ok: false,
+            error: { codigo: "FECHAS_DE_SERVICIO_INVALIDAS" },
+          });
+        }
         const id = (otraVez as { valor: { comprobanteId: ComprobanteId } }).valor.comprobanteId;
         await p.validar(id);
         const nota = await p.casos.emitirNotaDeCredito(p.como(), notaManual(id));

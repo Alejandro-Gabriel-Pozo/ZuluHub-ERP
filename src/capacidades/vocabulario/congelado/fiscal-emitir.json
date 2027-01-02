@@ -116,6 +116,19 @@
       "decision": "DEC-FIS-161"
     }
   },
+  "fiscal.concepto.revisar_anio": {
+    "porDefecto": "Revisá el año de la fecha.",
+    "largoMaximo": 120,
+    "usos": [
+      {
+        "como": "DATO",
+        "dato": "concepto-de-factura"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-FIS-161"
+    }
+  },
   "fiscal.concepto.desde_posterior": {
     "porDefecto": "«Desde» no puede ser posterior a «Hasta».",
     "largoMaximo": 120,

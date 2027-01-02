@@ -88,6 +88,8 @@ describe("concepto de la factura a mano", () => {
     ["Desde", "", "Completá las fechas del período."],
     ["Desde", "2027-01-03", "«Desde» no puede ser posterior a «Hasta»."],
     [VENCE, "2027-01-01", "El vencimiento de pago no puede ser anterior a hoy."],
+    ["Desde", "0026-12-01", "Revisá el año de la fecha."],
+    [VENCE, "9999-01-01", "Revisá el año de la fecha."],
   ])("«%s» = «%s» frena en «Siguiente» con su motivo", async (rotulo, valor, motivo) => {
     await render(enArmazon({ hoy: HOY }));
     await conServicios();

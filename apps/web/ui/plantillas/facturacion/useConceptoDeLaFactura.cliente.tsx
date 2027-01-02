@@ -29,6 +29,7 @@ const TEXTO_DEL_CONCEPTO = {
 
 const TEXTO_DEL_ERROR = {
   FALTA: "fiscal.concepto.faltan_fechas",
+  ANIO: "fiscal.concepto.revisar_anio",
   DESDE_POSTERIOR: "fiscal.concepto.desde_posterior",
   VENCIDO: "fiscal.concepto.vencimiento_anterior",
 } as const;
