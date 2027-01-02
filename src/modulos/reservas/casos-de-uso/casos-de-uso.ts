@@ -1,4 +1,14 @@
 import { armarCancelarTurno, armarCrearTurno } from "./turnos";
+import {
+  armarAsignarProfesionalAlServicio,
+  armarCambiarServicioDeTurno,
+  armarCrearServicioDeTurno,
+} from "./servicios-de-turno";
+import {
+  armarCambiarProfesional,
+  armarCrearProfesional,
+  armarVincularUsuarioDeProfesional,
+} from "./profesionales";
 import { armarDeshacerCambioDeEstadia } from "./estadias-deshacer";
 import { armarCrearBloqueo, armarLevantarBloqueo } from "./bloqueos";
 import {
@@ -95,6 +105,12 @@ export function crearCasosDeUsoDeReservas(dependencias: DependenciasDeReservas) 
     liberarRetencion: armarLiberarRetencion(dependencias),
     crearTurno: armarCrearTurno(dependencias),
     cancelarTurno: armarCancelarTurno(dependencias),
+    crearServicioDeTurno: armarCrearServicioDeTurno(dependencias),
+    cambiarServicioDeTurno: armarCambiarServicioDeTurno(dependencias),
+    asignarProfesionalAlServicio: armarAsignarProfesionalAlServicio(dependencias),
+    crearProfesional: armarCrearProfesional(dependencias),
+    cambiarProfesional: armarCambiarProfesional(dependencias),
+    vincularUsuarioDeProfesional: armarVincularUsuarioDeProfesional(dependencias),
     crearArmado: armarCrearArmado(dependencias),
     editarArmado: armarEditarArmado(dependencias),
     desactivarArmado: armarDesactivarArmado(dependencias),

@@ -23,6 +23,8 @@ import type { LecturaDeIngresos } from "./puertos-de-cobro";
 import type { RepositorioDePrecio } from "../persistencia/repositorio-de-precio";
 import type { TiposPorSucursal, TxDeTarifas } from "../../tarifas/publico";
 import type { RepositorioDeConsultas } from "../persistencia/repositorio-de-consultas";
+import type { RepositorioDeProfesionales } from "../persistencia/repositorio-de-profesionales";
+import type { RepositorioDeServicios } from "../persistencia/repositorio-de-servicios";
 import type { RepositorioDeTurnos } from "../persistencia/repositorio-de-turnos";
 import type { RepositorioDeDisponibilidad } from "../persistencia/repositorio-de-disponibilidad";
 import type { RepositorioDeHabitaciones } from "../persistencia/repositorio-de-habitaciones";
@@ -59,6 +61,8 @@ export type TxDeReservas = LecturaDeEstados &
     disponibilidad: RepositorioDeDisponibilidad;
     turnos: RepositorioDeTurnos;
     consultas: RepositorioDeConsultas;
+    serviciosDeTurno: RepositorioDeServicios;
+    profesionales: RepositorioDeProfesionales;
     renglonesPactados: RepositorioDePrecio;
     cuentasDeEstadia: RepositorioDeCuenta;
     cobrosDeEstadia: RepositorioDeCobros;

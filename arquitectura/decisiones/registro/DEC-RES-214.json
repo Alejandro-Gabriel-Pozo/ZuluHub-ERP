@@ -1,0 +1,10 @@
+{
+  "id": "DEC-RES-214",
+  "fecha": "2027-01-01",
+  "quien": "padre",
+  "tipo": "DINERO",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Seña típica por servicio: fija en pesos, porcentaje o ninguna; solo se sugiere al agendar.",
+  "que_cambia": "SUPUESTO en el detalle. Dueño: «La seña decidila con referencias.».",
+  "donde": "src/modulos/reservas/dominio/servicios-de-turno.ts"
+}

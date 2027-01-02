@@ -13,6 +13,7 @@ import type { Habitacion, TipoDeLaHabitacion } from "../persistencia/repositorio
 import type { CapacidadVigente, TipoDeHabitacion } from "../persistencia/repositorio-de-tipos";
 import type { TipoDeEmpresa } from "../persistencia/repositorio-de-tipos-de-empresa";
 import { crearConsultasDeArmados } from "./armados";
+import { armarProfesionalesLibres } from "./turnos";
 import { crearConsultasDeBloqueos } from "./bloqueos";
 import { crearConsultasDeAlojamiento } from "./consultas-de-alojamiento";
 import { crearConsultasDeEstadias } from "./estadias";
@@ -255,6 +256,7 @@ export function crearConsultasDeReservas(dependencias: DependenciasDeReservas) {
     ...crearConsultasDeArmados(dependencias),
     ...crearConsultasDeLaReserva(dependencias),
     ...crearConsultasDeDisponibilidad(dependencias),
+    profesionalesLibres: armarProfesionalesLibres(dependencias),
   } satisfies Record<keyof typeof D, unknown>;
 }
 

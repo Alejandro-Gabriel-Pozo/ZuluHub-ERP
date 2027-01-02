@@ -37,6 +37,7 @@ export const DECLARACIONES_DE_CONSULTAS_DE_RESERVAS = {
   verPoliticaDeCancelacion: { accion: "estadias.configurar_cancelacion" },
   listarArmados: { accion: "armados.ver" },
   listarCamas: { accion: "camas.ver" },
+  profesionalesLibres: { accion: "turnos.crear" },
   armadosDeLasHabitaciones: { accion: "habitaciones.ver" },
   disponibilidad: { accion: "habitaciones.ver" },
   /** El aviso de «Cargar reserva» (DEC-RES-045): el permiso de la pantalla, el mismo que «Guardar» (DEC-RES-039). */

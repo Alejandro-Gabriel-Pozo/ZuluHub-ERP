@@ -63,6 +63,7 @@ const productoParaLaPantalla = (p: ProductoParaVender): ProductoParaVender => ({
   pasoMinimo: p.pasoMinimo,
   porcionesOfrecidas: [...p.porcionesOfrecidas],
   precio: p.precio,
+  ...(p.esServicio === true ? { esServicio: p.esServicio } : {}),
   variante:
     p.variante === null
       ? null

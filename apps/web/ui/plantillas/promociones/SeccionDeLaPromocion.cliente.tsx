@@ -232,6 +232,9 @@ export function SeccionDeLaPromocion({
           <Icono clave="desplegar" tamano="medio" decorativo />
         </button>
       </div>
+      {s.entera && carta.seccionesConServicios?.includes(seccion.id) === true ? (
+        <p className={estilos["suave"]}>{textos.sinLosServicios}</p>
+      ) : null}
       {abierta || fallaAca ? (
         <div className={estilos["cuerpo"]}>
           {varios ? (

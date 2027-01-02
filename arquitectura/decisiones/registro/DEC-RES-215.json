@@ -1,0 +1,10 @@
+{
+  "id": "DEC-RES-215",
+  "fecha": "2027-01-02",
+  "quien": "sesión",
+  "tipo": "PERMISOS",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Turnos: servicios y profesionales (cargar, renombrar, dar de baja) son de gerente y administrador. La baja no cancela turnos ya dados: se dice cuántos quedan.",
+  "que_cambia": "SUPUESTO: quién cambia servicios y profesionales, y qué pasa con los turnos de quien se da de baja.",
+  "donde": "src/capacidades/permisos/permisos-de-turnos.ts"
+}

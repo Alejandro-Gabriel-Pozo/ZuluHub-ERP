@@ -37,6 +37,8 @@ const FORMA_DEL_PEDIDO = z.object({
   seccionDeCartaId: texto,
   /** «Se controla el stock» tildado en el alta (solo la reventa lo ofrece; sin tildar o ausente, no se controla). */
   seControlaElStock: z.boolean().default(false),
+  /** «Es un servicio» tildado (0426; solo se ofrece en «Producto vendible» con turnos). */
+  esServicio: z.boolean().default(false),
 });
 
 /** Lo que pide la pantalla al crear; un campo vacío es «no tiene». */
@@ -56,6 +58,7 @@ export function entradaDeCrearProducto(pedido: PedidoDeAlta): EntradaDeCrearProd
   return {
     id: pedido.claveDeCreacion,
     claseDeUso: pedido.claseDeUso,
+    ...(pedido.esServicio ? { tipo: "SERVICIO" } : {}),
     unidadBaseId: pedido.unidadBaseId,
     nombre: pedido.nombre,
     nombreDeCocina: vende ? pedido.nombreDeCocina : null,

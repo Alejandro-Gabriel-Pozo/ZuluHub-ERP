@@ -8,6 +8,14 @@ import {
   crearRepositorioDeConsultas,
   type RepositorioDeConsultas,
 } from "./repositorio-de-consultas";
+import {
+  crearRepositorioDeProfesionales,
+  type RepositorioDeProfesionales,
+} from "./repositorio-de-profesionales";
+import {
+  crearRepositorioDeServicios,
+  type RepositorioDeServicios,
+} from "./repositorio-de-servicios";
 import { crearRepositorioDeTurnos, type RepositorioDeTurnos } from "./repositorio-de-turnos";
 import type { ReservasDb } from "./esquema";
 import { crearRepositorioDeBloqueos, type RepositorioDeBloqueos } from "./repositorio-de-bloqueos";
@@ -62,6 +70,8 @@ export type RepositoriosDeReservas = Readonly<{
   disponibilidad: RepositorioDeDisponibilidad;
   turnos: RepositorioDeTurnos;
   consultas: RepositorioDeConsultas;
+  serviciosDeTurno: RepositorioDeServicios;
+  profesionales: RepositorioDeProfesionales;
   renglonesPactados: RepositorioDePrecio;
   cuentasDeEstadia: RepositorioDeCuenta;
   cobrosDeEstadia: RepositorioDeCobros;
@@ -90,6 +100,8 @@ export function crearRepositoriosDeReservas(db: {
     disponibilidad: crearRepositorioDeDisponibilidad(tablas),
     turnos: crearRepositorioDeTurnos(tablas),
     consultas: crearRepositorioDeConsultas(tablas),
+    serviciosDeTurno: crearRepositorioDeServicios(tablas),
+    profesionales: crearRepositorioDeProfesionales(tablas),
     renglonesPactados: crearRepositorioDePrecio(tablas),
     cuentasDeEstadia: crearRepositorioDeCuenta(tablas),
     cobrosDeEstadia: crearRepositorioDeCobros(tablas),
