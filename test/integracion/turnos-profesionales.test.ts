@@ -180,7 +180,7 @@ describe.skipIf(base === null)("profesionales de turnos (0425)", () => {
       "utf8",
     );
     const contar = async () =>
-      (await dueno.query("select count(*) as n from recurso_de_agenda")).rows[0];
+      (await dueno.query<{ n: string }>("select count(*) as n from recurso_de_agenda")).rows[0]?.n;
     const antes = await contar();
     await dueno.query(reversion);
     expect(await contar()).toEqual(antes);
