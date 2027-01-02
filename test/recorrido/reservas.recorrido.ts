@@ -1707,16 +1707,26 @@ describe.skipIf(base === null)("recorrido de tipos de habitación y habitaciones
       const letra = await pagina.evaluate<string>("document.documentElement.style.fontSize");
       await foto(`aviso-y-recomendado${letra === "" ? "" : "-letra28"}`, ancho);
     });
-    // Con letra muy grande a 360 tampoco se corre, tampoco con una tipografía más ancha (la del CI no es la de cada equipo).
-    await pagina.setViewportSize({ width: 360, height: 800 });
-    await pagina.evaluate(
-      `document.documentElement.style.fontSize = "34px"; document.documentElement.style.setProperty("--tipo-familia-cuerpo", "DejaVu Sans")`,
-    );
-    expect(await pagina.evaluate<number>("document.documentElement.scrollWidth")).toBe(360);
-    await pagina.evaluate(
-      `document.documentElement.style.fontSize = ""; document.documentElement.style.removeProperty("--tipo-familia-cuerpo")`,
-    );
-    await pagina.setViewportSize({ width: 1280, height: 720 });
+    // Tampoco se corre con la letra grande, ni con una tipografía más ancha (la del CI no es la de cada equipo).
+    try {
+      await pagina.evaluate(
+        `document.documentElement.style.setProperty("--tipo-familia-cuerpo", "DejaVu Sans")`,
+      );
+      for (const ancho of [360, 390]) {
+        for (const letra of ["16px", "28px", "34px"]) {
+          await pagina.setViewportSize({ width: ancho, height: 800 });
+          await pagina.evaluate(`document.documentElement.style.fontSize = "${letra}"`);
+          expect(await pagina.evaluate<number>("document.documentElement.scrollWidth")).toBe(ancho);
+          expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+          await foto(`ancha-letra${letra}`, ancho);
+        }
+      }
+    } finally {
+      await pagina.evaluate(
+        `document.documentElement.style.fontSize = ""; document.documentElement.style.removeProperty("--tipo-familia-cuerpo")`,
+      );
+      await pagina.setViewportSize({ width: 1280, height: 720 });
+    }
     // Se puede guardar igual: el aviso no apaga «Guardar». Con DOBLE toque queda UNA estadía y su aviso en la constancia.
     const guardar = pagina.getByRole("main").getByRole("button", { name: "Guardar" });
     expect(await guardar.isDisabled()).toBe(false);
