@@ -438,6 +438,36 @@ describe.skipIf(base === null)("consultas de alojamiento", () => {
       const tercera = await cargar({ nombre: "Juan Ríos", telefono: "299 555 0202" });
       expect((await crear(tercera, "NUEVA")).ok).toBe(true);
       expect(await fichas("Juan Ríos")).toBe(2);
+
+      // Dos homónimos con el mismo teléfono: vienen marcados y con su alta; se vincula exactamente el elegido.
+      const cuarta = await cargar({ nombre: "Juan Ríos", telefono: "299 555 0202" });
+      const dos = await consultas.fichasParecidasDeConsulta(m.ctx(), { consultaId: cuarta });
+      if (!dos.ok) throw new Error(JSON.stringify(dos.error));
+      expect(dos.valor.map((f) => f.indistinguible)).toEqual([true, true]);
+      expect(dos.valor.every((f) => f.altaEn instanceof Date)).toBe(true);
+      const elegida = dos.valor[1]?.parteId as string;
+      expect((await crear(cuarta, elegida)).ok).toBe(true);
+      expect(
+        await contar("select count(*) as n from consulta where id = $1 and parte_id = $2", [
+          cuarta,
+          elegida,
+        ]),
+      ).toBe(1);
+
+      // La ficha de un homónimo de OTRA empresa no se puede elegir.
+      const ajena = await casos.cargarConsulta(otra.ctx(), {
+        ...pedido({ nombre: "Juan Ríos", telefono: "299 555 0202" }),
+        sucursalId: otra.sucursal,
+      });
+      expect(ajena.ok).toBe(true);
+      const deAfuera = await casos.crearClienteDeConsulta(otra.ctx(), {
+        consultaId: ajena.ok ? ajena.valor.consulta.id : "",
+      });
+      if (!deAfuera.ok) throw new Error(JSON.stringify(deAfuera.error));
+      const quinta = await cargar({ nombre: "Juan Ríos", telefono: "299 555 0202" });
+      expect(codigo(await crear(quinta, deAfuera.valor.parteId))).toBe(
+        "FICHA_ELEGIDA_NO_DISPONIBLE",
+      );
     });
 
     it("otra empresa no ve ni convierte la consulta", async () => {

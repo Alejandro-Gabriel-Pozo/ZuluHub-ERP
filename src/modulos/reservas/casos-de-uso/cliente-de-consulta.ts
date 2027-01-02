@@ -15,6 +15,9 @@ import { FICHA_NUEVA, type EleccionDeFicha } from "./ficha-del-huesped";
 
 type R<S> = Resultado<S, ErrorDeReservas | ErrorDePersistencia>;
 
+/** Una ficha parecida, con su alta si otra se lee igual (es lo único que las separa). */
+export type FichaParecidaDeConsulta = ClienteParecido & Readonly<{ altaEn: Date | null }>;
+
 /**
  * Las fichas de cliente que se parecen a quien consultó (DEC-RES-230): la MISMA regla para avisarlas y para aceptar la
  * elegida. Sin permiso para ver clientes no hay cómo avisar, así que se rechaza.
@@ -24,18 +27,23 @@ export async function fichasParecidasDeConsultaEnTx(
   contexto: ContextoOperativo,
   reglas: DependenciasDeReservas["reglas"],
   consulta: ConsultaDeAlojamiento,
-): Promise<R<readonly ClienteParecido[]>> {
+): Promise<R<readonly FichaParecidaDeConsulta[]>> {
   const permiso = await exigirAccion(reglas, "partes.ver", () =>
     tx.autorizacion.delActor(contexto),
   );
   if (!permiso.ok) return permiso;
-  return ok(
-    await crearDirectorioDePartes().clientesParecidos(tx, contexto.empresaId, {
-      nombre: consulta.nombre,
-      telefono: consulta.telefono,
-      email: consulta.email,
-    }),
+  const directorio = crearDirectorioDePartes();
+  const parecidas = await directorio.clientesParecidos(tx, contexto.empresaId, {
+    nombre: consulta.nombre,
+    telefono: consulta.telefono,
+    email: consulta.email,
+  });
+  const altas = await directorio.fechasDeAlta(
+    tx,
+    contexto.empresaId,
+    parecidas.filter((f) => f.indistinguible).map((f) => f.parteId),
   );
+  return ok(parecidas.map((f) => ({ ...f, altaEn: altas.get(f.parteId) ?? null })));
 }
 
 export type EntradaDeCrearClienteDeConsulta = Readonly<{

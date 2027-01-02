@@ -1,13 +1,15 @@
 import { exigirSucursal } from "../../../capacidades/permisos/alcance";
 import { exigirAccion } from "../../../capacidades/permisos/exigir";
 import type { ContextoOperativo } from "../../../contexto/contexto";
-import type { ClienteParecido } from "../../clientes/publico";
 import { comprobarQueOpera } from "../../../contexto/estados";
 import { sucursalId as aSucursalId } from "../../../primitivas/identificadores/marca";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import type { ErrorDePersistencia } from "../../../puertos/transacciones";
 import { cargarEstadosDeLaEmpresa } from "../../empresas/publico";
-import { fichasParecidasDeConsultaEnTx } from "../casos-de-uso/cliente-de-consulta";
+import {
+  fichasParecidasDeConsultaEnTx,
+  type FichaParecidaDeConsulta,
+} from "../casos-de-uso/cliente-de-consulta";
 import { ES_UUID } from "../casos-de-uso/comun";
 import type { DependenciasDeReservas, TxDeReservas } from "../casos-de-uso/contrato";
 import type { ErrorDeReservas } from "../casos-de-uso/errores";
@@ -117,11 +119,11 @@ export function crearConsultasDeAlojamiento(dependencias: DependenciasDeReservas
     fichasParecidasDeConsulta: async (
       contexto: ContextoOperativo,
       entrada: Readonly<{ consultaId: string }>,
-    ): Promise<R<readonly ClienteParecido[]>> => {
+    ): Promise<R<readonly FichaParecidaDeConsulta[]>> => {
       if (!ES_UUID.test(entrada.consultaId)) return err("IDENTIFICADOR_INVALIDO");
       return dependencias.transacciones.ejecutar(
         { contexto, ...LECTURA },
-        async (tx): Promise<R<readonly ClienteParecido[]>> => {
+        async (tx): Promise<R<readonly FichaParecidaDeConsulta[]>> => {
           const listo = await previo(
             tx,
             contexto,

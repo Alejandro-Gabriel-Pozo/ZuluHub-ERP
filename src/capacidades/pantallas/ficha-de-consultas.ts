@@ -69,6 +69,7 @@ export const FICHA_DE_CONSULTAS: FichaDeConsultas = {
     "reservas.consultas.cancelar": textoDeFicha("pantallas de Consultas"),
     "reservas.consultas.cerrar": textoDeFicha("pantallas de Consultas"),
     "reservas.consultas.crear_cliente": textoDeFicha("pantallas de Consultas"),
+    "reservas.consultas.ficha_alta": textoDeFicha("pantallas de Consultas"),
     "reservas.consultas.ver_cliente": textoDeFicha("pantallas de Consultas"),
     "reservas.consultas.elegir_sucursal": textoDeFicha("pantallas de Consultas"),
     "reservas.error.consulta_cambio": textoDeFicha("respuesta del servidor"),
