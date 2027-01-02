@@ -18,8 +18,8 @@ import { MODULO_DE_CUENTA_CORRIENTE } from "./catalogo-cuenta_corriente";
 import { MODULO_DE_FACTURACION } from "./catalogo-facturacion";
 import { MODULO_DE_PRODUCCION } from "./catalogo-lotes-y-produccion";
 import { MODULO_DE_PRESUPUESTOS } from "./catalogo-presupuestos";
-import { MODULO_DE_RESERVAS } from "./catalogo-reservas";
 import { MODULOS_DE_SALON_Y_COMANDAS } from "./catalogo-salon-y-comandas";
+import { MODULOS_DE_RESERVAS_Y_TURNOS } from "./catalogo-turnos";
 import { MODULO_DE_STOCK } from "./catalogo-stock";
 import { MODULO_DE_VENTA_SIN_EMISION } from "./catalogo-venta_sin_emision";
 import { MODULO_DE_VENTAS } from "./catalogo-ventas";
@@ -85,7 +85,7 @@ export const CATALOGO_DE_MODULOS = {
   cuenta_corriente: MODULO_DE_CUENTA_CORRIENTE,
   produccion: MODULO_DE_PRODUCCION,
   venta_sin_emision: MODULO_DE_VENTA_SIN_EMISION,
-  reservas: MODULO_DE_RESERVAS,
+  ...MODULOS_DE_RESERVAS_Y_TURNOS,
   presupuestos: MODULO_DE_PRESUPUESTOS,
   abonos: MODULO_DE_ABONOS,
 } as const satisfies CatalogoComercial;

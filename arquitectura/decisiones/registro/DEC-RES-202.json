@@ -1,0 +1,10 @@
+{
+  "id": "DEC-RES-202",
+  "fecha": "2027-01-01",
+  "quien": "padre",
+  "tipo": "PERMISOS",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Nombre del permiso: «Cambiar el importe al cargar a la habitación». El importe cambiado es por unidad, mayor que cero, solo desde Venta rápida y sobre productos sueltos con precio.",
+  "que_cambia": "Del dueño: «La 1, a todo producto y operador de fábrica» y «Que la recepción pueda cambiar el importe». SUPUESTO: el nombre, fuera promociones y mesa, y que la habitación queda registrada por la estadía. Los roles propios lo suman a mano.",
+  "donde": "src/modulos/ventas/casos-de-uso/importe-cambiado.ts"
+}

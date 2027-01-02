@@ -237,15 +237,24 @@ const formaDeCerrarLaMesaACuenta = z.strictObject({
 });
 
 // Cargar a la habitación: lo mismo que a cuenta, con la ESTADÍA en vez del cliente.
+// Solo acá una línea puede traer `importeCambiado` (DEC-VEN-196): en el resto de las ventas el esquema estricto rechaza la clave.
+const lineaParaLaHabitacion = z.union([
+  lineaDeProducto.extend({ importeCambiado: decimal.optional() }),
+  lineaDePromocion,
+]);
 const formaDeVenderALaHabitacion = formaDeVenderACuenta
   .omit({ clienteId: true, excesoConfirmado: true })
-  .extend({ estadiaId: identificador });
+  .extend({ estadiaId: identificador, lineas: z.array(lineaParaLaHabitacion) });
 const formaDeCerrarLaMesaALaHabitacion = formaDeCerrarLaMesaACuenta
   .omit({ clienteId: true, excesoConfirmado: true })
   .extend({ estadiaId: identificador });
 
+type LineaWebDeLaVenta = EntradaWebDeCobrarLaVenta["lineas"][number];
 export type EntradaWebDeVenderALaHabitacion = Readonly<
-  Omit<EntradaWebDeVenderACuenta, "clienteId" | "excesoConfirmado"> & { estadiaId: string }
+  Omit<EntradaWebDeVenderACuenta, "clienteId" | "excesoConfirmado" | "lineas"> & {
+    estadiaId: string;
+    lineas: readonly (LineaWebDeLaVenta & Readonly<{ importeCambiado?: string | undefined }>)[];
+  }
 >;
 export type EntradaWebDeCerrarLaMesaALaHabitacion = Readonly<
   Omit<EntradaWebDeCerrarLaMesaACuenta, "clienteId" | "excesoConfirmado"> & { estadiaId: string }

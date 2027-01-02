@@ -1,0 +1,10 @@
+{
+  "id": "DEC-RES-194",
+  "fecha": "2027-01-01",
+  "quien": "padre",
+  "tipo": "PERMISOS",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "SUPUESTO: cargar y dar de baja abonos es de fábrica solo del gerente, delegable en Roles, con el rótulo «Cargar y dar de baja abonos».",
+  "que_cambia": "Si se corrige, cambia quién puede cargar abonos o el nombre del permiso en Roles.",
+  "donde": "Orquestador, 01/01/2027; src/capacidades/permisos/permisos-de-abonos.ts y textos-de-acciones-de-abonos.ts"
+}

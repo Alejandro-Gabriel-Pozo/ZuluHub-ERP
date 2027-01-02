@@ -22,6 +22,7 @@ import { armarWebDeComandas } from "./web-de-comandas";
 import { armarWebDeCompras } from "./web-de-compras";
 import { armarWebDeVentaSinEmision } from "./web-de-venta_sin_emision";
 import { armarWebDePresupuestos } from "./web-de-presupuestos";
+import { armarWebDeAbonos } from "./web-de-abonos";
 import { armarWebDeReservas } from "./web-de-reservas";
 import { armarWebDeCuentaCorriente } from "./web-de-cuenta_corriente";
 import { armarWebDeEmpresas } from "./web-de-empresas";
@@ -31,7 +32,6 @@ import { armarWebDeProduccion } from "./web-de-produccion";
 import { armarWebDeSalon } from "./web-de-salon";
 import { armarWebDeStock } from "./web-de-stock";
 import { armarWebDeVentas } from "./web-de-ventas";
-
 /**
  * Lo que ofrece la composición a la aplicación web: los casos de uso y las consultas de empresas e
  * identidad que ya existen, armados a mano (sin contenedor de inyección) sobre las conexiones. Cada
@@ -87,6 +87,7 @@ export function armarWeb(conexiones: Conexiones, opciones: OpcionesDeWeb = {}) {
     ...armarWebDeVentaSinEmision(base),
     ...armarWebDeReservas(base),
     ...armarWebDePresupuestos(base),
+    ...armarWebDeAbonos(base),
     ...armarWebDeCuentaCorriente(base),
     ...armarWebDeIdentidad(base),
     ...armarWebDeFiscal(base),

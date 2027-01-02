@@ -24,6 +24,12 @@ export {
   type TxDeConsumo,
 } from "./casos-de-uso/consumos-en-tx";
 export {
+  liberarFranjasEnTx,
+  ocuparFranjasEnTx,
+  type DuenoDeFranja,
+  type FranjaAOcupar,
+} from "./casos-de-uso/franjas-en-tx";
+export {
   habitacionPorNocheEnTx,
   type HabitacionDeLaNoche,
 } from "./casos-de-uso/habitacion-por-noche-en-tx";

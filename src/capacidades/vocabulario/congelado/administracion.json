@@ -246,6 +246,19 @@
       "decision": "DEC-RES-104"
     }
   },
+  "roles.accion.estadias.cambiar_importe_al_cargar": {
+    "porDefecto": "Cambiar el importe al cargar a la habitación",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-RES-202"
+    }
+  },
   "roles.accion.consumos.anular": {
     "porDefecto": "Anular un consumo cargado a una habitación",
     "usos": [
@@ -701,6 +714,19 @@
       "decision": "DEC-VEN-137"
     }
   },
+  "roles.accion.abonos.gestionar": {
+    "porDefecto": "Cargar y dar de baja abonos",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-RES-194"
+    }
+  },
   "roles.accion.motivos.administrar": {
     "porDefecto": "Administrar los motivos",
     "usos": [
@@ -751,6 +777,45 @@
     ],
     "fuente": {
       "decision": "DEC-CCL-070"
+    }
+  },
+  "roles.accion.agenda.ver_todas": {
+    "porDefecto": "Ver todas las agendas",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-RES-212"
+    }
+  },
+  "roles.accion.turnos.crear": {
+    "porDefecto": "Dar turnos",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-RES-212"
+    }
+  },
+  "roles.accion.turnos.cancelar": {
+    "porDefecto": "Cancelar turnos",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-RES-212"
     }
   },
   "roles.accion.usuarios.invitar": {
@@ -4347,6 +4412,19 @@
       "decision": "DEC-IDE-010"
     }
   },
+  "roles.modulo.abonos": {
+    "porDefecto": "Abonos",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "armarElFormularioDeRol"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-IDE-020"
+    }
+  },
   "roles.modulo.presupuestos": {
     "porDefecto": "Presupuestos",
     "usos": [
@@ -4358,6 +4436,19 @@
     ],
     "fuente": {
       "decision": "DEC-IDE-011"
+    }
+  },
+  "roles.modulo.turnos": {
+    "porDefecto": "Turnos",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "armarElFormularioDeRol"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-IDE-022"
     }
   },
   "roles.historial.titulo": {

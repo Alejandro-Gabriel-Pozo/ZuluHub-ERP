@@ -31,6 +31,16 @@ export {
   type SentidoDelCambioDePlan,
 } from "./dominio/politica-de-cambio";
 
+export {
+  decidirAsignacionDePerfiles,
+  decidirPublicacionDePerfil,
+  MAXIMO_DE_PERFILES_POR_EMPRESA,
+  type AsignacionDePerfiles,
+  type ErrorAlDecidirAsignacion,
+  type ErrorAlDecidirPublicacion,
+  type PublicacionDePerfil,
+} from "./dominio/perfiles";
+
 // M4: lecturas de planes para los derechos de uso (solo lectura).
 export {
   crearLecturaDeModulosActivados,

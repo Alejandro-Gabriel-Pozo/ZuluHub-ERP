@@ -1,4 +1,5 @@
 import type { DeclaracionDeCasoDeUso } from "../../../capacidades/permisos/declaracion";
+import { DECLARACIONES_DE_TURNOS } from "./declaraciones-de-turnos";
 import { PRECIO_Y_CUENTA } from "./declaraciones-de-precio-y-cuenta";
 
 const DE_LOS_TIPOS = "test/integracion/reservas-tipos-de-habitacion.test.ts";
@@ -17,6 +18,7 @@ const DEL_CLIENTE_DE_LA_RESERVA = "test/integracion/reservas-reserva-cliente.tes
  * reactivar, dar de baja, levantar un bloqueo y los cambios de estado de una estadía, por estado (`YA_ESTABA`). El `satisfies` de `casos-de-uso.ts` exige que sean EXACTAMENTE los declarados.
  */
 export const DECLARACIONES = {
+  ...DECLARACIONES_DE_TURNOS,
   crearTipoDeHabitacion: {
     accion: "tipos_de_habitacion.crear",
     repeticion: {

@@ -138,6 +138,26 @@ export type PlanesDePlataformaDb = {
     arrepentimiento_hasta: string | null;
     creado_en: Generated<Date>;
   };
+  perfil_de_rubro: {
+    id: Generated<string>;
+    codigo: string;
+    numero: number;
+    nombre: string;
+    vocabulario: unknown;
+    modulos: string[];
+    motivo: string;
+    creado_por: string;
+    creado_en: Generated<Date>;
+  };
+  perfil_de_empresa: {
+    id: Generated<string>;
+    empresa_id: string;
+    numero: number;
+    perfiles: string[];
+    motivo: string;
+    asignado_por: string;
+    creado_en: Generated<Date>;
+  };
   arrepentimiento_de_plan: {
     tenant_id: string;
     numero_arrepentido: number;

@@ -93,6 +93,20 @@ export const DATOS_DE_VENTAS = {
     "src/primitivas/tiempo/fecha-civil.ts",
     "Último día (inclusive) del período del informe de anulaciones; el período más largo lo impone el servidor.",
   ),
+  "importe-al-cargar-a-la-habitacion": {
+    // Dinero como texto decimal: la forma la da el importe exacto; que sea mayor que cero y quién puede lo decide el caso de uso.
+    ficha: "src/primitivas/dinero/importe.ts",
+    propositos: [
+      {
+        para: "El importe por unidad con el que se carga a la habitación un producto que tiene precio, en la hoja «Elegí la habitación».",
+        fuente:
+          "arquitectura/decisiones/autorizaciones-del-dueno.md, A-126 punto 9 (dueño, 01/01/2027; DEC-VEN-196)",
+      },
+    ],
+    consumidores: ["apps/web/ui/plantillas/cobrar/ImporteAlCargar.cliente.tsx"],
+    ponerPor: ["estadias.cambiar_importe_al_cargar"],
+    requiere: REQUIERE_VENTAS,
+  },
   "cantidad-de-venta": {
     ficha: "src/primitivas/cantidad/cantidad.ts",
     propositos: [

@@ -316,10 +316,15 @@ const MATRIZ_CONGELADA: readonly (readonly [string, readonly RolDeEmpresa[]])[] 
   ["folios.abrir", ["GERENTE", "ADMINISTRADOR", "OPERADOR"]],
   ["estadias.liquidar", ["GERENTE", "ADMINISTRADOR", "OPERADOR"]],
   ["estadias.cargar_consumo", ["GERENTE", "ADMINISTRADOR", "OPERADOR"]],
+  ["estadias.cambiar_importe_al_cargar", ["GERENTE", "ADMINISTRADOR", "OPERADOR"]], // DEC-VEN-196
   ["estadias.habilitar_consumos", ["GERENTE", "ADMINISTRADOR"]],
   ["consumos.anular", ["GERENTE", "ADMINISTRADOR", "OPERADOR"]],
   ["reservas.registrar_cobro", ["GERENTE", "ADMINISTRADOR", "OPERADOR"]],
   ["reservas.configurar_cobro_de_senas", ["GERENTE"]],
+  ["agenda.ver_todas", ["GERENTE", "ADMINISTRADOR"]],
+  ["turnos.crear", ["GERENTE", "ADMINISTRADOR", "OPERADOR"]],
+  ["turnos.cancelar", ["GERENTE", "ADMINISTRADOR", "OPERADOR"]],
+  ["abonos.gestionar", ["GERENTE"]], // DEC-RES-194
   ["presupuestos.ver", ["GERENTE", "ADMINISTRADOR"]],
   ["presupuestos.preparar", ["GERENTE", "ADMINISTRADOR"]],
   ["presupuestos.ajustar_precio", ["GERENTE", "ADMINISTRADOR"]],
@@ -331,8 +336,8 @@ const MATRIZ_CONGELADA: readonly (readonly [string, readonly RolDeEmpresa[]])[] 
 ];
 
 /** Cifras del congelado: filas, y cuántas acciones puede cada rol. */
-const FILAS = 307;
-const PUEDEN = { GERENTE: 307, ADMINISTRADOR: 274, OPERADOR: 102 } as const satisfies Record<
+const FILAS = 312;
+const PUEDEN = { GERENTE: 312, ADMINISTRADOR: 278, OPERADOR: 105 } as const satisfies Record<
   RolDeEmpresa,
   number
 >;
@@ -382,7 +387,7 @@ describe("la matriz de permisos de la empresa es idéntica a la congelada", () =
       }
     }
     expect(comparadas).toBe(FILAS * ROLES_DE_EMPRESA.length);
-    expect(comparadas).toBe(921);
+    expect(comparadas).toBe(936);
   });
 
   it("la tabla leída por rol es la misma", () => {
@@ -401,6 +406,7 @@ describe("el guard con las reglas reales decide como con la matriz congelada", (
     cuenta_corriente: { ...CATALOGO_DE_MODULOS.cuenta_corriente, estado: "disponible" },
     venta_sin_emision: { ...CATALOGO_DE_MODULOS.venta_sin_emision, estado: "disponible" },
     reservas: { ...CATALOGO_DE_MODULOS.reservas, estado: "disponible" },
+    turnos: { ...CATALOGO_DE_MODULOS.turnos, estado: "disponible" },
     presupuestos: { ...CATALOGO_DE_MODULOS.presupuestos, estado: "disponible" },
     abonos: { ...CATALOGO_DE_MODULOS.abonos, estado: "disponible" },
   };

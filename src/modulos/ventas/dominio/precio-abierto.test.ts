@@ -68,4 +68,53 @@ describe("qué precio lleva la línea", () => {
       error: "IMPORTE_INVALIDO",
     });
   });
+
+  it("cambiar el importe de un producto CON precio: manda lo escrito, se guarda ABIERTO y queda el de catálogo", () => {
+    const catalogo = precioUnitarioDesdeTexto("800");
+    const r = decidirPrecioDeLaLinea({
+      precioCotizado: catalogo,
+      precioAbierto: undefined,
+      importeCambiado: "650.50",
+    });
+    expect(r.ok && r.valor.origen).toBe("ABIERTO");
+    expect(r.ok && precioUnitarioATexto(r.valor.precioUnitario)).toBe("650.500000");
+    expect(r.ok && r.valor.precioDeCatalogo).toEqual(catalogo);
+  });
+  it.each(["0", "0.00", "-5", "", "1,5", "1.234", "abc"])(
+    "«%s» no reemplaza a un precio de catálogo",
+    (importeCambiado) => {
+      expect(
+        decidirPrecioDeLaLinea({
+          precioCotizado: precioUnitarioDesdeTexto("800"),
+          precioAbierto: undefined,
+          importeCambiado,
+        }),
+      ).toEqual({ ok: false, error: "IMPORTE_INVALIDO" });
+    },
+  );
+  it("sin precio de catálogo no se «cambia» nada, y no se mandan los dos importes", () => {
+    expect(
+      decidirPrecioDeLaLinea({
+        precioCotizado: null,
+        precioAbierto: undefined,
+        importeCambiado: "5",
+      }),
+    ).toEqual({ ok: false, error: "PRODUCTO_SIN_PRECIO" });
+    expect(
+      decidirPrecioDeLaLinea({
+        precioCotizado: precioUnitarioDesdeTexto("800"),
+        precioAbierto: "5",
+        importeCambiado: "5",
+      }),
+    ).toEqual({ ok: false, error: "PRECIO_ABIERTO_NO_PERMITIDO" });
+  });
+  it("un producto a $ 0 (cortesía) no es un producto con precio: no se le cambia el importe", () => {
+    expect(
+      decidirPrecioDeLaLinea({
+        precioCotizado: precioUnitarioDesdeTexto("0"),
+        precioAbierto: undefined,
+        importeCambiado: "5",
+      }),
+    ).toEqual({ ok: false, error: "PRODUCTO_SIN_PRECIO" });
+  });
 });
