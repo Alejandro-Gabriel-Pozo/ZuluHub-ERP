@@ -5,6 +5,6 @@
   "tipo": "PERMISOS",
   "estado": "PENDIENTE_DE_OK",
   "decision": "Consultas de alojamiento es un módulo aparte que nace cerrado (en desarrollo). Cuando se abra, los tres roles las ven y atienden; retener y reservar piden además cargar reservas.",
-  "que_cambia": "SUPUESTO: quién ve y atiende las consultas, y los nombres «Ver las consultas» y «Atender consultas».",
+  "que_cambia": "SUPUESTO, pendiente del dueño: quién ve y atiende las consultas y las palabras de sus pantallas y permisos.",
   "donde": "src/capacidades/permisos/permisos-de-reservas.ts"
 }
