@@ -17,8 +17,8 @@ const DE_LO_QUE_FALTA: FuenteDeTexto = { decision: "DEC-RES-074" };
 
 /** Ningún mensaje deja sin salida (DEC-PAN-138): los textos nuevos son SUPUESTO (DEC-RES-171). */
 const DE_LOS_MENSAJES_CON_SALIDA: FuenteDeTexto = { decision: "DEC-RES-171" };
-/** El aviso por capacidad y la recomendación de tipo: textos SUPUESTO (DEC-RES-224). */
-const DEL_CONSEJO_DE_GRUPO: FuenteDeTexto = { decision: "DEC-RES-224" };
+/** El aviso por capacidad y la recomendación de tipo: textos SUPUESTO (DEC-RES-227). */
+const DEL_CONSEJO_DE_GRUPO: FuenteDeTexto = { decision: "DEC-RES-227" };
 const nuevo = (porDefecto: string) =>
   ({ porDefecto, usos: ["DE_FICHA"], fuente: DEL_CONSEJO_DE_GRUPO }) as const;
 
@@ -55,7 +55,7 @@ export const TEXTOS_DE_CARGAR_RESERVA = {
     fuente: DE_LO_QUE_FALTA,
   },
   "reservas.consejo.admite": {
-    ...nuevo("{tipo} admite hasta {capacidad}."),
+    ...nuevo("{tipo} admite hasta {capacidad} en total."),
     marcadores: ["tipo", "capacidad"],
     largoMaximo: 120,
   },
@@ -76,6 +76,9 @@ export const TEXTOS_DE_CARGAR_RESERVA = {
     ),
     largoMaximo: 150,
   },
+  "reservas.consejo.repartir": nuevo(
+    "Ninguna habitación sola alcanza. Agregá habitaciones y repartí el grupo.",
+  ),
   "reservas.consejo.recomendado": {
     ...nuevo("Recomendado: {tipo} · {capacidad}"),
     marcadores: ["tipo", "capacidad"],

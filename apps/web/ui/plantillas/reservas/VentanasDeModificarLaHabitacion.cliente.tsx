@@ -9,6 +9,7 @@ import type { AccionDeFormulario } from "../../patrones/FormularioDeAccion.clien
 import estilos from "./CargarReserva.module.css";
 import { capacidadParaMostrar, type ConsultarElConsejo } from "./modelo-del-consejo";
 import { useConsejoDelGrupo } from "./useConsejoDelGrupo";
+import estilosDeCarga from "./CargarReserva.module.css";
 import reservas from "./Reservas.module.css";
 import { diaDespues, nochesEntre, tipoParaElFormato } from "./tarjetas-de-cargar-reserva";
 import { VentanaDeReservas } from "./VentanaDeReservas.cliente";
@@ -141,19 +142,21 @@ function VentanaDeEditar({
           alCambiar={setMenores}
         />
       </div>
-      {exceso === null ? null : (
-        <Aviso tono="aviso">
-          {`${textos.consejo.admite
-            .replace("{tipo}", exceso.nombre)
-            .replace(
-              "{capacidad}",
-              capacidadParaMostrar(exceso, textos.consejo),
-            )} ${textos.consejo.salidaAlEditar}`}
-        </Aviso>
-      )}
-      {valores.avisoDePrecio === null || !cambioElGrupo ? null : (
-        <Aviso tono="aviso">{valores.avisoDePrecio}</Aviso>
-      )}
+      <div className={estilosDeCarga["consejo"]}>
+        {exceso === null ? null : (
+          <Aviso tono="aviso">
+            {`${textos.consejo.admite
+              .replace("{tipo}", exceso.nombre)
+              .replace(
+                "{capacidad}",
+                capacidadParaMostrar(exceso, textos.consejo),
+              )} ${textos.consejo.salidaAlEditar}`}
+          </Aviso>
+        )}
+        {valores.avisoDePrecio === null || !cambioElGrupo ? null : (
+          <Aviso tono="aviso">{valores.avisoDePrecio}</Aviso>
+        )}
+      </div>
     </VentanaDeReservas>
   );
 }

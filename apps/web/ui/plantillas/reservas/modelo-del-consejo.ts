@@ -43,6 +43,7 @@ export type TextosDelConsejo = Readonly<{
   salidaAlEditar: string;
   varias: string;
   noAlcanzan: string;
+  repartir: string;
   recomendado: string;
   otros: string;
   elegir: string;
@@ -102,6 +103,30 @@ function loElegible(
 }
 
 /**
+ * ¿Las habitaciones libres, mezclando tipos, alcanzan para el grupo? Cada habitación lleva al menos un adulto, así que no se cuentan más que adultos. Se suman los topes más grandes: es un consejo,
+ * no arma la combinación.
+ */
+function mezclandoAlcanza(
+  tipos: NonNullable<ConsejoDelGrupo["tipos"]>,
+  adultos: number,
+  menores: number,
+  libresDe: (ids: readonly string[]) => readonly string[],
+): boolean {
+  const libres = tipos.flatMap((t) => libresDe(t.habitacionesLibres).map(() => t));
+  const suma = (tope: (t: (typeof libres)[number]) => number) =>
+    libres
+      .map(tope)
+      .sort((a, b) => b - a)
+      .slice(0, adultos)
+      .reduce((total, n) => total + n, 0);
+  return (
+    suma((t) => Math.min(t.maximoAdultos, t.plazas)) >= adultos &&
+    suma((t) => t.maximoMenores) >= menores &&
+    suma((t) => t.plazas) >= adultos + menores
+  );
+}
+
+/**
  * El consejo de una tarjeta: solo si la habitación elegida excede (si alcanza, no se dice nada), y un solo mensaje a la vez: recomendación (con lo elegible), «necesitás N» o «no alcanzan».
  */
 export function armarElConsejo(
@@ -146,10 +171,18 @@ export function armarElConsejo(
       t.habitacionesNecesarias !== null &&
       libresDe(t.habitacionesLibres).length >= t.habitacionesNecesarias,
   );
+  const sinUnTipo = mezclandoAlcanza(
+    consejo.tipos,
+    Number(tarjeta.adultos),
+    Number(tarjeta.menores),
+    libresDe,
+  )
+    ? textos.repartir
+    : textos.noAlcanzan;
   return {
     mensaje:
       varias === undefined
-        ? textos.noAlcanzan
+        ? sinUnTipo
         : textos.varias
             .replace("{n}", String(varias.habitacionesNecesarias))
             .replace("{tipo}", varias.nombre),

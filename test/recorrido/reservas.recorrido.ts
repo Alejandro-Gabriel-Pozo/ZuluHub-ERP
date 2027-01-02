@@ -1707,6 +1707,12 @@ describe.skipIf(base === null)("recorrido de tipos de habitación y habitaciones
       const letra = await pagina.evaluate<string>("document.documentElement.style.fontSize");
       await foto(`aviso-y-recomendado${letra === "" ? "" : "-letra28"}`, ancho);
     });
+    // Con letra muy grande a 360 tampoco se corre.
+    await pagina.setViewportSize({ width: 360, height: 800 });
+    await pagina.evaluate(`document.documentElement.style.fontSize = "34px"`);
+    expect(await pagina.evaluate<number>("document.documentElement.scrollWidth")).toBe(360);
+    await pagina.evaluate(`document.documentElement.style.fontSize = ""`);
+    await pagina.setViewportSize({ width: 1280, height: 720 });
     // Se puede guardar igual: el aviso no apaga «Guardar». Con DOBLE toque queda UNA estadía y su aviso en la constancia.
     const guardar = pagina.getByRole("main").getByRole("button", { name: "Guardar" });
     expect(await guardar.isDisabled()).toBe(false);
@@ -1738,6 +1744,10 @@ describe.skipIf(base === null)("recorrido de tipos de habitación y habitaciones
     ).toBe("901 · Cuádruple");
     expect(await tarjeta.getByLabel("Adultos", { exact: true }).inputValue()).toBe("3");
     await tarjeta.getByText("admite hasta", { exact: false }).waitFor({ state: "detached" });
+    // El foco queda en «Habitación», no vuelve al principio.
+    expect(await pagina.evaluate<string>("document.activeElement.getAttribute('name')")).toBe(
+      "h0.habitacionId",
+    );
 
     // «Editar» la que quedó excedida: avisa dentro de la ventana y no impide guardar.
     const reserva = await una(

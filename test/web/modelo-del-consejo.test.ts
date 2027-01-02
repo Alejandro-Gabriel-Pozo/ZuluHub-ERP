@@ -47,7 +47,7 @@ const armar = (c: ConsejoDelGrupo | null, t = tarjeta(), otras: readonly Tarjeta
   armarElConsejo(c, t, otras, habitaciones, textos);
 
 const AVISO =
-  "Doble admite hasta 2 adultos · 1 menor · 2 plazas. Podés guardar igual, elegir otra habitación o agregar otra.";
+  "Doble admite hasta 2 adultos · 1 menor · 2 plazas en total. Podés guardar igual, elegir otra habitación o agregar otra.";
 
 describe("el consejo de una tarjeta", () => {
   it("sin dato o sin exceso no dice nada", () => {
@@ -87,6 +87,23 @@ describe("el consejo de una tarjeta", () => {
       recomendado: null,
       otros: [],
     });
+  });
+
+  it("si mezclando tipos alcanza no dice que no hay lugar (7 adultos: una de 6 más una doble)", () => {
+    const tipos = consejo([
+      tipo("Familiar", 6, ["s1"], null),
+      tipo("Doble", 2, ["d1", "t1"], null),
+    ]);
+    expect(armar(tipos, tarjeta({ adultos: "7" }))?.mensaje).toBe(textos.repartir);
+    expect(armar(tipos, tarjeta({ adultos: "11" }))?.mensaje).toBe(textos.noAlcanzan);
+    // La que está en otra tarjeta no cuenta.
+    const otra = tarjeta({ clave: 2, habitacionId: "s1" });
+    expect(armar(tipos, tarjeta({ adultos: "7" }), [otra])?.mensaje).toBe(textos.noAlcanzan);
+  });
+
+  it("no cuenta habitaciones que quedarían sin un adulto", () => {
+    const tipos = consejo([tipo("Doble", 2, ["d1", "t1", "s1"], null)]);
+    expect(armar(tipos, tarjeta({ adultos: "1", menores: "3" }))?.mensaje).toBe(textos.noAlcanzan);
   });
 
   it("si las libres no alcanzan lo dice; sin habitaciones libres queda solo el aviso", () => {

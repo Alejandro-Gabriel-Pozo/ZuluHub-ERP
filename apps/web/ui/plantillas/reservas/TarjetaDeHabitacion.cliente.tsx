@@ -1,6 +1,6 @@
 "use client";
 
-import { useId } from "react";
+import { useId, useRef } from "react";
 import { Aviso } from "../../componentes/Aviso";
 import { Boton } from "../../componentes/Boton.cliente";
 import { Campo } from "../../componentes/Campo";
@@ -60,6 +60,7 @@ export function TarjetaDeHabitacion({
   alQuitar: () => void;
 }>) {
   const idDelTitulo = useId();
+  const raiz = useRef<HTMLDivElement>(null);
   const habitacion = habitaciones.find((h) => h.id === tarjeta.habitacionId);
   const productos = habitacion?.productos ?? [];
   const camas = productos.find((p) => p.id === tarjeta.armadoId)?.camas ?? [];
@@ -68,7 +69,7 @@ export function TarjetaDeHabitacion({
   const consejo = useConsejoDelGrupo(tarjeta, consultarElConsejo);
   const vista = armarElConsejo(consejo, tarjeta, otras, habitaciones, textos.consejo);
   return (
-    <div role="group" aria-labelledby={idDelTitulo} className={estilos["tarjeta"]}>
+    <div ref={raiz} role="group" aria-labelledby={idDelTitulo} className={estilos["tarjeta"]}>
       <div className={estilos["cabecera"]}>
         <p id={idDelTitulo} className={estilos["titulo"]}>
           {textos.habitacionN.replace("{n}", String(posicion + 1))}
@@ -156,7 +157,19 @@ export function TarjetaDeHabitacion({
       </div>
       {/* Un solo aviso: si excede el tipo, el consejo reemplaza al de las plazas del armado. */}
       {vista !== null && alElegir !== undefined ? (
-        <ConsejoDeLaTarjeta vista={vista} textos={textos.consejo} alElegir={alElegir} />
+        <ConsejoDeLaTarjeta
+          vista={vista}
+          textos={textos.consejo}
+          alElegir={(opcion) => {
+            alElegir(opcion);
+            // El botón tocado desaparece: el foco pasa a «Habitación», que dice qué quedó elegido.
+            raiz.current
+              ?.querySelector<HTMLSelectElement>(
+                `select[name="${nombreDeCampo(posicion, "habitacionId")}"]`,
+              )
+              ?.focus();
+          }}
+        />
       ) : exceso === null ? null : (
         <Aviso tono="aviso">
           {textos.ocupantes

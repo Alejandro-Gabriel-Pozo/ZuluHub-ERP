@@ -131,6 +131,7 @@ export function textosDelConsejo(d: DiccionarioResuelto = {}): TextosDelConsejo 
     salidaAlEditar: texto(d, "reservas.consejo.salida_al_editar"),
     varias: texto(d, "reservas.consejo.varias"),
     noAlcanzan: texto(d, "reservas.consejo.no_alcanzan"),
+    repartir: texto(d, "reservas.consejo.repartir"),
     recomendado: texto(d, "reservas.consejo.recomendado"),
     otros: texto(d, "reservas.consejo.otros"),
     elegir: texto(d, "reservas.consejo.elegir"),

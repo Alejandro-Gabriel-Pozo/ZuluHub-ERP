@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Aviso } from "../../componentes/Aviso";
 import { Boton } from "../../componentes/Boton.cliente";
-import { Pila } from "../../primitivas/Pila";
+import estilos from "./CargarReserva.module.css";
 import type { OpcionAconsejada, TextosDelConsejo, VistaDelConsejo } from "./modelo-del-consejo";
 
 /** El consejo debajo de adultos y menores: el aviso, el tipo recomendado y, a pedido, los otros. Tocar uno cambia la habitación y el producto de la tarjeta (se ve en los selectores). */
@@ -24,7 +24,7 @@ export function ConsejoDeLaTarjeta({
   );
   const { recomendado, otros } = vista;
   return (
-    <Pila separacion={2}>
+    <div className={estilos["consejo"]}>
       <Aviso tono="aviso">{vista.mensaje}</Aviso>
       {recomendado === null ? null : (
         <>
@@ -44,6 +44,6 @@ export function ConsejoDeLaTarjeta({
           {abierto ? otros.map(elegir) : null}
         </>
       )}
-    </Pila>
+    </div>
   );
 }
