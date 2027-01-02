@@ -100,6 +100,12 @@ export const ERRORES_DE_TARIFAS_POR_RESTRICCION: Readonly<Record<string, string>
   valor_concepto_de_la_tarifa: "CONCEPTO_NO_ESTA_EN_LA_TARIFA",
   regla_armado_fkey: "ARMADO_NO_ENCONTRADO",
   regla_concepto_de_la_tarifa: "CONCEPTO_NO_ESTA_EN_LA_TARIFA",
+  // La tarifa de turnos (0442).
+  tarifa_de_turnos_uk: "TARIFA_YA_EXISTE",
+  tarifa_turnos_sin_compartir_ck: "NO_TRADUCIDA",
+  concepto_cobro_de_la_unidad: "NO_TRADUCIDA",
+  valor_clave_de_la_unidad: "NO_TRADUCIDA",
+  regla_clave_de_la_unidad: "NO_TRADUCIDA",
   // El feriado.
   feriado_pkey: "NO_TRADUCIDA",
   feriado_id_empresa_uk: "NO_TRADUCIDA",
