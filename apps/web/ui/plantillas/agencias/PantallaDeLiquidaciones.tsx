@@ -7,6 +7,7 @@ import estilos from "./Agencias.module.css";
 import { Historial, type LiquidacionDelHistorial } from "./Historial.cliente";
 import { Liquidar } from "./Liquidar.cliente";
 import type { HabitacionPendiente } from "./modelo-de-agencias";
+import { pesos } from "./modelo-de-agencias";
 import { RUTA_DE_LIQUIDACIONES_DE_AGENCIAS } from "./rutas-de-agencias";
 import type { TextosDeAgencias } from "./textos-de-agencias";
 
@@ -14,6 +15,7 @@ import type { TextosDeAgencias } from "./textos-de-agencias";
 export function PantallaDeLiquidaciones({
   agencias,
   elegida,
+  anotada,
   motivoSinLiquidar,
   pendientes,
   error,
@@ -23,6 +25,8 @@ export function PantallaDeLiquidaciones({
 }: Readonly<{
   agencias: readonly Readonly<{ id: string; nombre: string | null; sinLiquidar: number }>[];
   elegida: string | null;
+  /** La que se acaba de registrar: se dice qué quedó anotado. */
+  anotada: LiquidacionDelHistorial | null;
   /** Por qué no puede liquidar (qué permiso falta); `null` si puede. */
   motivoSinLiquidar: string | null;
   pendientes: readonly HabitacionPendiente[] | null;
@@ -52,12 +56,18 @@ export function PantallaDeLiquidaciones({
           </li>
         ))}
       </ul>
+      {anotada === null ? null : (
+        <p role="status">
+          {textos.anotada} {anotada.agencia ?? textos.sinNombre} · {textos.habitaciones}:{" "}
+          {anotada.habitaciones} · {textos.acordada}: {pesos(anotada.importe)}
+        </p>
+      )}
       {motivoSinLiquidar === null ? null : <PorQueNoPuedo texto={motivoSinLiquidar} />}
       {error === null ? null : <ErrorDelDetalle error={error} />}
       {pendientes === null || accionDeLiquidar === null ? null : (
-        // La clave es la agencia: cambiar de agencia arranca de cero; un «cambió» de la misma conserva lo escrito.
+        // La clave es la agencia y la última anotada: cambiar de agencia o liquidar arranca de cero; un «cambió» conserva lo escrito.
         <Liquidar
-          key={elegida}
+          key={`${elegida ?? ""}:${anotada?.id ?? ""}`}
           habitaciones={pendientes}
           accion={accionDeLiquidar}
           textos={textos}

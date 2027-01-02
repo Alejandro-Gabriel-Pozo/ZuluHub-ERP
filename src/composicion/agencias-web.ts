@@ -2,6 +2,7 @@ import type { Respuesta } from "../capacidades/experiencia/respuesta";
 import type { ContextoOperativo } from "../contexto/contexto";
 import type { ConsultasDeAgencias, CasosDeUsoDeAgencias } from "../modulos/agencias/publico";
 import { ok } from "../primitivas/resultado/resultado";
+import type { Web } from "./web";
 import type { DependenciasDeRespuesta } from "./a-respuesta";
 import {
   entradaDeAlta,
@@ -20,6 +21,8 @@ import { correrEnAgencias } from "./errores-de-agencias";
 export type DependenciasDeAgenciasWeb = Readonly<{
   casosDeUso: () => CasosDeUsoDeAgencias;
   consultas: () => ConsultasDeAgencias;
+  /** Para escribir quién liquidó y quién anuló (el correo, como en caja). */
+  identidad: () => Pick<ReturnType<Web["consultasDeIdentidad"]>, "personasParaMostrar">;
   respuesta: DependenciasDeRespuesta;
 }>;
 
@@ -38,13 +41,16 @@ export type HabitacionEnPantalla = Salida<ConsultasDeAgencias["agenciasDeLaReser
 export type PendienteEnPantalla = Salida<ConsultasDeAgencias["pendientesDeLiquidar"]>;
 export type LiquidacionEnPantalla = Readonly<{
   id: string;
+  agenciaId: string;
   agencia: string | null;
   habitaciones: number;
   importeCalculado: string;
   importe: string;
   motivoDeAjuste: string | null;
   liquidadaEn: Date;
+  liquidadaPor: string | null;
   anuladaEn: Date | null;
+  anuladaPor: string | null;
   motivoDeAnulacion: string | null;
   calculadoHoy: string | null;
 }>;
@@ -96,28 +102,46 @@ export const leerPendientes = (
     (p) => p,
   );
 
-export const leerLasLiquidaciones = (
+export async function leerLasLiquidaciones(
   d: DependenciasDeAgenciasWeb,
   contexto: ContextoOperativo,
-): Promise<Respuesta<readonly LiquidacionEnPantalla[]>> =>
-  correrEnAgencias(
+): Promise<Respuesta<readonly LiquidacionEnPantalla[]>> {
+  const lista = await correrEnAgencias(
     d.respuesta,
     sinEntrada(),
     () => d.consultas().listarLiquidaciones(contexto),
-    (lista) =>
-      lista.map((l) => ({
-        id: l.id,
-        agencia: l.agencia,
-        habitaciones: l.habitaciones,
-        importeCalculado: l.importeCalculado,
-        importe: l.importe,
-        motivoDeAjuste: l.motivoDeAjuste,
-        liquidadaEn: l.liquidadaEn,
-        anuladaEn: l.anuladaEn,
-        motivoDeAnulacion: l.motivoDeAnulacion,
-        calculadoHoy: l.calculadoHoy,
-      })),
+    (l) => l,
   );
+  if (!lista.ok) return lista;
+  const ids = [
+    ...new Set(
+      lista.dato.flatMap((l) =>
+        l.anuladaPor === null ? [l.liquidadaPor] : [l.liquidadaPor, l.anuladaPor],
+      ),
+    ),
+  ];
+  const personas = await d.identidad().personasParaMostrar(contexto, { ids });
+  const correos = new Map<string, string>();
+  if (personas.ok) for (const [id, correo] of personas.valor) correos.set(String(id), correo);
+  return {
+    ok: true,
+    dato: lista.dato.map((l) => ({
+      id: l.id,
+      agenciaId: l.agenciaId,
+      agencia: l.agencia,
+      habitaciones: l.habitaciones,
+      importeCalculado: l.importeCalculado,
+      importe: l.importe,
+      motivoDeAjuste: l.motivoDeAjuste,
+      liquidadaEn: l.liquidadaEn,
+      liquidadaPor: correos.get(l.liquidadaPor) ?? null,
+      anuladaEn: l.anuladaEn,
+      anuladaPor: l.anuladaPor === null ? null : (correos.get(l.anuladaPor) ?? null),
+      motivoDeAnulacion: l.motivoDeAnulacion,
+      calculadoHoy: l.calculadoHoy,
+    })),
+  };
+}
 
 export const cargarLaAgencia = (
   d: DependenciasDeAgenciasWeb,

@@ -22,7 +22,7 @@ export default async function PaginaDeLiquidaciones({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const { agencia } = await searchParams;
+  const { agencia, anotada } = await searchParams;
   return pantallaDeOperacion({ titulo: "agencias.liquidaciones.titulo" }, async ({ contexto }) => {
     const ver = await ofertaConNombreDelPermiso(contexto, "agencias.ver");
     if (!ver.permitida && ver.motivo !== null) return <PorQueNoPuedo texto={ver.motivo} />;
@@ -42,7 +42,19 @@ export default async function PaginaDeLiquidaciones({
       elegida !== null && sucursal !== null && liquidar.permitida
         ? await cargarPendientes(contexto, elegida.id, sucursal)
         : null;
-    const volverA = `${RUTA_DE_LIQUIDACIONES_DE_AGENCIAS}?agencia=${elegida?.id ?? ""}`;
+    const nueva = nuevoIdDeAgencias();
+    const volverA = `${RUTA_DE_LIQUIDACIONES_DE_AGENCIAS}?agencia=${elegida?.id ?? ""}&anotada=${nueva}`;
+    const filas = historial.dato.map(
+      ({ liquidadaEn, anuladaEn, liquidadaPor, anuladaPor, ...l }) => ({
+        ...l,
+        liquidadaPor,
+        anuladaPor,
+        liquidadaEl: fechaYHoraParaMostrar(liquidadaEn.toISOString()),
+        anuladaEl: anuladaEn === null ? null : fechaYHoraParaMostrar(anuladaEn.toISOString()),
+        accionDeAnular:
+          anuladaEn === null && puedeAnular ? anularLiquidacionAccion.bind(null, l.id) : null,
+      }),
+    );
     return (
       <PantallaDeLiquidaciones
         agencias={agencias.dato}
@@ -52,16 +64,16 @@ export default async function PaginaDeLiquidaciones({
         error={pendientes?.ok === false ? pendientes.error : null}
         accionDeLiquidar={
           elegida !== null && sucursal !== null
-            ? liquidarAgenciaAccion.bind(null, nuevoIdDeAgencias(), elegida.id, sucursal, volverA)
+            ? liquidarAgenciaAccion.bind(null, nueva, elegida.id, sucursal, volverA)
             : null
         }
-        liquidaciones={historial.dato.map(({ liquidadaEn, anuladaEn, ...l }) => ({
-          ...l,
-          liquidadaEl: fechaYHoraParaMostrar(liquidadaEn.toISOString()),
-          anuladaEl: anuladaEn === null ? null : fechaYHoraParaMostrar(anuladaEn.toISOString()),
-          accionDeAnular:
-            anuladaEn === null && puedeAnular ? anularLiquidacionAccion.bind(null, l.id) : null,
-        }))}
+        // Solo si la anotada existe, es de la agencia que se mira y sigue vigente: la dirección sola no alcanza.
+        anotada={
+          filas.find(
+            (l) => l.id === anotada && l.agenciaId === elegida?.id && l.anuladaEl === null,
+          ) ?? null
+        }
+        liquidaciones={filas}
         textos={textosDeAgencias()}
       />
     );

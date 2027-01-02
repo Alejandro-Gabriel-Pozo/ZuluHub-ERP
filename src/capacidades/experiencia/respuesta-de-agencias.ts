@@ -12,6 +12,8 @@ export const CLAVES_DE_ERRORES_DE_AGENCIAS = {
   AGENCIAS_RESERVA_NO_VIGENTE: "agencias.error.reserva_no_vigente",
   AGENCIAS_LIQUIDADA: "agencias.error.liquidada",
   AGENCIAS_SIN_HABITACIONES: "agencias.error.sin_habitaciones",
+  AGENCIAS_YA_LIQUIDADA: "agencias.error.ya_liquidada",
+  AGENCIAS_SIN_PRECIO: "agencias.error.sin_precio",
   AGENCIAS_IMPORTE_CAMBIO: "agencias.error.importe_cambio",
   AGENCIAS_MOTIVO: "agencias.error.motivo",
 } as const satisfies Record<string, ClaveDeTexto>;

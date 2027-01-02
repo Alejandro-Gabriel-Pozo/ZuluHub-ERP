@@ -48,7 +48,7 @@ export type AgenciaDeLaLista = Readonly<{
   porcentaje: string;
   activa: boolean;
   version: number;
-  /** Habitaciones con esta agencia que todavía no se liquidaron (de las sucursales del alcance). */
+  /** Habitaciones con esta agencia que ya salieron y todavía no se liquidaron (de las sucursales del alcance). */
   sinLiquidar: number;
 }>;
 export type AgenciaParaElegir = Readonly<{ id: string; nombre: string | null }>;
@@ -70,6 +70,8 @@ export type PendienteDeLiquidar = Readonly<{
     base: string;
     porcentaje: string;
     comision: string;
+    /** `false`: no tiene precio cargado y no se puede liquidar. */
+    conPrecio: boolean;
   }>[];
   /** Lo que se propone pagar por todas: es lo que `liquidar` espera en `calculadoVisto`. */
   total: string;
@@ -95,10 +97,27 @@ export function crearConsultasDeAgencias(dependencias: DependenciasDeAgencias) {
         const previo = await prepararCaso(tx, contexto, reglas, D.listarAgencias);
         if (!previo.ok) return previo;
         const alcance = await tx.autorizacion.sucursalesDelActor(contexto);
-        const pendientes = await tx.asignacionesDeAgencia.contarSinLiquidar(
+        const libres = await tx.asignacionesDeAgencia.todasSinLiquidar(
           contexto.empresaId,
           alcance === "TODAS" ? null : alcance,
         );
+        // Solo las que ya salieron: son las que se pueden liquidar.
+        const salieron = new Set(
+          (
+            await tx.estadias.porIds(
+              contexto.empresaId,
+              libres.map((a) => a.estadiaId),
+            )
+          )
+            .filter((e) => e.estado === "FINALIZADA")
+            .map((e) => e.id),
+        );
+        const pendientes = new Map<string, number>();
+        for (const a of libres) {
+          if (salieron.has(a.estadiaId)) {
+            pendientes.set(a.agenciaId, (pendientes.get(a.agenciaId) ?? 0) + 1);
+          }
+        }
         return ok(
           [...(await nombresDeAgencias(tx, contexto))].map(([id, a]) => ({
             sinLiquidar: pendientes.get(id) ?? 0,
@@ -224,6 +243,7 @@ export function crearConsultasDeAgencias(dependencias: DependenciasDeAgencias) {
             base: importeATexto(l.base.base),
             porcentaje: l.a.porcentaje,
             comision: importeATexto(partes[i] ?? total),
+            conPrecio: l.base.conPrecio,
           })),
           total: importeATexto(total),
         });

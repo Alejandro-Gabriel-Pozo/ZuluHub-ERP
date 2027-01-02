@@ -312,7 +312,7 @@ describe.skipIf(base === null)("agencias y comisiones", () => {
       valor(await poner(a.id, estadia));
       estadias.push(estadia);
     }
-    // 3 × 10,005 = 30,015 → 30,02. Redondeando por habitación daría 30,03.
+    // El total se redondea una sola vez y el centavo se reparte: redondear habitación por habitación daría otro.
     const pedido = liquidacion(a.id, estadias, "30.02");
     expect(valor(await casos.liquidar(m.ctx(), pedido)).liquidacion.importe).toBe("30.02");
     expect(await renglones(pedido.id)).toEqual([
@@ -323,7 +323,9 @@ describe.skipIf(base === null)("agencias y comisiones", () => {
   });
 
   /** Una habitación que salió con precio por noche pactado y después quitado entero: le quedan renglones, ninguno vigente. */
-  const conRenglonesAnulados = async (suelto: string): Promise<string> => {
+  const conRenglonesAnulados = async (
+    suelto: string | null,
+  ): Promise<Readonly<{ estadia: string }>> => {
     const reservas = crearEntornoDeReservas(propia.base, 4);
     try {
       const deReservas = armarCasosDeReservas(reservas);
@@ -382,11 +384,11 @@ describe.skipIf(base === null)("agencias y comisiones", () => {
           motivo: "Se cargó de más",
         }),
       );
-      await pactado(estadia, suelto);
+      if (suelto !== null) await pactado(estadia, suelto);
       valor(await deReservas.registrarEntrada(m.ctx(), { estadiaId: estadia }));
       const despues = m.ctx(new Date(ahoraDeLaCorrida().getTime() + 2 * 86_400_000));
       valor(await salirIgual(deReservas, despues, estadia));
-      return estadia;
+      return { estadia };
     } finally {
       await reservas.cerrar();
     }
@@ -394,7 +396,7 @@ describe.skipIf(base === null)("agencias y comisiones", () => {
 
   it("con todos los renglones anulados la base es el importe suelto, no cero", async () => {
     const a = await agencia();
-    const estadia = await conRenglonesAnulados("1500.00");
+    const { estadia } = await conRenglonesAnulados("1500.00");
     expect(
       await contar(
         "select count(*) as n from renglon_pactado where estadia_id = $1 and estado <> 'VIGENTE'",
@@ -405,6 +407,73 @@ describe.skipIf(base === null)("agencias y comisiones", () => {
     const pedido = liquidacion(a.id, [estadia]);
     expect(valor(await casos.liquidar(m.ctx(), pedido)).liquidacion.importe).toBe("150.00");
     expect(await renglones(pedido.id)).toEqual([{ base: "1500.00", comision: "150.00" }]);
+  });
+
+  it("una habitación sin precio no se liquida; se le vuelve a cargar y entonces sí", async () => {
+    const a = await agencia();
+    const { estadia } = await conRenglonesAnulados(null);
+    valor(await poner(a.id, estadia));
+    const propuesto = valor(
+      await consultas.pendientesDeLiquidar(m.ctx(), { agenciaId: a.id, sucursalId: m.sucursal }),
+    );
+    expect(propuesto.habitaciones.map((h) => h.conPrecio)).toEqual([false]);
+    expect(error(await casos.liquidar(m.ctx(), liquidacion(a.id, [estadia], "0.00")))).toBe(
+      "ESTADIA_SIN_PRECIO",
+    );
+    const reservas = crearEntornoDeReservas(propia.base, 4);
+    try {
+      valor(
+        await armarCasosDeReservas(reservas).pactarPrecio(m.ctx(), {
+          id: randomUUID(),
+          estadiaId: estadia,
+          total: "1500",
+          motivo: "Faltaba cargarla",
+        }),
+      );
+    } finally {
+      await reservas.cerrar();
+    }
+    const pedido = liquidacion(a.id, [estadia]);
+    expect(valor(await casos.liquidar(m.ctx(), pedido)).liquidacion.importe).toBe("150.00");
+  });
+
+  it("una que nunca tuvo precio se rechaza y se le puede quitar la agencia", async () => {
+    const a = await agencia();
+    const estadia = await habitacion();
+    await dueno.query("update estadia set importe_pactado = null where id = $1", [estadia]);
+    await salir(estadia);
+    valor(await poner(a.id, estadia));
+    expect(error(await casos.liquidar(m.ctx(), liquidacion(a.id, [estadia], "0.00")))).toBe(
+      "ESTADIA_SIN_PRECIO",
+    );
+    valor(await quitar(estadia));
+    const propuesto = valor(
+      await consultas.pendientesDeLiquidar(m.ctx(), { agenciaId: a.id, sucursalId: m.sucursal }),
+    );
+    expect(propuesto.habitaciones).toEqual([]);
+  });
+
+  it("solo liquida lo que vino en el pedido y cuenta como pendientes las que ya salieron", async () => {
+    const a = await agencia();
+    const elegida = await habitacion("FINALIZADA");
+    const afuera = await habitacion("FINALIZADA");
+    const sinSalir = await habitacion();
+    for (const estadia of [elegida, afuera, sinSalir]) valor(await poner(a.id, estadia));
+    const pendientes = async () =>
+      valor(await consultas.listarAgencias(m.ctx())).find((x) => x.id === a.id)?.sinLiquidar;
+    expect(await pendientes()).toBe(2);
+    const pedido = liquidacion(a.id, [elegida]);
+    valor(await casos.liquidar(m.ctx(), pedido));
+    valor(await casos.liquidar(m.ctx(), pedido));
+    expect(await pendientes()).toBe(1);
+    const resto = valor(
+      await consultas.pendientesDeLiquidar(m.ctx(), { agenciaId: a.id, sucursalId: m.sucursal }),
+    );
+    expect(resto.habitaciones.map((h) => h.estadiaId)).toEqual([afuera]);
+    const anotada = valor(await consultas.listarLiquidaciones(m.ctx())).find(
+      (l) => l.id === pedido.id,
+    );
+    expect(anotada).toMatchObject({ liquidadaPor: m.persona, anuladaPor: null, habitaciones: 1 });
   });
 
   it("dos liquidaciones a la vez de la misma habitación registran una sola", async () => {

@@ -217,20 +217,24 @@ describe.skipIf(base === null)("recorrido de «Agencias y comisiones»", () => {
     expect(vigilante.tomar()).toEqual([]);
   });
 
-  it("liquida con doble toque: queda una; después la anula y vuelve a la lista", async () => {
+  it("elige y liquida con doble toque: queda una y lo dice; después la anula y vuelve a la lista", async () => {
     await porElMenu("Liquidaciones de agencias");
     await pagina.getByRole("main").getByRole("link", { name: cliente }).click();
+    // Nace sin nada tildado.
+    await pagina.getByText("Comisión calculada (0): $ 0,00").waitFor();
+    await pagina.getByRole("checkbox", { name: "Todas" }).check();
     await pagina.getByText("Comisión calculada (1): $ 10.000,00").waitFor();
     await mirar("4-liquidar");
     await dobleToque("Liquidar");
     await pagina.getByText("No hay habitaciones para liquidar.").waitFor();
+    await pagina.getByText("Liquidación anotada.").waitFor();
     expect(await vigentes()).toBe(1);
     await mirar("5-liquidada");
     await pagina.getByText("Anular liquidación", { exact: true }).first().click();
     await pagina.getByLabel("Motivo").fill("Se cargó mal");
     await dobleToque("Anular liquidación");
     await pagina.getByText("Se cargó mal").waitFor();
-    await pagina.getByText("Comisión calculada (1): $ 10.000,00").waitFor();
+    await pagina.getByText("Comisión calculada (0): $ 0,00").waitFor();
     expect(await vigentes()).toBe(0);
     await mirar("6-anulada");
     expect(vigilante.tomar()).toEqual([]);

@@ -5463,6 +5463,71 @@
       "decision": "DEC-PAN-240"
     }
   },
+  "agencias.anotada": {
+    "porDefecto": "Liquidación anotada.",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/agencias/textos-de-agencias.ts",
+        "nombre": "textosDeAgencias"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-PAN-240"
+    }
+  },
+  "agencias.habitaciones": {
+    "porDefecto": "Habitaciones",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/agencias/textos-de-agencias.ts",
+        "nombre": "textosDeAgencias"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-PAN-240"
+    }
+  },
+  "agencias.liquido": {
+    "porDefecto": "Liquidó",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/agencias/textos-de-agencias.ts",
+        "nombre": "textosDeAgencias"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-PAN-240"
+    }
+  },
+  "agencias.anulo": {
+    "porDefecto": "Anuló",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/agencias/textos-de-agencias.ts",
+        "nombre": "textosDeAgencias"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-PAN-240"
+    }
+  },
+  "agencias.sin_precio": {
+    "porDefecto": "Sin precio: cargalo en la reserva o quitale la agencia.",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/agencias/textos-de-agencias.ts",
+        "nombre": "textosDeAgencias"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-PAN-240"
+    }
+  },
   "agencias.anular": {
     "porDefecto": "Anular liquidación",
     "usos": [
@@ -5559,6 +5624,20 @@
   },
   "agencias.error.sin_habitaciones": {
     "porDefecto": "No hay habitaciones para liquidar. Actualizá la lista.",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-PAN-240"
+    }
+  },
+  "agencias.error.ya_liquidada": {
+    "porDefecto": "Otra persona ya liquidó alguna. Revisá y volvé a liquidar.",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-PAN-240"
+    }
+  },
+  "agencias.error.sin_precio": {
+    "porDefecto": "Una habitación no tiene precio. Cargalo en la reserva o quitale la agencia.",
     "usos": ["DE_FICHA"],
     "fuente": {
       "decision": "DEC-PAN-240"

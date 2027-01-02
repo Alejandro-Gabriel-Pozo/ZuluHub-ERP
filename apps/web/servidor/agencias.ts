@@ -35,6 +35,7 @@ import { dependenciasDeSesion } from "./sesion";
 const dependencias: DependenciasDeAgenciasWeb = {
   casosDeUso: web.casosDeUsoDeAgencias,
   consultas: web.consultasDeAgencias,
+  identidad: web.consultasDeIdentidad,
   respuesta: dependenciasDeSesion.respuesta,
 };
 

@@ -44,6 +44,11 @@ export function textosDeAgencias() {
     anulada: texto({}, "agencias.anulada"),
     anularAviso: texto({}, "agencias.anular_aviso"),
     cambioDespues: texto({}, "agencias.cambio_despues"),
+    anotada: texto({}, "agencias.anotada"),
+    habitaciones: texto({}, "agencias.habitaciones"),
+    liquido: texto({}, "agencias.liquido"),
+    anulo: texto({}, "agencias.anulo"),
+    sinPrecio: texto({}, "agencias.sin_precio"),
   };
 }
 

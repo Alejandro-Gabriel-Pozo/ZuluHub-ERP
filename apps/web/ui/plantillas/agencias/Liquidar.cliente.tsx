@@ -30,7 +30,7 @@ const fecha = (texto: string): string => {
 };
 
 /**
- * Liquidar la comisión de una agencia: se tildan las habitaciones que salieron, se ve lo calculado y se anota lo acordado (NO registra ningún pago). Lo acordado acompaña al cálculo mientras la persona no
+ * Liquidar la comisión de una agencia: NACE SIN NADA TILDADO (así un segundo toque no liquida lo que quedó afuera), se tildan las habitaciones que salieron, se ve lo calculado y se anota lo acordado (NO registra ningún pago). Lo acordado acompaña al cálculo mientras la persona no
  * lo haya escrito; si lo escribió, se conserva. El formulario no se rearma cuando llegan datos nuevos (un «cambió» conserva lo tildado, lo escrito y el motivo).
  */
 export function Liquidar({
@@ -43,36 +43,46 @@ export function Liquidar({
   accion: AccionDeFormulario;
   textos: TextosDeAgencias;
 }>) {
-  const [desmarcadas, setDesmarcadas] = useState<ReadonlySet<string>>(new Set());
+  const [marcadas, setMarcadas] = useState<ReadonlySet<string>>(new Set());
   const [desde, setDesde] = useState("");
   const [hasta, setHasta] = useState("");
   const [escrita, setEscrita] = useState<string | null>(null);
   const [motivo, setMotivo] = useState("");
 
+  const elegibles = habitaciones.filter((h) => h.conPrecio);
+  // Una elegida que ya no está en la lista (la liquidó otra persona): lo escrito era para otra selección y no se reusa.
+  if ([...marcadas].some((id) => !elegibles.some((h) => h.estadiaId === id))) {
+    setMarcadas(new Set([...marcadas].filter((id) => elegibles.some((h) => h.estadiaId === id))));
+    setEscrita(null);
+    setMotivo("");
+  }
+
   const visibles = filtradasPorSalida(habitaciones, desde, hasta);
-  // Las tildadas son todas menos las que se destildaron, hasta el tope por liquidación.
-  const tildadas = new Set(
-    habitaciones
-      .filter((h) => !desmarcadas.has(h.estadiaId))
-      .slice(0, MAXIMO_POR_LIQUIDACION)
-      .map((h) => h.estadiaId),
-  );
+  const visiblesElegibles = visibles.filter((h) => h.conPrecio);
+  const elegidas = elegibles.filter((h) => marcadas.has(h.estadiaId));
+  const tildadas = new Set(elegidas.slice(0, MAXIMO_POR_LIQUIDACION).map((h) => h.estadiaId));
   const seleccion = seleccionDe(habitaciones, tildadas);
-  const afuera =
-    habitaciones.filter((h) => !desmarcadas.has(h.estadiaId)).length - seleccion.ids.length;
+  const afuera = elegidas.length - seleccion.ids.length;
   const acordada = escrita ?? seleccion.total;
   const hayDiferencia = acordada !== seleccion.total;
 
   const tildar = (ids: readonly string[], marcada: boolean) => {
-    const nuevas = new Set(desmarcadas);
+    const nuevas = new Set(marcadas);
     for (const id of ids) {
-      if (marcada) nuevas.delete(id);
-      else nuevas.add(id);
+      if (marcada) nuevas.add(id);
+      else nuevas.delete(id);
     }
-    setDesmarcadas(nuevas);
+    setMarcadas(nuevas);
   };
 
-  if (habitaciones.length === 0) return <p>{textos.nada}</p>;
+  // Con la lista vacía el formulario sigue: el motivo de un rechazo se tiene que poder leer.
+  if (habitaciones.length === 0) {
+    return (
+      <FormularioDeAccion accion={accion}>
+        <p>{textos.nada}</p>
+      </FormularioDeAccion>
+    );
+  }
   return (
     <FormularioDeAccion accion={accion}>
       <p>{textos.base}</p>
@@ -93,10 +103,12 @@ export function Liquidar({
       <Casilla
         dato="habitacion-a-liquidar"
         etiqueta={textos.todas}
-        marcada={visibles.length > 0 && visibles.every((h) => tildadas.has(h.estadiaId))}
+        marcada={
+          visiblesElegibles.length > 0 && visiblesElegibles.every((h) => tildadas.has(h.estadiaId))
+        }
         alCambiar={(marcada) => {
           tildar(
-            visibles.map((h) => h.estadiaId),
+            visiblesElegibles.map((h) => h.estadiaId),
             marcada,
           );
         }}
@@ -109,16 +121,24 @@ export function Liquidar({
                 dato="habitacion-a-liquidar"
                 etiqueta={`${h.titular} · ${fecha(h.entrada)} – ${fecha(h.salida)}`}
                 marcada={tildadas.has(h.estadiaId)}
+                apagada={!h.conPrecio}
                 alCambiar={(marcada) => {
                   tildar([h.estadiaId], marcada);
                 }}
               />
-              <span>
-                {textos.alojamiento}: {pesos(h.base)} · {porcentajeVisible(h.porcentaje)}
-              </span>
-              <span>
-                {textos.comision}: {pesos(seleccion.porHabitacion.get(h.estadiaId) ?? h.comision)}
-              </span>
+              {h.conPrecio ? (
+                <>
+                  <span>
+                    {textos.alojamiento}: {pesos(h.base)} · {porcentajeVisible(h.porcentaje)}
+                  </span>
+                  <span>
+                    {textos.comision}:{" "}
+                    {pesos(seleccion.porHabitacion.get(h.estadiaId) ?? h.comision)}
+                  </span>
+                </>
+              ) : (
+                <span>{textos.sinPrecio}</span>
+              )}
             </div>
           </li>
         ))}

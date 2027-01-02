@@ -23,7 +23,10 @@ export type LiquidacionDelHistorial = Readonly<{
   motivoDeAjuste: string | null;
   /** Fecha y hora de Argentina, ya escritas. */
   liquidadaEl: string;
+  /** El correo; `null` si no se puede mostrar. */
+  liquidadaPor: string | null;
   anuladaEl: string | null;
+  anuladaPor: string | null;
   motivoDeAnulacion: string | null;
   calculadoHoy: string | null;
   /** `null` si está anulada o la persona no puede anular. */
@@ -74,8 +77,13 @@ export function Historial({
             <div className={estilos["datos"]}>
               <span className={estilos["nombre"]}>{l.agencia ?? textos.sinNombre}</span>
               <span>
-                {l.liquidadaEl} · {textos.bloqueHabitacion}: {l.habitaciones}
+                {l.liquidadaEl} · {textos.habitaciones}: {l.habitaciones}
               </span>
+              {l.liquidadaPor === null ? null : (
+                <span>
+                  {textos.liquido}: {l.liquidadaPor}
+                </span>
+              )}
               <span>
                 {textos.calculada}: {pesos(l.importeCalculado)}
               </span>
@@ -89,6 +97,7 @@ export function Historial({
                 <span>
                   <Insignia tono="neutro">{textos.anulada}</Insignia> {l.anuladaEl}:{" "}
                   {l.motivoDeAnulacion}
+                  {l.anuladaPor === null ? null : ` · ${textos.anulo}: ${l.anuladaPor}`}
                 </span>
               )}
               {l.calculadoHoy === null ? null : (

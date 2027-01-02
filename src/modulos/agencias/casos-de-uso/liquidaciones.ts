@@ -132,11 +132,10 @@ async function registrar(
       return err("ESTADIA_SIN_ESA_AGENCIA");
     }
     if (!libres.some((a) => a.id === asignacion.id)) return err("ESTADIA_YA_LIQUIDADA");
-    lineas.push({
-      estadia,
-      asignacion,
-      base: await baseDeLaHabitacion(tx, contexto, estadia, asignacion.porcentaje),
-    });
+    const base = await baseDeLaHabitacion(tx, contexto, estadia, asignacion.porcentaje);
+    // Liquidarla en cero la daría por pagada antes de tener precio.
+    if (!base.conPrecio) return err("ESTADIA_SIN_PRECIO");
+    lineas.push({ estadia, asignacion, base });
   }
 
   const comisiones = comisionesDe(lineas.map((l) => l.base));

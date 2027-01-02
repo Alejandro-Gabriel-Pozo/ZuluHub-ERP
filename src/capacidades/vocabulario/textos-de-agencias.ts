@@ -54,6 +54,11 @@ export const TEXTOS_DE_AGENCIAS = {
   "agencias.nada": t("No hay habitaciones para liquidar."),
   "agencias.quedan_afuera": t("Quedan afuera (máximo 200 por vez)"),
   "agencias.historial": t("Historial"),
+  "agencias.anotada": t("Liquidación anotada."),
+  "agencias.habitaciones": t("Habitaciones"),
+  "agencias.liquido": t("Liquidó"),
+  "agencias.anulo": t("Anuló"),
+  "agencias.sin_precio": t("Sin precio: cargalo en la reserva o quitale la agencia."),
   "agencias.anular": t("Anular liquidación"),
   "agencias.anulada": t("Anulada"),
   "agencias.anular_aviso": t(
@@ -71,6 +76,10 @@ export const TEXTOS_DE_AGENCIAS = {
     "Ya está liquidada. La anula quien tenga «Anular liquidaciones de agencias».",
   ),
   "agencias.error.sin_habitaciones": e("No hay habitaciones para liquidar. Actualizá la lista."),
+  "agencias.error.ya_liquidada": e("Otra persona ya liquidó alguna. Revisá y volvé a liquidar."),
+  "agencias.error.sin_precio": e(
+    "Una habitación no tiene precio. Cargalo en la reserva o quitale la agencia.",
+  ),
   "agencias.error.importe_cambio": e("El importe cambió. Revisalo y volvé a liquidar."),
   "agencias.error.motivo": e("Escribí el motivo del cambio."),
 } as const;

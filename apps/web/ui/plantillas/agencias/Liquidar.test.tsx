@@ -18,16 +18,22 @@ const HABITACIONES = ["a", "b", "c"].map((id, i) => ({
   base: "33.33",
   porcentaje: "10.00",
   comision: "3.33",
+  conPrecio: true,
 }));
 const textos = textosDeAgencias();
 const total = () => page.getByRole("status");
 const acordada = () => page.getByRole("textbox", { name: textos.acordada });
 const boton = () => page.getByRole("button", { name: textos.liquidar });
 const ninguna: AccionDeFormulario = () => Promise.resolve({ error: null });
+const todas = () => page.getByRole("checkbox", { name: textos.todas });
 
 describe("Liquidar", () => {
   it("las filas suman el total, lo acordado acompaña al cálculo y sin violaciones de accesibilidad", async () => {
     await render(<Liquidar habitaciones={HABITACIONES} accion={ninguna} textos={textos} />);
+    // Nace sin nada tildado: no hay qué liquidar hasta que se elija.
+    await expect.element(boton()).toBeDisabled();
+    await expect.element(total()).toHaveTextContent(`${textos.calculada} (0): $ 0,00`);
+    await todas().click();
     // 9,999 exacto: 10,00 con el centavo repartido (3,34 + 3,33 + 3,33).
     await expect.element(total()).toHaveTextContent(`${textos.calculada} (3): $ 10,00`);
     await expect.element(page.getByText(`${textos.comision}: $ 3,34`)).toBeVisible();
@@ -47,6 +53,7 @@ describe("Liquidar", () => {
       return { error: null };
     });
     await render(<Liquidar habitaciones={HABITACIONES} accion={accion} textos={textos} />);
+    await todas().click();
     await userEvent.fill(acordada(), "8");
     await page.getByRole("checkbox", { name: /Huésped C/ }).click();
     await expect.element(acordada()).toHaveValue("8,00");
@@ -78,9 +85,32 @@ describe("Liquidar", () => {
     const pantalla = await render(
       <Liquidar habitaciones={muchas} accion={ninguna} textos={textos} />,
     );
+    await todas().click();
     await expect.element(page.getByText(`${textos.quedanAfuera}: 3`)).toBeVisible();
     await expect.element(total()).toHaveTextContent(`${textos.calculada} (200): $ 666,60`);
     await pantalla.rerender(<Liquidar habitaciones={[]} accion={ninguna} textos={textos} />);
     await expect.element(page.getByText(textos.nada)).toBeVisible();
+  });
+
+  it("una habitación sin precio se ve, no se puede elegir y «Todas» no la toma", async () => {
+    const con = [HABITACIONES[0]!, { ...HABITACIONES[1]!, conPrecio: false }];
+    await render(<Liquidar habitaciones={con} accion={ninguna} textos={textos} />);
+    await expect.element(page.getByRole("checkbox", { name: /Huésped B/ })).toBeDisabled();
+    await expect.element(page.getByText(textos.sinPrecio)).toBeVisible();
+    await todas().click();
+    await expect.element(total()).toHaveTextContent(`${textos.calculada} (1): $ 3,33`);
+  });
+
+  it("si una elegida desaparece de la lista, lo escrito y el motivo no se reusan", async () => {
+    const pantalla = await render(
+      <Liquidar habitaciones={HABITACIONES} accion={ninguna} textos={textos} />,
+    );
+    await todas().click();
+    await userEvent.fill(acordada(), "8");
+    await pantalla.rerender(
+      <Liquidar habitaciones={HABITACIONES.slice(1)} accion={ninguna} textos={textos} />,
+    );
+    await expect.element(total()).toHaveTextContent(`${textos.calculada} (2): $ 6,67`);
+    await expect.element(acordada()).toHaveValue("6,67");
   });
 });

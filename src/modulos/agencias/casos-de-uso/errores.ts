@@ -28,6 +28,8 @@ export type ErrorDeAgencias =
   | "ESTADIA_SIN_SALIDA"
   | "ESTADIA_SIN_ESA_AGENCIA"
   | "ESTADIA_YA_LIQUIDADA"
+  /** No tiene ningún precio cargado. Si alguna vez tuvo, se vuelve a cargar en la reserva; si nunca tuvo, ya no se puede (solo queda quitarle la agencia). */
+  | "ESTADIA_SIN_PRECIO"
   /** Lo que se había visto ya no es lo que da el cálculo (cambió un precio o la lista). */
   | "IMPORTE_CAMBIO"
   | "LIQUIDACION_NO_ENCONTRADA";

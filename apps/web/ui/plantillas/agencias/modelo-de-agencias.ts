@@ -19,6 +19,8 @@ export type HabitacionPendiente = Readonly<{
   base: string;
   porcentaje: string;
   comision: string;
+  /** `false`: sin precio cargado; se muestra y no se puede elegir. */
+  conPrecio: boolean;
 }>;
 
 /** `10.50` → `10,50 %`. */

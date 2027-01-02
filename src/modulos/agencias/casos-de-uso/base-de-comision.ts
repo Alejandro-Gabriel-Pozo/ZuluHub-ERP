@@ -14,12 +14,13 @@ export async function baseDeLaHabitacion(
   contexto: ContextoOperativo,
   estadia: Readonly<{ id: string; importePactado: string | null }>,
   porcentaje: string,
-): Promise<BaseDeComision> {
-  const pactado =
-    (await tx.renglonesPactados.total(contexto.empresaId, estadia.id)) ??
-    estadia.importePactado ??
-    "0.00";
+): Promise<BaseDeComision & Readonly<{ conPrecio: boolean }>> {
+  const cargado =
+    (await tx.renglonesPactados.total(contexto.empresaId, estadia.id)) ?? estadia.importePactado;
+  const pactado = cargado ?? "0.00";
   return {
+    // Sin precio NO es lo mismo que precio cero: una habitación sin precio no se liquida.
+    conPrecio: cargado !== null,
     base: importeDesdeTexto(ARS, pactado),
     porcentaje: porcentajeDesdeTexto(porcentaje),
   };

@@ -11,7 +11,9 @@ export type Liquidacion = Readonly<{
   importe: string;
   motivoDeAjuste: string | null;
   huella: string;
+  liquidadaPor: string;
   liquidadaEn: Date;
+  anuladaPor: string | null;
   anuladaEn: Date | null;
   motivoDeAnulacion: string | null;
 }>;
@@ -42,7 +44,10 @@ export type RepositorioDeLiquidaciones = Readonly<{
   /** `false` si ya hay una liquidación con ese id (no escribe). */
   insertar(
     empresa: EmpresaId,
-    alta: Omit<Liquidacion, "moneda" | "anuladaEn" | "motivoDeAnulacion"> &
+    alta: Omit<
+      Liquidacion,
+      "moneda" | "liquidadaPor" | "anuladaPor" | "anuladaEn" | "motivoDeAnulacion"
+    > &
       Readonly<{ por: string }>,
   ): Promise<boolean>;
   insertarRenglones(
@@ -67,7 +72,9 @@ const COLUMNAS = [
   "importe",
   "motivo_de_ajuste",
   "huella",
+  "liquidada_por",
   "liquidada_en",
+  "anulada_por",
   "anulada_en",
   "motivo_de_anulacion",
 ] as const;
@@ -87,7 +94,9 @@ export function crearRepositorioDeLiquidaciones(
     importe: f.importe,
     motivoDeAjuste: f.motivo_de_ajuste,
     huella: f.huella,
+    liquidadaPor: f.liquidada_por,
     liquidadaEn: f.liquidada_en,
+    anuladaPor: f.anulada_por,
     anuladaEn: f.anulada_en,
     motivoDeAnulacion: f.motivo_de_anulacion,
   });
