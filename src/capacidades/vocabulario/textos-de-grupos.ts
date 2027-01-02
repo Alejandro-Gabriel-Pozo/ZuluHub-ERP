@@ -34,5 +34,9 @@ export const TEXTOS_DE_GRUPOS = {
   "reservas.error.grupo_falta_el_nombre": texto("Falta el nombre"),
   "reservas.error.grupo_nombre": texto("El nombre tiene caracteres que no se admiten."),
   "reservas.error.grupo_minimo": texto("Marcá al menos dos sucursales."),
+  "reservas.error.grupo_sucursal_cerrada": {
+    ...texto("Una sucursal que marcaste está cerrada. Volvé a abrir la ventana."),
+    largoMaximo: 120,
+  },
   "reservas.error.grupo_maximo": texto("Un grupo tiene hasta 100 sucursales."),
 } as const;

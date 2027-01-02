@@ -46,6 +46,7 @@ export function VentanaDeGrupo({
       cancelar={textos.cancelar}
       cerrar={textos.cerrar}
       completo
+      olvidarElRechazoAlAbrir
       puedeAbrir={() => {
         setNombre(null);
         setMarcadas(null);
@@ -93,6 +94,7 @@ export function VentanaDeBajaDeGrupo({
       cancelar={textos.cancelar}
       cerrar={textos.cerrar}
       completo
+      olvidarElRechazoAlAbrir
       proposito="confirmar"
     >
       <Texto>

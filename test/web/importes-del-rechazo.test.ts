@@ -35,7 +35,6 @@ describe("los importes de un rechazo", () => {
       "numero",
       "plato",
       "permiso",
-      "sucursal",
       "cantidadDeStock",
       "desde",
       "hasta",

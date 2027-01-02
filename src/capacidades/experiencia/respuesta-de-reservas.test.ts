@@ -61,7 +61,7 @@ describe("códigos públicos de Reservas", () => {
       RESERVAS_GRUPO_NOMBRE: "reservas.error.grupo_nombre",
       RESERVAS_GRUPO_MINIMO: "reservas.error.grupo_minimo",
       RESERVAS_GRUPO_MAXIMO: "reservas.error.grupo_maximo",
-      RESERVAS_GRUPO_SUCURSAL_CERRADA: "reservas.grupos.cerrada",
+      RESERVAS_GRUPO_SUCURSAL_CERRADA: "reservas.error.grupo_sucursal_cerrada",
       RESERVAS_DEMASIADOS_PRECIOS: "reservas.error.demasiados_precios",
       RESERVAS_SENA_APLICADA_CAMBIO: "cuenta_corriente.sena_aplicada.ya_cambio",
       RESERVAS_SENA_APLICADA_CON_NOTA: "cuenta_corriente.sena_aplicada.con_nota",

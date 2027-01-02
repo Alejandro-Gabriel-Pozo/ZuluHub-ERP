@@ -48,6 +48,7 @@ export const FICHA_DE_GRUPOS_DE_SUCURSALES = {
   ],
   estados: { ERROR: "GENERICO", SIN_PERMISO: "GENERICO" },
   textos: {
+    "reservas.error.grupo_sucursal_cerrada": de("respuesta del servidor"),
     "reservas.error.grupo_maximo": de("pantalla de grupos y ventana de vincular"),
     "reservas.grupos.sin_acceso_una": de("pantalla de grupos y ventana de vincular"),
     "reservas.grupos.titulo": de("pantalla de grupos y ventana de vincular"),

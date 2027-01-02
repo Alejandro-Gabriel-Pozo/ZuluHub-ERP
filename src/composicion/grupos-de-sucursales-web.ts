@@ -52,40 +52,20 @@ const traducir = (error: unknown): unknown => {
     NOMBRE_DE_GRUPO_INVALIDO: "RESERVAS_GRUPO_NOMBRE",
     SUCURSALES_DE_GRUPO_INVALIDAS: "RESERVAS_GRUPO_MINIMO",
     DEMASIADAS_SUCURSALES_EN_GRUPO: "RESERVAS_GRUPO_MAXIMO",
+    SUCURSAL_DE_GRUPO_CERRADA: "RESERVAS_GRUPO_SUCURSAL_CERRADA",
   };
   return typeof error === "string" && Object.hasOwn(codigos, error)
     ? { codigo: codigos[error] }
     : traducirErrorDeReservas(error);
 };
 
-/**
- * Lo que se dice según lo que se mandó: un nombre en blanco no es «inválido», falta; y si una sucursal marcada se cerró mientras se elegía, se dice cuál (`cerrada`).
- */
-const traducirCon =
-  (nombre: string, cerrada: () => string | null) =>
-  (error: unknown): unknown => {
-    if (error === "NOMBRE_DE_GRUPO_INVALIDO" && nombre.trim() === "") {
-      return { codigo: "RESERVAS_GRUPO_FALTA_NOMBRE" };
-    }
-    const sucursal = error === "SUCURSAL_DE_GRUPO_CERRADA" ? cerrada() : null;
-    return sucursal === null
-      ? traducir(error)
-      : { codigo: "RESERVAS_GRUPO_SUCURSAL_CERRADA", parametros: { sucursal } };
-  };
-
-/** Los nombres de las marcadas que ya no están abiertas; `null` si no hay ninguna (o no se pudo leer: sale el genérico). */
-async function lasCerradas(
-  d: DependenciasDeGruposWeb,
-  contexto: ContextoOperativo,
-  marcadas: readonly string[],
-): Promise<string | null> {
-  const elegibles = await d.sucursales().sucursalesElegibles(contexto);
-  if (!elegibles.ok) return null;
-  const nombres = elegibles.valor
-    .filter((s) => !s.activa && marcadas.includes(String(s.id)))
-    .map((s) => s.nombre);
-  return nombres.length === 0 ? null : nombres.join(", ");
-}
+/** Un nombre en blanco no es «inválido»: falta. */
+const traducirConNombre =
+  (nombre: string) =>
+  (error: unknown): unknown =>
+    error === "NOMBRE_DE_GRUPO_INVALIDO" && nombre.trim() === ""
+      ? { codigo: "RESERVAS_GRUPO_FALTA_NOMBRE" }
+      : traducir(error);
 
 export async function verLosGrupos(
   d: DependenciasDeGruposWeb,
@@ -136,24 +116,18 @@ export function crearElGrupo(
   contexto: ContextoOperativo,
   crudo: Readonly<{ claveDeCreacion: string; nombre: string; sucursales: unknown }>,
 ): Promise<Respuesta<Readonly<{ yaExistia: boolean }>>> {
-  let cerrada: string | null = null;
   return accionDeReservasDeLaEmpresa(
     d.respuesta,
     crudo,
     leerElPedidoDeCrearGrupo,
-    async (p) => {
-      const r = await d.casosDeUso().crearGrupoDeSucursales(contexto, {
+    (p) =>
+      d.casosDeUso().crearGrupoDeSucursales(contexto, {
         grupoId: p.claveDeCreacion,
         nombre: p.nombre,
         sucursalIds: p.sucursales,
-      });
-      if (!r.ok && r.error === "SUCURSAL_DE_GRUPO_CERRADA") {
-        cerrada = await lasCerradas(d, contexto, p.sucursales);
-      }
-      return r;
-    },
+      }),
     (s) => ({ yaExistia: s.yaExistia }),
-    traducirCon(crudo.nombre, () => cerrada),
+    traducirConNombre(crudo.nombre),
   );
 }
 
@@ -167,25 +141,19 @@ export function editarElGrupo(
     sucursales: unknown;
   }>,
 ): Promise<Respuesta<Readonly<{ yaEstaba: boolean }>>> {
-  let cerrada: string | null = null;
   return accionDeReservasDeLaEmpresa(
     d.respuesta,
     crudo,
     leerElPedidoDeEditarGrupo,
-    async (p) => {
-      const r = await d.casosDeUso().editarGrupoDeSucursales(contexto, {
+    (p) =>
+      d.casosDeUso().editarGrupoDeSucursales(contexto, {
         grupoId: p.grupoId,
         versionEsperada: p.versionEsperada,
         nombre: p.nombre,
         sucursalIds: p.sucursales,
-      });
-      if (!r.ok && r.error === "SUCURSAL_DE_GRUPO_CERRADA") {
-        cerrada = await lasCerradas(d, contexto, p.sucursales);
-      }
-      return r;
-    },
+      }),
     (s) => ({ yaEstaba: s.yaEstaba }),
-    traducirCon(crudo.nombre, () => cerrada),
+    traducirConNombre(crudo.nombre),
   );
 }
 

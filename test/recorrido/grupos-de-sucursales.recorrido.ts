@@ -168,6 +168,37 @@ describe.skipIf(base === null)("recorrido de grupos de sucursales", () => {
     vigilante.tomar();
   });
 
+  it("una sucursal que se cierra mientras se elige: lo dice en pantalla, y al reabrir no está ni queda el aviso", async () => {
+    await pagina.goto(`${mundo.url}/reservas/tarifas/grupos`);
+    await pagina.waitForLoadState("networkidle");
+    const ventana = pagina.getByRole("dialog");
+    const abrir = () => pagina.getByRole("button", { name: "Nuevo grupo" }).click();
+    const aviso = "Una sucursal que marcaste está cerrada. Volvé a abrir la ventana.";
+    await abrir();
+    await ventana.getByLabel("Nombre").fill("Sierra");
+    for (const nombre of ["Lago", "Cerro", "Río"]) await ventana.getByLabel(nombre).check();
+    await mundo.mundo.dueno.query(
+      "update sucursal set activa = false where empresa_id = $1 and nombre = 'Cerro'",
+      [mundo.empresa],
+    );
+    await esperarLaAccion(pagina, () => ventana.getByRole("button", { name: "Guardar" }).click());
+    await ventana.getByText(aviso).waitFor();
+    await ventana.getByRole("button", { name: "Cancelar" }).click();
+    // Al cerrar se vuelven a pedir los datos: la cerrada desaparece de las casillas y la lista la marca.
+    await pagina.getByText("Cerro: cerrada.").first().waitFor();
+    await abrir();
+    expect(await ventana.getByLabel("Cerro").count()).toBe(0);
+    await ventana.getByRole("button", { name: "Cancelar" }).click();
+    await abrir();
+    expect(await ventana.getByText(aviso).count()).toBe(0);
+    await ventana.getByRole("button", { name: "Cancelar" }).click();
+    await mundo.mundo.dueno.query(
+      "update sucursal set activa = true where empresa_id = $1 and nombre = 'Cerro'",
+      [mundo.empresa],
+    );
+    vigilante.tomar();
+  });
+
   it("premarca parcial: dice cuál ya está vinculada; editar y dar de baja no tocan las tarifas", async () => {
     await abrirLaTarifa();
     const fila = pagina.getByRole("listitem").filter({ hasText: "Lago" }).first();

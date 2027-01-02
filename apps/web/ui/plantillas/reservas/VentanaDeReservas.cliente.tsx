@@ -57,6 +57,8 @@ export type PropsDeVentanaDeReservas = Readonly<{
   esperarAntesDeConfirmar?: boolean | undefined;
   /** Lo que se ofrece junto a un rechazo (adónde ir a resolverlo), según su código. */
   salidaDelRechazo?: ((codigo: string) => ReactNode) | undefined;
+  /** Al volver a abrir no se ve el rechazo de la vez anterior (para la ventana que también olvida lo escrito). */
+  olvidarElRechazoAlAbrir?: boolean | undefined;
   /** Si al tocar el botón hay que abrir; sin dato, siempre. */
   puedeAbrir?: (() => boolean) | undefined;
   /** Como función, recibe el código del rechazo a la vista (o `null`): para no repetir lo que ese rechazo ya dice. */
@@ -84,6 +86,7 @@ export function VentanaDeReservas({
   puedeAbrir,
   esperarAntesDeConfirmar = false,
   salidaDelRechazo,
+  olvidarElRechazoAlAbrir = false,
   children,
 }: PropsDeVentanaDeReservas) {
   const alcance = useContext(ContextoDeAlcance);
@@ -93,6 +96,8 @@ export function VentanaDeReservas({
   // El resultado que había al abrir: la ventana queda abierta hasta que llega OTRO resultado sin error (el envío salió bien). Se deriva en vez de cerrarla desde un efecto.
   const [abiertaCon, setAbiertaCon] = useState<Resultado | null>(null);
   const abierta = abiertaCon !== null && (resultado === abiertaCon || resultado.error !== null);
+  // El rechazo a la vista: el de un envío hecho con la ventana abierta si se pidió olvidar el anterior.
+  const rechazo = olvidarElRechazoAlAbrir && resultado === abiertaCon ? null : resultado.error;
   const recienAbierta = useEsperaTrasElAviso(
     esperarAntesDeConfirmar && abierta ? abiertaCon : null,
   );
@@ -113,6 +118,7 @@ export function VentanaDeReservas({
     const vieja = [
       "RESERVAS_TARIFA_CAMBIO",
       "RESERVAS_GRUPO_CAMBIO",
+      "RESERVAS_GRUPO_SUCURSAL_CERRADA",
       "RESERVAS_HABITACION_OCUPADA",
       "RESERVAS_BLOQUEO_RESERVAS_CAMBIARON",
       "RESERVAS_BLOQUEO_TERMINADO",
@@ -156,15 +162,13 @@ export function VentanaDeReservas({
         >
           <ProveedorDeEnvioDeFormulario value={enviando}>
             <Pila separacion={3}>
-              {resultado.error === null ? null : (
+              {rechazo === null ? null : (
                 <div ref={aviso} tabIndex={-1}>
-                  <ErrorDeRespuesta error={conImportesDeLaPantalla(resultado.error)} />
-                  {salidaDelRechazo?.(resultado.error.codigo)}
+                  <ErrorDeRespuesta error={conImportesDeLaPantalla(rechazo)} />
+                  {salidaDelRechazo?.(rechazo.codigo)}
                 </div>
               )}
-              {typeof children === "function"
-                ? children(resultado.error?.codigo ?? null)
-                : children}
+              {typeof children === "function" ? children(rechazo?.codigo ?? null) : children}
               {alcance === null ? null : (
                 <p>
                   <b>{alcance}</b>
