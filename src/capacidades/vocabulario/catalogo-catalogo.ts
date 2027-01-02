@@ -6,6 +6,7 @@ import { TEXTOS_DE_FORMA_DE_VENTA } from "./textos-de-forma-de-venta";
 import { TEXTOS_DE_OPCIONES } from "./textos-de-opciones";
 import { TEXTOS_DE_LA_CARTA_EN_LINEA } from "./textos-de-partes-de-la-carta";
 import { TEXTOS_DE_PROMOCIONES } from "./textos-de-promociones";
+import { TEXTOS_DE_PRODUCTO_SERVICIO } from "./textos-de-producto-servicio";
 /**
  * Los textos del módulo `catalogo` (prefijo `catalogo.`). Nace vacío (E0-T4): cada etapa que construye el módulo suma acá los suyos, cada uno con su fuente verificable, sin tocar `catalogo.ts` (que ya lo incluye). Existe aparte para que E2, E3 y E4 no editen el mismo archivo.
  * A1 (Productos y precios), primera carga: lista (T1), ficha de datos (T2a), alta (T6) y precio (T3). Fuente de TODO lo que sigue: la maqueta APROBADA `Pedernal-docs/10-ux-ui/prototipos-gastronomia/productos.html` (aprobada por el dueño el 12/11/2026: «Productos también. Solo 2, 4 y 8»; su tabla «Textos nuevos» está aprobada
@@ -19,6 +20,7 @@ export const TEXTOS_DE_CATALOGO = {
   ...TEXTOS_DE_OPCIONES,
   ...TEXTOS_DE_LA_CARTA_EN_LINEA,
   ...TEXTOS_DE_PROMOCIONES,
+  ...TEXTOS_DE_PRODUCTO_SERVICIO,
   // productos.html, «Textos nuevos», fila «Lista y ficha».
   "catalogo.lista.titulo": { porDefecto: "Productos" },
   "catalogo.lista.nuevo": { porDefecto: "Nuevo producto" },
@@ -33,8 +35,7 @@ export const TEXTOS_DE_CATALOGO = {
   "catalogo.accion.cambiar_clase": { porDefecto: "Cambiar clase" }, // DEC-CAT-041
   "catalogo.estado.desactivado": { porDefecto: "Desactivado" },
   "catalogo.estado.falta_completar": { porDefecto: "Falta completar" },
-  // productos.html, «Textos nuevos»: fila «Clase, compra y alta rápida» («¿Qué es?», «Todos») y la fila «Materia prima · Insumo · Reventa · Elaborado · Producto vendible», cuyas descripciones
-  // «son las de la decisión 69, ya aprobadas».
+  // productos.html, «Textos nuevos»: fila «Clase, compra y alta rápida» («¿Qué es?», «Todos») y la fila «Materia prima · Insumo · Reventa · Elaborado · Producto vendible», cuyas descripciones «son las de la decisión 69, ya aprobadas».
   "catalogo.lista.que_es": { porDefecto: "¿Qué es?" },
   "catalogo.lista.todos": { porDefecto: "Todos" },
   "catalogo.clase.materia_prima": { porDefecto: "Materia prima" },
@@ -42,8 +43,7 @@ export const TEXTOS_DE_CATALOGO = {
   "catalogo.clase.reventa": { porDefecto: "Reventa" },
   "catalogo.clase.elaborado": { porDefecto: "Elaborado" },
   "catalogo.clase.vendible": { porDefecto: "Producto vendible" },
-  // Las descripciones cortas de cada clase (lo que muestra «¿Qué es?» en el alta, debajo del desplegable): fuente `productos.html`, constante `CLASES` (línea 423), tercer elemento de cada
-  // fila; «son las de la decisión 69, ya aprobadas» (tabla «Textos nuevos», aprobada por el dueño el 09/11/2026).
+  // Las descripciones cortas de cada clase (lo que muestra «¿Qué es?» en el alta, debajo del desplegable): fuente `productos.html`, constante `CLASES` (línea 423), tercer elemento de cada fila; «son las de la decisión 69, ya aprobadas» (tabla «Textos nuevos», aprobada por el dueño el 09/11/2026).
   "catalogo.clase.descripcion.materia_prima": {
     porDefecto: "Se compra y es componente de lo que se elabora y se vende.",
   },
@@ -63,29 +63,6 @@ export const TEXTOS_DE_CATALOGO = {
   "catalogo.dato.codigo_interno": { porDefecto: "Código interno" },
   "catalogo.dato.codigo_de_barras": { porDefecto: "Código de barras" },
   "catalogo.dato.unidad": { porDefecto: "Unidad" },
-  // Producto de tipo servicio (0426): la casilla del alta, su aviso antes de guardar y el dato fijo de la ficha.
-  "catalogo.dato.es_un_servicio": {
-    porDefecto: "Es un servicio",
-    usos: [{ como: "DATO", dato: "tipo-de-producto" }],
-    fuente: { decision: "DEC-CAT-104" },
-  },
-  "catalogo.alta.servicio_no_cambia": {
-    largoMaximo: 160,
-    porDefecto:
-      "No se puede cambiar después. Si te equivocás, cambiale el nombre a este producto, desactivalo y creá otro.",
-    usos: [{ como: "DATO", dato: "tipo-de-producto" }],
-    fuente: { decision: "DEC-CAT-104" },
-  },
-  "catalogo.dato.tipo": {
-    porDefecto: "Tipo",
-    usos: [{ como: "DATO", dato: "tipo-de-producto" }],
-    fuente: { decision: "DEC-CAT-104" },
-  },
-  "catalogo.tipo.servicio": {
-    porDefecto: "Servicio",
-    usos: [{ como: "DATO", dato: "tipo-de-producto" }],
-    fuente: { decision: "DEC-CAT-104" },
-  },
   "catalogo.dato.alicuota_de_iva": { porDefecto: "Alícuota de IVA" },
   "catalogo.dato.seccion_de_la_carta": { porDefecto: "Sección de la carta" },
   "catalogo.dato.seccion": { porDefecto: "Sección" },

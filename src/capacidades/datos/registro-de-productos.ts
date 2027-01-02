@@ -190,18 +190,6 @@ export const DATOS_DE_PRODUCTOS = {
     ponerPor: ["articulos.controlar", "articulos.dejar_de_controlar"],
     requiere: { modulo: "stock", estadoDeEmpresa: ["ACTIVE"] },
   },
-  "tipo-de-producto": {
-    // Lista cerrada (bien o servicio, 0426): la regla está en el alta del catálogo y en la base.
-    ficha: "src/modulos/catalogo/casos-de-uso/crear-producto.ts",
-    propositos: [
-      ALTA_PROPOSITO(
-        "Si el producto vendible es un servicio (solo con turnos): sin stock ni combo, y no se cambia después.",
-      ),
-    ],
-    consumidores: [ALTA_DE_PRODUCTO],
-    ponerPor: ["productos.crear"],
-    requiere: REQUIERE_CATALOGO,
-  },
   "seccion-de-carta-de-producto": {
     // Una referencia a una sección activa de la carta de la empresa (no hay primitiva de texto: la fuente de las opciones es la consulta de secciones del catálogo).
     ficha: "src/modulos/vidriera/casos-de-uso/secciones.ts",
