@@ -242,10 +242,15 @@ describe("cambiar el importe al cargar a la habitación", () => {
       await userEvent.fill(campo(), "555");
       await expect.element(cargar()).toBeDisabled();
       await expect.element(page.getByText("Esta acción no está permitida")).not.toBeInTheDocument();
+      // Se dice qué pasa y que no se envió nada (DEC-PAN-138).
+      await expect
+        .element(page.getByText("Sin conexión. Cuando vuelva, podés seguir: no se envió nada."))
+        .toBeVisible();
       sinRed = false;
       if (como === "vuelve la conexión") window.dispatchEvent(new Event("online"));
       await expect.element(page.getByText("$ 1.110,00"), { timeout: 5000 }).toBeVisible();
       await expect.element(cargar()).toBeEnabled();
+      await expect.element(page.getByText(/^Sin conexión\./)).not.toBeInTheDocument();
     },
   );
 });
