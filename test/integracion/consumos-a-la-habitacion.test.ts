@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { salirIgual } from "./reservas-apoyo";
+import { personaConRolPropio } from "./roles-propios-apoyo";
 import { readFile } from "node:fs/promises";
 import pg from "pg";
 import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
@@ -179,6 +180,89 @@ describe.skipIf(base === null)("consumos a la habitación", () => {
     const [a, b] = await Promise.all([vender(p), vender(p)]);
     expect(valorDe(a).ticketId).toBe(valorDe(b).ticketId);
     expect(await h.cuentaDe(estadia)).toEqual({ cuentas: 1, cargos: 1, saldo: "1000.00" });
+  });
+
+  // ── Cambiar el importe al cargar (dueño, 01/01/2027, DEC-VEN-196) ─────────────────────────────────
+  const conImporte = (p: ReturnType<typeof pedido>, importe: string, total: string) => ({
+    ...p,
+    lineas: p.lineas.map((l) => ({ ...l, cantidad: "2", importeCambiado: importe })),
+    totalEsperado: monto(total),
+  });
+  const constancias = (lineaId: string) =>
+    m.filas(
+      "select actor_persona_id, antes, despues from auditoria_empresa where accion = 'IMPORTE_CAMBIADO_AL_CARGAR' and empresa_id = $1 and entidad_id = $2",
+      [e.empresa, lineaId],
+    );
+
+  it("el operador carga con otro importe: ticket y cuenta dicen ESE importe, queda quién, cuánto y cuántos, y anular devuelve lo mismo", async () => {
+    const estadia = await estadiaEnCasa();
+    const p = conImporte(pedido(estadia), "650.50", "1301.00");
+    const venta = valorDe(await vender(p, e.operador));
+    expect(venta.total).toEqual(monto("1301.00"));
+    expect(await h.cuentaDe(estadia)).toEqual({ cuentas: 1, cargos: 1, saldo: "1301.00" });
+    expect(await constancias(p.lineas[0]!.lineaId)).toEqual([
+      {
+        actor_persona_id: e.operador.personaId,
+        antes: { precioUnitario: "1000.000000" },
+        despues: {
+          cuentaId: p.cuentaId,
+          estadiaId: estadia,
+          productoId: e.producto,
+          cantidad: "2.0000",
+          precioUnitario: "650.500000",
+        },
+      },
+    ]);
+    // Lo que usa la factura de la estadía: el mismo precio y total.
+    const [facturable] = valorDe(await renglonesDe(estadia, [venta.ticketId]));
+    expect(facturable).toMatchObject({
+      total: "1301.00",
+      renglones: [{ precioUnitario: "650.500000" }],
+    });
+    valorDe(await anular(venta));
+    expect(await h.cuentaDe(estadia)).toMatchObject({ saldo: "0.00" });
+  });
+
+  it("dos envíos A LA VEZ con el mismo importe: un ticket, un cargo y una constancia; con otro importe, rechazado", async () => {
+    const estadia = await estadiaEnCasa();
+    const p = conImporte(pedido(estadia), "700.00", "1400.00");
+    const [a, b] = await Promise.all([vender(p), vender(p)]);
+    expect(valorDe(a).ticketId).toBe(valorDe(b).ticketId);
+    expect(error(await vender(conImporte(p, "600.00", "1200.00")))).toBe("CLAVE_REUTILIZADA");
+    expect(await h.cuentaDe(estadia)).toEqual({ cuentas: 1, cargos: 1, saldo: "1400.00" });
+    expect(await constancias(p.lineas[0]!.lineaId)).toHaveLength(1);
+  });
+
+  it("un total que no es el de lo escrito, o un importe en cero, no carga nada ni deja constancia", async () => {
+    const estadia = await estadiaEnCasa();
+    const viejo = conImporte(pedido(estadia), "700.00", "2000.00");
+    expect(error(await vender(viejo))).toMatchObject({ error: "PRECIO_CAMBIO" });
+    const cero = conImporte(pedido(estadia), "0.00", "0.00");
+    expect((await vender(cero)).ok).toBe(false);
+    expect(await h.cuentaDe(estadia)).toEqual(nada);
+    expect(await constancias(viejo.lineas[0]!.lineaId)).toHaveLength(0);
+  });
+
+  it("sin el permiso no se cambia el importe (ni queda nada); a precio de lista sigue cargando", async () => {
+    const estadia = await estadiaEnCasa();
+    // Un rol propio que carga consumos pero al que la empresa no le dio el permiso de cambiar el importe.
+    const contexto = await personaConRolPropio(m.dueno, {
+      empresa: e.empresa,
+      sucursal: e.sucursal,
+      acciones: [
+        "cuentas.abrir",
+        "cuentas.agregar_linea",
+        "cuentas.cerrar",
+        "estadias.cargar_consumo",
+        "ventas.ver",
+      ],
+      ahora: e.gerente.ahora,
+    });
+    const p = conImporte(pedido(estadia), "1.00", "2.00");
+    expect(error(await vender(p, contexto))).toBe("SIN_PERMISO");
+    expect(await h.cuentaDe(estadia)).toEqual(nada);
+    expect(await constancias(p.lineas[0]!.lineaId)).toHaveLength(0);
+    valorDe(await vender(pedido(estadia), contexto));
   });
 
   it("dos consumos distintos a la vez entran los dos, en una sola cuenta", async () => {

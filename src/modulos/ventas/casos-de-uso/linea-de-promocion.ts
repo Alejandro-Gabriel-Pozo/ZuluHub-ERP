@@ -33,6 +33,10 @@ export const esLineaDePromocion = <L extends object>(
   linea: L,
 ): linea is Extract<L, { promocion: PromocionDeLaVenta }> => "promocion" in linea;
 
+/** ¿Esta línea del pedido pide un importe distinto del de catálogo? */
+export const cambiaElImporte = (linea: object): boolean =>
+  "importeCambiado" in linea && linea.importeCambiado !== undefined;
+
 /** Las elecciones con la forma que pide el catálogo (`cotizarConjunto`): lo que no se manda es `null`. */
 export const eleccionesParaElCatalogo = (elecciones: readonly EleccionDeLineaDeConjunto[]) =>
   elecciones.map((e) => ({

@@ -477,6 +477,7 @@ describe("el catálogo comercial de módulos", () => {
           "folios.abrir": { capacidad: null, efecto: "CREA_AMPLIA" },
           "estadias.liquidar": { capacidad: null, efecto: "COMPLETA_CIERRA" },
           "estadias.cargar_consumo": { capacidad: null, efecto: "CREA_AMPLIA" },
+          "estadias.cambiar_importe_al_cargar": { capacidad: null, efecto: "CREA_AMPLIA" },
           "consumos.anular": { capacidad: null, efecto: "COMPLETA_CIERRA" },
           "estadias.habilitar_consumos": { capacidad: null, efecto: "CREA_AMPLIA" },
           "reservas.registrar_cobro": { capacidad: null, efecto: "CREA_AMPLIA" },
@@ -577,7 +578,8 @@ describe("el catálogo comercial de módulos", () => {
         1 +
         1 +
         1 +
-        3,
+        3 +
+        1,
     );
     expect(new Set(todas).size).toBe(todas.length);
   });
@@ -822,6 +824,7 @@ const EFECTOS_DE_EMPRESA = {
     "devoluciones_a_proveedor.registrar",
     "emisores.confirmar_regla",
     "estadias.ajustar_precio",
+    "estadias.cambiar_importe_al_cargar",
     "estadias.cargar_consumo",
     "estadias.configurar_cancelacion",
     "estadias.crear",

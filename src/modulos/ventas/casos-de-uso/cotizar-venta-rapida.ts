@@ -32,6 +32,8 @@ export type LineaACotizar =
       cantidad: string;
       /** Solo para un producto en precio abierto (decisión 179). */
       precioAbierto?: string | undefined;
+      /** Para ver el total con otro importe antes de cargar a la habitación: es solo la cuenta; quién puede lo decide quien escribe. */
+      importeCambiado?: string | undefined;
     }>
   | Readonly<{ promocion: PromocionDeLaVenta }>;
 
@@ -125,6 +127,7 @@ export async function cotizarVentaRapida(
     const precio = decidirPrecioDeLaLinea({
       precioCotizado: cotizado === null ? null : cotizado.valor,
       precioAbierto: l.precioAbierto,
+      importeCambiado: l.importeCambiado,
     });
     if (!precio.ok) return precio;
     lineas.push({ id: String(i), precioUnitario: precio.valor.precioUnitario, cantidad });

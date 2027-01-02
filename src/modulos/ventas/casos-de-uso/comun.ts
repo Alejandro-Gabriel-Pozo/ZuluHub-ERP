@@ -130,6 +130,8 @@ export type OpcionesDeLaVenta = Readonly<{
   autorizarPrecioAbierto?: (() => Promise<Resultado<unknown, MotivoDeRechazo>>) | undefined;
   /** ¿Quien vende puede regalar? (`autorizacionDeCortesia`). Sin pasarlo, ninguna línea a $0 entra (denegar por defecto). */
   autorizarCortesia?: (() => Promise<Resultado<unknown, MotivoDeRechazo>>) | undefined;
+  /** Solo cargando a la habitación y con `estadias.cambiar_importe_al_cargar` ya verificado (DEC-VEN-196). Sin pasarlo, ningún precio de catálogo se reemplaza (denegar por defecto). */
+  cambioDeImporte?: Readonly<{ estadiaId: string }> | undefined;
 }>;
 
 /** Una línea a $0 es una cortesía y exige `cortesias.dar` (dueño, 17/12 y 29/12/2026, DEC-VEN-182). Se consulta solo si el precio es cero. */
