@@ -264,6 +264,8 @@ export function validarPlatoDeLista(
 export type CandidatoDeLugar = Readonly<{
   productoId: ProductoId;
   esConjunto: boolean;
+  /** Un servicio (0426): no se elige en una promoción, tampoco por su sección entera; ausente, es un bien. */
+  esServicio?: boolean;
   activo: boolean;
   seVende: boolean;
   seccionDeCartaId: SeccionDeCartaId | null;
@@ -295,6 +297,7 @@ export function elegiblesDeLugar(
 ): Elegible[] {
   const vendible = (c: CandidatoDeLugar) =>
     !c.esConjunto &&
+    c.esServicio !== true &&
     c.activo &&
     c.seVende &&
     !c.oculto &&

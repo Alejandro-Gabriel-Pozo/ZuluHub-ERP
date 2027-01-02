@@ -141,4 +141,41 @@ describe.skipIf(base === null)("promociones para vender", () => {
     expect(b).toEqual(a);
     expect(await c.auditoria(e.empresa)).toHaveLength(antes.length);
   });
+
+  it("la sección entera no ofrece sus servicios; una sección de solo servicios no se guarda", async () => {
+    const e = await c.escenario();
+    const platos = await seccion(e, "Platos");
+    const peluqueria = await seccion(e, "Peluquería");
+    const bien = await plato(e, platos);
+    const servicio = async (s: string) => {
+      const id = await productoDeBase(c.dueno, e.empresa, { tipo: "SERVICIO" });
+      await c.dueno.query("update producto set seccion_de_vidriera_id = $2 where id = $1", [id, s]);
+      await precioDeBase(c.dueno, {
+        empresa: e.empresa,
+        producto: id,
+        precio: "700",
+        desde: AHORA,
+      });
+    };
+    await servicio(platos);
+    await servicio(peluqueria);
+    const entera = (s: string) => ({
+      tipo: "ELECCION_EN_SECCION",
+      cantidad: 1,
+      seccionDeCartaId: s,
+      platos: [],
+    });
+    const id = await crear(e, [entera(platos)]);
+    const promo = (await leer(e)).promociones.find((p) => p.id === id);
+    expect(promo?.lugares[0]?.elegibles.map((x) => x.productoId)).toEqual([bien]);
+    const rechazada = await c.casos.crearConjunto(e.administrador, {
+      id: nuevoId(),
+      precioId: nuevoId(),
+      versionId: nuevoId(),
+      nombre: nombreAlAzarDeProducto("Promo"),
+      precio: "5000",
+      componentes: [entera(peluqueria)] as never,
+    });
+    expect(rechazada).toMatchObject({ ok: false, error: { causa: "ES_SERVICIO", posicion: 1 } });
+  });
 });

@@ -107,6 +107,7 @@ export async function candidato(
   return {
     productoId: producto.id,
     esConjunto: false,
+    esServicio: producto.tipo === "SERVICIO",
     activo: producto.activo,
     seVende: comprobarQueSeVende(producto).ok,
     seccionDeCartaId: producto.seccionDeCartaId,
