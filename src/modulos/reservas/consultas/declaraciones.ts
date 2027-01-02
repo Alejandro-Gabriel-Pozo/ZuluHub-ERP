@@ -33,6 +33,7 @@ export const DECLARACIONES_DE_CONSULTAS_DE_RESERVAS = {
   verPoliticaDeCancelacion: { accion: "estadias.configurar_cancelacion" },
   listarArmados: { accion: "armados.ver" },
   listarCamas: { accion: "camas.ver" },
+  profesionalesLibres: { accion: "turnos.crear" },
   armadosDeLasHabitaciones: { accion: "habitaciones.ver" },
   disponibilidad: { accion: "habitaciones.ver" },
   /** El aviso por capacidad y la recomendación de tipo: lo mismo que ya ve quien mira la disponibilidad. */

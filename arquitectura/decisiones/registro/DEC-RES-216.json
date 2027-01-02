@@ -1,0 +1,10 @@
+{
+  "id": "DEC-RES-216",
+  "fecha": "2027-01-02",
+  "quien": "padre",
+  "tipo": "COMERCIAL",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "El fin de un turno es el inicio más la duración del servicio, y queda guardado: cambiar la duración después no mueve turnos ya dados.",
+  "que_cambia": "SUPUESTO: no se carga la hora de fin a mano.",
+  "donde": "src/modulos/reservas/dominio/turnos.ts"
+}
