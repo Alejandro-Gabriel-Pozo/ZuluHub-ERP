@@ -5,7 +5,7 @@ export const TEXTOS_DE_ACCIONES_DE_ABONOS = {
   "roles.accion.abonos.gestionar": nombreDeAccionDeRol("Cargar y dar de baja abonos", undefined, {
     decision: "DEC-RES-194",
   }),
-  "roles.accion.abonos.cobrar": nombreDeAccionDeRol("Cobrar cuotas de abonos", undefined, {
+  "roles.accion.abonos.ver": nombreDeAccionDeRol("Ver abonos", undefined, {
     decision: "DEC-RES-196",
   }),
 } as const;

@@ -134,7 +134,7 @@ async function cobrar(
 }
 
 /**
- * Cobrar una cuota en la caja (guard `abonos.cobrar` Y los cuatro permisos de la venta; la sucursal en el alcance), en UNA transacción: la venta del plan al importe congelado de la cuota, el cobro en
+ * Cobrar una cuota en la caja (guard `abonos.ver` Y los cuatro permisos de la venta, con `tickets.cobrar`; la sucursal en el alcance), en UNA transacción: la venta del plan al importe congelado de la cuota, el cobro en
  * caja, el stock si corresponde, el vínculo con la cuota y la auditoría; o todo o nada. Repetición (`CLAVE_DE_IDEMPOTENCIA`): la clave y los ids de la venta salen de la cuota y del intento, así que
  * repetir devuelve la venta hecha. Concurrencia: dos cajas a la vez dejan una sola venta (ids iguales) y la base admite un solo cobro vigente por cuota (0441).
  */

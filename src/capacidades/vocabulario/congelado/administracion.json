@@ -727,8 +727,8 @@
       "decision": "DEC-RES-194"
     }
   },
-  "roles.accion.abonos.cobrar": {
-    "porDefecto": "Cobrar cuotas de abonos",
+  "roles.accion.abonos.ver": {
+    "porDefecto": "Ver abonos",
     "usos": [
       {
         "como": "FUNCION",

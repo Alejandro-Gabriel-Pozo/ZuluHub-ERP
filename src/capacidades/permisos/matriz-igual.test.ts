@@ -325,7 +325,7 @@ const MATRIZ_CONGELADA: readonly (readonly [string, readonly RolDeEmpresa[]])[] 
   ["turnos.crear", ["GERENTE", "ADMINISTRADOR", "OPERADOR"]],
   ["turnos.cancelar", ["GERENTE", "ADMINISTRADOR", "OPERADOR"]],
   ["abonos.gestionar", ["GERENTE"]], // DEC-RES-194
-  ["abonos.cobrar", ["GERENTE", "ADMINISTRADOR", "OPERADOR"]], // DEC-RES-196
+  ["abonos.ver", ["GERENTE", "ADMINISTRADOR", "OPERADOR"]], // DEC-RES-196
   ["presupuestos.ver", ["GERENTE", "ADMINISTRADOR"]],
   ["presupuestos.preparar", ["GERENTE", "ADMINISTRADOR"]],
   ["presupuestos.ajustar_precio", ["GERENTE", "ADMINISTRADOR"]],

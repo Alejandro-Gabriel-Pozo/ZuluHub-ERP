@@ -11,6 +11,7 @@ import {
 import { crearRepositoriosDeClientes } from "../../src/modulos/clientes/publico";
 import { crearCasosDeUsoDeVentas } from "../../src/modulos/ventas/publico";
 import { crearCliente } from "./presupuestos-apoyo";
+import { personaConRolPropio } from "./roles-propios-apoyo";
 import {
   montarVentas,
   nuevaClave,
@@ -231,6 +232,18 @@ describe.skipIf(base === null)("abonos: cobrar una cuota", () => {
       ventas = conPuerto;
     }
     expect(await hecho(c.e)).toEqual({ tickets: 1, cobranzas: 1, deCuota: 1 });
+  });
+
+  it("quien ve los abonos pero no puede cobrar tickets no cobra una cuota", async () => {
+    const c = await conCuota();
+    const sinCobrar = await personaConRolPropio(m.dueno, {
+      empresa: c.e.empresa,
+      sucursal: c.e.sucursal,
+      acciones: ["abonos.ver", "cuentas.abrir", "cuentas.agregar_linea", "cuentas.cerrar"],
+      ahora: c.e.gerente.ahora,
+    });
+    expect(error(await cobro.cobrarCuota(sinCobrar, pedido(c)))).toBe("SIN_PERMISO");
+    expect(await hecho(c.e)).toEqual({ tickets: 0, cobranzas: 0, deCuota: 0 });
   });
 
   it("una cuota de un mes que quedó fuera por la baja no se cobra", async () => {

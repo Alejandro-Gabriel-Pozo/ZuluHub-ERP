@@ -4,7 +4,7 @@
   "quien": "padre",
   "tipo": "PERMISOS",
   "estado": "PENDIENTE_DE_OK",
-  "decision": "SUPUESTO: permiso «Cobrar cuotas de abonos»: de fábrica gerente, administrador y operador; además exige los cuatro permisos de venta.",
-  "que_cambia": "Si se corrige, cambia quién puede cobrar una cuota en la caja o el nombre del permiso.",
+  "decision": "SUPUESTO: «Ver abonos» es de fábrica de gerente, administrador y operador; cobrar una cuota es una venta: pide ese permiso y los cuatro de venta.",
+  "que_cambia": "Si se corrige, cambia quién puede ver los abonos y cobrar una cuota en la caja.",
   "donde": "Orquestador, 02/01/2027; src/capacidades/permisos/permisos-de-abonos.ts"
 }

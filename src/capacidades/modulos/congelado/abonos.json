@@ -10,9 +10,9 @@
       "capacidad": null,
       "efecto": "CREA_AMPLIA"
     },
-    "abonos.cobrar": {
+    "abonos.ver": {
       "capacidad": null,
-      "efecto": "COMPLETA_CIERRA"
+      "efecto": "LECTURA"
     }
   }
 }

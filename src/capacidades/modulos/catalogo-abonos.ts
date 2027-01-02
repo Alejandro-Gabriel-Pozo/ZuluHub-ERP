@@ -11,7 +11,7 @@ export const MODULO_DE_ABONOS = {
   implementadoPor: ["modulos/abonos"],
   acciones: {
     "abonos.gestionar": { capacidad: null, efecto: "CREA_AMPLIA" },
-    // Cobrar una cuota en caja; exige además los cuatro permisos de la venta.
-    "abonos.cobrar": { capacidad: null, efecto: "COMPLETA_CIERRA" },
+    // Ver las cuotas. Cobrar una es una venta: pide esto y los cuatro permisos de la venta (no hay una acción que «cobre»: CC-013).
+    "abonos.ver": { capacidad: null, efecto: "LECTURA" },
   },
 } as const;
