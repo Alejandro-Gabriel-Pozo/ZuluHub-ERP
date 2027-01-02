@@ -16,6 +16,7 @@ export const TEXTOS_DE_GRUPOS = {
   "reservas.grupos.vacio": texto("Todavía no hay grupos."),
   "reservas.grupos.no_cambian": texto("Las tarifas ya vinculadas no cambian."),
   "reservas.grupos.sin_acceso": con("Y {n} sucursales sin acceso.", "n"),
+  "reservas.grupos.sin_acceso_una": texto("Y 1 sucursal sin acceso."),
   "reservas.grupos.ajenas": {
     ...texto(
       "Tiene sucursales sin tu acceso. Pedíselo a alguien con acceso a todas las sucursales.",
@@ -33,4 +34,5 @@ export const TEXTOS_DE_GRUPOS = {
   "reservas.error.grupo_falta_el_nombre": texto("Falta el nombre"),
   "reservas.error.grupo_nombre": texto("El nombre tiene caracteres que no se admiten."),
   "reservas.error.grupo_minimo": texto("Marcá al menos dos sucursales."),
+  "reservas.error.grupo_maximo": texto("Un grupo tiene hasta 100 sucursales."),
 } as const;

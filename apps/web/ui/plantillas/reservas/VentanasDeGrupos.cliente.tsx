@@ -9,8 +9,8 @@ import type { GruposArmados, TextosDeGrupos } from "./modelo-de-grupos";
 import { VentanaDeReservas } from "./VentanaDeReservas.cliente";
 
 /**
- * «Nuevo grupo» y «Editar grupo»: nombre y casillas de sucursales. «Guardar» se puede tocar siempre (DEC-PAN-138: el servidor dice qué falta). Lo escrito se conserva aunque otra
- * persona haya cambiado el grupo: al volver a abrir sigue ahí. Mientras no se toca nada, muestra lo del servidor.
+ * «Nuevo grupo» y «Editar grupo»: nombre y casillas de sucursales. «Guardar» se puede tocar siempre (DEC-PAN-138: el servidor dice qué falta). Cada apertura arranca de lo que muestra
+ * la página: nunca reaparece un borrador sin guardar ni se guarda una versión vieja.
  */
 export function VentanaDeGrupo({
   abrir,
@@ -46,6 +46,11 @@ export function VentanaDeGrupo({
       cancelar={textos.cancelar}
       cerrar={textos.cerrar}
       completo
+      puedeAbrir={() => {
+        setNombre(null);
+        setMarcadas(null);
+        return true;
+      }}
     >
       <Campo
         dato="nombre-del-grupo-de-sucursales"

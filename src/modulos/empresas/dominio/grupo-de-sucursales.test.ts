@@ -26,6 +26,18 @@ describe("grupo de sucursales", () => {
     },
   );
 
+  it("distingue el exceso de la falta", () => {
+    const muchas = Array.from(
+      { length: 101 },
+      (_, i) => `00000000-0000-4000-8000-${String(i).padStart(12, "0")}`,
+    );
+    expect(grupoValido("Lago", muchas)).toEqual({
+      ok: false,
+      error: "DEMASIADAS_SUCURSALES_EN_GRUPO",
+    });
+    expect(grupoValido("Lago", muchas.slice(1)).ok).toBe(true);
+  });
+
   it("compara conjuntos sin mirar el orden", () => {
     expect(mismasSucursales([A, B], [B, A])).toBe(true);
     expect(mismasSucursales([A], [A, B])).toBe(false);

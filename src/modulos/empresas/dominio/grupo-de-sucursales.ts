@@ -19,7 +19,8 @@ export const MAXIMO_DE_SUCURSALES_DE_UN_GRUPO = 100;
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
-export type ErrorDeGrupo = "NOMBRE_DE_GRUPO_INVALIDO" | "SUCURSALES_DE_GRUPO_INVALIDAS";
+export type ErrorDeGrupo =
+  "NOMBRE_DE_GRUPO_INVALIDO" | "SUCURSALES_DE_GRUPO_INVALIDAS" | "DEMASIADAS_SUCURSALES_EN_GRUPO";
 
 /** El nombre normalizado y las sucursales (ids válidos, sin repetir, en orden) que se van a guardar. */
 export function grupoValido(
@@ -30,9 +31,9 @@ export function grupoValido(
   if (limpio === null || !limpio.ok) return err("NOMBRE_DE_GRUPO_INVALIDO");
   if (!Array.isArray(sucursalIds)) return err("SUCURSALES_DE_GRUPO_INVALIDAS");
   const ids = sucursalIds.map((id) => (typeof id === "string" ? id.toLowerCase() : ""));
+  if (ids.length > MAXIMO_DE_SUCURSALES_DE_UN_GRUPO) return err("DEMASIADAS_SUCURSALES_EN_GRUPO");
   if (
     ids.length < MINIMO_DE_SUCURSALES_DE_UN_GRUPO ||
-    ids.length > MAXIMO_DE_SUCURSALES_DE_UN_GRUPO ||
     !ids.every((id) => UUID.test(id)) ||
     new Set(ids).size !== ids.length
   ) {

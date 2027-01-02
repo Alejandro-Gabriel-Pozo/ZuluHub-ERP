@@ -140,7 +140,9 @@ function armarLosAtajos(v: VinculosDeLaFicha, d: DiccionarioResuelto): AtajosDeG
         ...g.cerradas.map((sucursal) => texto(d, "reservas.grupos.cerrada", { sucursal })),
         ...(g.sinAcceso === 0
           ? []
-          : [texto(d, "reservas.grupos.sin_acceso", { n: String(g.sinAcceso) })]),
+          : g.sinAcceso === 1
+            ? [texto(d, "reservas.grupos.sin_acceso_una")]
+            : [texto(d, "reservas.grupos.sin_acceso", { n: String(g.sinAcceso) })]),
       ],
       marcadas: Array.from({ length: g.marcar.length + 1 }, (_, n) =>
         texto(d, "reservas.grupos.marcadas", {

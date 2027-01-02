@@ -24,16 +24,18 @@ export function PantallaDeGrupos({
   return (
     <div className={estilos["raiz"]}>
       <a href={volver.href}>{volver.texto}</a>
-      <div>
-        <VentanaDeGrupo
-          key={claveDeCreacion}
-          primaria
-          abrir={textos.nuevo}
-          accion={crear}
-          textos={textos}
-          elegibles={grupos.elegibles}
-        />
-      </div>
+      {grupos.puedeEditar ? (
+        <div>
+          <VentanaDeGrupo
+            key={claveDeCreacion}
+            primaria
+            abrir={textos.nuevo}
+            accion={crear}
+            textos={textos}
+            elegibles={grupos.elegibles}
+          />
+        </div>
+      ) : null}
       {grupos.vacio === null ? null : <p className={estilos["detalle"]}>{grupos.vacio}</p>}
       <ul className={estilos["lista"]}>
         {grupos.filas.map((g) => (
@@ -42,15 +44,16 @@ export function PantallaDeGrupos({
               <span>{g.nombre}</span>
             </div>
             <p className={estilos["detalle"]}>{g.detalle}</p>
-            {g.ajeno === null ? (
+            {!grupos.puedeEditar ? null : g.ajeno === null ? (
               <div className={estilos["acciones"]}>
                 <VentanaDeGrupo
-                  key={`editar-${g.id}`}
+                  // Con cada versión nace de nuevo: nunca guarda encima de lo que cambió otra persona.
+                  key={`editar-${String(g.version)}`}
                   abrir={textos.editar}
                   abrirDe={g.nombre}
                   accion={editar(g.id, g.version)}
                   textos={textos}
-                  elegibles={grupos.elegibles}
+                  elegibles={g.elegibles}
                   actual={g}
                   aviso={textos.noCambian}
                 />

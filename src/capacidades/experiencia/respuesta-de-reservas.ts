@@ -57,6 +57,8 @@ export const CLAVES_DE_ERRORES_DE_RESERVAS = {
   RESERVAS_GRUPO_FALTA_NOMBRE: "reservas.error.grupo_falta_el_nombre",
   RESERVAS_GRUPO_NOMBRE: "reservas.error.grupo_nombre",
   RESERVAS_GRUPO_MINIMO: "reservas.error.grupo_minimo",
+  RESERVAS_GRUPO_MAXIMO: "reservas.error.grupo_maximo",
+  RESERVAS_GRUPO_SUCURSAL_CERRADA: "reservas.grupos.cerrada",
   RESERVAS_DEMASIADOS_PRECIOS: "reservas.error.demasiados_precios",
   // «Deshacer una seña aplicada» (en «Aplicar saldo a favor»): la seña es de una reserva; lo traduce `src/composicion/saldo-a-favor-web.ts` (DEC-CCL-071).
   RESERVAS_SENA_APLICADA_CAMBIO: "cuenta_corriente.sena_aplicada.ya_cambio",
@@ -67,6 +69,7 @@ export const CLAVES_DE_ERRORES_DE_RESERVAS = {
 /** Los marcadores del texto de cada código: sin ellos el código no sale (cae al genérico). */
 export const PARAMETROS_DE_RESERVAS = {
   RESERVAS_SALIDA_SALDO_CAMBIO: ["saldo"],
+  RESERVAS_GRUPO_SUCURSAL_CERRADA: ["sucursal"],
   RESERVAS_COBRO_FACTURADO_A_CUENTA: ["saldo"],
 } as const satisfies Partial<Record<keyof typeof CLAVES_DE_ERRORES_DE_RESERVAS, readonly string[]>>;
 

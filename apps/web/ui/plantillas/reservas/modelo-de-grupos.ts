@@ -30,19 +30,27 @@ export type TextosDeGrupos = Readonly<{
 export type GruposArmados = Readonly<{
   textos: TextosDeGrupos;
   vacio: string | null;
+  /** Sin el permiso de editar no se ofrece ningún botón. */
+  puedeEditar: boolean;
   elegibles: readonly Readonly<{ id: string; nombre: string }>[];
   filas: readonly Readonly<{
     id: string;
     nombre: string;
     version: number;
     sucursalIds: readonly string[];
+    /** Las casillas de «Editar grupo»: las abiertas y las cerradas que el grupo ya tiene. */
+    elegibles: readonly Readonly<{ id: string; nombre: string }>[];
     detalle: string;
     /** El motivo por el que esta persona no lo puede cambiar; `null` si puede. */
     ajeno: string | null;
   }>[];
 }>;
 
-export function armarLosGrupos(v: GruposDeLaPantalla, d: DiccionarioResuelto = {}): GruposArmados {
+export function armarLosGrupos(
+  v: GruposDeLaPantalla,
+  puedeEditar: boolean,
+  d: DiccionarioResuelto = {},
+): GruposArmados {
   return {
     textos: {
       nombre: texto(d, "reservas.grupos.nombre"),
@@ -55,19 +63,31 @@ export function armarLosGrupos(v: GruposDeLaPantalla, d: DiccionarioResuelto = {
       noCambian: texto(d, "reservas.grupos.no_cambian"),
     },
     vacio: v.grupos.length === 0 ? texto(d, "reservas.grupos.vacio") : null,
+    puedeEditar: puedeEditar === true,
     elegibles: v.elegibles,
     filas: v.grupos.map((g) => ({
       id: g.id,
       nombre: g.nombre,
       version: g.version,
-      sucursalIds: g.sucursales.filter((s) => s.activa).map((s) => s.id),
+      sucursalIds: g.sucursales.map((s) => s.id),
+      elegibles: [
+        ...v.elegibles,
+        ...g.sucursales
+          .filter((s) => !s.activa)
+          .map((s) => ({
+            id: s.id,
+            nombre: texto(d, "reservas.grupos.cerrada", { sucursal: s.nombre }),
+          })),
+      ],
       detalle: [
         ...g.sucursales.map((s) =>
           s.activa ? s.nombre : texto(d, "reservas.grupos.cerrada", { sucursal: s.nombre }),
         ),
         ...(g.fueraDeAlcance === 0
           ? []
-          : [texto(d, "reservas.grupos.sin_acceso", { n: String(g.fueraDeAlcance) })]),
+          : g.fueraDeAlcance === 1
+            ? [texto(d, "reservas.grupos.sin_acceso_una")]
+            : [texto(d, "reservas.grupos.sin_acceso", { n: String(g.fueraDeAlcance) })]),
       ].join(" · "),
       ajeno: g.fueraDeAlcance === 0 ? null : texto(d, "reservas.grupos.ajenas"),
     })),

@@ -200,7 +200,25 @@ describe.skipIf(base === null)("grupos de sucursales", { timeout: 60_000 }, () =
         nombre: "Cadena",
         sucursalIds: e.ids,
       }),
-    ).toEqual({ ok: false, error: "SUCURSALES_DE_GRUPO_INVALIDAS" });
+    ).toEqual({ ok: false, error: "DEMASIADAS_SUCURSALES_EN_GRUPO" });
+  });
+
+  it("una sucursal cerrada que ya estaba se puede dejar; sumar una cerrada se rechaza", async () => {
+    const e = await escenario();
+    const grupoId = await grupoNuevo(e);
+    await filas("update sucursal set activa = false where id = any($1::uuid[])", [
+      [e.ids[1], e.ids[2]],
+    ]);
+    const editar = (versionEsperada: number, sucursalIds: string[]) =>
+      casos.editarGrupoDeSucursales(e.ctx, {
+        grupoId,
+        versionEsperada,
+        nombre: "Con cerrada",
+        sucursalIds,
+      });
+    expect((await editar(1, e.ids.slice(0, 2))).ok).toBe(true);
+    expect(await miembros(grupoId)).toEqual(e.ids.slice(0, 2).sort());
+    expect(await editar(2, e.ids)).toEqual({ ok: false, error: "SUCURSAL_DE_GRUPO_CERRADA" });
   });
 
   it("dar de baja dos veces: la segunda devuelve yaEstaba sin escribir ni auditar", async () => {
@@ -238,7 +256,7 @@ describe.skipIf(base === null)("grupos de sucursales", { timeout: 60_000 }, () =
         nombre: "Mezcla",
         sucursalIds: ajena,
       }),
-    ).toEqual({ ok: false, error: "SUCURSALES_DE_GRUPO_INVALIDAS" });
+    ).toEqual({ ok: false, error: "SUCURSAL_DE_GRUPO_CERRADA" });
     const directo = await entorno.ejecutar({ contexto: a.ctx }, async (tx) => {
       await tx.grupos.crear(a.empresa, {
         id: randomUUID(),

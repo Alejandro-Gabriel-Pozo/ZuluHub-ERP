@@ -125,6 +125,49 @@ describe.skipIf(base === null)("recorrido de grupos de sucursales", () => {
     expect(vigilante.tomar()).toEqual([]);
   });
 
+  it("si otra persona cambió el grupo, «Editar grupo» muestra lo nuevo y no lo pisa; la cerrada se ve y no se va sola", async () => {
+    await pagina.goto(`${mundo.url}/reservas/tarifas/grupos`);
+    await pagina.waitForLoadState("networkidle");
+    const ventana = pagina.getByRole("dialog");
+    const abrir = () => pagina.getByRole("button", { name: "Editar grupo" }).click();
+    await abrir();
+    await ventana.getByLabel("Nombre").fill("Borrador");
+    await ventana.getByRole("button", { name: "Cancelar" }).click();
+    await abrir();
+    expect(await ventana.getByLabel("Nombre").inputValue()).toBe("Hosterías");
+    // Otra persona lo renombra mientras esta ventana está abierta, y cierra «Valle».
+    await mundo.mundo.dueno.query(
+      "update grupo_de_sucursales set nombre = 'Costa norte' where empresa_id = $1",
+      [mundo.empresa],
+    );
+    await mundo.mundo.dueno.query(
+      "update sucursal set activa = false where empresa_id = $1 and nombre = 'Valle'",
+      [mundo.empresa],
+    );
+    await ventana.getByLabel("Nombre").fill("Mi cambio");
+    await esperarLaAccion(pagina, () => ventana.getByRole("button", { name: "Guardar" }).click());
+    await ventana.getByText("Otra persona cambió este grupo. Volvé a abrirlo.").waitFor();
+    await ventana.getByRole("button", { name: "Cancelar" }).click();
+    await pagina.getByRole("button", { name: "Editar grupo Costa norte" }).waitFor();
+    await abrir();
+    expect(await ventana.getByLabel("Nombre").inputValue()).toBe("Costa norte");
+    expect(await ventana.getByText("Otra persona cambió").count()).toBe(0);
+    expect(await ventana.getByLabel("Valle: cerrada.").isChecked()).toBe(true);
+    await ventana.getByLabel("Nombre").fill("Hosterías");
+    await esperarLaAccion(pagina, () => ventana.getByRole("button", { name: "Guardar" }).click());
+    await pagina.getByRole("button", { name: "Editar grupo Hosterías" }).waitFor();
+    expect(
+      await contar(
+        "select count(*)::text as n from grupo_de_sucursales_miembro where empresa_id = $1 and activo",
+      ),
+    ).toBe(5);
+    await mundo.mundo.dueno.query(
+      "update sucursal set activa = true where empresa_id = $1 and nombre = 'Valle'",
+      [mundo.empresa],
+    );
+    vigilante.tomar();
+  });
+
   it("premarca parcial: dice cuál ya está vinculada; editar y dar de baja no tocan las tarifas", async () => {
     await abrirLaTarifa();
     const fila = pagina.getByRole("listitem").filter({ hasText: "Lago" }).first();

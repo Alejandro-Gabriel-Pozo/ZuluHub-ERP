@@ -24,6 +24,7 @@ export type ErrorDeCasoDeGrupo =
   | ErrorPrevio
   | "IDENTIFICADOR_INVALIDO"
   | "CLAVE_REUTILIZADA"
+  | "SUCURSAL_DE_GRUPO_CERRADA"
   | "GRUPO_DUPLICADO"
   | "GRUPO_NO_ENCONTRADO"
   | "VERSION_DESACTUALIZADA"
@@ -100,7 +101,7 @@ async function comprobarSucursales(
   contexto: ContextoOperativo,
   pedidas: readonly string[],
   deAntes: readonly string[],
-): Promise<Resultado<null, ErrorDeAlcance | "SUCURSALES_DE_GRUPO_INVALIDAS">> {
+): Promise<Resultado<null, ErrorDeAlcance | "SUCURSAL_DE_GRUPO_CERRADA">> {
   const alcance = await tx.autorizacion.sucursalesDelActor(contexto, { incluirDesactivadas: true });
   for (const id of new Set([...deAntes, ...pedidas])) {
     const dentro = exigirSucursal(alcance, aSucursalId(id));
@@ -111,7 +112,7 @@ async function comprobarSucursales(
   );
   return pedidas.every((id) => abiertas.has(id) || deAntes.includes(id))
     ? ok(null)
-    : err("SUCURSALES_DE_GRUPO_INVALIDAS");
+    : err("SUCURSAL_DE_GRUPO_CERRADA");
 }
 
 export type EntradaDeCrearGrupo = Readonly<{
