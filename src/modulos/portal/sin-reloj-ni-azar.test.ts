@@ -15,7 +15,7 @@ const nombres = fuentes.map((ruta) => ruta.slice(ruta.lastIndexOf("/") + 1));
 
 describe("el dominio del portal no usa reloj ni aleatoriedad", () => {
   it("encuentra los archivos a revisar", () => {
-    expect(nombres.sort()).toEqual(["portal-publicado.ts", "portal.ts"]);
+    expect(nombres.sort()).toEqual(["portal-publicado.ts", "portal.ts", "sitio.ts"]);
   });
 
   it.each(fuentes)("%s no usa reloj ni aleatoriedad", (ruta) => {

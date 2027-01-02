@@ -32,8 +32,11 @@ import {
 import { crearRepositoriosDeComandas } from "../modulos/comandas/publico";
 import {
   crearRepositorioDePortales,
+  crearRepositorioDeSitios,
   type PortalDb,
   type RepositorioDePortales,
+  type RepositorioDeSitios,
+  type SitioDb,
 } from "../modulos/portal/publico";
 import { crearRepositoriosDeSalon } from "../modulos/salon/publico";
 import {
@@ -120,7 +123,7 @@ export type PiezasDeModulosEnTx = ReturnType<typeof crearRepositoriosDeCatalogo>
   /** El host activo propio de la empresa por superficie (dominio propio): solo lectura; la base deja ver únicamente lo activo de la empresa del contexto (0095). */
   Readonly<{ hostsPropios: LecturaDeHostsPropios }> &
   /** El portal de la vidriera de la empresa (0078): lo usan su caso de uso de guardar y su consulta, sobre la misma conexión (la cuenta de la imagen se anota en esa misma transacción). */
-  Readonly<{ portales: RepositorioDePortales }> &
+  Readonly<{ portales: RepositorioDePortales; sitios: RepositorioDeSitios }> &
   /** La bandeja «Para revisar»: solo lectura sobre la auditoría. */
   Readonly<{ paraRevisar: LecturasParaRevisar; revisiones: RepositorioDeRevisiones }> &
   /** Los motivos de negocio de la empresa (0290). */
@@ -179,6 +182,7 @@ export function armarPiezasDeModulosEnTx(
     ...piezasDelLibro(db),
     hostsPropios: crearLecturaDeHostsPropios(db.withTables<HostsPropiosDb>()),
     portales: crearRepositorioDePortales(db.withTables<PortalDb>()),
+    sitios: crearRepositorioDeSitios(db.withTables<SitioDb>()),
     paraRevisar: crearLecturasParaRevisar(db),
     revisiones: crearRepositorioDeRevisiones(db),
     motivos: crearRepositorioDeMotivos(db.withTables<MotivosDb>()),

@@ -13,6 +13,8 @@ import {
   crearCasosDeUsoDePortal,
   crearConsultasDePortal,
   crearRepositorioDePortales,
+  crearRepositorioDeSitios,
+  type SitioDb,
   type PortalDb,
   type TxDeConsultasDePortal,
   type TxDePortal,
@@ -49,7 +51,11 @@ export async function montarPortal(
   const transacciones: Transacciones<TxDePortal & TxDeConsultasDePortal> = {
     ejecutar: (o, trabajo) =>
       c.entorno.ejecutar(o, (tx) =>
-        trabajo({ ...tx, portales: crearRepositorioDePortales(tx.db.withTables<PortalDb>()) }),
+        trabajo({
+          ...tx,
+          portales: crearRepositorioDePortales(tx.db.withTables<PortalDb>()),
+          sitios: crearRepositorioDeSitios(tx.db.withTables<SitioDb>()),
+        }),
       ),
   };
   const casos = crearCasosDeUsoDePortal({

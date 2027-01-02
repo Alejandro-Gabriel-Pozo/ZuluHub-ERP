@@ -7,10 +7,13 @@ import type { Transacciones } from "../../../puertos/transacciones";
 import type { RepositorioDeEmpresas, RepositorioDeSucursales } from "../../empresas/publico";
 import type { TxParaAsegurarCuentaDeImagen } from "../../catalogo/publico";
 import type { RepositorioDePortales } from "../persistencia/repositorio-de-portales";
+import type { RepositorioDeSitios } from "../persistencia/repositorio-de-sitios";
 
 /** Lo que recibe el trabajo de una transacción del portal (ADR-004): el repositorio, las sucursales, la auditoría y la autorización, leídas dentro de la transacción (sin caché). */
 export type TxDePortal = Readonly<{
   portales: RepositorioDePortales;
+  /** El sitio de la empresa (0481). */
+  sitios: RepositorioDeSitios;
   /** Las cuentas de imagen de la empresa: la imagen de una dirección nueva anota su cuenta sola, en esta misma transacción (`asegurarCuentaDeImagen`). */
   cuentasDeImagen: TxParaAsegurarCuentaDeImagen["cuentasDeImagen"];
   empresas: Pick<RepositorioDeEmpresas, "obtener">;

@@ -10,11 +10,14 @@ import type { ErrorDePersistencia, Transacciones } from "../../../puertos/transa
 import type { CargaDeAutorizacion } from "../../../puertos/autorizacion";
 import type { Portal } from "../casos-de-uso/contrato";
 import type { RepositorioDePortales } from "../persistencia/repositorio-de-portales";
+import type { RepositorioDeSitios } from "../persistencia/repositorio-de-sitios";
+import type { Sitio } from "../dominio/sitio";
 import { DECLARACIONES_DE_CONSULTAS } from "./declaraciones";
 
 export type TxDeConsultasDePortal = Readonly<{
   autorizacion: CargaDeAutorizacion;
   portales: Pick<RepositorioDePortales, "delaEmpresa">;
+  sitios: Pick<RepositorioDeSitios, "delaEmpresa">;
   /** Las sucursales de la empresa y la carta de cada una: lo que el editor del portal necesita para ofrecer su tarjeta o su zona. */
   sucursales: Pick<RepositorioDeSucursales, "listar">;
   cartasPublicas: Pick<RepositorioDeCartas, "deLaSucursal">;
@@ -48,6 +51,23 @@ export type PortalParaAdministrar = Readonly<{
  */
 export function crearConsultasDePortal(d: DependenciasDeConsultasDePortal) {
   return {
+    /** El sitio de la empresa del contexto (o `null` si todavía no lo guardó). */
+    verSitio(
+      contexto: ContextoOperativo,
+    ): Promise<Resultado<Sitio | null, MotivoDeRechazo | ErrorDePersistencia>> {
+      return d.transacciones.ejecutar(
+        { contexto, aislamiento: "read committed", soloLectura: true },
+        async (tx) => {
+          const permiso = await exigirAccion(
+            d.reglas,
+            DECLARACIONES_DE_CONSULTAS.verSitio.accion,
+            () => tx.autorizacion.delActor(contexto),
+          );
+          if (!permiso.ok) return permiso;
+          return ok(await tx.sitios.delaEmpresa(empresaId(contexto.empresaId)));
+        },
+      );
+    },
     /** El portal de la vidriera del contexto (o `null` si todavía no lo creó). */
     verPortalDeLaVidriera(
       contexto: ContextoOperativo,

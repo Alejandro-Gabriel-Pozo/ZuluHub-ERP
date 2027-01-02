@@ -45,6 +45,22 @@ export {
   type PortalDb,
   type RepositorioDePortales,
 } from "./persistencia/repositorio-de-portales";
+export type {
+  EntradaDeGuardarSitio,
+  EntradaDePublicarSitio,
+  ErrorDeSitio,
+  SalidaDeSitio,
+} from "./casos-de-uso/sitio";
+export type { ContenidoDelSitio, Sitio } from "./dominio/sitio";
+export {
+  ERRORES_DE_SITIO_POR_RESTRICCION,
+  type TablasDeSitio,
+} from "./persistencia/esquema-de-sitio";
+export {
+  crearRepositorioDeSitios,
+  type RepositorioDeSitios,
+  type SitioDb,
+} from "./persistencia/repositorio-de-sitios";
 export { armarPortalPublicado } from "./dominio/portal-publicado";
 export {
   crearLecturaPublicaDePortales,
