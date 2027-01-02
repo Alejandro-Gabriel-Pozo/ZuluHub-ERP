@@ -10,6 +10,7 @@ import { TEXTOS_DE_ACCIONES_DE_ABONOS } from "./textos-de-acciones-de-abonos";
 import { TEXTOS_DE_ACCIONES_DE_PRESUPUESTOS } from "./textos-de-acciones-de-presupuestos";
 import { TEXTOS_DE_ACCIONES_DE_FACTURA_T } from "./textos-de-acciones-de-factura-t";
 import { TEXTOS_DE_ACCIONES_DE_TURNOS } from "./textos-de-acciones-de-turnos";
+import { TEXTOS_DE_ACCIONES_DE_MESAS } from "./textos-de-acciones-de-mesas";
 import { TEXTOS_DE_ACCIONES_DE_SENA } from "./textos-de-acciones-de-sena";
 import { TEXTOS_DEL_PERMISO_DE_FACTURAR_IMPAGAS } from "./textos-de-facturar-a-cuenta";
 
@@ -19,6 +20,7 @@ import { TEXTOS_DEL_PERMISO_DE_FACTURAR_IMPAGAS } from "./textos-de-facturar-a-c
  */
 export const TEXTOS_DE_ACCIONES_DE_OTROS_MODULOS = {
   ...TEXTOS_DE_ACCIONES_DE_FACTURA_T,
+  ...TEXTOS_DE_ACCIONES_DE_MESAS,
   ...TEXTOS_DEL_PERMISO_DE_FACTURAR_IMPAGAS,
   ...TEXTOS_DE_ACCIONES_DE_ARMADOS,
   ...TEXTOS_DE_ACCIONES_DE_ANULACIONES,

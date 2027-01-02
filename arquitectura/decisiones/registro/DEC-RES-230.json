@@ -1,0 +1,10 @@
+{
+  "id": "DEC-RES-230",
+  "fecha": "2027-01-02",
+  "quien": "padre",
+  "tipo": "COMERCIAL",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Reserva de mesa: dura 90 minutos salvo otra carga de la sucursal; pasarse de sillas o del tope avisa y deja seguir; «no vino» no cobra; sin retención. Turnos antes de migrar (acta A-126).",
+  "que_cambia": "SUPUESTO: duración, tope y que «no vino» no cobre. Cambiar los 90 minutos pide una migración.",
+  "donde": "src/modulos/reservas/dominio/reservas-de-mesa.ts, migraciones/0430 y 0431"
+}

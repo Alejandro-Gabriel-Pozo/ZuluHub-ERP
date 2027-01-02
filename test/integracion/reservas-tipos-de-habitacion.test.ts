@@ -672,6 +672,9 @@ describe.skipIf(base === null)("reservas: tipos de habitación", () => {
       "recurso_de_agenda",
       "turno",
       "ocupacion_de_franja",
+      "reserva_de_mesa",
+      "reserva_de_mesa_estado",
+      "configuracion_de_reserva_de_mesa",
     ];
     const DE_LOS_DISPARADORES = [
       // Los de los recursos por franja y los turnos (0420, 0421).
@@ -687,6 +690,14 @@ describe.skipIf(base === null)("reservas: tipos de habitación", () => {
       "turno_inmutable",
       "ocupacion_de_franja_nace_vigente",
       "ocupacion_de_franja_inmutable",
+      // Los de la reserva de mesa (0430).
+      "reserva_de_mesa_persona_del_contexto",
+      "reserva_de_mesa_nace_confirmada",
+      "reserva_de_mesa_inmutable",
+      "reserva_de_mesa_paso",
+      "reserva_de_mesa_editar",
+      "reserva_de_mesa_recurso_mesa",
+      "reserva_de_mesa_cuenta_de_la_mesa",
       // Los de los tipos de la empresa y su asignación (0234).
       "tipo_empresa_persona_del_contexto",
       "tipo_empresa_nace_activo",

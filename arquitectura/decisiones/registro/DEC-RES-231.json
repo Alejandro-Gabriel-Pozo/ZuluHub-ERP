@@ -1,0 +1,10 @@
+{
+  "id": "DEC-RES-231",
+  "fecha": "2027-01-02",
+  "quien": "padre",
+  "tipo": "PERMISOS",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Reservar, cancelar y configurar las reservas de mesa son permisos propios del Salón, de gerente y administrador (delegables). No usan los de Turnos.",
+  "que_cambia": "SUPUESTO: quién puede tomar una reserva; un operador no, salvo que se le delegue.",
+  "donde": "src/capacidades/permisos/permisos-de-salon.ts"
+}

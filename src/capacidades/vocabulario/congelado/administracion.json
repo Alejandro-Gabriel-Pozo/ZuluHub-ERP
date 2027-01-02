@@ -337,6 +337,45 @@
       "decision": "DEC-FIS-130"
     }
   },
+  "roles.accion.salon.reservar_mesa": {
+    "porDefecto": "Reservar mesas",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-RES-232"
+    }
+  },
+  "roles.accion.salon.cancelar_reserva_de_mesa": {
+    "porDefecto": "Cancelar reservas de mesa",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-RES-232"
+    }
+  },
+  "roles.accion.salon.configurar_reservas_de_mesa": {
+    "porDefecto": "Configurar las reservas de mesa",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-RES-232"
+    }
+  },
   "roles.accion.comprobantes.emitir_ventas_impagas": {
     "porDefecto": "Facturar ventas a cuenta sin cobrar",
     "usos": [

@@ -1,4 +1,12 @@
 import { armarCancelarTurno, armarCrearTurno } from "./turnos";
+import {
+  armarCancelarReservaDeMesa,
+  armarConfigurarReservasDeMesa,
+  armarCrearReservaDeMesa,
+  armarDeshacerReservaDeMesa,
+  armarEditarReservaDeMesa,
+  armarMarcarNoVinoReservaDeMesa,
+} from "./reservas-de-mesa";
 import { armarDeshacerCambioDeEstadia } from "./estadias-deshacer";
 import { armarCrearBloqueo, armarLevantarBloqueo } from "./bloqueos";
 import {
@@ -81,6 +89,12 @@ export function crearCasosDeUsoDeReservas(dependencias: DependenciasDeReservas) 
     crearReserva: armarCrearReserva(dependencias),
     crearTurno: armarCrearTurno(dependencias),
     cancelarTurno: armarCancelarTurno(dependencias),
+    crearReservaDeMesa: armarCrearReservaDeMesa(dependencias),
+    editarReservaDeMesa: armarEditarReservaDeMesa(dependencias),
+    cancelarReservaDeMesa: armarCancelarReservaDeMesa(dependencias),
+    marcarNoVinoReservaDeMesa: armarMarcarNoVinoReservaDeMesa(dependencias),
+    deshacerReservaDeMesa: armarDeshacerReservaDeMesa(dependencias),
+    configurarReservasDeMesa: armarConfigurarReservasDeMesa(dependencias),
     crearArmado: armarCrearArmado(dependencias),
     editarArmado: armarEditarArmado(dependencias),
     desactivarArmado: armarDesactivarArmado(dependencias),

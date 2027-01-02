@@ -27,6 +27,7 @@ export {
   liberarFranjasEnTx,
   ocuparFranjasEnTx,
   type DuenoDeFranja,
+  type DuenoALiberar,
   type FranjaAOcupar,
 } from "./casos-de-uso/franjas-en-tx";
 export {

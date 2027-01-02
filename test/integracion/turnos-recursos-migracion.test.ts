@@ -159,7 +159,7 @@ describe.skipIf(base === null)("migración 0420: recursos por franja", () => {
     }
   });
 
-  it("el modelo de un recurso no cambia (ni el dueño de la base) y la aplicación no escribe nada de la agenda", async () => {
+  it("el modelo de un recurso no cambia (ni el dueño de la base) y de la agenda la aplicación solo da altas", async () => {
     await expect(
       dueno.query("update recurso set modelo = 'FRANJA' where id = $1", [habitacion]),
     ).rejects.toMatchObject({ constraint: "recurso_inmutable" });
@@ -168,7 +168,8 @@ describe.skipIf(base === null)("migración 0420: recursos por franja", () => {
         where grantee = 'pedernal_app' and privilege_type <> 'SELECT'
           and (table_name = 'recurso_de_agenda' or (table_name = 'recurso' and column_name = 'modelo'))`,
     );
-    expect(rows).toEqual([]);
+    // 0431 abre el alta, no el cambio (las reglas de esa alta: `reservas-de-mesa.test.ts`).
+    expect(rows.map((r) => r.n.split(" ")[0])).toEqual(rows.map(() => "INSERT"));
   });
 
   /** Siembra sin disparadores (los CHECK y la exclusión siguen): acá se prueban las reglas de 0421, no el caso de uso. */

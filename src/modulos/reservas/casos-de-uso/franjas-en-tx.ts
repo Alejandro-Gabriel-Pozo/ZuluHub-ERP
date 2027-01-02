@@ -5,7 +5,19 @@ import type { TxDeReservas } from "./contrato";
  * Ocupar y liberar recursos por franja DENTRO de la transacción de quien llama (0421): la única puerta a esa ocupación, para los turnos y para lo que sume su columna de dueño.
  * Los recursos se toman en orden de id (dos pedidos cruzados no se traban entre sí). La superposición la impide la base: la violación sale como `RECURSO_OCUPADO` al traducir y quien llama no guarda nada.
  */
-export type DuenoDeFranja = Readonly<{ tipo: "TURNO"; turnoId: string }>;
+export type DuenoDeFranja = Readonly<
+  { tipo: "TURNO"; turnoId: string } | { tipo: "MESA"; reservaDeMesaId: string }
+>;
+
+/** Al liberar una mesa se dice por qué (queda en la ocupación liberada). */
+export type DuenoALiberar = Readonly<
+  | { tipo: "TURNO"; turnoId: string }
+  | {
+      tipo: "MESA";
+      reservaDeMesaId: string;
+      motivo: "MESA_CANCELADA" | "MESA_NO_VINO" | "MESA_CAMBIADA";
+    }
+>;
 
 export type FranjaAOcupar = Readonly<{
   sucursalId: string;
@@ -32,7 +44,7 @@ export async function ocuparFranjasEnTx(
     await tx.turnos.liberarVencidas(empresaId, f.recursoId, f.inicio, f.fin, pedido.ahora);
     await tx.turnos.ocupar(empresaId, {
       ...f,
-      turnoId: pedido.dueno.turnoId,
+      dueno: pedido.dueno,
       venceEn: pedido.venceEn,
       creadaEn: pedido.ahora,
     });
@@ -43,8 +55,8 @@ export async function ocuparFranjasEnTx(
 export async function liberarFranjasEnTx(
   tx: TxDeFranjas,
   empresaId: EmpresaId,
-  dueno: DuenoDeFranja,
+  dueno: DuenoALiberar,
   ahora: Date,
 ): Promise<number> {
-  return tx.turnos.liberarDelTurno(empresaId, dueno.turnoId, ahora);
+  return tx.turnos.liberarDelDueno(empresaId, dueno, ahora);
 }
