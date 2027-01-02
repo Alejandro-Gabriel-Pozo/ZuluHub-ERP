@@ -1,10 +1,10 @@
 {
   "id": "DEC-RES-210",
-  "fecha": "2027-01-01",
-  "quien": "padre",
+  "fecha": "2027-01-02",
+  "quien": "dueño",
   "tipo": "PERMISOS",
-  "estado": "PENDIENTE_DE_OK",
-  "decision": "Turnos: dar y cancelar es de los tres roles en la agenda propia; la de otro profesional pide además «ver todas las agendas» (gerente y administrador).",
-  "que_cambia": "SUPUESTO: quién puede dar o cancelar turnos y en qué agenda.",
-  "donde": "src/capacidades/permisos/permisos-de-turnos.ts"
+  "estado": "CONFIRMADA",
+  "decision": "Turnos: dar y cancelar turnos lo hace de fábrica también el operador (recepción), además de gerente y administrador. Dueño: «Y si, no?».",
+  "que_cambia": "Quien atiende el teléfono puede dar turnos desde el primer día, sin que un gerente le habilite el permiso.",
+  "donde": "Dueño 02/01/2027, transmitido por el orquestador (Padre); src/capacidades/permisos/permisos-de-turnos.ts. «Ver todas las agendas» no está incluido."
 }
