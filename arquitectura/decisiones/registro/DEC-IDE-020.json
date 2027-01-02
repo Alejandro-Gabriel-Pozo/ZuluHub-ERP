@@ -1,0 +1,10 @@
+{
+  "id": "DEC-IDE-020",
+  "fecha": "2027-01-01",
+  "quien": "padre",
+  "tipo": "CLIENTE",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "SUPUESTO: título «Abonos» del grupo de permisos de ese módulo en la ficha de un rol y en la consola. No introduce palabra nueva.",
+  "que_cambia": "Qué dice el encabezado del grupo en la ficha de un rol (clave roles.modulo.abonos) y en la consola. No cambia permisos, dinero ni texto fiscal.",
+  "donde": "Orquestador, 01/01/2027, por delegación (fila 173 de 11-especificaciones/decisiones-del-dueno-2026-11.md)"
+}

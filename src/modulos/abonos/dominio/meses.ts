@@ -26,6 +26,9 @@ export const mesDe = (fecha: FechaCivil): Resultado<MesCalendario, ErrorDeMesCal
 export const cobraElMes = (abono: VigenciaDeAbono, mes: MesCalendario): boolean =>
   abono.desdeMes <= mes && (abono.hastaMes === null || mes <= abono.hastaMes);
 
+/** Los meses que admite la base (0440). Empezar en un mes pasado vale: se genera y se cobra tarde (no es una regla de negocio impedirlo). */
+export const esMesDeAbono = (mes: MesCalendario): boolean => "2000-01" <= mes && mes <= "2200-12";
+
 /** El último mes a cobrar si se da de baja `hoy`: el mes en curso; un abono que todavía no empezó no cobra ninguno. */
 export function ultimoMesAlDarDeBaja(
   desdeMes: MesCalendario,

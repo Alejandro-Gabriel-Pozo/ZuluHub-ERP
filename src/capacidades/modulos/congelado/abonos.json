@@ -5,5 +5,10 @@
   "usaSiExiste": [],
   "datosRequeridos": [],
   "implementadoPor": ["modulos/abonos"],
-  "acciones": {}
+  "acciones": {
+    "abonos.gestionar": {
+      "capacidad": null,
+      "efecto": "CREA_AMPLIA"
+    }
+  }
 }

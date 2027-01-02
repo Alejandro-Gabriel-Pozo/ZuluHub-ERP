@@ -714,6 +714,19 @@
       "decision": "DEC-VEN-137"
     }
   },
+  "roles.accion.abonos.gestionar": {
+    "porDefecto": "Cargar y dar de baja abonos",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-RES-194"
+    }
+  },
   "roles.accion.motivos.administrar": {
     "porDefecto": "Administrar los motivos",
     "usos": [
@@ -4358,6 +4371,19 @@
     ],
     "fuente": {
       "decision": "DEC-IDE-010"
+    }
+  },
+  "roles.modulo.abonos": {
+    "porDefecto": "Abonos",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "armarElFormularioDeRol"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-IDE-020"
     }
   },
   "roles.modulo.presupuestos": {
