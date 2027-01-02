@@ -23,6 +23,10 @@ import {
 const base = inject("baseDePruebas");
 const INEXISTENTE = "00000000-0000-4000-8000-00000000dead";
 
+/** El perdedor de una carrera recibe el motivo solo (lo frenó la base) o con el número vigente (lo vio el reintento). */
+const codigoDe = (error: unknown) =>
+  typeof error === "string" ? error : (error as { codigo: string }).codigo;
+
 describe.skipIf(base === null)("perfiles de rubro: casos de uso contra Postgres", () => {
   let propia: Awaited<ReturnType<typeof crearBaseAparte>>;
   let dueno: pg.Client;
@@ -87,10 +91,16 @@ describe.skipIf(base === null)("perfiles de rubro: casos de uso contra Postgres"
     ).rows.map((f) => f.numero);
 
   it("publica la primera versión y la siguiente; rechaza lo inválido sin escribir", async () => {
-    expect(exito(await publicar("uno", null))).toEqual({ numero: 1 });
-    expect(exito(await publicar("uno", 1))).toEqual({ numero: 2 });
-    expect(falla(await publicar("uno", 1))).toBe("VERSION_DESACTUALIZADA");
-    expect(falla(await publicar("uno", 2, { modulos: ["cocheras"] }))).toBe("MODULO_DESCONOCIDO");
+    expect(exito(await publicar("uno", null))).toMatchObject({ numero: 1 });
+    expect(exito(await publicar("uno", 1))).toMatchObject({ numero: 2 });
+    expect(falla(await publicar("uno", 1))).toEqual({
+      codigo: "VERSION_DESACTUALIZADA",
+      vigente: 2,
+    });
+    expect(falla(await publicar("uno", 2, { modulos: ["cocheras"] }))).toEqual({
+      codigo: "MODULO_DESCONOCIDO",
+      modulo: "cocheras",
+    });
     expect(falla(await publicar("uno", 2, { nombre: "<b>" }))).toBe("NOMBRE_DE_PERFIL_INVALIDO");
     expect(falla(await publicar("uno", 2, { vocabulario: { "no.existe": "x" } }))).toMatchObject({
       codigo: "CLAVE_DE_TEXTO_DESCONOCIDA",
@@ -109,7 +119,9 @@ describe.skipIf(base === null)("perfiles de rubro: casos de uso contra Postgres"
   it("dos publicaciones a la vez: una gana y la otra recibe VERSION_DESACTUALIZADA", async () => {
     const r = await Promise.all([publicar("tres", null), publicar("tres", null)]);
     expect(r.filter((x) => x.ok)).toHaveLength(1);
-    expect(r.filter((x) => !x.ok).map(falla)).toEqual(["VERSION_DESACTUALIZADA"]);
+    expect(r.filter((x) => !x.ok).map((x) => codigoDe(falla(x)))).toEqual([
+      "VERSION_DESACTUALIZADA",
+    ]);
     expect(await versiones("tres")).toEqual([1]);
   });
 
@@ -148,8 +160,21 @@ describe.skipIf(base === null)("perfiles de rubro: casos de uso contra Postgres"
       asignar(empresa, ["siete"], null),
     ]);
     expect(r.filter((x) => x.ok)).toHaveLength(1);
-    expect(r.filter((x) => !x.ok).map(falla)).toEqual(["VERSION_DESACTUALIZADA"]);
+    expect(r.filter((x) => !x.ok).map((x) => codigoDe(falla(x)))).toEqual([
+      "VERSION_DESACTUALIZADA",
+    ]);
     expect(await asignaciones(empresa)).toHaveLength(1);
+  });
+
+  it("publicar dice a cuántas empresas alcanza: cuenta la última asignación de cada una", async () => {
+    expect(exito(await publicar("ocho", null))).toMatchObject({ alcanzaAEmpresas: 0 });
+    const a = (await crearMundoDeMarca(dueno)).empresa;
+    const b = (await crearMundoDeMarca(dueno)).empresa;
+    exito(await asignar(a, ["ocho"], null));
+    exito(await asignar(b, ["ocho"], null));
+    // A `b` se le saca: ya no cuenta.
+    exito(await asignar(b, [], 1));
+    expect(exito(await publicar("ocho", 1))).toEqual({ numero: 2, alcanzaAEmpresas: 1 });
   });
 
   it("rechaza una empresa o un perfil que no existen", async () => {
