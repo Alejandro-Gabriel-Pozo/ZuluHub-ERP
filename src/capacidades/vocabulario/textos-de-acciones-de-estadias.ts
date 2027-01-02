@@ -75,6 +75,12 @@ export const TEXTOS_DE_ACCIONES_DE_ESTADIAS = {
     undefined,
     { decision: "DEC-RES-104" },
   ),
+  // SUPUESTO el nombre (DEC-RES-202); el permiso es del dueño (DEC-VEN-196).
+  "roles.accion.estadias.cambiar_importe_al_cargar": nombreDeAccionDeRol(
+    "Cambiar el importe al cargar a la habitación",
+    undefined,
+    { decision: "DEC-RES-202" },
+  ),
   "roles.accion.consumos.anular": nombreDeAccionDeRol(
     "Anular un consumo cargado a una habitación",
     undefined,

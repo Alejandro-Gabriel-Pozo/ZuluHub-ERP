@@ -9,7 +9,10 @@ import { clientesParaVenderDeLaPagina } from "../../../../../../servidor/vender-
 import { venderLaVentaALaHabitacionAccion } from "../../../acciones-de-cargar-a-la-habitacion";
 import { cargaDeLaPagina } from "../../../../../../servidor/cargar-a-la-habitacion";
 import { ProveedorDeCargaALaHabitacion } from "../../../../../../ui/plantillas/cobrar/useVentaSinCobro.cliente";
-import { ofertaConNombreDelPermiso } from "../../../../../../servidor/permisos-de-la-persona";
+import {
+  ofertaConNombreDelPermiso,
+  puedeLaAccion,
+} from "../../../../../../servidor/permisos-de-la-persona";
 import { ProveedorDelPermisoDeDevolver } from "../../../../../../ui/patrones/PermisoDeDevolver.cliente";
 import { accionesDeLaPantallaDeCaja } from "../../../../../../servidor/ofertas-de-caja";
 import {
@@ -74,10 +77,18 @@ export default async function PaginaDeLaVentaRapida({
     const permisoDeDevolver = await ofertaConNombreDelPermiso(contexto, "devoluciones.registrar");
     const leida = await cargaDeLaPagina(contexto, venderLaVentaALaHabitacionAccion);
     // Solo se elige sola si el servidor la ofrece: es de esta sucursal y tiene el huésped en la casa.
+    // El campo de importe solo para quien puede cambiarlo (DEC-VEN-196); el servidor lo vuelve a exigir al cargar.
+    const cambioDeImporte = (await puedeLaAccion(contexto, "estadias.cambiar_importe_al_cargar"))
+      ? { cotizar: cotizarElCarritoAccion, productos: venta.dato.productos }
+      : undefined;
     const carga =
-      leida === undefined || typeof estadia !== "string"
+      leida === undefined
         ? leida
-        : { ...leida, elegidaDeEntrada: estadia };
+        : {
+            ...leida,
+            cambioDeImporte,
+            ...(typeof estadia === "string" ? { elegidaDeEntrada: estadia } : {}),
+          };
     const sucursal = await sucursalDelPedido(contexto);
     return (
       <ProveedorDelPermisoDeDevolver permiso={permisoDeDevolver}>

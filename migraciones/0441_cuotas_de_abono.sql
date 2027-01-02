@@ -9,7 +9,8 @@
 
 DO $$
 BEGIN
-  IF to_regclass('public.abono') IS NULL OR to_regclass('public.ticket') IS NULL THEN
+  IF to_regclass('public.abono') IS NULL OR to_regclass('public.ticket') IS NULL
+     OR (SELECT count(*) FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'abono' AND column_name IN ('desde_mes', 'hasta_mes')) <> 2 THEN
     RAISE EXCEPTION '0441 necesita 0028 y 0440 aplicadas antes' USING ERRCODE = '55000';
   END IF;
   IF to_regclass('public.cuota_de_abono') IS NOT NULL OR to_regclass('public.cobro_de_cuota') IS NOT NULL THEN
