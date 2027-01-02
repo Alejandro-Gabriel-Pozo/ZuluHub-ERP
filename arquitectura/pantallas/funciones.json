@@ -3193,7 +3193,19 @@
       "tramo": "Brief 3: bandeja y ficha de consulta.",
       "vence": "2027-03-30"
     },
+    "reservas.liberarRetencion": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "La pantalla de consultas va con su plan a Diseño 2.",
+      "tramo": "Brief 3: bandeja y ficha de consulta.",
+      "vence": "2027-03-30"
+    },
     "reservas.listarConsultas": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "La pantalla de consultas va con su plan a Diseño 2.",
+      "tramo": "Brief 3: bandeja y ficha de consulta.",
+      "vence": "2027-03-30"
+    },
+    "reservas.retenerHabitacion": {
       "estado": "SOLO_SERVIDOR",
       "motivo": "La pantalla de consultas va con su plan a Diseño 2.",
       "tramo": "Brief 3: bandeja y ficha de consulta.",

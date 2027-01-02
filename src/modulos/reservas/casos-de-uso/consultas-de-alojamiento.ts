@@ -128,6 +128,11 @@ function cambiarEstado(
       if (!transicionDeConsultaPermitida(actual.estado, hacia)) {
         return err("TRANSICION_NO_PERMITIDA");
       }
+      // Una consulta cerrada no retiene nada: se libera antes de cerrarla (la base lo exige).
+      const liberadas =
+        hacia === "DESCARTADA"
+          ? await tx.consultas.liberarRetenciones(empresaId, consultaId, contexto.ahora)
+          : 0;
       await tx.consultas.cambiarEstado(empresaId, consultaId, {
         estado: hacia,
         motivoDeDescarte: motivo,
@@ -137,7 +142,10 @@ function cambiarEstado(
         entidad: "consulta",
         entidadId: consultaId,
         antes: { estado: actual.estado },
-        despues: { estado: hacia },
+        despues: {
+          estado: hacia,
+          ...(liberadas === 0 ? {} : { retencionesLiberadas: liberadas }),
+        },
       });
       const consulta = await tx.consultas.porId(empresaId, consultaId);
       if (consulta === null) throw new Error("la consulta recién cambiada no se lee");

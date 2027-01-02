@@ -146,6 +146,19 @@ export function armarCrearBloqueo(dependencias: DependenciasDeReservas) {
           if (repetido !== null) return repetido;
           const baja = habitacion.valor.inactivoDesde;
           if (baja !== null && baja <= pedido.desde) return err("HABITACION_DADA_DE_BAJA");
+          // SUPUESTO (DEC-RES-224): un bloqueo no pisa una retención viva; primero se libera o se elige otra habitación.
+          if (
+            sacaNoches &&
+            (await tx.consultas.hayRetencionViva(
+              empresaId,
+              pedido.habitacionId,
+              pedido.desde,
+              pedido.hasta,
+              contexto.ahora,
+            ))
+          ) {
+            return err("RECURSO_RETENIDO");
+          }
           const vistas = new Set((entrada.reservasAceptadas ?? []).map((v) => v.toLowerCase()));
           // Con hora o sin fin, además, quien está (o llega) en esas horas aunque no tenga una noche adentro. Se lee con la habitación ya tomada; es un aviso de la aplicación, la base no lo impide.
           const presentes = esPorHora(pedido)

@@ -13,6 +13,7 @@ export const CLAVES_DE_ERRORES_DE_RESERVAS = {
   RESERVAS_CAPACIDAD_INVALIDA: "reservas.error.capacidad",
   RESERVAS_YA_CARGADO: "reservas.error.ya_cargado",
   RESERVAS_HABITACION_OCUPADA: "reservas.error.habitacion_ocupada",
+  RESERVAS_HABITACION_RETENIDA: "reservas.error.habitacion_retenida",
   RESERVAS_FICHA_CON_ESE_DOCUMENTO: "reservas.error.ficha_con_ese_documento",
   RESERVAS_CLIENTES_DISTINTOS: "reservas.error.clientes_distintos",
   RESERVAS_SENA_SUPERA: "reservas.error.sena_supera",

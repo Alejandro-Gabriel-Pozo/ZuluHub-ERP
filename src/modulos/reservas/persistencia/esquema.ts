@@ -1,4 +1,5 @@
 import type { ConsultasDb } from "./esquema-de-consultas";
+import type { EsquemaDeOcupacion } from "./esquema-de-ocupacion";
 import type { EsquemaDeTurnos } from "./esquema-de-turnos";
 import type { Generated } from "kysely";
 import type { EsquemaDeCobros } from "./esquema-de-cobros";
@@ -13,6 +14,7 @@ import type { EsquemaDeFacturaT } from "./esquema-de-factura-t";
 export type ReservasDb = EsquemaDeFacturaT &
   EsquemaDeTurnos &
   ConsultasDb &
+  EsquemaDeOcupacion &
   EsquemaDeDeshacer &
   EsquemaDeCobros & {
     categoria_de_recurso: {
@@ -103,26 +105,6 @@ export type ReservasDb = EsquemaDeFacturaT &
       creado_en: Generated<Date>;
       actualizado_en: Generated<Date>;
       version: Generated<number>;
-    };
-    ocupacion_de_agenda: {
-      id: Generated<string>;
-      empresa_id: string;
-      sucursal_id: string;
-      recurso_id: string;
-      /** Un `daterange` `[desde, hasta)`: se escribe y se lee con SQL (la conexión no tiene intérprete para ese tipo). */
-      noches: string;
-      bloqueo_id: string | null;
-      estadia_id: string | null;
-      /** La ocupación de estadía que convive con ese bloqueo (0314). */
-      bajo_bloqueo_id: Generated<string | null>;
-      /** La retención de una consulta (0491): quién retiene y hasta cuándo. */
-      consulta_id: Generated<string | null>;
-      vence_en: Generated<Date | null>;
-      vigente: Generated<boolean>;
-      liberada_en: Date | null;
-      motivo_de_liberacion: string | null;
-      creada_en: Date;
-      creado_en: Generated<Date>;
     };
     estadia: {
       id: string;

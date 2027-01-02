@@ -30,6 +30,25 @@ export type ConsultaDeAlojamiento = DatosDeConsulta &
 export type NuevaConsulta = DatosDeConsulta &
   Readonly<{ id: string; sucursalId: string; creadaPor: string; recibidaEn: Date }>;
 
+export type Retencion = Readonly<{
+  id: string;
+  consultaId: string;
+  habitacionId: string;
+  venceEn: Date;
+  vigente: boolean;
+}>;
+
+export type NuevaRetencion = Readonly<{
+  id: string;
+  consultaId: string;
+  sucursalId: string;
+  habitacionId: string;
+  desde: string;
+  hasta: string;
+  venceEn: Date;
+  creadaEn: Date;
+}>;
+
 export type FiltroDeConsultas = Readonly<{
   sucursales: readonly string[] | null;
   estados: readonly EstadoDeConsulta[];
@@ -50,6 +69,20 @@ export interface RepositorioDeConsultas {
   ): Promise<void>;
   /** La base no deja cambiar el cliente una vez puesto. */
   vincularParte(empresa: EmpresaId, id: string, parteId: string): Promise<void>;
+  marcarReservada(empresa: EmpresaId, id: string, reservaId: string): Promise<void>;
+  retencionPorId(empresa: EmpresaId, id: string): Promise<Retencion | null>;
+  /** `false` si ya hay una con ese id. Sobre noches ocupadas rechaza la base (exclusión). */
+  retener(empresa: EmpresaId, alta: NuevaRetencion): Promise<boolean>;
+  /** ¿Alguna retención todavía vigente a `ahora` pisa esas noches de la habitación? */
+  hayRetencionViva(
+    empresa: EmpresaId,
+    habitacionId: string,
+    desde: string,
+    hasta: string,
+    ahora: Date,
+  ): Promise<boolean>;
+  /** Libera todo lo que la consulta retiene (lo vencido, como `VENCIDA`) y dice cuántas eran. */
+  liberarRetenciones(empresa: EmpresaId, consultaId: string, ahora: Date): Promise<number>;
 }
 
 const COLUMNAS = [
@@ -188,6 +221,77 @@ export function crearRepositorioDeConsultas(db: Kysely<ReservasDb>): Repositorio
         .where("empresa_id", "=", empresa)
         .where("id", "=", id)
         .execute();
+    },
+    async marcarReservada(empresa, id, reservaId) {
+      await db
+        .updateTable("consulta")
+        .set({ estado: "RESERVADA", reserva_id: reservaId })
+        .where("empresa_id", "=", empresa)
+        .where("id", "=", id)
+        .execute();
+    },
+    async retencionPorId(empresa, id) {
+      const f = await db
+        .selectFrom("ocupacion_de_agenda")
+        .select(["id", "consulta_id", "recurso_id", "vence_en", "vigente"])
+        .where("empresa_id", "=", empresa)
+        .where("id", "=", id)
+        .executeTakeFirst();
+      return f === undefined || f.consulta_id === null || f.vence_en === null
+        ? null
+        : {
+            id: f.id,
+            consultaId: f.consulta_id,
+            habitacionId: f.recurso_id,
+            venceEn: f.vence_en,
+            vigente: f.vigente,
+          };
+    },
+    async retener(empresa, alta) {
+      const resultado = await db
+        .insertInto("ocupacion_de_agenda")
+        .values({
+          id: alta.id,
+          empresa_id: empresa,
+          sucursal_id: alta.sucursalId,
+          recurso_id: alta.habitacionId,
+          noches: sql<string>`daterange(${alta.desde}::date, ${alta.hasta}::date, '[)')`,
+          bloqueo_id: null,
+          estadia_id: null,
+          consulta_id: alta.consultaId,
+          vence_en: alta.venceEn,
+          creada_en: alta.creadaEn,
+        })
+        .onConflict((oc) => oc.column("id").doNothing())
+        .executeTakeFirst();
+      return resultado.numInsertedOrUpdatedRows === 1n;
+    },
+    async hayRetencionViva(empresa, habitacionId, desde, hasta, ahora) {
+      const fila = await db
+        .selectFrom("ocupacion_de_agenda")
+        .select("id")
+        .where("empresa_id", "=", empresa)
+        .where("recurso_id", "=", habitacionId)
+        .where("vigente", "=", true)
+        .where("vence_en", ">", ahora)
+        .where(sql<boolean>`noches && daterange(${desde}::date, ${hasta}::date, '[)')`)
+        .limit(1)
+        .executeTakeFirst();
+      return fila !== undefined;
+    },
+    async liberarRetenciones(empresa, consultaId, ahora) {
+      const resultado = await db
+        .updateTable("ocupacion_de_agenda")
+        .set({
+          vigente: false,
+          liberada_en: ahora,
+          motivo_de_liberacion: sql<string>`case when vence_en <= ${ahora} then 'VENCIDA' else 'RETENCION_LIBERADA' end`,
+        })
+        .where("empresa_id", "=", empresa)
+        .where("consulta_id", "=", consultaId)
+        .where("vigente", "=", true)
+        .executeTakeFirst();
+      return Number(resultado.numUpdatedRows);
     },
   };
 }

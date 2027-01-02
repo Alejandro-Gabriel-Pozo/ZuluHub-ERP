@@ -4,7 +4,7 @@
   "quien": "padre",
   "tipo": "CLIENTE",
   "estado": "PENDIENTE_DE_OK",
-  "decision": "Una consulta pasa de nueva a en seguimiento, reservada o descartada (y una descartada se retoma). Registrarla no retiene habitación: la retiene el personal, 24 horas salvo que elija otra cosa.",
-  "que_cambia": "SUPUESTO: estados de la consulta y cuánto dura por defecto una habitación retenida.",
+  "decision": "Consulta: nueva, en seguimiento, reservada o descartada (se retoma). La habitación la retiene el personal, 24 h por defecto; cerrar la consulta la suelta y un bloqueo no la pisa.",
+  "que_cambia": "SUPUESTO para la hoja del dueño: estados de la consulta, cuánto dura por defecto una retención (y hasta 168 horas) y que un bloqueo no la pisa.",
   "donde": "src/modulos/reservas/dominio/consulta-de-alojamiento.ts"
 }

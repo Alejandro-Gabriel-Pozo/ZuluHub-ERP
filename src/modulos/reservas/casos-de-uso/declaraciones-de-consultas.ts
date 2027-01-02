@@ -44,4 +44,24 @@ export const DECLARACIONES_DE_CONSULTAS_DE_ALOJAMIENTO = {
       },
     },
   },
+  retenerHabitacion: {
+    accion: "consultas.atender",
+    repeticion: {
+      regla: "CLAVE_DE_IDEMPOTENCIA",
+      prueba: {
+        archivo: DE_LAS_CONSULTAS,
+        it: "retener dos veces con el mismo id (a la vez o después) deja una sola retención",
+      },
+    },
+  },
+  liberarRetencion: {
+    accion: "consultas.atender",
+    repeticion: {
+      regla: "YA_ESTABA",
+      prueba: {
+        archivo: DE_LAS_CONSULTAS,
+        it: "liberar dos veces (a la vez o después): una libera y la otra ve que ya estaba",
+      },
+    },
+  },
 } as const satisfies Record<string, DeclaracionDeCasoDeUso>;

@@ -1,3 +1,4 @@
+import { ERRORES_DE_CONSULTAS_POR_RESTRICCION } from "./errores-de-consultas-por-restriccion";
 import { ERRORES_DE_COBRO_POR_RESTRICCION } from "./errores-de-cobro-por-restriccion";
 import { ERRORES_DE_FACTURA_T } from "./errores-de-factura-t";
 import { ERRORES_DE_TURNOS_POR_RESTRICCION } from "./errores-de-turnos-por-restriccion";
@@ -75,30 +76,7 @@ export const ERRORES_DE_RESERVAS_POR_RESTRICCION: Readonly<Record<string, string
   bloqueo_por_hora_sin_superposicion: "RECURSO_OCUPADO",
   // Su ocupación de agenda: la exclusión es la que impide dos cosas en la misma habitación la misma noche.
   ocupacion_de_agenda_pkey: "NO_TRADUCIDA",
-  consulta_pkey: "NO_TRADUCIDA",
-  consulta_id_empresa_sucursal_uk: "NO_TRADUCIDA",
-  consulta_empresa_fkey: "NO_TRADUCIDA",
-  consulta_sucursal_fkey: "SUCURSAL_NO_ENCONTRADA",
-  consulta_parte_fkey: "NO_TRADUCIDA",
-  consulta_reserva_fkey: "NO_TRADUCIDA",
-  consulta_creada_por_fkey: "NO_TRADUCIDA",
-  consulta_origen_ck: "NO_TRADUCIDA",
-  consulta_para_revisar_ck: "NO_TRADUCIDA",
-  consulta_nombre_ck: "TITULAR_INVALIDO",
-  consulta_telefono_ck: "CONTACTO_INVALIDO",
-  consulta_email_ck: "CONTACTO_INVALIDO",
-  consulta_contacto_ck: "CONTACTO_INVALIDO",
-  consulta_anonimizada_ck: "NO_TRADUCIDA",
-  consulta_fechas_ck: "RANGO_DE_NOCHES_INVALIDO",
-  consulta_personas_ck: "PERSONAS_INVALIDAS",
-  consulta_mensaje_ck: "NOTA_INVALIDA",
-  consulta_estado_ck: "NO_TRADUCIDA",
-  consulta_descarte_ck: "MOTIVO_INVALIDO",
-  consulta_reserva_ck: "NO_TRADUCIDA",
-  ocupacion_consulta_fkey: "NO_TRADUCIDA",
-  ocupacion_vencimiento_ck: "NO_TRADUCIDA",
-  ocupacion_de_la_consulta: "NO_TRADUCIDA",
-  consulta_cerrada_sin_retencion: "TRANSICION_NO_PERMITIDA",
+  ...ERRORES_DE_CONSULTAS_POR_RESTRICCION,
   ocupacion_id_empresa_uk: "NO_TRADUCIDA",
   ocupacion_empresa_fkey: "NO_TRADUCIDA",
   ocupacion_recurso_fkey: "NO_TRADUCIDA",

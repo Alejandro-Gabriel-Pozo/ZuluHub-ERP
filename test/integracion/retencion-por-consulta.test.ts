@@ -288,7 +288,7 @@ describe.skipIf(base === null)("retención por consulta", () => {
     expect((await fila(vencida))?.motivo_de_liberacion).toBe("VENCIDA");
   });
 
-  it("un bloqueo libera lo vencido y se rechaza sobre lo vivo (SUPUESTO)", async () => {
+  it("un bloqueo libera lo vencido y se rechaza sobre lo vivo (SUPUESTO, DEC-RES-224)", async () => {
     const [a, b] = [await habitacion(), await habitacion()];
     const bloquear = (hab: string) =>
       casos.crearBloqueo(m.ctx(), {

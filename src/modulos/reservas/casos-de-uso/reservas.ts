@@ -11,7 +11,8 @@ import {
   formaDelPedidoDeArmado,
   resolverArmadoYCama,
 } from "./armado-de-la-estadia";
-import { dejarConstancia, ES_UUID, prepararCaso } from "./comun";
+import { dejarConstancia, ES_UUID, exigirLaSucursal, prepararCaso } from "./comun";
+import { consultaAbierta } from "../dominio/consulta-de-alojamiento";
 import type { DependenciasDeReservas } from "./contrato";
 import type { ErrorDeReservas } from "./errores";
 import {
@@ -38,6 +39,8 @@ export type EntradaDeCrearReserva = Readonly<{
   nota?: string | null | undefined;
   /** Las habitaciones, cada una con su estadía (mismos datos que cargar una estadía suelta). */
   habitaciones: readonly EntradaDeCrearEstadia[];
+  /** La consulta de la que sale: suelta lo que retenía y queda reservada, en la misma transacción. */
+  consultaId?: string | undefined;
 }>;
 export type SalidaDeCrearReserva = Readonly<{
   reserva: Reserva;
@@ -66,6 +69,8 @@ export function armarCrearReserva(dependencias: DependenciasDeReservas) {
   ): Promise<R<SalidaDeCrearReserva>> {
     const { empresaId } = contexto;
     if (!ES_UUID.test(entrada.id)) return err("IDENTIFICADOR_INVALIDO");
+    const { consultaId } = entrada;
+    if (consultaId !== undefined && !ES_UUID.test(consultaId)) return err("IDENTIFICADOR_INVALIDO");
     if (!Array.isArray(entrada.habitaciones)) return err("RESERVA_SIN_HABITACIONES");
     if (entrada.habitaciones.length < HABITACIONES_DE_UNA_RESERVA.minimo) {
       return err("RESERVA_SIN_HABITACIONES");
@@ -113,6 +118,21 @@ export function armarCrearReserva(dependencias: DependenciasDeReservas) {
             );
             if (!puede.ok) return puede;
           }
+          // La consulta se toma antes que las habitaciones, igual que al retener: así no se traban entre sí.
+          let consulta = null;
+          if (consultaId !== undefined) {
+            const puede = await prepararCaso(
+              tx,
+              contexto,
+              dependencias.reglas,
+              "consultas.atender",
+            );
+            if (!puede.ok) return puede;
+            consulta = await tx.consultas.bloquear(empresaId, consultaId);
+            if (consulta === null) return err("CONSULTA_NO_ENCONTRADA");
+            const alcance = await exigirLaSucursal(tx, contexto, consulta.sucursalId);
+            if (!alcance.ok) return alcance;
+          }
           // Las habitaciones se toman FOR UPDATE por id ascendente (dos altas que se cruzan no se abrazan) ANTES de tocar el contador.
           const ordenadas = [...new Set(pedidas.map((p) => p.entrada.habitacionId))].sort();
           const habitaciones = new Map<string, Awaited<ReturnType<typeof habitacionBloqueada>>>();
@@ -133,6 +153,9 @@ export function armarCrearReserva(dependencias: DependenciasDeReservas) {
                 );
               });
             if (!igual) return err("CLAVE_REUTILIZADA");
+            if (consulta !== null && consulta.reservaId !== existente.id) {
+              return err("CLAVE_REUTILIZADA");
+            }
             for (const p of pedidas) {
               if (!(await esElMismoPrecio(tx, contexto, p.entrada.id, p.precio))) {
                 return err("CLAVE_REUTILIZADA");
@@ -176,6 +199,12 @@ export function armarCrearReserva(dependencias: DependenciasDeReservas) {
             );
             if (!admite.ok) return admite;
             armadosElegidos.set(p.entrada.id, elegido.valor);
+          }
+          if (consulta !== null) {
+            if (consulta.sucursalId !== sucursalId) return err("CONSULTA_NO_ENCONTRADA");
+            if (!consultaAbierta(consulta.estado)) return err("TRANSICION_NO_PERMITIDA");
+            // Antes de ocupar: lo retenido es para esta reserva. Si algo falla después, la retención queda como estaba.
+            await tx.consultas.liberarRetenciones(empresaId, consulta.id, contexto.ahora);
           }
           // Recién ahora el número: el candado del contador se retiene el menor tiempo posible (hasta el COMMIT).
           await tx.reservas.asegurarContador(empresaId, sucursalId);
@@ -234,6 +263,16 @@ export function armarCrearReserva(dependencias: DependenciasDeReservas) {
               if (!pactado.ok) return pactado;
             }
             estadias.push(creada);
+          }
+          if (consulta !== null) {
+            await tx.consultas.marcarReservada(empresaId, consulta.id, reserva.id);
+            await dejarConstancia(tx, contexto, previo.valor.persona, {
+              accion: "CONSULTA_RESERVADA",
+              entidad: "consulta",
+              entidadId: consulta.id,
+              antes: { estado: consulta.estado },
+              despues: { estado: "RESERVADA", reservaId: reserva.id },
+            });
           }
           await dejarConstancia(tx, contexto, previo.valor.persona, {
             accion: "RESERVA_CREADA",

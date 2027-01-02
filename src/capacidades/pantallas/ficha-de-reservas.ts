@@ -354,6 +354,10 @@ export const FICHA_DE_BLOQUEOS = {
       usos: [`${USO_DEL_SERVIDOR} (habitación ocupada esas noches)`],
       fuente: MAQUETA_DE_BLOQUEOS,
     },
+    "reservas.error.habitacion_retenida": {
+      usos: [`${USO_DEL_SERVIDOR} (habitación retenida por una consulta)`],
+      fuente: { decidio: "padre", donde: "DEC-RES-224" },
+    },
     ...TEXTOS_DE_LA_FICHA_DE_BLOQUEO_CON_RESERVAS,
     ...TEXTOS_DE_LA_FICHA_DE_BLOQUEO_POR_HORAS,
     "reservas.reserva.ver_reserva": { usos: [USO_DEL_MODELO], fuente: MAQUETA_DE_BLOQUEOS },

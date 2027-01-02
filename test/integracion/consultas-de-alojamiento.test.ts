@@ -7,7 +7,7 @@ import { firmarCarga } from "../../src/adaptadores/postgres/contexto-firmado";
 import { sumarDiasCiviles } from "../../src/primitivas/tiempo/fecha-civil";
 import { crearBaseAparte, crearEntornoDePrueba } from "./entorno";
 import { CARPETA_DE_MIGRACIONES } from "./marcas-apoyo";
-import { hoyDeNegocio } from "./reloj-de-la-corrida";
+import { ahoraDeLaCorrida, hoyDeNegocio } from "./reloj-de-la-corrida";
 import {
   armarCasosDeReservas,
   armarConsultasDeReservas,
@@ -17,6 +17,7 @@ import {
   type MundoDeReservas,
 } from "./reservas-apoyo";
 import { SesionDePrueba } from "./sesiones";
+import { nombreUnico } from "./unicos";
 
 /**
  * Consultas de alojamiento (0490) con una base real y los roles reales: repetir no duplica, dos personas a la vez no se
@@ -238,6 +239,7 @@ describe.skipIf(base === null)("consultas de alojamiento", () => {
         expect(await constancia("CONSULTA_CARGADA")).toMatchObject(rechazada);
         for (const sentencia of [
           "select 1 from consulta",
+          "select 1 from ocupacion_de_agenda",
           "update consulta set estado = 'DESCARTADA'",
           "delete from consulta",
           "select 1 from auditoria_empresa",
@@ -253,6 +255,8 @@ describe.skipIf(base === null)("consultas de alojamiento", () => {
       await en(m.empresa, async (s) => {
         expect(await alta(s, otra)).toMatchObject(rechazada);
         expect(await alta(s, m, { origen: "MOSTRADOR" })).toMatchObject({ ok: false });
+        // No puede decir quién la cargó: la columna no está entre las que puede escribir.
+        expect(await alta(s, m, { creada_por: randomUUID() })).toMatchObject(rechazada);
       });
       await en(null, async (s) => {
         expect(await alta(s, m)).toMatchObject({ ok: false });
@@ -377,6 +381,167 @@ describe.skipIf(base === null)("consultas de alojamiento", () => {
       expect(
         codigo(await consultas.fichasParecidasDeConsulta(otra.ctx(), { consultaId: consulta })),
       ).toBe("CONSULTA_NO_ENCONTRADA");
+    });
+  });
+
+  describe("retener, liberar y reservar", () => {
+    let tipoId = "";
+    const habitacion = async (): Promise<string> => {
+      if (tipoId === "") {
+        const t = await casos.crearTipoDeHabitacion(m.ctx(), {
+          id: randomUUID(),
+          sucursalId: m.sucursal,
+          nombre: nombreUnico("Tipo"),
+          encuadre: "HOSPEDAJE",
+          capacidad: {
+            maximoAdultos: 2,
+            maximoMenores: 1,
+            plazas: 2,
+            plazasEnCamaCompartida: 2,
+            maximoCamasExtra: 1,
+            maximoCunas: 1,
+          },
+        });
+        if (!t.ok) throw new Error(JSON.stringify(t.error));
+        tipoId = t.valor.tipo.id;
+      }
+      const h = await casos.crearHabitacion(m.ctx(), {
+        id: randomUUID(),
+        sucursalId: m.sucursal,
+        nombre: nombreUnico("Hab"),
+        tipoId,
+      });
+      if (!h.ok) throw new Error(JSON.stringify(h.error));
+      return h.valor.habitacion.id;
+    };
+    const retener = (consultaId: string, habitacionId: string, id: string = randomUUID()) =>
+      casos.retenerHabitacion(m.ctx(), { id, consultaId, habitacionId });
+    const vigentes = (consultaId: string) =>
+      contar("select count(*) as n from ocupacion_de_agenda where consulta_id = $1 and vigente", [
+        consultaId,
+      ]);
+    /** Una retención ya vencida que nadie liberó todavía. */
+    const vencida = (consultaId: string, hab: string) =>
+      dueno.query(
+        `insert into ocupacion_de_agenda (empresa_id, sucursal_id, recurso_id, noches, consulta_id, vence_en, creada_en)
+         values ($1, $2, $3, daterange($4::date, $5::date), $6, $7, $8)`,
+        [
+          m.empresa,
+          m.sucursal,
+          hab,
+          dia(3),
+          dia(5),
+          consultaId,
+          new Date(ahoraDeLaCorrida().getTime() - 3_600_000),
+          new Date(ahoraDeLaCorrida().getTime() - 7_200_000),
+        ],
+      );
+    const reserva = (consultaId: string, habitacionId: string, id: string = randomUUID()) => ({
+      id,
+      consultaId,
+      habitaciones: [
+        {
+          id: randomUUID(),
+          habitacionId,
+          entrada: dia(3),
+          salida: dia(5),
+          titular: "Ana Pérez",
+          adultos: 2,
+          menores: 0,
+        },
+      ],
+    });
+
+    it("retener dos veces con el mismo id (a la vez o después) deja una sola retención", async () => {
+      const [consulta, hab, id] = [await cargar(), await habitacion(), randomUUID()];
+      const dos = await Promise.all([retener(consulta, hab, id), retener(consulta, hab, id)]);
+      expect(dos.map((r) => (r.ok ? r.valor.yaExistia : r.error)).sort()).toEqual([false, true]);
+      expect(await vigentes(consulta)).toBe(1);
+      expect(await auditorias("HABITACION_RETENIDA", consulta)).toBe(1);
+    });
+
+    it("dos consultas a la vez por la misma habitación: una retiene y la otra ve ocupado", async () => {
+      const [a, b, hab] = [await cargar(), await cargar(), await habitacion()];
+      const dos = await Promise.all([retener(a, hab), retener(b, hab)]);
+      expect(dos.filter((r) => r.ok)).toHaveLength(1);
+      expect(dos.map(codigo)).toContain("RECURSO_OCUPADO");
+    });
+
+    it("liberar dos veces (a la vez o después): una libera y la otra ve que ya estaba", async () => {
+      const [consulta, hab] = [await cargar(), await habitacion()];
+      await retener(consulta, hab);
+      const liberar = () => casos.liberarRetencion(m.ctx(), { consultaId: consulta });
+      const dos = await Promise.all([liberar(), liberar()]);
+      expect(dos.map((r) => (r.ok ? r.valor.yaEstaba : r.error)).sort()).toEqual([false, true]);
+      expect(await vigentes(consulta)).toBe(0);
+    });
+
+    it("descartar con una retención vencida sin liberar, o viva, la suelta y no falla", async () => {
+      for (const viva of [false, true]) {
+        const [consulta, hab] = [await cargar(), await habitacion()];
+        if (viva) await retener(consulta, hab);
+        else await vencida(consulta, hab);
+        const r = await casos.descartarConsulta(m.ctx(), { consultaId: consulta });
+        expect(codigo(r)).toBeNull();
+        expect(await vigentes(consulta)).toBe(0);
+        const motivos = await dueno.query<{ motivo_de_liberacion: string }>(
+          "select motivo_de_liberacion from ocupacion_de_agenda where consulta_id = $1",
+          [consulta],
+        );
+        expect(motivos.rows[0]?.motivo_de_liberacion).toBe(viva ? "RETENCION_LIBERADA" : "VENCIDA");
+      }
+    });
+
+    it("reservar desde la consulta (con retención viva o vencida) la suelta, la marca reservada y repetirlo no duplica", async () => {
+      for (const viva of [false, true]) {
+        const [consulta, hab] = [await cargar(), await habitacion()];
+        if (viva) await retener(consulta, hab);
+        else await vencida(consulta, hab);
+        const pedido = reserva(consulta, hab);
+        const dos = await Promise.all([
+          casos.crearReserva(m.ctx(), pedido),
+          casos.crearReserva(m.ctx(), pedido),
+        ]);
+        expect(dos.map((r) => (r.ok ? r.valor.yaExistia : r.error)).sort()).toEqual([false, true]);
+        expect(await vigentes(consulta)).toBe(0);
+        const vista = await consultas.verConsulta(m.ctx(), { consultaId: consulta });
+        expect(vista.ok && [vista.valor.estado, vista.valor.reservaId]).toEqual([
+          "RESERVADA",
+          pedido.id,
+        ]);
+        expect(await auditorias("CONSULTA_RESERVADA", consulta)).toBe(1);
+        expect(
+          codigo(await casos.crearReserva(m.ctx(), reserva(consulta, await habitacion()))),
+        ).toBe("TRANSICION_NO_PERMITIDA");
+      }
+    });
+
+    it("si la reserva no entra, la retención y la consulta quedan como estaban", async () => {
+      const [consulta, otraConsulta] = [await cargar(), await cargar()];
+      const [propia_, ajena] = [await habitacion(), await habitacion()];
+      await retener(consulta, propia_);
+      await retener(otraConsulta, ajena);
+      const r = await casos.crearReserva(m.ctx(), reserva(consulta, ajena));
+      expect(codigo(r)).toBe("RECURSO_OCUPADO");
+      expect(await vigentes(consulta)).toBe(1);
+      const vista = await consultas.verConsulta(m.ctx(), { consultaId: consulta });
+      expect(vista.ok && vista.valor.estado).toBe("NUEVA");
+    });
+
+    it("bloquear sobre una retención viva se rechaza con RECURSO_RETENIDO; vencida, entra", async () => {
+      const bloquear = (hab: string) =>
+        casos.crearBloqueo(m.ctx(), {
+          id: randomUUID(),
+          habitacionId: hab,
+          desde: dia(3),
+          hasta: dia(5),
+          motivo: "Pintura",
+        });
+      const [consulta, viva, libre] = [await cargar(), await habitacion(), await habitacion()];
+      await retener(consulta, viva);
+      expect(codigo(await bloquear(viva))).toBe("RECURSO_RETENIDO");
+      await vencida(consulta, libre);
+      expect(codigo(await bloquear(libre))).toBeNull();
     });
   });
 

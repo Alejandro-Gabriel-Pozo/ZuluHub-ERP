@@ -115,8 +115,11 @@ export function datosDeConsulta(
 /** SUPUESTO (DEC-RES-224): si quien retiene no elige otro, la habitación queda retenida un día. */
 export const HORAS_DE_RETENCION_SUPUESTAS = 24;
 
-export function vencimientoSupuesto(ahora: Date): Date {
-  return new Date(ahora.getTime() + HORAS_DE_RETENCION_SUPUESTAS * 3_600_000);
+/** El mismo tope que impone la base (0491): una semana. */
+export const HORAS_MAXIMAS_DE_RETENCION = 168;
+
+export function vencimientoSupuesto(ahora: Date, horas = HORAS_DE_RETENCION_SUPUESTAS): Date {
+  return new Date(ahora.getTime() + horas * 3_600_000);
 }
 
 /** Una retención ocupa hasta su vencimiento, sin incluirlo (la base libera `vence_en <= ahora`). */
