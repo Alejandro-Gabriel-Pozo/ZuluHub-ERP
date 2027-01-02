@@ -32,6 +32,7 @@ export const TEXTOS_DE_CONSULTAS = {
   "reservas.consultas.retomar": texto("Retomar"),
   "reservas.consultas.descartar": texto("Descartar"),
   "reservas.consultas.motivo": texto("Motivo (opcional)"),
+  "reservas.consultas.motivo_visto": texto("Motivo"),
   "reservas.consultas.cancelar": texto("Cancelar"),
   "reservas.consultas.cerrar": texto("Cerrar"),
   "reservas.consultas.crear_cliente": texto("Crear cliente"),

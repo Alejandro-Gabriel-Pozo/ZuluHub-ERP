@@ -2738,6 +2738,14 @@
       "decision": "DEC-RES-228"
     }
   },
+  "reservas.consultas.motivo_visto": {
+    "porDefecto": "Motivo",
+    "largoMaximo": 120,
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-228"
+    }
+  },
   "reservas.consultas.cancelar": {
     "porDefecto": "Cancelar",
     "largoMaximo": 120,

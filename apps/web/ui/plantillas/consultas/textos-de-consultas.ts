@@ -31,6 +31,8 @@ export function textosDeConsultas() {
     retomar: texto({}, "reservas.consultas.retomar"),
     descartar: texto({}, "reservas.consultas.descartar"),
     motivo: texto({}, "reservas.consultas.motivo"),
+    motivoVisto: texto({}, "reservas.consultas.motivo_visto"),
+    elegirUna: texto({}, "selector.elegir_una_opcion"),
     cancelar: texto({}, "reservas.consultas.cancelar"),
     cerrar: texto({}, "reservas.consultas.cerrar"),
     crearCliente: texto({}, "reservas.consultas.crear_cliente"),

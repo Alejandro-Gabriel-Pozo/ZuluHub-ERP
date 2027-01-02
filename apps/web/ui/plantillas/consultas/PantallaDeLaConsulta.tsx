@@ -80,7 +80,7 @@ export function PantallaDeLaConsulta({
         </dd>
         {consulta.motivoDeDescarte === null ? null : (
           <>
-            <dt>{textos.motivo}</dt>
+            <dt>{textos.motivoVisto}</dt>
             <dd>{consulta.motivoDeDescarte}</dd>
           </>
         )}

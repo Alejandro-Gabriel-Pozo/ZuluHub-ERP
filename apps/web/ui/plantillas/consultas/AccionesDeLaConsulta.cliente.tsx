@@ -73,7 +73,7 @@ export function AccionesDeLaConsulta({
               nombre="eleccion"
               valor={eleccion}
               alCambiar={setEleccion}
-              textoDeElegir="—"
+              textoDeElegir={textos.elegirUna}
               opciones={[
                 ...cliente.parecidas.map((f) => ({ valor: f.parteId, etiqueta: f.etiqueta })),
                 { valor: NUEVA_FICHA, etiqueta: textos.fichaNueva },
