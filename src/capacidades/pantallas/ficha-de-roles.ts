@@ -87,7 +87,7 @@ const NOMBRE_DEL_MODULO_DE_ABONOS = {
 const NOMBRE_DEL_MODULO_DE_CONSULTAS = {
   decidio: "por delegación del dueño (fila 173), 02/01/2027: el nombre del módulo (DEC-IDE-031)",
   donde:
-    "Pedernal-docs 11-especificaciones/decisiones-del-dueno-2026-11.md (fila 173) y arquitectura/decisiones/registro/DEC-IDE-031.json del repositorio de código",
+    "Pedernal-docs, fila 173 (delegación), y arquitectura/decisiones/registro/DEC-IDE-031.json del repositorio de código",
 } as const;
 
 const USO_DEL_ALTA = "modelo-de-roles.ts (armarElFormularioDeAlta)";
