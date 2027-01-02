@@ -354,6 +354,14 @@
       "decision": "DEC-DOM-004"
     }
   },
+  "sitio.caracter_invisible": {
+    "porDefecto": "Hay un carácter invisible en «{campo}»: borrá esa parte y escribila.",
+    "marcadores": ["campo"],
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-DOM-004"
+    }
+  },
   "sitio.falta_espacio": {
     "porDefecto": "Después de «-» al empezar un renglón, dejá un espacio.",
     "usos": ["DE_FICHA"],

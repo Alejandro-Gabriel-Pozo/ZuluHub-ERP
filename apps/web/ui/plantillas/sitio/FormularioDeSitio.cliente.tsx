@@ -83,13 +83,15 @@ export function FormularioDeSitio({
   );
   useAvisarSiHayCambios(hayCambios);
 
-  const porQueNoSirve = (valor: string, campo: "TEXTO" | "TITULO"): string => {
+  const porQueNoSirve = (valor: string, campo: "TEXTO" | "TITULO", rotulo: string): string => {
     const rechazado = signoRechazadoEnElSitio(valor, campo);
     if (rechazado === null) return formulario.noSirve;
+    if (rechazado.signo === null) return formulario.invisible.replace("{campo}", () => rotulo);
     if (campo === "TEXTO" && rechazado.alEmpezar && rechazado.signo === "-")
       return formulario.faltaEspacio;
     const frase = rechazado.alEmpezar ? formulario.noPuedeEmpezar : formulario.noSePuedeUsar;
-    return frase.replace("{signo}", () => rechazado.signo);
+    const { signo } = rechazado;
+    return frase.replace("{signo}", () => signo);
   };
   const malEncabezado = encabezado.trim() !== "" && !encabezadoDelSitioDesdeTexto(encabezado).ok;
   const malTitulo =
@@ -114,7 +116,9 @@ export function FormularioDeSitio({
             valor={encabezado}
             alCambiar={escribir("encabezado")}
             autoComplete="off"
-            error={malEncabezado ? porQueNoSirve(encabezado, "TITULO") : undefined}
+            error={
+              malEncabezado ? porQueNoSirve(encabezado, "TITULO", formulario.encabezado) : undefined
+            }
             deshabilitado={!puedeAdministrar}
           />
           <Campo
@@ -124,7 +128,11 @@ export function FormularioDeSitio({
             valor={tituloDeSucursales}
             alCambiar={escribir("tituloDeSucursales")}
             autoComplete="off"
-            error={malTitulo ? porQueNoSirve(tituloDeSucursales, "TITULO") : undefined}
+            error={
+              malTitulo
+                ? porQueNoSirve(tituloDeSucursales, "TITULO", formulario.tituloDeSucursales)
+                : undefined
+            }
             deshabilitado={!puedeAdministrar}
           />
           <AreaDeTexto
@@ -137,7 +145,7 @@ export function FormularioDeSitio({
             // El navegador cuenta un emoji como dos: su tope es holgado y el exacto lo dice la validación.
             largoMaximo={LARGO_DEL_TEXTO * 2}
             ayuda={contador}
-            error={malTexto ? porQueNoSirve(texto, "TEXTO") : undefined}
+            error={malTexto ? porQueNoSirve(texto, "TEXTO", formulario.texto) : undefined}
             deshabilitado={!puedeAdministrar}
           />
           {/* El aviso común de versión manda a actualizar la pantalla, y acá eso borraría lo escrito: dice su propia salida. */}

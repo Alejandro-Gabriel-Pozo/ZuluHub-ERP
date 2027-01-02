@@ -222,6 +222,12 @@ export const TEXTOS_DEL_PORTAL = {
     usos: ["DE_FICHA"],
     fuente: DEL_SITIO,
   },
+  "sitio.caracter_invisible": {
+    porDefecto: "Hay un carácter invisible en «{campo}»: borrá esa parte y escribila.",
+    marcadores: ["campo"],
+    usos: ["DE_FICHA"],
+    fuente: DEL_SITIO,
+  },
   "sitio.falta_espacio": {
     porDefecto: "Después de «-» al empezar un renglón, dejá un espacio.",
     usos: ["DE_FICHA"],

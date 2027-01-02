@@ -47,6 +47,7 @@ describe("el texto libre del sitio", () => {
     '“Volver” y ‘quedarse’, "siempre" — sí – claro',
     "- Desayuno\n• Pileta\n◦ Cochera",
     "Vení 🌲 👨‍👩‍👧 👋🏽 ❤️ 🇦🇷",
+    "Seguinos… piso 1️⃣",
   ];
 
   it.each(LIBRE)("va y vuelve igual: %s", (texto) => {
@@ -55,6 +56,13 @@ describe("el texto libre del sitio", () => {
 
   it.each(["<b>hola</b>", "a > b", "uni\u200Ddor suelto", "bi\u202Edi", "+54", "-5"])(
     "no entra: %j",
+    (texto) => {
+      expect(textoDelSitioDesdeTexto(texto).ok).toBe(false);
+    },
+  );
+
+  it.each(["a\u200B", "👨\u200D", "\u200D👩", "a\uFE0F", "1\u20E3"])(
+    "un resto suelto de emoji o un invisible no entra: %j",
     (texto) => {
       expect(textoDelSitioDesdeTexto(texto).ok).toBe(false);
     },
@@ -78,7 +86,10 @@ describe("qué signo se rechaza", () => {
     ["TITULO", "Vení 🌲", { signo: "🌲", alEmpezar: false }],
     ["TEXTO", "hola@posada.com 🌲 <b>", { signo: "<", alEmpezar: false }],
     ["TEXTO", "uno\n-dos", { signo: "-", alEmpezar: true }],
-    ["TEXTO", "- dos • «acá»", null],
+    ["TEXTO", "- dos • «acá»…", null],
+    ["TEXTO", "raro\u200Bcero", { signo: null, alEmpezar: false }],
+    ["TEXTO", "fin 👨\u200D", { signo: null, alEmpezar: false }],
+    ["TITULO", "raro\u200Bcero", { signo: null, alEmpezar: false }],
   ] as const)("%s: %s", (campo, texto, esperado) => {
     expect(signoRechazadoEnElSitio(texto, campo)).toEqual(esperado);
   });

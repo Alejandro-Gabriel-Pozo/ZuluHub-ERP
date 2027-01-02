@@ -262,8 +262,11 @@ describe.skipIf(base === null)("recorrido del sitio de la empresa", () => {
     await pagina.getByText("No se puede usar: <").waitFor();
     expect(await pagina.getByRole("button", { name: "Guardar" }).isDisabled()).toBe(true);
     await capturar(pagina, "15-signo-que-no-sirve");
+    await campoDeTexto.fill("raro\u200Bcero");
+    await pagina.getByText("Hay un carácter invisible en «Texto»").waitFor();
+    await capturar(pagina, "18-caracter-invisible");
     // El mail, las comillas, las viñetas y los emojis van y vuelven: se guardan y se leen igual afuera.
-    const libre = "Escribinos: hola@posada.com\n“Volver” — siempre\n- Desayuno\n• Pileta 🌲👨‍👩‍👧";
+    const libre = "Escribinos: hola@posada.com\n“Volver” — siempre\n- Desayuno\n• Pileta… 🌲👨‍👩‍👧 1️⃣";
     await campoDeTexto.fill(libre);
     await esperarLaAccion(pagina, () => pagina.getByRole("button", { name: "Guardar" }).click());
     await expect

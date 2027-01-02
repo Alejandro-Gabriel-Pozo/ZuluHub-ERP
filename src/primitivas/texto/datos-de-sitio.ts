@@ -27,13 +27,16 @@ export function tituloDeLasSucursalesDesdeTexto(
 
 /**
  * Lo que el TEXTO del sitio (solo él: los títulos no) suma a la lista del catálogo (SUPUESTO, DEC-DOM-004): el mail, la comilla que ponen solos los teléfonos, las
- * viñetas y los emojis. Comillas rectas, `’ “ ”` y las rayas `- – —` ya están en la del catálogo. Sigue siendo lista de permitidos: `<`, `>`, los de control y los
+ * viñetas, los puntos suspensivos de una tecla y los emojis. Comillas rectas, `’ “ ”` y las rayas `- – —` ya están en la del catálogo. Sigue siendo lista de permitidos: `<`, `>`, los de control y los
  * invisibles no entran. El texto nunca se interpreta como marcado. La base la copia en `texto_de_parrafos_valido` (0481) y una prueba las compara.
  */
-const SIGNOS_DEL_TEXTO_LIBRE = /[@‘•◦▪·]/gu;
-/** Un emoji entero: bandera, o pictograma con tono y sus uniones. El unidor y el selector solo pasan como parte de uno. */
+const SIGNOS_DEL_TEXTO_LIBRE = /[@‘•◦▪·…]/gu;
+/** Un emoji entero: bandera, tecla (1️⃣), o pictograma con tono y sus uniones. El unidor y el selector solo pasan como parte de uno: un resto suelto no entra. */
 const PIEZA = String.raw`(?=\p{Emoji})\p{Extended_Pictographic}\uFE0F?\p{Emoji_Modifier}?`;
-const EMOJIS = new RegExp(String.raw`\p{Regional_Indicator}{2}|${PIEZA}(?:\u200D${PIEZA})*`, "gu");
+const EMOJIS = new RegExp(
+  String.raw`\p{Regional_Indicator}{2}|[0-9#*]\uFE0F\u20E3|${PIEZA}(?:\u200D${PIEZA})*`,
+  "gu",
+);
 const ESPACIOS = /\p{Zs}+/gu;
 
 /** Lo que queda de un renglón al sacarle lo que el texto libre suma: eso tiene que pasar la lista del catálogo. */
@@ -77,21 +80,25 @@ export function textoDelSitioDesdeTexto(texto: string): Resultado<string, Motivo
 const SE_VE = /^[\p{L}\p{N}\p{P}\p{S}]$/u;
 
 /** Qué signo hace rechazar un texto del sitio, para poder nombrarlo (DEC-PAN-138). */
-export type SignoRechazado = Readonly<{ signo: string; alEmpezar: boolean }>;
+export type SignoRechazado = Readonly<{
+  /** `null`: es un carácter que no se ve y no se puede nombrar. */
+  signo: string | null;
+  alEmpezar: boolean;
+}>;
 
 /**
  * El primer signo que no pasa, con la MISMA lista que valida el campo (`TEXTO` o un `TITULO`): sirve solo para decir cuál es; quien decide si vale son las funciones
- * de arriba. `null` si el problema es otro (largo, vacío) o si es un carácter que no se ve y no se puede nombrar.
+ * de arriba. `null` si el problema es otro (largo, vacío).
  */
 export function signoRechazadoEnElSitio(
   texto: string,
   campo: "TEXTO" | "TITULO",
 ): SignoRechazado | null {
   for (const cruda of texto.normalize("NFC").split(/\r\n?|\n/)) {
-    const renglon = cruda.trim();
+    const renglon = cruda.trim().replace(ESPACIOS, " ");
     for (const signo of campo === "TEXTO" ? sinLoSumado(renglon) : renglon) {
-      if (SE_VE.test(signo) && !soloCaracteresPermitidosDeCatalogo(signo))
-        return { signo, alEmpezar: false };
+      if (!soloCaracteresPermitidosDeCatalogo(signo))
+        return { signo: SE_VE.test(signo) ? signo : null, alEmpezar: false };
     }
     // Con todos sus signos permitidos y aun así rechazado: lo que no va es con qué empieza. La regla la dice la validación, no se repite acá.
     const leido =
