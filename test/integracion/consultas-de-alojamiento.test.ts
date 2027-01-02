@@ -102,6 +102,12 @@ describe.skipIf(base === null)("consultas de alojamiento", () => {
     expect(await auditorias("CONSULTA_CARGADA", p.id)).toBe(1);
   });
 
+  it("una pregunta entra por el mostrador tal cual", async () => {
+    const id = await cargar({ mensaje: "¿Aceptan mascotas?" });
+    const r = await consultas.verConsulta(m.ctx(), { consultaId: id });
+    expect(r.ok && r.valor.mensaje).toBe("¿Aceptan mascotas?");
+  });
+
   it("la auditoría no guarda datos de la persona", async () => {
     const id = await cargar({ nombre: "Rosa Quiroga", email: "rosa@ejemplo.test" });
     const filas = await dueno.query<{ despues: Record<string, unknown> }>(
@@ -290,7 +296,10 @@ describe.skipIf(base === null)("consultas de alojamiento", () => {
     it("deja una consulta y su constancia en su empresa, y nada más", async () => {
       await en(m.empresa, async (s) => {
         const id = randomUUID();
-        expect(await alta(s, m, { id })).toMatchObject({ ok: true, filas: 1 });
+        expect(await alta(s, m, { id, mensaje: "¿Aceptan mascotas?" })).toMatchObject({
+          ok: true,
+          filas: 1,
+        });
         const constancia = (accion: string) =>
           s.intentar(
             "insert into auditoria_empresa (empresa_id, accion, entidad, entidad_id) values ($1, $2, 'consulta', $3)",

@@ -133,8 +133,14 @@ describe("lo pegado de un chat", () => {
     expect(r.ok && r.valor.telefono).toBe("+54 9 299 555-7777");
   });
 
-  it("un mensaje con un signo o un emoji se rechaza como mensaje", () => {
-    for (const mensaje of ["¿Hay cuna?", "Llegamos <tarde>", "Gracias 😀"]) {
+  it("admite las preguntas y la puntuación de un mensaje", () => {
+    const mensaje = '¿Aceptan mascotas? ¡Gracias! Somos 2: "tarde" (23 h) - 50% y $ 100, ok.';
+    const r = datosDeConsulta({ ...pedido, telefono: "1", mensaje }, hoy);
+    expect(r.ok && r.valor.mensaje).toBe(mensaje);
+  });
+
+  it("un mensaje con un signo fuera de la lista o un emoji se rechaza como mensaje", () => {
+    for (const mensaje of ["a = b", "Llegamos <tarde>", "Gracias 😀"]) {
       const r = datosDeConsulta({ ...pedido, telefono: "1", mensaje }, hoy);
       expect(r, mensaje).toEqual({ ok: false, error: "NOTA_INVALIDA" });
     }

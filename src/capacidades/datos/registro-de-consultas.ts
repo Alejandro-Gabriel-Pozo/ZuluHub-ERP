@@ -29,7 +29,11 @@ export const DATOS_DE_CONSULTAS = {
   "salida-consultada": dato("src/primitivas/tiempo/fecha-civil.ts", "Qué día se iría.", DEL_ALTA),
   "adultos-consultados": dato(DEL_DOMINIO, "Cuántos adultos serían.", DEL_ALTA),
   "menores-consultados": dato(DEL_DOMINIO, "Cuántos menores serían.", DEL_ALTA),
-  "mensaje-de-la-consulta": dato(DEL_DOMINIO, "Lo que pidió además.", DEL_ALTA),
+  "mensaje-de-la-consulta": dato(
+    "src/primitivas/texto/mensaje-de-consulta.ts",
+    "Lo que pidió además.",
+    DEL_ALTA,
+  ),
   "motivo-del-descarte-de-la-consulta": dato(
     "src/primitivas/texto/motivo-de-cancelacion-de-estadia.ts",
     "Por qué se descarta (opcional).",

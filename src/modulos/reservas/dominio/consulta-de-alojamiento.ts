@@ -1,7 +1,7 @@
 import { emailDeContactoDesdeTexto } from "../../../primitivas/contacto/email";
 import { telefonoDesdeTexto } from "../../../primitivas/contacto/telefono";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
-import { notaDeEstadiaDesdeTexto } from "../../../primitivas/texto/nota-de-estadia";
+import { mensajeDeConsultaDesdeTexto } from "../../../primitivas/texto/mensaje-de-consulta";
 import { titularDeEstadiaDesdeTexto } from "../../../primitivas/texto/titular-de-estadia";
 import type { FechaCivil } from "../../../primitivas/tiempo/fecha-civil";
 import { nochesDeLaEstadia, personasDeLaEstadia } from "./estadias";
@@ -113,7 +113,7 @@ export function datosDeConsulta(
   if (noches.valor.entrada < hoy) return err("FECHA_EN_EL_PASADO");
   const personas = personasDeLaEstadia(pedido.adultos, pedido.menores);
   if (!personas.ok) return personas;
-  const mensaje = opcional(pedido.mensaje, notaDeEstadiaDesdeTexto, "NOTA_INVALIDA");
+  const mensaje = opcional(pedido.mensaje, mensajeDeConsultaDesdeTexto, "NOTA_INVALIDA");
   if (!mensaje.ok) return mensaje;
   return ok({
     nombre: nombre.valor,

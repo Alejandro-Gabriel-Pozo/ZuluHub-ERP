@@ -5,6 +5,6 @@
   "tipo": "CLIENTE",
   "estado": "PENDIENTE_DE_OK",
   "decision": "Consulta: nueva, en seguimiento, reservada o descartada (se retoma). La habitación la retiene el personal, 24 h por defecto; cerrar la consulta la suelta y un bloqueo no la pisa.",
-  "que_cambia": "SUPUESTO para la hoja del dueño: estados de la consulta, cuánto dura por defecto una retención (y hasta 168 horas) y que un bloqueo no la pisa.",
+  "que_cambia": "SUPUESTO para la hoja del dueño: estados, horas de retención (hasta 168), que un bloqueo no la pisa y que el mensaje admite ¿ ? ¡ !.",
   "donde": "src/modulos/reservas/dominio/consulta-de-alojamiento.ts"
 }

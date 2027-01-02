@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { TOPE_DE_CARACTERES_DEL_MENSAJE_DE_CONSULTA } from "../../../../../src/primitivas/texto/mensaje-de-consulta";
 import { Boton } from "../../componentes/Boton.cliente";
 import { Campo } from "../../componentes/Campo";
 import { BotonDeEnvio } from "../../patrones/BotonDeEnvio.cliente";
@@ -127,7 +128,7 @@ export function FormularioDeConsulta({
         valor={datos.mensaje}
         alCambiar={poner("mensaje")}
         autoComplete="off"
-        largoMaximo={500}
+        largoMaximo={TOPE_DE_CARACTERES_DEL_MENSAJE_DE_CONSULTA}
         invalido={rechazo === "reservas.error.consulta_mensaje"}
         descritoPor={rechazo === "reservas.error.consulta_mensaje" ? ID_DEL_ERROR : undefined}
       />

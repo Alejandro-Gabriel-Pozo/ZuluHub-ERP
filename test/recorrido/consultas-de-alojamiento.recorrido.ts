@@ -85,7 +85,9 @@ describe.skipIf(base === null)("recorrido de «Consultas» de alojamiento", () =
     await pagina.getByLabel("Nombre").fill(NOMBRE);
     await pagina.getByLabel("Entrada").fill(dia(10));
     await pagina.getByLabel("Salida").fill(dia(12));
-    await pagina.getByLabel("Mensaje").fill("Quiere cuna y llegar tarde, después de las 23.");
+    await pagina
+      .getByLabel("Mensaje")
+      .fill("¿Aceptan mascotas? Llegaríamos tarde (después de las 23).");
   };
 
   beforeAll(async () => {
@@ -122,6 +124,7 @@ describe.skipIf(base === null)("recorrido de «Consultas» de alojamiento", () =
     await dobleToque("Guardar");
     await pagina.getByRole("heading", { level: 2, name: NOMBRE }).waitFor();
     expect(await consultas()).toBe(1);
+    await pagina.getByText("¿Aceptan mascotas?").waitFor();
     await mirar("3-ficha-nueva");
     expect(vigilante.tomar()).toEqual([]);
   });
