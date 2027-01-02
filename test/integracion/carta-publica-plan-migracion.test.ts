@@ -101,6 +101,7 @@ describe.skipIf(base === null)("migración 0050: el plan en la lectura pública 
         MIGRACION,
         MIGRACION_DEL_RENOMBRE,
         "0482_lectura_publica_del_sitio.sql",
+        "0483_lectura_publica_del_alojamiento.sql",
       ]);
       await conCliente(aparte.base.dueno, async (c) => {
         expect((await permisos(c)).rows).toHaveLength(4);

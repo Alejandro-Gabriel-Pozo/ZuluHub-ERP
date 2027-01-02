@@ -13,6 +13,27 @@ export type PublicoDeSitioDb = PublicoDePortalDb & {
     titulo: string;
     titulo_de_sucursales: string | null;
     texto: string | null;
+    mostrar_alojamiento: boolean;
+  };
+  /** Las columnas que 0483 otorga al rol público. */
+  categoria_de_recurso: { id: string; empresa_id: string; sucursal_id: string; nombre: string };
+  capacidad_de_categoria: {
+    empresa_id: string;
+    categoria_id: string;
+    vigente_desde: string;
+    plazas: number;
+  };
+  recurso: {
+    id: string;
+    empresa_id: string;
+    activo_desde: string;
+    inactivo_desde: string | null;
+  };
+  categoria_del_recurso: {
+    empresa_id: string;
+    recurso_id: string;
+    categoria_id: string;
+    vigente_desde: string;
   };
   dominio: {
     host: string;
@@ -32,6 +53,12 @@ export interface LecturaPublicaDeSitios {
   deLaEmpresa(empresaDelHost: string): Promise<SitioLeido | null>;
 }
 
+const SIN_ALOJAMIENTO: SitioLeido["alojamiento"] = {
+  tipos: [],
+  capacidades: [],
+  habitaciones: [],
+  asignaciones: [],
+};
 const ESTADOS_DE_EMPRESA: readonly EstadoDeEmpresa[] = [
   "PROVISIONING",
   "ACTIVE",
@@ -66,12 +93,58 @@ export function crearLecturaPublicaDeSitios(db: {
     const deLaMarca = await activos().where("duenio_marca_id", "=", marca).execute();
     return deLaMarca.length === 1 ? (deLaMarca[0]?.host ?? null) : null;
   }
+  /** Los ids de habitación se usan acá para contar y NO salen de la función pura que arma lo publicado. Las fechas, como texto civil. */
+  async function alojamientoDe(empresa: string): Promise<SitioLeido["alojamiento"]> {
+    const tipos = await k
+      .selectFrom("categoria_de_recurso")
+      .select(["id", "sucursal_id", "nombre"])
+      .where("empresa_id", "=", empresa)
+      .orderBy("id")
+      .execute();
+    const capacidades = await k
+      .selectFrom("capacidad_de_categoria")
+      .select(["categoria_id", sql<string>`vigente_desde::text`.as("desde"), "plazas"])
+      .where("empresa_id", "=", empresa)
+      .execute();
+    const habitaciones = await k
+      .selectFrom("recurso")
+      .select([
+        "id",
+        sql<string>`activo_desde::text`.as("desde"),
+        sql<string | null>`inactivo_desde::text`.as("hasta"),
+      ])
+      .where("empresa_id", "=", empresa)
+      .execute();
+    const asignaciones = await k
+      .selectFrom("categoria_del_recurso")
+      .select(["recurso_id", "categoria_id", sql<string>`vigente_desde::text`.as("desde")])
+      .where("empresa_id", "=", empresa)
+      .execute();
+    return {
+      tipos: tipos.map((t) => ({ id: t.id, sucursalId: t.sucursal_id, nombre: t.nombre })),
+      capacidades: capacidades.map((c) => ({
+        tipoId: c.categoria_id,
+        vigenteDesde: c.desde,
+        plazas: c.plazas,
+      })),
+      habitaciones: habitaciones.map((h) => ({
+        id: h.id,
+        activaDesde: h.desde,
+        inactivaDesde: h.hasta,
+      })),
+      asignaciones: asignaciones.map((a) => ({
+        habitacionId: a.recurso_id,
+        tipoId: a.categoria_id,
+        vigenteDesde: a.desde,
+      })),
+    };
+  }
   return {
     async deLaEmpresa(empresaDelHost) {
       await sql`select set_config('app.empresa_del_sitio', ${empresaDelHost}, true)`.execute(k);
       const sitio = await k
         .selectFrom("sitio_de_empresa")
-        .select(["empresa_id", "titulo", "titulo_de_sucursales", "texto"])
+        .select(["empresa_id", "titulo", "titulo_de_sucursales", "texto", "mostrar_alojamiento"])
         .where("empresa_id", "=", empresaDelHost)
         .executeTakeFirst();
       if (sitio === undefined) return null;
@@ -143,6 +216,7 @@ export function crearLecturaPublicaDeSitios(db: {
           }),
         })),
         hostDeLaCarta: await hostDeLaCarta(empresa.id, tenant.marca_id),
+        alojamiento: sitio.mostrar_alojamiento ? await alojamientoDe(empresa.id) : SIN_ALOJAMIENTO,
       };
     },
   };

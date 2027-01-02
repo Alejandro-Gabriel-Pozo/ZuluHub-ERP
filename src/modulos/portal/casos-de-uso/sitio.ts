@@ -1,5 +1,9 @@
 import type { ContextoOperativo } from "../../../contexto/contexto";
-import { empresaId as aEmpresaId, esUuidCanonico } from "../../../primitivas/identificadores/marca";
+import {
+  empresaId as aEmpresaId,
+  esUuidCanonico,
+  type EmpresaId,
+} from "../../../primitivas/identificadores/marca";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import { esErrorDePersistencia, type ErrorDePersistencia } from "../../../puertos/transacciones";
 import type { Dato } from "../../../puertos/sin-secretos";
@@ -39,6 +43,8 @@ export type EntradaDeGuardarSitio = EntradaDeContenidoDelSitio &
 
 export type EntradaDePublicarSitio = Readonly<{ publicado: boolean; versionEsperada: number }>;
 
+export type EntradaDeMostrarAlojamiento = Readonly<{ mostrar: boolean; versionEsperada: number }>;
+
 export type SalidaDeSitio = Readonly<{
   sitioId: string;
   version: number;
@@ -61,12 +67,19 @@ const aDato = (s: Sitio): Record<string, Dato> => ({
   tituloDeSucursales: s.tituloDeSucursales,
   texto: s.texto,
   publicado: s.publicado,
+  mostrarAlojamiento: s.mostrarAlojamiento,
 });
 
 const auditar = (
   tx: TxDePortal,
   contexto: ContextoOperativo,
-  accion: "SITIO_CREADO" | "SITIO_EDITADO" | "SITIO_PUBLICADO" | "SITIO_DESPUBLICADO",
+  accion:
+    | "SITIO_CREADO"
+    | "SITIO_EDITADO"
+    | "SITIO_PUBLICADO"
+    | "SITIO_DESPUBLICADO"
+    | "SITIO_ALOJAMIENTO_MOSTRADO"
+    | "SITIO_ALOJAMIENTO_OCULTADO",
   antes: Sitio | null,
   despues: Sitio,
 ) =>
@@ -155,34 +168,60 @@ export function armarGuardarSitio(d: DependenciasDePortal) {
   };
 }
 
-/** Publicar o dejar de publicar: el único camino que cambia `publicado`. Repetirlo no escribe; cambiarlo exige la versión que se estaba mirando. */
-export function armarPublicarSitio(d: DependenciasDePortal) {
-  return async function publicarSitio(
+type Interruptor = Readonly<{
+  declaracion: (typeof DECLARACIONES)["publicarSitio" | "mostrarAlojamiento"];
+  valor: (s: Sitio) => boolean;
+  escribir: (tx: TxDePortal, empresa: EmpresaId, s: Sitio, encendido: boolean) => Promise<boolean>;
+  accion: (encendido: boolean) => Parameters<typeof auditar>[2];
+}>;
+
+/** Un interruptor del sitio: repetirlo no escribe; cambiarlo exige la versión que se estaba mirando. */
+function armarInterruptor(d: DependenciasDePortal, i: Interruptor) {
+  return async (
     contexto: ContextoOperativo,
-    entrada: EntradaDePublicarSitio,
-  ): Promise<R> {
+    encendido: boolean,
+    versionEsperada: number,
+  ): Promise<R> => {
     const empresa = aEmpresaId(contexto.empresaId);
     const resultado = await d.transacciones.ejecutar({ contexto }, async (tx): Promise<R> => {
-      const permiso = await autorizar(tx, contexto, d.reglas, DECLARACIONES.publicarSitio.accion);
+      const permiso = await autorizar(tx, contexto, d.reglas, i.declaracion.accion);
       if (!permiso.ok) return permiso;
       const alcance = await exigirAlcanceTotal(tx, contexto);
       if (!alcance.ok) return alcance;
       const existente = await tx.sitios.bloquearDeLaEmpresa(empresa);
       if (existente === null) return err("SITIO_SIN_GUARDAR");
-      if (existente.publicado === entrada.publicado) return ok(salida(existente, true));
-      if (entrada.versionEsperada !== existente.version) return err("VERSION_DESACTUALIZADA");
-      if (!(await tx.sitios.publicar(empresa, existente.id, existente.version, entrada.publicado)))
+      if (i.valor(existente) === encendido) return ok(salida(existente, true));
+      if (versionEsperada !== existente.version) return err("VERSION_DESACTUALIZADA");
+      if (!(await i.escribir(tx, empresa, existente, encendido)))
         return err("VERSION_DESACTUALIZADA");
       const nuevo = await releer(tx, contexto);
-      await auditar(
-        tx,
-        contexto,
-        entrada.publicado ? "SITIO_PUBLICADO" : "SITIO_DESPUBLICADO",
-        existente,
-        nuevo,
-      );
+      await auditar(tx, contexto, i.accion(encendido), existente, nuevo);
       return ok(salida(nuevo, false));
     });
     return traducir(resultado);
   };
+}
+
+/** Publicar o dejar de publicar: el único camino que cambia `publicado`. */
+export function armarPublicarSitio(d: DependenciasDePortal) {
+  const cambiar = armarInterruptor(d, {
+    declaracion: DECLARACIONES.publicarSitio,
+    valor: (s) => s.publicado,
+    escribir: (tx, empresa, s, v) => tx.sitios.publicar(empresa, s.id, s.version, v),
+    accion: (v) => (v ? "SITIO_PUBLICADO" : "SITIO_DESPUBLICADO"),
+  });
+  return (contexto: ContextoOperativo, e: EntradaDePublicarSitio) =>
+    cambiar(contexto, e.publicado, e.versionEsperada);
+}
+
+/** Mostrar u ocultar los tipos de habitación en el sitio. */
+export function armarMostrarAlojamiento(d: DependenciasDePortal) {
+  const cambiar = armarInterruptor(d, {
+    declaracion: DECLARACIONES.mostrarAlojamiento,
+    valor: (s) => s.mostrarAlojamiento,
+    escribir: (tx, empresa, s, v) => tx.sitios.mostrarAlojamiento(empresa, s.id, s.version, v),
+    accion: (v) => (v ? "SITIO_ALOJAMIENTO_MOSTRADO" : "SITIO_ALOJAMIENTO_OCULTADO"),
+  });
+  return (contexto: ContextoOperativo, e: EntradaDeMostrarAlojamiento) =>
+    cambiar(contexto, e.mostrar, e.versionEsperada);
 }

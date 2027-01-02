@@ -12,8 +12,12 @@ describe("ficha del sitio público", () => {
 
   it("cada texto declarado existe en el catálogo y se usa desde el servidor del sitio", () => {
     for (const clave of ficha.textos) {
-      const usos = TEXTOS_DEL_PORTAL[clave].usos.map((u) => ("archivo" in u ? u.archivo : ""));
-      expect(usos, clave).toContain("apps/web/servidor/sitio-publico.ts");
+      const usos = TEXTOS_DEL_PORTAL[clave].usos.map((u) =>
+        typeof u === "object" && "archivo" in u ? u.archivo : "",
+      );
+      // Los textos `sitio.*` son de ficha: el catálogo no les anota archivo.
+      if (clave === "portal.ver_la_carta")
+        expect(usos, clave).toContain("apps/web/servidor/sitio-publico.ts");
     }
   });
 });

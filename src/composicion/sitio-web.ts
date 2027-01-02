@@ -17,7 +17,10 @@ import { traducirErrorDeCatalogo } from "./errores-de-catalogo";
  *  - La versión vieja sale con el aviso ya aprobado «Los datos cambiaron mientras los mirabas…»; el resto, como en el portal (genérico o `SIN_PERMISO`).
  */
 export type DependenciasDeSitioWeb = Readonly<{
-  casosDeUso: () => Pick<CasosDeUsoDePortal, "guardarSitio" | "publicarSitio">;
+  casosDeUso: () => Pick<
+    CasosDeUsoDePortal,
+    "guardarSitio" | "publicarSitio" | "mostrarAlojamiento"
+  >;
   consultas: () => Pick<ConsultasDePortal, "verSitio">;
   respuesta: DependenciasDeRespuesta;
 }>;
@@ -30,6 +33,7 @@ const GUARDAR = z.object({
   texto: texto.optional(),
 });
 const PUBLICAR = z.object({ publicado: z.boolean(), versionEsperada: entero });
+const ALOJAMIENTO = z.object({ mostrar: z.boolean(), versionEsperada: entero });
 
 const NO_ES_UN_PEDIDO = {
   ok: false,
@@ -89,4 +93,14 @@ export function publicarElSitio(
   const pedido = leer(PUBLICAR, crudo);
   if (!pedido.ok) return Promise.resolve(NO_ES_UN_PEDIDO);
   return responder(d, () => d.casosDeUso().publicarSitio(contexto, pedido.valor));
+}
+
+export function mostrarElAlojamiento(
+  d: DependenciasDeSitioWeb,
+  contexto: ContextoOperativo,
+  crudo: unknown,
+) {
+  const pedido = leer(ALOJAMIENTO, crudo);
+  if (!pedido.ok) return Promise.resolve(NO_ES_UN_PEDIDO);
+  return responder(d, () => d.casosDeUso().mostrarAlojamiento(contexto, pedido.valor));
 }

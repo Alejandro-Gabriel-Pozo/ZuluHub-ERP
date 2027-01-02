@@ -16,7 +16,7 @@ import { DECLARACIONES_DE_CONSULTAS } from "./declaraciones";
 export type TxDeConsultasDePortal = Readonly<{
   autorizacion: CargaDeAutorizacion;
   portales: Pick<RepositorioDePortales, "delaEmpresa">;
-  sitios: Pick<RepositorioDeSitios, "delaEmpresa">;
+  sitios: Pick<RepositorioDeSitios, "delaEmpresa" | "hayAlojamiento">;
   /** El host de sitio ACTIVO de la empresa del contexto (política `dominio_app_leer_propio`, 0095). */
   hostsPropios: Readonly<{ activoDe(superficie: "SITIO"): Promise<string | null> }>;
   /** Las sucursales de la empresa y la carta de cada una: lo que el editor del portal necesita para ofrecer su tarjeta o su zona. */
@@ -50,6 +50,7 @@ export type SitioParaAdministrar = Readonly<{
   sitio: Sitio | null;
   host: string | null;
   tarjetasVisibles: number;
+  hayAlojamiento: boolean;
 }>;
 
 /**
@@ -76,6 +77,7 @@ export function crearConsultasDePortal(d: DependenciasDeConsultasDePortal) {
           return ok({
             sitio: await tx.sitios.delaEmpresa(empresa),
             host: await tx.hostsPropios.activoDe("SITIO"),
+            hayAlojamiento: await tx.sitios.hayAlojamiento(empresa),
             tarjetasVisibles: portal?.tarjetas.filter((t) => t.visible).length ?? 0,
           });
         },

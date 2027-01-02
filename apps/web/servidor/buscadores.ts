@@ -82,13 +82,15 @@ export async function respuestaDelMapa(): Promise<Response> {
   });
 }
 
-/** El `sitemap.xml` de un host de sitio: solo su inicio, y solo si el sitio se sirve y el host se indexa. */
+/** El `sitemap.xml` de un host de sitio: su inicio y el alojamiento si hay, y solo si el sitio se sirve y el host se indexa. */
 export async function respuestaDelMapaDelSitio(): Promise<Response> {
   const puerta = await puertaOpcional("SITIO");
-  if (puerta === null || !puertaEsIndexable(puerta) || (await sitioDeLaPuerta(puerta)) === null) {
+  const sitio = puerta === null ? null : await sitioDeLaPuerta(puerta);
+  if (puerta === null || !puertaEsIndexable(puerta) || sitio === null) {
     return new Response(null, { status: 404, headers: SIN_CACHE });
   }
-  return new Response(xmlDelMapa([direccionCanonica(puerta.host, "/")]), {
+  const rutas = sitio.alojamiento.length === 0 ? ["/"] : ["/", "/alojamiento"];
+  return new Response(xmlDelMapa(rutas.map((r) => direccionCanonica(puerta.host, r))), {
     status: 200,
     headers: { ...SIN_CACHE, "Content-Type": "application/xml; charset=utf-8" },
   });

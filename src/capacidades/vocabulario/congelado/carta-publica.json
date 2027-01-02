@@ -330,6 +330,56 @@
       "decision": "DEC-DOM-004"
     }
   },
+  "sitio.mostrar_alojamiento": {
+    "porDefecto": "Mostrar tipos de habitación",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-DOM-004"
+    }
+  },
+  "sitio.ocultar_alojamiento": {
+    "porDefecto": "Dejar de mostrar tipos de habitación",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-DOM-004"
+    }
+  },
+  "sitio.sin_alojamiento": {
+    "porDefecto": "No hay tipos para mostrar: hacen falta habitaciones activas en una sucursal con tarjeta visible.",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-DOM-004"
+    }
+  },
+  "sitio.alojamiento": {
+    "porDefecto": "Alojamiento",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-DOM-004"
+    }
+  },
+  "sitio.ver_alojamiento": {
+    "porDefecto": "Ver alojamiento",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-DOM-004"
+    }
+  },
+  "sitio.hasta_una": {
+    "porDefecto": "Hasta 1 persona",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-DOM-004"
+    }
+  },
+  "sitio.hasta_varias": {
+    "porDefecto": "Hasta {n} personas",
+    "marcadores": ["n"],
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-DOM-004"
+    }
+  },
   "catalogo.carta.no_ofrecer": {
     "porDefecto": "No ofrecer hoy",
     "usos": [

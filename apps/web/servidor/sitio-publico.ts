@@ -29,11 +29,17 @@ export function sitioDeLaPuerta(puerta: PuertaResuelta): Promise<SitioPublicado 
 
 export async function sitioParaLaPantalla(puerta: PuertaResuelta): Promise<VistaDelSitio | null> {
   const sitio = await sitioDeLaPuerta(puerta);
-  return sitio === null ? null : armarVistaDelSitio(sitio, texto({}, "portal.ver_la_carta"));
+  return sitio === null
+    ? null
+    : armarVistaDelSitio(sitio, {
+        verLaCarta: texto({}, "portal.ver_la_carta"),
+        hastaUnaPersona: texto({}, "sitio.hasta_una"),
+        hastaVarias: texto({}, "sitio.hasta_varias", { n: "{n}" }),
+      });
 }
 
 /** Título y descripción salen de lo que escribió el negocio; solo se indexa lo que se sirve en un host indexable. */
-export async function metadatosDelSitio(puerta: PuertaResuelta): Promise<Metadata> {
+export async function metadatosDelSitio(puerta: PuertaResuelta, ruta = "/"): Promise<Metadata> {
   const sitio = await sitioDeLaPuerta(puerta);
   if (sitio === null) return { robots: { index: false, follow: false } };
   const indexa = puertaEsIndexable(puerta);
@@ -44,10 +50,16 @@ export async function metadatosDelSitio(puerta: PuertaResuelta): Promise<Metadat
       : {
           description: acortar(sitio.texto.replace(/\s+/g, " "), LARGO_DE_LA_DESCRIPCION_DE_PAGINA),
         }),
-    alternates: { canonical: direccionCanonica(puerta.host, "/") },
+    alternates: { canonical: direccionCanonica(puerta.host, ruta) },
     robots: { index: indexa, follow: indexa },
   };
 }
+
+/** Los textos propios de las dos páginas del sitio. */
+export const textosDeLasPaginasDelSitio = () => ({
+  verAlojamiento: texto({}, "sitio.ver_alojamiento"),
+  alojamiento: texto({}, "sitio.alojamiento"),
+});
 
 export async function atenderLaFotoDelSitio(
   puerta: PuertaResuelta | null,

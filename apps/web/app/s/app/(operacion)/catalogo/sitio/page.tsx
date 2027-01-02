@@ -7,7 +7,11 @@ import { Texto } from "../../../../../../ui/primitivas/Texto";
 import { RUTA_DEL_PORTAL } from "../../../../../../ui/plantillas/portal/modelo-de-portal";
 import { armarElSitio } from "../../../../../../ui/plantillas/sitio/modelo-de-sitio";
 import { PantallaDeSitio } from "../../../../../../ui/plantillas/sitio/PantallaDeSitio";
-import { guardarElSitioAccion, publicarElSitioAccion } from "../../../acciones-de-sitio";
+import {
+  guardarElSitioAccion,
+  mostrarElAlojamientoAccion,
+  publicarElSitioAccion,
+} from "../../../acciones-de-sitio";
 
 // `/catalogo/sitio`: el sitio de la EMPRESA en su dominio. Ver exige `vidrieras.ver` y cambiar algo, `vidrieras.administrar_portal` (lo deciden la consulta y los casos de
 // uso). La página liga a cada acción lo que vio (el sitio y su versión): el doble toque no duplica y dos cambios a la vez no se pisan.
@@ -39,6 +43,14 @@ export default async function PaginaDelSitio() {
             ? null
             : publicarElSitioAccion.bind(null, {
                 publicado: !sitio.publicado,
+                versionEsperada: sitio.version,
+              })
+        }
+        accionDeAlojamiento={
+          sitio === null
+            ? null
+            : mostrarElAlojamientoAccion.bind(null, {
+                mostrar: !sitio.mostrarAlojamiento,
                 versionEsperada: sitio.version,
               })
         }

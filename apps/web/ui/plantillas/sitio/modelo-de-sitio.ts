@@ -12,9 +12,11 @@ export type SitioDeLaPantalla = Readonly<{
     tituloDeSucursales: string | null;
     texto: string | null;
     publicado: boolean;
+    mostrarAlojamiento: boolean;
   }> | null;
   host: string | null;
   tarjetasVisibles: number;
+  hayAlojamiento: boolean;
 }>;
 
 type ContenidoEscrito = Readonly<{
@@ -29,7 +31,7 @@ export function armarElSitio(
   rutaDelPortal: string,
   d: DiccionarioResuelto = {},
 ) {
-  const { sitio, host, tarjetasVisibles } = dato;
+  const { sitio, host, tarjetasVisibles, hayAlojamiento } = dato;
   const guardado: ContenidoEscrito = {
     encabezado: sitio?.encabezado ?? "",
     tituloDeSucursales: sitio?.tituloDeSucursales ?? "",
@@ -46,6 +48,15 @@ export function armarElSitio(
       sinDireccion: host === null ? texto(d, "sitio.sin_direccion") : null,
       faltaTitulo: sitio === null ? texto(d, "sitio.falta_titulo") : null,
       boton: texto(d, publicado ? "sitio.despublicar" : "sitio.publicar"),
+    },
+    alojamiento: {
+      boton: texto(
+        d,
+        sitio?.mostrarAlojamiento === true
+          ? "sitio.ocultar_alojamiento"
+          : "sitio.mostrar_alojamiento",
+      ),
+      sinNada: hayAlojamiento ? null : texto(d, "sitio.sin_alojamiento"),
     },
     formulario: {
       guardado,

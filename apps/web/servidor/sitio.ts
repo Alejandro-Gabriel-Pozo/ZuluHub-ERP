@@ -3,6 +3,7 @@ import { revalidatePath } from "next/cache";
 import type { Respuesta } from "../../../src/capacidades/experiencia/respuesta";
 import {
   guardarElSitio,
+  mostrarElAlojamiento,
   publicarElSitio,
   verElSitio,
   type DependenciasDeSitioWeb,
@@ -58,5 +59,13 @@ export async function publicarElSitioDeLaEmpresa(
 ): Promise<ResultadoDeAccion> {
   return seQuedaEnLaPantalla(
     await conLaEmpresa((contexto) => publicarElSitio(dependencias, contexto, ligado)),
+  );
+}
+
+export async function mostrarElAlojamientoDeLaEmpresa(
+  ligado: Readonly<{ mostrar: boolean; versionEsperada: number }>,
+): Promise<ResultadoDeAccion> {
+  return seQuedaEnLaPantalla(
+    await conLaEmpresa((contexto) => mostrarElAlojamiento(dependencias, contexto, ligado)),
   );
 }

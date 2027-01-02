@@ -94,6 +94,22 @@ describe.skipIf(base === null)("el sitio de la empresa (0481)", () => {
     expect(await c.auditoria(m.e.empresa, "SITIO_DESPUBLICADO")).toHaveLength(1);
   });
 
+  it("S-8: mostrarAlojamiento dos veces cambia y audita una sola vez", async () => {
+    const m = await alta();
+    const mostrar = () =>
+      c.casos.mostrarAlojamiento(m.e.gerente, { mostrar: true, versionEsperada: 1 });
+    const dobles = await Promise.all([mostrar(), mostrar()]);
+    expect(dobles.map((r) => valorDe(r).yaExistia).sort()).toEqual([false, true]);
+    expect(await c.auditoria(m.e.empresa, "SITIO_ALOJAMIENTO_MOSTRADO")).toHaveLength(1);
+    const operador = await c.casos.mostrarAlojamiento(m.e.operador, {
+      mostrar: false,
+      versionEsperada: 2,
+    });
+    expect(operador.ok).toBe(false);
+    valorDe(await c.casos.mostrarAlojamiento(m.e.gerente, { mostrar: false, versionEsperada: 2 }));
+    expect(await c.auditoria(m.e.empresa, "SITIO_ALOJAMIENTO_OCULTADO")).toHaveLength(1);
+  });
+
   it("S-5: el operador y quien no opera todas las sucursales no guardan ni publican; el operador sí lo ve", async () => {
     const m = await alta();
     for (const quien of [m.e.operador, m.e.administradorDeUnaSucursal]) {

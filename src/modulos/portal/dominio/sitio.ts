@@ -13,7 +13,14 @@ export type ContenidoDelSitio = Readonly<{
 }>;
 
 export type Sitio = ContenidoDelSitio &
-  Readonly<{ id: string; empresaId: string; publicado: boolean; version: number }>;
+  Readonly<{
+    id: string;
+    empresaId: string;
+    publicado: boolean;
+    /** El interruptor de los tipos de habitación (0483): nace apagado. */
+    mostrarAlojamiento: boolean;
+    version: number;
+  }>;
 
 export type EntradaDeContenidoDelSitio = Readonly<{
   encabezado: string;

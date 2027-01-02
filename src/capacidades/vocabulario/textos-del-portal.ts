@@ -202,4 +202,42 @@ export const TEXTOS_DEL_PORTAL = {
     usos: ["DE_FICHA"],
     fuente: DEL_SITIO,
   },
+  // El alojamiento en el sitio (0483). SUPUESTOS (DEC-DOM-004).
+  "sitio.mostrar_alojamiento": {
+    porDefecto: "Mostrar tipos de habitación",
+    usos: ["DE_FICHA"],
+    fuente: DEL_SITIO,
+  },
+  "sitio.ocultar_alojamiento": {
+    porDefecto: "Dejar de mostrar tipos de habitación",
+    usos: ["DE_FICHA"],
+    fuente: DEL_SITIO,
+  },
+  "sitio.sin_alojamiento": {
+    porDefecto:
+      "No hay tipos para mostrar: hacen falta habitaciones activas en una sucursal con tarjeta visible.",
+    usos: ["DE_FICHA"],
+    fuente: DEL_SITIO,
+  },
+  "sitio.alojamiento": {
+    porDefecto: "Alojamiento",
+    usos: ["DE_FICHA"],
+    fuente: DEL_SITIO,
+  },
+  "sitio.ver_alojamiento": {
+    porDefecto: "Ver alojamiento",
+    usos: ["DE_FICHA"],
+    fuente: DEL_SITIO,
+  },
+  "sitio.hasta_una": {
+    porDefecto: "Hasta 1 persona",
+    usos: ["DE_FICHA"],
+    fuente: DEL_SITIO,
+  },
+  "sitio.hasta_varias": {
+    porDefecto: "Hasta {n} personas",
+    marcadores: ["n"],
+    usos: ["DE_FICHA"],
+    fuente: DEL_SITIO,
+  },
 } as const;

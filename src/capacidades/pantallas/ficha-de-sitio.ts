@@ -46,6 +46,18 @@ export const FICHA_DE_SITIO = {
       hace: { envia: "vidrieras.administrar_portal" },
       sinPermiso: "APAGADO",
     },
+    {
+      id: "mostrar-alojamiento",
+      texto: "sitio.mostrar_alojamiento",
+      hace: { envia: "vidrieras.administrar_portal" },
+      sinPermiso: "APAGADO",
+    },
+    {
+      id: "ocultar-alojamiento",
+      texto: "sitio.ocultar_alojamiento",
+      hace: { envia: "vidrieras.administrar_portal" },
+      sinPermiso: "APAGADO",
+    },
   ],
   estados: { ERROR: "GENERICO", SIN_PERMISO: "GENERICO" },
   textos: {
@@ -64,6 +76,9 @@ export const FICHA_DE_SITIO = {
     "sitio.direccion": { usos: [PANTALLA], fuente: DEL_SITIO },
     "sitio.sin_direccion": { usos: [PANTALLA], fuente: DEL_SITIO },
     "sitio.falta_titulo": { usos: [PANTALLA], fuente: DEL_SITIO },
+    "sitio.mostrar_alojamiento": { usos: [PANTALLA], fuente: DEL_SITIO },
+    "sitio.ocultar_alojamiento": { usos: [PANTALLA], fuente: DEL_SITIO },
+    "sitio.sin_alojamiento": { usos: [PANTALLA], fuente: DEL_SITIO },
     "sitio.tarjetas": { usos: [PANTALLA], fuente: DEL_SITIO },
     "sitio.sin_tarjetas": { usos: [PANTALLA], fuente: DEL_SITIO },
     "portal.titulo": { usos: ["enlace a la pantalla de las tarjetas"], fuente: YA_APROBADO },

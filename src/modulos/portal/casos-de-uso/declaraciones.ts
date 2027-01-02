@@ -38,4 +38,14 @@ export const DECLARACIONES = {
       },
     },
   },
+  mostrarAlojamiento: {
+    accion: "vidrieras.administrar_portal",
+    repeticion: {
+      regla: "YA_ESTABA",
+      prueba: {
+        archivo: ARCHIVO_DEL_SITIO,
+        it: "S-8: mostrarAlojamiento dos veces cambia y audita una sola vez",
+      },
+    },
+  },
 } as const satisfies Record<string, DeclaracionDeCasoDeUso>;

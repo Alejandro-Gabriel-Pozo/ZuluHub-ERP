@@ -291,6 +291,7 @@ describe.skipIf(base === null)("migraciones", () => {
         "0480_superficie_sitio.sql",
         "0481_sitio_de_empresa.sql",
         "0482_lectura_publica_del_sitio.sql",
+        "0483_lectura_publica_del_alojamiento.sql",
       ]);
       const segunda = await aplicarMigraciones(aparte.base.dueno, CARPETA_REAL);
       expect(segunda).toEqual({
@@ -563,6 +564,7 @@ describe.skipIf(base === null)("migraciones", () => {
           "0480_superficie_sitio.sql",
           "0481_sitio_de_empresa.sql",
           "0482_lectura_publica_del_sitio.sql",
+          "0483_lectura_publica_del_alojamiento.sql",
         ],
       });
     } finally {
@@ -942,6 +944,7 @@ describe.skipIf(base === null)("migraciones", () => {
         "0480_superficie_sitio.sql",
         "0481_sitio_de_empresa.sql",
         "0482_lectura_publica_del_sitio.sql",
+        "0483_lectura_publica_del_alojamiento.sql",
       ]);
     } finally {
       await aparte.destruir();

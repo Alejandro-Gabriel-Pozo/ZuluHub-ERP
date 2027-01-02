@@ -2104,6 +2104,10 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/catalogo/sitio"
     },
+    "portal.mostrarAlojamiento": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/catalogo/sitio"
+    },
     "portal.publicarSitio": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/catalogo/sitio"

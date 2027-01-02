@@ -1158,7 +1158,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           ),
           ...["anulado_por", "anulado_en"].map((c) => `pedernal_app:cobro_de_cuota.${c}`),
           // 0481: el sitio cambia su contenido y si está publicado
-          ...["titulo", "titulo_de_sucursales", "texto", "publicado"].map(
+          ...["titulo", "titulo_de_sucursales", "texto", "publicado", "mostrar_alojamiento"].map(
             (c) => `pedernal_app:sitio_de_empresa.${c}`,
           ),
           // 0440: el abono solo se da de baja (lo demás no cambia)

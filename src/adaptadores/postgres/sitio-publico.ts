@@ -1,4 +1,5 @@
 import type { Kysely } from "kysely";
+import { estadoDeModulos } from "../../capacidades/modulos/activos";
 import { elPlanDejaServirLaCarta } from "../../capacidades/planes/derechos-de-la-carta";
 import {
   armarSitioPublicado,
@@ -12,6 +13,7 @@ import {
   type LecturaDePlanes,
   type PlanesDb,
 } from "../../modulos/planes/publico";
+import { hoyEnArgentina } from "../../primitivas/tiempo/fecha-civil-hasta-hoy";
 import type { SitioPublico } from "../../puertos/sitio-publico";
 import type { TransaccionesPublicas } from "../../puertos/transacciones-publicas";
 import { derechosDeLaEmpresaDeUnTenant } from "./derechos-de-uso";
@@ -46,21 +48,29 @@ export function crearSitioPublico(
       const leida = await transacciones.leer(async (tx) => {
         const leido = await tx.sitios.deLaEmpresa(duenio.empresaId);
         if (leido === null) return null;
-        const sitio = armarSitioPublicado(leido, host);
+        const hoy = hoyEnArgentina(reloj.ahora());
+        if (!hoy.ok) throw new Error(`la fecha de la visita no sirve: ${hoy.error}`);
+        const sitio = armarSitioPublicado(leido, host, hoy.valor);
         if (sitio === null) return null;
         const derechos = await derechosDeLaEmpresaDeUnTenant(tx.planes, catalogos, {
           tenant: leido.tenantId,
           empresa: leido.empresaId,
           ahora: reloj.ahora(),
         });
+        const modulosActivados = await tx.modulos.deLaEmpresa(leido.empresaId);
         const permite = elPlanDejaServirLaCarta({
           catalogoDeModulos: catalogos.catalogoDeModulos,
           modulo: "vidriera",
           perilla: "vidriera_por_qr",
           derechos,
-          modulosActivados: await tx.modulos.deLaEmpresa(leido.empresaId),
+          modulosActivados,
         });
-        return permite ? sitio : null;
+        if (!permite) return null;
+        // Los tipos de habitación son de Reservas: sin el módulo activo no se muestran.
+        const { modulosActivos } = estadoDeModulos(catalogos.catalogoDeModulos, modulosActivados, [
+          ...derechos.modulosHabilitados,
+        ]);
+        return modulosActivos.has("reservas") ? sitio : { ...sitio, alojamiento: [] };
       });
       if (!leida.ok) throw new Error(`no se pudo leer el sitio público: ${leida.error.tipo}`);
       return leida.valor;

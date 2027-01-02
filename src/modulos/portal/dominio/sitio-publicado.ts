@@ -7,6 +7,13 @@ import {
 } from "../../../contexto/estados";
 import type { EmpresaId, TenantId } from "../../../primitivas/identificadores/marca";
 import type { SitioPublicado, TarjetaDelSitio } from "../../../puertos/sitio-publico";
+import {
+  armarAlojamiento,
+  type AsignacionLeida,
+  type CapacidadLeida,
+  type HabitacionLeida,
+  type TipoLeido,
+} from "./alojamiento-publicado";
 import type { CartaDelPortal } from "./portal-publicado";
 import type { ContenidoDelSitio } from "./sitio";
 import type { Tarjeta } from "./portal";
@@ -26,6 +33,13 @@ export type SitioLeido = ContenidoDelSitio &
     cartas: readonly CartaDelPortal[];
     /** El host donde se ven las cartas de la empresa, o `null` si no hay uno inequívoco. */
     hostDeLaCarta: string | null;
+    /** Lo que la puerta dejó leer de alojamiento; vacío si el interruptor está apagado. */
+    alojamiento: Readonly<{
+      tipos: readonly TipoLeido[];
+      capacidades: readonly CapacidadLeida[];
+      habitaciones: readonly HabitacionLeida[];
+      asignaciones: readonly AsignacionLeida[];
+    }>;
   }>;
 
 /**
@@ -35,6 +49,8 @@ export type SitioLeido = ContenidoDelSitio &
 export function armarSitioPublicado(
   leido: SitioLeido,
   host: AlcanceDelHost,
+  /** La fecha civil de Argentina de la visita. */
+  hoy: string,
 ): SitioPublicado | null {
   if (leido.marcaId !== host.marcaId) return null;
   if (host.duenio.tipo !== "EMPRESA" || host.duenio.empresaId !== leido.empresaId) return null;
@@ -61,7 +77,17 @@ export function armarSitioPublicado(
       if (enlace === null && t.telefono === null && foto === null) return [];
       return [{ nombre, telefono: t.telefono, foto, carta: enlace }];
     });
+  // Una sucursal del alojamiento es una tarjeta visible y abierta con nombre; las demás no se nombran.
+  const sucursales = [...leido.tarjetas]
+    .sort((a, b) => a.orden - b.orden)
+    .flatMap((t) => {
+      const nombre = t.nombre ?? cartaDe.get(t.sucursalId)?.nombre;
+      return t.visible && abiertas.has(t.sucursalId) && nombre !== undefined
+        ? [{ sucursalId: t.sucursalId, nombre, telefono: t.telefono }]
+        : [];
+    });
   return {
+    alojamiento: armarAlojamiento({ sucursales, ...leido.alojamiento }, hoy),
     empresaId: leido.empresaId,
     encabezado: leido.encabezado,
     tituloDeSucursales: leido.tituloDeSucursales,

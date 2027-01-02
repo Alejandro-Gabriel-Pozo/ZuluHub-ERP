@@ -48,6 +48,7 @@ export {
 } from "./persistencia/repositorio-de-portales";
 export type {
   EntradaDeGuardarSitio,
+  EntradaDeMostrarAlojamiento,
   EntradaDePublicarSitio,
   ErrorDeSitio,
   SalidaDeSitio,

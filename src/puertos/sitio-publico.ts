@@ -23,6 +23,12 @@ export type SitioPublicado = Readonly<{
   cuentasDeImagen: readonly string[];
   /** En el orden en que se ven: el lugar de cada una es el de la dirección de su foto. */
   tarjetas: readonly TarjetaDelSitio[];
+  /** Los tipos de habitación por sucursal; vacío si el interruptor está apagado, la empresa no tiene Reservas o no hay ninguno. Sin ids. */
+  alojamiento: readonly Readonly<{
+    nombre: string;
+    telefono: string | null;
+    tipos: readonly Readonly<{ nombre: string; plazas: number }>[];
+  }>[];
 }>;
 
 export interface SitioPublico {

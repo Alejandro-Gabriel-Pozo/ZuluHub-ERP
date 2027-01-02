@@ -297,7 +297,30 @@ describe.skipIf(base === null)("lectura pública de la carta (0044) con el rol r
           "vocabulario",
         ),
         // El sitio de la empresa (0482): solo su contenido.
-        sitio_de_empresa: ordenadas("empresa_id", "texto", "titulo", "titulo_de_sucursales"),
+        sitio_de_empresa: ordenadas(
+          "empresa_id",
+          "mostrar_alojamiento",
+          "texto",
+          "titulo",
+          "titulo_de_sucursales",
+        ),
+        // Los tipos de habitación del sitio (0483).
+        categoria_de_recurso: ordenadas(
+          "activa",
+          "empresa_id",
+          "encuadre",
+          "id",
+          "nombre",
+          "sucursal_id",
+        ),
+        capacidad_de_categoria: ordenadas("categoria_id", "empresa_id", "plazas", "vigente_desde"),
+        recurso: ordenadas("activo_desde", "empresa_id", "id", "inactivo_desde"),
+        categoria_del_recurso: ordenadas(
+          "categoria_id",
+          "empresa_id",
+          "recurso_id",
+          "vigente_desde",
+        ),
         // La carta (0043 y 0044).
         vidriera_publica: ordenadas(
           "cara",

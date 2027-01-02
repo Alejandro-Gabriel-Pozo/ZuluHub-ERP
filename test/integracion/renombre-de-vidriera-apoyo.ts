@@ -12,25 +12,29 @@ const CARPETA_DE_MIGRACIONES = fileURLToPath(new URL("../../migraciones", import
  */
 export const MIGRACION_DEL_RENOMBRE = "0365_renombrar_carta_a_vidriera.sql";
 
-export const sqlDeLaReversionDelRenombre = (): Promise<string> =>
-  readFile(
+export const sqlDeLaReversionDelRenombre = async (): Promise<string> =>
+  // La política de 0482 sobre `vidriera_publica` es posterior al renombre y su nombre es nuevo: sin quitarla, la reversión del renombre frena.
+  `DROP POLICY IF EXISTS vidriera_publica_publico_de_sitio ON vidriera_publica;\n${await readFile(
     join(CARPETA_DE_MIGRACIONES, "reversiones", "0365_revertir_renombrar_carta_a_vidriera.sql"),
     "utf8",
-  );
+  )}`;
 
 /** Deja la base con los nombres anteriores a 0365. Repetirla no hace nada. */
 export async function revertirElRenombre(cliente: pg.Client): Promise<void> {
-  // 0482 crea una política sobre `vidriera_publica`: es posterior al renombre y se revierte antes (si está aplicada).
-  const { rows } = await cliente.query<{ hay: boolean }>(
-    "select exists (select 1 from pg_policies where policyname = 'sitio_de_empresa_publico_de_sitio') as hay",
-  );
-  if (rows[0]?.hay === true) {
-    await cliente.query(
-      await readFile(
-        join(CARPETA_DE_MIGRACIONES, "reversiones", "0482_revertir_lectura_publica_del_sitio.sql"),
-        "utf8",
-      ),
+  // 0482 y 0483 crean políticas sobre `vidriera_publica` y `portal_tarjeta`: son posteriores y se revierten antes (si están aplicadas), de la última a la primera.
+  for (const [politica, reversion] of [
+    ["categoria_de_recurso_publico_de_sitio", "0483_revertir_lectura_publica_del_alojamiento.sql"],
+    ["sitio_de_empresa_publico_de_sitio", "0482_revertir_lectura_publica_del_sitio.sql"],
+  ] as const) {
+    const { rows } = await cliente.query<{ hay: boolean }>(
+      "select exists (select 1 from pg_policies where policyname = $1) as hay",
+      [politica],
     );
+    if (rows[0]?.hay === true) {
+      await cliente.query(
+        await readFile(join(CARPETA_DE_MIGRACIONES, "reversiones", reversion), "utf8"),
+      );
+    }
   }
   await cliente.query(await sqlDeLaReversionDelRenombre());
 }

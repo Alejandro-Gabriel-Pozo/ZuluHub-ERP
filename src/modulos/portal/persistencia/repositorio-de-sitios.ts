@@ -27,6 +27,17 @@ export interface RepositorioDeSitios {
     versionEsperada: number,
     publicado: boolean,
   ): Promise<boolean>;
+  mostrarAlojamiento(
+    empresa: EmpresaId,
+    id: string,
+    versionEsperada: number,
+    mostrar: boolean,
+  ): Promise<boolean>;
+  /**
+   * ¿Hay algo que mostrar? Un tipo activo de hospedaje con una habitación sin baja, en una sucursal abierta con tarjeta visible. Es una ayuda para el editor: lo que se
+   * publica lo decide cada visita, con la fecha del día.
+   */
+  hayAlojamiento(empresa: EmpresaId): Promise<boolean>;
 }
 
 const columnas = (c: ContenidoDelSitio) => ({
@@ -53,6 +64,7 @@ export function crearRepositorioDeSitios(db: Kysely<SitioDb>): RepositorioDeSiti
           tituloDeSucursales: f.titulo_de_sucursales,
           texto: f.texto,
           publicado: f.publicado,
+          mostrarAlojamiento: f.mostrar_alojamiento,
           version: f.version,
         };
   }
@@ -60,7 +72,9 @@ export function crearRepositorioDeSitios(db: Kysely<SitioDb>): RepositorioDeSiti
     empresa: EmpresaId,
     id: string,
     versionEsperada: number,
-    cambio: Partial<ReturnType<typeof columnas> & { publicado: boolean }>,
+    cambio: Partial<
+      ReturnType<typeof columnas> & { publicado: boolean; mostrar_alojamiento: boolean }
+    >,
   ): Promise<boolean> => {
     const r = await db
       .updateTable("sitio_de_empresa")
@@ -91,5 +105,19 @@ export function crearRepositorioDeSitios(db: Kysely<SitioDb>): RepositorioDeSiti
     actualizarContenido: (empresa, id, version, contenido) =>
       cambiar(empresa, id, version, columnas(contenido)),
     publicar: (empresa, id, version, publicado) => cambiar(empresa, id, version, { publicado }),
+    mostrarAlojamiento: (empresa, id, version, mostrar) =>
+      cambiar(empresa, id, version, { mostrar_alojamiento: mostrar }),
+    async hayAlojamiento(empresa) {
+      const r = await sql<{ hay: boolean }>`
+        select exists (
+          select 1 from categoria_de_recurso c
+            join categoria_del_recurso a on a.categoria_id = c.id and a.empresa_id = c.empresa_id
+            join recurso r on r.id = a.recurso_id and r.empresa_id = a.empresa_id and r.inactivo_desde is null
+            join sucursal u on u.id = c.sucursal_id and u.empresa_id = c.empresa_id and u.activa
+            join portal_tarjeta t on t.sucursal_id = c.sucursal_id and t.empresa_id = c.empresa_id and t.visible
+           where c.empresa_id = ${empresa} and c.activa and c.encuadre = 'HOSPEDAJE'
+        ) as hay`.execute(db);
+      return r.rows[0]?.hay === true;
+    },
   };
 }

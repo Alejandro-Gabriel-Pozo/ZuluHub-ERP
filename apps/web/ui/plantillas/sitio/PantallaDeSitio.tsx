@@ -17,12 +17,14 @@ export function PantallaDeSitio({
   sitio,
   accionDeGuardar,
   accionDePublicar,
+  accionDeAlojamiento,
   avisoDePermiso,
 }: Readonly<{
   sitio: SitioArmado;
   accionDeGuardar: AccionDeFormulario;
   /** `null` mientras no haya un sitio guardado. */
   accionDePublicar: AccionDeFormulario | null;
+  accionDeAlojamiento: AccionDeFormulario | null;
   /** Qué permiso falta para cambiar algo, o `null` si lo tiene. */
   avisoDePermiso: string | null;
 }>) {
@@ -62,6 +64,16 @@ export function PantallaDeSitio({
         puedeAdministrar={sitio.puedeAdministrar}
         accion={accionDeGuardar}
       />
+      <Pila separacion={2}>
+        {sitio.alojamiento.sinNada === null ? null : <Texto>{sitio.alojamiento.sinNada}</Texto>}
+        {accionDeAlojamiento !== null && sitio.puedeAdministrar ? (
+          <FormularioDeAccion accion={accionDeAlojamiento}>
+            <BotonDeEnvio>{sitio.alojamiento.boton}</BotonDeEnvio>
+          </FormularioDeAccion>
+        ) : (
+          <Boton deshabilitado>{sitio.alojamiento.boton}</Boton>
+        )}
+      </Pila>
       <Pila separacion={1}>
         <Texto>{tarjetas.texto}</Texto>
         <EnlaceDeAccion href={tarjetas.enlace.href}>{tarjetas.enlace.texto}</EnlaceDeAccion>

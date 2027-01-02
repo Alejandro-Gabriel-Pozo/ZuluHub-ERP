@@ -11,6 +11,8 @@ export type TablasDeSitio = {
     texto: string | null;
     /** Nace en `false` (no se inserta). */
     publicado: Generated<boolean>;
+    /** Nace en `false` (no se inserta). */
+    mostrar_alojamiento: Generated<boolean>;
     creado_por: string;
     creado_en: Generated<Date>;
     actualizado_en: Generated<Date>;
