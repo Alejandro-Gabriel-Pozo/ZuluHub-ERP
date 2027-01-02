@@ -1,0 +1,10 @@
+{
+  "id": "DEC-FIS-160",
+  "fecha": "2027-01-02",
+  "quien": "padre",
+  "tipo": "CLIENTE",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "La factura de un ticket sale como «Productos», «Servicios» o «Productos y servicios» según lo vendido; el servicio es del día del ticket y el vencimiento de pago es el día en que se emite.",
+  "que_cambia": "SUPUESTO la fecha del servicio (la del ticket). Cambiarla es tocar un lugar del servidor; lo ya emitido no se modifica.",
+  "donde": "src/composicion/facturacion-de-tickets.ts"
+}
