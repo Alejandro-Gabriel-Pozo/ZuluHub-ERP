@@ -2,9 +2,20 @@ import {
   texto,
   type DiccionarioResuelto,
 } from "../../../../../src/capacidades/vocabulario/vocabulario";
-import type { GruposParaLaPantalla } from "../../../../../src/composicion/grupos-de-sucursales-web";
 
 /** El modelo de vista de «Grupos de sucursales» (DEC-CAT-100). Puro: el permiso y el alcance los decide el servidor. */
+/** Lo que entrega el servidor (la página lo pasa tal cual). */
+type GruposDeLaPantalla = Readonly<{
+  grupos: readonly Readonly<{
+    id: string;
+    nombre: string;
+    version: number;
+    sucursales: readonly Readonly<{ id: string; nombre: string; activa: boolean }>[];
+    fueraDeAlcance: number;
+  }>[];
+  elegibles: readonly Readonly<{ id: string; nombre: string }>[];
+}>;
+
 export type TextosDeGrupos = Readonly<{
   nombre: string;
   nuevo: string;
@@ -31,10 +42,7 @@ export type GruposArmados = Readonly<{
   }>[];
 }>;
 
-export function armarLosGrupos(
-  v: GruposParaLaPantalla,
-  d: DiccionarioResuelto = {},
-): GruposArmados {
+export function armarLosGrupos(v: GruposDeLaPantalla, d: DiccionarioResuelto = {}): GruposArmados {
   return {
     textos: {
       nombre: texto(d, "reservas.grupos.nombre"),

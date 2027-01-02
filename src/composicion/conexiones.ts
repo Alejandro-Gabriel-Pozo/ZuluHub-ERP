@@ -57,15 +57,9 @@ import type { TxDeCola } from "../adaptadores/trabajos/procesador";
 import type { NivelesDeControl } from "../capacidades/controles/niveles";
 import { crearRepositorioDeJornadas, type CierreDb } from "../modulos/cierre/publico";
 import {
-  crearLecturaDeSucursalBloqueada,
   crearRepositorioDeEmpresas,
-  crearRepositorioDeGrupos,
-  crearRepositorioDeSucursales,
   type EmpresasDb,
-  type LecturaDeSucursalBloqueada,
   type RepositorioDeEmpresas,
-  type RepositorioDeGrupos,
-  type RepositorioDeSucursales,
 } from "../modulos/empresas/publico";
 import {
   crearRepositorioDeAsignaciones,
@@ -137,6 +131,7 @@ import { leerClaveDeCertificados } from "./clave-de-certificados";
 import { perezoso } from "./perezoso";
 import { armarPiezasDeCajaEnTx, type PiezasDeCajaEnTx } from "./tx-de-caja";
 import { armarPiezasDeNotasEnTx, type PiezasDeNotasEnTx } from "./piezas-de-notas";
+import { armarPiezasDeSucursalesEnTx, type PiezasDeSucursalesEnTx } from "./piezas-de-sucursales";
 import { crearMarcaDeImpresion, type MarcaDeImpresion } from "./marca-de-impresion";
 import { armarPiezasDeModulosEnTx, type PiezasDeModulosEnTx } from "./tx-de-modulos";
 
@@ -156,15 +151,12 @@ import { armarPiezasDeModulosEnTx, type PiezasDeModulosEnTx } from "./tx-de-modu
  */
 export type TxDeApp = PiezasDeModulosEnTx &
   PiezasDeNotasEnTx &
+  PiezasDeSucursalesEnTx &
   ConPiezasDerivadas &
   Readonly<{
     tenants: RepositorioDeTenants;
     empresas: RepositorioDeEmpresas;
-    sucursales: RepositorioDeSucursales;
-    grupos: RepositorioDeGrupos;
     jornadas: ReturnType<typeof crearRepositorioDeJornadas>;
-    /** La sucursal leída con `FOR SHARE`: dar de alta un punto de venta exige que siga abierta (el cierre concurrente espera). */
-    sucursalBloqueada: LecturaDeSucursalBloqueada;
     personas: RepositorioDePersonas;
     membresias: RepositorioDeMembresias;
     asignaciones: RepositorioDeAsignaciones;
@@ -262,10 +254,8 @@ function armarTx(db: ConexionDeTx, c: Contexto, autorizacion: CargaDeAutorizacio
   return sumarPiezasDerivadas({
     tenants: crearRepositorioDeTenants(db.withTables<TenantsDb>()),
     empresas: crearRepositorioDeEmpresas(db.withTables<EmpresasDb>()),
-    sucursales: crearRepositorioDeSucursales(db.withTables<EmpresasDb>()),
-    grupos: crearRepositorioDeGrupos(db.withTables<EmpresasDb>()),
+    ...armarPiezasDeSucursalesEnTx(db),
     jornadas: crearRepositorioDeJornadas(db.withTables<CierreDb>()),
-    sucursalBloqueada: crearLecturaDeSucursalBloqueada(db.withTables<EmpresasDb>()),
     ...armarPiezasDeCajaEnTx(db),
     ...armarPiezasDeNotasEnTx(db),
     personas: crearRepositorioDePersonas(db.withTables<IdentidadDb>()),
