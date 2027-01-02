@@ -1,0 +1,7 @@
+{
+  "grupo": "abonos (el importe de una cuota)",
+  "archivos": "src/modulos/abonos/dominio/importe-de-la-cuota.ts",
+  "minutos": 2,
+  "pruebas": "src/modulos/abonos/dominio/importe-de-la-cuota.test.ts",
+  "nivel": "DINERO_EXACTO"
+}

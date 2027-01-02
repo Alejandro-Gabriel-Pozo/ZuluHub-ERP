@@ -35,6 +35,24 @@ export type RepositorioDeAbonos = Readonly<{
     abono: Abono,
     baja: Readonly<{ hastaMes: MesCalendario; persona: string; ahora: Date }>,
   ): Promise<Abono | null>;
+  /** Los abonos de la sucursal que cobran ese mes, con `generada`: si ya tienen la cuota. En orden estable. */
+  queCobran(
+    empresa: EmpresaId,
+    sucursalId: string,
+    mes: MesCalendario,
+  ): Promise<readonly Readonly<{ abonoId: string; productoId: string; generada: boolean }>[]>;
+  /** `false`: ese abono ya tenía la cuota de ese mes. El importe va como texto decimal exacto. */
+  insertarCuota(
+    empresa: EmpresaId,
+    cuota: Readonly<{
+      sucursalId: string;
+      abonoId: string;
+      mes: MesCalendario;
+      importe: string;
+      persona: string;
+      ahora: Date;
+    }>,
+  ): Promise<string | null>;
   /** El mes más avanzado con un cobro vigente, o `null`. */
   ultimoMesCobrado(empresa: EmpresaId, abonoId: string): Promise<MesCalendario | null>;
 }>;
@@ -108,6 +126,46 @@ export function crearRepositorioDeAbonos(db: Kysely<AbonosDb>): RepositorioDeAbo
         .where("version", "=", abono.version)
         .executeTakeFirst();
       return r.numUpdatedRows === 1n ? porId(empresa, abono.id) : null;
+    },
+    async queCobran(empresa, sucursalId, mes) {
+      const dia = `${mes}-01`;
+      const filas = await db
+        .selectFrom("abono as a")
+        .leftJoin("cuota_de_abono as q", (j) =>
+          j
+            .onRef("q.abono_id", "=", "a.id")
+            .onRef("q.empresa_id", "=", "a.empresa_id")
+            .on("q.mes", "=", dia),
+        )
+        .select(["a.id", "a.producto_id", "q.id as cuota"])
+        .where("a.empresa_id", "=", empresa)
+        .where("a.sucursal_id", "=", sucursalId)
+        .where("a.desde_mes", "<=", dia)
+        .where((e) => e.or([e("a.hasta_mes", "is", null), e("a.hasta_mes", ">=", dia)]))
+        .orderBy("a.id")
+        .execute();
+      return filas.map((f) => ({
+        abonoId: f.id,
+        productoId: f.producto_id,
+        generada: f.cuota !== null,
+      }));
+    },
+    async insertarCuota(empresa, q) {
+      const fila = await db
+        .insertInto("cuota_de_abono")
+        .values({
+          empresa_id: empresa,
+          sucursal_id: q.sucursalId,
+          abono_id: q.abonoId,
+          mes: `${q.mes}-01`,
+          importe: q.importe,
+          generada_por: q.persona,
+          generada_en: q.ahora,
+        })
+        .onConflict((c) => c.columns(["empresa_id", "abono_id", "mes"]).doNothing())
+        .returning("id")
+        .executeTakeFirst();
+      return fila?.id ?? null;
     },
     async ultimoMesCobrado(empresa, abonoId) {
       const fila = await db
