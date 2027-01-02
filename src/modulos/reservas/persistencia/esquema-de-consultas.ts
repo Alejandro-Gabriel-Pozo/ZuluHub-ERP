@@ -20,6 +20,7 @@ export type ConsultasDb = {
     parte_id: string | null;
     reserva_id: string | null;
     creada_por: string | null;
+    anonimizada_en: Generated<Date | null>;
     recibida_en: Date;
     para_revisar: Generated<boolean>;
     version: Generated<number>;

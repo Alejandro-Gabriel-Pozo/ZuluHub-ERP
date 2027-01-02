@@ -205,6 +205,54 @@ describe.skipIf(base === null)("reservas: anonimizar el cliente de una estadía"
     expect(ESTADIA_ANONIMIZADA_TEXTO).toBe("Anonimizado");
   });
 
+  it("vacía también las consultas de ese cliente: las abiertas quedan descartadas, y las de otros no se tocan", async () => {
+    const parte = await cliente();
+    const consulta = async (nombre: string, telefono: string): Promise<string> => {
+      const consultaId = id();
+      valor(
+        await reservas.cargarConsulta(m.ctx(), {
+          id: consultaId,
+          sucursalId: m.sucursal,
+          nombre,
+          telefono,
+          entrada: dia(5),
+          salida: dia(8),
+          adultos: 2,
+          menores: 0,
+          mensaje: "Con cuna",
+        }),
+      );
+      return consultaId;
+    };
+    const suya = await consulta("Rita Paz", "299 555 0909");
+    await dueno.query("update consulta set parte_id = $2 where id = $1", [suya, parte]);
+    const ajena = await consulta("Otro Nombre", "299 555 0808");
+    const leer = async (consultaId: string) =>
+      (
+        await filas(
+          "select estado, nombre, telefono, email, mensaje, anonimizada_en is not null as vacia from consulta where id = $1",
+          [consultaId],
+        )
+      )[0];
+
+    valor(await anonimizar(parte));
+
+    expect(await leer(suya)).toEqual({
+      estado: "DESCARTADA",
+      nombre: "Anonimizada",
+      telefono: null,
+      email: null,
+      mensaje: null,
+      vacia: true,
+    });
+    expect(await leer(ajena)).toMatchObject({
+      estado: "NUEVA",
+      nombre: "Otro Nombre",
+      vacia: false,
+    });
+    expect(valor(await anonimizar(parte))).toEqual({ yaEstabaAnonimizada: true });
+  });
+
   it("vacía las estadías vinculadas (abierta y cerrada) y no toca las de otra parte, las sin vínculo ni las de otra empresa; una parte con estadías no queda impedida", async () => {
     const parte = await cliente();
     const otraParte = await cliente();

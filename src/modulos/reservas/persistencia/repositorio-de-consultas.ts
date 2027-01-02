@@ -83,6 +83,11 @@ export interface RepositorioDeConsultas {
   ): Promise<boolean>;
   /** Libera todo lo que la consulta retiene (lo vencido, como `VENCIDA`) y dice cuántas eran. */
   liberarRetenciones(empresa: EmpresaId, consultaId: string, ahora: Date): Promise<number>;
+  /**
+   * Vacía los datos personales de las consultas de un cliente que se anonimiza. Las abiertas quedan descartadas (después
+   * ya no podrían cambiar) y nada queda retenido. Repetible: lo ya vaciado no se toca.
+   */
+  anonimizarDeLaParte(empresa: EmpresaId, parteId: string, ahora: Date): Promise<void>;
 }
 
 const COLUMNAS = [
@@ -157,7 +162,7 @@ export function crearRepositorioDeConsultas(db: Kysely<ReservasDb>): Repositorio
       .select(COLUMNAS)
       .where("empresa_id", "=", empresa)
       .where("id", "=", id);
-  return {
+  const repositorio: RepositorioDeConsultas = {
     async porId(empresa, id) {
       const fila = await una(empresa, id).executeTakeFirst();
       return fila === undefined ? null : deFila(fila);
@@ -293,5 +298,35 @@ export function crearRepositorioDeConsultas(db: Kysely<ReservasDb>): Repositorio
         .executeTakeFirst();
       return Number(resultado.numUpdatedRows);
     },
+    async anonimizarDeLaParte(empresa, parteId, ahora) {
+      // Primero se toman: nadie puede retener desde una de ellas mientras se vacían.
+      const suyas = await db
+        .selectFrom("consulta")
+        .select("id")
+        .where("empresa_id", "=", empresa)
+        .where("parte_id", "=", parteId)
+        .where("anonimizada_en", "is", null)
+        .orderBy("id")
+        .forUpdate()
+        .execute();
+      for (const { id } of suyas) {
+        await repositorio.liberarRetenciones(empresa, id, ahora);
+        await db
+          .updateTable("consulta")
+          .set({
+            estado: sql<string>`case when estado in ('NUEVA', 'EN_SEGUIMIENTO') then 'DESCARTADA' else estado end`,
+            nombre: "Anonimizada",
+            telefono: null,
+            email: null,
+            mensaje: null,
+            motivo_de_descarte: null,
+            anonimizada_en: ahora,
+          })
+          .where("empresa_id", "=", empresa)
+          .where("id", "=", id)
+          .execute();
+      }
+    },
   };
+  return repositorio;
 }
