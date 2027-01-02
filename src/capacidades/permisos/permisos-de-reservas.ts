@@ -22,9 +22,6 @@ export const PERMISOS_DE_RESERVAS = {
   "bloqueos.ver": ["GERENTE", "ADMINISTRADOR", "OPERADOR"],
   "bloqueos.crear": ["GERENTE", "ADMINISTRADOR", "OPERADOR"],
   "bloqueos.levantar": ["GERENTE", "ADMINISTRADOR"],
-  // Consultas de alojamiento (SUPUESTO (DEC-RES-223)): los tres roles las ven y las atienden; retener y reservar piden además `estadias.crear`.
-  "consultas.ver": ["GERENTE", "ADMINISTRADOR", "OPERADOR"],
-  "consultas.atender": ["GERENTE", "ADMINISTRADOR", "OPERADOR"],
   "estadias.ver": ["GERENTE", "ADMINISTRADOR", "OPERADOR"],
   "estadias.crear": ["GERENTE", "ADMINISTRADOR", "OPERADOR"],
   "estadias.editar": ["GERENTE", "ADMINISTRADOR", "OPERADOR"],

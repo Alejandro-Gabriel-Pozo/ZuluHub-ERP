@@ -1,0 +1,18 @@
+{
+  "estado": "en_desarrollo",
+  "obligatorio": false,
+  "requiere": ["administracion", "reservas"],
+  "usaSiExiste": [],
+  "datosRequeridos": [],
+  "implementadoPor": ["modulos/reservas"],
+  "acciones": {
+    "consultas.ver": {
+      "capacidad": null,
+      "efecto": "LECTURA"
+    },
+    "consultas.atender": {
+      "capacidad": null,
+      "efecto": "CREA_AMPLIA"
+    }
+  }
+}

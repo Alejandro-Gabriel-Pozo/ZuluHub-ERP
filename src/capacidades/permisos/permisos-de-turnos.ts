@@ -1,3 +1,4 @@
+import { PERMISOS_DE_CONSULTAS_DE_ALOJAMIENTO } from "./permisos-de-consultas-de-alojamiento";
 import { PERMISOS_DE_RESERVAS } from "./permisos-de-reservas";
 
 /**
@@ -10,8 +11,9 @@ export const PERMISOS_DE_TURNOS = {
   "turnos.cancelar": ["GERENTE", "ADMINISTRADOR", "OPERADOR"],
 } as const;
 
-/** Las filas de los dos módulos juntas: así la matriz central no crece (su tope solo baja). */
+/** Las filas de los módulos de `modulos/reservas` juntas: así la matriz central no crece (su tope solo baja). */
 export const PERMISOS_DE_RESERVAS_Y_TURNOS = {
   ...PERMISOS_DE_RESERVAS,
   ...PERMISOS_DE_TURNOS,
+  ...PERMISOS_DE_CONSULTAS_DE_ALOJAMIENTO,
 } as const;

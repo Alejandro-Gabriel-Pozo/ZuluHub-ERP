@@ -923,7 +923,12 @@ describe("el guard con las reglas reales", () => {
   it("los módulos del catálogo real en desarrollo son turnos (sin pantalla), presupuestos y abonos (P1; DEC-RES-193; reservas se abrió con DEC-RES-167): venta_sin_emision se abrió el 09/12/2026 (DEC-CVC-043); cuenta_corriente se abrió el 26/11/2026 (CC-5; producción el 25/11/2026, DEC-1050; comandas y salon desde S-0r; cierre desde E3b, stock desde E5, clientes desde E9-T4, compras desde E9-T12, catalogo, caja y ventas desde el 15/11/2026, DEC-0463, y vidriera desde el 20/11/2026, DEC-0826)", () => {
     // `venta_sin_emision` se abrió el 09/12/2026 (DEC-CVC-043).
     // `reservas` se abrió con DEC-RES-167.
-    expect([...ENDESARROLLO]).toEqual(["turnos", "presupuestos", "abonos"]);
+    expect([...ENDESARROLLO]).toEqual([
+      "turnos",
+      "consultas_de_alojamiento",
+      "presupuestos",
+      "abonos",
+    ]);
   });
 
   // La regla de «nadie usa lo que no está construido» se sigue probando, ahora con una COPIA del catálogo donde cuenta_corriente vuelve a estar en desarrollo (violación inyectada: el catálogo real ya no tiene ninguno).

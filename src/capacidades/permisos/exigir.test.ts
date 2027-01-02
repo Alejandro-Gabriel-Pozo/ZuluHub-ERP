@@ -195,6 +195,7 @@ describe("exigirAccion", () => {
       "venta_sin_emision",
       "reservas",
       "turnos",
+      "consultas_de_alojamiento",
       "presupuestos",
       "abonos",
     ];

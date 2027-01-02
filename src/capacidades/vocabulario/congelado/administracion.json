@@ -4438,6 +4438,19 @@
       "decision": "DEC-IDE-010"
     }
   },
+  "roles.modulo.consultas_de_alojamiento": {
+    "porDefecto": "Consultas de alojamiento",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "armarElFormularioDeRol"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-RES-223"
+    }
+  },
   "roles.modulo.abonos": {
     "porDefecto": "Abonos",
     "usos": [

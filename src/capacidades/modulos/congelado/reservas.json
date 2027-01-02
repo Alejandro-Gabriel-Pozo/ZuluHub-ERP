@@ -66,14 +66,6 @@
       "capacidad": null,
       "efecto": "LECTURA"
     },
-    "consultas.ver": {
-      "capacidad": null,
-      "efecto": "LECTURA"
-    },
-    "consultas.atender": {
-      "capacidad": null,
-      "efecto": "CREA_AMPLIA"
-    },
     "estadias.crear": {
       "capacidad": null,
       "efecto": "CREA_AMPLIA"

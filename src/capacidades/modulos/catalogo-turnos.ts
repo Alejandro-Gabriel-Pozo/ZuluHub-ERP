@@ -1,4 +1,5 @@
 import { MODULO_DE_RESERVAS } from "./catalogo-reservas";
+import { MODULO_DE_CONSULTAS_DE_ALOJAMIENTO } from "./catalogo-consultas-de-alojamiento";
 
 /**
  * Turnos (dueño, 01/01/2027: una barbería activa Turnos sin ver nada de hotel). Módulo aparte, cerrado por defecto y no obligatorio; nace `en_desarrollo` (el guard rechaza todo). No requiere
@@ -18,8 +19,9 @@ export const MODULO_DE_TURNOS = {
   },
 } as const;
 
-/** Los dos módulos del código de `modulos/reservas`, juntos: así el catálogo central no crece (su tope solo baja). */
+/** Los módulos del código de `modulos/reservas`, juntos: así el catálogo central no crece (su tope solo baja). */
 export const MODULOS_DE_RESERVAS_Y_TURNOS = {
   reservas: MODULO_DE_RESERVAS,
   turnos: MODULO_DE_TURNOS,
+  consultas_de_alojamiento: MODULO_DE_CONSULTAS_DE_ALOJAMIENTO,
 } as const;

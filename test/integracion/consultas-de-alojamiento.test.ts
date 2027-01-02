@@ -4,6 +4,8 @@ import { join } from "node:path";
 import pg from "pg";
 import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
 import { firmarCarga } from "../../src/adaptadores/postgres/contexto-firmado";
+import { CATALOGO_DE_MODULOS } from "../../src/capacidades/modulos/catalogo";
+import { PERMISOS_DE_EMPRESA } from "../../src/capacidades/permisos/empresa";
 import { sumarDiasCiviles } from "../../src/primitivas/tiempo/fecha-civil";
 import { crearBaseAparte, crearEntornoDePrueba } from "./entorno";
 import { CARPETA_DE_MIGRACIONES } from "./marcas-apoyo";
@@ -615,6 +617,15 @@ describe.skipIf(base === null)("consultas de alojamiento", () => {
       await vencida(consulta, libre);
       expect(codigo(await bloquear(libre))).toBeNull();
     });
+  });
+
+  it("cerrado por defecto: con el catálogo real, ni el gerente puede ver, cargar ni reservar desde una consulta", async () => {
+    const reales = { catalogo: CATALOGO_DE_MODULOS, permisos: PERMISOS_DE_EMPRESA };
+    const negado = { tipo: "AccesoDenegado", motivo: "MODULO_EN_DESARROLLO" };
+    const lectura = armarConsultasDeReservas(entorno, reales);
+    const uso = armarCasosDeReservas(entorno, reales);
+    expect(codigo(await lectura.listarConsultas(m.ctx()))).toMatchObject(negado);
+    expect(codigo(await uso.cargarConsulta(m.ctx(), pedido()))).toMatchObject(negado);
   });
 
   it("la reversión frena con datos; sin datos deja todo como estaba y se vuelve a aplicar igual", async () => {

@@ -60,6 +60,7 @@ describe("tipos cerrados derivados del catálogo", () => {
       | "reservas"
       | "presupuestos"
       | "turnos"
+      | "consultas_de_alojamiento"
       | "abonos"
     >();
     expectTypeOf<ClaveAccion>().toEqualTypeOf<
@@ -448,6 +449,7 @@ describe("tipos cerrados derivados del catálogo", () => {
       "venta_sin_emision",
       "reservas",
       "turnos",
+      "consultas_de_alojamiento",
       "presupuestos",
       "abonos",
     ]);

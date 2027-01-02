@@ -66,6 +66,11 @@ export const REGLAS_DE_RESERVAS: ReglasDeEmpresa = {
   catalogo: {
     ...CATALOGO_DE_MODULOS,
     reservas: { ...CATALOGO_DE_MODULOS.reservas, estado: "disponible" },
+    // Cerrado en el catálogo real: acá se abre para probar lo que hace cuando se abra.
+    consultas_de_alojamiento: {
+      ...CATALOGO_DE_MODULOS.consultas_de_alojamiento,
+      estado: "disponible",
+    },
   },
   permisos: PERMISOS_DE_EMPRESA,
 };
@@ -170,7 +175,7 @@ export async function crearMundoDeReservas(
   const e = await crearEmpresaActiva(entornoBase, {});
   const persona = await crearPersonaDeBase(dueno);
   await crearMembresiaDeBase(dueno, e.empresa, persona.id, opciones.rol ?? "GERENTE");
-  const plan = opciones.plan ?? ["reservas"];
+  const plan = opciones.plan ?? ["reservas", "consultas_de_alojamiento"];
   const { version } = await crearPlanPublicado(dueno, { modulos: [...plan], perillas: {} });
   await asignarPlan(dueno, e.tenant, version, { desdeSegundos: -30 });
   for (const modulo of opciones.activados ?? plan) {
