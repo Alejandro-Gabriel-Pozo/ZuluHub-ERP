@@ -4,7 +4,7 @@
   "quien": "sesión",
   "tipo": "CLIENTE",
   "estado": "PENDIENTE_DE_OK",
-  "decision": "El grupo excede un tipo si los adultos o los menores superan su máximo, o el total sus plazas (sin contar camas extra ni cunas); avisa y no bloquea. Se recomienda un tipo con una misma habitación libre todas las noches y menos plazas de sobra.",
+  "decision": "Excede: adultos o menores sobre el máximo del tipo, o total sobre las plazas (sin camas extra ni cunas). Avisa, no bloquea. Recomienda con una habitación libre todas las noches y menos sobrante.",
   "que_cambia": "Cuándo aparece el aviso y qué tipo se recomienda. Cambiarlo es una regla en un solo lugar, sin migración.",
   "donde": "src/modulos/reservas/dominio/capacidad.ts."
 }
