@@ -539,6 +539,148 @@
       "decision": "DEC-RES-040"
     }
   },
+  "turnos.menu.area": {
+    "porDefecto": "Turnos",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-234"
+    }
+  },
+  "turnos.profesionales.titulo": {
+    "porDefecto": "Profesionales",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-234"
+    }
+  },
+  "turnos.profesionales.agregar": {
+    "porDefecto": "Agregar profesional",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-234"
+    }
+  },
+  "turnos.profesionales.editar": {
+    "porDefecto": "Editar",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-234"
+    }
+  },
+  "turnos.profesionales.ventana": {
+    "porDefecto": "Profesional",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-234"
+    }
+  },
+  "turnos.profesionales.nombre": {
+    "porDefecto": "Nombre",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-234"
+    }
+  },
+  "turnos.profesionales.usuario": {
+    "porDefecto": "Usuario",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-234"
+    }
+  },
+  "turnos.profesionales.sin_usuario": {
+    "porDefecto": "Sin usuario",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-234"
+    }
+  },
+  "turnos.profesionales.usuario_ocupado": {
+    "porDefecto": "{usuario} · ya es profesional",
+    "marcadores": ["usuario"],
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-234"
+    }
+  },
+  "turnos.profesionales.usuario_numero": {
+    "porDefecto": "Usuario {numero}",
+    "marcadores": ["numero"],
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-234"
+    }
+  },
+  "turnos.profesionales.baja_desde": {
+    "porDefecto": "Dar de baja desde",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-234"
+    }
+  },
+  "turnos.profesionales.baja_ayuda": {
+    "porDefecto": "Desde hoy y después del día del alta. Vacío: atiende.",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-234"
+    }
+  },
+  "turnos.profesionales.de_baja": {
+    "porDefecto": "De baja desde el {fecha}",
+    "marcadores": ["fecha"],
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-234"
+    }
+  },
+  "turnos.profesionales.quedan": {
+    "porDefecto": "Turnos dados desde ese día: {cantidad}. No se cancelan: avisales a los clientes.",
+    "marcadores": ["cantidad"],
+    "largoMaximo": 120,
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-234"
+    }
+  },
+  "turnos.profesionales.vacio": {
+    "porDefecto": "Todavía no hay profesionales cargados.",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-234"
+    }
+  },
+  "turnos.error.profesional_ya_existe": {
+    "porDefecto": "Ya hay un profesional con ese nombre (puede estar de baja).",
+    "largoMaximo": 120,
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-234"
+    }
+  },
+  "turnos.error.usuario_ya_es": {
+    "porDefecto": "Ese usuario ya es otro profesional (puede estar de baja).",
+    "largoMaximo": 120,
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-234"
+    }
+  },
+  "turnos.error.baja_invalida": {
+    "porDefecto": "La baja va desde hoy y después del día del alta.",
+    "largoMaximo": 120,
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-234"
+    }
+  },
+  "turnos.error.profesional_cambio": {
+    "porDefecto": "Alguien cambió este profesional. Volvé a abrirlo.",
+    "largoMaximo": 120,
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-234"
+    }
+  },
   "reservas.consumos.permite": {
     "porDefecto": "Permite cargar consumos a la habitación",
     "usos": [

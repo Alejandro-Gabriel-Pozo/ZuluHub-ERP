@@ -1,3 +1,4 @@
+import { FICHA_DE_PROFESIONALES } from "../../src/capacidades/pantallas/ficha-de-turnos";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { FILAS_DEL_MENU } from "../../apps/web/ui/navegacion/menu";
@@ -136,6 +137,7 @@ describe("textos de Reservas", () => {
         FICHA_DE_CUENTA_DE_ESTADIA,
         FICHA_DE_COBRO_DE_ESTADIA,
         FICHA_DE_CUENTAS_ABIERTAS,
+        FICHA_DE_PROFESIONALES,
       ].flatMap((f) => Object.keys(f.textos)),
     );
     expect(Object.keys(TEXTOS_DE_RESERVAS).filter((c) => !citadas.has(c))).toEqual([]);

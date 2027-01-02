@@ -496,6 +496,15 @@ describe("la tabla real: lo declarado por pantalla", () => {
         "reservas.politica.titulo",
       ],
       [
+        "profesionales",
+        "ventas",
+        "turnos",
+        "turnos",
+        "turnos.configurar",
+        "/turnos/profesionales",
+        "turnos.profesionales.titulo",
+      ],
+      [
         "clientes",
         "ventas",
         "clientes",
@@ -1070,6 +1079,7 @@ describe("las claves de las filas salen de la tabla (E-5)", () => {
     "cuentas-abiertas",
     "cortesias",
     "politica-de-cancelacion",
+    "profesionales",
     "clientes",
     "presupuestos",
     "productos",

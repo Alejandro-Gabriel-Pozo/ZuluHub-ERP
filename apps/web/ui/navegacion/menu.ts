@@ -46,6 +46,8 @@ export const GRUPOS_DEL_MENU = [
   { clave: "salon", etiqueta: "salon.texto.grupo_salon" },
   // Reservas (PR-RES-1, maqueta aprobada: DEC-RES-030): grupo propio en Ventas, debajo de Salón.
   { clave: "reservas", etiqueta: "reservas.menu.area" },
+  // Turnos: módulo aparte (una barbería no ve nada de hotel).
+  { clave: "turnos", etiqueta: "turnos.menu.area" },
   { clave: "clientes", etiqueta: null },
   // Presupuestos (P3): una sola pantalla, como fila en Ventas.
   { clave: "presupuestos", etiqueta: null },

@@ -3202,10 +3202,8 @@
       "vence": "2027-03-30"
     },
     "reservas.crearProfesional": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "Turnos nace cerrado: el servidor entra antes que la pantalla.",
-      "tramo": "Turnos PR3: pantallas de agenda (plan con diseño antes de construir).",
-      "vence": "2027-03-30"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/turnos/profesionales"
     },
     "reservas.marcarTurnoAusente": {
       "estado": "SOLO_SERVIDOR",
@@ -3214,10 +3212,8 @@
       "vence": "2027-03-30"
     },
     "reservas.cambiarProfesional": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "Turnos nace cerrado: el servidor entra antes que la pantalla.",
-      "tramo": "Turnos PR3: pantallas de agenda (plan con diseño antes de construir).",
-      "vence": "2027-03-30"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/turnos/profesionales"
     },
     "reservas.moverTurno": {
       "estado": "SOLO_SERVIDOR",
@@ -3238,16 +3234,12 @@
       "vence": "2027-03-30"
     },
     "reservas.profesionalesDeLaSucursal": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "Turnos nace cerrado: el servidor entra antes que la pantalla.",
-      "tramo": "Turnos PR3: pantallas de agenda (plan con diseño antes de construir).",
-      "vence": "2027-03-30"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/turnos/profesionales"
     },
     "reservas.turnosPendientes": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "Turnos nace cerrado: el servidor entra antes que la pantalla.",
-      "tramo": "Turnos PR3: pantallas de agenda (plan con diseño antes de construir).",
-      "vence": "2027-03-30"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/turnos/profesionales"
     },
     "reservas.proximaHoraLibre": {
       "estado": "SOLO_SERVIDOR",
@@ -3256,10 +3248,8 @@
       "vence": "2027-03-30"
     },
     "reservas.usuariosParaProfesional": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "Turnos nace cerrado: el servidor entra antes que la pantalla.",
-      "tramo": "Turnos PR3: pantallas de agenda (plan con diseño antes de construir).",
-      "vence": "2027-03-30"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/turnos/profesionales"
     },
     "reservas.crearReservaDeMesa": {
       "estado": "SOLO_SERVIDOR",

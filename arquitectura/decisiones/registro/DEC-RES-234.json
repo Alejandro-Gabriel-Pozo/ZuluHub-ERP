@@ -1,0 +1,10 @@
+{
+  "id": "DEC-RES-234",
+  "fecha": "2027-01-02",
+  "quien": "padre",
+  "tipo": "COMERCIAL",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Textos de las pantallas de Turnos: palabras simples y cada rechazo dice qué pasó y qué hacer.",
+  "que_cambia": "SUPUESTO: cómo se llaman los botones y avisos de Turnos.",
+  "donde": "src/capacidades/vocabulario/textos-de-turnos.ts"
+}

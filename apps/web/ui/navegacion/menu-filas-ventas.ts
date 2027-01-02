@@ -1,4 +1,5 @@
 import { FILAS_DE_RESERVAS } from "./menu-filas-reservas";
+import { FILAS_DE_TURNOS } from "./menu-filas-turnos";
 import { FILA_DE_COBRAR_DEUDA } from "./menu-fila-de-cobrar-deuda";
 import { RUTA_DE_LA_CUENTA_CORRIENTE } from "../plantillas/cuenta-corriente/rutas-de-cuenta-corriente";
 import { RUTA_DE_LA_CAJA } from "../plantillas/caja/lista-de-caja";
@@ -276,6 +277,7 @@ export const FILAS_DE_VENTAS = [
     departamento: null,
   },
   ...FILAS_DE_RESERVAS,
+  ...FILAS_DE_TURNOS,
   {
     tipo: "pantalla",
     clave: "clientes",

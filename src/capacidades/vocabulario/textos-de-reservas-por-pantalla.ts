@@ -1,3 +1,4 @@
+import { TEXTOS_DE_TURNOS } from "./textos-de-turnos";
 import { TEXTOS_DE_CUENTA_DE_ESTADIA } from "./textos-de-cuenta-de-estadia";
 import { TEXTOS_DE_CONSUMOS_DE_LA_ESTADIA } from "./textos-de-consumos";
 import { TEXTOS_DE_DESHACER } from "./textos-de-deshacer";
@@ -18,6 +19,7 @@ import { TEXTOS_DE_POLITICA_DE_CANCELACION } from "./textos-de-politica-de-cance
  * Una pantalla nueva con su archivo de textos se suma acá, no en el catálogo.
  */
 export const TEXTOS_DE_RESERVAS_POR_PANTALLA = {
+  ...TEXTOS_DE_TURNOS,
   ...TEXTOS_DE_CONSUMOS_DE_LA_ESTADIA,
   ...TEXTOS_DE_TIPOS_DE_EMPRESA,
   ...TEXTOS_DE_BLOQUEO_CON_RESERVAS,

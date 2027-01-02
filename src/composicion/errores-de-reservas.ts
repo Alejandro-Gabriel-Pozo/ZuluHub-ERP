@@ -102,6 +102,20 @@ export function traducirErrorDeTarifas(error: unknown): unknown {
   return traducirErrorDeReservas(error);
 }
 
+/** Profesionales de Turnos: cada rechazo dice qué pasó; lo demás, como `traducirErrorDeReservas`. */
+const DE_PROFESIONALES: Readonly<Record<string, CodigoDeReservas>> = {
+  PROFESIONAL_YA_EXISTE: "TURNOS_PROFESIONAL_YA_EXISTE",
+  PERSONA_YA_ES_PROFESIONAL: "TURNOS_USUARIO_YA_ES",
+  FECHA_EN_EL_PASADO: "TURNOS_BAJA_INVALIDA",
+  VERSION_DESACTUALIZADA: "TURNOS_PROFESIONAL_CAMBIO",
+};
+
+export function traducirErrorDeProfesionales(error: unknown): unknown {
+  return typeof error === "string" && Object.hasOwn(DE_PROFESIONALES, error)
+    ? { codigo: DE_PROFESIONALES[error] }
+    : traducirErrorDeReservas(error);
+}
+
 /** Renombrar o dar de baja un tipo de la empresa: ahí «fuera del alcance» es que lo usa una sucursal ajena, y se dice a quién pedírselo (DEC-RES-086). */
 export function traducirErrorDeTipoDeEmpresa(error: unknown): unknown {
   return error === "SUCURSAL_FUERA_DE_ALCANCE"
