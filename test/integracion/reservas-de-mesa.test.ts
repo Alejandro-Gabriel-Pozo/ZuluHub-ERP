@@ -340,7 +340,7 @@ describe.skipIf(base === null)("reservas de mesa", () => {
     const r = await intento();
     expect(r.ok).toBe(false);
     expect(r.ok ? null : r.error).toMatchObject(
-      restriccion === null ? { tipo: expect.any(String) } : { restriccion },
+      restriccion === null ? { tipo: "AccesoDenegado" } : { restriccion },
     );
     const { rows } = await dueno.query("select 1 from recurso where id = $1", [id]);
     expect(rows).toEqual([]);
