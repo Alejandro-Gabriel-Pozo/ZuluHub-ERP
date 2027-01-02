@@ -49,3 +49,9 @@
   min-width: 0;
   overflow-wrap: anywhere;
 }
+
+/* «Agregar habitación»: con letra muy grande y una tipografía ancha, la palabra corta en vez de correr la página. */
+.agregar {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}

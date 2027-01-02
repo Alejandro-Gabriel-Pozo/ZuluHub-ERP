@@ -197,7 +197,7 @@ export function FormularioDeCargarReserva({
                 }}
               />
             ))}
-            <div ref={agregar}>
+            <div ref={agregar} className={estilos["agregar"]}>
               {tarjetas.length >= maximoDeHabitaciones ? null : (
                 <Boton
                   variante="secundaria"
