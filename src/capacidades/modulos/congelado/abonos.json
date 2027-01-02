@@ -2,13 +2,17 @@
   "estado": "en_desarrollo",
   "obligatorio": false,
   "requiere": ["clientes", "catalogo"],
-  "usaSiExiste": [],
+  "usaSiExiste": ["caja", "ventas"],
   "datosRequeridos": [],
   "implementadoPor": ["modulos/abonos"],
   "acciones": {
     "abonos.gestionar": {
       "capacidad": null,
       "efecto": "CREA_AMPLIA"
+    },
+    "abonos.cobrar": {
+      "capacidad": null,
+      "efecto": "COMPLETA_CIERRA"
     }
   }
 }

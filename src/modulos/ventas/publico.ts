@@ -242,3 +242,9 @@ export {
   type LecturaDeTicketsParaCaja,
   type TicketParaLaPlanillaDeCobros,
 } from "./persistencia/lectura-para-caja";
+export {
+  venderConPrecioFijadoEnTx,
+  type PedidoConPrecioFijado,
+} from "./casos-de-uso/vender-con-precio-fijado";
+export type { CuotasDeAbonoDeVentas } from "./casos-de-uso/puertos-de-abonos";
+export { traducir as traducirErrorDeVentas } from "./casos-de-uso/comun";

@@ -31,6 +31,8 @@ type ErrorAlDevolverElResto = Extract<
  * es el que documenta su caso de uso. Los de la base (restricciones) se traducen con `ERRORES_DE_VENTAS_POR_RESTRICCION`.
  */
 export type ErrorDeVentas =
+  /** El ticket cobra una cuota de abono y no se pudo liberar: la salida es avisar a quien administra los abonos. */
+  | "TICKET_CON_CUOTA_DE_ABONO"
   | MotivoDeRechazo
   | EmpresaNoOpera
   | ErrorDeAlcance

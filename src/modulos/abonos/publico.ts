@@ -17,3 +17,7 @@ export type { DependenciasDeAbonos, TxDeAbonos } from "./casos-de-uso/contrato";
 export type { ErrorDeAbonos } from "./casos-de-uso/errores";
 export { crearCasosDeUsoDeAbonos, type CasosDeUsoDeAbonos } from "./casos-de-uso/casos-de-uso";
 export { DECLARACIONES as DECLARACIONES_DE_ABONOS } from "./casos-de-uso/declaraciones";
+export { crearCobroDeAbonos, type CobroDeAbonos } from "./casos-de-uso/cobro";
+export { DECLARACIONES_DE_COBRO as DECLARACIONES_DE_COBRO_DE_ABONOS } from "./casos-de-uso/declaraciones-de-cobro";
+export type { DependenciasDeCobroDeAbonos, TxDeCobroDeAbonos } from "./casos-de-uso/cobro";
+export { liberarCobroDeTicketEnTx, type TxDeLiberarCobro } from "./casos-de-uso/liberar-cobro";

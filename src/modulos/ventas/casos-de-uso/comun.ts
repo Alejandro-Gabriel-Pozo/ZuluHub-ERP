@@ -132,6 +132,8 @@ export type OpcionesDeLaVenta = Readonly<{
   autorizarCortesia?: (() => Promise<Resultado<unknown, MotivoDeRechazo>>) | undefined;
   /** Solo cargando a la habitación y con `estadias.cambiar_importe_al_cargar` ya verificado (DEC-VEN-196). Sin pasarlo, ningún precio de catálogo se reemplaza (denegar por defecto). */
   cambioDeImporte?: Readonly<{ estadiaId: string }> | undefined;
+  /** El precio lo decide el servidor (cobro de una cuota de abono, `venderConPrecioFijadoEnTx`). No hay forma de mandarlo desde un pedido. */
+  precioFijado?: PrecioUnitario | undefined;
 }>;
 
 /** Una línea a $0 es una cortesía y exige `cortesias.dar` (dueño, 17/12 y 29/12/2026, DEC-VEN-182). Se consulta solo si el precio es cero. */

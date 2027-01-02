@@ -24,7 +24,33 @@ export type AbonoNuevo = Readonly<{
   ahora: Date;
 }>;
 
+export type CuotaParaCobrar = Readonly<{
+  id: string;
+  abonoId: string;
+  sucursalId: string;
+  productoId: string;
+  mes: MesCalendario;
+  /** El último mes que cobra el abono; `null` = sigue. */
+  hastaMes: MesCalendario | null;
+  /** Texto decimal exacto, en ARS. */
+  importe: string;
+  /** El ticket del cobro vigente, o `null`. */
+  ticketVigente: string | null;
+  /** Cuántos cobros se le anularon: distingue un cobro nuevo de un reintento del anterior. */
+  anulados: number;
+}>;
+
 export type RepositorioDeAbonos = Readonly<{
+  cuota(empresa: EmpresaId, cuotaId: string): Promise<CuotaParaCobrar | null>;
+  insertarCobro(
+    empresa: EmpresaId,
+    cobro: Readonly<{ cuotaId: string; ticketId: string; persona: string; ahora: Date }>,
+  ): Promise<void>;
+  /** Anula el cobro vigente de ese ticket y devuelve su cuota; `null` si el ticket no cobraba ninguna. */
+  anularCobroDeTicket(
+    empresa: EmpresaId,
+    anulacion: Readonly<{ ticketId: string; persona: string; ahora: Date }>,
+  ): Promise<Readonly<{ cobroId: string; cuotaId: string }> | null>;
   porId(empresa: EmpresaId, id: string): Promise<Abono | null>;
   /** El abono tomado `FOR UPDATE`: una baja o un cobro a la vez esperan. */
   bloquear(empresa: EmpresaId, id: string): Promise<Abono | null>;
@@ -90,6 +116,66 @@ export function crearRepositorioDeAbonos(db: Kysely<AbonosDb>): RepositorioDeAbo
     leer(await consulta(empresa, id).executeTakeFirst());
 
   return {
+    async cuota(empresa, cuotaId) {
+      const f = await db
+        .selectFrom("cuota_de_abono as q")
+        .innerJoin("abono as a", (j) =>
+          j.onRef("a.id", "=", "q.abono_id").onRef("a.empresa_id", "=", "q.empresa_id"),
+        )
+        .select([
+          "q.id",
+          "q.abono_id",
+          "q.sucursal_id",
+          "a.producto_id",
+          "q.importe",
+          sql<string>`q.mes::text`.as("mes"),
+          sql<string | null>`a.hasta_mes::text`.as("hasta"),
+        ])
+        .where("q.empresa_id", "=", empresa)
+        .where("q.id", "=", cuotaId)
+        .executeTakeFirst();
+      if (f === undefined) return null;
+      const cobros = await db
+        .selectFrom("cobro_de_cuota")
+        .select(["ticket_id", "anulado_en"])
+        .where("empresa_id", "=", empresa)
+        .where("cuota_id", "=", cuotaId)
+        .execute();
+      return {
+        id: f.id,
+        abonoId: f.abono_id,
+        sucursalId: f.sucursal_id,
+        productoId: f.producto_id,
+        mes: comoMes(f.mes),
+        hastaMes: f.hasta === null ? null : comoMes(f.hasta),
+        importe: f.importe,
+        ticketVigente: cobros.find((c) => c.anulado_en === null)?.ticket_id ?? null,
+        anulados: cobros.filter((c) => c.anulado_en !== null).length,
+      };
+    },
+    async insertarCobro(empresa, c) {
+      await db
+        .insertInto("cobro_de_cuota")
+        .values({
+          empresa_id: empresa,
+          cuota_id: c.cuotaId,
+          ticket_id: c.ticketId,
+          cobrado_por: c.persona,
+          cobrado_en: c.ahora,
+        })
+        .execute();
+    },
+    async anularCobroDeTicket(empresa, a) {
+      const fila = await db
+        .updateTable("cobro_de_cuota")
+        .set({ anulado_por: a.persona, anulado_en: a.ahora })
+        .where("empresa_id", "=", empresa)
+        .where("ticket_id", "=", a.ticketId)
+        .where("anulado_en", "is", null)
+        .returning(["id", "cuota_id"])
+        .executeTakeFirst();
+      return fila === undefined ? null : { cobroId: fila.id, cuotaId: fila.cuota_id };
+    },
     porId,
     async bloquear(empresa, id) {
       return leer(await consulta(empresa, id).forUpdate().executeTakeFirst());

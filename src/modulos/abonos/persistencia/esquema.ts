@@ -27,8 +27,13 @@ export type AbonosDb = {
     generada_en: Date;
   };
   cobro_de_cuota: {
+    id: Generated<string>;
     empresa_id: string;
     cuota_id: string;
+    ticket_id: string;
+    cobrado_por: string;
+    cobrado_en: Date;
+    anulado_por: string | null;
     anulado_en: Date | null;
   };
 };

@@ -519,10 +519,13 @@ describe("el catálogo comercial de módulos", () => {
         estado: "en_desarrollo",
         obligatorio: false,
         requiere: ["clientes", "catalogo"],
-        usaSiExiste: [],
+        usaSiExiste: ["caja", "ventas"],
         datosRequeridos: [],
         implementadoPor: ["modulos/abonos"],
-        acciones: { "abonos.gestionar": { capacidad: null, efecto: "CREA_AMPLIA" } },
+        acciones: {
+          "abonos.gestionar": { capacidad: null, efecto: "CREA_AMPLIA" },
+          "abonos.cobrar": { capacidad: null, efecto: "COMPLETA_CIERRA" },
+        },
       },
     });
   });
@@ -555,8 +558,9 @@ describe("el catálogo comercial de módulos", () => {
     // Y 3 sobre lo que hizo otra persona en la caja (DEC-CAJ-173) y 1 de anular un consumo de habitación (DEC-AUD-014). Y 2 de cortesías de ventas (DEC-VEN-194) y 1 de encender el cobro de señas (DEC-RES-155).
     // Y 1 de ver «Para revisar» (DEC-AUD-020) y 1 de deshacer una seña aplicada (DEC-CCL-070).
     // Y 1 de cargar y dar de baja abonos (DEC-RES-194).
+    // Y 1 de cobrar una cuota de abono (DEC-RES-196).
     expect(todas).toHaveLength(
-      1 +
+      2 +
         32 +
         11 +
         47 +
@@ -936,6 +940,7 @@ const EFECTOS_DE_EMPRESA = {
     "vidrieras.renovar_enlace",
   ],
   COMPLETA_CIERRA: [
+    "abonos.cobrar",
     "armados.desactivar",
     "articulos.dejar_de_controlar",
     "cajas.desactivar",

@@ -34,6 +34,7 @@ import {
 } from "./comun";
 import type { DependenciasDeVentas, TxDeVentas } from "./contrato";
 import type { ErrorDeVentas } from "./errores";
+import { precioDeLaLineaFijado } from "../dominio/precio-fijado";
 import { autorizarElPrecio, dejarConstanciaDelCambio } from "./importe-cambiado";
 
 type R<S> = Resultado<S, ErrorDeVentas>;
@@ -235,11 +236,15 @@ export async function agregarLineaConMarcaEnTx(
   if (cotizado !== null && !cotizado.ok) {
     throw new Error("el catálogo devolvió un precio que no es un importe exacto");
   }
-  const precio = decidirPrecioDeLaLinea({
-    precioCotizado: cotizado === null ? null : cotizado.valor,
-    precioAbierto: entrada.precioAbierto,
-    importeCambiado: entrada.importeCambiado,
-  });
+  const catalogo = cotizado === null ? null : cotizado.valor;
+  const precio =
+    ventaOpciones.precioFijado === undefined
+      ? decidirPrecioDeLaLinea({
+          precioCotizado: catalogo,
+          precioAbierto: entrada.precioAbierto,
+          importeCambiado: entrada.importeCambiado,
+        })
+      : ok(precioDeLaLineaFijado(catalogo, ventaOpciones.precioFijado));
   if (!precio.ok) return precio;
   const precioUnitario = precio.valor.precioUnitario;
   const esAbierto = precio.valor.origen === "ABIERTO";
