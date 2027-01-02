@@ -30,6 +30,8 @@ const FOTO = "/mi-cuenta/image/upload/c_fill,ar_4:3,w_480,f_webp,q_80/v170000000
 const CAPTURAS = process.env["PEDERNAL_CAPTURAS"] ?? "";
 
 describe.skipIf(base === null)("recorrido del sitio de la empresa", () => {
+  const tipo = randomUUID();
+  const habitacion = randomUUID();
   let mundo: MundoDelRecorrido;
   let proveedor: ProveedorDeImagenesSimulado;
   let fachadaA: FachadaHttps;
@@ -110,7 +112,7 @@ describe.skipIf(base === null)("recorrido del sitio de la empresa", () => {
     if (base === null) return;
     proveedor = await levantarProveedorDeImagenesSimulado();
     mundo = await armarMundoDelRecorrido(base, {
-      modulosAdicionales: ["catalogo", "vidriera"],
+      modulosAdicionales: ["catalogo", "vidriera", "administracion", "reservas"],
       perillas: { vidriera_por_qr: { tipo: "INTERRUPTOR", encendida: true } },
       activarModulosEnDesarrollo: true,
       proveedorDeImagenes: proveedor.puerto,
@@ -147,6 +149,29 @@ describe.skipIf(base === null)("recorrido del sitio de la empresa", () => {
       [mundo.empresa, randomBytes(16).toString("base64url"), "a".repeat(64)],
     );
     proveedor.servir(FOTO);
+
+    // Un tipo de habitación con una habitación activa en esa sucursal (lo carga Reservas).
+    const persona = "(select id from persona limit 1)";
+    await dueno.query("begin");
+    await dueno.query("set local session_replication_role = replica");
+    await dueno.query(
+      `insert into categoria_de_recurso (id, empresa_id, sucursal_id, nombre, encuadre, creada_en, creada_por) values ($1, $2, $3, 'Cabaña', 'HOSPEDAJE', now(), ${persona})`,
+      [tipo, mundo.empresa, sucursal],
+    );
+    await dueno.query(
+      `insert into capacidad_de_categoria (empresa_id, categoria_id, vigente_desde, maximo_adultos, maximo_menores, plazas, plazas_en_cama_compartida, maximo_camas_extra, maximo_cunas, cargada_en, cargada_por)
+       values ($1, $2, '2026-01-01', 4, 0, 4, 0, 0, 0, now(), ${persona})`,
+      [mundo.empresa, tipo],
+    );
+    await dueno.query(
+      `insert into recurso (id, empresa_id, sucursal_id, nombre, activo_desde, creado_por, dado_de_alta_en) values ($1, $2, $3, 'Habitación 101', '2026-01-01', ${persona}, now())`,
+      [habitacion, mundo.empresa, sucursal],
+    );
+    await dueno.query(
+      `insert into categoria_del_recurso (empresa_id, sucursal_id, recurso_id, categoria_id, vigente_desde, asignada_en, asignada_por) values ($1, $2, $3, $4, '2026-01-01', now(), ${persona})`,
+      [mundo.empresa, sucursal, habitacion, tipo],
+    );
+    await dueno.query("commit");
 
     // Otra empresa, en otro dominio, con su sitio ya publicado.
     const otra = (
@@ -252,6 +277,21 @@ describe.skipIf(base === null)("recorrido del sitio de la empresa", () => {
       expect(await sitio.content()).not.toContain("Hostería del Cerro");
       await capturar(sitio, nombre);
     }
+
+    // Los tipos de habitación nacen apagados: la página es la neutra hasta prenderlos.
+    expect((await visitar(`${urlA}alojamiento`, 390)).estado).toBe(404);
+    await esperarLaAccion(pagina, () =>
+      pagina.getByRole("button", { name: "Mostrar tipos de habitación" }).click(),
+    );
+    await pagina.getByRole("button", { name: "Dejar de mostrar tipos de habitación" }).waitFor();
+    const conEnlace = await visitar(urlA, 390);
+    await conEnlace.pagina.getByRole("link", { name: "Ver alojamiento" }).click();
+    await conEnlace.pagina.getByRole("heading", { name: "Alojamiento" }).waitFor();
+    await conEnlace.pagina.getByText("Hasta 4 personas").waitFor();
+    const html = await conEnlace.pagina.content();
+    for (const interno of [habitacion, tipo, "Habitación 101"]) expect(html).not.toContain(interno);
+    await capturar(conEnlace.pagina, "12-alojamiento");
+    await medir(conEnlace.pagina, "alojamiento");
 
     const publico = await visitar(urlA, 390);
     await medir(publico.pagina, "sitio");
