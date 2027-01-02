@@ -37,6 +37,7 @@ export function textosDeConsultas() {
     cerrar: texto({}, "reservas.consultas.cerrar"),
     crearCliente: texto({}, "reservas.consultas.crear_cliente"),
     verCliente: texto({}, "reservas.consultas.ver_cliente"),
+    vincularCliente: texto({}, "reservas.reserva.vincular_cliente"),
     elegirSucursal: texto({}, "reservas.consultas.elegir_sucursal"),
     // Los mismos del cobro (DEC-RES-152).
     hayParecidas: texto({}, "reservas.cobro.fichas_parecidas"),

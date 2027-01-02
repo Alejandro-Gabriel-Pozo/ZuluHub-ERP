@@ -34,7 +34,7 @@ export function PantallaDeLaConsulta({
   return (
     <div className={estilos["raiz"]}>
       <h2 className={estilos["datos"]}>{consulta.nombre}</h2>
-      <div>
+      <div className={estilos["estado"]}>
         <Insignia tono="neutro">{textos.estados[consulta.estado]}</Insignia>
       </div>
       {consulta.entradaPasada ? <p>{textos.entradaPasada}</p> : null}

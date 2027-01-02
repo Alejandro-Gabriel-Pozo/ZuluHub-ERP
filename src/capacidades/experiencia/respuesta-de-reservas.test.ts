@@ -22,6 +22,8 @@ describe("códigos públicos de Reservas", () => {
       RESERVAS_CONSULTA_FECHAS: "reservas.error.consulta_fechas",
       RESERVAS_CONSULTA_PERSONAS: "reservas.error.consulta_personas",
       RESERVAS_CONSULTA_NOMBRE: "reservas.error.consulta_nombre",
+      RESERVAS_CONSULTA_MENSAJE: "reservas.error.consulta_mensaje",
+      RESERVAS_CONSULTA_MOTIVO: "reservas.error.consulta_motivo",
       RESERVAS_FICHA_CON_ESE_DOCUMENTO: "reservas.error.ficha_con_ese_documento",
       RESERVAS_CLIENTES_DISTINTOS: "reservas.error.clientes_distintos",
       RESERVAS_SENA_SUPERA: "reservas.error.sena_supera",

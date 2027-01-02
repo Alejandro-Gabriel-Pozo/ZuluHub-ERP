@@ -66,6 +66,17 @@ export type ErrorDeDatosDeConsulta =
   | "PERSONAS_INVALIDAS"
   | "NOTA_INVALIDA";
 
+/**
+ * Un teléfono copiado de un chat trae marcas invisibles, guiones y espacios especiales que la base no admite y que
+ * nadie ve para borrarlos: acá, y solo acá, se limpian antes de la regla del teléfono.
+ */
+function telefonoSinMarcas(texto: string): string {
+  return texto
+    .replace(/\p{Cf}/gu, "")
+    .replace(/\p{Pd}/gu, "-")
+    .replace(/\p{Zs}/gu, " ");
+}
+
 const vacio = (v: unknown): boolean => v === undefined || v === null || v === "";
 
 /** Un dato opcional: vacío es `null`; lo que no es texto o no cumple su regla es el error que se le pasa. */
@@ -88,7 +99,11 @@ export function datosDeConsulta(
   if (typeof pedido.nombre !== "string") return err("TITULAR_INVALIDO");
   const nombre = titularDeEstadiaDesdeTexto(pedido.nombre);
   if (!nombre.ok) return err("TITULAR_INVALIDO");
-  const telefono = opcional(pedido.telefono, telefonoDesdeTexto, "CONTACTO_INVALIDO");
+  const telefono = opcional(
+    pedido.telefono,
+    (t) => telefonoDesdeTexto(telefonoSinMarcas(t)),
+    "CONTACTO_INVALIDO",
+  );
   if (!telefono.ok) return telefono;
   const email = opcional(pedido.email, emailDeContactoDesdeTexto, "CONTACTO_INVALIDO");
   if (!email.ok) return email;

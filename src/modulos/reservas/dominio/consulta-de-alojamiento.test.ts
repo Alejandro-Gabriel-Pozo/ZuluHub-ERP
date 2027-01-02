@@ -114,3 +114,34 @@ describe("retención", () => {
     expect(retencionVigente(ahora, ahora)).toBe(false);
   });
 });
+
+describe("lo pegado de un chat", () => {
+  const pedido = {
+    nombre: "Ana",
+    entrada: "2027-03-10",
+    salida: "2027-03-12",
+    adultos: 2,
+    menores: 0,
+  };
+  const hoy = "2027-03-01" as FechaCivil;
+
+  it("limpia marcas invisibles, guiones y espacios especiales del teléfono", () => {
+    const r = datosDeConsulta(
+      { ...pedido, telefono: "\u202a+54\u00a09\u00a0299 555\u20117777\u202c" },
+      hoy,
+    );
+    expect(r.ok && r.valor.telefono).toBe("+54 9 299 555-7777");
+  });
+
+  it("un mensaje con un signo o un emoji se rechaza como mensaje", () => {
+    for (const mensaje of ["¿Hay cuna?", "Llegamos <tarde>", "Gracias 😀"]) {
+      const r = datosDeConsulta({ ...pedido, telefono: "1", mensaje }, hoy);
+      expect(r, mensaje).toEqual({ ok: false, error: "NOTA_INVALIDA" });
+    }
+  });
+
+  it("una cantidad que no es de personas se rechaza como personas", () => {
+    const r = datosDeConsulta({ ...pedido, telefono: "1", adultos: -1 }, hoy);
+    expect(r).toEqual({ ok: false, error: "PERSONAS_INVALIDAS" });
+  });
+});

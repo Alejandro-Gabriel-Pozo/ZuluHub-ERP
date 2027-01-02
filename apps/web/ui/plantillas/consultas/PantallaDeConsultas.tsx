@@ -78,7 +78,7 @@ export function PantallaDeConsultas({
                   {textos.recibida}: {f.recibidaEl}
                 </span>
                 {f.sucursal === null ? null : <span>{f.sucursal}</span>}
-                <span>
+                <span className={estilos["estado"]}>
                   <Insignia tono="neutro">{textos.estados[f.estado]}</Insignia>
                 </span>
                 {f.entradaPasada ? <span>{textos.entradaPasada}</span> : null}

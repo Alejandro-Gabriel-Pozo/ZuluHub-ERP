@@ -47,5 +47,15 @@
 .contacto {
   display: inline-flex;
   align-items: center;
-  min-block-size: 48px;
+  min-block-size: 3rem;
+}
+
+/* La marca de estado («En seguimiento») corta renglón: con letra grande no corre la pantalla de costado. */
+.estado {
+  max-inline-size: 100%;
+}
+
+.estado > span {
+  max-inline-size: 100%;
+  white-space: normal;
 }

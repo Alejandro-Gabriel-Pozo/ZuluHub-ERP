@@ -12,6 +12,7 @@ import type { ConsultaDeAlojamiento } from "../persistencia/repositorio-de-consu
 import { dejarConstancia, ES_UUID, exigirLaSucursal, hoyDelPedido, prepararCaso } from "./comun";
 import type { DependenciasDeReservas } from "./contrato";
 import type { ErrorDeReservas } from "./errores";
+import { traducirErrores } from "./traducir";
 
 type R<S> = Resultado<S, ErrorDeReservas | ErrorDePersistencia>;
 
@@ -54,7 +55,8 @@ export function armarCargarConsulta(dependencias: DependenciasDeReservas) {
     const hoy = hoyDelPedido(contexto);
     if (!hoy.ok) return hoy;
     const sucursalId = entrada.sucursalId.toLowerCase();
-    return dependencias.transacciones.ejecutar(
+    // Lo que el dominio deje pasar y la base no admita sale como el dato a revisar, no como una falla.
+    const escrito = await dependencias.transacciones.ejecutar(
       { contexto },
       async (tx): Promise<R<SalidaDeCargarConsulta>> => {
         const previo = await prepararCaso(tx, contexto, dependencias.reglas, "consultas.atender");
@@ -98,6 +100,7 @@ export function armarCargarConsulta(dependencias: DependenciasDeReservas) {
         return ok({ consulta, yaExistia: false });
       },
     );
+    return traducirErrores(escrito, ["CONTACTO_INVALIDO", "TITULAR_INVALIDO", "NOTA_INVALIDA"]);
   };
 }
 

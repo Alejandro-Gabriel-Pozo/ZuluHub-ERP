@@ -15,7 +15,7 @@ import {
 } from "../../patrones/HojaDeAccionConMotivo.cliente";
 import type { TextosDeConsultas } from "./textos-de-consultas";
 
-type FichaParaElegir = Readonly<{ parteId: string; etiqueta: string }>;
+type FichaParaElegir = Readonly<{ parteId: string; etiqueta: string; indistinguible: boolean }>;
 
 export type PropsDeAccionesDeLaConsulta = Readonly<{
   estado: "NUEVA" | "EN_SEGUIMIENTO" | "RESERVADA" | "DESCARTADA";
@@ -27,6 +27,8 @@ export type PropsDeAccionesDeLaConsulta = Readonly<{
   cliente: Readonly<{
     accion: AccionDeFormulario;
     motivoSinPermiso: string | null;
+    /** `null`: puede crear una ficha nueva. */
+    motivoSinCrear: string | null;
     parecidas: readonly FichaParaElegir[];
   }> | null;
   textos: TextosDeConsultas;
@@ -47,6 +49,12 @@ export function AccionesDeLaConsulta({
   const abierta = estado === "NUEVA" || estado === "EN_SEGUIMIENTO";
   const botonDeEstado = estado === "DESCARTADA" ? textos.retomar : textos.atender;
   const conParecidas = cliente !== null && cliente.parecidas.length > 0;
+  const motivoSinCliente =
+    cliente === null
+      ? null
+      : (cliente.motivoSinPermiso ?? (conParecidas ? null : cliente.motivoSinCrear));
+  const vincula = eleccion !== "" && eleccion !== NUEVA_FICHA;
+  const botonDeCliente = vincula ? textos.vincularCliente : textos.crearCliente;
   return (
     <>
       {estado === "NUEVA" || estado === "DESCARTADA" ? (
@@ -60,8 +68,8 @@ export function AccionesDeLaConsulta({
           </Boton>
         )
       ) : null}
-      {cliente === null ? null : cliente.motivoSinPermiso !== null ? (
-        <Boton variante="secundaria" deshabilitado motivo={cliente.motivoSinPermiso}>
+      {cliente === null ? null : motivoSinCliente !== null ? (
+        <Boton variante="secundaria" deshabilitado motivo={motivoSinCliente}>
           {textos.crearCliente}
         </Boton>
       ) : (
@@ -75,17 +83,23 @@ export function AccionesDeLaConsulta({
               alCambiar={setEleccion}
               textoDeElegir={textos.elegirUna}
               opciones={[
-                ...cliente.parecidas.map((f) => ({ valor: f.parteId, etiqueta: f.etiqueta })),
-                { valor: NUEVA_FICHA, etiqueta: textos.fichaNueva },
+                ...cliente.parecidas.map((f) => ({
+                  valor: f.parteId,
+                  etiqueta: f.etiqueta,
+                  apagada: f.indistinguible,
+                })),
+                ...(cliente.motivoSinCrear === null
+                  ? [{ valor: NUEVA_FICHA, etiqueta: textos.fichaNueva }]
+                  : []),
               ]}
             />
           ) : null}
           {conParecidas && eleccion === "" ? (
             <Boton variante="secundaria" deshabilitado>
-              {textos.crearCliente}
+              {botonDeCliente}
             </Boton>
           ) : (
-            <BotonDeEnvio variante="secundaria">{textos.crearCliente}</BotonDeEnvio>
+            <BotonDeEnvio variante="secundaria">{botonDeCliente}</BotonDeEnvio>
           )}
         </FormularioDeAccion>
       )}

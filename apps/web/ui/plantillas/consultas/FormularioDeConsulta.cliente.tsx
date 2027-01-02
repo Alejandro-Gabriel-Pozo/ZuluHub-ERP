@@ -128,6 +128,8 @@ export function FormularioDeConsulta({
         alCambiar={poner("mensaje")}
         autoComplete="off"
         largoMaximo={500}
+        invalido={rechazo === "reservas.error.consulta_mensaje"}
+        descritoPor={rechazo === "reservas.error.consulta_mensaje" ? ID_DEL_ERROR : undefined}
       />
       {completo ? (
         <BotonDeEnvio>{textos.guardar}</BotonDeEnvio>

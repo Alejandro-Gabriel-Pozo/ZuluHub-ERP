@@ -14,17 +14,21 @@ import { traducirErrorDeReservas } from "./errores-de-reservas";
  * Los errores de las pantallas de Consultas que tienen texto propio, cada uno con su salida (DEC-PAN-138). Lo demás,
  * como en el resto de Reservas. Previene: que «otra persona la cambió» salga como si faltara un permiso.
  */
-const CON_TEXTO_PROPIO: Readonly<Record<string, CodigoDeReservas>> = {
+const CON_TEXTO_PROPIO: Readonly<
+  Record<string, CodigoDeReservas | "FISCAL_VERSION_DESACTUALIZADA">
+> = {
   CONSULTA_CAMBIADA: "RESERVAS_CONSULTA_CAMBIO",
   TRANSICION_NO_PERMITIDA: "RESERVAS_CONSULTA_CAMBIO",
-  // Apareció (o dejó de estar) una ficha parecida mientras se miraba: al volver a abrir se ve.
-  HAY_FICHAS_PARECIDAS: "RESERVAS_CONSULTA_CAMBIO",
-  FICHA_ELEGIDA_NO_DISPONIBLE: "RESERVAS_CONSULTA_CAMBIO",
+  // Apareció (o dejó de estar) una ficha parecida mientras se miraba: nadie cambió la consulta (como en el cobro).
+  HAY_FICHAS_PARECIDAS: "FISCAL_VERSION_DESACTUALIZADA",
+  FICHA_ELEGIDA_NO_DISPONIBLE: "FISCAL_VERSION_DESACTUALIZADA",
   CONTACTO_INVALIDO: "RESERVAS_CONSULTA_CONTACTO",
   FECHA_EN_EL_PASADO: "RESERVAS_CONSULTA_FECHAS",
   RANGO_DE_NOCHES_INVALIDO: "RESERVAS_CONSULTA_FECHAS",
   PERSONAS_INVALIDAS: "RESERVAS_CONSULTA_PERSONAS",
   TITULAR_INVALIDO: "RESERVAS_CONSULTA_NOMBRE",
+  NOTA_INVALIDA: "RESERVAS_CONSULTA_MENSAJE",
+  MOTIVO_INVALIDO: "RESERVAS_CONSULTA_MOTIVO",
 };
 
 export function traducirErrorDeConsultas(error: unknown): unknown {

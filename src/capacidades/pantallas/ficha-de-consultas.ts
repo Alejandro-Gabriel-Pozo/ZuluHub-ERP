@@ -75,6 +75,8 @@ export const FICHA_DE_CONSULTAS: FichaDeConsultas = {
     "reservas.error.consulta_contacto": textoDeFicha("respuesta del servidor"),
     "reservas.error.consulta_fechas": textoDeFicha("respuesta del servidor"),
     "reservas.error.consulta_personas": textoDeFicha("respuesta del servidor"),
+    "reservas.error.consulta_mensaje": textoDeFicha("respuesta del servidor"),
+    "reservas.error.consulta_motivo": textoDeFicha("respuesta del servidor"),
     "reservas.error.consulta_nombre": textoDeFicha("respuesta del servidor"),
   },
 };

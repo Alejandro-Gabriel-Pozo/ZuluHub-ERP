@@ -34,12 +34,10 @@ export default async function PaginaDeLaConsulta({
     const c = leida.dato;
     const atender = await ofertaConNombreDelPermiso(contexto, "consultas.atender");
     const verClientes = await ofertaConNombreDelPermiso(contexto, "partes.ver");
-    let sinCliente = verClientes;
-    if (sinCliente.permitida) {
-      sinCliente = await ofertaConNombreDelPermiso(contexto, "partes.crear");
-    }
+    const crearClientes = await ofertaConNombreDelPermiso(contexto, "partes.crear");
+    // Con ver clientes alcanza para avisar parecidas y vincular una; crear una nueva pide además poder crearlas.
     const parecidas =
-      c.parteId === null && sinCliente.permitida && atender.permitida
+      c.parteId === null && atender.permitida && verClientes.permitida
         ? await cargarLasFichasParecidas(contexto, c.id)
         : null;
     if (parecidas !== null && !parecidas.ok) return <ErrorDelDetalle error={parecidas.error} />;
@@ -59,10 +57,13 @@ export default async function PaginaDeLaConsulta({
               ? null
               : {
                   accion: crearClienteDeConsultaAccion.bind(null, c.id),
-                  motivoSinPermiso: atender.permitida ? sinCliente.motivo : atender.motivo,
+                  motivoSinPermiso: atender.permitida ? verClientes.motivo : atender.motivo,
+                  motivoSinCrear: crearClientes.permitida ? null : crearClientes.motivo,
                   parecidas: (parecidas?.ok === true ? parecidas.dato : []).map((f) => ({
                     parteId: f.parteId,
                     etiqueta: `${f.nombre} (${porQueSeParece(f)})`,
+                    // Dos que se leen igual no se pueden elegir: sería vincular a cualquiera.
+                    indistinguible: f.indistinguible,
                   })),
                 },
         }}

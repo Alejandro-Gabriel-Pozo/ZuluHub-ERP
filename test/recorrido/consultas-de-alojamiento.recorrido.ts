@@ -41,6 +41,8 @@ describe.skipIf(base === null)("recorrido de «Consultas» de alojamiento", () =
       [390, ""],
       [360, ""],
       [390, "28px"],
+      [390, "34px"],
+      [360, "34px"],
       [1280, ""],
     ] as const) {
       await pagina.setViewportSize({ width: ancho, height: 800 });
@@ -51,7 +53,7 @@ describe.skipIf(base === null)("recorrido de «Consultas» de alojamiento", () =
       if (CAPTURAS !== "") {
         mkdirSync(CAPTURAS, { recursive: true });
         await pagina.screenshot({
-          path: join(CAPTURAS, `${nombre}-${ancho}${letra === "" ? "" : "-letra28"}.png`),
+          path: join(CAPTURAS, `${nombre}-${ancho}${letra === "" ? "" : `-letra${parseInt(letra, 10)}`}.png`),
           fullPage: true,
         });
       }
@@ -129,6 +131,10 @@ describe.skipIf(base === null)("recorrido de «Consultas» de alojamiento", () =
     await pagina.getByRole("link", { name: "Ver cliente" }).waitFor();
     expect(await fichas()).toBe(antes + 1);
     await mirar("4-con-cliente");
+    await porElMenu();
+    await mirar("4b-lista-en-seguimiento");
+    await pagina.getByRole("link", { name: new RegExp(NOMBRE) }).click();
+    await pagina.getByRole("heading", { level: 2, name: NOMBRE }).waitFor();
     expect(vigilante.tomar()).toEqual([]);
   });
 

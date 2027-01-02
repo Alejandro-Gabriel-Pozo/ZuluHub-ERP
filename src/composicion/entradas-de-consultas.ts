@@ -8,6 +8,9 @@ import {
   type ErrorDeEntrada,
 } from "./entradas-de-facturacion-lectura";
 
+/** Lo que no es un número de una o dos cifras llega como «no es un número» y lo dice la regla de personas. */
+const cantidad = texto.transform((v) => (/^\d{1,2}$/.test(v.trim()) ? parseInt(v, 10) : -1));
+
 /**
  * La frontera de las pantallas de Consultas: lista de permitidos (`strictObject`), así una clave de más (`empresaId`,
  * `estado`, …) invalida el pedido. La forma de cada dato la decide el dominio; la empresa y quién actúa, el servidor.
@@ -20,8 +23,8 @@ const cargar = z.strictObject({
   email: texto,
   entrada: texto,
   salida: texto,
-  adultos: entero,
-  menores: entero,
+  adultos: cantidad,
+  menores: cantidad,
   mensaje: texto,
 });
 const cambiar = z.strictObject({ consultaId: identificador, version: entero });
