@@ -129,6 +129,16 @@ describe.skipIf(base === null)("reservas de mesa: sentar", () => {
     expect(await constancias(r.id, "RESERVA_DE_MESA_SENTADA")).toBe(1);
   });
 
+  it("dos personas sientan la misma reserva a la vez: gana una y la otra ve su cuenta", async () => {
+    const mesaId = await mesa();
+    const r = await reservar(mesaId);
+    const dos = await Promise.all([sentar(pedido(r)), sentar(pedido(r))]);
+    const cuentas = dos.map((x) => (x.ok ? x.valor.cuentaId : x.error));
+    expect(cuentas[0]).toBe(cuentas[1]);
+    expect(dos.map((x) => x.ok && x.valor.yaEstaba).sort()).toEqual([false, true]);
+    expect(await abiertas(mesaId)).toBe(1);
+  });
+
   it("una mesa que ya tiene cuenta avisa; confirmando se usa esa, y una cuenta no es de dos reservas", async () => {
     const mesaId = await mesa();
     const r = await reservar(mesaId);
