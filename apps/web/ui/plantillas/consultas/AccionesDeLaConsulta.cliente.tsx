@@ -52,7 +52,9 @@ export function AccionesDeLaConsulta({
   const motivoSinCliente =
     cliente === null
       ? null
-      : (cliente.motivoSinPermiso ?? (conParecidas ? null : cliente.motivoSinCrear));
+      : (cliente.motivoSinPermiso ??
+        // Sin poder crear y sin ninguna ficha que se pueda elegir, se dice qué permiso falta.
+        (cliente.parecidas.some((f) => !f.indistinguible) ? null : cliente.motivoSinCrear));
   const vincula = eleccion !== "" && eleccion !== NUEVA_FICHA;
   const botonDeCliente = vincula ? textos.vincularCliente : textos.crearCliente;
   return (

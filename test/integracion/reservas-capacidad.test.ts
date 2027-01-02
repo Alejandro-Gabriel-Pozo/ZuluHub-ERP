@@ -5,7 +5,7 @@ import type { Capacidad } from "../../src/modulos/reservas/publico";
 import type { Resultado } from "../../src/primitivas/resultado/resultado";
 import { sumarDiasCiviles } from "../../src/primitivas/tiempo/fecha-civil";
 import { crearBaseAparte, crearEntornoDePrueba } from "./entorno";
-import { hoyDeNegocio } from "./reloj-de-la-corrida";
+import { ahoraDeLaCorrida, hoyDeNegocio } from "./reloj-de-la-corrida";
 import {
   armarCasosDeReservas,
   armarConsultasDeReservas,
@@ -196,5 +196,55 @@ describe.skipIf(base === null)("reservas: capacidad y recomendación de tipo", (
     const ajena = await consultas.tiposParaElGrupo(otra.ctx(), pedido());
     // Otra empresa pidiendo la sucursal ajena no ve nada.
     expect(valor(ajena).tipos).toEqual([]);
+  });
+
+  it("una retención vencida no le saca el tipo al recomendado; una vigente sí", async () => {
+    const m = await mundo();
+    const triple = await tipo(m, 3);
+    const hab = await habitacion(m, triple);
+    const consultaId = id();
+    valor(
+      await casos.cargarConsulta(m.ctx(), {
+        id: consultaId,
+        sucursalId: m.sucursal,
+        nombre: "Ana Pérez",
+        telefono: "299 123",
+        entrada: dia(1),
+        salida: dia(3),
+        adultos: 3,
+        menores: 0,
+      }),
+    );
+    const retener = (venceEnHoras: number) =>
+      dueno.query(
+        `insert into ocupacion_de_agenda (empresa_id, sucursal_id, recurso_id, noches, consulta_id, vence_en, creada_en)
+         values ($1, $2, $3, daterange($4::date, $5::date), $6, $7, $8)`,
+        [
+          m.empresa,
+          m.sucursal,
+          hab,
+          dia(1),
+          dia(3),
+          consultaId,
+          new Date(ahoraDeLaCorrida().getTime() + venceEnHoras * 3_600_000),
+          new Date(ahoraDeLaCorrida().getTime() - 7_200_000),
+        ],
+      );
+    const recomendados = async () =>
+      valor(
+        await consultas.tiposParaElGrupo(m.ctx(), {
+          sucursalId: m.sucursal,
+          entrada: dia(1),
+          salida: dia(3),
+          adultos: 3,
+          menores: 0,
+        }),
+      ).tipos?.map((t) => t.tipoId);
+
+    await retener(-1);
+    expect(await recomendados()).toEqual([triple]);
+    // La vencida la libera la base al entrar la vigente.
+    await retener(5);
+    expect(await recomendados()).toEqual([]);
   });
 });

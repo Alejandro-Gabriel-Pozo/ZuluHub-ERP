@@ -73,7 +73,13 @@ async function candidatosDelRango(
   const { empresaId } = contexto;
   const tipos = (await tx.disponibilidad.tipos(empresaId, sucursal)).filter((t) => t.activa);
   const habitaciones = await tx.disponibilidad.habitaciones(empresaId, sucursal, desde, hasta);
-  const ocupaciones = await tx.disponibilidad.ocupaciones(empresaId, sucursal, desde, hasta);
+  const ocupaciones = await tx.disponibilidad.ocupaciones(
+    empresaId,
+    sucursal,
+    desde,
+    hasta,
+    contexto.ahora,
+  );
   const capacidades = await tx.tiposDeHabitacion.capacidadesDe(
     empresaId,
     tipos.map((t) => t.id),
