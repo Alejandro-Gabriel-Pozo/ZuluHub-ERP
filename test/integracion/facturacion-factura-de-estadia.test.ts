@@ -257,7 +257,16 @@ describe.skipIf(base === null)("factura del alojamiento de una estadía", () => 
       origen: { tipo: "EJEMPLAR_DE_TICKET", id: randomUUID() },
       incluyeProductos: true,
     };
-    for (const entrada of [sinPeriodo, ticketMezclaSinPeriodo]) {
+    // Los demás orígenes que son servicio siguen exigiéndolo, uno por uno.
+    const serviciosSinPeriodo = (
+      [
+        "REEMISION_DE_RESERVA",
+        "SENA_DE_ESTADIA",
+        "REEMISION_DE_SENA_DE_ESTADIA",
+        "RETENCION_DE_SENA",
+      ] as const
+    ).map((tipo) => ({ ...sinPeriodo, origen: { tipo, id: randomUUID() } }));
+    for (const entrada of [sinPeriodo, ...serviciosSinPeriodo, ticketMezclaSinPeriodo]) {
       expect(await p.casos.emitirFacturaDeOrigen(p.como(), entrada)).toEqual({
         ok: false,
         error: "ORIGEN_INVALIDO",
