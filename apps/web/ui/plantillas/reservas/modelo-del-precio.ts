@@ -43,6 +43,20 @@ export type PrecioLeido = Readonly<{
  * Qué se ofrece para las noches sin precio. Sin opciones leídas, nada. Si no hay con qué (ni una tarifa ni precio a mano), se dice quién lo resuelve (DEC-PAN-138) nombrando un permiso que ALCANCE:
  * «Ajustar el precio pactado» basta solo para escribirlo a mano; el de tarifa no (pide además verlas). Sin concepto de dónde tomarlo, o viendo las tarifas y que ninguna sirva, hace falta una tarifa.
  */
+/** Con precio pactado, cambiar las personas no lo cambia: se avisa y se dice quién lo puede corregir. */
+export function avisoDePrecioAlEditar(
+  precio: PrecioLeido | null,
+  ajustar: boolean | undefined,
+  d: DiccionarioResuelto,
+): string | null {
+  if (!(precio?.noches.some((n) => n.total !== null) ?? false)) return null;
+  return ajustar === true
+    ? texto(d, "reservas.consejo.precio_no_cambia")
+    : texto(d, "reservas.consejo.precio_no_cambia_sin_permiso", {
+        permiso: texto(d, "roles.accion.estadias.ajustar_precio"),
+      });
+}
+
 /** Si «Poner precio» se ofrece (ventana) o qué falta para poder (aviso). La usa también «Cuenta de la estadía». */
 export function ponerDe(
   precio: PrecioLeido,

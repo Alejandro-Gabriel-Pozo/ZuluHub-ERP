@@ -24,9 +24,9 @@ import {
 import {
   esElMismoPedidoDeEstadia,
   leerLosDatosDeLaEstadia,
-  resumenConCapacidad,
   type EntradaDeCrearEstadia,
 } from "./estadias";
+import { resumenConCapacidad } from "./constancia-de-estadia";
 import { habitacionBloqueada } from "./habitaciones";
 import { traducirErrores } from "./traducir";
 

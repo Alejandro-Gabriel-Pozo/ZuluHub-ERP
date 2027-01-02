@@ -17,6 +17,7 @@ import {
   type DatosDeCargarReserva,
 } from "./modelo-de-cargar-reserva";
 import {
+  avisoDePrecioAlEditar,
   loQueSePuedeConElPrecio,
   precioDe,
   type OfertasDelPrecio,
@@ -183,20 +184,6 @@ function tiposDeDocumento(actual: string | null, d: DiccionarioResuelto) {
     : [...tipos, { valor: actual, etiqueta: actual }];
 }
 
-/** Con precio pactado, cambiar las personas no lo cambia: se avisa y se dice quién lo puede corregir. */
-function avisoDePrecioAlEditar(
-  e: Habitacion,
-  ofertas: Partial<OfertasDeLaPantalla & OfertasDelPrecio>,
-  d: DiccionarioResuelto,
-): string | null {
-  if (!(e.precio?.noches.some((n) => n.total !== null) ?? false)) return null;
-  return puede(ofertas.ajustarPrecio)
-    ? texto(d, "reservas.consejo.precio_no_cambia")
-    : texto(d, "reservas.consejo.precio_no_cambia_sin_permiso", {
-        permiso: texto(d, "roles.accion.estadias.ajustar_precio"),
-      });
-}
-
 function modificarDe(
   e: Habitacion,
   hoy: string,
@@ -222,7 +209,7 @@ function modificarDe(
           habitacionId: e.habitacionId,
           entrada: e.entrada,
           salida: e.salida,
-          avisoDePrecio: avisoDePrecioAlEditar(e, ofertas, d),
+          avisoDePrecio: avisoDePrecioAlEditar(e.precio, ofertas.ajustarPrecio, d),
           titular: e.titular,
           telefono: e.telefono ?? "",
           email: e.email ?? "",

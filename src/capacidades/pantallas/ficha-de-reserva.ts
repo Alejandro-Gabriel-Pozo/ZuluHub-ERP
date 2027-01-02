@@ -7,6 +7,7 @@ import {
 import { BOTON_DE_DESHACER, TEXTOS_DE_LA_FICHA_DE_DESHACER } from "./partes-de-deshacer";
 import { ARCHIVOS_DEL_FOLIO, TEXTOS_DE_LA_FICHA_DEL_FOLIO } from "./partes-de-folio";
 import { TEXTOS_DE_LA_FICHA_DEL_SALDO_AL_SALIR } from "./partes-de-saldo-al-salir";
+import { TEXTOS_DEL_CONSEJO_EN_RESERVA } from "./partes-de-consejo-de-grupo";
 import type { FichaDePantalla } from "./tipos-de-ficha-de-reservas";
 
 /**
@@ -90,12 +91,6 @@ const delPasaporte = (caso: string) => ({
   usos: [USO_DEL_MODELO, `huésped con pasaporte: ${caso}`],
   fuente: DEL_PASAPORTE,
 });
-const DEL_CONSEJO = {
-  decidio:
-    "el dueño, 02/01/2027: avisar por capacidad y recomendar el tipo; textos SUPUESTO (DEC-RES-224)",
-  donde:
-    "Pedernal-docs: pedido del dueño del 02/01/2027 (acta por asentar) y arquitectura/decisiones/registro/DEC-RES-224.json del repositorio de código",
-} as const;
 const de = (...usos: string[]) => ({ usos, fuente: MAQUETA_V1 }) as const;
 const alModificar = (...usos: string[]) => ({ usos, fuente: MODIFICAR }) as const;
 
@@ -345,79 +340,8 @@ export const FICHA_DE_RESERVA = {
     "reservas.reserva.total_parcial": deLaHoja9("total con noches sin precio"),
     "reservas.reserva.tambien_a_mano": deLaHoja9("nota de la ventana"),
     "reservas.reserva.total_sin_precio": deLaHoja9("campo del total a mano"),
-    "reservas.consejo.admite": {
-      usos: ["aviso al editar personas y al poner precio"],
-      fuente: DEL_CONSEJO,
-    },
-    "reservas.consejo.salida_al_editar": {
-      usos: ["aviso al editar personas y al poner precio"],
-      fuente: DEL_CONSEJO,
-    },
-    "reservas.consejo.precio_no_cambia": {
-      usos: ["aviso al editar personas y al poner precio"],
-      fuente: DEL_CONSEJO,
-    },
-    "reservas.consejo.precio_no_cambia_sin_permiso": {
-      usos: ["aviso al editar personas y al poner precio"],
-      fuente: DEL_CONSEJO,
-    },
-    "reservas.consejo.sin_precio_para_adultos": {
-      usos: ["aviso al editar personas y al poner precio"],
-      fuente: DEL_CONSEJO,
-    },
-    "reservas.capacidad.resumen.adulto": {
-      usos: ["aviso al editar personas y al poner precio"],
-      fuente: DEL_CONSEJO,
-    },
-    "reservas.capacidad.resumen.adultos": {
-      usos: ["aviso al editar personas y al poner precio"],
-      fuente: DEL_CONSEJO,
-    },
-    "reservas.capacidad.resumen.menor": {
-      usos: ["aviso al editar personas y al poner precio"],
-      fuente: DEL_CONSEJO,
-    },
-    "reservas.capacidad.resumen.menores": {
-      usos: ["aviso al editar personas y al poner precio"],
-      fuente: DEL_CONSEJO,
-    },
-    "reservas.capacidad.resumen.plaza": {
-      usos: ["aviso al editar personas y al poner precio"],
-      fuente: DEL_CONSEJO,
-    },
-    "reservas.capacidad.resumen.plazas": {
-      usos: ["aviso al editar personas y al poner precio"],
-      fuente: DEL_CONSEJO,
-    },
-    "reservas.consejo.salida_al_cargar": {
-      usos: ["aviso al editar personas y al poner precio"],
-      fuente: DEL_CONSEJO,
-    },
-    "reservas.consejo.varias": {
-      usos: ["aviso al editar personas y al poner precio"],
-      fuente: DEL_CONSEJO,
-    },
-    "reservas.consejo.no_alcanzan": {
-      usos: ["aviso al editar personas y al poner precio"],
-      fuente: DEL_CONSEJO,
-    },
-    "reservas.consejo.recomendado": {
-      usos: ["aviso al editar personas y al poner precio"],
-      fuente: DEL_CONSEJO,
-    },
-    "reservas.consejo.otros": {
-      usos: ["aviso al editar personas y al poner precio"],
-      fuente: DEL_CONSEJO,
-    },
-    "reservas.consejo.elegir": {
-      usos: ["aviso al editar personas y al poner precio"],
-      fuente: DEL_CONSEJO,
-    },
     "reservas.reserva.cero_es_cortesia": deLaHoja9("total en $ 0"),
-    "reservas.reserva.sin_tarifa": {
-      usos: ["sin tarifa que sirva, a quien puede crearla"],
-      fuente: DE_LOS_MENSAJES_CON_SALIDA,
-    },
+    ...TEXTOS_DEL_CONSEJO_EN_RESERVA,
     "reservas.reserva.falta_tarifa": deLaHoja9("motivo, sin tarifa que sirva"),
     "reservas.tarifas.titulo": { usos: [USO_DE_PONER, "rótulo del selector"], fuente: PRECIO },
     "roles.accion.estadias.ajustar_precio": deLaHoja9("nombre del permiso en la nota"),
