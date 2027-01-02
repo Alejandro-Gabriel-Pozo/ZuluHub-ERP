@@ -4,7 +4,7 @@ import { vigenteYProxima } from "./vigencia";
 
 /**
  * Las reglas puras de «¿entra este grupo?»: el aviso por capacidad y la recomendación de tipo. El sistema AVISA y el negocio decide: nada de esto bloquea.
- * SUPUESTO (DEC-RES-226): excede si los adultos superan el máximo de adultos, los menores el de menores o el total las plazas del tipo que rige esa noche; las camas extra y las cunas no suman.
+ * SUPUESTO (DEC-RES-223): excede si los adultos superan el máximo de adultos, los menores el de menores o el total las plazas del tipo que rige esa noche; las camas extra y las cunas no suman.
  */
 
 export type Grupo = Readonly<{ adultos: number; menores: number }>;

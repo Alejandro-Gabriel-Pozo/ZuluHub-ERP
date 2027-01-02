@@ -17,8 +17,8 @@ const DE_LO_QUE_FALTA: FuenteDeTexto = { decision: "DEC-RES-074" };
 
 /** Ningún mensaje deja sin salida (DEC-PAN-138): los textos nuevos son SUPUESTO (DEC-RES-171). */
 const DE_LOS_MENSAJES_CON_SALIDA: FuenteDeTexto = { decision: "DEC-RES-171" };
-/** El aviso por capacidad y la recomendación de tipo: textos SUPUESTO (DEC-RES-227). */
-const DEL_CONSEJO_DE_GRUPO: FuenteDeTexto = { decision: "DEC-RES-227" };
+/** El aviso por capacidad y la recomendación de tipo: textos SUPUESTO (DEC-RES-224). */
+const DEL_CONSEJO_DE_GRUPO: FuenteDeTexto = { decision: "DEC-RES-224" };
 const nuevo = (porDefecto: string) =>
   ({ porDefecto, usos: ["DE_FICHA"], fuente: DEL_CONSEJO_DE_GRUPO }) as const;
 

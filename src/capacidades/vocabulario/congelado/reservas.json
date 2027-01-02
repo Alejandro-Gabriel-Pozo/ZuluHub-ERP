@@ -1269,7 +1269,7 @@
     "porDefecto": "{tipo} admite hasta {capacidad} en total.",
     "usos": ["DE_FICHA"],
     "fuente": {
-      "decision": "DEC-RES-227"
+      "decision": "DEC-RES-224"
     },
     "marcadores": ["tipo", "capacidad"],
     "largoMaximo": 120
@@ -1278,21 +1278,21 @@
     "porDefecto": "Podés guardar igual, elegir otra habitación o agregar otra.",
     "usos": ["DE_FICHA"],
     "fuente": {
-      "decision": "DEC-RES-227"
+      "decision": "DEC-RES-224"
     }
   },
   "reservas.consejo.salida_al_editar": {
     "porDefecto": "Podés guardar igual o cargar otra reserva.",
     "usos": ["DE_FICHA"],
     "fuente": {
-      "decision": "DEC-RES-227"
+      "decision": "DEC-RES-224"
     }
   },
   "reservas.consejo.varias": {
     "porDefecto": "Ninguna habitación sola alcanza. Necesitás {n} de {tipo}: agregá habitaciones y repartí el grupo.",
     "usos": ["DE_FICHA"],
     "fuente": {
-      "decision": "DEC-RES-227"
+      "decision": "DEC-RES-224"
     },
     "marcadores": ["n", "tipo"],
     "largoMaximo": 150
@@ -1301,7 +1301,7 @@
     "porDefecto": "Las habitaciones libres en esas fechas no alcanzan para este grupo. Podés guardar igual o cambiar las fechas.",
     "usos": ["DE_FICHA"],
     "fuente": {
-      "decision": "DEC-RES-227"
+      "decision": "DEC-RES-224"
     },
     "largoMaximo": 150
   },
@@ -1309,14 +1309,14 @@
     "porDefecto": "Ninguna habitación sola alcanza. Agregá habitaciones y repartí el grupo.",
     "usos": ["DE_FICHA"],
     "fuente": {
-      "decision": "DEC-RES-227"
+      "decision": "DEC-RES-224"
     }
   },
   "reservas.consejo.recomendado": {
     "porDefecto": "Recomendado: {tipo} · {capacidad}",
     "usos": ["DE_FICHA"],
     "fuente": {
-      "decision": "DEC-RES-227"
+      "decision": "DEC-RES-224"
     },
     "marcadores": ["tipo", "capacidad"],
     "largoMaximo": 120
@@ -1325,14 +1325,14 @@
     "porDefecto": "Ver otros tipos",
     "usos": ["DE_FICHA"],
     "fuente": {
-      "decision": "DEC-RES-227"
+      "decision": "DEC-RES-224"
     }
   },
   "reservas.consejo.elegir": {
     "porDefecto": "Elegir {tipo}",
     "usos": ["DE_FICHA"],
     "fuente": {
-      "decision": "DEC-RES-227"
+      "decision": "DEC-RES-224"
     },
     "marcadores": ["tipo"]
   },
@@ -1340,7 +1340,7 @@
     "porDefecto": "El precio pactado no cambia al guardar. Podés dejarlo así o corregirlo en el precio de la habitación.",
     "usos": ["DE_FICHA"],
     "fuente": {
-      "decision": "DEC-RES-227"
+      "decision": "DEC-RES-224"
     },
     "largoMaximo": 150
   },
@@ -1348,7 +1348,7 @@
     "porDefecto": "El precio pactado no cambia al guardar. Para corregirlo, pedíselo a alguien con el permiso «{permiso}».",
     "usos": ["DE_FICHA"],
     "fuente": {
-      "decision": "DEC-RES-227"
+      "decision": "DEC-RES-224"
     },
     "marcadores": ["permiso"],
     "largoMaximo": 160
@@ -1357,7 +1357,7 @@
     "porDefecto": "No hay precio de tarifa para {n} adultos.",
     "usos": ["DE_FICHA"],
     "fuente": {
-      "decision": "DEC-RES-227"
+      "decision": "DEC-RES-224"
     },
     "marcadores": ["n"]
   },

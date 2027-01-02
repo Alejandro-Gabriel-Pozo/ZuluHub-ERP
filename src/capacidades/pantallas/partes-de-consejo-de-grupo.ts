@@ -1,10 +1,10 @@
-/** Lo que suman «Cargar reserva» y «Reserva» para avisar por capacidad, recomendar el tipo y avisar del precio (DEC-RES-227). */
+/** Lo que suman «Cargar reserva» y «Reserva» para avisar por capacidad, recomendar el tipo y avisar del precio (DEC-RES-224). */
 
 const DEL_CONSEJO = {
   decidio:
-    "el dueño, 02/01/2027: avisar por capacidad y recomendar el tipo; textos SUPUESTO (DEC-RES-227)",
+    "el dueño, 02/01/2027: avisar por capacidad y recomendar el tipo; textos SUPUESTO (DEC-RES-224)",
   donde:
-    "Pedernal-docs: pedido del dueño del 02/01/2027 (acta por asentar) y arquitectura/decisiones/registro/DEC-RES-227.json del repositorio de código",
+    "Pedernal-docs: pedido del dueño del 02/01/2027 (acta por asentar) y arquitectura/decisiones/registro/DEC-RES-224.json del repositorio de código",
 } as const;
 const de = {
   usos: ["aviso por capacidad y avisos de precio (modelo-del-consejo.ts, modelo-del-precio.ts)"],
