@@ -1,3 +1,4 @@
+import { ARCHIVOS_DEL_CONSEJO, TEXTOS_DE_LA_FICHA_DEL_CONSEJO } from "./partes-de-consejo-de-grupo";
 import type { FichaDePantalla } from "./tipos-de-ficha-de-reservas";
 
 /**
@@ -46,6 +47,7 @@ export const FICHA_DE_CARGAR_RESERVA = {
     "apps/web/ui/plantillas/reservas/modelo-de-cargar-reserva.ts",
     "apps/web/ui/plantillas/reservas/modelo-del-aviso-de-huesped.ts",
     "apps/web/ui/plantillas/reservas/tarjetas-de-cargar-reserva.ts",
+    ...ARCHIVOS_DEL_CONSEJO,
     "apps/web/ui/plantillas/reservas/rutas-de-reservas.ts",
   ],
   rutas: ["/reservas/cargar-reserva"],
@@ -113,6 +115,7 @@ export const FICHA_DE_CARGAR_RESERVA = {
       usos: ["nombre del permiso"],
       fuente: DE_LOS_MENSAJES_CON_SALIDA,
     },
+    ...TEXTOS_DE_LA_FICHA_DEL_CONSEJO,
     // Los de otras pantallas que la maqueta repite y se reusan de su clave.
     "fiscal.pantalla.config_cert_titular": de(USO_DEL_MODELO, "campo del huésped"),
     "sucursal.telefono": de(USO_DEL_MODELO, "campo del huésped"),

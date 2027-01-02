@@ -49,6 +49,7 @@ export function FormularioDeAltaDeProducto({
   const [alicuota, setAlicuota] = useState("");
   const [seccion, setSeccion] = useState("");
   const [controlado, setControlado] = useState(false);
+  const [esServicio, setEsServicio] = useState(false);
 
   const seVende = alta.clase.queSeVenden.includes(clase);
   const llevaAlicuota = alta.clase.queLlevanAlicuota.includes(clase);
@@ -72,6 +73,18 @@ export function FormularioDeAltaDeProducto({
             opciones={alta.clase.opciones}
             ayuda={alta.clase.descripciones[clase]}
           />
+          {alta.servicio !== null && clase === alta.servicio.clase ? (
+            <>
+              <Casilla
+                dato="tipo-de-producto"
+                etiqueta={alta.servicio.etiqueta}
+                nombre="esServicio"
+                marcada={esServicio}
+                alCambiar={setEsServicio}
+              />
+              {esServicio ? <p>{alta.servicio.aviso}</p> : null}
+            </>
+          ) : null}
           <Campo
             dato="nombre-de-producto"
             etiqueta={alta.nombre.etiqueta}

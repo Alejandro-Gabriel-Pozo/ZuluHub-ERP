@@ -265,7 +265,7 @@ export function crearRepositorioDeConjuntos(db: Kysely<CatalogoDb>): Repositorio
       if (validos.length === 0) return salida;
       const productos = await db
         .selectFrom("producto")
-        .select(["id", "clase_de_uso", "activo", "se_vende", "seccion_de_vidriera_id"])
+        .select(["id", "tipo", "clase_de_uso", "activo", "se_vende", "seccion_de_vidriera_id"])
         .where("empresa_id", "=", empresa)
         .where("id", "in", validos)
         .execute();
@@ -289,6 +289,7 @@ export function crearRepositorioDeConjuntos(db: Kysely<CatalogoDb>): Repositorio
         salida.set(p.id, {
           productoId: productoId(p.id),
           esConjunto: p.clase_de_uso === "CONJUNTO",
+          esServicio: p.tipo === "SERVICIO",
           activo: p.activo,
           seVende: p.se_vende,
           seccionDeCartaId:

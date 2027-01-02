@@ -1593,4 +1593,195 @@ describe.skipIf(base === null)("recorrido de tipos de habitación y habitaciones
     expect(await sinFin.count()).toBe(0);
     expect(vigilante.tomar()).toEqual([]);
   });
+
+  it("«Cargar reserva» con un grupo que no entra: dice cuántas habitaciones hacen falta; con un tipo más grande libre lo recomienda y «Elegir» lo deja puesto; se puede «Guardar» igual y «Editar» avisa", async () => {
+    const { dueno, propia } = mundo.mundo;
+    const una = async (sql: string) =>
+      (await dueno.query<{ v: string }>(sql, [mundo.empresa])).rows[0]?.v as string;
+    const sucursal = await una(
+      "select id as v from sucursal where empresa_id = $1 order by creado_en limit 1",
+    );
+    const persona = await una(
+      "select persona_id as v from membresia where empresa_id = $1 and rol = 'GERENTE' limit 1",
+    );
+    const doble = await una("select id as v from recurso where empresa_id = $1 and nombre = '102'");
+    const capturas = process.env["PEDERNAL_CAPTURAS"];
+    const foto = async (nombre: string, ancho: number): Promise<void> => {
+      if (capturas === undefined) return;
+      await pagina.screenshot({ path: `${capturas}/${nombre}-${ancho}.png`, fullPage: true });
+    };
+    const dia = (n: number): string => {
+      const r = sumarDiasCiviles(hoyDeNegocio(), n);
+      if (!r.ok) throw new Error(r.error);
+      return r.valor;
+    };
+    // Con una ventana abierta se saca lo que se ve: la página entera mostraría lo de atrás.
+    const fotoDeVentana = async (nombre: string, ancho: number): Promise<void> => {
+      if (capturas !== undefined) {
+        await pagina.screenshot({ path: `${capturas}/${nombre}-${ancho}.png` });
+      }
+    };
+    const noches = { entrada: dia(40), salida: dia(42) };
+    const cargar = async (): Promise<Locator> => {
+      await pagina.goto(`${mundo.url}/reservas/cargar-reserva`);
+      await pagina.waitForLoadState("networkidle");
+      const principal = pagina.getByRole("main");
+      await principal.getByLabel("Titular", { exact: true }).fill("Grupo, Tres");
+      const tarjeta = principal.getByRole("group", { name: "Habitación 1" });
+      await tarjeta.getByLabel("Habitación", { exact: true }).selectOption(doble);
+      await tarjeta.getByLabel("Entrada", { exact: true }).fill(noches.entrada);
+      await tarjeta.getByLabel("Salida", { exact: true }).fill(noches.salida);
+      await tarjeta.getByLabel("Adultos", { exact: true }).fill("3");
+      return tarjeta;
+    };
+
+    let tarjeta = await cargar();
+    await tarjeta
+      .getByText("Ninguna habitación sola alcanza. Necesitás 2 de Doble", { exact: false })
+      .waitFor();
+
+    const entorno = crearEntornoDeReservas(propia.base, 2);
+    try {
+      const casos = armarCasosDeReservas(entorno);
+      const ctx = {
+        ...comoEmpresa(empresaId(mundo.empresa), personaId(persona), mundo.mundo.marcaA),
+        ahora: new Date(),
+      };
+      const valor = <T>(r: { ok: true; valor: T } | { ok: false; error: unknown }): T => {
+        if (!r.ok) throw new Error(`sembrar: ${JSON.stringify(r.error)}`);
+        return r.valor;
+      };
+      const tipo = valor(
+        await casos.crearTipoDeHabitacion(ctx, {
+          id: randomUUID(),
+          sucursalId: sucursal,
+          nombre: "Cuádruple",
+          encuadre: "HOSPEDAJE",
+          capacidad: {
+            maximoAdultos: 4,
+            maximoMenores: 2,
+            plazas: 4,
+            plazasEnCamaCompartida: 0,
+            maximoCamasExtra: 0,
+            maximoCunas: 0,
+          },
+        }),
+      ).tipo.id;
+      const habitacion = valor(
+        await casos.crearHabitacion(ctx, {
+          id: randomUUID(),
+          sucursalId: sucursal,
+          nombre: "901",
+          tipoId: tipo,
+        }),
+      ).habitacion.id;
+      const armado = valor(
+        await casos.crearArmado(ctx, { id: randomUUID(), nombre: "Familiar", plazas: 4 }),
+      ).armado.id;
+      const cama = valor(
+        await casos.crearCama(ctx, {
+          id: randomUUID(),
+          nombre: "Cuchetas",
+          descripcion: "4 camas",
+        }),
+      ).cama.id;
+      valor(await casos.definirCamasDelArmado(ctx, { armadoId: armado, camaIds: [cama] }));
+      valor(
+        await casos.definirArmadosDeLaHabitacion(ctx, {
+          habitacionId: habitacion,
+          armadoIds: [armado],
+        }),
+      );
+    } finally {
+      await entorno.cerrar();
+    }
+
+    tarjeta = await cargar();
+    await tarjeta.getByText("Doble admite hasta 2 adultos", { exact: false }).waitFor();
+    await tarjeta.getByText("Recomendado: Cuádruple", { exact: false }).waitFor();
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+    await foto("aviso-y-recomendado", 1280);
+    await enCelular(async (ancho) => {
+      expect(await pagina.evaluate<number>("document.documentElement.scrollWidth")).toBe(ancho);
+      expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+      const letra = await pagina.evaluate<string>("document.documentElement.style.fontSize");
+      await foto(`aviso-y-recomendado${letra === "" ? "" : "-letra28"}`, ancho);
+    });
+    // Tampoco se corre con la letra grande, ni con una tipografía más ancha (la del CI no es la de cada equipo).
+    try {
+      await pagina.evaluate(
+        `document.documentElement.style.setProperty("--tipo-familia-cuerpo", "DejaVu Sans")`,
+      );
+      for (const ancho of [360, 390]) {
+        for (const letra of ["16px", "28px", "34px"]) {
+          await pagina.setViewportSize({ width: ancho, height: 800 });
+          await pagina.evaluate(`document.documentElement.style.fontSize = "${letra}"`);
+          expect(await pagina.evaluate<number>("document.documentElement.scrollWidth")).toBe(ancho);
+          expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+          await foto(`ancha-letra${letra}`, ancho);
+        }
+      }
+    } finally {
+      await pagina.evaluate(
+        `document.documentElement.style.fontSize = ""; document.documentElement.style.removeProperty("--tipo-familia-cuerpo")`,
+      );
+      await pagina.setViewportSize({ width: 1280, height: 720 });
+    }
+    // Se puede guardar igual: el aviso no apaga «Guardar». Con DOBLE toque queda UNA estadía y su aviso en la constancia.
+    const guardar = pagina.getByRole("main").getByRole("button", { name: "Guardar" });
+    expect(await guardar.isDisabled()).toBe(false);
+    const respuesta = pagina.waitForResponse(
+      (r) => r.request().method() === "POST" && pagina.url().endsWith("cargar-reserva"),
+    );
+    await guardar.dblclick();
+    await respuesta;
+    await pagina.waitForURL("**/reservas/calendario");
+    expect(
+      await contar(
+        `select count(*)::text as n from auditoria_empresa a join estadia e on e.id::text = a.entidad_id
+          where a.empresa_id = $1 and e.titular = 'Grupo, Tres' and a.accion = 'ESTADIA_CREADA'
+            and a.despues->'excesoDeCapacidad'->>'plazas' = '2'`,
+        [mundo.empresa],
+      ),
+    ).toBe(1);
+
+    // «Elegir» deja puesta la habitación y el producto recomendados, sin tocar personas ni fechas.
+    noches.entrada = dia(45);
+    noches.salida = dia(46);
+    tarjeta = await cargar();
+    await tarjeta.getByRole("button", { name: "Elegir Cuádruple" }).click();
+    expect(
+      await tarjeta
+        .getByLabel("Habitación", { exact: true })
+        .locator("option:checked")
+        .textContent(),
+    ).toBe("901 · Cuádruple");
+    expect(await tarjeta.getByLabel("Adultos", { exact: true }).inputValue()).toBe("3");
+    await tarjeta.getByText("admite hasta", { exact: false }).waitFor({ state: "detached" });
+    // El foco queda en «Habitación», no vuelve al principio.
+    expect(await pagina.evaluate<string>("document.activeElement.getAttribute('name')")).toBe(
+      "h0.habitacionId",
+    );
+
+    // «Editar» la que quedó excedida: avisa dentro de la ventana y no impide guardar.
+    const reserva = await una(
+      "select reserva_id::text as v from estadia where empresa_id = $1 and titular = 'Grupo, Tres'",
+    );
+    await pagina.goto(`${mundo.url}/reservas/reserva?id=${reserva}`);
+    await pagina.waitForLoadState("networkidle");
+    await pagina.getByRole("main").getByRole("button", { name: "Editar", exact: true }).click();
+    const ventana = pagina.getByRole("dialog");
+    await ventana.getByText("Doble admite hasta 2 adultos", { exact: false }).waitFor();
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+    await fotoDeVentana("editar-con-aviso", 1280);
+    await enCelular(async (ancho) => {
+      expect(await pagina.evaluate<number>("document.documentElement.scrollWidth")).toBe(ancho);
+      expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+      const letra = await pagina.evaluate<string>("document.documentElement.style.fontSize");
+      await ventana.getByText("Doble admite", { exact: false }).scrollIntoViewIfNeeded();
+      await fotoDeVentana(`editar-con-aviso${letra === "" ? "" : "-letra28"}`, ancho);
+    });
+    expect(await ventana.getByRole("button", { name: "Guardar" }).isDisabled()).toBe(false);
+    expect(vigilante.tomar()).toEqual([]);
+  });
 });

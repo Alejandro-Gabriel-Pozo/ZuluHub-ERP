@@ -76,6 +76,8 @@ export type ProductoParaVender = Readonly<{
   nombreEnLaFamilia: string | null;
   /** Su lugar en el orden de la familia (el de su ficha), o `null` sin familia: el desplegable lo respeta. */
   posicionEnLaFamilia: number | null;
+  /** Solo en un servicio (0426): no entra en una promoción. */
+  esServicio?: true;
 }>;
 
 export type PaginaParaVender = Readonly<{
@@ -216,6 +218,7 @@ async function productoParaVender(
     familia: deFamilia === undefined ? null : deFamilia.familia,
     nombreEnLaFamilia: deFamilia === undefined ? null : deFamilia.nombreEnLaFamilia,
     posicionEnLaFamilia: deFamilia === undefined ? null : deFamilia.posicion,
+    ...(p.tipo === "SERVICIO" ? { esServicio: true as const } : {}),
   };
 }
 

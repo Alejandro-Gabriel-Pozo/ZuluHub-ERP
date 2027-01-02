@@ -3081,6 +3081,10 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/reservas/reserva"
     },
+    "reservas.tiposParaElGrupo": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/cargar-reserva"
+    },
     "reservas.volverAPermitirConsumos": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/reservas/reserva"

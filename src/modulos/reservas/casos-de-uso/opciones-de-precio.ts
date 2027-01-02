@@ -16,6 +16,7 @@ import {
 import type { Estadia } from "../persistencia/repositorio-de-estadias";
 import type { TxDeReservas } from "./contrato";
 import type { ErrorDeReservas } from "./errores";
+import { excesoDeLaEstadiaEnTx } from "./capacidad-en-tx";
 import { renglonesDeLaTarifa } from "./precio-en-tx";
 import { productosPropios, sumaProductos } from "./precio-tras-la-salida";
 import { productoDeLaCortesia } from "./producto-de-la-cortesia";
@@ -42,6 +43,8 @@ export type OpcionesDePrecio = Readonly<{
   hayConcepto: boolean;
   /** Finalizada que nunca tuvo precio: después de la salida no se cobra y no se ofrece nada. */
   sinProductoPropio?: boolean;
+  /** Ninguna tarifa cotiza porque son más adultos que los que admite el tipo: la cantidad para la que no hay precio. */
+  sinPrecioParaAdultos?: number;
 }>;
 
 /** Las tarifas activas de la sucursal cotizadas sobre las noches `libres`; la que no tiene valor o no es para ese tipo de habitación no se ofrece. */
@@ -52,6 +55,7 @@ async function tarifasQueSirven(
   estadia: Estadia,
   libres: ReadonlySet<string>,
   propios: ReadonlySet<string> | null,
+  motivosSinValor: Set<string>,
 ): Promise<R<readonly OpcionDeTarifa[]>> {
   const tarifas = await tx.tarifas.listarTarifas(contexto.empresaId, [estadia.sucursalId]);
   const salida: OpcionDeTarifa[] = [];
@@ -59,7 +63,15 @@ async function tarifasQueSirven(
     .filter((t) => t.estado === "ACTIVA")
     .sort((a, b) => a.nombre.localeCompare(b.nombre, "es"));
   for (const tarifa of activas) {
-    const hecho = await renglonesDeLaTarifa(tx, contexto, reglas, estadia, tarifa.id, libres);
+    const hecho = await renglonesDeLaTarifa(
+      tx,
+      contexto,
+      reglas,
+      estadia,
+      tarifa.id,
+      libres,
+      motivosSinValor,
+    );
     if (!hecho.ok) {
       if (hecho.error === "SIN_VALOR" || hecho.error === "TIPO_NO_ENCONTRADO") continue;
       return hecho;
@@ -115,16 +127,22 @@ export async function opcionesDePrecioEnTx(
     : !(await puede("tarifas.ver"))
       ? "tarifas.ver"
       : null;
+  const motivos = new Set<string>();
   const tarifas =
     falta === null
-      ? await tarifasQueSirven(tx, contexto, reglas, estadia, libres, propios)
+      ? await tarifasQueSirven(tx, contexto, reglas, estadia, libres, propios, motivos)
       : ok([]);
   if (!tarifas.ok) return tarifas;
+  const porLaCantidad =
+    tarifas.valor.length === 0 &&
+    motivos.has("SIN_VALOR_PARA_LA_OCUPACION") &&
+    (await excesoDeLaEstadiaEnTx(tx, contexto.empresaId, { ...estadia, menores: 0 })) !== null;
   const concepto = await productoDeLaCortesia(tx, contexto, estadia, vigentes);
   return ok({
     faltaParaLasTarifas: falta,
     tarifas: tarifas.valor,
     hayConcepto: concepto !== null,
+    ...(porLaCantidad ? { sinPrecioParaAdultos: estadia.adultos } : {}),
   });
 }
 

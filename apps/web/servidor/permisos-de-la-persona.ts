@@ -45,11 +45,13 @@ export type PermisosLeidos = NonNullable<Awaited<ReturnType<typeof permisosDeLaP
  */
 export async function camposDeProductoPorModulo(
   contexto: ContextoOperativo,
-): Promise<Readonly<{ cocina: boolean; carta: boolean }>> {
+): Promise<Readonly<{ cocina: boolean; carta: boolean; servicio: boolean }>> {
   const permisos = await permisosDeLaPersona(contexto);
   return {
     cocina: tieneElModulo(permisos, "comandas"),
     carta: tieneElModulo(permisos, "vidriera"),
+    // Solo con turnos ACTIVO se puede cargar un servicio; en solo lectura no se crean.
+    servicio: permisos !== null && permisos.modulos.activos.includes("turnos"),
   };
 }
 

@@ -173,6 +173,23 @@ describe.skipIf(base === null)("venta rápida: una promoción en el mostrador", 
     expect(await tickets()).toBe(antes);
   });
 
+  it("un servicio puesto en la sección de una promoción ya creada no se puede vender dentro de ella: se rechaza sin escribir", async () => {
+    const corte = await m.productoVendible(e.empresa, "700", {
+      nombre: nombreAlAzarDeProducto("Corte"),
+      tipo: "SERVICIO",
+    });
+    await m.dueno.query(
+      `update producto set seccion_de_vidriera_id =
+         (select seccion_de_vidriera_id from producto where id = $2) where id = $1`,
+      [corte, p.gaseosa],
+    );
+    const a = await pedido([lineaDePromocion(corte)], "4500.00");
+    const antes = await tickets();
+    expect((await venderYCobrar(a)).ok).toBe(false);
+    expect(await lineas(a.cuentaId)).toBe(0);
+    expect(await tickets()).toBe(antes);
+  });
+
   it("una elección que el servidor no acepta (plato que no es de la sección, lugar sin elegir) rechaza y no deja nada a medias", async () => {
     const otraSeccion = await m.productoVendible(e.empresa, "700", {
       nombre: nombreAlAzarDeProducto("Postre"),

@@ -1,3 +1,4 @@
+import type { ClaveAccion } from "../../../capacidades/modulos/catalogo";
 import { exigirSucursal } from "../../../capacidades/permisos/alcance";
 import { exigirAccion } from "../../../capacidades/permisos/exigir";
 import type { ContextoOperativo } from "../../../contexto/contexto";
@@ -6,8 +7,14 @@ import { sucursalId as aSucursalId } from "../../../primitivas/identificadores/m
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import type { ErrorDePersistencia } from "../../../puertos/transacciones";
 import { cargarEstadosDeLaEmpresa } from "../../empresas/publico";
+import {
+  leerElPedidoDeTiposParaElGrupo,
+  tiposParaElGrupoEnTx,
+  type EntradaDeTiposParaElGrupo,
+  type TiposParaElGrupo,
+} from "../casos-de-uso/tipos-para-el-grupo";
 import { ES_UUID } from "../casos-de-uso/comun";
-import type { DependenciasDeReservas } from "../casos-de-uso/contrato";
+import type { DependenciasDeReservas, TxDeReservas } from "../casos-de-uso/contrato";
 import type { ErrorDeReservas } from "../casos-de-uso/errores";
 import {
   cuposPorTipo,
@@ -59,6 +66,24 @@ export type DisponibilidadParaLaPantalla = Readonly<{
   habitaciones: readonly HabitacionDelTipo[] | null;
 }>;
 
+/** El guard y el alcance comunes a las dos consultas. */
+async function exigirMirarLaSucursal(
+  tx: TxDeReservas,
+  contexto: ContextoOperativo,
+  reglas: DependenciasDeReservas["reglas"],
+  accion: ClaveAccion,
+  sucursal: string,
+) {
+  const permiso = await exigirAccion(reglas, accion, () => tx.autorizacion.delActor(contexto));
+  if (!permiso.ok) return permiso;
+  const opera = comprobarQueOpera(
+    contexto.empresaId,
+    await cargarEstadosDeLaEmpresa(tx, contexto.empresaId),
+  );
+  if (!opera.ok) return opera;
+  return exigirSucursal(await tx.autorizacion.sucursalesDelActor(contexto), aSucursalId(sucursal));
+}
+
 /**
  * La disponibilidad (guard `habitaciones.ver`: es lo que ven los tres roles de Reservas; solo la sucursal pedida, si está en el alcance de quien mira): por tipo y por noche, cuántas
  * habitaciones hay libres, ocupadas y bloqueadas y, para un tipo, cada habitación. Solo cuentan las habitaciones que se ofrecen esa noche (ya empezaron y no se dieron de baja) y el tipo que les
@@ -66,6 +91,30 @@ export type DisponibilidadParaLaPantalla = Readonly<{
  */
 export function crearConsultasDeDisponibilidad(dependencias: DependenciasDeReservas) {
   return {
+    /**
+     * «¿Qué le ofrezco a este grupo?» (guard `habitaciones.ver`): los tipos con habitaciones libres todas las noches y si la habitación elegida excede su capacidad. Solo avisa y solo lee.
+     */
+    tiposParaElGrupo: async (
+      contexto: ContextoOperativo,
+      entrada: EntradaDeTiposParaElGrupo,
+    ): Promise<R<TiposParaElGrupo>> => {
+      const pedido = leerElPedidoDeTiposParaElGrupo(entrada);
+      if (!pedido.ok) return pedido;
+      return dependencias.transacciones.ejecutar(
+        { contexto, ...LECTURA },
+        async (tx): Promise<R<TiposParaElGrupo>> => {
+          const puede = await exigirMirarLaSucursal(
+            tx,
+            contexto,
+            dependencias.reglas,
+            D.tiposParaElGrupo.accion,
+            pedido.valor.sucursalId,
+          );
+          if (!puede.ok) return puede;
+          return tiposParaElGrupoEnTx(tx, contexto, pedido.valor);
+        },
+      );
+    },
     disponibilidad: async (
       contexto: ContextoOperativo,
       entrada: EntradaDeLaDisponibilidad,
@@ -86,20 +135,14 @@ export function crearConsultasDeDisponibilidad(dependencias: DependenciasDeReser
       return dependencias.transacciones.ejecutar(
         { contexto, ...LECTURA },
         async (tx): Promise<R<DisponibilidadParaLaPantalla>> => {
-          const permiso = await exigirAccion(dependencias.reglas, D.disponibilidad.accion, () =>
-            tx.autorizacion.delActor(contexto),
+          const puede = await exigirMirarLaSucursal(
+            tx,
+            contexto,
+            dependencias.reglas,
+            D.disponibilidad.accion,
+            sucursal,
           );
-          if (!permiso.ok) return permiso;
-          const opera = comprobarQueOpera(
-            contexto.empresaId,
-            await cargarEstadosDeLaEmpresa(tx, contexto.empresaId),
-          );
-          if (!opera.ok) return opera;
-          const enAlcance = exigirSucursal(
-            await tx.autorizacion.sucursalesDelActor(contexto),
-            aSucursalId(sucursal),
-          );
-          if (!enAlcance.ok) return enAlcance;
+          if (!puede.ok) return puede;
           const { empresaId } = contexto;
           const tipos = await tx.disponibilidad.tipos(empresaId, sucursal);
           if (tipoPedido !== undefined && !tipos.some((t) => t.id === tipoPedido)) {
