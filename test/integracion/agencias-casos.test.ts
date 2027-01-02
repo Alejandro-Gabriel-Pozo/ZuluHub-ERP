@@ -407,7 +407,9 @@ describe.skipIf(base === null)("agencias y comisiones", () => {
     const propuesto = valor(
       await consultas.pendientesDeLiquidar(m.ctx(), { agenciaId: a.id, sucursalId: m.sucursal }),
     );
-    expect(propuesto.habitaciones.map((h) => h.conPrecio)).toEqual([false]);
+    expect(propuesto.habitaciones.map((h) => [h.conPrecio, h.sePuedeCargar])).toEqual([
+      [false, true],
+    ]);
     expect(error(await casos.liquidar(m.ctx(), liquidacion(a.id, [estadia], "0.00")))).toBe(
       "ESTADIA_SIN_PRECIO",
     );
@@ -437,6 +439,10 @@ describe.skipIf(base === null)("agencias y comisiones", () => {
     expect(error(await casos.liquidar(m.ctx(), liquidacion(a.id, [estadia], "0.00")))).toBe(
       "ESTADIA_SIN_PRECIO",
     );
+    const antes = valor(
+      await consultas.pendientesDeLiquidar(m.ctx(), { agenciaId: a.id, sucursalId: m.sucursal }),
+    );
+    expect(antes.habitaciones.map((h) => h.sePuedeCargar)).toEqual([false]);
     valor(await quitar(estadia));
     const propuesto = valor(
       await consultas.pendientesDeLiquidar(m.ctx(), { agenciaId: a.id, sucursalId: m.sucursal }),

@@ -104,7 +104,8 @@ export function Liquidar({
         dato="habitacion-a-liquidar"
         etiqueta={textos.todas}
         marcada={
-          visiblesElegibles.length > 0 && visiblesElegibles.every((h) => tildadas.has(h.estadiaId))
+          // Mira lo marcado, no lo que entra en el tope: así el segundo toque destilda aunque haya más de las que entran.
+          visiblesElegibles.length > 0 && visiblesElegibles.every((h) => marcadas.has(h.estadiaId))
         }
         alCambiar={(marcada) => {
           tildar(
@@ -120,12 +121,15 @@ export function Liquidar({
               <Casilla
                 dato="habitacion-a-liquidar"
                 etiqueta={`${h.titular} · ${fecha(h.entrada)} – ${fecha(h.salida)}`}
-                marcada={tildadas.has(h.estadiaId)}
+                marcada={marcadas.has(h.estadiaId)}
                 apagada={!h.conPrecio}
                 alCambiar={(marcada) => {
                   tildar([h.estadiaId], marcada);
                 }}
               />
+              {marcadas.has(h.estadiaId) && !tildadas.has(h.estadiaId) ? (
+                <span>{textos.quedanAfuera}</span>
+              ) : null}
               {h.conPrecio ? (
                 <>
                   <span>
@@ -137,7 +141,7 @@ export function Liquidar({
                   </span>
                 </>
               ) : (
-                <span>{textos.sinPrecio}</span>
+                <span>{h.sePuedeCargar ? textos.sinPrecio : textos.sinPrecioCerrada}</span>
               )}
             </div>
           </li>

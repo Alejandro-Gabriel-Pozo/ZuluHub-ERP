@@ -5528,6 +5528,19 @@
       "decision": "DEC-PAN-240"
     }
   },
+  "agencias.sin_precio_cerrada": {
+    "porDefecto": "Sin precio: ya no se puede cargar. Quitale la agencia.",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/agencias/textos-de-agencias.ts",
+        "nombre": "textosDeAgencias"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-PAN-240"
+    }
+  },
   "agencias.anular": {
     "porDefecto": "Anular liquidación",
     "usos": [
@@ -5637,7 +5650,7 @@
     }
   },
   "agencias.error.sin_precio": {
-    "porDefecto": "Una habitación no tiene precio. Cargalo en la reserva o quitale la agencia.",
+    "porDefecto": "Una habitación no tiene precio y no se liquida. Revisá la lista.",
     "usos": ["DE_FICHA"],
     "fuente": {
       "decision": "DEC-PAN-240"

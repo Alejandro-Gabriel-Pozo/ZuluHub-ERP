@@ -72,6 +72,8 @@ export type PendienteDeLiquidar = Readonly<{
     comision: string;
     /** `false`: no tiene precio cargado y no se puede liquidar. */
     conPrecio: boolean;
+    /** Sin precio, pero tuvo alguna vez: todavía se le puede cargar en la reserva. Si nunca tuvo, después de la salida ya no (reservas, «precio tras la salida»). */
+    sePuedeCargar: boolean;
   }>[];
   /** Lo que se propone pagar por todas: es lo que `liquidar` espera en `calculadoVisto`. */
   total: string;
@@ -231,7 +233,11 @@ export function crearConsultasDeAgencias(dependencias: DependenciasDeAgencias) {
         for (const a of libres) {
           const e = estadias.find((x) => x.id === a.estadiaId);
           if (e?.estado !== "FINALIZADA") continue;
-          lineas.push({ e, base: await baseDeLaHabitacion(tx, contexto, e, a.porcentaje), a });
+          const base = await baseDeLaHabitacion(tx, contexto, e, a.porcentaje);
+          const sePuedeCargar =
+            !base.conPrecio &&
+            (await tx.renglonesPactados.productosQueTuvo(contexto.empresaId, e.id)).length > 0;
+          lineas.push({ e, base, a, sePuedeCargar });
         }
         const { total, partes } = comisionesDe(lineas.map((l) => l.base));
         return ok({
@@ -244,6 +250,7 @@ export function crearConsultasDeAgencias(dependencias: DependenciasDeAgencias) {
             porcentaje: l.a.porcentaje,
             comision: importeATexto(partes[i] ?? total),
             conPrecio: l.base.conPrecio,
+            sePuedeCargar: l.sePuedeCargar,
           })),
           total: importeATexto(total),
         });

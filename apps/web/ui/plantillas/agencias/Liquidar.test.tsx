@@ -19,6 +19,7 @@ const HABITACIONES = ["a", "b", "c"].map((id, i) => ({
   porcentaje: "10.00",
   comision: "3.33",
   conPrecio: true,
+  sePuedeCargar: false,
 }));
 const textos = textosDeAgencias();
 const total = () => page.getByRole("status");
@@ -88,15 +89,25 @@ describe("Liquidar", () => {
     await todas().click();
     await expect.element(page.getByText(`${textos.quedanAfuera}: 3`)).toBeVisible();
     await expect.element(total()).toHaveTextContent(`${textos.calculada} (200): $ 666,60`);
+    // Con más de las que entran, «Todas» se ve tildada y el segundo toque las saca todas.
+    await expect.element(todas()).toBeChecked();
+    await expect.element(page.getByRole("checkbox", { name: /H202 / })).toBeChecked();
+    await todas().click();
+    await expect.element(total()).toHaveTextContent(`${textos.calculada} (0): $ 0,00`);
     await pantalla.rerender(<Liquidar habitaciones={[]} accion={ninguna} textos={textos} />);
     await expect.element(page.getByText(textos.nada)).toBeVisible();
   });
 
   it("una habitación sin precio se ve, no se puede elegir y «Todas» no la toma", async () => {
-    const con = [HABITACIONES[0]!, { ...HABITACIONES[1]!, conPrecio: false }];
+    const con = [
+      HABITACIONES[0]!,
+      { ...HABITACIONES[1]!, conPrecio: false, sePuedeCargar: true },
+      { ...HABITACIONES[2]!, conPrecio: false },
+    ];
     await render(<Liquidar habitaciones={con} accion={ninguna} textos={textos} />);
     await expect.element(page.getByRole("checkbox", { name: /Huésped B/ })).toBeDisabled();
     await expect.element(page.getByText(textos.sinPrecio)).toBeVisible();
+    await expect.element(page.getByText(textos.sinPrecioCerrada)).toBeVisible();
     await todas().click();
     await expect.element(total()).toHaveTextContent(`${textos.calculada} (1): $ 3,33`);
   });

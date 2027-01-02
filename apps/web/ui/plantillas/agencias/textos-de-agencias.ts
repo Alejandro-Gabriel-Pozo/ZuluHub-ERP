@@ -49,6 +49,7 @@ export function textosDeAgencias() {
     liquido: texto({}, "agencias.liquido"),
     anulo: texto({}, "agencias.anulo"),
     sinPrecio: texto({}, "agencias.sin_precio"),
+    sinPrecioCerrada: texto({}, "agencias.sin_precio_cerrada"),
   };
 }
 
