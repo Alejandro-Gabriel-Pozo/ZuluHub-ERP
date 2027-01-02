@@ -52,6 +52,12 @@ export interface RepositorioDeTurnos {
     id: string,
     datos: Readonly<{ por: string; en: Date; motivo: string | null }>,
   ): Promise<Turno | null>;
+  /** «No vino»: `null` si ya no estaba reservado. */
+  ausentar(
+    empresa: EmpresaId,
+    id: string,
+    datos: Readonly<{ por: string; en: Date }>,
+  ): Promise<Turno | null>;
   /** Libera las retenidas vencidas a `ahora` que pisan ese tramo: la exclusión de la base no puede mirar la hora. */
   liberarVencidas(
     empresa: EmpresaId,
@@ -176,6 +182,17 @@ export function crearRepositorioDeTurnos(db: Kysely<ReservasDb>): RepositorioDeT
           cancelado_en: datos.en,
           motivo_de_cancelacion: datos.motivo,
         })
+        .where("empresa_id", "=", empresa)
+        .where("id", "=", id)
+        .where("estado", "=", "RESERVADO")
+        .returning(COLUMNAS)
+        .executeTakeFirst();
+      return f === undefined ? null : aTurno(f);
+    },
+    async ausentar(empresa, id, datos) {
+      const f = await db
+        .updateTable("turno")
+        .set({ estado: "AUSENTE", ausente_por: datos.por, ausente_en: datos.en })
         .where("empresa_id", "=", empresa)
         .where("id", "=", id)
         .where("estado", "=", "RESERVADO")

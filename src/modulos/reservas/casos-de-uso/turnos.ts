@@ -246,6 +246,7 @@ export function armarCancelarTurno(dependencias: DependenciasDeReservas) {
         const recurso = await profesionalDeSuAlcance(tx, contexto, dependencias, turno.recursoId);
         if (!recurso.ok) return recurso;
         if (turno.estado === "CANCELADO") return ok({ turno, yaEstaba: true });
+        if (turno.estado === "AUSENTE") return err("TURNO_MARCADO_AUSENTE");
         const cancelado = await tx.turnos.cancelar(empresaId, turno.id, {
           por: previo.valor.persona,
           en: contexto.ahora,
@@ -267,6 +268,56 @@ export function armarCancelarTurno(dependencias: DependenciasDeReservas) {
           despues: { estado: cancelado.estado },
         });
         return ok({ turno: cancelado, yaEstaba: false });
+      },
+    );
+  };
+}
+
+export type EntradaDeMarcarTurnoAusente = Readonly<{ turnoId: string }>;
+
+/**
+ * «No vino» (guard `turnos.cancelar`, SUPUESTO (DEC-RES-219); mismas reglas de sucursal y agenda): libera la franja en la misma transacción. No cobra ni toca la seña. Desde la hora de inicio.
+ * Concurrencia: el turno se toma `FOR UPDATE`; contra una cancelación gana uno y el otro se entera (`TURNO_CANCELADO` o `TURNO_MARCADO_AUSENTE`). Repetición (`YA_ESTABA`): no escribe ni audita.
+ */
+export function armarMarcarTurnoAusente(dependencias: DependenciasDeReservas) {
+  return async function marcarTurnoAusente(
+    contexto: ContextoOperativo,
+    entrada: EntradaDeMarcarTurnoAusente,
+  ): Promise<R<SalidaDeCancelarTurno>> {
+    const { empresaId } = contexto;
+    if (!ES_UUID.test(entrada.turnoId)) return err("IDENTIFICADOR_INVALIDO");
+    return dependencias.transacciones.ejecutar(
+      { contexto },
+      async (tx): Promise<R<SalidaDeCancelarTurno>> => {
+        const previo = await prepararCaso(tx, contexto, dependencias.reglas, "turnos.cancelar");
+        if (!previo.ok) return previo;
+        const turno = await tx.turnos.bloquear(empresaId, entrada.turnoId);
+        if (turno === null) return err("TURNO_NO_ENCONTRADO");
+        const recurso = await profesionalDeSuAlcance(tx, contexto, dependencias, turno.recursoId);
+        if (!recurso.ok) return recurso;
+        if (turno.estado === "AUSENTE") return ok({ turno, yaEstaba: true });
+        if (turno.estado === "CANCELADO") return err("TURNO_CANCELADO");
+        if (contexto.ahora.getTime() < turno.inicio.getTime()) return err("TURNO_NO_EMPEZO");
+        const ausente = await tx.turnos.ausentar(empresaId, turno.id, {
+          por: previo.valor.persona,
+          en: contexto.ahora,
+        });
+        if (ausente === null) throw new Error("el turno no se pudo marcar estando tomado");
+        await liberarFranjasEnTx(
+          tx,
+          empresaId,
+          { tipo: "TURNO", turnoId: turno.id },
+          contexto.ahora,
+          "TURNO_AUSENTE",
+        );
+        await dejarConstancia(tx, contexto, previo.valor.persona, {
+          accion: "TURNO_AUSENTE",
+          entidad: "turno",
+          entidadId: turno.id,
+          antes: { estado: turno.estado },
+          despues: { estado: ausente.estado },
+        });
+        return ok({ turno: ausente, yaEstaba: false });
       },
     );
   };

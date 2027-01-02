@@ -3209,6 +3209,12 @@
       "tramo": "Turnos PR3: pantallas de agenda (plan con diseño antes de construir).",
       "vence": "2027-03-30"
     },
+    "reservas.marcarTurnoAusente": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Turnos nace cerrado: el servidor entra antes que la pantalla.",
+      "tramo": "Turnos PR3: pantallas de agenda (plan con diseño antes de construir).",
+      "vence": "2027-03-30"
+    },
     "reservas.cambiarProfesional": {
       "estado": "SOLO_SERVIDOR",
       "motivo": "Turnos nace cerrado: el servidor entra antes que la pantalla.",
