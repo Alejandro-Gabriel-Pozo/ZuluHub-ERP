@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-react";
 import { page, userEvent } from "vitest/browser";
-import { ANCHOS_Y_LETRAS, conAnchoYLetra, sinDesborde } from "../../pruebas/anchos-de-avisos";
+import { ANCHOS_Y_LETRAS, conAnchoYLetra } from "../../pruebas/anchos-de-avisos";
 import { violacionesDeAccesibilidad } from "../../pruebas/ayudas";
 import {
   alPaso2,
