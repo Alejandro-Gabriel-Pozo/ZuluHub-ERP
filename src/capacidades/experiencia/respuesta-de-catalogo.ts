@@ -39,6 +39,7 @@ export const CLAVES_DE_ERRORES_DE_CATALOGO = {
   CATALOGO_PROMOCION_PLATO_INVALIDO: "catalogo.promocion.error_plato",
   CATALOGO_PROMOCION_LUGAR_INVALIDO: "catalogo.promocion.error_lugar",
   CATALOGO_PROMOCION_CON_SERVICIO: "catalogo.promocion.error_servicio",
+  CATALOGO_PROMOCION_SOLO_SERVICIOS: "catalogo.promocion.error_solo_servicios",
   CATALOGO_PROMOCION_DESACTUALIZADA: "catalogo.promocion.error_desactualizada",
   // La ficha del producto, que es de toda la empresa, con una persona limitada a sus sucursales (DEC-PAN-138; texto de DEC-CAT-079).
   CATALOGO_NECESITA_TODAS_LAS_SUCURSALES: "catalogo.error.necesita_todas_las_sucursales",
@@ -63,4 +64,5 @@ export const PARAMETROS_DE_CATALOGO: Readonly<
   CATALOGO_PROMOCION_PLATO_INVALIDO: ["lugar", "plato"],
   CATALOGO_PROMOCION_LUGAR_INVALIDO: ["lugar"],
   CATALOGO_PROMOCION_CON_SERVICIO: ["lugar"],
+  CATALOGO_PROMOCION_SOLO_SERVICIOS: ["lugar"],
 };

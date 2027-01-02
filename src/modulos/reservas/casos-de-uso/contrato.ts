@@ -27,6 +27,8 @@ import type { RepositorioDeProfesionales } from "../persistencia/repositorio-de-
 import type { RepositorioDeServicios } from "../persistencia/repositorio-de-servicios";
 import type { RepositorioDeAgenda } from "../persistencia/repositorio-de-agenda";
 import type { RepositorioDeTurnos } from "../persistencia/repositorio-de-turnos";
+import type { RepositorioDeReservasDeMesa } from "../persistencia/repositorio-de-reservas-de-mesa";
+import type { TxDeSalon } from "../../salon/publico";
 import type { RepositorioDeDisponibilidad } from "../persistencia/repositorio-de-disponibilidad";
 import type { RepositorioDeHabitaciones } from "../persistencia/repositorio-de-habitaciones";
 import type { RepositorioDeTiposDeHabitacion } from "../persistencia/repositorio-de-tipos";
@@ -66,6 +68,9 @@ export type TxDeReservas = LecturaDeEstados &
     membresias: Pick<RepositorioDeMembresias, "listarConEmail">;
     serviciosDeTurno: RepositorioDeServicios;
     profesionales: RepositorioDeProfesionales;
+    reservasDeMesa: RepositorioDeReservasDeMesa;
+    /** Las mesas del salón (solo para leer la que se reserva). */
+    mesas: Pick<TxDeSalon["mesas"], "obtener">;
     renglonesPactados: RepositorioDePrecio;
     cuentasDeEstadia: RepositorioDeCuenta;
     cobrosDeEstadia: RepositorioDeCobros;

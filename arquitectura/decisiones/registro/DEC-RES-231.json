@@ -1,0 +1,10 @@
+{
+  "id": "DEC-RES-231",
+  "fecha": "2027-01-02",
+  "quien": "dueño",
+  "tipo": "PERMISOS",
+  "estado": "CONFIRMADA",
+  "decision": "Quien atiende el teléfono reserva mesas y cancela desde el primer día: el operador, además de gerente y administrador. Dueño: «Y si, no?».",
+  "que_cambia": "El sí y el contexto los leyó Padre. Supuestos suyos: «deshacer» pide el de cancelar; configurar es de gerente y administrador.",
+  "donde": "Dueño 02/01/2027, chat, vía Padre. src/capacidades/permisos/permisos-de-salon.ts"
+}

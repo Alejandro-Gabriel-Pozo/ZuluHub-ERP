@@ -176,7 +176,7 @@ describe.skipIf(base === null)("promociones para vender", () => {
       precio: "5000",
       componentes: [entera(peluqueria)] as never,
     });
-    expect(rechazada).toMatchObject({ ok: false, error: { causa: "ES_SERVICIO", posicion: 1 } });
+    expect(rechazada).toMatchObject({ ok: false, error: { causa: "SOLO_SERVICIOS", posicion: 1 } });
   });
 
   it("una promoción que ya existía no ofrece ni vende el servicio que se agrega después a la sección", async () => {

@@ -1,5 +1,6 @@
 import { ERRORES_DE_COBRO_POR_RESTRICCION } from "./errores-de-cobro-por-restriccion";
 import { ERRORES_DE_FACTURA_T } from "./errores-de-factura-t";
+import { ERRORES_DE_MESAS_POR_RESTRICCION } from "./errores-de-mesas-por-restriccion";
 import { ERRORES_DE_TURNOS_POR_RESTRICCION } from "./errores-de-turnos-por-restriccion";
 import { ERRORES_DE_FACTURACION_DE_ESTADIA_POR_RESTRICCION } from "./errores-de-facturacion-por-restriccion";
 
@@ -60,6 +61,7 @@ export const ERRORES_DE_RESERVAS_POR_RESTRICCION: Readonly<Record<string, string
   categoria_inmutable: "NO_TRADUCIDA",
   recurso_inmutable: "NO_TRADUCIDA",
   ...ERRORES_DE_TURNOS_POR_RESTRICCION,
+  ...ERRORES_DE_MESAS_POR_RESTRICCION,
   // El bloqueo (0172).
   bloqueo_pkey: "NO_TRADUCIDA",
   bloqueo_id_empresa_uk: "NO_TRADUCIDA",

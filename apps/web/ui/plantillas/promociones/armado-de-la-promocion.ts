@@ -270,6 +270,7 @@ const CODIGOS_CON_POSICION: readonly string[] = [
   "CATALOGO_PROMOCION_PLATO_INVALIDO",
   "CATALOGO_PROMOCION_LUGAR_INVALIDO",
   "CATALOGO_PROMOCION_CON_SERVICIO",
+  "CATALOGO_PROMOCION_SOLO_SERVICIOS",
 ];
 
 /** Una posición del rechazo (de 1 a 999, sin ceros a la izquierda): la misma forma que acepta el servidor; cualquier otra cosa es 0, que no es una posición (no apunta a nada). */

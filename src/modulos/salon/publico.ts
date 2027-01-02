@@ -68,3 +68,4 @@ export {
   type RepositoriosDeSalon,
 } from "./persistencia/repositorios-de-salon";
 export type { Mesa } from "./persistencia/repositorio-de-mesas";
+export { comensalesDeCuenta, excedeLasSillas } from "./dominio/capacidad";

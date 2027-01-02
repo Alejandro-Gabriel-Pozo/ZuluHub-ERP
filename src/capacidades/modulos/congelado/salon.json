@@ -4,7 +4,7 @@
   "requiere": ["ventas", "comandas"],
   "usaSiExiste": [],
   "datosRequeridos": [],
-  "implementadoPor": ["modulos/salon"],
+  "implementadoPor": ["modulos/salon", "modulos/reservas"],
   "acciones": {
     "mesas.ver": {
       "capacidad": null,
@@ -41,6 +41,18 @@
     "salon.cerrar_sin_consumo": {
       "capacidad": null,
       "efecto": "COMPLETA_CIERRA"
+    },
+    "salon.reservar_mesa": {
+      "capacidad": null,
+      "efecto": "CREA_AMPLIA"
+    },
+    "salon.cancelar_reserva_de_mesa": {
+      "capacidad": null,
+      "efecto": "COMPLETA_CIERRA"
+    },
+    "salon.configurar_reservas_de_mesa": {
+      "capacidad": null,
+      "efecto": "CREA_AMPLIA"
     }
   }
 }

@@ -161,7 +161,7 @@ describe.skipIf(base === null)("migración 0420: recursos por franja", () => {
     }
   });
 
-  it("el modelo de un recurso no cambia (ni el dueño de la base) y la aplicación no escribe la mesa de la agenda ni borra", async () => {
+  it("el modelo de un recurso no cambia (ni el dueño de la base) y de la mesa de la agenda la aplicación solo da altas", async () => {
     await expect(
       dueno.query("update recurso set modelo = 'FRANJA' where id = $1", [habitacion]),
     ).rejects.toMatchObject({ constraint: "recurso_inmutable" });
@@ -170,7 +170,8 @@ describe.skipIf(base === null)("migración 0420: recursos por franja", () => {
         where grantee = 'pedernal_app' and privilege_type <> 'SELECT'
           and table_name = 'recurso_de_agenda' and (column_name = 'mesa_id' or privilege_type = 'DELETE')`,
     );
-    expect(rows).toEqual([]);
+    // 0431 abre el alta, no el cambio (las reglas de esa alta: `reservas-de-mesa.test.ts`).
+    expect(rows.map((r) => r.n.split(" ")[0])).toEqual(rows.map(() => "INSERT"));
   });
 
   /** Siembra sin disparadores (los CHECK y la exclusión siguen): acá se prueban las reglas de 0421, no el caso de uso. */
@@ -269,13 +270,16 @@ describe.skipIf(base === null)("migración 0420: recursos por franja", () => {
       [tablas],
     );
     expect(definer.rowCount).toBe(0);
-    // Las reversiones van de la última a la primera: 0425 antes.
-    await dueno.query(
-      await readFile(
-        join(CARPETA_DE_MIGRACIONES, "reversiones/0425_revertir_alta_de_profesionales.sql"),
-        "utf8",
-      ),
-    );
+    // Las reversiones van de la última a la primera: 0431, 0430 y 0425 antes.
+    for (const n of [
+      "0431_revertir_configuracion_y_mesas_reservables",
+      "0430_revertir_reserva_de_mesa",
+      "0425_revertir_alta_de_profesionales",
+    ]) {
+      await dueno.query(
+        await readFile(join(CARPETA_DE_MIGRACIONES, `reversiones/${n}.sql`), "utf8"),
+      );
+    }
     const reversion = await readFile(
       join(CARPETA_DE_MIGRACIONES, "reversiones/0422_revertir_servicios_de_turno.sql"),
       "utf8",
@@ -358,6 +362,8 @@ describe.skipIf(base === null)("migración 0420: recursos por franja", () => {
       "0421_turnos_y_ocupacion_de_franja.sql",
       "0422_servicios_de_turno.sql",
       "0425_alta_de_profesionales.sql",
+      "0430_reserva_de_mesa.sql",
+      "0431_configuracion_y_mesas_reservables.sql",
     ]);
   });
 });
