@@ -22,6 +22,7 @@ export { crearConsultasDeTarifas, type ConsultasDeTarifas } from "./consultas/co
 export { DECLARACIONES_DE_CONSULTAS_DE_TARIFAS } from "./consultas/declaraciones";
 export { cotizarEnTx, type EntradaDeCotizar, type ResultadoDeCotizar } from "./consultas/consultas";
 export type { ClaveDeOcupacion, ClaveDeRenglon, CobroDeConcepto } from "./dominio/cotizar";
+export { MAXIMO_DE_SUCURSALES_VINCULADAS } from "./casos-de-uso/vinculos";
 export { MAXIMO_DE_VALORES_POR_CARGA } from "./casos-de-uso/valores";
 export {
   casillasDe,

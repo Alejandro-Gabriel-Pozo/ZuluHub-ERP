@@ -3,6 +3,9 @@ import {
   ofertasDeReservas,
   pantallasVisiblesDeReservas,
 } from "../../../../../../servidor/ofertas-de-reservas";
+import { cargarLosGrupos } from "../../../../../../servidor/grupos-de-sucursales";
+import { texto } from "../../../../../../../../src/capacidades/vocabulario/vocabulario";
+import { RUTA_DE_GRUPOS } from "../../../../../../ui/plantillas/reservas/rutas-de-reservas";
 import { nuevaClaveDeReservas } from "../../../../../../servidor/reservas";
 import {
   cargarLasTarifas,
@@ -29,6 +32,7 @@ export default async function PaginaDeTarifas() {
     const respuesta = await cargarLasTarifas(contexto);
     let lista = null;
     let feriados = null;
+    let grupos = null;
     if (respuesta.ok) {
       const ofertas = await ofertasDeReservas(contexto);
       const losFeriados = await cargarLosFeriados(contexto);
@@ -42,6 +46,11 @@ export default async function PaginaDeTarifas() {
       ) : (
         <ErrorDelDetalle error={losFeriados.error} />
       );
+      // El enlace sale con dos sucursales abiertas o más y para quien puede ver los grupos (la consulta lo vuelve a decidir).
+      const losGrupos = await cargarLosGrupos(contexto);
+      if (losGrupos.ok && losGrupos.dato.elegibles.length >= 2) {
+        grupos = { href: RUTA_DE_GRUPOS, texto: texto({}, "reservas.grupos.titulo") };
+      }
       const productos = ofertas.crearTarifa ? await cargarLosProductosParaTarifas(contexto) : null;
       lista = armarLasTarifas(
         respuesta.dato.tarifas,
@@ -53,6 +62,7 @@ export default async function PaginaDeTarifas() {
       <PantallaDeTarifas
         lista={lista}
         feriados={feriados}
+        grupos={grupos}
         pestanas={armarLasPestanas("tarifas", await pantallasVisiblesDeReservas(contexto))}
         nuevaClave={nuevaClaveDeReservas}
         crear={(clave, claveDelConcepto) => crearTarifaAccion.bind(null, clave, claveDelConcepto)}

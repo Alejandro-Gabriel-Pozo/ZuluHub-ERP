@@ -1,5 +1,6 @@
 import type { Respuesta } from "../capacidades/experiencia/respuesta";
 import type { ContextoOperativo } from "../contexto/contexto";
+import type { ConsultasDeGrupos } from "../modulos/empresas/publico";
 import type { ConsultasDeCatalogo } from "../modulos/catalogo/publico";
 import type { CasosDeUsoDeTarifas, ConsultasDeTarifas } from "../modulos/tarifas/publico";
 import {
@@ -68,6 +69,7 @@ export type DependenciasDeTarifasWeb = Readonly<{
   catalogo: () => Pick<ConsultasDeCatalogo, "productosVendibles">;
   reservas: () => LecturasParaLaGrilla;
   sucursales: () => SucursalesParaVinculos;
+  grupos: () => Pick<ConsultasDeGrupos, "gruposParaVincular">;
   respuesta: DependenciasDeRespuesta;
 }>;
 

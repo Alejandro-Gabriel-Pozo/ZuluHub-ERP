@@ -3,6 +3,8 @@ import { ganchoDeSucursalDeCaja } from "../modulos/caja/publico";
 import { crearGanchoDeCierreAlDesactivar } from "../modulos/cierre/publico";
 import {
   crearCasosDeUsoDeEmpresas,
+  crearCasosDeUsoDeGrupos,
+  crearConsultasDeGrupos,
   crearConfiguracionDeLaEmpresa,
   crearConsultasDeEmpresas,
 } from "../modulos/empresas/publico";
@@ -29,6 +31,12 @@ export function armarWebDeEmpresas(base: BaseDeWeb) {
           crearGanchoDeCierreAlDesactivar({ reglas, aportes: APORTES_AL_CIERRE }),
         ],
       }),
+    ),
+    casosDeUsoDeGrupos: perezoso(() =>
+      crearCasosDeUsoDeGrupos({ transacciones: conexiones.transaccionesDeApp(), reglas }),
+    ),
+    consultasDeGrupos: perezoso(() =>
+      crearConsultasDeGrupos({ transacciones: conexiones.transaccionesDeApp(), reglas }),
     ),
     configuracionDeLaEmpresa: perezoso(() =>
       crearConfiguracionDeLaEmpresa({ transacciones: conexiones.transaccionesDeApp(), reglas }),

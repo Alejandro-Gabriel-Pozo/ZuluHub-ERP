@@ -27,7 +27,15 @@ const TARIFA = {
   pausada: false,
   compartida: false,
   version: 3,
-  vinculos: { cantidad: 0, vinculadas: [], candidatas: [], sinTipoDeEmpresa: [], faltan: {} },
+  vinculos: {
+    cantidad: 0,
+    vinculadas: [],
+    candidatas: [],
+    maximoAMarcar: 9,
+    grupos: [],
+    sinTipoDeEmpresa: [],
+    faltan: {},
+  },
   conceptos: [
     {
       id: "c-1",

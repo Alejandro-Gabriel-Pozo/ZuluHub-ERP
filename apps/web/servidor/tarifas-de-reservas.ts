@@ -48,6 +48,7 @@ export const dependenciasDeTarifas: DependenciasDeTarifasWeb = {
   catalogo: web.consultasDeCatalogo,
   reservas: web.consultasDeReservas,
   sucursales: web.consultasDeEmpresas,
+  grupos: web.consultasDeGrupos,
   respuesta: dependenciasDeSesion.respuesta,
 };
 

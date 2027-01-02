@@ -3,7 +3,10 @@ import {
   desvincularLaSucursal,
   vincularLasSucursales,
 } from "../../src/composicion/acciones-de-vinculos-web";
-import { crearConsultasDeEmpresas } from "../../src/modulos/empresas/publico";
+import {
+  crearConsultasDeEmpresas,
+  crearConsultasDeGrupos,
+} from "../../src/modulos/empresas/publico";
 import { randomUUID } from "node:crypto";
 import pg from "pg";
 import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
@@ -89,6 +92,7 @@ describe.skipIf(base === null)("tarifas de la web", () => {
     const empresas = crearConsultasDeEmpresas({ transacciones: entornoBase, reglas: REGLAS });
     d = {
       sucursales: () => empresas,
+      grupos: () => crearConsultasDeGrupos({ transacciones: entornoBase, reglas: REGLAS }),
       reservas: () => reservas,
       casosDeUso: () => casos,
       consultas: () => consultas,

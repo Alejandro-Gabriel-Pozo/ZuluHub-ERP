@@ -17,6 +17,7 @@ export function PantallaDeTarifas({
   pestanas = null,
   error,
   feriados = null,
+  grupos = null,
 }: Readonly<{
   /** `null` si no se pudo listar (entonces va `error`). */
   lista: ListaDeTarifasArmada | null;
@@ -26,6 +27,8 @@ export function PantallaDeTarifas({
   error?: ReactNode;
   /** La sección de «Feriados» ya armada. */
   feriados?: ReactNode;
+  /** El enlace a «Grupos de sucursales»; `null` si no se ofrece. */
+  grupos?: Readonly<{ href: string; texto: string }> | null;
 }>) {
   if (lista === null) {
     return (
@@ -52,6 +55,7 @@ export function PantallaDeTarifas({
           />
         </div>
       )}
+      {grupos === null ? null : <a href={grupos.href}>{grupos.texto}</a>}
       {lista.vacio === null ? null : <p className={estilos["detalle"]}>{lista.vacio}</p>}
       <ul className={estilos["lista"]}>
         {lista.filas.map((fila) => (

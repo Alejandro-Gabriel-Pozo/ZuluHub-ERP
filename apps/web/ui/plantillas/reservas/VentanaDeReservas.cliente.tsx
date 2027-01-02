@@ -112,6 +112,7 @@ export function VentanaDeReservas({
     // Y «ya está ocupada o bloqueada» puede ser una reserva que entró después de abrir la página: se piden de nuevo para que se vea cuál.
     const vieja = [
       "RESERVAS_TARIFA_CAMBIO",
+      "RESERVAS_GRUPO_CAMBIO",
       "RESERVAS_HABITACION_OCUPADA",
       "RESERVAS_BLOQUEO_RESERVAS_CAMBIARON",
       "RESERVAS_BLOQUEO_TERMINADO",

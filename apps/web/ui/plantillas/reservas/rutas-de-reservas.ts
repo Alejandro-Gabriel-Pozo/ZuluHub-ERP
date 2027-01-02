@@ -10,6 +10,7 @@ export const RUTA_DE_CALENDARIO = "/reservas/calendario";
 export const RUTA_DE_CARGAR_RESERVA = "/reservas/cargar-reserva";
 export const RUTA_DE_RESERVA = "/reservas/reserva";
 export const RUTA_DE_TARIFAS = "/reservas/tarifas";
+export const RUTA_DE_GRUPOS = "/reservas/tarifas/grupos";
 export const RUTA_DE_LA_TARIFA = "/reservas/tarifas/tarifa";
 export const RUTA_DE_CORTESIAS = "/reservas/cortesias";
 export const RUTA_DE_LA_POLITICA_DE_CANCELACION = "/reservas/politica-de-cancelacion";

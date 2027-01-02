@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CAT-102",
+  "fecha": "2027-01-02",
+  "quien": "padre",
+  "tipo": "CLIENTE",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "SUPUESTO: textos de «Grupos de sucursales» y de «Marcar un grupo», y el acceso como enlace dentro de Tarifas.",
+  "que_cambia": "Los textos y el lugar del enlace.",
+  "donde": "src/capacidades/vocabulario/textos-de-grupos.ts. Plan de Brief 4 con el OK de Diseño 2 del 02/01/2027."
+}

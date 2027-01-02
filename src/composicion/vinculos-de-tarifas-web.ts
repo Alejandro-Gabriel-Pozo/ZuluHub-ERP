@@ -1,6 +1,10 @@
 import type { ContextoOperativo } from "../contexto/contexto";
-import type { ConsultasDeEmpresas } from "../modulos/empresas/publico";
-import { tiposSinPrecio, type ConsultasDeTarifas } from "../modulos/tarifas/publico";
+import type { ConsultasDeEmpresas, ConsultasDeGrupos } from "../modulos/empresas/publico";
+import {
+  MAXIMO_DE_SUCURSALES_VINCULADAS,
+  tiposSinPrecio,
+  type ConsultasDeTarifas,
+} from "../modulos/tarifas/publico";
 import { err, ok, type Resultado } from "../primitivas/resultado/resultado";
 import {
   tiposParaLaGrilla,
@@ -19,6 +23,7 @@ type LecturasDeVinculos = Readonly<{
   consultas: () => Pick<ConsultasDeTarifas, "listarTarifas" | "verTarifa">;
   reservas: () => LecturasParaLaGrilla;
   sucursales: () => SucursalesParaVinculos;
+  grupos: () => Pick<ConsultasDeGrupos, "gruposParaVincular">;
 }>;
 
 export type VinculosParaLaPantalla = Readonly<{
@@ -33,6 +38,18 @@ export type VinculosParaLaPantalla = Readonly<{
   }>[];
   /** Los tipos con precio o regla en esta tarifa que no tienen tipo de la empresa: mientras haya alguno no se puede vincular. */
   sinTipoDeEmpresa: readonly string[];
+  /** Cuántas sucursales más se pueden marcar de una vez (el tope lo decide el servidor al vincular). */
+  maximoAMarcar: number;
+  /** Los grupos, como atajos para marcar (DEC-CAT-100). */
+  grupos: readonly Readonly<{
+    id: string;
+    nombre: string;
+    /** Las sucursales del grupo que se pueden marcar. */
+    marcar: readonly string[];
+    yaVinculadas: readonly string[];
+    cerradas: readonly string[];
+    sinAcceso: number;
+  }>[];
   /** Vinculada: por temporada, lo que falta en cada sucursal (la clave es el id de la temporada de ESTA tarifa). */
   faltan: Readonly<
     Record<string, readonly Readonly<{ sucursal: string; tipos: readonly string[] }>[]>
@@ -136,7 +153,32 @@ export async function vinculosDeLaTarifa(
     }
   }
 
+  const grupos: VinculosParaLaPantalla["grupos"][number][] = [];
+  if (candidatas.length > 0) {
+    const leidos = await d.grupos().gruposParaVincular(contexto);
+    // Quien no puede editar tarifas no ve atajos (el rechazo es un texto); una falla de la base no se traga.
+    if (!leidos.ok && typeof leidos.error !== "string") return err(leidos.error);
+    const idsCandidatas = new Set(candidatas.map((c) => c.sucursalId));
+    for (const g of leidos.ok ? leidos.valor : []) {
+      const otras = g.sucursalIds.filter((id) => id !== sucursalId);
+      const nombresDe = (ids: readonly string[]) =>
+        ids.map((id) => porId.get(id)?.nombre ?? "").sort((a, b) => a.localeCompare(b, "es"));
+      grupos.push({
+        id: g.id,
+        nombre: g.nombre,
+        marcar: otras.filter((id) => idsCandidatas.has(id)),
+        yaVinculadas: nombresDe(otras.filter((id) => enElGrupo.has(id))),
+        cerradas: nombresDe(
+          otras.filter((id) => !enElGrupo.has(id) && porId.get(id)?.activa !== true),
+        ),
+        sinAcceso: g.fueraDeAlcance,
+      });
+    }
+  }
+
   return ok({
+    maximoAMarcar: MAXIMO_DE_SUCURSALES_VINCULADAS - Math.max(ficha.vinculadas.length, 1),
+    grupos,
     cantidad: ficha.vinculadas.length,
     vinculadas: vinculadas
       .map(({ tarifaId, sucursal, version }) => ({ tarifaId, sucursal, version }))

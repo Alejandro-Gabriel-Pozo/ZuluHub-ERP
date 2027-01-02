@@ -19,7 +19,35 @@ export type VinculosDeLaFicha = Readonly<{
   faltan: Readonly<
     Record<string, readonly Readonly<{ sucursal: string; tipos: readonly string[] }>[]>
   >;
+  maximoAMarcar: number;
+  grupos: readonly Readonly<{
+    id: string;
+    nombre: string;
+    marcar: readonly string[];
+    yaVinculadas: readonly string[];
+    cerradas: readonly string[];
+    sinAcceso: number;
+  }>[];
 }>;
+
+/** Los botones de grupo de «Vincular sucursales», con sus textos ya armados. `null`: no hay grupos y la ventana es la de siempre. */
+export type AtajosDeGrupos = Readonly<{
+  rotulo: string;
+  maximo: number;
+  /** «Se pueden vincular hasta 10 sucursales. Desmarcá {n}.» según cuántas sobran. */
+  desmarca: readonly string[];
+  grupos: readonly Readonly<{
+    id: string;
+    nombre: string;
+    marcar: readonly string[];
+    /** «Lago: ya vinculada.», «Norte: cerrada.», «Y 2 sucursales sin acceso.» */
+    noMarcadas: readonly string[];
+    /** «Grupo: marcadas {n} de {total}.» para cada `n` posible. */
+    marcadas: readonly string[];
+    /** El motivo si no hay nada para marcar. */
+    nada: string | null;
+  }>[];
+}> | null;
 
 export type VinculosArmados = Readonly<{
   titulo: string;
@@ -42,6 +70,7 @@ export type VinculosArmados = Readonly<{
     }>[];
     /** «Asigná un tipo de la empresa a: Cabaña.»; `null` si no hay nada que asignar. */
     impedimento: string | null;
+    atajos: AtajosDeGrupos;
   }> | null;
   quedaComoEsta: string;
   cancelar: string;
@@ -74,6 +103,7 @@ export function armarLosVinculos(
                 ? texto(d, "reservas.tarifas.ya_tiene", { sucursal: c.nombre })
                 : null,
             })),
+            atajos: armarLosAtajos(v, d),
             impedimento:
               v.sinTipoDeEmpresa.length === 0
                 ? null
@@ -91,4 +121,38 @@ export function armarLosVinculos(
 /** «Se aplica a 2 sucursales.» en las ventanas de una tarifa vinculada; `null` si no lo está. */
 export function avisoDeAlcance(cantidad: number, d: DiccionarioResuelto = {}): string | null {
   return cantidad > 1 ? texto(d, "reservas.tarifas.se_aplica", { n: String(cantidad) }) : null;
+}
+
+function armarLosAtajos(v: VinculosDeLaFicha, d: DiccionarioResuelto): AtajosDeGrupos {
+  if (v.grupos.length === 0) return null;
+  return {
+    rotulo: texto(d, "reservas.grupos.marcar"),
+    maximo: v.maximoAMarcar,
+    desmarca: v.candidatas.map((_, i) =>
+      texto(d, "reservas.grupos.desmarca", { n: String(i + 1) }),
+    ),
+    grupos: v.grupos.map((g) => ({
+      id: g.id,
+      nombre: g.nombre,
+      marcar: g.marcar,
+      noMarcadas: [
+        ...g.yaVinculadas.map((sucursal) => texto(d, "reservas.grupos.ya_vinculada", { sucursal })),
+        ...g.cerradas.map((sucursal) => texto(d, "reservas.grupos.cerrada", { sucursal })),
+        ...(g.sinAcceso === 0
+          ? []
+          : [texto(d, "reservas.grupos.sin_acceso", { n: String(g.sinAcceso) })]),
+      ],
+      marcadas: Array.from({ length: g.marcar.length + 1 }, (_, n) =>
+        texto(d, "reservas.grupos.marcadas", {
+          grupo: g.nombre,
+          n: String(n),
+          total: String(g.marcar.length + g.yaVinculadas.length + g.cerradas.length + g.sinAcceso),
+        }),
+      ),
+      nada:
+        g.marcar.length === 0
+          ? texto(d, "reservas.grupos.nada_que_marcar", { grupo: g.nombre })
+          : null,
+    })),
+  };
 }

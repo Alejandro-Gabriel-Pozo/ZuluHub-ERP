@@ -14,6 +14,7 @@ const COMUN = { cancelar: "Cancelar", cerrar: "Cerrar" };
 const vincular = (impedimento: string | null) => ({
   abrir: "Vincular sucursales",
   confirmar: "Vincular",
+  atajos: null,
   impedimento,
   opciones: [
     { sucursalId: "s-1", nombre: "Lago", impedimento: null },
@@ -60,6 +61,52 @@ describe("vincular sucursales", () => {
     await expect.element(page.getByText("Asigná un tipo de la empresa a: Cabaña.")).toBeVisible();
     await page.getByLabelText("Lago").click();
     await expect.element(enviar()).toBeDisabled();
+  });
+
+  // El servidor cuenta las ya vinculadas: quien ya está en un grupo de 1 (ella sola) puede marcar 9; la décima se pasa.
+  it("con 9 marcadas se envía; con 10 dice cuántas desmarcar y no deja enviar", async () => {
+    const nombres = Array.from({ length: 10 }, (_, i) => `Sucursal ${i + 1}`);
+    const ids = nombres.map((_, i) => `s-${i + 1}`);
+    await render(
+      <VentanaDeVincular
+        vincular={{
+          ...vincular(null),
+          opciones: nombres.map((nombre, i) => ({
+            sucursalId: ids[i] as string,
+            nombre,
+            impedimento: null,
+          })),
+          atajos: {
+            rotulo: "Marcar un grupo",
+            maximo: 9,
+            desmarca: ["Se pueden vincular hasta 10 sucursales. Desmarcá 1."],
+            grupos: [
+              {
+                id: "g",
+                nombre: "Todas",
+                marcar: ids,
+                noMarcadas: [],
+                marcadas: ids.concat("x").map((_, n) => `Todas: marcadas ${n} de 10.`),
+                nada: null,
+              },
+            ],
+          },
+        }}
+        accion={vi.fn()}
+        {...COMUN}
+      />,
+    );
+    await abrir();
+    await page.getByRole("button", { name: "Todas" }).click();
+    await expect.element(page.getByText("Todas: marcadas 10 de 10.")).toBeVisible();
+    await expect
+      .element(page.getByText("Se pueden vincular hasta 10 sucursales. Desmarcá 1."))
+      .toBeVisible();
+    await expect.element(enviar()).toBeDisabled();
+    expect(await violacionesDeAccesibilidad()).toEqual([]);
+    await page.getByLabelText("Sucursal 10").click();
+    await expect.element(page.getByText("Todas: marcadas 9 de 10.")).toBeVisible();
+    await expect.element(enviar()).toBeEnabled();
   });
 
   it("desvincular dice de cuál y qué queda", async () => {

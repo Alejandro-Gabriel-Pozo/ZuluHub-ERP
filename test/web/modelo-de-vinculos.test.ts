@@ -15,6 +15,8 @@ const NADA: VinculosDeLaFicha = {
   vinculadas: [],
   candidatas: [],
   sinTipoDeEmpresa: [],
+  maximoAMarcar: 9,
+  grupos: [],
   faltan: {},
 };
 const VINCULADA: VinculosDeLaFicha = {
@@ -25,6 +27,8 @@ const VINCULADA: VinculosDeLaFicha = {
   ],
   candidatas: [{ sucursalId: "s-3", nombre: "Sur", nombreOcupado: true }],
   sinTipoDeEmpresa: ["Cabaña", "Loft"],
+  maximoAMarcar: 9,
+  grupos: [],
   faltan: { "p-1": [{ sucursal: "Lago", tipos: ["Triple", "Suite"] }] },
 };
 
@@ -52,6 +56,38 @@ describe("sucursales vinculadas", () => {
       { sucursalId: "s-3", nombre: "Sur", impedimento: "Sur ya tiene una tarifa con ese nombre." },
     ]);
     expect(v?.quedaComoEsta).toBe("Queda como está y se edita por separado.");
+  });
+
+  it("un grupo marca lo posible y dice lo que queda afuera sin nombrar lo que no se ve", () => {
+    const atajos = armarLosVinculos(
+      {
+        ...VINCULADA,
+        grupos: [
+          {
+            id: "g",
+            nombre: "Lago",
+            marcar: ["s-3"],
+            yaVinculadas: ["Centro"],
+            cerradas: ["Norte"],
+            sinAcceso: 2,
+          },
+          { id: "h", nombre: "Nada", marcar: [], yaVinculadas: [], cerradas: [], sinAcceso: 1 },
+        ],
+      },
+      true,
+    )?.vincular?.atajos;
+    expect(atajos?.grupos[0]?.marcadas).toEqual([
+      "Lago: marcadas 0 de 5.",
+      "Lago: marcadas 1 de 5.",
+    ]);
+    expect(atajos?.grupos[0]?.noMarcadas).toEqual([
+      "Centro: ya vinculada.",
+      "Norte: cerrada.",
+      "Y 2 sucursales sin acceso.",
+    ]);
+    expect(atajos?.grupos[0]?.nada).toBeNull();
+    expect(atajos?.grupos[1]?.nada).toBe("Nada: no quedan sucursales para marcar.");
+    expect(armarLosVinculos(VINCULADA, true)?.vincular?.atajos).toBeNull();
   });
 
   it("el aviso de alcance sale solo si alcanza a más de una", () => {

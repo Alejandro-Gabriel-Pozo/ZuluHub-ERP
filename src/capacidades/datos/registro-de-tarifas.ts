@@ -23,6 +23,22 @@ export const DATOS_DE_TARIFAS = {
     ponerPor: PONER_TARIFAS,
     requiere: REQUIERE_RESERVAS,
   },
+  "nombre-del-grupo-de-sucursales": {
+    ficha: "src/primitivas/texto/nombre-de-grupo-de-sucursales.ts",
+    propositos: [
+      DE_TARIFAS("Nombre del grupo, para reconocerlo al vincular: único en la empresa."),
+    ],
+    consumidores: ["apps/web/ui/plantillas/reservas/VentanasDeGrupos.cliente.tsx"],
+    ponerPor: ["sucursales.editar"],
+    requiere: REQUIERE_RESERVAS,
+  },
+  "sucursales-del-grupo": {
+    ficha: "src/modulos/empresas/dominio/grupo-de-sucursales.ts",
+    propositos: [DE_TARIFAS("Qué sucursales marca el grupo al vincular (de 2 a 100).")],
+    consumidores: ["apps/web/ui/plantillas/reservas/VentanasDeGrupos.cliente.tsx"],
+    ponerPor: ["sucursales.editar"],
+    requiere: REQUIERE_RESERVAS,
+  },
   "sucursales-a-vincular": {
     ficha: DOMINIO_DE_TARIFAS,
     propositos: [DE_TARIFAS("Con qué sucursales se comparte la tarifa (hasta 10).")],

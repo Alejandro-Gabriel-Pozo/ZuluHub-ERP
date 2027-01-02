@@ -89,6 +89,8 @@ import {
   DECLARACIONES_DE_CONFIGURACION,
   DECLARACIONES_DE_CONSULTAS_DE_EMPRESAS,
   DECLARACIONES_DE_EMPRESAS,
+  DECLARACIONES_DE_GRUPOS,
+  DECLARACIONES_DE_CONSULTAS_DE_GRUPOS,
 } from "../modulos/empresas/publico";
 import { REGLAS_DE_REPETICION } from "../capacidades/permisos/declaracion";
 import {
@@ -743,6 +745,8 @@ const DECISIONES_DE_WEB: Record<keyof ReturnType<typeof armarWeb>, Decision> = {
   anulacionDeCobroDeReservas: { conGuard: DECLARACIONES_DE_COBRO_DE_RESERVAS },
   devolucionDeCobroDeReservas: { conGuard: DECLARACIONES_DE_COBRO_DE_RESERVAS },
   configuracionDeLaEmpresa: { conGuard: DECLARACIONES_DE_CONFIGURACION },
+  casosDeUsoDeGrupos: { conGuard: DECLARACIONES_DE_GRUPOS },
+  consultasDeGrupos: { conGuard: DECLARACIONES_DE_CONSULTAS_DE_GRUPOS },
   resolucionDeSenaDeReservas: { conGuard: DECLARACIONES_DE_COBRO_DE_RESERVAS },
   politicaDeCancelacion: { conGuard: DECLARACIONES_DE_COBRO_DE_RESERVAS },
   consultasDeReservas: { conGuard: DECLARACIONES_DE_CONSULTAS_DE_RESERVAS },

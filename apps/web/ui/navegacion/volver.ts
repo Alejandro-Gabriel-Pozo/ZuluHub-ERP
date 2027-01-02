@@ -163,6 +163,7 @@ export const YA_VUELVEN: readonly string[] = [
   "/configuracion-fiscal/puntos-de-venta/nuevo",
   "/configuracion-fiscal/puntos-de-venta/traer-desde-arca",
   "/facturacion/comprobantes/[id]/anular",
+  "/reservas/tarifas/grupos",
   "/reservas/tarifas/tarifa",
   "/reservas/vincular-cliente",
   "/salon/cuenta/[mesaId]",

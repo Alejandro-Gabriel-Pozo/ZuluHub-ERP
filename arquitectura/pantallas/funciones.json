@@ -1447,34 +1447,24 @@
       "ruta": "web:/s/app/caja/cuenta-corriente"
     },
     "empresas.crearGrupoDeSucursales": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "La pantalla de grupos va con su plan a Diseño 2.",
-      "tramo": "Brief 4, pantallas de grupos de sucursales.",
-      "vence": "2027-03-25"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/tarifas/grupos"
     },
     "empresas.darDeBajaGrupoDeSucursales": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "La pantalla de grupos va con su plan a Diseño 2.",
-      "tramo": "Brief 4, pantallas de grupos de sucursales.",
-      "vence": "2027-03-25"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/tarifas/grupos"
     },
     "empresas.editarGrupoDeSucursales": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "La pantalla de grupos va con su plan a Diseño 2.",
-      "tramo": "Brief 4, pantallas de grupos de sucursales.",
-      "vence": "2027-03-25"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/tarifas/grupos"
     },
     "empresas.gruposParaVincular": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "La pantalla de grupos va con su plan a Diseño 2.",
-      "tramo": "Brief 4, pantallas de grupos de sucursales.",
-      "vence": "2027-03-25"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/tarifas/tarifa"
     },
     "empresas.listarGruposDeSucursales": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "La pantalla de grupos va con su plan a Diseño 2.",
-      "tramo": "Brief 4, pantallas de grupos de sucursales.",
-      "vence": "2027-03-25"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/tarifas/grupos"
     },
     "empresas.cambiarInterruptor": {
       "estado": "CON_PANTALLA",

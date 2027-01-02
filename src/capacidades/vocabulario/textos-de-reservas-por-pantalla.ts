@@ -7,6 +7,7 @@ import { TEXTOS_DE_TIPOS_DE_EMPRESA } from "./textos-de-tipos-de-empresa";
 import { TEXTOS_DE_CARGAR_RESERVA } from "./textos-de-cargar-reserva";
 import { TEXTOS_DE_LA_RESERVA } from "./textos-de-la-reserva";
 import { TEXTOS_DE_TARIFAS } from "./textos-de-tarifas";
+import { TEXTOS_DE_GRUPOS } from "./textos-de-grupos";
 import { TEXTOS_DEL_CALENDARIO } from "./textos-del-calendario";
 import { TEXTOS_DE_CUENTAS_ABIERTAS } from "./textos-de-cuentas-abiertas";
 import { TEXTOS_DEL_FOLIO } from "./textos-del-folio";
@@ -27,6 +28,7 @@ export const TEXTOS_DE_RESERVAS_POR_PANTALLA = {
   ...TEXTOS_DE_CARGAR_RESERVA,
   ...TEXTOS_DE_LA_RESERVA,
   ...TEXTOS_DE_TARIFAS,
+  ...TEXTOS_DE_GRUPOS,
   ...TEXTOS_DE_POLITICA_DE_CANCELACION,
   ...TEXTOS_DE_CUENTA_DE_ESTADIA,
   ...TEXTOS_DEL_FOLIO,

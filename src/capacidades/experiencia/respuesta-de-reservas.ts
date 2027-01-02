@@ -52,6 +52,11 @@ export const CLAVES_DE_ERRORES_DE_RESERVAS = {
   RESERVAS_CONCEPTO_BASE: "reservas.error.concepto_base",
   RESERVAS_TEMPORADA_SUPERPUESTA: "reservas.error.temporada_superpuesta",
   RESERVAS_DEMASIADAS_SUCURSALES: "reservas.error.demasiadas_sucursales",
+  RESERVAS_GRUPO_YA_EXISTE: "reservas.error.grupo_ya_existe",
+  RESERVAS_GRUPO_CAMBIO: "reservas.error.grupo_cambio",
+  RESERVAS_GRUPO_FALTA_NOMBRE: "reservas.error.grupo_falta_el_nombre",
+  RESERVAS_GRUPO_NOMBRE: "reservas.error.grupo_nombre",
+  RESERVAS_GRUPO_MINIMO: "reservas.error.grupo_minimo",
   RESERVAS_DEMASIADOS_PRECIOS: "reservas.error.demasiados_precios",
   // «Deshacer una seña aplicada» (en «Aplicar saldo a favor»): la seña es de una reserva; lo traduce `src/composicion/saldo-a-favor-web.ts` (DEC-CCL-071).
   RESERVAS_SENA_APLICADA_CAMBIO: "cuenta_corriente.sena_aplicada.ya_cambio",
