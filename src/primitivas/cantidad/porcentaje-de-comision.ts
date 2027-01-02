@@ -11,5 +11,5 @@ export function porcentajeDeComisionDesdeTexto(texto: unknown): string | null {
   if (typeof texto !== "string") return null;
   const grupos = PERMITIDO.exec(texto)?.groups;
   if (grupos === undefined) return null;
-  return `${Number(grupos["entero"])}.${(grupos["decimales"] ?? "").padEnd(2, "0")}`;
+  return `${BigInt(grupos["entero"] ?? "0").toString()}.${(grupos["decimales"] ?? "").padEnd(2, "0")}`;
 }
