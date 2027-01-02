@@ -26,7 +26,7 @@ CREATE TABLE public.grupo_de_sucursales (
   CONSTRAINT grupo_de_sucursales_id_empresa_uk UNIQUE (id, empresa_id),
   CONSTRAINT grupo_de_sucursales_empresa_fkey FOREIGN KEY (empresa_id) REFERENCES public.empresa (id),
   CONSTRAINT grupo_de_sucursales_creado_por_fkey FOREIGN KEY (creado_por) REFERENCES public.persona (id),
-  CONSTRAINT grupo_de_sucursales_nombre_ck CHECK (public.texto_de_catalogo_valido(nombre, 60))
+  CONSTRAINT grupo_de_sucursales_nombre_ck CHECK (public.texto_de_catalogo_valido(nombre, 80))
 );
 CREATE UNIQUE INDEX grupo_de_sucursales_nombre_uk ON public.grupo_de_sucursales (empresa_id, nombre COLLATE sucursal_nombre_ci) WHERE activo;
 

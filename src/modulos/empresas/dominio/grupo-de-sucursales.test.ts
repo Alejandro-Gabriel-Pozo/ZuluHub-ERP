@@ -12,7 +12,7 @@ describe("grupo de sucursales", () => {
     });
   });
 
-  it.each([[""], ["1234"], ["a".repeat(61)], ["<b>"], [7]])("rechaza el nombre %j", (nombre) => {
+  it.each([[""], ["1234"], ["a".repeat(81)], ["<b>"], [7]])("rechaza el nombre %j", (nombre) => {
     expect(grupoValido(nombre, [A, B])).toEqual({ ok: false, error: "NOMBRE_DE_GRUPO_INVALIDO" });
   });
 
