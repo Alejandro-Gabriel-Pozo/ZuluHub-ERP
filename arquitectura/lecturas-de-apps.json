@@ -84,6 +84,11 @@
     "apps/web/ui/plantillas/reservas/*.tsx"
   ],
   "test/web/ficha-de-acceso.test.ts": ["apps/web/app/**", "apps/web/ui/**"],
+  "test/web/ficha-de-agencias.test.ts": [
+    "apps/web/app/**",
+    "apps/web/servidor/**",
+    "apps/web/ui/**"
+  ],
   "test/web/ficha-de-arrepentimiento-de-consola.test.ts": [
     "apps/plataforma/app/empresas/**",
     "apps/plataforma/pantallas/*",

@@ -57,7 +57,7 @@ export const TEXTOS_DE_AGENCIAS = {
   "agencias.anular": t("Anular liquidación"),
   "agencias.anulada": t("Anulada"),
   "agencias.anular_aviso": t(
-    "Las habitaciones vuelven a la lista. Si ya le pagaste a la agencia, el sistema no lo sabe.",
+    "Las habitaciones vuelven a la lista. Si ya le pagaste, el sistema no lo sabe.",
   ),
   "agencias.cambio_despues": t("Cambió después de liquidar. Hoy daría:"),
   "agencias.error.repetida": e("Ese cliente ya es una agencia."),
@@ -68,7 +68,7 @@ export const TEXTOS_DE_AGENCIAS = {
   "agencias.error.cambio": e("Se cambió mientras la mirabas. Revisalo y probá de nuevo."),
   "agencias.error.reserva_no_vigente": e("Una reserva cancelada no lleva agencia."),
   "agencias.error.liquidada": e(
-    "Ya está liquidada. La puede anular quien tenga el permiso «Anular liquidaciones de agencias».",
+    "Ya está liquidada. La anula quien tenga «Anular liquidaciones de agencias».",
   ),
   "agencias.error.sin_habitaciones": e("No hay habitaciones para liquidar. Actualizá la lista."),
   "agencias.error.importe_cambio": e("El importe cambió. Revisalo y volvé a liquidar."),

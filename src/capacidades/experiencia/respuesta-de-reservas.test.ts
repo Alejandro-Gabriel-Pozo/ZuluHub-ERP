@@ -11,6 +11,15 @@ import { CLAVES_DE_ERRORES_DE_RESERVAS, PARAMETROS_DE_RESERVAS } from "./respues
 describe("códigos públicos de Reservas", () => {
   it("son exactamente estos, con su texto exacto", () => {
     expect(CLAVES_DE_ERRORES_DE_RESERVAS).toEqual({
+      AGENCIAS_REPETIDA: "agencias.error.repetida",
+      AGENCIAS_INACTIVA: "agencias.error.inactiva",
+      AGENCIAS_PORCENTAJE: "agencias.error.porcentaje",
+      AGENCIAS_CAMBIO: "agencias.error.cambio",
+      AGENCIAS_RESERVA_NO_VIGENTE: "agencias.error.reserva_no_vigente",
+      AGENCIAS_LIQUIDADA: "agencias.error.liquidada",
+      AGENCIAS_SIN_HABITACIONES: "agencias.error.sin_habitaciones",
+      AGENCIAS_IMPORTE_CAMBIO: "agencias.error.importe_cambio",
+      AGENCIAS_MOTIVO: "agencias.error.motivo",
       RESERVAS_TIPO_YA_EXISTE: "reservas.error.tipo_ya_existe",
       RESERVAS_HABITACION_YA_EXISTE: "reservas.error.habitacion_ya_existe",
       RESERVAS_CAPACIDAD_INVALIDA: "reservas.error.capacidad",

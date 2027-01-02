@@ -4,7 +4,7 @@ import type { DefinicionDeDato } from "./tipos-de-datos";
 /** Los datos de las pantallas de «Agencias y comisiones» (DEC-RES-221) del registro de datos (ver `registro.ts`). La regla de cada dato vive en su primitiva; el servidor decide. */
 const DIRECTORIO = "apps/web/ui/plantillas/agencias/";
 const FUENTE =
-  "arquitectura/decisiones/registro/DEC-RES-221.json (dueño, acta A-127: agencias y comisiones, extra aparte) y DEC-PAN-240";
+  "arquitectura/decisiones/autorizaciones-del-dueno.md, acta A-127 punto 1 (agencias y comisiones, extra aparte; DEC-RES-221) y DEC-PAN-240";
 
 const dato = (
   ficha: string,

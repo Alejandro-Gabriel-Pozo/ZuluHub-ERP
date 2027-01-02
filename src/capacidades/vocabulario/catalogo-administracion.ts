@@ -1,3 +1,4 @@
+import { TEXTOS_DE_AGENCIAS } from "./textos-de-agencias";
 import { TEXTOS_DE_PARA_REVISAR } from "./textos-de-para-revisar";
 import { TEXTOS_DE_ACCIONES_DE_ROLES } from "./textos-de-acciones-de-roles";
 import { TEXTOS_DE_ROLES } from "./textos-de-roles";
@@ -12,4 +13,6 @@ export const TEXTOS_DE_ADMINISTRACION = {
   ...TEXTOS_DE_ROLES,
   ...TEXTOS_DE_SUCURSALES,
   ...TEXTOS_DE_PARA_REVISAR,
+  // Las pantallas de «Agencias y comisiones»: acá para que ningún catálogo central crezca.
+  ...TEXTOS_DE_AGENCIAS,
 } as const;
