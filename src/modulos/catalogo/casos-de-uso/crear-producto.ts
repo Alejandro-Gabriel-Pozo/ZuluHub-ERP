@@ -19,6 +19,8 @@ export type EntradaDeCrearProducto = Readonly<
     /** El `id` lo manda la aplicación: es la clave de idempotencia del alta. */
     id: string;
     claseDeUso: string;
+    /** `"BIEN"` (por defecto) o `"SERVICIO"` (0426: solo vendible; no se puede cambiar después). */
+    tipo?: string | undefined;
     unidadBaseId: string;
     /** Por defecto, la unidad base. */
     unidadDeVentaId?: string | undefined;
@@ -41,12 +43,14 @@ export type SalidaDeCrearProducto = Readonly<{ productoId: ProductoId; yaExistia
 /** ¿El producto ya guardado es lo que este pedido pediría? (mismo `id` y mismo contenido → repetición). */
 function esLoMismo(
   guardado: Producto,
+  tipo: Producto["tipo"],
   clase: ClaseDeUso,
   ficha: FichaValida,
   forma: Readonly<{ unidadBaseId: string; unidadDeVentaId: string; paso: string }>,
   faltaCompletar: boolean,
 ): boolean {
   return (
+    guardado.tipo === tipo &&
     guardado.claseDeUso === clase &&
     guardado.nombre === ficha.nombre &&
     guardado.nombreDeCocina === ficha.nombreDeCocina &&
@@ -76,6 +80,7 @@ async function crear(
   pedido: Readonly<{
     id: string;
     claseDeUso: string;
+    tipo: string | undefined;
     unidadBaseId: string;
     unidadDeVentaId: string | undefined;
     pasoMinimo: string | undefined;
@@ -92,6 +97,10 @@ async function crear(
   if (!esUuid(pedido.id)) return err("IDENTIFICADOR_INVALIDO");
   if (!esClaseDeUso(pedido.claseDeUso)) return err("CLASE_INVALIDA");
   const clase = pedido.claseDeUso;
+  const tipo = pedido.tipo ?? "BIEN";
+  // Lista de permitidos; un servicio es solo vendible (la base lo repite: `producto_servicio_clase_ck`).
+  if (tipo !== "BIEN" && tipo !== "SERVICIO") return err("CLASE_INVALIDA");
+  if (tipo === "SERVICIO" && clase !== "VENDIBLE") return err("CLASE_INVALIDA");
   if (!esUnidad(pedido.unidadBaseId)) return err("UNIDAD_INVALIDA");
   const ficha = validarFicha(clase, pedido.ficha, !pedido.rapida);
   if (!ficha.ok) return ficha;
@@ -115,6 +124,7 @@ async function crear(
   const id = productoId(pedido.id);
   const insertado = await tx.productos.insertar(empresaId, {
     id,
+    tipo,
     claseDeUso: clase,
     ficha: ficha.valor,
     unidadBaseId: pedido.unidadBaseId,
@@ -130,6 +140,7 @@ async function crear(
       guardado !== null &&
       esLoMismo(
         guardado,
+        tipo,
         clase,
         ficha.valor,
         { unidadBaseId: pedido.unidadBaseId, unidadDeVentaId: unidadDeVenta, paso },
@@ -146,6 +157,7 @@ async function crear(
     despues: {
       nombre: ficha.valor.nombre,
       claseDeUso: clase,
+      ...(tipo === "SERVICIO" ? { tipo } : {}),
       unidadBaseId: pedido.unidadBaseId,
       unidadDeVentaId: unidadDeVenta,
       pasoMinimo: paso,
@@ -166,6 +178,7 @@ export function armarCrearProducto(dependencias: DependenciasDeCatalogo) {
       crear(tx, dependencias, contexto, {
         id: entrada.id,
         claseDeUso: entrada.claseDeUso,
+        tipo: entrada.tipo,
         unidadBaseId: entrada.unidadBaseId,
         unidadDeVentaId: entrada.unidadDeVentaId,
         pasoMinimo: entrada.pasoMinimo,
@@ -186,6 +199,7 @@ export function armarCrearProductoRapido(dependencias: DependenciasDeCatalogo) {
       crear(tx, dependencias, contexto, {
         id: entrada.id,
         claseDeUso: entrada.claseDeUso,
+        tipo: undefined,
         unidadBaseId: entrada.unidadBaseId,
         unidadDeVentaId: undefined,
         pasoMinimo: undefined,

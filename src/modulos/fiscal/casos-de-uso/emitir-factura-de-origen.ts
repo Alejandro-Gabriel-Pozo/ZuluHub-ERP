@@ -11,6 +11,7 @@ import type { SucursalId } from "../../../primitivas/identificadores/marca";
 import { err, type Resultado } from "../../../primitivas/resultado/resultado";
 import type { ErrorDePersistencia } from "../../../puertos/transacciones";
 import {
+  admiteServicioOpcional,
   TIPOS_DE_ORIGEN_DE_FACTURA_DE_ORIGEN,
   type TipoDeOrigenDeFacturaDeOrigen,
 } from "../dominio/comprobante-emitido";
@@ -82,11 +83,11 @@ export type EntradaDeFacturaDeOrigen = Readonly<{
   /** El total que se cobró (ARS); el cálculo de fiscal tiene que igualarlo al centavo. */
   totalEsperado: Importe;
   /**
-   * El período del servicio (WSFE concepto 2). Obligatorio para los de estadía y de seña (`ORIGENES_DE_SERVICIO`) y prohibido para los demás orígenes (que son productos): qué es cada origen lo fija fiscal, no quien llama. Con letra C no cambia.
+   * El período del servicio (WSFE concepto 2 o 3). Obligatorio para los de estadía y de seña (`ORIGENES_DE_SERVICIO`), admitido para los de `admiteServicioOpcional` (0426) y prohibido para los demás (que son productos). Con letra C no cambia.
    * `vencimientoDePago` no puede quedar antes de la fecha del comprobante, que se fija al reservar el número (ARCA lo rechaza, error 10036): lo elige quien llama.
    */
   servicio?: PeriodoDeServicio;
-  /** Solo para una estadía: la factura lleva además consumos (productos), y sale como «productos y servicios». */
+  /** Con período de servicio: la factura lleva además productos y sale como «productos y servicios». */
   incluyeProductos?: boolean;
   /**
    * La operación entera cuando se factura de a partes: el tope de consumidor final sin identificar se mira sobre el mayor entre esto y el total de la factura (dueño, 29/12/2026). Sin esto, el de la factura.
@@ -131,9 +132,13 @@ export async function emitirFacturaDeOrigenEnTx(
     return err("ORIGEN_INVALIDO");
   }
   if (!esUuid(entrada.comprobanteId)) return err("CLAVE_INVALIDA");
-  // La estadía es un servicio con período y los demás orígenes son productos sin período: la combinación cruzada no es un origen válido.
-  const esServicio = ORIGENES_DE_SERVICIO.has(entrada.origen.tipo);
-  if (esServicio !== (entrada.servicio !== undefined)) return err("ORIGEN_INVALIDO");
+  // La estadía y la seña son siempre un servicio con período; los de `admiteServicioOpcional` lo son si quien llama trae el período; los demás
+  // orígenes son productos sin período: la combinación cruzada no es un origen válido.
+  const esServicio = entrada.servicio !== undefined;
+  const tipo = entrada.origen.tipo;
+  if (ORIGENES_DE_SERVICIO.has(tipo) ? !esServicio : esServicio && !admiteServicioOpcional(tipo)) {
+    return err("ORIGEN_INVALIDO");
+  }
   if (entrada.incluyeProductos === true && !esServicio) return err("ORIGEN_INVALIDO");
   const origen = { tipo: entrada.origen.tipo, id: origenId(entrada.origen.id) };
   const comoManual: EntradaDeComprobanteManual = {

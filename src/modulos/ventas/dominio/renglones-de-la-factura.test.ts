@@ -34,6 +34,7 @@ const noche = (
   alicuota: "21",
   codigo: null,
   periodo: periodo(dia, dia),
+  esServicio: false,
   ...cambios,
 });
 
@@ -49,6 +50,7 @@ const producto = (cambios: Partial<RenglonLeidoParaFacturar> = {}): RenglonLeido
   alicuota: "21",
   codigo: null,
   periodo: null,
+  esServicio: false,
   ...cambios,
 });
 

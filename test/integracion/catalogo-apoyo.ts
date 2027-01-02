@@ -60,6 +60,7 @@ export type DatosDeProducto = Readonly<{
   faltaCompletar?: boolean;
   activo?: boolean;
   persona?: string | null;
+  tipo?: "BIEN" | "SERVICIO";
 }>;
 
 /** Un producto con lo mínimo para su clase: los que venden llevan alícuota 21; los demás, ninguna. */
@@ -76,7 +77,7 @@ export async function productoDeBase(
   await c.query(
     `insert into producto (id, empresa_id, nombre, nombre_clave, tipo, clase_de_uso, unidad_base_id, dimension,
                            unidad_de_venta_id, paso_minimo, alicuota_iva, falta_completar, activo, creado_por)
-     values ($1, $2, $3, $4, 'BIEN', $5, $6, $7, $8, $9, $10, $11, $12, $13)`,
+     values ($1, $2, $3, $4, $14, $5, $6, $7, $8, $9, $10, $11, $12, $13)`,
     [
       id,
       empresa,
@@ -91,6 +92,7 @@ export async function productoDeBase(
       datos.faltaCompletar ?? false,
       datos.activo ?? true,
       datos.persona ?? null,
+      datos.tipo ?? "BIEN",
     ],
   );
   return id;
