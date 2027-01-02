@@ -153,7 +153,7 @@ describe.skipIf(base === null)("recorrido de «Consultas» de alojamiento", () =
     const antes = await fichas();
     const opcion = await parecidas.locator("option", { hasText: "mismo teléfono" }).textContent();
     await parecidas.selectOption({ label: opcion ?? "" });
-    await dobleToque("Crear cliente");
+    await dobleToque("Vincular cliente");
     await pagina.getByRole("link", { name: "Ver cliente" }).waitFor();
     expect(await fichas()).toBe(antes);
     expect(vigilante.tomar()).toEqual([]);
