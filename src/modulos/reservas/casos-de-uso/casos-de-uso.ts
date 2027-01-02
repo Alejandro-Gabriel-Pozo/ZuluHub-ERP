@@ -1,3 +1,4 @@
+import { armarCancelarTurno, armarCrearTurno } from "./turnos";
 import { armarDeshacerCambioDeEstadia } from "./estadias-deshacer";
 import { armarCrearBloqueo, armarLevantarBloqueo } from "./bloqueos";
 import {
@@ -78,6 +79,8 @@ export function crearCasosDeUsoDeReservas(dependencias: DependenciasDeReservas) 
     cancelarEstadia: armarCancelarEstadia(dependencias),
     marcarNoShow: armarMarcarNoShow(dependencias),
     crearReserva: armarCrearReserva(dependencias),
+    crearTurno: armarCrearTurno(dependencias),
+    cancelarTurno: armarCancelarTurno(dependencias),
     crearArmado: armarCrearArmado(dependencias),
     editarArmado: armarEditarArmado(dependencias),
     desactivarArmado: armarDesactivarArmado(dependencias),

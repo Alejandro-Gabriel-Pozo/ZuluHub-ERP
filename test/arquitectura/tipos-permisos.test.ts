@@ -59,12 +59,16 @@ describe("tipos cerrados derivados del catálogo", () => {
       | "venta_sin_emision"
       | "reservas"
       | "presupuestos"
+      | "turnos"
       | "abonos"
     >();
     expectTypeOf<ClaveAccion>().toEqualTypeOf<
       | "sesiones_caja.cerrar_de_otros"
       | "sesiones_caja.cancelar_cierre_de_otros"
       | "cobros.corregir_medio_de_otros"
+      | "agenda.ver_todas"
+      | "turnos.crear"
+      | "turnos.cancelar"
       | "presupuestos.ver"
       | "presupuestos.preparar"
       | "presupuestos.ajustar_precio"
@@ -441,6 +445,7 @@ describe("tipos cerrados derivados del catálogo", () => {
       "produccion",
       "venta_sin_emision",
       "reservas",
+      "turnos",
       "presupuestos",
       "abonos",
     ]);

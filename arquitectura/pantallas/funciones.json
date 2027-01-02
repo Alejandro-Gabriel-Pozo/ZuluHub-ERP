@@ -3145,9 +3145,21 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/reservas/reserva"
     },
+    "reservas.cancelarTurno": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Turnos nace cerrado: el servidor entra antes que la pantalla.",
+      "tramo": "Turnos PR3: pantallas de agenda (plan con diseño antes de construir).",
+      "vence": "2027-03-30"
+    },
     "reservas.crearBloqueo": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/reservas/bloqueos"
+    },
+    "reservas.crearTurno": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Turnos nace cerrado: el servidor entra antes que la pantalla.",
+      "tramo": "Turnos PR3: pantallas de agenda (plan con diseño antes de construir).",
+      "vence": "2027-03-30"
     },
     "reservas.crearHabitacion": {
       "estado": "CON_PANTALLA",

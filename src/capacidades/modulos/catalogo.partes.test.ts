@@ -39,6 +39,7 @@ const ORDEN_DE_MODULOS = [
   "produccion",
   "venta_sin_emision",
   "reservas",
+  "turnos",
   "presupuestos",
   "abonos",
 ] as const;
