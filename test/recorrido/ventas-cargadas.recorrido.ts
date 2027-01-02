@@ -523,7 +523,7 @@ describe.skipIf(base === null)(
           await ir(ruta, p);
           await p.getByRole("main").waitFor();
           const ancho = await p.evaluate(
-            "document.documentElement.scrollWidth <= window.innerWidth",
+            "document.documentElement.scrollWidth <= document.documentElement.clientWidth",
           );
           expect(ancho, ruta).toBe(true);
           expect(await violacionesGravesDeAxe(p), ruta).toEqual([]);

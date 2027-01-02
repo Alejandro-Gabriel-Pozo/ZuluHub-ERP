@@ -50,6 +50,8 @@ export type RenglonLeidoParaFacturar = RenglonParaFacturar &
     codigo: string | null;
     /** El período de servicio del renglón (0165); `null` en un renglón de siempre. */
     periodo: PeriodoDeServicio | null;
+    /** El producto es un servicio (0426). */
+    esServicio: boolean;
   }>;
 
 /** Un renglón de la factura, como lo recibe el facturador: texto decimal exacto (ADR-006). */
@@ -129,4 +131,17 @@ export function renglonesDeLaFactura(
     salida.push(renglon);
   }
   return salida;
+}
+
+/**
+ * Lo que los productos del ticket le dicen a la factura (WSFE, concepto 2 o 3): `null` si no hay ningún servicio (sale como
+ * «productos», como siempre); si hay, el día del servicio es la fecha de negocio del ticket y `incluyeProductos` dice si además hay bienes.
+ */
+export function servicioDelTicket(
+  renglones: readonly Readonly<{ esServicio: boolean }>[],
+  fechaDeNegocio: string,
+): Readonly<{ fecha: string; incluyeProductos: boolean }> | null {
+  const servicios = renglones.filter((r) => r.esServicio).length;
+  if (servicios === 0) return null;
+  return { fecha: fechaDeNegocio, incluyeProductos: servicios < renglones.length };
 }

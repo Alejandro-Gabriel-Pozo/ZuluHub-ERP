@@ -38,6 +38,7 @@ const producto = (
   nombre: `producto-${pid.slice(-2)}`,
   nombreClave: `producto-${pid.slice(-2)}`,
   claseDeUso,
+  tipo: "BIEN",
   activo: true,
   unidadBaseId,
   dimension: unidadBaseId === "UNIDAD" ? "CONTEO" : "MASA",

@@ -404,7 +404,7 @@ describe.skipIf(base === null)(
         await pagina.setViewportSize({ width: ancho, height: 800 });
         const sobra = await pagina.evaluate<number>(`(() => {
           document.documentElement.style.fontSize = "${letra}";
-          return document.documentElement.scrollWidth - window.innerWidth;
+          return document.documentElement.scrollWidth - document.documentElement.clientWidth;
         })()`);
         expect(sobra, `${String(ancho)} ${letra}`).toBeLessThanOrEqual(0);
       }
