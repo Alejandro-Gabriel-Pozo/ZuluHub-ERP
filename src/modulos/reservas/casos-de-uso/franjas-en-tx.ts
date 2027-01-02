@@ -15,7 +15,7 @@ export type DuenoALiberar = Readonly<
   | {
       tipo: "MESA";
       reservaDeMesaId: string;
-      motivo: "MESA_CANCELADA" | "MESA_NO_VINO" | "MESA_CAMBIADA";
+      motivo: "MESA_CANCELADA" | "MESA_NO_VINO" | "MESA_CAMBIADA" | "MESA_CERRADA";
     }
 >;
 

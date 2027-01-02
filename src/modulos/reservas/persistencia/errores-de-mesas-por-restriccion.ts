@@ -2,7 +2,7 @@
 export const ERRORES_DE_MESAS_POR_RESTRICCION = {
   reserva_de_mesa_pkey: "NO_TRADUCIDA",
   reserva_de_mesa_id_empresa_sucursal_uk: "NO_TRADUCIDA",
-  reserva_de_mesa_cuenta_uk: "NO_TRADUCIDA",
+  reserva_de_mesa_cuenta_uk: "CUENTA_YA_TIENE_RESERVA",
   reserva_de_mesa_empresa_fkey: "NO_TRADUCIDA",
   reserva_de_mesa_recurso_fkey: "NO_TRADUCIDA",
   reserva_de_mesa_cuenta_fkey: "NO_TRADUCIDA",

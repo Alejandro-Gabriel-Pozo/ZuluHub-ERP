@@ -4,12 +4,13 @@ import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado
 import { titularDeEstadiaDesdeTexto } from "../../../primitivas/texto/titular-de-estadia";
 import type { ErrorDePersistencia } from "../../../puertos/transacciones";
 import { comensalesDeCuenta, excedeLasSillas, type Mesa } from "../../salon/publico";
+import { cuentaPorId } from "../../ventas/publico";
 import { inicioDeLaReserva, type AvisoDeReservaDeMesa } from "../dominio/reservas-de-mesa";
 import type { ReservaDeMesa } from "../persistencia/repositorio-de-reservas-de-mesa";
 import { ES_UUID, exigirLaSucursal } from "./comun";
 import type { TxDeReservas } from "./contrato";
 import type { ErrorDeReservas } from "./errores";
-import { ocuparFranjasEnTx } from "./franjas-en-tx";
+import { liberarFranjasEnTx, ocuparFranjasEnTx } from "./franjas-en-tx";
 
 /** Lo que comparten los casos de uso de la reserva de mesa: leer la entrada, la mesa en alcance, los avisos, la constancia y la ocupación. */
 
@@ -123,12 +124,36 @@ export const mismosDatos = (r: ReservaDeMesa, d: Leidos): boolean =>
   r.titular === d.titular &&
   r.telefono === d.telefono;
 
-export const ocupar = (tx: TxDeReservas, contexto: ContextoOperativo, r: ReservaDeMesa) =>
-  ocuparFranjasEnTx(tx, contexto.empresaId, {
+/**
+ * Una mesa cuya cuenta ya se cerró queda libre aunque no haya terminado el horario reservado: se libera recién cuando alguien quiere ocuparla (como una retenida vencida), en la misma transacción.
+ * Así ningún camino de cierre del salón o de ventas tiene que saber de reservas.
+ */
+async function liberarLasYaCerradas(
+  tx: TxDeReservas,
+  contexto: ContextoOperativo,
+  r: ReservaDeMesa,
+): Promise<void> {
+  const { empresaId } = contexto;
+  for (const s of await tx.reservasDeMesa.sentadasQueOcupan(empresaId, r.mesaId, r.inicio, r.fin)) {
+    const cuenta = await cuentaPorId(tx, empresaId, s.cuentaId);
+    if (cuenta?.estado === "ABIERTA") continue;
+    await liberarFranjasEnTx(
+      tx,
+      empresaId,
+      { tipo: "MESA", reservaDeMesaId: s.id, motivo: "MESA_CERRADA" },
+      contexto.ahora,
+    );
+  }
+}
+
+export const ocupar = async (tx: TxDeReservas, contexto: ContextoOperativo, r: ReservaDeMesa) => {
+  await liberarLasYaCerradas(tx, contexto, r);
+  await ocuparFranjasEnTx(tx, contexto.empresaId, {
     dueno: { tipo: "MESA", reservaDeMesaId: r.id },
     franjas: [{ sucursalId: r.sucursalId, recursoId: r.mesaId, inicio: r.inicio, fin: r.fin }],
     ahora: contexto.ahora,
   });
+};
 
 /** La reserva tomada `FOR UPDATE` y con su sucursal en el alcance. */
 export async function reservaBloqueada(

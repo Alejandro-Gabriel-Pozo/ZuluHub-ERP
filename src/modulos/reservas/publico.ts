@@ -189,3 +189,11 @@ export {
   type TramoDeCancelacion,
 } from "./dominio/cancelacion";
 export type { AvisoDeHorario } from "./dominio/aviso-de-horario";
+export {
+  armarDeshacerSentarReservaDeMesa,
+  armarSentarReservaDeMesa,
+  type EntradaDeDeshacerSentar,
+  type EntradaDeSentarReservaDeMesa,
+  type SalonParaReservas,
+} from "./casos-de-uso/sentar-reserva-de-mesa";
+export { DECLARACIONES_DE_SENTAR } from "./casos-de-uso/declaraciones-de-sentar";
