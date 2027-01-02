@@ -32,8 +32,6 @@ export interface RepositorioDeProfesionales {
     version: number,
     datos: Readonly<{ nombre: string; bajaDesde: string | null }>,
   ): Promise<boolean>;
-  /** Cuántos turnos reservados le quedan por delante: la baja no los cancela, se avisa. */
-  turnosPendientes(empresa: EmpresaId, id: string, ahora: Date): Promise<number>;
   vincularUsuario(empresa: EmpresaId, id: string, personaId: string | null): Promise<void>;
 }
 
@@ -123,17 +121,6 @@ export function crearRepositorioDeProfesionales(
         .returning("id")
         .executeTakeFirst();
       return f !== undefined;
-    },
-    async turnosPendientes(empresa, id, ahora) {
-      const f = await db
-        .selectFrom("turno")
-        .select((eb) => eb.fn.countAll<string>().as("n"))
-        .where("empresa_id", "=", empresa)
-        .where("recurso_id", "=", id)
-        .where("estado", "=", "RESERVADO")
-        .where("fin", ">", ahora)
-        .executeTakeFirstOrThrow();
-      return Number(f.n);
     },
     async vincularUsuario(empresa, id, personaId) {
       await db

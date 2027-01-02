@@ -14,6 +14,7 @@ import type { CapacidadVigente, TipoDeHabitacion } from "../persistencia/reposit
 import type { TipoDeEmpresa } from "../persistencia/repositorio-de-tipos-de-empresa";
 import { crearConsultasDeArmados } from "./armados";
 import { armarProfesionalesLibres } from "./turnos";
+import { crearConsultasDeTurnos } from "./agenda-de-turnos";
 import { crearConsultasDeBloqueos } from "./bloqueos";
 import { crearConsultasDeEstadias } from "./estadias";
 import { crearConsultasDePrecio } from "./precio";
@@ -255,6 +256,7 @@ export function crearConsultasDeReservas(dependencias: DependenciasDeReservas) {
     ...crearConsultasDeLaReserva(dependencias),
     ...crearConsultasDeDisponibilidad(dependencias),
     profesionalesLibres: armarProfesionalesLibres(dependencias),
+    ...crearConsultasDeTurnos(dependencias),
   } satisfies Record<keyof typeof D, unknown>;
 }
 

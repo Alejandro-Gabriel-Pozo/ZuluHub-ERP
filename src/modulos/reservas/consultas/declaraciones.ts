@@ -34,6 +34,14 @@ export const DECLARACIONES_DE_CONSULTAS_DE_RESERVAS = {
   listarArmados: { accion: "armados.ver" },
   listarCamas: { accion: "camas.ver" },
   profesionalesLibres: { accion: "turnos.crear" },
+  /** Turnos: la agenda, los servicios y la próxima hora las ve quien puede dar turnos; los profesionales y los pendientes, quien los configura. */
+  agendaDelDia: { accion: "turnos.crear" },
+  serviciosDeLaSucursal: { accion: "turnos.crear" },
+  profesionalesDeLaSucursal: { accion: "turnos.configurar" },
+  turnosPendientes: { accion: "turnos.configurar" },
+  proximaHoraLibre: { accion: "turnos.crear" },
+  /** Elegir qué usuario es un profesional: solo id y nombre (SUPUESTO del orquestador). */
+  usuariosParaProfesional: { accion: "turnos.configurar" },
   armadosDeLasHabitaciones: { accion: "habitaciones.ver" },
   disponibilidad: { accion: "habitaciones.ver" },
   /** El aviso de «Cargar reserva» (DEC-RES-045): el permiso de la pantalla, el mismo que «Guardar» (DEC-RES-039). */

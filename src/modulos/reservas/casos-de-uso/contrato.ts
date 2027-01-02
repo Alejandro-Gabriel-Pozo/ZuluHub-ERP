@@ -6,6 +6,7 @@ import type { RepositorioDeFacturacionDeEstadia } from "../persistencia/reposito
 import type { RepositorioDeFacturaT } from "../persistencia/repositorio-de-factura-t";
 import type { ReglasDeEmpresa } from "../../../capacidades/permisos/empresa";
 import type { RepositorioDeProductos } from "../../catalogo/publico";
+import type { RepositorioDeMembresias } from "../../identidad/publico";
 import type { TxDeClientes } from "../../clientes/publico";
 import type { Auditoria } from "../../../puertos/auditoria";
 import type { CargaDeAutorizacion } from "../../../puertos/autorizacion";
@@ -24,6 +25,7 @@ import type { RepositorioDePrecio } from "../persistencia/repositorio-de-precio"
 import type { TiposPorSucursal, TxDeTarifas } from "../../tarifas/publico";
 import type { RepositorioDeProfesionales } from "../persistencia/repositorio-de-profesionales";
 import type { RepositorioDeServicios } from "../persistencia/repositorio-de-servicios";
+import type { RepositorioDeAgenda } from "../persistencia/repositorio-de-agenda";
 import type { RepositorioDeTurnos } from "../persistencia/repositorio-de-turnos";
 import type { RepositorioDeDisponibilidad } from "../persistencia/repositorio-de-disponibilidad";
 import type { RepositorioDeHabitaciones } from "../persistencia/repositorio-de-habitaciones";
@@ -59,6 +61,9 @@ export type TxDeReservas = LecturaDeEstados &
     reservas: RepositorioDeReservas;
     disponibilidad: RepositorioDeDisponibilidad;
     turnos: RepositorioDeTurnos;
+    agendaDeTurnos: RepositorioDeAgenda;
+    /** Los usuarios de la empresa, para decir quién es un profesional (lectura por la puerta de `identidad`). */
+    membresias: Pick<RepositorioDeMembresias, "listarConEmail">;
     serviciosDeTurno: RepositorioDeServicios;
     profesionales: RepositorioDeProfesionales;
     renglonesPactados: RepositorioDePrecio;

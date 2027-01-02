@@ -1,11 +1,18 @@
 import { exigirAccion } from "../../../capacidades/permisos/exigir";
 import type { ContextoOperativo } from "../../../contexto/contexto";
+import { minutosDelDia, type HoraDelDia } from "../../../primitivas/tiempo/hora-del-dia";
+import {
+  inicioDelDiaEnArgentina,
+  instanteIsoEnArgentina,
+} from "../../../primitivas/tiempo/instante-en-argentina";
 import { ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import type { ErrorDePersistencia } from "../../../puertos/transacciones";
 import { tramoDelTurno, type PedidoDeTramo } from "../dominio/turnos";
 import type { ProfesionalDeServicio } from "../persistencia/repositorio-de-servicios";
 import type { DependenciasDeReservas, TxDeReservas } from "./contrato";
 import type { ErrorDeReservas } from "./errores";
+
+const UN_DIA = 86_400_000;
 
 /** Quién puede recibir un turno: una sola regla para «cualquiera» y para la lista de libres. */
 
@@ -72,4 +79,46 @@ export async function candidatosALaHora(
     tramo.valor,
   );
   return ok(candidatos);
+}
+
+/**
+ * La primera hora del día pedido, desde la pedida, en que alguien puede tomar ese servicio (`HH:MM`), o `null`. Alguien se libera recién cuando termina un turno: solo se prueban la hora pedida y los
+ * finales de los turnos de ese día.
+ */
+export async function proximaHoraLibreDelDia(
+  tx: TxDeReservas,
+  contexto: ContextoOperativo,
+  dependencias: DependenciasDeReservas,
+  servicio: Readonly<{ id: string; sucursalId: string; duracionMinutos: number }>,
+  pedido: Readonly<{ fecha: string; horaDesde: HoraDelDia; recursoId: string | null }>,
+): Promise<Resultado<string | null, ErrorDeReservas>> {
+  const primero = tramoDelTurno(pedido, servicio.duracionMinutos, contexto.ahora);
+  if (!primero.ok && primero.error !== "FECHA_EN_EL_PASADO") return primero;
+  const finDelDia = new Date(inicioDelDiaEnArgentina(pedido.fecha).getTime() + UN_DIA);
+  const desde = new Date(
+    inicioDelDiaEnArgentina(pedido.fecha).getTime() + minutosDelDia(pedido.horaDesde) * 60_000,
+  );
+  const dados = await tx.agendaDeTurnos.turnos(contexto.empresaId, {
+    sucursalId: servicio.sucursalId,
+    terminanDespuesDe: desde,
+    empiezanAntesDe: finDelDia,
+  });
+  const inicios = [desde, ...dados.map((t) => t.fin).filter((f) => f < finDelDia)].sort(
+    (a, b) => a.getTime() - b.getTime(),
+  );
+  for (const inicio of inicios) {
+    const horaDesde = instanteIsoEnArgentina(inicio).slice(11, 16);
+    const libres = await candidatosALaHora(tx, contexto, dependencias, servicio, {
+      fecha: pedido.fecha,
+      horaDesde,
+    });
+    if (!libres.ok) {
+      if (libres.error === "FECHA_EN_EL_PASADO") continue;
+      return libres;
+    }
+    if (libres.valor.some((p) => pedido.recursoId === null || p.recursoId === pedido.recursoId)) {
+      return ok(horaDesde);
+    }
+  }
+  return ok(null);
 }

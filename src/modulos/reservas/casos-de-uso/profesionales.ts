@@ -1,3 +1,4 @@
+import { turnosPendientes as turnosQueQuedan } from "./turnos-pendientes";
 import type { ContextoOperativo } from "../../../contexto/contexto";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import { nombreDeProfesionalDesdeTexto } from "../../../primitivas/texto/nombre-de-profesional";
@@ -156,8 +157,16 @@ export function armarCambiarProfesional(dependencias: DependenciasDeReservas) {
           if (antes === null) return err("RECURSO_NO_ENCONTRADO");
           const alcance = await exigirLaSucursal(tx, contexto, antes.sucursalId);
           if (!alcance.ok) return alcance;
-          const pendientes = () =>
-            tx.profesionales.turnosPendientes(empresaId, antes.id, contexto.ahora);
+          const pendientes = async () =>
+            (
+              await turnosQueQuedan(
+                tx,
+                empresaId,
+                { recursoId: antes.id },
+                contexto.ahora,
+                bajaDesde,
+              )
+            ).length;
           if (
             antes.nombre === nombre.valor &&
             antes.bajaDesde === bajaDesde &&

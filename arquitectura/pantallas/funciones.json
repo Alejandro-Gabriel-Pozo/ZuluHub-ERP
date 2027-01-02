@@ -3221,6 +3221,42 @@
       "tramo": "Turnos PR3: pantallas de agenda (plan con diseño antes de construir).",
       "vence": "2027-03-30"
     },
+    "reservas.agendaDelDia": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Turnos nace cerrado: el servidor entra antes que la pantalla.",
+      "tramo": "Turnos PR3: pantallas de agenda (plan con diseño antes de construir).",
+      "vence": "2027-03-30"
+    },
+    "reservas.serviciosDeLaSucursal": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Turnos nace cerrado: el servidor entra antes que la pantalla.",
+      "tramo": "Turnos PR3: pantallas de agenda (plan con diseño antes de construir).",
+      "vence": "2027-03-30"
+    },
+    "reservas.profesionalesDeLaSucursal": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Turnos nace cerrado: el servidor entra antes que la pantalla.",
+      "tramo": "Turnos PR3: pantallas de agenda (plan con diseño antes de construir).",
+      "vence": "2027-03-30"
+    },
+    "reservas.turnosPendientes": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Turnos nace cerrado: el servidor entra antes que la pantalla.",
+      "tramo": "Turnos PR3: pantallas de agenda (plan con diseño antes de construir).",
+      "vence": "2027-03-30"
+    },
+    "reservas.proximaHoraLibre": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Turnos nace cerrado: el servidor entra antes que la pantalla.",
+      "tramo": "Turnos PR3: pantallas de agenda (plan con diseño antes de construir).",
+      "vence": "2027-03-30"
+    },
+    "reservas.usuariosParaProfesional": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Turnos nace cerrado: el servidor entra antes que la pantalla.",
+      "tramo": "Turnos PR3: pantallas de agenda (plan con diseño antes de construir).",
+      "vence": "2027-03-30"
+    },
     "reservas.crearTurno": {
       "estado": "SOLO_SERVIDOR",
       "motivo": "Turnos nace cerrado: el servidor entra antes que la pantalla.",

@@ -48,6 +48,10 @@ import {
 import { comoEmpresa, crearEmpresaActiva, type TxDePrueba } from "./entorno";
 import type { BaseDePruebas } from "./global";
 import {
+  crearRepositorioDeMembresias,
+  type IdentidadDb,
+} from "../../src/modulos/identidad/publico";
+import {
   crearAsignacionDeBase,
   crearMembresiaDeBase,
   crearPersonaDeBase,
@@ -98,6 +102,7 @@ export function crearEntornoDeReservas(
       empresas: crearRepositorioDeEmpresas(db.withTables<EmpresasDb>()),
       sucursales: crearRepositorioDeSucursales(db.withTables<EmpresasDb>()),
       ...crearRepositoriosDeReservas(db),
+      membresias: crearRepositorioDeMembresias(db.withTables<IdentidadDb>()),
       movimientosDeDinero: crearRepositorioDeMovimientosDeDinero(db.withTables<CajaDb>()),
       ...crearRepositoriosDeClientes(db),
       ...crearRepositoriosDeTarifas(db),
