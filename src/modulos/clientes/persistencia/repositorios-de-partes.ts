@@ -1,3 +1,4 @@
+import { crearAltasDePartes, type AltasDePartes } from "./altas-de-partes";
 import { sql, type Kysely } from "kysely";
 import type { EmpresaId, PersonaId } from "../../../primitivas/identificadores/marca";
 import type { DatosDeParte } from "../dominio/datos-de-parte";
@@ -69,7 +70,7 @@ export type DatosParaBuscarDuplicados = Readonly<{
   nombreNormalizado: string;
 }>;
 
-export interface RepositorioDePartes {
+export interface RepositorioDePartes extends AltasDePartes {
   obtener(empresa: EmpresaId, id: string): Promise<Parte | null>;
   /** Las partes de la empresa con esos ids (activas o no), en UNA consulta; los ids que no son UUID, repetidos o de otra empresa no devuelven fila. */
   obtenerVarias(empresa: EmpresaId, ids: readonly string[]): Promise<readonly Parte[]>;
@@ -124,8 +125,6 @@ export interface RepositorioDePartes {
     buscados: DatosParaBuscarDuplicados,
     excluirId: string | null,
   ): Promise<Parte[]>;
-  /** Cuándo se dio de alta cada una (las que son de la empresa). */
-  altasDe(empresa: EmpresaId, partes: readonly string[]): Promise<ReadonlyMap<string, Date>>;
   /** Los roles guardados (activos o no) de varias partes. */
   rolesDe(empresa: EmpresaId, partes: readonly string[]): Promise<RolGuardadoDeParte[]>;
   insertarRol(empresa: EmpresaId, parteId: string, rol: RolDeParte): Promise<void>;
@@ -306,16 +305,7 @@ export function crearRepositorioDePartes(db: Kysely<ClientesDb>): RepositorioDeP
       const filas = await consulta.orderBy("nombre_busqueda").orderBy("id").limit(20).execute();
       return filas.map(aParte);
     },
-    async altasDe(empresa, ids) {
-      if (ids.length === 0) return new Map();
-      const filas = await db
-        .selectFrom("parte")
-        .select(["id", "creado_en"])
-        .where("empresa_id", "=", empresa)
-        .where("id", "in", [...ids])
-        .execute();
-      return new Map(filas.map((f) => [f.id, f.creado_en]));
-    },
+    ...crearAltasDePartes(db),
     async rolesDe(empresa, ids) {
       if (ids.length === 0) return [];
       const filas = await db

@@ -2836,7 +2836,7 @@
     }
   },
   "reservas.error.consulta_mensaje": {
-    "porDefecto": "Revisá el mensaje: no admite emojis ni signos como < > ? ! %",
+    "porDefecto": "Revisá el mensaje: no admite emojis ni signos como ? ! % $",
     "largoMaximo": 120,
     "usos": ["DE_FICHA"],
     "fuente": {
@@ -2844,7 +2844,7 @@
     }
   },
   "reservas.error.consulta_motivo": {
-    "porDefecto": "Revisá el motivo: lleva letras, sin emojis ni signos como < > ? ! %",
+    "porDefecto": "Revisá el motivo: lleva letras, sin emojis ni signos como ? ! % $",
     "largoMaximo": 120,
     "usos": ["DE_FICHA"],
     "fuente": {

@@ -47,9 +47,9 @@ export const TEXTOS_DE_CONSULTAS = {
   "reservas.error.consulta_personas": texto("Revisá la cantidad de adultos y menores"),
   "reservas.error.consulta_nombre": texto("Revisá el nombre"),
   "reservas.error.consulta_mensaje": texto(
-    "Revisá el mensaje: no admite emojis ni signos como < > ? ! %",
+    "Revisá el mensaje: no admite emojis ni signos como ? ! % $",
   ),
   "reservas.error.consulta_motivo": texto(
-    "Revisá el motivo: lleva letras, sin emojis ni signos como < > ? ! %",
+    "Revisá el motivo: lleva letras, sin emojis ni signos como ? ! % $",
   ),
 } as const;
