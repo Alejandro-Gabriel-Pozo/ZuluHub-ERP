@@ -383,6 +383,20 @@ describe.skipIf(base === null)("reservas: precio pactado", () => {
   });
 
   describe("con tarifa: el importe lo calcula el servidor", () => {
+    it("con más adultos que los del tipo no hay precio de tarifa para esa cantidad, y se dice cuántos son", async () => {
+      const h = await habitacion();
+      await tarifaPara(h.tipo);
+      const e = valor(
+        await casos.crearEstadia(m.ctx(), pedido(h.habitacion, { adultos: 3 })),
+      ).estadia;
+      const o = valor(await consultas.opcionesDePrecio(m.ctx(), { estadiaId: e.id }));
+      expect(o).toMatchObject({ tarifas: [], sinPrecioParaAdultos: 3 });
+      const cabe = await estadia({ adultos: 2 });
+      expect(
+        valor(await consultas.opcionesDePrecio(m.ctx(), { estadiaId: cabe.id })),
+      ).not.toHaveProperty("sinPrecioParaAdultos");
+    });
+
     it("las opciones de la ficha dan la misma cuenta que el pacto; si la tarifa ya no da lo que se vio, no se escribe nada; a mano sin producto se anota como alojamiento", async () => {
       const h = await habitacion();
       const tarifaId = await tarifaPara(h.tipo);

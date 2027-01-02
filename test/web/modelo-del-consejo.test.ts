@@ -4,6 +4,7 @@ import {
   type ConsejoDelGrupo,
 } from "../../apps/web/ui/plantillas/reservas/modelo-del-consejo";
 import { textosDelConsejo } from "../../apps/web/ui/plantillas/reservas/modelo-de-cargar-reserva";
+import { ponerDe } from "../../apps/web/ui/plantillas/reservas/modelo-del-precio";
 import type { Tarjeta } from "../../apps/web/ui/plantillas/reservas/tarjetas-de-cargar-reserva";
 
 const textos = textosDelConsejo();
@@ -92,5 +93,34 @@ describe("el consejo de una tarjeta", () => {
     expect(armar(consejo([tipo("Doble", 2, ["d1"], null)]))?.mensaje).toBe(textos.noAlcanzan);
     expect(armar(consejo([]))?.mensaje).toBe(AVISO);
     expect(armar(consejo(null))?.mensaje).toBe(AVISO);
+  });
+});
+
+describe("los avisos de precio", () => {
+  const precio = (total: string | null) => ({
+    noches: [{ noche: "2027-01-10", total, regalable: false, conceptos: [] }],
+    total,
+  });
+  const opciones = {
+    faltaParaLasTarifas: null,
+    tarifas: [],
+    hayConcepto: true,
+    sinPrecioParaAdultos: 3,
+  };
+
+  it("sin permiso de escribir el precio dice que no hay tarifa para esa cantidad y a quién pedírselo", () => {
+    expect(ponerDe({ ...precio(null), opciones }, 1, false, false, {})).toEqual({
+      tipo: "AVISO",
+      aviso:
+        "No hay precio de tarifa para 3 adultos. No tenés permiso para hacer esto. Pedíselo a alguien con el permiso «Ajustar el precio pactado».",
+    });
+  });
+
+  it("con el permiso deja escribirlo a mano y lo dice", () => {
+    const puesto = ponerDe({ ...precio(null), opciones }, 1, true, false, {});
+    expect(puesto).toMatchObject({
+      tipo: "VENTANA",
+      nota: "No hay precio de tarifa para 3 adultos. También podés escribir el precio a mano.",
+    });
   });
 });
