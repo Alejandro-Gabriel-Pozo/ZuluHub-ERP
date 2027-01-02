@@ -69,6 +69,13 @@ const NOMBRE_DEL_MODULO_DE_PRESUPUESTOS = {
     "Pedernal-docs 11-especificaciones/decisiones-del-dueno-2026-11.md (fila 173) y arquitectura/decisiones/registro/DEC-IDE-011.json del repositorio de código",
 } as const;
 
+/** El nombre del módulo «Turnos» como título del grupo en la ficha: supuesto, DEC-IDE-022. */
+const NOMBRE_DEL_MODULO_DE_TURNOS = {
+  decidio:
+    "SUPUESTO por delegación del dueño (fila 173), 01/01/2027: el nombre del módulo (DEC-IDE-022)",
+  donde:
+    "Pedernal-docs 11-especificaciones/decisiones-del-dueno-2026-11.md (fila 173) y arquitectura/decisiones/registro/DEC-IDE-022.json del repositorio de código",
+} as const;
 /** SUPUESTO (DEC-IDE-020): el nombre del módulo «Abonos» como título del grupo en la ficha. */
 const NOMBRE_DEL_MODULO_DE_ABONOS = {
   decidio: "por delegación del dueño (fila 173), 01/01/2027: el nombre del módulo (DEC-IDE-020)",
@@ -102,6 +109,7 @@ const MODULOS = {
     usos: [USO_DE_LA_FICHA],
     fuente: NOMBRE_DEL_MODULO_DE_PRESUPUESTOS,
   },
+  "roles.modulo.turnos": { usos: [USO_DE_LA_FICHA], fuente: NOMBRE_DEL_MODULO_DE_TURNOS },
 } as const;
 
 export const FICHA_DE_ROLES = {

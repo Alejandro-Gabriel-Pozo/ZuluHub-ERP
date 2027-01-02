@@ -2,11 +2,16 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { CARPETA_DE_MIGRACIONES } from "./marcas-apoyo";
 
-/** 0420 cuelga de las habitaciones, los bloqueos, las estadías y los armados: las pruebas que revierten esas migraciones la revierten antes y la vuelven a aplicar al final. */
+const leer = (...nombres: string[]): Promise<string> =>
+  Promise.all(nombres.map((n) => readFile(join(CARPETA_DE_MIGRACIONES, n), "utf8"))).then((sqls) =>
+    sqls.join("\n"),
+  );
+
+/** 0420 (y 0421, que cuelga de ella) dependen de las habitaciones, los bloqueos, las estadías y los armados: las pruebas que revierten esas migraciones las revierten antes y las vuelven a aplicar al final. */
 export const revertirLosRecursosDeAgenda = (): Promise<string> =>
-  readFile(
-    join(CARPETA_DE_MIGRACIONES, "reversiones/0420_revertir_recursos_de_agenda.sql"),
-    "utf8",
+  leer(
+    "reversiones/0421_revertir_turnos_y_ocupacion_de_franja.sql",
+    "reversiones/0420_revertir_recursos_de_agenda.sql",
   );
 export const aplicarLosRecursosDeAgenda = (): Promise<string> =>
-  readFile(join(CARPETA_DE_MIGRACIONES, "0420_recursos_de_agenda.sql"), "utf8");
+  leer("0420_recursos_de_agenda.sql", "0421_turnos_y_ocupacion_de_franja.sql");
