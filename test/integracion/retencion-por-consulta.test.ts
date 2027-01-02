@@ -212,7 +212,9 @@ describe.skipIf(base === null)("retención por consulta", () => {
       ]);
       resultados.push(
         dos
-          .map((r) => (r.ok ? "entra" : String(r.error)))
+          .map((r) =>
+            r.ok ? "entra" : typeof r.error === "string" ? r.error : JSON.stringify(r.error),
+          )
           .sort()
           .join("+"),
       );
@@ -237,7 +239,9 @@ describe.skipIf(base === null)("retención por consulta", () => {
       const dos = await Promise.all([alta([a, b]), alta([b, a])]);
       resultados.push(
         dos
-          .map((r) => (r.ok ? "entra" : String(r.error)))
+          .map((r) =>
+            r.ok ? "entra" : typeof r.error === "string" ? r.error : JSON.stringify(r.error),
+          )
           .sort()
           .join("+"),
       );
